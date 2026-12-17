@@ -1,0 +1,29 @@
+.ph-frame[data-plan-home] .ph-scroll .ph-title{font-size:25px;letter-spacing:-.045em;padding-top:12px;overflow-wrap:anywhere}
+.ph-frame[data-plan-home] .ph-scroll .ph-detail{line-height:1.6;font-size:14px;overflow-wrap:anywhere}
+.ph-frame[data-plan-home] .ph-scroll button[data-plan-entry]{
+  width:100%;padding:13px 15px;gap:12px;justify-content:start;min-height:66px;
+  font-size:15px;line-height:1.45;font-weight:665;text-align:left;overflow:hidden;opacity:1;
+  border-radius:var(--p-r);position:relative;transition:filter .18s,transform .18s
+}
+.ph-frame[data-plan-home] button[data-plan-entry] span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.ph-frame[data-plan-home] button[data-plan-entry]>svg{margin-left:auto}
+.ph-frame[data-plan-home] button[data-plan-entry] .pl-entry-icon{
+  display:grid;place-items:center;width:36px;height:36px;flex-shrink:0;
+  border-radius:min(var(--p-r),12px);background:color-mix(in srgb,currentColor 14%,transparent)
+}
+.ph-frame[data-plan-home] .ph-scroll .ph-button[data-plan-entry]{
+  min-height:84px;font-size:17px;
+  background-image:radial-gradient(ellipse at top right, #ffffff38, transparent 69%);
+  box-shadow:0 5px 12px color-mix(in srgb,var(--p-accent) 15%,transparent);
+}
+.ph-frame[data-plan-home] .ph-scroll .ph-link[data-plan-entry]{
+  color:var(--p-ink);background:var(--p-card);
+  border:1px solid color-mix(in srgb,var(--p-ink) 11%,transparent)
+}
+.ph-frame[data-plan-home] .ph-link[data-plan-entry] .pl-entry-icon{
+  color:color-mix(in srgb,var(--p-accent) 82%,var(--p-ink));background:color-mix(in srgb,var(--p-accent) 9%,var(--p-card))
+}
+.ph-frame[data-plan-home][data-night=true] .ph-link[data-plan-entry] .pl-entry-icon{color:color-mix(in srgb,var(--p-accent) 60%,white)}
+.ph-frame[data-plan-home][data-taste=list] .ph-scroll .ph-link[data-plan-entry]{border:0;border-radius:0;background:none;padding-inline:3px}
+.ph-frame[data-plan-home][data-large=true] .ph-scroll button[data-plan-entry]{font-size:18px}
+.ph-frame[data-plan-home] .ph-scroll button[data-plan-entry]:hover{filter:brightness(.96)}

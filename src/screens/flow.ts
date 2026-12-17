@@ -36,17 +36,22 @@ export function suggestFlow(p:Project){
  return {order,title,why,theme}
 }
 export function ordered(p:Project){
- const ids=p.journey||p.screens.map(s=>s.id)
- return [...new Set(ids)].map(id=>p.screens.find(s=>s.id===id)).filter((s):s is Screen=>!!s)
+ const byId=new Map(p.screens.map(s=>[s.id,s]))
+ const active=[...new Set(p.journey)].map(id=>byId.get(id)).filter((s):s is Screen=>!!s)
+ return active.length?active:p.screens
 }
 export function changeOrder(p:Project,ids:string[]){
- const order=[...new Set(ids)].filter(id=>p.screens.some(s=>s.id===id))
+ const byId=new Map(p.screens.map(s=>[s.id,s]))
+ const order=[...new Set(ids)].filter(id=>byId.has(id))
+ const positions=new Map(order.map((id,i)=>[id,i]))
  const screens=p.screens.map(s=>{
-  const i=order.indexOf(s.id)
-  if(i<0)return s
-  const next=order[i+1]
+  const i=positions.get(s.id)
+  if(i===undefined)return s
+  let cursor=i+1
+  while(cursor<order.length&&!s.roles.every(r=>byId.get(order[cursor])!.roles.includes(r)))cursor++
+  const next=order[cursor]
   return {...s,elements:s.elements.map(e=>{
-   if(e.locked||e.action!=='navigate')return e
+   if(e.locked||e.action!=='navigate'||p.routeSettings?.external.includes(e.id))return e
    const linked=e.tag==='journey-next'||/app-(splash-start|onboard-start|onboard-top|login-start|login-guest|feed-feature)$/.test(e.type)
    if(!linked||!next||e.tag==='custom-route')return e
    return {...e,target:next,tag:'journey-next'}
@@ -54,8 +59,23 @@ export function changeOrder(p:Project,ids:string[]){
  })
  return {...p,journey:order,screens,journeyName:p.journeyName||suggestFlow(p).title}
 }
+// Keep the user's relative order, including screens with no template. Insert
+// missing suggestions beside a known neighbour without moving existing pages.
+export function proposedOrder(p:Project,suggestions=suggestFlow(p).order){
+ if(!p.journey?.length)return suggestions
+ const ids=ordered(p).map(s=>s.id)
+ for(const [index,id] of suggestions.entries()){
+  if(ids.includes(id))continue
+  const before=suggestions.slice(index+1).find(k=>ids.includes(k))
+  const after=suggestions[index-1]
+  const at=after&&ids.includes(after)?ids.indexOf(after)+1:before?ids.indexOf(before):ids.length
+  ids.splice(at,0,id)
+ }
+ return ids
+}
 export function generateFlow(p:Project,theme?:string){
- const {order,title,theme:auto}=suggestFlow(p)
+ const {order:suggestions,title,theme:auto}=suggestFlow(p)
+ const order=proposedOrder(p,suggestions.filter(id=>!p.planning?.inactive?.includes(id)))
  const source=theme?setLook(p,theme==='Minimal'&&!/미니멀|깔끔|심플|간결/.test(p.idea)?auto:theme):p
  const screens=source.screens.slice()
  for(const id of order){
@@ -76,7 +96,63 @@ export function insertPage(p:Project,screen:Screen,at:number){
  return {...changeOrder({...p,screens},ids),selectedScreen:screen.id}
 }
 export function blankPage(p:Project,label:string,at:number){
- const id=uid(),next=ordered(p)[at]?.id||'app-feed'
- const elements=[element(uid(),'title',label),element(uid(),'button','다음','navigate',p.screens.some(s=>s.id===next)?next:'home','journey-next')]
- return insertPage(p,{id,name:label,roles:['a'],elements},at)
+ const id=uid(),list=ordered(p),neighbor=list[at-1]??list[at]??p.screens[0]
+ const roles=neighbor.roles.slice()
+ const accessible=list.filter(s=>roles.every(r=>s.roles.includes(r)))
+ const next=list.slice(at).find(s=>roles.every(r=>s.roles.includes(r)))??accessible.find(s=>s.id==='app-feed'||s.id.endsWith('-home'))??accessible[0]
+ const elements=[element(uid(),'title',label),element(uid(),'button','다음','navigate',next.id,'journey-next')]
+ const settings=p.routeSettings
+ const base=settings?.auth.includes(neighbor.id)?{...p,routeSettings:{...settings,auth:[...settings.auth,id]}}:p
+ return insertPage(base,{id,name:label,roles,elements},at)
+}
+
+export function removalPlan(p:Project,id:string){
+ const list=ordered(p), index=list.findIndex(s=>s.id===id)
+ const affected=list.filter(s=>s.id!==id).flatMap(s=>s.elements
+  .filter(e=>e.action==='navigate'&&e.target===id&&!p.routeSettings?.external.includes(e.id))
+  .map(element=>({screen:s,element})))
+ const candidates=list.filter(s=>s.id!==id&&affected.every(({screen,element})=>
+  element.locked||(s.id!==screen.id&&screen.roles.every(r=>s.roles.includes(r)))))
+ const suggested=candidates.find(s=>s.id===list[index+1]?.id)??candidates[0]
+ return {affected,candidates,suggested}
+}
+export function removePage(p:Project,id:string,replacement?:string){
+ const list=ordered(p)
+ if(list.length<2||!list.some(s=>s.id===id))return p
+ const {affected,candidates}=removalPlan(p,id)
+ const to=candidates.find(s=>s.id===replacement)
+ const next=changeOrder(p,list.filter(s=>s.id!==id).map(s=>s.id))
+ // Explicit choices must also survive future reordering. Locked links keep
+ // their existing destination, which stays available in the screen library.
+ const screens=next.screens.map(s=>{
+  const outgoing=affected.filter(a=>a.screen.id===s.id&&!a.element.locked)
+  if(!outgoing.length)return s
+  return {...s,elements:s.elements.map(e=>{
+   const original=outgoing.find(a=>a.element.id===e.id)?.element
+   if(!original)return e
+   if(!to)return original
+   return e.target===to.id?e:{...original,target:to.id,tag:'custom-route'}
+  })}
+ })
+ return {...next,screens,selectedScreen:p.selectedScreen===id?to?.id??next.journey[0]:p.selectedScreen}
+}
+export function duplicatePage(p:Project,source:Screen){
+ const page=structuredClone(source),groups=new Map<string,string>()
+ const settings=structuredClone(p.routeSettings)
+ page.id=uid()
+ let n=1
+ do{page.name=source.name+' 복사본'+(n===1?'':' '+n);n++}while(p.screens.some(s=>s.name===page.name))
+ for(const e of page.elements){
+  const original=e.id
+  e.id=uid()
+  if(e.target===source.id)e.target=page.id
+  if(e.group){
+   if(!groups.has(e.group))groups.set(e.group,uid())
+   e.group=groups.get(e.group)
+  }
+  if(settings?.external.includes(original))settings.external.push(e.id)
+ }
+ if(settings?.auth.includes(source.id))settings.auth.push(page.id)
+ if(settings?.ends.includes(source.id))settings.ends.push(page.id)
+ return insertPage({...p,routeSettings:settings},page,ordered(p).findIndex(s=>s.id===source.id)+1)
 }

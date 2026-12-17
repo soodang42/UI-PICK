@@ -161,7 +161,7 @@ class Budget:
         with self._connection() as db:
             result = _status(db)
             rows = db.execute("""
-                SELECT c.*,s.state FROM budget_calls c JOIN budget_sessions s ON c.session=s.id
+                SELECT c.*,s.state,s.project FROM budget_calls c JOIN budget_sessions s ON c.session=s.id
             """).fetchall()
         for field in ("task", "media", "model", "outcome"):
             groups = {}
@@ -170,9 +170,11 @@ class Budget:
             result["by_" + field] = {name: _summary(group) for name, group in groups.items()}
         for state in ("active", "completed", "interrupted"):
             subset = [r for r in rows if r["state"] == state]
-            count = len({r["session"] for r in subset})
+            sessions = len({r["session"] for r in subset})
+            count = len({r["project"] for r in subset})
             stats = _summary(subset)
-            stats.update(projects=count, avg_calls=len(subset) / count if count else None,
+            stats.update(projects=count, sessions=sessions, avg_calls=len(subset) / count if count else None,
+                         avg_calls_per_save=len(subset) / sessions if sessions and state=="completed" else None,
                          avg_cost_krw=stats["cost_krw"] / count if count else None)
             result[state] = stats
         result["total"] = _summary(rows)

@@ -1,8 +1,10 @@
 import {useId} from 'react'
+import '../preference/render.css'
 import type {CSSProperties, MouseEvent} from 'react'
 import {ArrowRight, ArrowUpRight, Boxes, Compass, Layers, Lock, Pencil, Plus, Sparkles} from 'lucide-react'
 import type {Project, WebDesign, WebLayout, WebPage} from '../types'
 import {buttonText, patternName, WebPattern} from './WebPattern'
+import {webAction} from '../planning/access'
 
 export function visibleColumns({width, gutter, gap, columns}:WebLayout) {
   const fit=Math.floor((width-2*gutter+gap)/(120+gap))
@@ -43,18 +45,20 @@ function contrast(hex:string){
   return r*.2126+g*.7152+b*.0722>.195?'#0b1220':'#fff'
 }
 
-type Props={p:Project; web:WebDesign; page:WebPage; selected?:string; running:boolean
-  navigate:(id:string)=>void; inspect:(id:string,field?:string)=>void; insert:()=>void}
+type Props={p:Project; web:WebDesign; page:WebPage; selected?:string; running:boolean;status?:string
+  navigate:(id:string,trigger?:string)=>void; inspect:(id:string,field?:string)=>void; insert:()=>void}
 const icons=[Layers, Compass, Sparkles, Boxes]
-export default function Website({p,web,page,selected,running,navigate,inspect,insert}:Props) {
+export default function Website({p,web,page,selected,running,navigate,inspect,insert,status}:Props) {
   const layout=web.layouts[web.viewport]
   const style={
     '--accent':p.design.accent,
     '--gutter':layout.gutter+'px',
     '--gap':layout.gap+'px',
-    '--columns':visibleColumns(layout)
+    '--columns':visibleColumns(layout),
+    ...(p.taste?{fontFamily:p.design.font,'--taste-radius':(p.design.radius??p.taste.radius)+'px'}:{})
   } as CSSProperties
-  return <div className="wb-site" data-viewport={web.viewport} style={style}>
+  return <div className="wb-site" data-viewport={web.viewport} style={style}
+    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion}>
     <header>
       <button className="wb-wordmark" onClick={()=>navigate(web.pages[0].id)}>
         <i/><strong>{p.name}</strong>
@@ -63,16 +67,18 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
         <button key={x.id} aria-current={page.id===x.id?'page':undefined} onClick={()=>navigate(x.id)}>{x.name}</button>
       )}</nav>
     </header>
+    {status&&page.sections.some(s=>webAction(s.pattern))&&<p role="status" className="wb-action-result">{status}</p>}
     {!page.sections.length&&<div className="wb-blank">
       {!running&&<button className="btn primary" onClick={insert}><Plus size={17}/>첫 섹션 추가</button>}
     </div>}
     {page.sections.map(s=>{
+      if(running&&p.planning&&s.target&&p.planning.inactive?.includes(s.target)&&!p.routeSettings?.external.includes(s.id))return null
       const accent=s.accent||p.design.accent
       const active=!running&&s.id===selected
       const button=buttonText(s)
       const copy=!!(s.title||s.body||button)
       const follow=(event:MouseEvent)=>{
-        if(s.target)navigate(s.target)
+        if(s.target||p.routeSettings?.external.includes(s.id)||p.planning&&webAction(s.pattern))navigate(s.target||page.id,s.id)
         else {
           const current=event.currentTarget.closest('article')
           const next=current?.nextElementSibling??current?.parentElement

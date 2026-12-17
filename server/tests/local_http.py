@@ -11,10 +11,13 @@ from server.budget import Budget
 from server.keys import OPENAI
 from server.service import Service
 from server.tests.test_service import success
+from server.tests.test_planning import sample
 
 
 def mock(request):
     data = json.loads(json.loads(request.content)["input"])
+    if "brief" in data:
+        return success(OPENAI, json.dumps(sample()))
     if data["text"] == "없는 후보":
         return success(OPENAI, "not JSON")
     items = data["candidates"]
@@ -26,4 +29,6 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         service = Service(Budget(Path(directory) / "test.sqlite"), lambda _: "test-secret", httpx.MockTransport(mock))
         service.model = lambda: OPENAI
-        uvicorn.run(create_app(service), host="127.0.0.1", port=18765, access_log=False, log_level="warning")
+        import sys
+        uvicorn.run(create_app(service), host="127.0.0.1", port=18766 if "--planning" in sys.argv else 18765,
+                    access_log=False, log_level="warning")

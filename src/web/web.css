@@ -161,6 +161,9 @@
 .wb-site article[data-type=pattern]:is([data-align=center],[data-copy=false]){grid-template-columns:minmax(0,1fr)}
 .wb-pattern{width:min(100%,396px);min-width:0;justify-self:center;text-align:left;isolation:isolate;color-scheme:light}
 .wb-pattern[inert]{pointer-events:none}
+.wb-action-result{margin:0 var(--gutter);background:#ebf4ff;color:#153d7a;text-align:center;padding:16px;border-radius:12px;font-weight:650}
+.wb-actor{height:34px;max-width:120px;border:1px solid var(--line);font-size:13px;padding:0 6px;border-radius:9px;background:var(--panel);color:var(--text)}
+@media(max-width:540px){.wb-toolbar:has(.wb-actor) .wb-zoom{display:none}.wb-actor{max-width:85px}}
 .wb-pattern .lib-extra{width:100%;padding:0;min-height:0}
 .wb-pattern .ld{border-radius:14px}
 .wb-site article[data-type=pattern][data-copy=false]:not([data-align=center]) .wb-pattern{justify-self:start}

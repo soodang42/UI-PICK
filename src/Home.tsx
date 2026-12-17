@@ -12,7 +12,7 @@ import {photos} from './screens/photos'
 export function Dialog({title,children,close,width}:{title:string,children:React.ReactNode,close:()=>void,width?:number}){
  const dialog=useRef<HTMLDialogElement>(null)
  useEffect(()=>{const d=dialog.current!;d.showModal();return ()=>d.close()},[])
- return <dialog className="u-dialog" aria-label={title} style={{width:width?'min('+width+'px,94vw)':undefined}} ref={dialog} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
+ return <dialog className="u-dialog" aria-label={title} style={{width:width?'min('+width+'px,94vw)':undefined}} ref={dialog} onCancel={e=>{e.stopPropagation();e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
   <header><h2>{title}</h2><button className="icon-btn" aria-label="닫기" onClick={close}><X size={20}/></button></header>
   <div className="u-dialog-body">{children}</div>
  </dialog>
@@ -29,7 +29,7 @@ function adaptIdea(text:string,surface:Surface){
  return text.replace(/ 앱(을)?/,(_,particle)=>' '+targetNames[surface]+(particle?'를':''))
 }
 const recentFirst=(projects:Project[])=>[...projects].sort((a,b)=>b.updated-a.updated)
-export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets,surface,setSurface}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,surface:Surface,setSurface:(v:Surface)=>void,blank:()=>void,start:()=>void,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
+export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets,surface,setSurface}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,surface:Surface,setSurface:(v:Surface)=>void,blank:()=>void,start:()=>void,plan:()=>void,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
  const [error,setError]=useState(false),[expanded,expand]=useState(false)
  const intake=useAttachments(files,f=>{setFiles(f);setError(false)})
  const total=files.reduce((n,f)=>n+f.text.length,idea.length)
@@ -64,6 +64,8 @@ export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,se
      <div className="home-tools">
       {intake.button}
       <span className="u-spacer"/>{!!total&&<span className="home-count">{total.toLocaleString('ko-KR')}자</span>}
+      <button className="btn pl-home" disabled={intake.busy} onClick={()=>{if(idea.trim()||files.length)plan();else submit()}}>
+        <Sparkles size={16}/>{location.protocol==='file:'?'기획 다듬기':'AI와 기획하기'}</button>
       <button className="btn primary large" disabled={intake.busy} title="디자인 시작 (Ctrl + Enter)" onClick={submit}><Sparkles size={18} strokeWidth={2.1}/>디자인 시작<ArrowRight size={18}/></button>
      </div>
     </div>

@@ -243,7 +243,8 @@ function ExportPane({ project, onBack }: Props) {
                 })}
               </div>)}
             </div>
-            {fileCount>0&&<p>선택한 원문과 편집 내용이 지시서와 백업에 담겨요.</p>}
+            {excluded>0?<p>화면 이름이나 직접 편집한 문구에 원문 일부가 남을 수 있어요. 공유하기 전에 확인해 주세요.</p>:
+              <p>선택한 원문과 편집 내용이 지시서와 백업에 담겨요.</p>}
           </fieldset>}
           <button className="btn primary pick-export-copy" disabled={incomplete} onClick={copy} data-copied={copied}>
             {copied ? <><Check size={17}/>복사 완료</> : <><Copy size={17}/>지시서 복사</>}
@@ -255,7 +256,7 @@ function ExportPane({ project, onBack }: Props) {
           <button className="pick-backup" aria-label="JSON" aria-describedby="pick-backup-purpose" onClick={() => download(base + '-프로젝트.json',projectJSON(reviewed),'application/json')}>
             <FileJson2 size={19}/><span id="pick-backup-purpose">다시 편집할 파일 저장</span><small>JSON</small><ArrowDownToLine size={15}/>
           </button>
-          {excluded>0&&<p>선택하지 않은 원문 {excluded}개는 복원할 수 없어요.</p>}
+          {excluded>0&&<p>선택하지 않은 원문 {excluded}개와 변경 이력{project.planning?'은 제외돼요. AI 요약과 질문·답변도 백업하지 않아요.':'은 제외돼요.'}</p>}
           <h2>지시서 저장</h2>
           <div>
             <button aria-label="TXT" aria-description="텍스트 파일로 저장" title="텍스트 파일로 저장 (TXT)" disabled={incomplete} onClick={() => download(base + '-개발지시서.txt','\ufeff' + plain,'text/plain')}>

@@ -88,8 +88,11 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(report["by_task"]["recommend"]["median_ms"], 110)
         self.assertEqual(report["by_outcome"]["invalid_json"]["calls"], 1)
         self.assertEqual(report["by_model"][LUNA]["retries"], 1)
-        self.assertEqual(report["completed"]["avg_calls"], 1.5)
-        self.assertEqual(report["completed"]["avg_cost_krw"], 1.5)
+        self.assertEqual(report["completed"]["sessions"], 2)
+        self.assertEqual(report["completed"]["projects"], 1)
+        self.assertEqual(report["completed"]["avg_calls_per_save"], 1.5)
+        self.assertEqual(report["completed"]["avg_calls"], 3)
+        self.assertEqual(report["completed"]["avg_cost_krw"], 3)
         self.assertEqual(report["interrupted"]["cost_krw"], 6.375)
         self.assertEqual(report["spent_krw"], 9.375)
 

@@ -1,4 +1,8 @@
 import {isButton} from './triggers'
+import {canRun,canVisit,isSignIn} from './planning/access'
+import {CalendarClock,LineChart,Search,Map,Image,MessageCircle,FilePenLine,Layers,ShieldCheck,ListChecks,ShoppingBag,BellRing,Wallet,ArrowUpRight} from 'lucide-react'
+import './planning/phone.css'
+import './preference/render.css'
 import type {PartEditor} from './screens/cards/partNames'
 import {businessSelection} from './screens/business'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
@@ -20,7 +24,7 @@ import {getScene} from './screens/spec'
 import {ScreenBlock,TabBar} from './screens/blocks'
 const phoneIcons={pet:PawPrint,study:GraduationCap,book:BookOpen,cafe:Coffee,other:Compass}
 export const extraIcons={화살표:ArrowRight,별:Star,체크:Check,시계:Clock3,하트:Heart,더하기:Plus,달력:CalendarDays,알림:Bell}
-type Props={parts?:PartEditor;free?:boolean;onPosition?:(el:El)=>void;onBook?:(b:{date:string;time:string})=>void;trial?:string;ghost?:string;p:Project,screen:Screen,mode?:'edit'|'run'|'sample',selected?:string,onSelect?:(id:string)=>void,onMove?:(id:string,pos:number,target?:string)=>void,onPage?:(id:string)=>void,session?:State,setSession?:(s:State)=>void}
+type Props={runAs?:Actor;parts?:PartEditor;free?:boolean;onPosition?:(el:El)=>void;onBook?:(b:{date:string;time:string})=>void;trial?:string;ghost?:string;p:Project,screen:Screen,mode?:'edit'|'run'|'sample',selected?:string,onSelect?:(id:string)=>void,onMove?:(id:string,pos:number,target?:string)=>void,onPage?:(id:string)=>void,session?:State,setSession?:(s:State)=>void}
 function luminance(input:string){
  const hex=input.length===4?input.replace(/[^#]/g,v=>v+v):input
  const c=hex.match(/[a-f\d]{2}/gi)?.map(s=>parseInt(s,16)/255).map(v=>v<.04?v/12.92:Math.pow((v+.055)/1.055,2.4))
@@ -33,12 +37,13 @@ export function ratio(a:string,b:string){
 export function contrast(bg:string){
  return ratio('#ffffff',bg)>=4.5?'#ffffff':ratio('#111827',bg)>=4.5?'#111827':'#000000'
 }
-export function Phone({parts,p,free,onPosition,onBook,trial,ghost,screen,mode='sample',selected,onSelect,onMove,onPage,session,setSession}:Props){
+export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,mode='sample',selected,onSelect,onMove,onPage,session,setSession}:Props){
  const look=palette(p), baseData=content[p.kind], synced=liveSelection(),d={...baseData,...synced},Logo=phoneIcons[p.kind]
  function liveSelection(){return mode==='run'?businessSelection(p):undefined}
  const edit=mode==='edit',live=mode==='run'
  const scene=getScene(screen.id),inKit=p.screens.some(s=>s.id==='app-feed')
- const actor=screen.roles[0]||'a',sessionState=session||initial(p)
+ const actor=runAs||screen.roles[0]||'a',sessionState=session||initial(p)
+ const plannedHome=p.planning?'plan-app-'+(actor==='admin'?'admin':'a')+'-home':undefined
  const [temp,setTemp]=useState<State|null>(null)
  const resume=useRef<(()=>void)|null>(null),replay=useRef(false),restore=useRef<(()=>void)|undefined>(undefined)
  const keepMessage=useRef(false)
@@ -93,17 +98,19 @@ export function Phone({parts,p,free,onPosition,onBook,trial,ghost,screen,mode='s
   if(!live||['비활성화','품절'].includes(trial||''))return
   const dest=p.screens.find(s=>s.id===id)
   if(!dest){onPage?.(id);return} // The editor offers to add a missing destination.
-  if(!dest.roles.includes(actor)||!p.roles.some(r=>r.id===actor))return setInfo('현재 역할로 이 화면을 열 수 없어요.')
+  if(!canVisit(p,dest,actor))return setInfo('현재 역할로 이 화면을 열 수 없어요.')
   onPage?.(id)
  }
  useEffect(()=>{
   if(!live||screen.id!=='app-splash')return
   const el=screen.elements.find(e=>e.type==='app-splash-start')
-  if(!el||el.overlay||el.action!=='navigate'||!el.target||!p.screens.some(s=>s.id===el.target))return
+  if(!el||el.overlay||p.routeSettings?.external.includes(el.id)||el.action!=='navigate'||!el.target||!p.screens.some(s=>s.id===el.target))return
   const timer=setTimeout(()=>openPage(el.target!),2400)
   return()=>clearTimeout(timer)
  },[screen.id,live,trial])
  function act(el:El,subject?:Actor,bypass=false){
+  if(live&&p.planning&&!canRun(p,screen,el,actor))return setInfo('현재 역할로 실행할 수 없어요.')
+  if(live&&p.routeSettings?.external.includes(el.id))return setInfo('외부로 연결되는 버튼이에요. 미리보기에서는 이동하지 않아요.')
   if(trial==='비활성화'||trial==='품절')return
   if(el.overlay&&!bypass&&live){
    resume.current=null
@@ -132,7 +139,7 @@ export function Phone({parts,p,free,onPosition,onBook,trial,ghost,screen,mode='s
  }
  const style={fontFamily:p.design.font,'--p-bg':look.bg,'--p-card':look.card,'--p-ink':look.ink,'--p-soft':look.soft,'--p-accent':look.accent,'--p-contrast':contrast(look.accent),'--p-r':look.radius+'px'} as CSSProperties
  const data=sessionState.members[actor]
- const liveStatus=starter(p.kind)?describe(p,sessionState,actor):saved?'관심 목록에 저장됨':'아직 저장한 항목이 없어요.'
+ const liveStatus=starter(p.kind)||p.planning?describe(p,sessionState,actor):saved?'관심 목록에 저장됨':'아직 저장한 항목이 없어요.'
  const t=['10:30','14:00','16:30']
  const partEdit=(el:El)=>edit&&selected===el.id&&!ghost&&!el.locked?parts:undefined
  function render(el:El){
@@ -154,23 +161,37 @@ export function Phone({parts,p,free,onPosition,onBook,trial,ghost,screen,mode='s
     <strong>{icon}{el.label}</strong><small>{p.kind==='pet'||p.kind==='study'?<CalendarDays size={15}/>:<MapPin size={15}/>}{p.kind==='pet'?booking.date+' · '+booking.time:d.info}</small></div>
   if(el.type==='times')return <div {...common}><b>{el.label}</b><div>{t.map((v,i)=><button key={v} aria-pressed={booking.time===v} onClick={()=>onBook?.({...booking,time:v})}>{v}</button>)}</div></div>
   if(el.type==='field')return <input {...common} aria-label={el.label} placeholder={el.label} onKeyDown={e=>{if(e.key==='Enter')setInfo('입력한 내용을 이 화면에 보관했어요.')}} onChange={e=>setQuery(e.target.value)}/>
-  if(el.type==='status')return <div {...common}><b>{p.kind==='pet'?booking.date+' · '+booking.time:el.label}</b><p>{liveStatus}</p>{actor==='admin'&&p.roles.filter(r=>r.id!=='admin').map(r=><div className="ph-person" key={r.id}>{r.name}<b>{statusText[sessionState.members[r.id].status]}</b></div>)}</div>
+  if(el.type==='status')return <div {...common}><b>{p.kind==='pet'&&!p.planning?booking.date+' · '+booking.time:el.label}</b><p>{liveStatus}</p>{actor==='admin'&&p.roles.filter(r=>r.id!=='admin').map(r=><div className="ph-person" key={r.id}>{r.name}<b>{statusText[sessionState.members[r.id].status]}</b></div>)}</div>
   if(['button','link'].includes(el.type)){
     const locked=el.action==='request'&&['pending','confirmed','waiting'].includes(data.status)
+    if(plannedHome===screen.id&&el.action==='navigate'&&el.target?.startsWith('plan-app-')){
+      const feature=el.target.split('-')[3]
+      const Mark=({date:CalendarDays,stats:LineChart,request:CalendarClock,search:Search,map:Map,gallery:Image,
+        messages:MessageCircle,note:FilePenLine,admin:ShieldCheck,manage:ListChecks,cart:ShoppingBag,alerts:BellRing,
+        pay:Wallet,saved:Heart,review:Star,history:Clock3} as Record<string,typeof Layers>)[feature]||Layers
+      return <button {...common} data-plan-entry={feature} onClick={()=>act(el,subject)}>
+        <span className="pl-entry-icon" aria-hidden="true">{icon||<Mark size={20} strokeWidth={1.85}/>}</span>
+        <span>{el.label}</span>
+        {el.type==='button'?<ArrowUpRight size={20}/>:<ChevronRight size={17}/>}
+      </button>
+    }
     return <button {...common} disabled={live&&el.action==='none'} onClick={()=>act(el,subject)}>
       {icon}{el.id==='save'&&saved?'저장됨 · 삭제':live&&locked?statusText[data.status]:el.label}{el.type==='link'&&el.action==='navigate'&&<ChevronRight size={15}/>}
     </button>
   }
   return <div {...common}>{icon}{el.label}</div>
  }
- return <div data-screen={screen.id} data-trial={trial} className={'ph-frame ph-'+mode+(scene?' ph-app':'')+(p.device==='Android'?' ph-android':'')} data-look={p.design.shape} data-night={p.design.dark} style={style}>
+ return <div data-screen={screen.id} data-trial={trial} className={'ph-frame ph-'+mode+(scene?' ph-app':'')+(p.device==='Android'?' ph-android':'')} data-look={p.design.shape} data-night={p.design.dark}
+   data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion} data-plan-home={plannedHome===screen.id||undefined}
+   style={p.taste?{...style,'--taste-gap':p.taste.spacing+'px'} as CSSProperties:style}>
    <div className="ph-stats"><b>9:41</b><i/><span><Signal size={14} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={19}/></span></div>
-   {!scene&&<div className="ph-nav">{(screen.id!=='home'||inKit)&&actor!=='admin'?<button aria-label="처음 화면" onClick={()=>onPage?.(screen.id==='home'&&inKit?'app-feed':'home')}><ChevronLeft size={19}/></button>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'?p.name:screen.name}</b>
+   {!scene&&<div className="ph-nav">{(plannedHome?screen.id!==plannedHome&&!isSignIn(screen):(screen.id!=='home'||inKit)&&actor!=='admin')?<button aria-label="처음 화면" onClick={()=>onPage?.(plannedHome||(screen.id==='home'&&inKit?'app-feed':'home'))}><ChevronLeft size={19}/></button>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'?p.name:screen.name}</b>
      {live&&screen.id==='home'?<button aria-label="관심 표시" onClick={()=>{setSaved(!saved);setInfo(saved?'관심 표시를 해제했어요.':'관심 목록에 추가했어요.')}}><Heart size={19} fill={saved?'currentColor':'none'}/></button>:<Sparkles size={18}/>}</div>}
    <div key={screen.id} data-live={live} ref={body} className="ph-scroll" data-dragging={!!drag} onClick={e=>{if(edit&&selected&&e.target===e.currentTarget)onSelect?.('')}} onDragOver={e=>{if(edit)e.preventDefault()}} onDrop={e=>{e.preventDefault();onMove?.(e.dataTransfer.getData('text/plain'),screen.elements.length);setHover(-1)}}>
     {trial&&trial!=='기본'&&trial!=='글자 확대'&&trial!=='긴 한글'&&<div className="ph-trial" role="status">{{'빈 결과':'표시할 항목이 없습니다.','로딩':'불러오는 중…','입력 오류':'필수 정보를 입력해 주세요.','성공':'저장했어요.','품절':'마감 · 남은 수량 0','비활성화':'지금은 신청할 수 없어요.'}[trial]}</div>}
     {trial!=='빈 결과'&&trial!=='로딩'&&screen.elements.map((original,i)=>{
      const el=resize?.id===original.id?resize:original
+     if(live&&p.planning&&!canRun(p,screen,el,actor))return null
      const size=(el.style?.scale??100)/100
      const width=(el.style?.width??100)*Math.min(1,size)
      return <div key={el.id+mode+el.type} className={'ph-el'+(hover===i?' ph-drop':hover===i+.5?' ph-drop-end':'')} style={{width:width+'%',left:drag?.id===el.id?drag.x:el.style?.x,marginTop:drag?.id===el.id?drag.y:el.zone==='top'||el.zone==='bottom'?undefined:el.style?.y,zIndex:selected===el.id?4:undefined}}
@@ -208,6 +229,9 @@ export function Phone({parts,p,free,onPosition,onBook,trial,ghost,screen,mode='s
       onDragStart={e=>{e.dataTransfer.setData('text/plain',el.id);onSelect?.(el.id)}} onDragOver={e=>{if(edit){e.preventDefault();const r=e.currentTarget.getBoundingClientRect();setHover(e.clientY>r.top+r.height*.6?i+.5:i)}}} onDragEnd={()=>setHover(-1)} onDragLeave={()=>setHover(-1)}
       onDrop={e=>{e.stopPropagation();e.preventDefault();if(edit){const data=e.dataTransfer.getData('text/plain');const r=e.currentTarget.getBoundingClientRect();const after=e.clientY>r.top+r.height*.6;onMove?.(data,i+(after?1:0),el.id)}setHover(-1)}}
       onClickCapture={e=>{
+       if(live&&p.routeSettings?.external.includes(el.id)){
+        e.stopPropagation();e.preventDefault();act(el);return
+       }
        const button=(e.target as HTMLElement).closest('button')
        if(!live||!button||replay.current||!el.overlay||!el.type.startsWith('app-')||!isButton(el)||button.classList.contains('pc-album'))return
        if(['toast','snackbar','top-banner'].includes(el.overlay.type)){

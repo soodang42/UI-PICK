@@ -80,6 +80,19 @@
 .ph-demo[style*='--override-weight'] .ld :is(.ld-btn,.ld-navbar nav button,.ld-sidebar nav button,.ld-tabs button,.ld-segment button){font-weight:var(--override-weight)}
 .ph-demo[style*='--override-radius'] .ld :is(.ld-btn,.ld-navbar nav button,.ld-sidebar nav button,.ld-tabs button,.ld-segment button){border-radius:var(--override-radius)}
 .ph-demo{display:grid;place-items:center;background:var(--p-soft)}
+.ph-frame:is([data-screen^=plan-app-][data-screen$=-home],[data-screen^=plan-app-][data-screen$=-login]) .ph-title{
+  display:flex;align-items:flex-end;position:relative;isolation:isolate;min-height:146px;overflow:hidden;
+  border-radius:var(--p-r);padding:18px 20px;background:var(--p-accent);color:var(--p-contrast);
+  font-size:24px;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.05em;line-height:1.2;
+}
+.ph-frame[data-screen^=plan-app-]:is([data-screen$=-home],[data-screen$=-login]) .ph-title:after{
+  content:'';position:absolute;right:-27px;top:-55px;width:166px;height:166px;border-radius:50%;z-index:-1;
+  background:repeating-radial-gradient(circle,transparent 0 7px,currentColor 8px 9px);opacity:.33
+}
+.ph-frame[data-screen^=plan-app-admin-] .ph-title:after{border-radius:14%;transform:rotate(-24deg)}
+.ph-frame[data-screen^=plan-app-][data-screen$=-home] .ph-link{
+  justify-content:space-between;background:var(--p-soft);border-radius:var(--p-r);padding:14px 16px;opacity:1
+}
 .ph-demo .ld:has(.ld-cover){min-height:200px}
 .ph-el[data-effect=바운스],.pick-live[data-effect=바운스]{animation:phBounce .46s both}
 .pick-live[data-effect=확대]{animation:phScale .5s both}.pick-live[data-effect=페이드]{animation:phFade .45s both}.pick-live[data-effect=슬라이드]{animation:phSlide .45s both}

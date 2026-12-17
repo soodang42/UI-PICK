@@ -7,7 +7,9 @@ import {
   Plus, Redo2, SlidersHorizontal, Smartphone, Square, Tablet,
   Text, Trash2, Undo2, Unlock, X
 } from 'lucide-react'
-import type {Commit, Project, WebDesign, WebLayout, WebPage, WebSection, WebWidth} from '../types'
+import type {Actor,Commit, Project, WebDesign, WebLayout, WebPage, WebSection, WebWidth} from '../types'
+import {canVisit,isSignIn,previewPages,webAction,webSimulation} from '../planning/access'
+import {initial,focusScreen,perform,type State} from '../sim/engine'
 import {uid} from '../data'
 import {Dialog} from '../Home'
 import Website, {visibleColumns} from './Website'
@@ -25,7 +27,7 @@ type Props = {
   revert?:(forward?:boolean)=>void
 }
 type Kind = WebSection['kind']
-type Preview = {id:string; viewport:WebWidth; fit:boolean; navigated?:boolean}
+type Preview = {id:string; viewport:WebWidth; fit:boolean; navigated?:boolean;actor?:Actor;signedIn?:boolean}
 const widths = {
   desktop: {label:'PC', icon:Monitor, min:1024, max:1920},
   tablet: {label:'태블릿', icon:Tablet, min:600, max:1023},
@@ -75,6 +77,7 @@ function Metric({label,value,min,max,change}:{
 export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRedo,revert}:Props) {
   // Testing a link, device or zoom must leave the saved workspace untouched.
   const [preview,setPreview] = useState<Preview>()
+  const [simulation,simulate]=useState<State>()
   const web = preview?{...p.web!,viewport:preview.viewport}:p.web!
   const {layouts,viewport,pages} = web
   const layout = layouts[viewport]
@@ -139,9 +142,34 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
     if(target!==viewport) save({viewport:target},'웹 미리보기 너비 변경')
     setFit(true)
   }
-  const navigate = (id:string) => {
+  const launch=(role:Actor,stay=false)=>{
+    if(!p.planning){setPreview({id:page.id,viewport,fit});return}
+    const allowed=previewPages(p,pages,role)
+    const start=stay&&allowed.includes(page)?page:allowed.find(isSignIn)??allowed[0]
+    if(!start)return notify('이 역할로 시작할 수 있는 페이지가 없어요.')
+    if(!running)simulate(initial(webSimulation(p)))
+    setPreview({actor:role,id:start.id,viewport,fit,navigated:start.id!==page.id})
+  }
+  const navigate = (id:string,trigger?:string) => {
+    if(preview&&trigger&&p.routeSettings?.external.includes(trigger))return notify('외부로 연결되는 버튼이에요. 미리보기에서는 이동하지 않아요.')
     if(!pages.some(x=>x.id===id))return
-    if(preview) setPreview({...preview,id,navigated:true})
+    if(preview){
+      const actor=preview.actor
+      const el=trigger?page.sections.find(s=>s.id===trigger)?.pattern:undefined
+      const action=webAction(el)
+      if(actor&&el&&action&&simulation){
+        const project=webSimulation(p)
+        const subject=actor==='admin'?p.roles.find(r=>simulation.members[r.id].status==='pending')?.id:undefined
+        const next=perform(project,focusScreen(project,simulation,actor,page.id),{actor,subject,elementId:el.id,expected:el.label})
+        simulate(next)
+        notify(next.logs.at(-1)!.reason)
+        return
+      }
+      const signedIn=preview.signedIn||!!trigger&&isSignIn(page)
+      if(preview.actor&&!previewPages(p,pages,preview.actor,signedIn).some(item=>item.id===id))
+        return notify('현재 역할과 로그인 상태로는 열 수 없는 페이지예요.')
+      setPreview({...preview,id,navigated:true,signedIn})
+    }
     else {
       if(id!==page.id) save({selectedPage:id},'웹 페이지 선택')
       select('')
@@ -191,7 +219,7 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
       if(page.name!==title)editPage({name:title},'웹 페이지 이름 변경')
     }
     else {
-      const next = {id:uid(),name:title,sections:[{...makeSection('hero',p),title}]}
+      const next = {id:uid(),name:title,roles:page.roles,sections:[{...makeSection('hero',p),title}]}
       save({selectedPage:next.id,pages:[...pages,next]},'웹 페이지 추가')
       select(next.sections[0].id)
       showPanel('')
@@ -259,10 +287,12 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
   return <main className={'wb-editor'+(running?' wb-running':'')} data-panel={panel}>
     <header className="wb-toolbar">
       {!running&&<button className="icon-btn wb-mobile" title="페이지와 섹션" aria-label="페이지와 섹션" onClick={()=>showPanel('pages')}><PanelLeft size={18}/><span>구성</span></button>}
-      <div className="wb-heading">
+      {preview?.actor?<select className="wb-actor" aria-label="웹 실행 역할" value={preview.actor} onChange={e=>launch(e.target.value as Actor)}>
+        {p.roles.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}
+      </select>:<div className="wb-heading">
         <File size={16}/><b>{page.name}</b>
         {!running&&<button className="icon-btn" title="페이지 이름 변경" aria-label="페이지 이름 변경" onClick={()=>{setName(page.name);setDialog('rename')}}><Pencil size={14}/></button>}
-      </div>
+      </div>}
       <div className="wb-devices" role="group" aria-label="웹 화면 너비">
         {(Object.keys(widths) as WebWidth[]).map(key=>{
           const {label,icon:Icon}=widths[key]
@@ -280,7 +310,8 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
       {!running&&<button className="icon-btn wb-mobile" title="디자인 속성" aria-label="디자인 속성" onClick={()=>showPanel('settings')}><SlidersHorizontal size={17}/><span>수정</span></button>}
       <button className="btn primary small wb-play" onClick={()=>{
         showPanel('')
-        setPreview(running?undefined:{id:page.id,viewport,fit})
+        if(running)setPreview(undefined)
+        else launch(p.roles.find(r=>canVisit(p,page,r.id))?.id??p.roles[0].id,true)
       }}>
         {running?<><Square size={13} fill="currentColor"/>편집으로</>:<><Play size={13} fill="currentColor"/>미리보기</>}
       </button>
@@ -325,7 +356,9 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
     <div className="wb-canvas" ref={canvas}>
       <div className="wb-frame" style={{width:layout.width,zoom} as CSSProperties}>
         <div className="wb-chrome"><i/><i/><i/><span>{page.name}</span><b>{layout.width} px</b></div>
-        <Website p={p} web={web} page={page} selected={section?.id} running={running} navigate={navigate} insert={()=>setDialog('section')} inspect={inspect}/>
+        <Website p={p} web={preview?.actor?{...web,pages:previewPages(p,pages,preview.actor,preview.signedIn)}:web} page={page}
+          status={preview?.actor?simulation?.members[preview.actor].message:undefined}
+          selected={section?.id} running={running} navigate={navigate} insert={()=>setDialog('section')} inspect={inspect}/>
       </div>
     </div>
     {!running&&<aside ref={inspector} className="wb-right" aria-label="디자인 속성">

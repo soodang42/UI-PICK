@@ -8,7 +8,8 @@ import {partBounds} from './screens/cards/useCardParts'
 import {PartPanel} from './screens/cards/PartPanel'
 import {useEffect,useRef,useState} from 'react'
 import {LayoutGrid,PanelsTopLeft,MousePointer2,ZoomIn,Minus,Plus,Undo2,Redo2,Sparkles,ChevronDown,Play,MonitorSmartphone,Square,Layers,ShieldCheck,Paintbrush,Box,Columns2,Shuffle,GripVertical,ChevronRight,Lock,Unlock,ArrowUp,ArrowDown,X,Check,ClipboardList,PanelRight,Smartphone,Bookmark,ArrowLeft,Scan,AlignCenter,AlignVerticalSpaceAround,History,Copy,Group,ArrowLeftRight,WandSparkles,AlertTriangle} from 'lucide-react'
-import type {El,Project,Screen,Commit} from './types'
+import type {El,Project,Screen,Commit,Actor} from './types'
+import {canVisit,isSignIn,previewPages} from './planning/access'
 import {uid,element,content} from './data'
 import {Dialog} from './Home'
 import {Phone} from './Phone'
@@ -36,12 +37,17 @@ function replacement(old:El,next:El):El{
  return {...next,id:old.id,label:same?old.label:next.label,style:{...old.style,...next.style},zone:old.zone,overlay:old.overlay,tag:old.tag,group:old.group,action:old.action==='none'?next.action:old.action,target:old.target}
 }
 export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,revert,favorites,toggleFav,notify,go,pending,clearPending}:Props){
- const sequence=ordered(p)
- const step=sequence.findIndex(s=>s.id===screen.id)
  const hasKit=p.screens.some(s=>getScene(s.id))
  const [missing,setMissing]=useState('')
  const [panel,setPanel]=useState('canvas'),[left,setLeft]=useState('pick'),[right,setRight]=useState('style')
  const [run,setRun]=useState(false),[free,setFree]=useState(true),[factor,scale]=useState(0),[base,setBase]=useState(1)
+ const [actor,setActor]=useState<Actor>(screen.roles[0])
+ const [signedIn,signIn]=useState(false)
+ const scoped=run&&!!p.planning
+ const order=ordered(p)
+ const everyScreen=[...order,...p.screens.filter(s=>!order.includes(s))]
+ const sequence=scoped?previewPages(p,everyScreen,actor,signedIn):order
+ const step=sequence.findIndex(s=>s.id===screen.id)
  const [modal,setModal]=useState(''),[item,setItem]=useState<Pattern>(),[ghost,hover]=useState<El>(),[link,setLink]=useState<El|undefined>(pending)
  const [comparing,setComparing]=useState<string[]>([]),[trial,setTrial]=useState('기본')
  const [session,setSession]=useState(()=>initial(p)),[combos,setCombos]=useState(readCombos)
@@ -67,7 +73,18 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
   else if(left==='related')setLeft('pick')
  }
  const close=()=>{setModal('');setItem(undefined);setAsk(undefined);setLink(undefined);clearPending();hover(undefined)}
- const play=(v:boolean)=>{focusPart('');setRun(v);setPanel('canvas');hover(undefined);setTrial('기본')}
+ const enterRole=(role:Actor,stay=false)=>{
+  const available=previewPages(p,everyScreen,role)
+  const start=stay&&available.includes(screen)?screen:available.find(isSignIn)??available[0]
+  if(!start){notify('이 역할로 시작할 수 있는 화면이 없어요.');return false}
+  setActor(role);signIn(false)
+  if(start.id!==screen.id)page(start.id)
+  return true
+ }
+ const play=(v:boolean)=>{
+  if(p.planning&&v&&!run&&!enterRole(p.roles.find(r=>canVisit(p,screen,r.id))?.id??p.roles[0].id,true))return
+  focusPart('');setRun(v);setPanel('canvas');hover(undefined);setTrial('기본')
+ }
  const commitEls=(elements:El[],why:string)=>commit({...p,screens:p.screens.map(s=>s.id===screen.id?{...s,elements}:s)},why)
  const update=(e:El,why='요소 속성 · '+typeName(e))=>{
   const cur=screen.elements.find(a=>a.id===e.id)
@@ -231,7 +248,14 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
   }
   window.addEventListener('keydown',keys);return()=>window.removeEventListener('keydown',keys)
  })
- const screenChange=(s:string)=>{
+ const screenChange=(s:string,fromButton=false)=>{
+  if(scoped){
+   const login=fromButton&&isSignIn(screen)
+   if(!previewPages(p,p.screens,actor,signedIn||login).some(x=>x.id===s)){
+    notify('현재 역할과 로그인 상태로는 열 수 없는 화면이에요.');return
+   }
+   if(login)signIn(true)
+  }
   if(!p.screens.some(x=>x.id===s)){
    if(getScene(s)){setMissing(s);return}
    notify('연결할 화면을 먼저 추가해 주세요.');return
@@ -288,15 +312,18 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
      <button aria-label="편집" aria-pressed={!run} className={!run?'active':''} onClick={()=>play(false)}><MousePointer2 size={15}/><span>편집</span>{run&&<span className="ed-return">으로</span>}</button>
      <button aria-label="실행" aria-pressed={run} className={run?'active':''} onClick={()=>play(true)}><Play size={14} fill="currentColor"/><span>실행</span>{run&&<span className="ed-return"> 중</span>}</button>
     </div>
+    {scoped&&<select className="ed-drop" aria-label="앱 실행 역할" value={actor} onChange={e=>enterRole(e.target.value as Actor)}>
+      {p.roles.map(role=><option value={role.id} key={role.id}>{role.name}</option>)}
+    </select>}
     <div className="u-flex"><BriefButton p={p} screen={screen} commit={commit} finish={()=>{play(false);choose('');notify('시안을 적용했어요. 실행 취소로 돌아갈 수 있어요.')}}/><button title="디자인 도우미" className="icon-btn ed-magic" onClick={()=>setModal('helper')}><Sparkles size={18}/></button></div>
    </div>
    <div className="ed-stage" data-free={free} ref={workspace} onClick={e=>{if(e.target===e.currentTarget)choose('')}}>
     <div className="ed-phone-wrap" style={{zoom}}>
-     <Phone parts={parts} p={p} screen={{...screen,elements:shown}} free={free} onPosition={e=>update(e,e.style?.scale!==el?.style?.scale||e.style?.boxH!==el?.style?.boxH||e.style?.width!==el?.style?.width?'드래그로 크기 조절':'자유 배치 · 위치')} trial={trial} ghost={placement?.id} selected={sel} onSelect={inspect} onMove={reorder} onPage={screenChange} session={session} setSession={setSession} mode={run?'run':'edit'} onBook={b=>commit({...p,booking:b},'예약 일시 선택')}/>
+     <Phone parts={parts} p={p} screen={{...screen,elements:shown}} free={free} onPosition={e=>update(e,e.style?.scale!==el?.style?.scale||e.style?.boxH!==el?.style?.boxH||e.style?.width!==el?.style?.width?'드래그로 크기 조절':'자유 배치 · 위치')} trial={trial} ghost={placement?.id} selected={sel} onSelect={inspect} onMove={reorder} onPage={id=>screenChange(id,true)} runAs={scoped?actor:undefined} session={session} setSession={setSession} mode={run?'run':'edit'} onBook={b=>commit({...p,booking:b},'예약 일시 선택')}/>
     </div>
    </div>
    <div className="ed-canvas-foot">
-    <label className="ed-drop"><Smartphone size={15}/>{screen.name}<ChevronDown size={13}/><select value={screen.id} aria-label="화면 전환" onChange={e=>screenChange(e.target.value)}>{[...sequence,...p.screens.filter(s=>!sequence.includes(s))].map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label>
+    <label className="ed-drop"><Smartphone size={15}/>{screen.name}<ChevronDown size={13}/><select value={screen.id} aria-label="화면 전환" onChange={e=>screenChange(e.target.value)}>{(scoped?sequence:everyScreen).map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label>
     {p.journey&&run?<div className="ed-zoom"><button disabled={step<=0} title="흐름 이전 화면" onClick={()=>screenChange(sequence[step-1].id)}>‹</button><button title="화면 흐름" onClick={()=>go('screens')}>{step>=0?step+1:'–'} / {sequence.length}</button><button title="흐름 다음 화면" disabled={step===sequence.length-1} onClick={()=>screenChange(sequence[step+1].id)}>›</button></div>:<div className="ed-zoom"><button title="축소" disabled={zoom<=.5} onClick={()=>scale(Math.max(.5,zoom-.1))}><Minus size={14}/></button><button title="화면 맞춤" onClick={()=>scale(0)}>{Math.round(zoom*100)}%</button><button title="확대" disabled={zoom>=1.6} onClick={()=>scale(Math.min(1.6,zoom+.1))}><Plus size={14}/></button></div>}
     <DeviceControl p={p} screen={screen} edit={id=>{play(false);screenChange(id)}} update={commit}/>
    </div>

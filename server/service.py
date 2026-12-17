@@ -8,6 +8,7 @@ import httpx
 from .budget import Budget, BudgetExceeded
 from .contracts import CATALOG, NOTES, Invalid, schema, validate_answer
 from .keys import GEMINI, OPENAI, PRIVATE, VARIABLE, read_key
+from . import planning
 
 MAX_OUT = 1400
 URLS = {OPENAI: "https://api.openai.com/v1/responses",
@@ -25,20 +26,25 @@ edit는 명시된 대상과 속성만 edits에 넣는다. allowed_targets 외 �
 PUBLIC_FIELDS = ("id", "name", "feature", "structure", "description", "actions", "pro", "con", "access")
 
 
-def payload(req, model):
+def _catalog_prompt(req):
     data = req.model_dump(exclude={"project_id", "consent", "candidate_ids"})
     data["candidates"] = [{k: CATALOG[i][k] for k in PUBLIC_FIELDS} for i in req.candidate_ids]
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     prompt = PROMPT + "\n" + NOTES.get(req.task, "")
+    return prompt, text, schema(req)
+
+
+def payload(req, model):
+    prompt, text, shape = planning.prompt(req) if isinstance(req, planning.Analysis) else _catalog_prompt(req)
     if model == OPENAI:
         return {"model": model, "input": text, "instructions": prompt, "store": False,
                 "reasoning": {"effort": "none"}, "max_output_tokens": MAX_OUT,
                 "text": {"format": {"type": "json_schema", "name": "ui_pick", "strict": True,
-                                    "schema": schema(req)}}}
+                                    "schema": shape}}}
     return {"systemInstruction": {"parts": [{"text": prompt}]},
             "contents": [{"role": "user", "parts": [{"text": text}]}],
             "generationConfig": {"responseMimeType": "application/json",
-                                 "responseJsonSchema": schema(req), "maxOutputTokens": MAX_OUT}}
+                                 "responseJsonSchema": shape, "maxOutputTokens": MAX_OUT}}
 
 
 def _usage(body, model):
@@ -107,7 +113,9 @@ class Service:
 
     def _result(self, req, model, answer=None, error=None, **stats):
         source = "rules" if error else "ai"
-        if error:
+        if error and isinstance(req, planning.Analysis):
+            answer = {"summary": "", "findings": [], "questions": []}
+        elif error:
             answer = {"ranking": [{"id": k, "reason": CATALOG[k]["description"]}
                                   for k in req.candidate_ids[:3]], "questions": [], "edits": [], "notes": []}
         elif self.reranker and req.task == "recommend":
@@ -152,7 +160,7 @@ class Service:
             raw = _content(body, model)
             if not raw:
                 raise Invalid("empty")
-            answer = validate_answer(req, raw)
+            answer = planning.parse(req, raw) if isinstance(req, planning.Analysis) else validate_answer(req, raw)
         except Invalid as exc:
             error = str(exc)
         except httpx.TimeoutException:

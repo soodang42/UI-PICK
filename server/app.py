@@ -9,6 +9,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .contracts import Finish, Request
 from .keys import ROOT
 from .service import Service
+from .planning import Analysis
 
 
 def create_app(service=None):
@@ -58,6 +59,10 @@ def create_app(service=None):
 
     @app.post("/api/recommend")
     def recommend(req: Request):
+        return service.run(req, service.model())
+
+    @app.post("/api/analyze")
+    def analyze(req: Analysis):
         return service.run(req, service.model())
 
     @app.post("/api/session/finish")

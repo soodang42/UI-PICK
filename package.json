@@ -12,7 +12,9 @@
    "qa:first":"node build.mjs && node tests/first-use.mjs && node tests/related-placement.mjs",
    "qa:ux":"node build.mjs && node tests/ux-journey.mjs && node tests/ux-app.mjs && node tests/ux-web.mjs && node tests/ux-library.mjs && node tests/related-placement.mjs",
    "qa:day1":"node build.mjs && node tests/day1-home.mjs && node tests/day1-browser.mjs",
-   "qa:day2":"node build.mjs && node --import tsx --test tests/day2-search.ts && node tests/day2-render.mjs && node tests/day2-library.mjs && node tests/day2-web.mjs"
+   "qa:day2":"node build.mjs && node --import tsx --test tests/day2-search.ts && node tests/day2-render.mjs && node tests/day2-library.mjs && node tests/day2-web.mjs",
+   "qa:day3":"node build.mjs && node tests/day3-browser.mjs && node tests/day3-http.mjs && node tests/day3-interactions.mjs && node tests/day3-verify.mjs",
+   "qa:day4":"node build.mjs && node tests/day4-planning.mjs && node tests/day4-taste.mjs && node tests/day4-generate.mjs && node tests/day4-routes.mjs && node tests/flow.mjs"
  },
  "dependencies":{"react":"^19.1.0","react-dom":"^19.1.0","lucide-react":"^0.546.0","pretendard":"1.3.9"},
  "devDependencies":{"@types/react":"^19","@types/react-dom":"^19","typescript":"^5.9.3","tsx":"^4.20","esbuild":"^0.25.10","playwright":"^1.55.0","sharp":"^0.34.4"}

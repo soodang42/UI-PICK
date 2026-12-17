@@ -2,7 +2,9 @@
 
 앱과 웹을 만들 때 필요한 화면과 UI를 추천받고 직접 비교·편집하는 도구입니다. 하나의 프로젝트에서 iOS와 Android, PC·태블릿·모바일 웹을 함께 설계할 수 있습니다.
 
-UI 140개를 검색하고 추천·비교·편집할 수 있습니다. HTML 파일을 열면 인터넷 연결 없이 기본 추천을 사용할 수 있습니다. [실제 AI 추천을 쓰려면](docs/day3.md) 이 PC에서 서버를 켜고 **디자인 모음 → 프로젝트 맞춤 → AI 추천받기**를 선택하세요. 동의한 요청만 외부 모델로 보냅니다.
+UI 140개를 검색하고 추천·비교·편집할 수 있습니다. **디자인 시작**을 누르면 바로 초안이 나옵니다. 질문에 답하고 취향부터 고르려면 [기획 다듬기](docs/day4.md)를 선택하세요.
+
+HTML 파일은 인터넷 연결 없이 기본 추천으로 동작합니다. [AI 연결 준비](docs/day3.md)를 한 Windows PC에서는 `Start-UI-PICK.cmd`를 더블클릭하고 **AI와 기획하기 → AI로 분석하기**를 선택하세요. 전송 내용을 확인하고 동의해야 외부 모델을 호출합니다. 편집 중에는 **디자인 모음 → 프로젝트 맞춤 → AI 추천받기**로 후보를 다시 비교합니다.
 
 ## 설치 없이 열기
 
@@ -44,6 +46,8 @@ pnpm dev
 | `pnpm qa:ux` | 기획 초안 유지, 화면 추가와 이동, 삭제 복구, 앱·웹 편집, 디자인 미리보기와 적용이 일치하는지 Chrome에서 확인합니다. |
 | `pnpm qa:day1` | 새로 빌드한 단일 파일을 Chrome에서 열어 프로젝트 관리와 앱·웹 저장·복원을 검사합니다. |
 | `pnpm qa:day2` | 개발용 검색 20건과 도감 전체 실행, 비교·조합·배치와 웹 편집을 확인합니다. |
+| `pnpm qa:day3` | Chrome에서 AI 추천과 저장, 통신 실패, 후보 배치를 검사합니다. 서버용 Python을 준비하세요. |
+| `pnpm qa:day4` | 기획·취향·역할별 앱·웹·흐름도를 검사합니다. 서버용 Python을 준비하세요. 테스트는 가상 응답만 사용합니다. |
 | `pnpm catalog` | [서버용 UI 목록](data/ui-catalog.json)을 다시 만듭니다. |
 | `pnpm qa` | 기존 편집기, 드래그·교체, 복원, 지시서의 브라우저 회귀 검사를 실행합니다. |
 | `pnpm build` | 개발용 단일 파일 `dist/index.html`을 만듭니다. |
@@ -70,6 +74,7 @@ pnpm dev
 | UI 도감과 편집 | `src/library/`, `src/Editor.tsx`, `src/screens/` |
 | 후보 검색과 AI 서버 인계 | [2일차 검증 기록](docs/day2.md), `src/library/search.ts`, `src/library/registry.ts` |
 | AI 연결과 모델 비교 | [실행 안내](docs/day3.md), [비교 절차](server/BENCHMARK.md), [검증용 자료](data/day3/README.md) |
+| 기획과 취향, 화면 연결 | [4일차 확인 기록](docs/day4.md), `src/planning/`, `src/preference/`, `src/routes/` |
 | 웹 페이지와 반응형 편집 | `src/web/` |
 | 내보내기와 원문 선택 | `src/export/` |
 | 자동 검증 | `tests/day1-*`, `tests/empty.mjs`, `tests/intake.mjs`, `tests/dual.mjs` |

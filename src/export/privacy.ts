@@ -1,4 +1,4 @@
-import type {Project} from '../types'
+import type {El,Project} from '../types'
 import {briefName, combine, introduction, sourceFields} from '../intake/model'
 import {normalizeProject,schemaVersion,webIntro} from '../project/model'
 import {releaseLines} from '../release/rules'
@@ -23,6 +23,28 @@ export function forSharing(p:Project, keepTyped:boolean, included:ReadonlySet<nu
   const source=sourceFields(keepTyped ? typed : '',retained)
   const hidden=omitted.map(f=>f.text)
   if (!keepTyped && typed) hidden.push(typed)
+  // A file-sourced item does not identify its individual file. Keep only text
+  // still grounded in a selected source. AI results and answers can combine
+  // several sources, so a partial export cannot safely attribute them.
+  const planItems=p.planning?.items.filter(i=>{
+    const visible=i.source==='typed'?keepTyped&&typed.includes(i.text):
+      i.source==='file'?retained.some(file=>file.text.includes(i.text)):false
+    for(const previous of i.history)hidden.push(previous)
+    if(!visible){
+      hidden.push(i.text)
+      // The generated purpose is whitespace-normalized and truncated.
+      if(i.kind==='purpose')hidden.push(i.text.replace(/\s+/g,' ').trim().slice(0,150))
+    }
+    return visible
+  })
+  if(p.planning){
+    if(p.planning.summary)hidden.push(p.planning.summary)
+    for(const q of p.planning.questions||[])if(q.fromAI){
+      hidden.push(q.prompt,q.tip)
+      for(const option of q.options)hidden.push(option)
+    }
+    hidden.push(...Object.values(p.planning.answers||{}))
+  }
   // Display names and captions may have been generated from a document.
   // Scrub the known projections, not IDs, routes or CSS token names.
   const filenames=new Set(omitted.map(f=>f.name))
@@ -64,26 +86,34 @@ export function forSharing(p:Project, keepTyped:boolean, included:ReadonlySet<nu
   const plan={...p.plan,name,purpose:clean(p.plan.purpose),question:clean(p.plan.question)}
   for (const key of ['features','flow','roles','screens','optional','exceptions','ui','cautions'] as const)
     plan[key]=plan[key].map(clean)
+  const cleanElement=(el:El):El=>({
+    ...el,label:clean(el.label),parts:el.parts && Object.fromEntries(
+      Object.entries(el.parts).map(([id,part])=>[id,{...part,text:part.text && clean(part.text)}])
+    )
+  })
   const screens=p.screens.map(screen=>({
-    ...screen,name:clean(screen.name),elements:screen.elements.map(el=>({
-      ...el,label:clean(el.label),parts:el.parts && Object.fromEntries(
-        Object.entries(el.parts).map(([id,part])=>[id,{...part,text:part.text && clean(part.text)}])
-      )
-    }))
+    ...screen,name:clean(screen.name),elements:screen.elements.map(cleanElement)
   }))
   const web=p.web && {...p.web,pages:p.web.pages.map(page=>({
     ...page,name:clean(page.name),sections:page.sections.map(section=>({
       ...section,title:clean(section.title),body:clean(section.body),button:section.button && clean(section.button),
-      pattern:section.pattern && {...section.pattern,label:clean(section.pattern.label)}
+      pattern:section.pattern && cleanElement(section.pattern)
     }))
   }))}
   const roles=p.roles.map(r=>({...r,name:clean(r.name)}))
-  const requirements=p.requirements?.map(r=>({...r,text:clean(r.text)}))
+  // normalizeProject rebuilds requirements and graph from planning. Redact the
+  // authoritative items before that step. Keep routing and role restrictions.
+  const planning=p.planning && {
+    role:p.planning.role,auth:p.planning.auth,inactive:p.planning.inactive,
+    items:(planItems||[]).map(({id,kind,source,status,text,screenIds})=>
+      ({id,kind,source,status,text:clean(text),screenIds,history:[]}))
+  }
+  const requirements=p.requirements?.map(({id,text})=>({id,text:clean(text)}))
   const report=p.report && {summary:clean(p.report.summary),lines:p.report.lines.map(clean)}
   return normalizeProject({
-    ...p,...source,name,roles,plan,screens,web,requirements,report,graph:undefined,
+    ...p,...source,name,roles,plan,screens,web,planning,requirements,report,graph:undefined,
     source:clean(p.source),journeyName:p.journeyName && clean(p.journeyName),
-    history:p.history.map(clean),notes:p.notes && clean(p.notes),
+    history:[],notes:p.notes && clean(p.notes),
   })
 }
 

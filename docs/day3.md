@@ -17,6 +17,8 @@ py -3.14 -m venv .local/day3env
 
 ## 실행할 때
 
+Windows에서 준비를 마쳤으면 저장소의 `Start-UI-PICK.cmd`를 더블클릭한다. 이미 서버가 실행 중이면 같은 주소를 연다. 직접 실행하려면 아래 명령을 사용한다.
+
 ```powershell
 .local/day3env/Scripts/python.exe -m server
 ```

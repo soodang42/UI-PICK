@@ -29,6 +29,13 @@ import {generateFlow} from './screens/flow'
 import {suited} from './Styles'
 import Studio from './screens/Studio'
 import './start.css'
+import {Planner} from './planning/Planner'
+import {draftName} from './planning/model'
+import {buildPlanned} from './planning/generate'
+import {applyTaste} from './preference/model'
+import {setLook} from './visual'
+import {Routes} from './routes/Routes'
+import {Route, ListChecks} from 'lucide-react'
 
 type View='pick'|'screens'|'editor'|'home'|'projects'|'library'|'plan'|'styles'|'compare'|'simulation'|'export'|'loading'
 function load(key:string,other:any){
@@ -102,6 +109,7 @@ function App(){
  const [exportFrom,setExportFrom]=useState<View>('editor')
  const [view,setView]=useState<View>(init.active?'editor':'home')
  const [modal,setModal]=useState(''),[menu,setMenu]=useState(false)
+ const [draft,setDraft]=useState<Project>()
  const [dark,setDark]=useState(!!load('dark',false)),[motion,setMotion]=useState(!!load('motion',true))
  const [fav,setFav]=useState<string[]>(()=>{const a=load('favorites',[]);return Array.isArray(a)?a:[]})
  const [pending,setPending]=useState<{el:El;ranked:boolean}>()
@@ -167,10 +175,13 @@ function App(){
   setList(l=>l.map(y=>y.id===x.id?next:y))
   notify('프로젝트 이름을 변경했어요')
  }
- const design=()=>{
+ const prepare=()=>{
   const fields=sourceFields(idea,files)
   const base=withTargets({...makeProject(fields.idea),...fields},targets)
-  open(newDesign(surface==='web'?base:summarize(generateFlow(base,suited(base))),surface),'loading')
+  return newDesign(surface==='web'?base:summarize(generateFlow(base,suited(base))),surface)
+ }
+ const design=()=>{
+  open(prepare(),'loading')
   resetBrief()
  }
  const selectSurface=(target:'app'|'web')=>{
@@ -298,6 +309,8 @@ function App(){
     <button className="u-current" title={p.name+' · 프로젝트 메뉴'} onClick={()=>setMenu(!menu)} aria-expanded={menu}><span className="u-top-name">{p.name}</span><ChevronDown size={15}/></button>
     {menu&&<div className="u-menu">
      <button onClick={()=>go('home')}><Plus/>새 프로젝트</button><button onClick={()=>go('projects')}><FolderOpen/>내 프로젝트</button>
+     <button onClick={()=>{setMenu(false);setDraft(undefined);setModal('planning')}}><ListChecks/>기획과 디자인 취향</button>
+     <button onClick={()=>{setMenu(false);setModal('routes')}}><Route/>전체 흐름도</button>
      {webActive?<button onClick={()=>{setMenu(false);setModal('web-brief')}}><ClipboardList/>기획 원문과 첨부</button>:<button onClick={()=>go('plan')}><ClipboardList/>기획 및 운영 규칙</button>}
      <h4>샘플로 새로 시작</h4>
      {samples.map(k=><button key={k} onClick={()=>sample(k)}><img src={art(k)} alt=""/>{content[k].title}</button>)}
@@ -316,6 +329,7 @@ function App(){
     </>}
    </nav>
    <div className="u-util">
+    {!isHome&&<button className="icon-btn pl-route" title="전체 흐름도" aria-label="전체 흐름도 열기" onClick={()=>setModal('routes')}><Route size={19}/></button>}
     {!isHome&&<span className="u-save" title="현재 브라우저에만 저장됩니다"><CloudCheck size={16}/>{saved?'이 기기에 저장됨':'임시 작업'}</span>}
     <button className="icon-btn" title={dark?'라이트 모드':'다크 모드'} onClick={()=>setDark(!dark)}>{dark?<Sun size={19}/>:<Moon size={19}/>}</button>
     <button className="icon-btn u-settings" title="설정" onClick={()=>setModal('settings')}><Settings2 size={19}/></button>
@@ -323,7 +337,7 @@ function App(){
    </div>
   </header>
   <div key={contentView+(contentView!=='projects'&&list.length?p.id:'')} className="u-screen" onClickCapture={()=>{if(toast)setToast('')}}>
-   {view==='home'&&<Home surface={surface} setSurface={setSurface} files={files} setFiles={setFiles} targets={targets} setTargets={setTargets} blank={blank} start={design} sample={sample} projects={list.filter(x=>x.history.length||!x.sample)} open={x=>open(x)} all={()=>go('projects')} idea={idea} setIdea={setIdea}/>}
+   {view==='home'&&<Home surface={surface} setSurface={setSurface} files={files} setFiles={setFiles} targets={targets} setTargets={setTargets} blank={blank} start={design} plan={()=>{setDraft(prepare());setModal('planning')}} sample={sample} projects={list.filter(x=>x.history.length||!x.sample)} open={x=>open(x)} all={()=>go('projects')} idea={idea} setIdea={setIdea}/>}
    {view==='projects'&&<Projects projects={list} rename={rename} open={x=>open(x)} copy={x=>open(summarize({...x,id:uid(),revision:1,name:x.name+' 사본',updated:Date.now()}))} remove={removeProject} restore={restoreProject} reset={resetProject} onImport={onImport} onNew={()=>go('home')}/>}
    {view==='loading'&&<div className="u-load" role="status"><img src={art('other')} alt=""/><h2>{p.surface==='web'?'웹사이트를 만들고 있어요':p.surface==='both'?'앱과 웹사이트를 만들고 있어요':'앱 화면을 만들고 있어요'}</h2><span className="u-sub">이 기기에서 만드는 미리보기</span><i className="u-load-line"/></div>}
    {view==='plan'&&<Plan project={p} commit={commit} onNext={()=>go('styles')} onBack={()=>{setIdea(originalText(p));setFiles(p.attachments||[]);setTargets(platforms(p));setSurface(p.surface||'app');go('home')}}/>}
@@ -341,6 +355,26 @@ function App(){
    {view==='export'&&<Export project={p} onBack={()=>go(exportFrom)}/>}
   </div>
   {toast&&<div role="status" className="u-toast"><CheckCircle2 size={18}/>{toast}</div>}
+  {modal==='planning'&&<Planner p={draft||p} existing={!draft} close={()=>{setModal('');setDraft(undefined)}} save={(plan,taste,measured)=>{
+    const built=buildPlanned(draft?{...draft,name:draftName(draft)}:p,plan,!draft)
+    const next=taste?applyTaste(draft?setLook(built,'Minimal'):built,taste):built
+    if(draft){
+      const normalized=normalizeProject(next)
+      if(measured)recommendationApplied(normalized)
+      setDraft(undefined);setModal('');resetBrief()
+      undo.current=[];redo.current=[];last.current={reason:'',at:0}
+      setPending(undefined);setId(normalized.id);setScreen(normalized.selectedScreen!);setSel('')
+      setList(old=>[normalized,...old]);go('loading')
+    }else{
+      commit(next,'기획과 디자인 취향 반영',measured);go('editor');notify('기획을 반영했어요. 기존 편집은 유지했어요.')
+    }
+  }}/>}
+  {modal==='routes'&&<Routes p={p} close={()=>setModal('')} commit={commit} edit={(surface,sid)=>{
+    setList(old=>old.map(x=>x.id===p.id?normalizeProject(surface==='web'&&x.web?
+      {...x,activeSurface:'web',web:{...x.web,selectedPage:sid}}:{...x,activeSurface:'app',selectedScreen:sid}):x))
+    if(surface==='app')setScreen(sid)
+    setSel('');setPending(undefined);go('editor')
+  }}/>}
   {modal==='web-brief'&&<WebBrief p={p} close={()=>setModal('')} save={next=>{commit(next,'기획 자료 변경');setModal('');notify('기획 자료를 저장했어요')}}/>}
   {modal==='settings'&&<Dialog title="환경 설정" close={()=>setModal('')}>
     <p>UI PICK은 오프라인 시연판이에요. 추천과 기획, 진단에는 샘플 데이터와 로컬 규칙을 사용해요. 외부 AI로 내용을 전송하지 않아요.</p>

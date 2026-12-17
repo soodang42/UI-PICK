@@ -3,6 +3,10 @@ import { uid, validProject } from '../data'
 import { combine, platforms } from '../intake/model'
 import { describePattern } from '../library/registry'
 import { styles } from '../visual'
+import {isPlanning} from '../planning/model'
+import {cleanTaste} from '../preference/model'
+import {canAct} from '../sim/engine'
+import {webAction} from '../planning/access'
 
 export const schemaVersion = 2
 const widths:Record<WebWidth, [number, number]> = {
@@ -60,6 +64,7 @@ export function startDesign(p:Project,surface:Surface):Project {
 
 // IDs are scoped to one project. Names, list indices and viewport are never used as keys.
 function requirements(p:Project):Requirement[]{
+  if(p.planning)return p.planning.items.map(({id,text,source,status,history,screenIds})=>({id,text,source,status,history,screenIds}))
   const previous=new Map<string,string>()
   for(const item of Array.isArray(p.requirements)?p.requirements:[]){
     if(typeof item?.text==='string'&&typeof item.id==='string'&&item.id)previous.set(item.text,item.id)
@@ -81,14 +86,21 @@ function buildGraph(p:Project):DesignEvent[]{
       stateId:'state:'+key,conditionId:'condition:'+key,testId:'test:'+key,changeId:'change:'+key})
   }
   if(p.surface!=='web')for(const s of p.screens)for(const e of s.elements){
+    if(p.planning?.inactive?.includes(s.id)||e.target&&p.planning?.inactive?.includes(e.target))continue
     if(e.action==='none'&&!e.overlay)continue
     const dest=p.screens.find(x=>x.id===e.target)
-    const allowed=s.roles.filter(r=>p.roles.some(x=>x.id===r)&&(!dest||dest.roles.includes(r)))
+    const allowed=s.roles.filter(r=>p.roles.some(x=>x.id===r)&&(!dest||dest.roles.includes(r))&&(!p.planning||canAct(r,e.action)))
     add('app',s.id,e.id,e.action,allowed,e.target)
   }
   if(p.web)for(const page of p.web.pages)for(const s of page.sections){
-    if(s.pattern)add('web-ui',page.id,s.pattern.id,'demo',p.roles.map(r=>r.id))
-    if(s.button||s.target)add('web',page.id,s.id,s.target?'navigate':'none',p.roles.map(r=>r.id),s.target)
+    if(p.planning?.inactive?.includes(page.id)||s.target&&p.planning?.inactive?.includes(s.target))continue
+    const allowed=p.roles.map(r=>r.id).filter(id=>!page.roles||page.roles.includes(id))
+    const dest=p.web.pages.find(x=>x.id===s.target)
+    if(s.pattern){
+      const action=p.planning&&webAction(s.pattern)||'demo'
+      add('web-ui',page.id,s.pattern.id,action,allowed.filter(r=>canAct(r,action)))
+    }
+    if(s.button||s.target)add('web',page.id,s.id,s.target?'navigate':'none',allowed.filter(id=>!dest?.roles||dest.roles.includes(id)),s.target)
   }
   return events
 }
@@ -138,6 +150,9 @@ function checkWeb(web:WebDesign){
       fail('저장된 웹 레이아웃 값이 허용 범위를 벗어났어요.')
   }
   for(const page of web.pages){
+    if(page?.roles!==undefined&&(!Array.isArray(page.roles)||!page.roles.length||
+       new Set(page.roles).size!==page.roles.length||page.roles.some(id=>!['a','b','admin'].includes(id))))
+      fail('웹 페이지의 이용자 권한을 확인해 주세요.')
     if(typeof page.name!=='string'||!Array.isArray(page.sections)||page.sections.length>5000)fail('웹 페이지 구성이 올바르지 않아요.')
     for(const s of page.sections){
       if(!s||!['hero','features','text','cta','footer','pattern'].includes(s.kind)||typeof s.title!=='string'||typeof s.body!=='string'
@@ -179,18 +194,26 @@ export function readProject(raw:unknown):Project{
   if(!object(raw))fail('프로젝트 내용이 비어 있어요.')
   if(!validProject(raw))throw new Error('프로젝트 형식과 화면·요소의 중복 번호를 확인해 주세요. UI PICK에서 내보낸 프로젝트 JSON을 선택해 주세요.')
   const p:Project=raw
+  if(p.planning!==undefined&&!isPlanning(p.planning))fail('기획 항목의 출처와 상태를 확인해 주세요.')
+  if(p.taste!==undefined&&!cleanTaste(p.taste))fail('디자인 취향 값을 확인해 주세요.')
+  if(p.routeSettings!==undefined&&(!object(p.routeSettings)||[p.routeSettings.ends,p.routeSettings.auth,p.routeSettings.external]
+      .some(ids=>!Array.isArray(ids)||ids.some(id=>typeof id!=='string'))))fail('흐름도 설정을 확인해 주세요.')
   if(!p.id.trim()||typeof p.sample!=='boolean'||(p.schemaVersion!==undefined&&![1,2].includes(p.schemaVersion)))fail('지원하지 않는 프로젝트 버전이에요.')
   if(p.surface!==undefined&&!['app','web','both'].includes(p.surface))fail('제작 대상을 확인해 주세요.')
   if(p.surface==='web'||p.surface==='both')checkWeb(p.web!)
   if(!unique(p.screens.flatMap(s=>s.elements)))fail('서로 다른 화면에 같은 요소 번호가 있어요.')
   const roles=new Set(p.roles.map(r=>r.id))
+  const inactive=(id:string)=>p.planning?.inactive?.includes(id)
+  if(p.web?.pages.some(page=>!inactive(page.id)&&page.roles&&!page.roles.some(id=>roles.has(id))))
+    fail('접근할 수 있는 역할이 없는 웹 페이지예요.')
   for(const s of p.screens){
+    if(inactive(s.id))continue
     if(!s.roles.some(r=>roles.has(r)))fail('접근할 수 있는 역할이 없는 화면이 있어요.')
     for(const e of s.elements){
       if(e.action!=='navigate'||!e.target)continue
       const dest=p.screens.find(x=>x.id===e.target)
       // Drafts may have missing destinations. Keep the design and surface them in settings.
-      if(!dest)continue
+      if(!dest||inactive(dest.id)||p.routeSettings?.external.includes(e.id))continue
       if(!s.roles.some(r=>roles.has(r)&&dest.roles.includes(r)))fail('역할에 허용되지 않은 화면 연결이 있어요.')
     }
   }

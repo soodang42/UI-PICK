@@ -16,16 +16,20 @@ export type WebSection = {
  pattern?:El
  button?:string; target?:string; locked?:boolean; align?:'left'|'center'; accent?:string
 }
-export type WebPage = {id:string; name:string; sections:WebSection[]}
+export type WebPage = {id:string; name:string; sections:WebSection[];roles?:Actor[]}
 export type WebDesign = {
  pages:WebPage[]; selectedPage:string; viewport:WebWidth; layouts:Record<WebWidth,WebLayout>
 }
-export type Requirement = {id:string; text:string}
+export type Requirement = {id:string; text:string;source?:'typed'|'file'|'ai'|'answer'|'rule';status?:'confirmed'|'pending'|'excluded';history?:string[];screenIds?:string[]}
+export type Taste = {color:string;font:string;radius:number;spacing:number;structure:'cards'|'list';motion:string;large:boolean}
 export type DesignEvent = {
  id:string; owner:string; element:string; action:Action; target?:string; conditionId:string
  roles:Actor[]; stateId:string; testId:string; changeId:string
 }
 export type Project = {
+ routeSettings?:{ends:string[];external:string[];auth:string[]}
+ taste?:Taste
+ planning?:import('./planning/types').Planning
  id:string; name:string; idea:string; kind:Kind; sample:boolean; source:string
  schemaVersion?:number; revision?:number; surface?:Surface; activeSurface?:'app'|'web'
  web?:WebDesign; requirements?:Requirement[]; graph?:DesignEvent[]

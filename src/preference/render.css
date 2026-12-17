@@ -1,0 +1,33 @@
+/* The project preference is a default. Preserve explicit element styles. */
+@keyframes preferenceFade{from{opacity:.15}}
+@keyframes preferenceSlide{from{opacity:.2;transform:translateY(12px)}}
+@keyframes preferenceGrow{from{opacity:.1;transform:scale(.94)}}
+[data-t-motion=페이드]{--taste-intro:preferenceFade}
+[data-t-motion=슬라이드]{--taste-intro:preferenceSlide}
+[data-t-motion=확대]{--taste-intro:preferenceGrow}
+[data-t-motion=없음]{--taste-intro:none}
+.wb-site[data-taste]>article[data-locked=false],.ph-frame[data-taste] .ph-el:is(:not([data-effect]),[data-effect=기본]):not(:has(.ph-lock))>.pn-content{
+  animation:var(--taste-intro,none) .38s cubic-bezier(.22,.72,.28,1)
+}
+.ph-frame.ph-app[data-taste] .ph-scroll[data-live=true]{animation:none}
+.ph-frame[data-taste][data-look]>.ph-scroll{gap:var(--taste-gap)}
+.ph-frame.ph-app[data-taste][data-look]>.ph-scroll{gap:calc(var(--taste-gap) * .55)}
+.ph-frame[data-taste=cards] .pn-content>:is(.ph-hero,.ph-times,.ph-status,.ph-detail,.pk-block:not(:has(.xp-head))){
+  border-radius:var(--p-r);background:var(--p-card);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p-ink) 9%,transparent)
+}
+.ph-frame[data-taste=cards] .pn-content>:is(.ph-detail,.ph-times,.ph-status){padding:calc(var(--taste-gap) * .75)}
+.ph-frame[data-taste=list] .ph-scroll>.ph-el+.ph-el>.pn-content{border-top:1px solid color-mix(in srgb,var(--p-ink) 10%,transparent)}
+.ph-frame[data-taste] .ph-demo .ld button.ld-btn{border-radius:var(--override-radius,var(--p-r))}
+.ph-frame[data-taste] .pn-content .ld:not([style*="--ld-pop"]){--ld-pop:var(--p-accent);--ld-contrast:var(--p-contrast)}
+.ph-frame[data-taste][data-large=true]>.ph-scroll{zoom:1.11}
+.ph-frame[data-taste][data-large=true] .pk-tabbar button{font-size:12px}
+.ph-frame[data-taste][data-large=true] .ph-nav b{font-size:20px}
+.wb-site[data-taste] .wb-copy :is(.wb-site-cta,.wb-cards>div),.wb-site[data-taste] .wb-pattern .ld .ld-btn{border-radius:var(--taste-radius)}
+.wb-site[data-taste] .wb-pattern .ld{font-family:inherit;--ld-pop:var(--accent);--ld-contrast:var(--button-text)}
+.wb-site[data-taste=list] .wb-copy .wb-cards{grid-template-columns:minmax(0,1fr);gap:0}
+.wb-site[data-taste=list] .wb-cards>div{display:flex;align-items:center;gap:16px;padding:clamp(12px,var(--gap),26px) 0;border:none;border-bottom:1px solid var(--wash);background:transparent}
+.wb-site[data-taste=list] .wb-copy .wb-cards>div{border-radius:0}
+.wb-site[data-taste][data-large=true] .wb-copy :is(p,b,.wb-site-cta){font-size:clamp(19px,2cqw,32px)}
+.wb-site[data-taste][data-large=true] header nav button{font-size:19px}
+.wb-site[data-taste][data-large=true] .wb-copy h2{font-size:clamp(32px,4.1cqw,68px)}
+.wb-site[data-taste][data-large=true] [data-type=hero] h2{font-size:clamp(39px,5.6cqw,96px)}
