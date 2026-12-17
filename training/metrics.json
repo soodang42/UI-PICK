@@ -1,0 +1,360 @@
+{
+  "metrics": {
+    "original": {
+      "top1": 9,
+      "top3": 16,
+      "ndcg5": 0.740995
+    },
+    "cosine": {
+      "top1": 23,
+      "top3": 27,
+      "ndcg5": 0.898716
+    },
+    "logistic": {
+      "top1": 21,
+      "top3": 28,
+      "ndcg5": 0.887867
+    },
+    "forest": {
+      "top1": 22,
+      "top3": 29,
+      "ndcg5": 0.904873
+    },
+    "deployed": {
+      "top1": 22,
+      "top3": 27,
+      "ndcg5": 0.884004
+    }
+  },
+  "decisions": {
+    "ranked": 23,
+    "ambiguous": 7
+  },
+  "deployed_minus_cosine": {
+    "top1_wins": 2,
+    "top1_losses": 3,
+    "top1_ci95": [
+      -0.166667,
+      0.1
+    ],
+    "ndcg5_ci95": [
+      -0.055117,
+      0.022335
+    ]
+  },
+  "out_of_fold": {
+    "train-01-bakery": {
+      "top": {
+        "original": "pro-month",
+        "cosine": "date-picker",
+        "logistic": "date-picker",
+        "forest": "date-picker",
+        "deployed": "date-picker"
+      },
+      "reason": "ranked"
+    },
+    "train-02-parcel": {
+      "top": {
+        "original": "bottom-sheet",
+        "cosine": "bottom-sheet",
+        "logistic": "bottom-sheet",
+        "forest": "bottom-sheet",
+        "deployed": "bottom-sheet"
+      },
+      "reason": "ranked"
+    },
+    "train-03-gallery": {
+      "top": {
+        "original": "pro-gallery",
+        "cosine": "pro-products",
+        "logistic": "pro-products",
+        "forest": "pro-products",
+        "deployed": "pro-products"
+      },
+      "reason": "ranked"
+    },
+    "train-04-fleet": {
+      "top": {
+        "original": "drawer",
+        "cosine": "sidebar",
+        "logistic": "sidebar",
+        "forest": "sidebar",
+        "deployed": "sidebar"
+      },
+      "reason": "ranked"
+    },
+    "train-05-lecture": {
+      "top": {
+        "original": "primary-button",
+        "cosine": "split-button",
+        "logistic": "split-button",
+        "forest": "split-button",
+        "deployed": "split-button"
+      },
+      "reason": "ranked"
+    },
+    "train-06-orchard": {
+      "top": {
+        "original": "toast",
+        "cosine": "toast",
+        "logistic": "toast",
+        "forest": "toast",
+        "deployed": "toast"
+      },
+      "reason": "ranked"
+    },
+    "train-07-theatre": {
+      "top": {
+        "original": "pro-profile",
+        "cosine": "pro-profile",
+        "logistic": "pro-profile",
+        "forest": "pro-profile",
+        "deployed": "pro-profile"
+      },
+      "reason": "ranked"
+    },
+    "train-08-water": {
+      "top": {
+        "original": "progress-bar",
+        "cosine": "progress-bar",
+        "logistic": "progress-bar",
+        "forest": "progress-bar",
+        "deployed": "progress-bar"
+      },
+      "reason": "ambiguous"
+    },
+    "train-09-hotel": {
+      "top": {
+        "original": "date-picker",
+        "cosine": "pro-month",
+        "logistic": "date-picker",
+        "forest": "pro-month",
+        "deployed": "date-picker"
+      },
+      "reason": "ambiguous"
+    },
+    "train-10-library": {
+      "top": {
+        "original": "top-banner",
+        "cosine": "snackbar",
+        "logistic": "snackbar",
+        "forest": "snackbar",
+        "deployed": "snackbar"
+      },
+      "reason": "ranked"
+    },
+    "train-11-plant": {
+      "top": {
+        "original": "pro-steps",
+        "cosine": "spinner",
+        "logistic": "spinner",
+        "forest": "spinner",
+        "deployed": "spinner"
+      },
+      "reason": "ranked"
+    },
+    "train-12-recycling": {
+      "top": {
+        "original": "flip-card",
+        "cosine": "accordion",
+        "logistic": "pro-postcard",
+        "forest": "pro-postcard",
+        "deployed": "pro-postcard"
+      },
+      "reason": "ranked"
+    },
+    "train-13-volunteer": {
+      "top": {
+        "original": "speed-dial",
+        "cosine": "split-button",
+        "logistic": "split-button",
+        "forest": "split-button",
+        "deployed": "split-button"
+      },
+      "reason": "ranked"
+    },
+    "train-14-recipe": {
+      "top": {
+        "original": "bottom-sheet",
+        "cosine": "multi-select-sheet",
+        "logistic": "multi-select-sheet",
+        "forest": "multi-select-sheet",
+        "deployed": "multi-select-sheet"
+      },
+      "reason": "ranked"
+    },
+    "train-15-pool": {
+      "top": {
+        "original": "pro-wizard",
+        "cosine": "pro-wizard",
+        "logistic": "date-picker",
+        "forest": "date-picker",
+        "deployed": "date-picker"
+      },
+      "reason": "ranked"
+    },
+    "train-16-appliance": {
+      "top": {
+        "original": "bottom-navigation",
+        "cosine": "bottom-navigation",
+        "logistic": "sidebar",
+        "forest": "sidebar",
+        "deployed": "bottom-navigation"
+      },
+      "reason": "ambiguous"
+    },
+    "train-17-ceramics": {
+      "top": {
+        "original": "pro-magazine",
+        "cosine": "pro-magazine",
+        "logistic": "pro-thumbnails",
+        "forest": "pro-magazine",
+        "deployed": "pro-magazine"
+      },
+      "reason": "ambiguous"
+    },
+    "train-18-parking": {
+      "top": {
+        "original": "pro-ticket",
+        "cosine": "pro-ticket",
+        "logistic": "pro-ticket",
+        "forest": "pro-ticket",
+        "deployed": "pro-ticket"
+      },
+      "reason": "ranked"
+    },
+    "train-19-furniture": {
+      "top": {
+        "original": "skeleton",
+        "cosine": "progress-bar",
+        "logistic": "progress-bar",
+        "forest": "progress-bar",
+        "deployed": "progress-bar"
+      },
+      "reason": "ranked"
+    },
+    "train-20-customs": {
+      "top": {
+        "original": "multi-select-sheet",
+        "cosine": "expanding-sheet",
+        "logistic": "multi-select-sheet",
+        "forest": "multi-select-sheet",
+        "deployed": "multi-select-sheet"
+      },
+      "reason": "ambiguous"
+    },
+    "train-21-quiz": {
+      "top": {
+        "original": "speed-dial",
+        "cosine": "primary-button",
+        "logistic": "primary-button",
+        "forest": "primary-button",
+        "deployed": "speed-dial"
+      },
+      "reason": "ambiguous"
+    },
+    "train-22-laundry": {
+      "top": {
+        "original": "list",
+        "cosine": "list",
+        "logistic": "list",
+        "forest": "list",
+        "deployed": "list"
+      },
+      "reason": "ranked"
+    },
+    "train-23-flower": {
+      "top": {
+        "original": "top-banner",
+        "cosine": "toast",
+        "logistic": "toast",
+        "forest": "toast",
+        "deployed": "toast"
+      },
+      "reason": "ranked"
+    },
+    "train-24-podcast": {
+      "top": {
+        "original": "sidebar",
+        "cosine": "drawer",
+        "logistic": "drawer",
+        "forest": "drawer",
+        "deployed": "drawer"
+      },
+      "reason": "ranked"
+    },
+    "train-25-fitness": {
+      "top": {
+        "original": "split-button",
+        "cosine": "speed-dial",
+        "logistic": "speed-dial",
+        "forest": "speed-dial",
+        "deployed": "speed-dial"
+      },
+      "reason": "ranked"
+    },
+    "train-26-farm": {
+      "top": {
+        "original": "waiting-queue",
+        "cosine": "spinner",
+        "logistic": "pro-steps",
+        "forest": "pro-steps",
+        "deployed": "pro-steps"
+      },
+      "reason": "ranked"
+    },
+    "train-27-textile": {
+      "top": {
+        "original": "grid",
+        "cosine": "grid",
+        "logistic": "grid",
+        "forest": "grid",
+        "deployed": "grid"
+      },
+      "reason": "ranked"
+    },
+    "train-28-postcard": {
+      "top": {
+        "original": "card",
+        "cosine": "flip-card",
+        "logistic": "flip-card",
+        "forest": "flip-card",
+        "deployed": "flip-card"
+      },
+      "reason": "ranked"
+    },
+    "train-29-concert": {
+      "top": {
+        "original": "success-state",
+        "cosine": "snackbar",
+        "logistic": "inline-notice",
+        "forest": "inline-notice",
+        "deployed": "success-state"
+      },
+      "reason": "ambiguous"
+    },
+    "train-30-astronomy": {
+      "top": {
+        "original": "drawer",
+        "cosine": "pro-bridge",
+        "logistic": "pro-bridge",
+        "forest": "bottom-navigation",
+        "deployed": "pro-bridge"
+      },
+      "reason": "ranked"
+    }
+  },
+  "requests": 30,
+  "pairs": 150,
+  "catalog_items": 140,
+  "catalog_queries": 318,
+  "catalog_pairs": 2161,
+  "preference_pairs": 215,
+  "sklearn": "1.10.0",
+  "seed": 412,
+  "inputs": {
+    "ui-catalog.json": "5cb3068c17825028883a80419ccd6fd696c5564aa0d37de083364c3359cf3b3d",
+    "train.json": "45bf00b6556a2e9ec127b86f5610f81a3785376a300d25645bf10e2ff088ca1a",
+    "labels.json": "dbb2c97cb4690876c2183d807cc27c99bc3cf38526f50b343472995868ebc7be"
+  }
+}

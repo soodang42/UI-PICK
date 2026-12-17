@@ -1,9 +1,10 @@
-import type {Action,Actor,El,Project,Role,Screen,WebPage,WebSection} from '../types'
+import type {Actor,El,Project,Role,Screen,WebPage,WebSection} from '../types'
 import {normalizeProject,newWeb} from '../project/model'
 import type {Planning,PlanItem} from './types'
+import {enrichTasks,supportedBlueprint,type Task} from './generic'
+import {isQuestPlan,withQuest} from '../quest/generate'
 
 type Side='a'|'admin'
-type Task={key:string;name:string;help:string;ui:string[];items:PlanItem[];action?:Action}
 type Rule=[string,RegExp,string,string,string[]]
 // Match capabilities, not industries. Each pattern has a live renderer on both surfaces.
 const features:Rule[]=[
@@ -48,7 +49,7 @@ const oneHand=/한\s*손|엄지|이동 중/
 const negative=/제외|없는|없이|없음|없고|빼고|금지|안 쓰|불필요|하지 않|생략/
 const staff=/관리자|운영자|운영진|판매자|담당자|어드민|승인 관리|검수|재고 관리|정산|승인 처리/
 const client=/고객용|사용자용|일반 이용자|구매자|신청자|내 예약/
-const tasksFor=(planning:Planning,side:Side)=>{
+const tasksFor=(planning:Planning,side:Side,projectName:string)=>{
   const admin=side==='admin'
   const confirmed=planning.items.filter(i=>i.status==='confirmed'&&i.kind!=='exclude')
   const banned=planning.items.filter(i=>i.status==='excluded'&&i.kind!=='exclude'||i.kind==='exclude'&&i.status==='confirmed')
@@ -99,13 +100,26 @@ const tasksFor=(planning:Planning,side:Side)=>{
   if(admin&&!tasks.size&&planning.role==='both'&&!banned.some(i=>/관리/.test(i.text))){
     put({key:'manage',name:'처리할 업무',help:'처리할 항목을 선택하고 한 번에 정리하세요.',ui:['batch-inbox'],items:confirmed.filter(i=>i.kind==='role')})
   }
-  return [...tasks.values()]
+  const original=[...tasks.values()]
+  if(!admin&&isQuestPlan(planning)){
+    // The dedicated planner already owns its mission form, growth and week.
+    // Keep independent requests like messages or a separate diary.
+    return original.filter(task=>{
+      if(task.key.startsWith('custom-'))return !/미션|퀘스트|게임|레벨|캐릭터|보상|습관|할\s*일|경험치/.test(task.name)
+      if(!['note','stats','history','date'].includes(task.key))return true
+      return task.items.some(i=>!/미션|퀘스트|습관|할\s*일|경험치|성장|달성률|주간 기록|활동 기록|체크리스트/.test(i.text)||
+        /일기|식단|독서|운동|메모|업무|약속|시험/.test(i.text))
+    })
+  }
+  return enrichTasks(planning,admin,original,features,forbidden,projectName)
 }
 
 const title=(label:string)=>({type:'title',label,action:'none' as const})
 const note=(label:string)=>({type:'detail',label,action:'none' as const})
 const jump=(label:string,target:string,primary=false)=>({type:primary?'button':'link',label,target,action:'navigate' as const})
 const block=(type:string,label:string,id:string):El=>({id,type,label,action:'demo'})
+const suffix=(index:number,target?:string,tag?:string)=>target?'to-'+target:tag?.startsWith('preview:')?'quick':
+  tag?.startsWith('blueprint:')?'extra-'+tag.slice(10):index
 const space=(value:string)=>value.replace(/\s+/g,' ').trim()
 const distinct=<T,>(items:T[])=>Array.from(new Set(items))
 function keepOrder<T extends {id:string}>(current:T[],generated:T[]){
@@ -116,6 +130,7 @@ function keepOrder<T extends {id:string}>(current:T[],generated:T[]){
 export function buildPlanned(base:Project,plan:Planning,regenerate=false):Project{
   const items=plan.items.map(item=>({...item,screenIds:[] as string[]}))
   const planning={...plan,items}
+  if(!supportedBlueprint(plan.blueprint))delete planning.blueprint
   const active=items.filter(item=>item.status==='confirmed'&&item.kind!=='exclude')
   const purpose=space(active.find(i=>i.kind==='purpose')?.text||base.name).slice(0,150)
   const conditions=active.map(i=>i.text).join(' ')
@@ -135,7 +150,7 @@ export function buildPlanned(base:Project,plan:Planning,regenerate=false):Projec
     const admin=side==='admin'
     const group:Actor[]=admin?['admin']:base.roles.some(r=>r.id==='b')?['a','b']:['a']
     roles.push(...group.map(id=>({id,name:admin?'관리자':group.length>1?'고객 '+id.toUpperCase():'고객'})))
-    const tasks=tasksFor(planning,side)
+    const tasks=tasksFor(planning,side,base.name)
     const home=admin?'관리자 홈':'홈'
     const signIn=plan.auth==='required'&&!items.some(i=>i.kind==='exclude'&&i.status==='confirmed'&&/로그인/.test(i.text))
     const prefix='plan-app-'+side+'-',site='plan-web-'+side+'-'
@@ -151,7 +166,7 @@ export function buildPlanned(base:Project,plan:Planning,regenerate=false):Projec
           if(large){style.size=el.type==='title'?26:18;if(control)style.height=52}
           if(reachable&&control)style.height=52
           if(still)style.motion='없음'
-          return {...el,id:id+'-'+(el.target?'to-'+el.target:n),...(Object.keys(style).length?{style}:{}),
+          return {...el,id:id+'-'+suffix(n,el.target,el.tag),...(Object.keys(style).length?{style}:{}),
             ...(reachable&&el.type==='button'&&el.action!=='approve'?{zone:'bottom'}:{})}
         })
         screens.push({id,name,roles:group,elements})
@@ -159,7 +174,7 @@ export function buildPlanned(base:Project,plan:Planning,regenerate=false):Projec
       }
       if(web){
         const id=site+key
-        pages.push({id,name,roles:group,sections:sections.map((s,n)=>({...s,id:id+'-'+(s.target?'to-'+s.target:n)}))})
+        pages.push({id,name,roles:group,sections:sections.map((s,n)=>({...s,id:id+'-'+suffix(n,s.target,s.pattern?.tag)}))})
         ids.push(id)
       }
       if(key!=='login'&&signIn)auth.push(...ids)
@@ -173,26 +188,36 @@ export function buildPlanned(base:Project,plan:Planning,regenerate=false):Projec
       jump(proceed,homeId,true)
     ],[{kind:'hero',title:roleName+' 로그인',body:'계정 입력 없이 로그인 흐름을 확인할 수 있어요.',button:proceed,target:homePage}],
       active.filter(i=>/로그인|인증/.test(i.text)))
-    const intro=admin?'처리할 업무를 선택해 현황을 확인하세요.':first?.help||purpose
+    const controlsFor=(task:Task,owner:string)=>{
+      return task.ui.flatMap((pattern,n):El[]=>{
+        if(task.action==='approve'&&pattern==='batch-inbox')return []
+        const type=pattern==='pro-month'&&reachable?'pro-dates':pattern
+        if(type!==pattern&&task.ui.includes(type))return []
+        const extra=task.extras?.includes(pattern)
+        const el=block(type,task.labels?.[n]||task.name,site+owner+'-pattern-'+(extra?pattern:n))
+        if(extra)el.tag='blueprint:'+pattern
+        if(large||still||reachable)el.style={...(large?{scale:125}:reachable?{scale:110}:{}),...(still?{motion:'없음'}:{})}
+        return [el]
+      })
+    }
+    const quick=first?.quick?controlsFor(first,'home').slice(0,1).map(el=>({...el,label:first.intent?first.name:el.label,
+      tag:'preview:'+first.key+(first.intent?'|'+first.intent+'|'+el.type:'')})):[]
+    const intro=admin&&!quick.length?'처리할 업무를 선택해 현황을 확인하세요.':first?.help||purpose
+    const homeSources=active.filter(i=>['purpose','role','audience','preference','environment','device'].includes(i.kind)||/^(홈|메인|대시보드)$/.test(clean(i.text))||/^로그인 · /.test(i.text)&&!signIn)
     add('home',home,[
-      title(base.name),note(intro),
-      ...tasks.map((task,i)=>jump(task.name,prefix+task.key,i===0))
+      title(base.name),note(intro),...quick,
+      ...tasks.map((task,i)=>jump(task.button||task.name,prefix+task.key,i===0))
     ],[
-      {kind:'hero',title:admin?base.name+' 관리':base.name,body:intro,...first?{button:first.name,target:site+first.key}:{}},
-      ...tasks.slice(1).map(task=>({kind:'text' as const,title:task.name,body:task.help,button:'바로가기',target:site+task.key})),
+      {kind:'hero',title:admin?base.name+' 관리':base.name,body:intro,...first?{button:first.button||first.name,target:site+first.key}:{}},
+      ...quick.map(pattern=>({kind:'pattern' as const,title:'',body:'',pattern})),
+      ...tasks.slice(1).map(task=>({kind:'text' as const,title:task.name,body:task.help,button:task.button||'바로가기',target:site+task.key})),
       {kind:'footer',title:base.name,body:roleName+'용'}
-    ],active.filter(i=>['purpose','role','audience','preference','environment','device'].includes(i.kind)||/^(홈|메인|대시보드)$/.test(clean(i.text))||/^로그인 · /.test(i.text)&&!signIn))
+    ],quick.length?[...homeSources,...(first.quickItems||first.items)]:homeSources)
     for(const [index,task] of tasks.entries()){
       const next=tasks[index+1]
       if(task.action==='approve')approval=true
       featureNames.push(task.name)
-      const patterns=task.action==='approve'?[]:task.ui
-      const controls=patterns.map((type,n)=>{
-        if(type==='pro-month'&&reachable)type='pro-dates'
-        const el=block(type,task.name,site+task.key+'-pattern-'+n)
-        if(large||still||reachable)el.style={...(large?{scale:125}:reachable?{scale:110}:{}),...(still?{motion:'없음'}:{})}
-        return el
-      })
+      const controls=controlsFor(task,task.key)
       const actions:Omit<El,'id'>[]=task.action?[{type:'status',label:task.name,action:'none'},
         {type:'button',action:task.action,label:task.action==='approve'?'승인하기':task.action==='cancel'?'취소하기':task.name+' 제출'}]:[]
       if(task.action==='approve')actions.push({type:'link',action:'reject',label:'거절하기'})
@@ -202,12 +227,12 @@ export function buildPlanned(base:Project,plan:Planning,regenerate=false):Projec
       }))
       add(task.key,task.name,[
         title(task.name),note(task.help),...controls,...actions,
-        ...(next?[jump(next.name,prefix+next.key)]:[]),jump(home+'으로',homeId)
+        ...(next?[jump(next.button||next.name,prefix+next.key)]:[]),jump(home+'으로',homeId)
       ],[
         {kind:'text',title:task.name,body:task.help},
         ...controls.map(pattern=>({kind:'pattern' as const,title:'',body:'',pattern})),
         ...webActions,
-        {kind:'cta',title:next?.name||home,body:'',button:next?'다음으로':home+'으로',target:next?site+next.key:homePage},
+        {kind:'cta',title:next?.name||home,body:'',button:next?next.button||'다음으로':home+'으로',target:next?site+next.key:homePage},
         ...(next?[{kind:'footer' as const,title:base.name,body:'',button:home+'으로',target:homePage}]:[])
       ],task.key==='request'?[...task.items,...active.filter(i=>/^신청 처리 · /.test(i.text))]:task.items)
     }
@@ -217,16 +242,24 @@ export function buildPlanned(base:Project,plan:Planning,regenerate=false):Projec
     ||!!s.roles&&!s.roles.some(id=>roles.some(r=>r.id===id)))
   const inactive=regenerate?[...base.screens,...base.web?.pages||[]].filter(blocked).map(s=>s.id):[]
   const ids=new Set(inactive)
+  // Retire only the generated preview of a removed screen. User-added
+  // controls, locked previews and previews of reordered screens stay put.
+  const keepControl=(id:string,parent:string,fresh:{id:string}[],el?:El,locked=false)=>{
+    if(!el||locked||el.locked||typeof el.tag!=='string')return true
+    if(el.tag.startsWith('blueprint:')&&id===parent+'-extra-'+el.tag.slice(10))return fresh.some(e=>e.id===id)
+    return id!==parent+'-quick'||!parent.endsWith('-home')||!el.tag.startsWith('preview:')||
+      !ids.has(parent.slice(0,-4)+el.tag.slice(8).split('|')[0])
+  }
   const restore=<T extends {id:string}>(old:T[],fresh:T[])=>regenerate?keepOrder(old,fresh):fresh
   const existing=regenerate?base.screens:[]
   const placed=app?restore(existing,screens).map(s=>{
     const fresh=screens.find(f=>f.id===s.id)
-    return fresh&&fresh!==s?{...s,elements:keepOrder(s.elements,fresh.elements)}:s
+    return fresh&&fresh!==s?{...s,elements:keepOrder(s.elements.filter(e=>keepControl(e.id,s.id,fresh.elements,e)),fresh.elements)}:s
   }):[{id:'home',name:'홈',roles:roles.map(r=>r.id),elements:[]}]
   const prior=base.web??newWeb(base)
   const sites=web?restore(prior.pages,pages).map(page=>{
     const fresh=pages.find(f=>f.id===page.id)
-    return fresh&&fresh!==page?{...page,sections:keepOrder(page.sections,fresh.sections)}:page
+    return fresh&&fresh!==page?{...page,sections:keepOrder(page.sections.filter(s=>keepControl(s.id,page.id,fresh.sections,s.pattern,s.locked)),fresh.sections)}:page
   }):[]
   const journey=distinct([...(regenerate?base.journey||[]:[]),...placed.map(s=>s.id)]).filter(id=>!ids.has(id)&&placed.some(s=>s.id===id))
   const names=distinct((app?placed:sites).filter(s=>!ids.has(s.id)).map(s=>s.name))
@@ -243,5 +276,5 @@ export function buildPlanned(base:Project,plan:Planning,regenerate=false):Projec
       exceptions:active.filter(i=>i.kind==='exception').map(i=>i.text),optional:[],question:'',
       ui:distinct([...screens.flatMap(s=>s.elements.filter(e=>e.action==='demo').map(e=>e.type)),...pages.flatMap(p=>p.sections.flatMap(s=>s.pattern?[s.pattern.type]:[]))]),
       cautions:inactive.length?['제외된 화면은 편집용으로 보존하고 실행에서 숨겼어요.']:[]}}
-  return normalizeProject(result)
+  return normalizeProject(withQuest(result,base,regenerate))
 }

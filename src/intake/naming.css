@@ -1,0 +1,15 @@
+.nm-form{display:grid;gap:16px;padding:20px 24px 24px;font-size:14px}
+.nm-form p{margin:0;line-height:1.55}
+.nm-form>div,.nm-form footer{display:flex;flex-wrap:wrap;gap:8px}
+.nm-form>div button{display:inline-flex;align-items:center;gap:5px;padding:9px 14px;border-radius:18px;font-weight:650;background:var(--wash,#eff3ff);color:#284bb3}
+.nm-form>div button[aria-pressed=true]{background:#2757ef;color:white}
+.nm-form label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:650}
+.nm-form input{width:100%;flex-basis:100%}
+.nm-form small{line-height:1.6;opacity:.78}
+.nm-form footer{justify-content:end}
+.nm-rescue{display:flex;align-items:center;gap:12px;background:#f0f5ff;color:#163985;padding:8px 16px;font-size:14px;justify-content:center;border-bottom:1px solid #cedaff;line-height:1.4}
+.nm-rescue>button{flex-shrink:0}
+.nm-rescue>span{font-weight:620}
+.nm-rescue small{font-size:12px;margin-left:10px}
+[data-theme=dark] .nm-rescue{background:#1a2e50;color:#c2d4ff;border-color:#2a4064}
+@media(max-width:780px){.nm-rescue{gap:6px;font-size:12px;padding:6px 8px}.nm-rescue small{display:none}.nm-rescue .btn.small{font-size:12px;padding-inline:8px}}

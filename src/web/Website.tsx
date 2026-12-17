@@ -5,6 +5,11 @@ import {ArrowRight, ArrowUpRight, Boxes, Compass, Layers, Lock, Pencil, Plus, Sp
 import type {Project, WebDesign, WebLayout, WebPage} from '../types'
 import {buttonText, patternName, WebPattern} from './WebPattern'
 import {webAction} from '../planning/access'
+import {isQuestBlock} from '../quest/generate'
+import {QuestBlock} from '../quest/QuestBlock'
+import {Avatar} from '../character/Avatar'
+import {Delivery,isDeliveryBlock} from '../planning/Delivery'
+import {Niche,isNicheBlock} from '../planning/Niche'
 
 export function visibleColumns({width, gutter, gap, columns}:WebLayout) {
   const fit=Math.floor((width-2*gutter+gap)/(120+gap))
@@ -75,7 +80,8 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
       if(running&&p.planning&&s.target&&p.planning.inactive?.includes(s.target)&&!p.routeSettings?.external.includes(s.id))return null
       const accent=s.accent||p.design.accent
       const active=!running&&s.id===selected
-      const button=buttonText(s)
+      const quest=isQuestBlock(s.pattern)
+      const button=quest?'':buttonText(s)
       const copy=!!(s.title||s.body||button)
       const follow=(event:MouseEvent)=>{
         if(s.target||p.routeSettings?.external.includes(s.id)||p.planning&&webAction(s.pattern))navigate(s.target||page.id,s.id)
@@ -108,8 +114,14 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
           {button&&(running?<button className="wb-site-cta" onClick={follow}>{button}<ArrowRight size={20}/></button>:
             <span className="wb-site-cta" data-wb-field="button">{button}<ArrowUpRight size={20}/></span>)}
         </div>}
-        {s.pattern&&<WebPattern project={p} section={s} layout={layout} running={running} follow={follow}/>}
-        {s.kind==='hero'&&<Artwork/>}
+        {s.pattern&&(s.pattern.tag==='avatar'&&s.pattern.type==='card'&&p.avatar?<div className="av-piece"><Avatar spec={p.avatar}/></div>:
+          isNicheBlock(p,s.pattern)?<div className="wb-quest" inert={!running}><Niche p={p} el={s.pattern} live={running}/></div>:
+          isDeliveryBlock(p,s.pattern)?<div className="wb-quest" inert={!running}><Delivery p={p} el={s.pattern} live={running}/></div>:quest?
+          <div className="wb-quest" inert={!running} style={{zoom:(s.pattern.style?.scale||100)/100}}>
+            <QuestBlock p={s.accent?{...p,design:{...p.design,accent:s.accent}}:p}
+              el={{...s.pattern,target:s.target}} live={running} go={id=>navigate(id,s.id)}/>
+          </div>:<WebPattern project={p} section={s} layout={layout} running={running} follow={follow}/>)}
+        {s.kind==='hero'&&(p.avatar?<div className="av-hero"><Avatar spec={p.avatar}/></div>:<Artwork/>)}
       </article>
     })}
   </div>

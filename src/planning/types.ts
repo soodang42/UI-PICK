@@ -9,8 +9,17 @@ export type PlanItem={
 }
 export type Topic='role'|'auth'|'audience'|'environment'|'feature'|'approval'
 export type PlanQuestion={topic:Topic;prompt:string;options:string[];tip:string;fromAI?:boolean}
+export type Blueprint={
+  name:string
+  accent?:string
+  avatar?:import('../character/model').AvatarSpec|null
+  screens:{title:string;description:string;action:string;pattern:string;role:'customer'|'admin'|'both';components?:{pattern:string;label:string}[]}[]
+}
 export type Planning={
   items:PlanItem[];role:'customer'|'admin'|'both';auth:'required'|'guest'|'later'
   questions?:PlanQuestion[];deferred?:Topic[];answers?:Partial<Record<Topic,string>>
   model?:string;summary?:string;inactive?:string[]
+  blueprint?:Blueprint
+  intent?:string
+  manualIntent?:string
 }

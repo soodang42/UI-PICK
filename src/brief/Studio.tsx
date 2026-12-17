@@ -11,6 +11,8 @@ import {cardOption} from '../screens/blocks'
 import {makeOptions,resolve} from './compose'
 import type {Model} from './compose'
 import './brief.css'
+import {Avatar} from '../character/Avatar'
+import {wantsAvatar,parseAvatar,placeAvatar} from '../character/model'
 
 type Props={p:Project;screen?:Screen;commit:Commit;finish:(s:string)=>void}
 function Option({model,active,index,select,run,apply}:{model:Model;active:boolean;index:number;select:()=>void;run:(p:Project)=>void;apply:(p:Project)=>void}){
@@ -68,8 +70,11 @@ function Studio({p,screen,commit,finish,close}:Props&{close:()=>void}){
  }
  const hints=brief.labels.length?brief.labels:['프로젝트 분위기','화면 목적']
  const pending=intake.busy||merged!==query
+ const avatar=wantsAvatar(merged)?parseAvatar(merged,p.avatar):undefined
  return <Dialog title="말로 디자인 만들기" close={close} width={1000}>
   <div className="bf" {...intake.drop}>
+   {avatar&&<div className="av-brief"><Avatar spec={avatar}/><b>요청한 캐릭터</b>
+    <button className="btn primary small" onClick={()=>{commit(placeAvatar(p,avatar),'캐릭터 적용');close()}}>캐릭터만 적용</button></div>}
    <div className="bf-input"><textarea rows={2} value={text} onChange={e=>edit(e.target.value)}  aria-label="디자인 요청" placeholder={files.length?"첨부한 내용에 더할 요청이 있다면 적어 주세요.":examples[0]} onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.nativeEvent.isComposing){e.preventDefault();send(merged)}}}/>
     {intake.button}<button className="btn primary" disabled={intake.busy||!merged} onClick={()=>send(merged)}><WandSparkles size={15}/>시안 3개 만들기</button>
    </div>

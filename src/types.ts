@@ -27,6 +27,7 @@ export type DesignEvent = {
  roles:Actor[]; stateId:string; testId:string; changeId:string
 }
 export type Project = {
+ avatar?:import('./character/model').AvatarSpec
  routeSettings?:{ends:string[];external:string[];auth:string[]}
  taste?:Taste
  planning?:import('./planning/types').Planning

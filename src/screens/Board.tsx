@@ -9,10 +9,13 @@ import {changeOrder,ordered,suggestFlow,generateFlow,removalPlan,removePage,dupl
 import {buildPlanned} from '../planning/generate'
 import {getScene} from './spec'
 import {Dialog} from '../Home'
+import {Naming} from '../intake/Naming'
+import {applyName} from '../intake/names'
+import {CharacterButton} from '../character/Editor'
 import './board.css'
 type BoardProps={p:Project;update:Commit;edit:(id:string)=>void;watch:(id:string)=>void;pick:(id:string)=>void;insert:(at:number)=>void;undo:()=>void;redo:()=>void;canUndo:boolean;canRedo:boolean;highlight?:string;reveal:(id:string)=>void}
 export function Board({p,update,edit,watch,pick,insert,undo,redo,canUndo,canRedo,highlight,reveal}:BoardProps){
- const list=ordered(p),{title,why}=suggestFlow(p)
+ const list=ordered(p),{why}=suggestFlow(p)
  const [drag,dragging]=useState(''),[over,target]=useState(''),[pending,remove]=useState<Screen>(),[ask,restore]=useState(false)
  const [rename,name]=useState<Screen>(),[label,set]=useState('')
  const [redirect,setRedirect]=useState('')
@@ -27,6 +30,7 @@ export function Board({p,update,edit,watch,pick,insert,undo,redo,canUndo,canRedo
  const ids=list.map(s=>s.id)
  const home=list.find(s=>s.id==='app-feed')??list.find(s=>s.id===p.selectedScreen)??list[0]
  const [more,showMore]=useState(false)
+ const [naming,showNaming]=useState(false)
  const move=(id:string,to:number)=>{
   if(to<0||to>=ids.length||ids.indexOf(id)===to)return
   const next=ids.filter(s=>s!==id)
@@ -37,8 +41,12 @@ export function Board({p,update,edit,watch,pick,insert,undo,redo,canUndo,canRedo
  return <section className="fl-board">
   <div className="fl-head">
    <div>
-    <span className="fl-kicker"><Sparkles size={14}/>{p.journeyName||title}</span>
-    <h1>내 앱 화면 <span>{list.length}개</span></h1>
+    <button className="fl-kicker nm-choose" title="이름 추천" aria-label="이름 추천" onClick={()=>showNaming(true)}>
+      {!p.planning&&p.journeyName&&p.journeyName!==p.name&&<span>{p.journeyName} · </span>}{p.name}<PenLine size={13}/>
+    </button>
+    {naming&&<Naming p={p} close={()=>showNaming(false)} save={name=>update(applyName(p,name),'프로젝트 이름 변경')}/>}
+      <h1>내 앱 화면 <span>{list.length}개</span></h1>
+      {p.planning&&<small className="nm-provenance">{p.source}</small>}
    </div>
    <div className="fl-actions">
     <button className="btn" onClick={()=>watch(ids[0])}><Play size={15}/>처음부터 체험</button>
@@ -48,6 +56,7 @@ export function Board({p,update,edit,watch,pick,insert,undo,redo,canUndo,canRedo
   <div className="fl-bar">
    <button className="btn fl-add" onClick={()=>insert(list.length)}><Plus size={16}/>화면 추가</button>
    <BriefButton p={p} commit={update} finish={edit}/>
+   <CharacterButton p={p} commit={update}/>
    <div className="u-spacer"/>
    <button className="fl-more-tools" aria-expanded={more} aria-controls="fl-optional" onClick={()=>showMore(!more)}><SlidersHorizontal size={15}/>더보기</button>
    {(canUndo||canRedo)&&<>

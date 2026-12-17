@@ -21,7 +21,11 @@ export const originalText=(p:Project)=>p.typedIdea??p.idea
 export function briefName(idea:string){
  const explicit=idea.match(/^[ \t#>*-]*(?:앱|웹사이트|사이트|웹|서비스|프로젝트)[ \t]*(?:이름|명)[ \t*]*[:：=][ \t*]*([^\n\r]{1,45})[ \t]*$/m)
  const heading=idea.match(/^#[ \t]+([^\n\r]{1,42}?)[ \t]+(?:앱[ \t]+|서비스[ \t]+|프로젝트[ \t]+)?(?:기획서|요구사항[ \t]*정의서|PRD)(?:[ \t]+v?[\d.]+)?[ \t]*$/mi)
- const name=(explicit?.[1]||heading?.[1]||'').replace(/[*_\x60]/g,'').trim()
+ const given=idea.match(/(?:앱|웹사이트|사이트|웹|서비스|프로젝트|어플)\s*(?:이름|명)(?:은|는|을|를|이|으로)?\s*[:：=]?\s*['"“‘「〈《]([^'"”’」〉》\n]{1,32})['"”’」〉》]/)
+ const named=idea.match(/['"“‘「〈《]([^'"”’」〉》\n]{1,32})['"”’」〉》]\s*(?:이?라는|이?라고\s*하는)\s*(?:이름의?\s*)?(?:앱|어플|사이트|웹|서비스|프로젝트)/)
+ const natural=idea.match(/(?:앱|사이트|웹|서비스|프로젝트|어플)\s*(?:이름|명)(?:은|는|을|를|이)\s+([\p{L}\p{N}._-]{1,24}?)(?:으?로\s*(?:해|하|정|지|만들|할)|(?:이야|야|입니다|이고|이구|인데|로)?\s*(?:[.,!?\n]|$))/u)
+ const name=(given?.[1]||explicit?.[1]||heading?.[1]||named?.[1]||natural?.[1]||'').replace(/[*_\x60]/g,'').trim()
+ if(/^(추천|알아서|자동|추천해|정해|미정|없음|아직|나중에|정하지|정해줘|추천해줘|몰라|정해진)/.test(name))return ''
  return name&&!/^(서비스|앱|모바일|프로젝트|화면|디자인|통합|기능|최종|상세|전체|신규|간단한|나의)$/.test(name)?name:''
 }
 export const introduction=(idea:string)=>idea.trimStart().slice(0,260).split(/[\r\n]/)[0].replace(/^[#>*\s-]+|\*\*/g,'').trim()

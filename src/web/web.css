@@ -121,6 +121,9 @@
   min-height:86px;transition:box-shadow .16s;
 }
 .wb-site article[role=button]{cursor:pointer}
+.wb-site article[data-type=pattern]:has(>.wb-quest){min-height:0;padding:12px min(var(--gutter),6cqw);display:block}
+.wb-site .wb-quest{width:100%;max-width:720px;margin:auto}
+.wb-site .wb-quest[inert]{pointer-events:none}
 .wb-site article[role=button][data-locked=false] [data-wb-field]:hover{
   outline:2px dashed #5a83f5;outline-offset:5px;border-radius:5px;cursor:text
 }

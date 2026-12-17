@@ -17,9 +17,11 @@
 .home-compose .ip-write textarea::placeholder{font-weight:440}
 .home-tools{display:flex;gap:18px;align-items:center}
 .home-tools small{color:var(--danger)}
-.home-tools .btn.large{padding:0 20px;gap:8px;font-size:15px;border-radius:13px;height:47px}
-.home-tools .btn.large svg:last-child{margin-left:4px;transition:translate .2s}
-.home-tools .btn:hover svg:last-child{translate:3px 0}
+.home-tools .btn.large{padding:0 20px;gap:10px;font-size:15px;border-radius:13px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  :root:not([data-motion=off]) .home-tools .btn.large svg{transition:translate .2s var(--ease)}
+  :root:not([data-motion=off]) .home-tools .btn.large:hover:not(:disabled) svg{translate:3px 0}
+}
 .home-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .home-chips{margin-top:21px;display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 .home-chips button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--panel);border:1px solid var(--line);box-shadow:0 2px 4px #35486f04;padding:0 15px;min-height:37px;border-radius:30px;font-weight:520;color:color-mix(in srgb,var(--text) 66%,var(--muted));font-size:14px}

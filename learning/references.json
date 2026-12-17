@@ -1,0 +1,172 @@
+[
+  {
+    "label": "observation",
+    "text": "iNaturalist · 아이내추럴리스트처럼 들에서 만난 곤충과 들꽃을 찍어 발견한 장소와 남기고 이름을 같이 알아봐요.",
+    "source": "https://www.inaturalist.org/pages/about"
+  },
+  {
+    "label": "observation",
+    "text": "Merlin Bird ID · 멀린 버드 아이디 같은 새소리 기록장. 눈앞에 보이지 않는 새도 지저귀는 소리로 종을 추려 줘.",
+    "source": "https://merlin.allaboutbirds.org/"
+  },
+  {
+    "label": "craft",
+    "text": "Ravelry · 래블리처럼 남은 털실과 코바늘을 기록하고 다음에 만들 작품에 쓰일 도안을 모아둘래요.",
+    "source": "https://www.ravelry.com/about"
+  },
+  {
+    "label": "craft",
+    "text": "My Row Counter · 마이 로우 카운터 같은 대바늘 작업 도우미. 뜨던 목도리와 가디건마다 끝낸 단수와 줄이는 코 수를 따로 세고 싶다.",
+    "source": "https://rowcounterapp.com/"
+  },
+  {
+    "label": "collection",
+    "text": "LibraryThing · 라이브러리씽처럼 집에 보유한 책들을 나만의 서가에 등록해서 같은 책을 가진 사람을 찾고 싶어.",
+    "source": "https://www.librarything.com/about"
+  },
+  {
+    "label": "practice",
+    "text": "Modacity · 모다시티를 참고한 음악 레슨 노트야. 메트로놈을 켜고 한 곡을 녹음한 다음 부족한 부분을 적게 해줘.",
+    "source": "https://www.modacity.co/"
+  },
+  {
+    "label": "practice",
+    "text": "Tunefox · 튠폭스같이 밴조나 만돌린으로 곡을 배우고 짧은 연주 패턴을 따라 칠 수 있도록 하고 싶어.",
+    "source": "https://www.tunefox.com/"
+  },
+  {
+    "label": "inventory",
+    "text": "Grocy · 그로시처럼 집에서 쓰는 생필품마다 최소 수량을 정해 놓고 부족하면 장보기 목록에 올려줘.",
+    "source": "https://grocy.info/"
+  },
+  {
+    "label": "care",
+    "text": "Planta · 플란타같이 화분마다 물 주는 주기와 비료 줄 날짜가 다른 걸 기억해 줘. 식물별로 일정을 보고 싶어.",
+    "source": "https://getplanta.com/"
+  },
+  {
+    "label": "care",
+    "text": "11pets · 일레븐펫처럼 반려동물 여러 마리의 미용 이력과 동물병원 방문일을 한 마리씩 관리하고 싶어요.",
+    "source": "https://www.11pets.com/en"
+  },
+  {
+    "label": "maintenance",
+    "text": "Fuelly · 퓨얼리처럼 차마다 넣은 연료와 주행거리를 적고 실제 연비 변화를 살피는 차량 관리 도구.",
+    "source": "https://www.fuelly.com/"
+  },
+  {
+    "label": "garden",
+    "text": "GrowVeg · 그로우베지처럼 주말농장 텃밭에서 어떤 채소를 어느 구역에 심을지 미리 배치를 설계해줘.",
+    "source": "https://www.growveg.com/garden-planner-intro.aspx"
+  },
+  {
+    "label": "meal",
+    "text": "Paprika Recipe Manager · 파프리카 레시피 매니저를 참고해서 먹고 싶은 요리법을 저장하고 한 주의 메뉴와 장 볼 목록을 만들래.",
+    "source": "https://www.paprikaapp.com/"
+  },
+  {
+    "label": "sleep",
+    "text": "Sleep Cycle · 슬립사이클처럼 내가 자는 시간대와 매일 기상하는 리듬을 돌아보게 해 줘.",
+    "source": "https://www.sleepcycle.com/"
+  },
+  {
+    "label": "exercise",
+    "text": "RunningAHEAD · 러닝어헤드 느낌의 달리기 훈련 일지. 뛴 거리와 시간을 쌓아 다음 달 훈련까지 계획하고 싶다.",
+    "source": "https://www.runningahead.com/"
+  },
+  {
+    "label": "note",
+    "text": "Obsidian · 옵시디언처럼 다른 사람에게 보여주지 않을 생각과 아이디어를 나만의 노트에 정리하려고 해.",
+    "source": "https://obsidian.md/"
+  },
+  {
+    "label": "finance",
+    "text": "YNAB · 와이냅같이 들어온 돈을 미리 항목마다 나눠 한도 안에서 소비하도록 관리하는 예산 앱이 필요해요.",
+    "source": "https://www.ynab.com/"
+  },
+  {
+    "label": "inventory",
+    "text": "Zoho Inventory · 조호 인벤토리 같은 작은 가게용 입출고 장부. 거래하는 품목별로 남은 상품 수량을 파악하고 싶어.",
+    "source": "https://www.zoho.com/inventory/"
+  },
+  {
+    "label": "travel",
+    "text": "TripIt · 트립잇처럼 흩어진 비행편과 숙소 정보를 날짜순 여행 일정 하나로 묶어 보고 싶다.",
+    "source": "https://www.tripit.com/web"
+  },
+  {
+    "label": "routine",
+    "text": "Habitify · 해비티파이처럼 아침부터 저녁까지 반복하는 습관별로 실천 여부를 체크하고 목표에 가까워지는지 확인해요.",
+    "source": "https://www.habitify.me/"
+  },
+  {
+    "label": "quest",
+    "text": "Finch · 핀치처럼 나를 위한 작은 일을 해낼 때마다 가상의 동물 친구가 무럭무럭 자라면 좋겠어.",
+    "source": "https://www.finchcare.com/"
+  },
+  {
+    "label": "study",
+    "text": "Anki · 안키처럼 잘 외워지지 않는 카드만 더 자주 보여 주고 이미 아는 단어는 가끔 복습하는 학습 도구.",
+    "source": "https://apps.ankiweb.net/"
+  },
+  {
+    "label": "diary",
+    "text": "Day One · 데이원 느낌으로 나만 아는 하루의 작은 순간을 글로 쓰고 예전 날짜의 글도 다시 읽고 싶어.",
+    "source": "https://dayoneapp.com/"
+  },
+  {
+    "label": "collection",
+    "text": "Backloggd · 백로그드처럼 지금까지 사 둔 게임과 나중에 플레이할 작품을 구분하고 별점을 매길 수 있으면 해.",
+    "source": "https://www.backloggd.com/"
+  },
+  {
+    "label": "reading",
+    "text": "Goodreads · 굿리즈처럼 읽고 싶은 책을 고르고 독서 후 감상을 정리해서 취향이 비슷한 사람에게 책을 추천해.",
+    "source": "https://www.goodreads.com/about/us"
+  },
+  {
+    "label": "travel",
+    "text": "BringFido · 브링파이도처럼 반려견과 여행을 갈 때 함께 묵을 숙소와 들를 수 있는 곳을 한눈에 모아 보고 싶어.",
+    "source": "https://www.bringfido.com/"
+  },
+  {
+    "label": "practice",
+    "text": "Setlist Helper · 셋리스트 헬퍼처럼 밴드 공연을 준비하는 멤버들이 합주할 곡 순서를 정하고 가사를 확인하려고 해요.",
+    "source": "https://www.setlisthelper.com/"
+  },
+  {
+    "label": "inventory",
+    "text": "Sortly · 소틀리처럼 창고 자재 목록과 현재 보관 수량을 보기 쉽게 정리해주는 서비스.",
+    "source": "https://www.sortly.com/"
+  },
+  {
+    "label": "music",
+    "text": "BandLab · 밴드랩처럼 여러 명이 트랙을 녹음하고 믹싱한 음악을 같이 만들어서 공개하고 싶어요.",
+    "source": "https://www.bandlab.com/"
+  },
+  {
+    "label": "maintenance",
+    "text": "ProBikeGarage · 프로바이크개러지처럼 자전거를 타고 난 뒤 체인과 타이어 등 부품별 사용량을 쌓아서 교체 시기를 알려 줘.",
+    "source": "https://www.probikegarage.com/"
+  },
+  {
+    "label": "maintenance",
+    "text": "HomeZada · 홈자다처럼 집안 설비별로 점검할 날짜를 관리하고 보수할 일을 일정으로 적어 놓고 싶어.",
+    "source": "https://www.homezada.com/"
+  },
+  {
+    "label": "collection",
+    "text": "hobbyDB · 하비디비 같은 취미용 소장 목록. 내 진열장에 있는 한정판 피규어를 제품별로 관리하고 싶어요.",
+    "source": "https://www.hobbydb.com/"
+  },
+  {
+    "label": "observation",
+    "text": "Geocaching · 지오캐싱처럼 좌표를 보고 야외에서 숨겨진 물건을 찾고 발견한 날과 장소를 기록하는 탐험 수첩.",
+    "source": "https://www.geocaching.com/play"
+  },
+  {
+    "label": "travel",
+    "text": "AllTrails · 올트레일즈처럼 거리와 난이도를 보고 주말에 떠날 하이킹 코스를 고르고 싶어.",
+    "source": "https://www.alltrails.com/"
+  }
+]

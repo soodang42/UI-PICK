@@ -1,5 +1,6 @@
 import type {Actor, Project, Screen, WebPage} from '../types'
 import {isButton} from '../triggers'
+import {isQuestBlock} from '../quest/generate'
 import {isCardProject} from '../screens/entry/themes'
 import {canVisit,isSignIn,webAction} from '../planning/access'
 
@@ -45,7 +46,7 @@ export function retarget(p:Project,area:Area,route:Route,target:string):Project{
  if(area==='web'&&next.web)return {...next,web:{...next.web,pages:next.web.pages.map(s=>
   s.id!==owner.id?s:{...s,sections:s.sections.map(e=>e.id!==route.id?e:{...e,target})})}}
  return {...next,screens:next.screens.map(s=>s.id!==owner.id?s:{...s,elements:s.elements.map(e=>
-  e.id!==route.id?e:{...e,action:'navigate',target,tag:'custom-route'})})}
+  e.id!==route.id?e:{...e,action:'navigate',target,tag:isQuestBlock(e)?e.tag:'custom-route'})})}
 }
 
 function flood(seeds:string[],paths:Map<string,string[]>){
@@ -58,6 +59,10 @@ function flood(seeds:string[],paths:Map<string,string[]>){
 function shortcuts(page:Screen,allowed:Set<string>,tabs:string[]){
  const to=tabs.includes(page.id)?tabs.slice():[]
  if(page.id==='home')to.push('app-feed')
+ if(page.elements.some(e=>isQuestBlock(e)&&e.tag==='quest-nav')){
+  const prefix='plan-app-a-'
+  for(const key of ['home','quest-create','quest-growth','quest-week'])to.push(prefix+key)
+ }
  if(page.id==='records'||page.id==='shipping')to.push('home')
  for(const {type} of page.elements){
   if(/^app-(salon|services|schedule|ticket|market|sell|delivery|checkout|groups|join|members|timetable)-body$/.test(type))to.push('app-feed')

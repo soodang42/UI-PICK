@@ -17,7 +17,9 @@ from server.tests.test_planning import sample
 def mock(request):
     data = json.loads(json.loads(request.content)["input"])
     if "brief" in data:
-        return success(OPENAI, json.dumps(sample()))
+        # Intentionally include a mascot. The analyzer must drop it if the
+        # consented brief did not ask for one, just like a real provider reply.
+        return success(OPENAI, json.dumps(sample(with_avatar=True)))
     if data["text"] == "없는 후보":
         return success(OPENAI, "not JSON")
     items = data["candidates"]

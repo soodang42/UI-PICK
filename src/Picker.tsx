@@ -1,5 +1,6 @@
 import {sceneRecommendations} from './screens/spec'
-import {useState,useRef,useEffect} from 'react'
+import {useState,useRef,useEffect,useMemo} from 'react'
+import {learnedDecision} from './learned/rank'
 import {ArrowLeftRight,Bookmark,Check,ChevronDown,ChevronRight,Expand,GripVertical,Lightbulb,Plus,RotateCcw,Search,Sparkles,X} from 'lucide-react'
 import {items,categories,relevant} from './library/catalog'
 import {searchCatalog} from './library/search'
@@ -99,7 +100,13 @@ export function Picker({p,screen,hover,compare,comparing,onDates,favorites,toggl
  const candidates=saved?catalog.filter(it=>favorites.includes(it.id)):rec?list:catalog
  const search=searchCatalog(candidates,{query,project:p,surface:'app',category:saved?-1:tab-2,
   preferred:rec?list.map(item=>item.id):undefined,dedupe:rec||!!query.trim()})
- const pool=search.results.map(result=>result.item)
+ const [learned,tryLearned]=useState(false)
+ const standard=search.results.map(result=>result.item)
+ const ids=standard.map(x=>x.id).join(' ')
+ const decision=useMemo(()=>learned&&rec?learnedDecision(
+   [p.idea.slice(0,3500),focus,scope?screen?.name:''].filter(Boolean).join(' '),ids.split(' ')):undefined,
+   [ids,p.idea,focus,scope,screen?.name,learned,rec])
+ const pool=decision?.applied?decision.ids.map(id=>standard.find(x=>x.id===id)!):standard
  return <>
   <div className="pick-tools">
    <div className="u-flex"><label className="pick-search"><Search size={17}/><input placeholder="예) 아래에서 올라오는 창" aria-label="UI 요소 검색" value={query} onChange={e=>{setQuery(e.target.value);setTab(1);setSaved(false)}}/>{query&&<button aria-label="검색 초기화" onClick={()=>setQuery('')}><X size={15}/></button>}</label>
@@ -109,7 +116,7 @@ export function Picker({p,screen,hover,compare,comparing,onDates,favorites,toggl
     <label className={tab>3&&!saved?'active':''}>{!saved&&tab>3?cats[tab]:'더보기'}<ChevronDown size={13}/><select aria-label="UI 카테고리" value={tab>3?tab:''} onChange={e=>{setTab(+e.target.value);setQuery('');setSaved(false)}}><option disabled value="">카테고리</option>{categories.map((n,i)=><option value={i+2} key={n}>{n}</option>)}</select></label>
    </div>
   </div>
-  {screen&&rec&&<details className="pick-fold"><summary>{focus||'추천 조건'}<ChevronDown size={13}/></summary><div className="pick-context"><button onClick={()=>setScope(!scope)}>{scope?'현재 화면':'앱 전체'}<ArrowLeftRight size={12}/></button><select aria-label="추천 조건" value={focus} onChange={e=>setFocus(e.target.value)}><option value="">추천 조건</option>{['더 차분하게','한 손으로','큰 글자로','정보를 많이','움직임 줄이기'].map(x=><option key={x}>{x}</option>)}</select></div></details>}
+  {screen&&rec&&<details className="pick-fold"><summary>{learned?(decision?.applied?'학습 순위 · 실험':'기본 순위 · 판단 보류'):focus||'추천 조건'}<ChevronDown size={13}/></summary><div className="pick-context"><button onClick={()=>setScope(!scope)}>{scope?'현재 화면':'앱 전체'}<ArrowLeftRight size={12}/></button><select aria-label="추천 조건" value={focus} onChange={e=>setFocus(e.target.value)}><option value="">추천 조건</option>{['더 차분하게','한 손으로','큰 글자로','정보를 많이','움직임 줄이기'].map(x=><option key={x}>{x}</option>)}</select></div><label className="pick-train"><input type="checkbox" checked={learned} onChange={e=>tryLearned(e.target.checked)}/>학습 모델로 정렬 · 실험</label></details>}
   <div className="pick-scroll" key={tab+query+saved}>
    <header><b>{saved?'즐겨찾기':query?'검색 결과':tab===0?'프로젝트 맞춤 추천':tab===1?'모든 UI':categories[tab-2]}</b><span>{pool.length}</span><button title="디자인 모음 열기" onClick={library}><Expand size={15}/></button></header>
    {dateSet&&onDates&&<button className="date-set" onClick={onDates}><Sparkles size={15}/>날짜 선택 4가지 비교<ChevronRight size={15}/></button>}

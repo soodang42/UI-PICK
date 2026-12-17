@@ -30,12 +30,17 @@ import {suited} from './Styles'
 import Studio from './screens/Studio'
 import './start.css'
 import {Planner} from './planning/Planner'
-import {draftName} from './planning/model'
+import {localPlan} from './planning/model'
+import {newPlan,quickDesign,upgradeKind} from './planning/creation'
+import {applyName,oldPlaceholder,proposedName} from './intake/names'
+import {Naming} from './intake/Naming'
+import {CharacterEditor} from './character/Editor'
+import {Smile} from 'lucide-react'
 import {buildPlanned} from './planning/generate'
 import {applyTaste} from './preference/model'
 import {setLook} from './visual'
 import {Routes} from './routes/Routes'
-import {Route, ListChecks} from 'lucide-react'
+import {Route, ListChecks,PenLine,X} from 'lucide-react'
 
 type View='pick'|'screens'|'editor'|'home'|'projects'|'library'|'plan'|'styles'|'compare'|'simulation'|'export'|'loading'
 function load(key:string,other:any){
@@ -109,6 +114,7 @@ function App(){
  const [exportFrom,setExportFrom]=useState<View>('editor')
  const [view,setView]=useState<View>(init.active?'editor':'home')
  const [modal,setModal]=useState(''),[menu,setMenu]=useState(false)
+ const [dismissed,dismiss]=useState('')
  const [draft,setDraft]=useState<Project>()
  const [dark,setDark]=useState(!!load('dark',false)),[motion,setMotion]=useState(!!load('motion',true))
  const [fav,setFav]=useState<string[]>(()=>{const a=load('favorites',[]);return Array.isArray(a)?a:[]})
@@ -164,14 +170,14 @@ function App(){
  const resetProject=(x:Project)=>{
   const m=withTargets({...makeProject(x.idea,x.sample,x.device),id:x.id,revision:(x.revision||1)+1,attachments:x.attachments,typedIdea:x.typedIdea},platforms(x),x.device)
   const fresh=x.mode==='blank'?{...m,mode:'blank',screens:[{...m.screens[0],name:'첫 화면',elements:[]}]}:x.surface==='web'?m:summarize(generateFlow(m,x.sample?undefined:suited(m)))
-  open(startDesign(fresh,x.surface||'app'))
+  open(x.planning?newPlan(startDesign({...fresh,name:x.name},x.surface||'app'),x.planning):quickDesign(startDesign(fresh,x.surface||'app')))
  }
  const rename=(x:Project,name:string)=>{
   if(x.id===p.id){
-   commit({...x,name},'프로젝트 이름 변경')
+   commit(applyName(x,name),'프로젝트 이름 변경')
    return notify('프로젝트 이름을 변경했어요')
   }
-  const next=normalizeProject(summarize({...x,name,updated:Date.now(),revision:(x.revision||1)+1}))
+  const next=normalizeProject(summarize({...applyName(x,name),updated:Date.now(),revision:(x.revision||1)+1}))
   setList(l=>l.map(y=>y.id===x.id?next:y))
   notify('프로젝트 이름을 변경했어요')
  }
@@ -181,7 +187,7 @@ function App(){
   return newDesign(surface==='web'?base:summarize(generateFlow(base,suited(base))),surface)
  }
  const design=()=>{
-  open(prepare(),'loading')
+  open(quickDesign(prepare()),'loading')
   resetBrief()
  }
  const selectSurface=(target:'app'|'web')=>{
@@ -302,6 +308,14 @@ function App(){
  const back=()=>go('editor')
  const contentView=view==='export'?exportFrom:view
  const canUndo=undo.current.length>0,canRedo=redo.current.length>0
+ const upgrade=useMemo(()=>list.length?upgradeKind(p):undefined,[p])
+ const needsName=useMemo(()=>oldPlaceholder(p),[p])
+ const redoDraft=()=>{
+  const plan=localPlan(p)
+  const fresh=newPlan({...p,id:uid(),updated:Date.now(),revision:1,history:[],report:undefined},plan)
+  open(fresh,webActive?'editor':'screens')
+  notify('새 프로젝트에 만들었어요. 원본은 내 프로젝트에 남아 있어요.')
+ }
  return <>
   <header className={'u-bar'+(!isHome?' working':'')}>
    <button onClick={()=>go('home')} aria-label="UI PICK 홈"><Brand/></button>
@@ -309,6 +323,9 @@ function App(){
     <button className="u-current" title={p.name+' · 프로젝트 메뉴'} onClick={()=>setMenu(!menu)} aria-expanded={menu}><span className="u-top-name">{p.name}</span><ChevronDown size={15}/></button>
     {menu&&<div className="u-menu">
      <button onClick={()=>go('home')}><Plus/>새 프로젝트</button><button onClick={()=>go('projects')}><FolderOpen/>내 프로젝트</button>
+     <button onClick={()=>{setMenu(false);setModal('naming')}}><PenLine/>이름 추천</button>
+     <button onClick={()=>{setMenu(false);setModal('character')}}><Smile/>캐릭터 만들기</button>
+     {upgrade&&<button onClick={redoDraft}><PanelsTopLeft/>새 화면 구성 만들기</button>}
      <button onClick={()=>{setMenu(false);setDraft(undefined);setModal('planning')}}><ListChecks/>기획과 디자인 취향</button>
      <button onClick={()=>{setMenu(false);setModal('routes')}}><Route/>전체 흐름도</button>
      {webActive?<button onClick={()=>{setMenu(false);setModal('web-brief')}}><ClipboardList/>기획 원문과 첨부</button>:<button onClick={()=>go('plan')}><ClipboardList/>기획 및 운영 규칙</button>}
@@ -336,6 +353,14 @@ function App(){
     {!isHome&&<button className="btn primary u-export" onClick={()=>go(view==='export'?exportFrom:'export')}>{view==='export'?<><ArrowLeft size={16}/>{exportFrom==='editor'?'편집기로':'돌아가기'}</>:<><FileCode2 size={17}/>내보내기</>}</button>}
    </div>
   </header>
+  {dismissed!==p.id&&(upgrade||needsName)&&(view==='editor'||view==='screens')&&<div className="nm-rescue">
+    {upgrade?<><span>{upgrade==='quest'?'미션부터 성장 기록까지':'기획에 맞는 다음 화면을 만들어요'}<small>원본은 그대로 보관해요.</small></span>
+      <button className="btn small primary" onClick={redoDraft}>{upgrade==='quest'?'미션 화면 만들기':'새 구성 만들기'}</button></>:
+      <><span>추천 이름 ‘{proposedName(p)}’<small>시작 화면과 홈에 함께 적용해요.</small></span>
+      <button className="btn small primary" onClick={()=>rename(p,proposedName(p))}>이름 적용</button>
+      <button className="btn small" onClick={()=>setModal('naming')}>다른 이름</button></>}
+    <button className="icon-btn" aria-label="추천 안내 닫기" onClick={()=>dismiss(p.id)}><X size={16}/></button>
+  </div>}
   <div key={contentView+(contentView!=='projects'&&list.length?p.id:'')} className="u-screen" onClickCapture={()=>{if(toast)setToast('')}}>
    {view==='home'&&<Home surface={surface} setSurface={setSurface} files={files} setFiles={setFiles} targets={targets} setTargets={setTargets} blank={blank} start={design} plan={()=>{setDraft(prepare());setModal('planning')}} sample={sample} projects={list.filter(x=>x.history.length||!x.sample)} open={x=>open(x)} all={()=>go('projects')} idea={idea} setIdea={setIdea}/>}
    {view==='projects'&&<Projects projects={list} rename={rename} open={x=>open(x)} copy={x=>open(summarize({...x,id:uid(),revision:1,name:x.name+' 사본',updated:Date.now()}))} remove={removeProject} restore={restoreProject} reset={resetProject} onImport={onImport} onNew={()=>go('home')}/>}
@@ -356,7 +381,7 @@ function App(){
   </div>
   {toast&&<div role="status" className="u-toast"><CheckCircle2 size={18}/>{toast}</div>}
   {modal==='planning'&&<Planner p={draft||p} existing={!draft} close={()=>{setModal('');setDraft(undefined)}} save={(plan,taste,measured)=>{
-    const built=buildPlanned(draft?{...draft,name:draftName(draft)}:p,plan,!draft)
+    const built=draft?newPlan(draft,plan):buildPlanned(p,plan,true)
     const next=taste?applyTaste(draft?setLook(built,'Minimal'):built,taste):built
     if(draft){
       const normalized=normalizeProject(next)
@@ -369,6 +394,8 @@ function App(){
       commit(next,'기획과 디자인 취향 반영',measured);go('editor');notify('기획을 반영했어요. 기존 편집은 유지했어요.')
     }
   }}/>}
+  {modal==='naming'&&<Naming p={p} close={()=>setModal('')} save={name=>rename(p,name)}/>}
+  {modal==='character'&&<CharacterEditor p={p} close={()=>setModal('')} commit={commit}/>}
   {modal==='routes'&&<Routes p={p} close={()=>setModal('')} commit={commit} edit={(surface,sid)=>{
     setList(old=>old.map(x=>x.id===p.id?normalizeProject(surface==='web'&&x.web?
       {...x,activeSurface:'web',web:{...x.web,selectedPage:sid}}:{...x,activeSurface:'app',selectedScreen:sid}):x))

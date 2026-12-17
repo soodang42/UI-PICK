@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowRight,Check,ChevronRight,CircleCheck,ClipboardList,FileText,HelpCircle,Layers,LoaderCircle,Palette,Plus,RotateCcw,ShieldCheck,Sparkles,Trash2} from 'lucide-react'
 import type {Project,Taste} from '../types'
 import {Dialog} from '../Home'
@@ -10,6 +10,8 @@ import {Links} from './Links'
 import {categories,type Category,type Planning,type PlanItem,type Topic} from './types'
 import {item,localPlan,mergeAnalysis,resolve,label,targets,roleNames,authNames,type AnalysisResult} from './model'
 import './planning.css'
+import {newPlan} from './creation'
+import {domains,profile} from './profiles'
 
 export const hasServer=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)
 const sources={typed:'내 설명',answer:'직접 결정',file:'첨부 문서',rule:'기본 제안',ai:'AI 제안'}
@@ -43,7 +45,7 @@ function Consent({p,taste,exit,done,begin}:{p:Project;taste?:Taste;exit:()=>void
     if(!status||waiting||active.current)return
     const ctl=new AbortController()
     active.current=ctl
-    const timer=setTimeout(()=>ctl.abort(),34000)
+    const timer=setTimeout(()=>ctl.abort(),42000)
     wait(true);issue('');begin(status.token)
     try{
       const r=await fetch('/api/analyze',{method:'POST',mode:'same-origin',redirect:'error',cache:'no-store',
@@ -88,6 +90,7 @@ function Consent({p,taste,exit,done,begin}:{p:Project;taste?:Taste;exit:()=>void
 
 export function Planner({p,existing,close,save}:Props){
   const [plan,set]=useState(()=>localPlan(p))
+  const preview=useMemo(()=>!existing&&plan.items.some(i=>i.status==='confirmed')?newPlan(p,plan):undefined,[p,plan,existing])
   const [taste,select]=useState(p.taste)
   const [tab,change]=useState(0)
   const [compare,tournament]=useState(false)
@@ -156,7 +159,7 @@ export function Planner({p,existing,close,save}:Props){
       {tab===0&&<>
         <div className="pl-lead">
           <div><b>{plan.model?'AI 분석 · '+plan.model:'이 기기에서 정리했어요'}</b>
-            <p>{plan.summary||'필요한 내용만 남겨 주세요. 문장을 누르면 직접 고칠 수 있어요.'}</p></div>
+            <p>{plan.summary||(!existing&&hasServer&&!plan.intent?'앱 이름과 화면 구성까지 제안받으려면 AI로 분석하세요. 전송할 내용은 먼저 확인할 수 있어요.':'문장을 눌러 필요한 내용을 고칠 수 있어요.')}</p></div>
           {hasServer&&<button className="btn" onClick={()=>consent(true)}><Sparkles size={16}/>{plan.model?'다시 분석':'AI로 분석하기'}</button>}
         </div>
         <div className="pl-context">
@@ -166,6 +169,18 @@ export function Planner({p,existing,close,save}:Props){
           <label>시작 <select aria-label="로그인 조건" value={plan.auth} onChange={e=>set(resolve(plan,'auth',e.target.value==='later'?undefined:authNames[e.target.value as Planning['auth']]))}>
             {Object.entries(authNames).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label>
         </div>
+        {preview&&<div className="pl-sequence">
+          <b>{preview.name}</b>
+          {!plan.blueprint&&plan.role!=='admin'&&<label className="pl-domain">분야
+            <select aria-label="서비스 분야" value={plan.manualIntent||''} onChange={e=>set({...plan,manualIntent:e.target.value||undefined})}>
+              <option value="">자동 · {profile(preview.planning?.intent)?.label||'기본 구성'}</option>
+              {domains.map(d=><option key={d.id} value={d.id}>{d.label}</option>)}
+            </select>
+          </label>}
+          <span>{plan.blueprint?'AI 기획 반영':preview.source} · {preview.plan.screens.length}개</span>
+          <ol>{preview.plan.screens.map((name,i)=><li key={i}>{name}</li>)}</ol>
+          {plan.blueprint&&<button onClick={()=>set({...plan,blueprint:undefined})}>AI 화면 제안 제외</button>}
+        </div>}
         {existing&&p.planning&&<button className="pl-tip" onClick={()=>showLinks(true)}><ClipboardList size={15}/>저장된 조건과 화면 연결 보기<ChevronRight size={16}/></button>}
         {suggestions.length>0&&<div className="pl-note"><Sparkles size={16}/>AI 제안 {suggestions.length}개 · 반영을 눌러야 추가돼요.</div>}
         {active.slice().sort((a,b)=>Number(b.source==='ai')-Number(a.source==='ai')).map(render)}

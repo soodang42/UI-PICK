@@ -1,0 +1,512 @@
+{
+  "train-01-bakery": {
+    "ids": [
+      "date-picker",
+      "pro-dates",
+      "pro-month",
+      "pro-wizard",
+      "pro-week"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.8246584109,
+      0.7229678484,
+      0.3748717191,
+      1.1709308933,
+      1.7324443689
+    ]
+  },
+  "train-02-parcel": {
+    "ids": [
+      "bottom-sheet",
+      "expanding-sheet",
+      "action-sheet",
+      "searchable-sheet",
+      "multi-select-sheet"
+    ],
+    "reason": "ranked",
+    "scores": [
+      1.9775913224,
+      0.6589548664,
+      0.3710703675,
+      0.9272824691,
+      0.5307811753
+    ]
+  },
+  "train-03-gallery": {
+    "ids": [
+      "pro-products",
+      "list",
+      "pro-gallery",
+      "pro-thumbnails",
+      "grid"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.5725079198,
+      0.7843922652,
+      0.2466538598,
+      0.3698486411,
+      2.8837399436
+    ]
+  },
+  "train-04-fleet": {
+    "ids": [
+      "sidebar",
+      "drawer",
+      "bottom-navigation",
+      "pro-dock",
+      "pro-bridge"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.6826815194,
+      0.1967196236,
+      0.5055901706,
+      0.1947120313,
+      2.1078364309
+    ]
+  },
+  "train-05-lecture": {
+    "ids": [
+      "split-button",
+      "floating-action-button",
+      "loading-button",
+      "primary-button",
+      "speed-dial"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.1793621997,
+      0.1576059987,
+      0.247164975,
+      0.6266795475,
+      0.2039931205
+    ]
+  },
+  "train-06-orchard": {
+    "ids": [
+      "toast",
+      "inline-notice",
+      "success-state",
+      "snackbar",
+      "top-banner"
+    ],
+    "reason": "ranked",
+    "scores": [
+      1.0000150622,
+      0.1099866681,
+      0.1762998662,
+      0.4389649668,
+      0.1014660041
+    ]
+  },
+  "train-07-theatre": {
+    "ids": [
+      "pro-profile",
+      "card",
+      "pro-ticket",
+      "flip-card",
+      "accordion"
+    ],
+    "reason": "ranked",
+    "scores": [
+      1.4983533864,
+      0.2590640238,
+      0.3442989664,
+      0.2571967923,
+      0.4853338305
+    ]
+  },
+  "train-08-water": {
+    "ids": [
+      "progress-bar",
+      "pro-steps",
+      "skeleton",
+      "spinner",
+      "waiting-queue"
+    ],
+    "reason": "ambiguous",
+    "scores": [
+      0.7989480682,
+      0.6876076083,
+      0.0535055924,
+      0.0,
+      0.0261767731
+    ]
+  },
+  "train-09-hotel": {
+    "ids": [
+      "date-picker",
+      "pro-month",
+      "pro-wizard",
+      "pro-week",
+      "pro-dates"
+    ],
+    "reason": "ambiguous",
+    "scores": [
+      2.546217107,
+      2.4117203662,
+      1.2520988067,
+      1.3691491986,
+      1.6291986735
+    ]
+  },
+  "train-10-library": {
+    "ids": [
+      "snackbar",
+      "inline-notice",
+      "top-banner",
+      "toast",
+      "success-state"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.4951761292,
+      1.6984380251,
+      0.3633527606,
+      0.3424077223,
+      0.5533885292
+    ]
+  },
+  "train-11-plant": {
+    "ids": [
+      "spinner",
+      "pro-steps",
+      "progress-bar",
+      "skeleton",
+      "waiting-queue"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.1630192976,
+      0.0263303231,
+      0.1331881131,
+      0.1037989326,
+      0.8952571934
+    ]
+  },
+  "train-12-recycling": {
+    "ids": [
+      "pro-postcard",
+      "accordion",
+      "pro-profile",
+      "flip-card",
+      "card"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.057108378,
+      0.9359043803,
+      0.0923394683,
+      0.6931869936,
+      0.0
+    ]
+  },
+  "train-13-volunteer": {
+    "ids": [
+      "split-button",
+      "primary-button",
+      "loading-button",
+      "floating-action-button",
+      "speed-dial"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.2381830945,
+      0.5642821475,
+      0.7778550317,
+      2.0426174614,
+      0.3321942482
+    ]
+  },
+  "train-14-recipe": {
+    "ids": [
+      "multi-select-sheet",
+      "action-sheet",
+      "expanding-sheet",
+      "bottom-sheet",
+      "searchable-sheet"
+    ],
+    "reason": "ranked",
+    "scores": [
+      1.0989770199,
+      0.9146480046,
+      1.2436210874,
+      3.1616560718,
+      1.383887427
+    ]
+  },
+  "train-15-pool": {
+    "ids": [
+      "date-picker",
+      "pro-dates",
+      "pro-wizard",
+      "pro-month",
+      "pro-week"
+    ],
+    "reason": "ranked",
+    "scores": [
+      1.0162708096,
+      1.1396897712,
+      1.7129983844,
+      0.9627667569,
+      0.4796129544
+    ]
+  },
+  "train-16-appliance": {
+    "ids": [
+      "bottom-navigation",
+      "pro-dock",
+      "pro-bridge",
+      "sidebar",
+      "drawer"
+    ],
+    "reason": "ambiguous",
+    "scores": [
+      0.5742740358,
+      0.2182747496,
+      0.2800406118,
+      0.5631773001,
+      0.4132047956
+    ]
+  },
+  "train-17-ceramics": {
+    "ids": [
+      "pro-magazine",
+      "list",
+      "grid",
+      "pro-gallery",
+      "pro-thumbnails"
+    ],
+    "reason": "ambiguous",
+    "scores": [
+      0.6799791965,
+      0.0,
+      0.0806564677,
+      0.6483046257,
+      0.7824610593
+    ]
+  },
+  "train-18-parking": {
+    "ids": [
+      "pro-ticket",
+      "pro-postcard",
+      "card",
+      "flip-card",
+      "accordion"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.5532590269,
+      0.1824865209,
+      0.0769208977,
+      0.181740214,
+      0.1242034101
+    ]
+  },
+  "train-19-furniture": {
+    "ids": [
+      "progress-bar",
+      "skeleton",
+      "spinner",
+      "pro-steps",
+      "waiting-queue"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.5082851948,
+      0.1553924931,
+      2.328221801,
+      0.2685851937,
+      0.408968399
+    ]
+  },
+  "train-20-customs": {
+    "ids": [
+      "multi-select-sheet",
+      "action-sheet",
+      "searchable-sheet",
+      "expanding-sheet",
+      "bottom-sheet"
+    ],
+    "reason": "ambiguous",
+    "scores": [
+      1.0508124672,
+      0.4266434611,
+      0.536284865,
+      0.9008563525,
+      0.3830346698
+    ]
+  },
+  "train-21-quiz": {
+    "ids": [
+      "speed-dial",
+      "floating-action-button",
+      "primary-button",
+      "split-button",
+      "loading-button"
+    ],
+    "reason": "ambiguous",
+    "scores": [
+      0.0,
+      0.0977947952,
+      0.2860074921,
+      0.1633391142,
+      0.0
+    ]
+  },
+  "train-22-laundry": {
+    "ids": [
+      "list",
+      "pro-gallery",
+      "pro-magazine",
+      "grid",
+      "pro-thumbnails"
+    ],
+    "reason": "ranked",
+    "scores": [
+      1.9819379856,
+      0.2425875447,
+      0.2635276395,
+      0.2650530303,
+      0.2766620456
+    ]
+  },
+  "train-23-flower": {
+    "ids": [
+      "toast",
+      "snackbar",
+      "inline-notice",
+      "success-state",
+      "top-banner"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.3719510927,
+      0.7160087567,
+      0.7377019152,
+      2.2751003741,
+      0.547013986
+    ]
+  },
+  "train-24-podcast": {
+    "ids": [
+      "drawer",
+      "sidebar",
+      "pro-bridge",
+      "pro-dock",
+      "bottom-navigation"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.5137158425,
+      0.2229762782,
+      0.3226366287,
+      1.5066672486,
+      0.3345196485
+    ]
+  },
+  "train-25-fitness": {
+    "ids": [
+      "speed-dial",
+      "floating-action-button",
+      "split-button",
+      "primary-button",
+      "loading-button"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.1803351262,
+      0.1646994642,
+      0.1560768863,
+      0.2114762209,
+      0.6601048273
+    ]
+  },
+  "train-26-farm": {
+    "ids": [
+      "pro-steps",
+      "spinner",
+      "waiting-queue",
+      "progress-bar",
+      "skeleton"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.4147040511,
+      0.0,
+      0.128757623,
+      1.3297963479,
+      0.4903563109
+    ]
+  },
+  "train-27-textile": {
+    "ids": [
+      "grid",
+      "pro-thumbnails",
+      "list",
+      "pro-magazine",
+      "pro-gallery"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.608990478,
+      0.1792208908,
+      0.1897279415,
+      0.2029823882,
+      0.2110358327
+    ]
+  },
+  "train-28-postcard": {
+    "ids": [
+      "flip-card",
+      "pro-postcard",
+      "accordion",
+      "card",
+      "pro-profile"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.2056552634,
+      0.2953510427,
+      1.3434356342,
+      0.3415310719,
+      0.0501721177
+    ]
+  },
+  "train-29-concert": {
+    "ids": [
+      "inline-notice",
+      "toast",
+      "top-banner",
+      "success-state",
+      "snackbar"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.4872126255,
+      0.4579015362,
+      1.011015362,
+      0.7940428213,
+      0.5001075135
+    ]
+  },
+  "train-30-astronomy": {
+    "ids": [
+      "pro-bridge",
+      "bottom-navigation",
+      "sidebar",
+      "pro-dock",
+      "drawer"
+    ],
+    "reason": "ranked",
+    "scores": [
+      0.3090624653,
+      0.3628676818,
+      0.4849886443,
+      0.8847069297,
+      0.394894342
+    ]
+  }
+}

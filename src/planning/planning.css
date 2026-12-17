@@ -1,9 +1,29 @@
-.home-tools .pl-home{height:46px;border-radius:13px;background:var(--soft);color:var(--blue);border:0;font-weight:660}
-.home-tools .pl-home:hover,.pl-steps button:hover{background:color-mix(in srgb,var(--blue) 13%,var(--panel))}
+.home-tools .pl-home{height:48px;border-radius:13px;background:var(--soft);color:var(--blue);border:0;font-size:15px;font-weight:660}
+.home-tools .pl-home:hover:not(:disabled),.pl-steps button:hover{background:color-mix(in srgb,var(--blue) 13%,var(--panel))}
 .pl-wrap,.pl-scroll,.pl-consent,.pl-value{display:flex;flex-direction:column;min-width:0}
 .pl-wrap{max-height:calc(87dvh - 100px);font-size:14px}
 .pl-scroll{overflow:auto;overscroll-behavior:contain;padding:0 5px 8px 0;scrollbar-width:thin}
 .pl-scroll>*{flex-shrink:0}
+.pl-sequence{border-radius:14px;padding:13px 15px;border:1px solid var(--line);margin:0 0 16px;line-height:1.55;overflow-wrap:anywhere}
+.pl-sequence>span{margin-left:8px;color:var(--muted);font-size:12px}
+.pl-sequence ol{display:flex;list-style:none;gap:6px 0;align-items:center;flex-wrap:wrap;padding:0;margin:9px 0 0}
+.pl-sequence li{padding:4px 8px;border-radius:7px;background:var(--soft);color:var(--blue);font-size:12px}
+.pl-sequence li:not(:last-child){margin-right:17px;position:relative}
+.pl-sequence li:not(:last-child):after{content:'›';position:absolute;right:-12px;top:0;color:var(--muted);font-size:16px}
+.pl-sequence>button{color:var(--muted);font-size:12px;margin-top:9px;text-decoration:underline}
+.pl-domain{display:inline-flex;align-items:center;gap:5px;margin-left:12px;font-size:12px;color:var(--muted)}
+.pl-domain select{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;font-size:12px;max-width:166px;padding:6px}
+@media(max-width:560px){.pl-sequence>span{display:block;margin:6px 0 0}.pl-domain{margin:5px 0 0 8px}}
+.nm-choose{max-width:380px;text-align:left;overflow-wrap:anywhere}
+.nm-choose:hover{text-decoration:underline}
+.pick-fold .pick-train{justify-content:flex-start;display:flex;gap:5px;font-size:12px;align-items:center;padding:8px 12px;color:var(--muted)}
+.pick-fold .pick-train input{accent-color:var(--blue)}
+.ph-frame[data-plan-home] .ph-scroll:has(.dl-dish,.av-piece,.nt-tool) .ph-title{min-height:unset;padding:0;color:var(--p-ink);background:none;border-radius:0}
+.ph-frame[data-plan-home] .ph-scroll:has(.dl-dish,.av-piece,.nt-tool) .ph-title:after{display:none}
+.nm-provenance{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.fl-board .fl-bar{flex-wrap:wrap}
+@media(max-width:640px){.fl-board .fl-bar{gap:6px}.fl-board .fl-bar>.btn{font-size:12px;padding:0 7px;gap:4px}}
+@media(max-width:740px){.fl-board .nm-provenance{display:none}.fl-head .fl-kicker.nm-choose{max-width:48%;font-size:11px}}
 .pl-steps,.pl-steps button,.pl-lead,.pl-bottom,.pl-context,.pl-manage,.pl-docs,.pl-add,.pl-own,.pl-note,.pl-answers,.pl-tip,.pl-context span{display:flex;align-items:center;gap:8px}
 .pl-steps{border-bottom:1px solid var(--line);margin-bottom:16px}
 .pl-steps button{flex:1;justify-content:center;min-height:42px;color:var(--muted);font-weight:620;border-bottom:2px solid transparent}
@@ -60,8 +80,8 @@
 .pl-safe svg{color:var(--blue)}.pl-spinner{animation:pl-spin 1.2s linear infinite}
 @keyframes pl-spin{to{transform:rotate(360deg)}}
 @media(max-width:1180px){.working .u-util .u-save{display:none}}
-@media(max-width:680px){
-  .home-compose .home-tools{display:grid;grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:660px){
+  .home-compose .home-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .home-compose .home-tools .home-count{grid-area:1/2;justify-self:end}
   .home-compose .home-tools .ip-attach{grid-area:1/1;justify-self:start}
   .home-compose .home-tools .btn.large{grid-area:2/2}
@@ -83,4 +103,4 @@
   .pl-preview{padding:12px 0}.pl-preview div{padding:11px}.pl-preview strong{font-size:14px}.pl-preview span{font-size:10px;letter-spacing:-.09em}
   .pl-consent{gap:10px}
 }
-@media(max-width:390px){.home-compose .home-tools .btn.large{padding:0 9px}.home-compose .home-tools .pl-home svg{display:none}.pl-steps span{display:none}}
+@media(max-width:390px){.home-compose .home-tools .btn.large{padding:0 9px}.home-compose .home-tools .pl-home{gap:5px}.home-compose .home-tools .pl-home svg{width:17px;height:17px}.pl-steps span{display:none}}

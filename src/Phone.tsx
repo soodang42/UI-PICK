@@ -1,4 +1,10 @@
 import {isButton} from './triggers'
+import {isQuestBlock} from './quest/generate'
+import {QuestBlock} from './quest/QuestBlock'
+import {Sprout} from 'lucide-react'
+import {Avatar} from './character/Avatar'
+import {Delivery,isDeliveryBlock} from './planning/Delivery'
+import {Niche,isNicheBlock} from './planning/Niche'
 import {canRun,canVisit,isSignIn} from './planning/access'
 import {CalendarClock,LineChart,Search,Map,Image,MessageCircle,FilePenLine,Layers,ShieldCheck,ListChecks,ShoppingBag,BellRing,Wallet,ArrowUpRight} from 'lucide-react'
 import './planning/phone.css'
@@ -142,10 +148,20 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  const liveStatus=starter(p.kind)||p.planning?describe(p,sessionState,actor):saved?'관심 목록에 저장됨':'아직 저장한 항목이 없어요.'
  const t=['10:30','14:00','16:30']
  const partEdit=(el:El)=>edit&&selected===el.id&&!ghost&&!el.locked?parts:undefined
+ const quest=screen.elements.some(isQuestBlock)
  function render(el:El){
   if(synced&&el.type==='hero'&&el.label===baseData.item)el={...el,label:synced.item}
   if(synced&&el.type==='detail'&&el.label===baseData.detail)el={...el,label:synced.detail}
   const s=el.style||{}
+  if(el.tag==='avatar'&&el.type==='card'&&p.avatar)return <div className="av-piece" style={{background:s.bg,borderRadius:s.radius}}><Avatar spec={p.avatar}/></div>
+  if(isDeliveryBlock(p,el))return <Delivery p={p} el={el} live={live}/>
+  if(isNicheBlock(p,el))return <Niche p={p} el={el} live={live}/>
+  if(isQuestBlock(el))return <QuestBlock p={p} el={el} live={live&&trial!=='비활성화'&&trial!=='품절'}
+    go={id=>{
+     if(el.overlay||p.routeSettings?.external.includes(el.id))return act(el)
+     if(el.tag==='quest-nav'||el.action==='navigate')openPage(id)
+     else if(el.action!=='none')act(el)
+    }}/>
   if(el.type.startsWith('app-'))return <ScreenBlock parts={partEdit(el)} book={onBook} live={live} p={p} el={el} go={id=>{if(id==='app-collection'&&el.type==='app-cards-cta'||replay.current||el.action==='demo'||el.action==='navigate'&&!el.overlay)openPage(id);else if(el.action!=='none')act(el)}} info={setInfo}/>
   if(el.type.startsWith('fix-'))return <Remedy p={p} el={el}/>
   const Icon=s.icon&&extraIcons[s.icon as keyof typeof extraIcons]
@@ -185,8 +201,8 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion} data-plan-home={plannedHome===screen.id||undefined}
    style={p.taste?{...style,'--taste-gap':p.taste.spacing+'px'} as CSSProperties:style}>
    <div className="ph-stats"><b>9:41</b><i/><span><Signal size={14} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={19}/></span></div>
-   {!scene&&<div className="ph-nav">{(plannedHome?screen.id!==plannedHome&&!isSignIn(screen):(screen.id!=='home'||inKit)&&actor!=='admin')?<button aria-label="처음 화면" onClick={()=>onPage?.(plannedHome||(screen.id==='home'&&inKit?'app-feed':'home'))}><ChevronLeft size={19}/></button>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'?p.name:screen.name}</b>
-     {live&&screen.id==='home'?<button aria-label="관심 표시" onClick={()=>{setSaved(!saved);setInfo(saved?'관심 표시를 해제했어요.':'관심 목록에 추가했어요.')}}><Heart size={19} fill={saved?'currentColor':'none'}/></button>:<Sparkles size={18}/>}</div>}
+   {!scene&&<div className="ph-nav">{(plannedHome?screen.id!==plannedHome&&!isSignIn(screen):(screen.id!=='home'||inKit)&&actor!=='admin')?<button aria-label="처음 화면" onClick={()=>onPage?.(plannedHome||(screen.id==='home'&&inKit?'app-feed':'home'))}><ChevronLeft size={19}/></button>:quest?<Sprout size={20}/>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'||quest&&screen.id===plannedHome?p.name:screen.name}</b>
+     {live&&screen.id==='home'?<button aria-label="관심 표시" onClick={()=>{setSaved(!saved);setInfo(saved?'관심 표시를 해제했어요.':'관심 목록에 추가했어요.')}}><Heart size={19} fill={saved?'currentColor':'none'}/></button>:quest?null:<Sparkles size={18}/>}</div>}
    <div key={screen.id} data-live={live} ref={body} className="ph-scroll" data-dragging={!!drag} onClick={e=>{if(edit&&selected&&e.target===e.currentTarget)onSelect?.('')}} onDragOver={e=>{if(edit)e.preventDefault()}} onDrop={e=>{e.preventDefault();onMove?.(e.dataTransfer.getData('text/plain'),screen.elements.length);setHover(-1)}}>
     {trial&&trial!=='기본'&&trial!=='글자 확대'&&trial!=='긴 한글'&&<div className="ph-trial" role="status">{{'빈 결과':'표시할 항목이 없습니다.','로딩':'불러오는 중…','입력 오류':'필수 정보를 입력해 주세요.','성공':'저장했어요.','품절':'마감 · 남은 수량 0','비활성화':'지금은 신청할 수 없어요.'}[trial]}</div>}
     {trial!=='빈 결과'&&trial!=='로딩'&&screen.elements.map((original,i)=>{

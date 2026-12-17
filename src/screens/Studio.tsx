@@ -97,7 +97,7 @@ export default function Studio({p,back,use:apply,edit,update,mode,notify,hidden,
   goBoard();showChange({id:s.id})
   notify(old===index&&s===list[old]?'이미 이 위치에 있어요':s.name+' · '+(index+1)+'번째 화면에 '+action+'했어요')
  }
- const runTour=(id:string)=>{setTry({...p,id:'preview-'+p.id});setTour(true);setPreview('tour');move(id);session(initial(p))}
+ const runTour=(id:string)=>{setTry(p.planning?p:{...p,id:'preview-'+p.id});setTour(true);setPreview('tour');move(id);session(initial(p))}
  const tryNow=(k:string,n:number)=>{
   setTour(false)
   const temp=kit(!scene?generateFlow(p):p,k,n,true)

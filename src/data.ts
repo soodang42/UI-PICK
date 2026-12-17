@@ -1,4 +1,5 @@
 import {briefName,introduction} from './intake/model'
+import {nameIdeas} from './intake/names'
 import type { Kind,Actor,Role,Project,El,Screen,Action,Plan } from './types'
 import {setLook} from './visual'
 export const uid=()=>crypto.randomUUID()
@@ -35,7 +36,7 @@ export function makeProject(idea:string, sample=false, device='iOS'):Project{
  const amount=idea.match(/(?:^|\D)(\d+)\s*(팀|명|권|자리)/)
  const capacity=amount?Math.max(1,Math.min(99,Number(amount[1]))):1
  const intro=introduction(idea)
- const name=briefName(idea)||(/포토\s*카드|포카|photocard/i.test(idea)?'픽메이트':kind==='other'?intro.replace(/^(나는|저는|난|제가)\s*/,'').replace(/(을|를)?\s*(만들|개발|기획).*/,'').replace(/\s*(앱|어플|서비스)(을|를|이야)?$/,'').trim().slice(0,18)||d.name:d.name)
+ const name=briefName(idea)||(kind==='other'?nameIdeas(idea)[0]:d.name)
  const actors:Actor[]=kind==='book'||!transaction?['a']:['a','b']
  const roles:Role[]=actors.map(id=>({id,name:d.user+(actors.length>1?' '+id.toUpperCase():'')}))
  if(transaction)roles.push({id:'admin',name:d.admin})

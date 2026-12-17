@@ -8,6 +8,7 @@ import {art} from '../../visual'
 import {isCardProject,themeFor} from './themes'
 import {photos,photoNames,useCards} from '../photos'
 import {Illustration} from './Illustration'
+import {Avatar} from '../../character/Avatar'
 import './entry.css'
 
 const symbols={pet:PawPrint,book:BookOpen,study:GraduationCap,cafe:Coffee,other:Compass}
@@ -31,8 +32,7 @@ function editorial(p:Project){
 
 export function entryBlocks(p:Project,kind:string,v:number):El[]{
   const c=editorial(p)
-  const defaultName=p.kind==='other'&&p.idea.includes(p.name)&&(p.name.length>13||/만들|싶|되는|있|하게|하고|해줘|해 줘|필요|지원|이용|사용|주는|위한|해주세요|앱을|하고|보는|찾는/.test(p.name))
-  const name=defaultName||(isCardProject(p)&&/포토\s*카드|포카|photocard/i.test(p.name))?c.brand:p.name||c.brand
+  const name=p.name||c.brand
   const title=p.kind==='other'?c.title:p.screens.find(s=>s.id==='home')?.elements.find(e=>e.type==='hero')?.label||c.title
   const part=(part:string,label:string,target?:string):El=>({
     id:uid(),type:'app-'+kind+'-'+part,label,action:target?'navigate':'demo',variant:String(v),...(target?{target}:{})
@@ -73,6 +73,7 @@ function CardHeart({p,info}:Pick<BlockProps,'p'|'info'>){
 }
 function Picture({p,slide=0}:{p:Project;slide?:number}){
   const kind=p.kind
+  if(p.avatar)return <div className="enx-art"><Avatar spec={p.avatar}/></div>
   if(isCardProject(p))return <PhotoPack slide={slide}/>
   if(kind==='other')return <Illustration motif={themeFor(p).art}/>
   if(kind==='cafe')return <svg className="enx-art" viewBox="0 0 200 200" fill="none" aria-hidden="true">
@@ -145,7 +146,7 @@ export function EntryBlock({p,el,live,go,info}:BlockProps){
     boxShadow:css.shadow?'0 6px 16px #12234424':undefined
   } as CSSProperties
   const title=(text:string)=><h2 className="enx-title" data-long={text.length>9}>{text}</h2>
-  const stamp=<div className="enx-stamp"><Icon size={15} strokeWidth={2.4}/>{c.name}</div>
+  const stamp=<div className="enx-stamp"><Icon size={15} strokeWidth={2.4}/>{p.kind==='other'&&!isCardProject(p)?p.name:c.name}</div>
   let body:ReactNode
   if(part==='start'){
     const next=kind==='splash'?'app-onboard':kind==='onboard'?'app-login':'app-feed'

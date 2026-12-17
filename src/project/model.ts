@@ -4,6 +4,7 @@ import { combine, platforms } from '../intake/model'
 import { describePattern } from '../library/registry'
 import { styles } from '../visual'
 import {isPlanning} from '../planning/model'
+import {isAvatar} from '../character/model'
 import {cleanTaste} from '../preference/model'
 import {canAct} from '../sim/engine'
 import {webAction} from '../planning/access'
@@ -195,6 +196,7 @@ export function readProject(raw:unknown):Project{
   if(!validProject(raw))throw new Error('프로젝트 형식과 화면·요소의 중복 번호를 확인해 주세요. UI PICK에서 내보낸 프로젝트 JSON을 선택해 주세요.')
   const p:Project=raw
   if(p.planning!==undefined&&!isPlanning(p.planning))fail('기획 항목의 출처와 상태를 확인해 주세요.')
+  if(p.avatar!==undefined&&!isAvatar(p.avatar))fail('캐릭터 설정을 확인해 주세요.')
   if(p.taste!==undefined&&!cleanTaste(p.taste))fail('디자인 취향 값을 확인해 주세요.')
   if(p.routeSettings!==undefined&&(!object(p.routeSettings)||[p.routeSettings.ends,p.routeSettings.auth,p.routeSettings.external]
       .some(ids=>!Array.isArray(ids)||ids.some(id=>typeof id!=='string'))))fail('흐름도 설정을 확인해 주세요.')

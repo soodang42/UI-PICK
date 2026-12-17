@@ -2,7 +2,7 @@ import {useAttachments} from './intake/Attachments'
 import {ProjectTargets} from './intake/Targets'
 import {platforms,type OS,type BriefFile} from './intake/model'
 import {useRef,useState,useEffect} from 'react'
-import {CalendarCheck, Coffee, ArrowRight, Maximize2, ArrowUpRight, Sparkles, Upload, Pencil, Copy, RotateCcw, Trash2, Plus, Check, Clock3, ChevronRight, X} from 'lucide-react'
+import {CalendarCheck, Coffee, ArrowRight, Maximize2, ArrowUpRight, Upload, Pencil, Copy, RotateCcw, Trash2, Plus, Check, Clock3, ChevronRight, X} from 'lucide-react'
 import type {Kind, Project, Surface} from './types'
 import {content,samples} from './data'
 import {art} from './visual'
@@ -65,8 +65,12 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
       {intake.button}
       <span className="u-spacer"/>{!!total&&<span className="home-count">{total.toLocaleString('ko-KR')}자</span>}
       <button className="btn pl-home" disabled={intake.busy} onClick={()=>{if(idea.trim()||files.length)plan();else submit()}}>
-        <Sparkles size={16}/>{location.protocol==='file:'?'기획 다듬기':'AI와 기획하기'}</button>
-      <button className="btn primary large" disabled={intake.busy} title="디자인 시작 (Ctrl + Enter)" onClick={submit}><Sparkles size={18} strokeWidth={2.1}/>디자인 시작<ArrowRight size={18}/></button>
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M10 1.5c5 0 9 3.45 9 7.9s-4 7.9-9 7.9c-1.22 0-2.39-.2-3.46-.59l-3.6 1.73a.65.65 0 0 1-.91-.78l.96-3.32A7.25 7.25 0 0 1 1 9.4c0-4.45 4-7.9 9-7.9Z"/>
+          {[6,10,14].map(cx=><circle key={cx} cx={cx} cy="9.5" r="1.15" fill="var(--panel)"/>)}
+        </svg>
+        {location.protocol==='file:'?'기획 다듬기':'AI와 기획하기'}</button>
+      <button className="btn primary large" disabled={intake.busy} title="디자인 시작 (Ctrl + Enter)" onClick={submit}>디자인 시작<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
      </div>
     </div>
     {canSuggest&&!files.length&&<div className="home-chips" role="group" aria-label="체험용 아이디어">

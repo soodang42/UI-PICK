@@ -2,6 +2,8 @@ import type {Project,Surface} from '../types'
 import {categories,type Category,type PlanItem,type Planning,type PlanQuestion,type Topic} from './types'
 import {briefName,originalText} from '../intake/model'
 import {uid} from '../data'
+import {supportedBlueprint} from './generic'
+import type {Blueprint} from './types'
 
 export const label:Record<Topic,string>={role:'사용 권한',auth:'로그인',audience:'주 이용자',environment:'사용 환경',feature:'첫 화면',approval:'신청 처리'}
 export const roleNames={customer:'고객용',admin:'관리자용',both:'고객과 관리자 모두'}
@@ -18,12 +20,12 @@ const known:Record<Topic,PlanQuestion>={
   approval:question('approval','신청하면 언제 확정되나요?',['즉시 확정','관리자 승인'],'바로 확정하면 대기 과정이 짧아져요.'),
   feature:question('feature','첫 화면에서 무엇을 먼저 하고 싶나요?',['정보 검색','일정 확인','새 기록 작성'],'자료가 많아져도 원하는 내용을 빨리 찾을 수 있어요.')
 }
-const featureWords=/예약|신청|일정|달력|문의|장바구니|구매|거래|주문|배송|공유|검색|즐겨찾기|채팅|쪽지|저장|사진|기록|지도|위치|알림|통계|결제|후기|게시판|수강|통화|판매|대여|재생|비교|조회|등록|교환|확인|모집|회원|수정/
+const featureWords=/배달|배민|쿠팡이츠|요기요|뜨개|관찰|재고|플래너|할\s*일|미션|퀘스트|습관|루틴|목표|일기|예약|신청|일정|달력|문의|장바구니|구매|거래|주문|배송|공유|검색|즐겨찾기|채팅|쪽지|저장|사진|기록|지도|위치|알림|통계|결제|후기|게시판|수강|통화|판매|대여|재생|비교|조회|등록|교환|확인|모집|회원|수정/
 const aud=/어린이|부모|직장인|대학생|학생|고령|성인|장애인|어르신|시니어|어린이|누구나|가족|[1-9]0대|환자|층|교사|선생님|고객|회원|운전자|여행객|직원|입주민|초보자/
 const staff=/관리자|운영자|점장|사장님|판매자|직원|담당자|교사|강사/
 const visitor=/고객|손님|회원|이용자|구매자|소비자|방문자|학생|환자|신청자|학부모|주문자/
 const neg=/제외|없[이음고]|빼[고줘]|금지|하지 않|불필요|필요 없|안 쓰/
-const style=/미니멀|심플|글꼴|폰트|글[자씨]|색상|톤|여백|모서리|둥글|차분|부드럽|깔끔|애니메이션|모션|파랑|블루/
+const style=/캐릭터|마스코트|아바타|미니멀|심플|글꼴|폰트|글[자씨]|색상|톤|여백|모서리|둥글|차분|부드럽|깔끔|애니메이션|모션|파랑|블루/
 const env=/야외|한\s*손|이동 중|현장|실내|키오스크|책상|어두운|시끄러운|지하철|매장에서|큰 글|접근성|고대비/
 const authExcluded=/(?:회원\s*가입|로그인|가입|계정|인증)\s*(?:은|을|이|도)?\s*(?:필요\s*없|없|생략|제외|금지|빼|불필요|하지\s*않)|비회원|게스트|바로\s*이용/
 export function draftName(p:Project){
@@ -32,7 +34,7 @@ export function draftName(p:Project){
   const first=p.idea.trim().split(/[\n.?!。]/)[0].replace(/^#+\s*|^(나는|저는|난|제가)\s*/g,'')
     .replace(/\s*(앱|웹사이트|서비스|어플)(?:을|를|이야|에요|입니다|인데|으로)?.*$/,'').trim()
     .replace(/(?:을|를)\s*(?:기록하고|관리하고|만들고|제작하고|개발하고)\s*싶.*$/,'').trim()
-  return first&&first.length<=21&&!/하고 싶|해 주세요|하려고|해요|하는데|니다$/.test(first)?first:p.name
+  return first&&first.length<=12&&!/같|처럼|비슷|유사|만들|하고|싶|해 주|하려고|해요|하는|니다$|플래너|(?:을|를|으로|은|는|에)$/.test(first)?first:p.name
 }
 export function localPlan(p:Project):Planning{
   if(p.planning)return structuredClone(p.planning)
@@ -101,6 +103,7 @@ export function resolve(plan:Planning,topic:Topic,choice?:string):Planning{
 }
 export type AnalysisResult={
   model:string;summary:string;findings:{kind:Category;text:string;evidence:string}[];questions:PlanQuestion[]
+  blueprint?:Blueprint
 }
 export function mergeAnalysis(p:Project,plan:Planning,data:AnalysisResult):Planning{
   const items=plan.items.slice()
@@ -127,7 +130,8 @@ export function mergeAnalysis(p:Project,plan:Planning,data:AnalysisResult):Plann
     // The original stays authoritative. Even a quote only grounds a suggestion.
     items.push(item(f.kind,f.text,'ai','pending'))
   }
-  return {...plan,items,questions,model:data.model,summary:data.summary}
+  return {...plan,items,questions,model:data.model,summary:data.summary,
+    blueprint:supportedBlueprint(data.blueprint)}
 }
 export const targets:Record<Surface,string>={app:'앱',web:'웹사이트',both:'앱 + 웹'}
 export function isPlanning(input:unknown):input is Planning{
@@ -142,5 +146,7 @@ export function isPlanning(input:unknown):input is Planning{
     (!p.questions||Array.isArray(p.questions)&&p.questions.every(q=>q&&topic(q.topic)&&typeof q.prompt==='string'&&
       strings(q.options)&&typeof q.tip==='string'))&&(!p.deferred||Array.isArray(p.deferred)&&p.deferred.every(topic))&&
     (!p.answers||Object.entries(p.answers).every(([k,v])=>topic(k)&&typeof v==='string'))&&
-    (!p.summary||typeof p.summary==='string')&&(!p.model||typeof p.model==='string')
+    (!p.summary||typeof p.summary==='string')&&(!p.model||typeof p.model==='string')&&
+    (p.blueprint===undefined||!!supportedBlueprint(p.blueprint))&&(p.intent===undefined||typeof p.intent==='string')&&
+    (p.manualIntent===undefined||typeof p.manualIntent==='string')
 }
