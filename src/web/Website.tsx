@@ -1,7 +1,10 @@
-import {useId} from 'react'
+import {useId, useLayoutEffect, useRef} from 'react'
 import '../preference/render.css'
 import type {CSSProperties, MouseEvent} from 'react'
-import {ArrowRight, ArrowUpRight, Boxes, Compass, Layers, Lock, Pencil, Plus, Sparkles} from 'lucide-react'
+import {
+  Activity, Aperture, ArrowRight, ArrowUpRight, Boxes, Compass, Flag, Grid2X2,
+  House, Layers, Lock, MapPin, Package, Pencil, Plus, ReceiptText, ShoppingCart, Sparkles
+} from 'lucide-react'
 import type {Project, WebDesign, WebLayout, WebPage} from '../types'
 import {buttonText, patternName, WebPattern} from './WebPattern'
 import {webAction} from '../planning/access'
@@ -13,6 +16,9 @@ import {Niche,isNicheBlock} from '../planning/Niche'
 import {OpenTool} from '../open/Tools'
 import {toolFrom,variant as openLayout} from '../open/design'
 import {CoverArt,actionIcon} from '../open/Presentation'
+import {ConceptArt} from '../concepts/Art'
+import './web.css'
+import './concepts.css'
 
 export function visibleColumns({width, gutter, gap, columns}:WebLayout) {
   const fit=Math.floor((width-2*gutter+gap)/(120+gap))
@@ -56,37 +62,60 @@ function contrast(hex:string){
 type Props={p:Project; web:WebDesign; page:WebPage; selected?:string; running:boolean;status?:string
   navigate:(id:string,trigger?:string)=>void; inspect:(id:string,field?:string)=>void; insert:()=>void}
 const icons=[Layers, Compass, Sparkles, Boxes]
+const marks={folio:Aperture,grid:Grid2X2,pulse:Activity,story:Flag}
+const known:Record<string,typeof House>={home:House,cart:ShoppingCart,products:Package,history:ReceiptText,location:MapPin}
+function pageIcon(id:string,name:string) {
+  const key=id.split('-').at(-1)!
+  const matched=actionIcon(key)??(Object.hasOwn(known,key)?known[key]:undefined)
+  if(matched)return matched
+  const task=/추가|등록|기록|노트/.test(name)?'record':/확인|주문|결제/.test(name)?'order':
+    /달력|날짜|일정/.test(name)?'schedule':/과정|단계|상태|현황|성장/.test(name)?'track':
+    /공유|친구/.test(name)?'share':/검색/.test(name)?'search':''
+  return actionIcon(task)??Compass
+}
+function ink(accent:string,dark:boolean) {
+  if(dark)return contrast(accent)==='#fff'?'color-mix(in srgb,var(--accent) 42%,white)':accent
+  return contrast(accent)==='#fff'?accent:'color-mix(in srgb,var(--accent) 47%,#121426)'
+}
 export default function Website({p,web,page,selected,running,navigate,inspect,insert,status}:Props) {
   const layout=web.layouts[web.viewport]
+  const concept=p.concept
+  const Mark=concept&&marks[concept]
+  const dark=concept==='pulse'
+  const index=web.pages.findIndex(x=>x.id===page.id)
+  const nav=useRef<HTMLElement>(null)
+  useLayoutEffect(()=>{
+    const rail=nav.current
+    if(!concept||!rail||rail.scrollWidth<=rail.clientWidth)return
+    const current=rail.querySelector<HTMLElement>('[aria-current]')
+    if(current)rail.scrollLeft=current.offsetLeft-(rail.clientWidth-current.offsetWidth)/2
+  },[concept,page.id,layout.width])
   const style={
     '--accent':p.design.accent,
+    '--ws-ink':concept?ink(p.design.accent,dark):undefined,
     '--gutter':layout.gutter+'px',
     '--gap':layout.gap+'px',
     '--columns':visibleColumns(layout),
     ...(p.taste?{fontFamily:p.design.font,'--taste-radius':(p.design.radius??p.taste.radius)+'px'}:{})
   } as CSSProperties
   const open=p.planning?.composition
-  return <div className="wb-site" data-viewport={web.viewport} style={style} data-ow={page.id==='plan-web-a-home'?openLayout(open):undefined}
-    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion}>
-    <header>
-      <button className="wb-wordmark" onClick={()=>navigate(web.pages[0].id)}>
-        <i/><strong>{p.name}</strong>
-      </button>
-      <nav>{web.pages.map(x=>
-        <button key={x.id} aria-current={page.id===x.id?'page':undefined} onClick={()=>navigate(x.id)}>{x.name}</button>
-      )}</nav>
-    </header>
+  const original=concept?{...p,concept:undefined,design:p.originalLook??p.design}:p
+  const content=<>
     {status&&page.sections.some(s=>webAction(s.pattern))&&<p role="status" className="wb-action-result">{status}</p>}
     {!page.sections.length&&<div className="wb-blank">
       {!running&&<button className="btn primary" onClick={insert}><Plus size={17}/>첫 섹션 추가</button>}
     </div>}
     {page.sections.map(s=>{
       if(running&&p.planning&&s.target&&p.planning.inactive?.includes(s.target)&&!p.routeSettings?.external.includes(s.id))return null
-      const accent=s.accent||p.design.accent
+      const view=s.locked?original:p
+      const accent=s.accent||view.design.accent
       const active=!running&&s.id===selected
       const quest=isQuestBlock(s.pattern)
       const tool=toolFrom(s.pattern)
-      const ActionMark=open&&page.id==='plan-web-a-home'&&s.kind==='text'&&s.target?actionIcon(s.target.split('-').at(-1)!):undefined
+      const skin=!s.locked&&concept
+      const ActionMark=s.kind==='text'&&s.target?(skin?pageIcon(s.target,s.title):
+        open&&page.id==='plan-web-a-home'?actionIcon(s.target.split('-').at(-1)!):undefined):undefined
+      const questHero=quest&&s.pattern?.tag==='quest-hero'
       const button=quest?'':buttonText(s)
       const copy=!!(s.title||s.body||button)
       const follow=(event:MouseEvent)=>{
@@ -98,8 +127,9 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
         }
       }
       return <article key={s.id} data-web-section={s.id} data-type={s.kind} data-align={s.align} data-open-card={ActionMark?'yes':undefined}
+        data-ws-kind={skin?(quest?s.pattern?.tag:s.kind):undefined}
         data-copy={copy} data-locked={!!s.locked} aria-label={s.pattern?s.title||patternName(s.pattern):undefined}
-        style={{'--accent':accent,'--button-text':contrast(accent)} as CSSProperties}
+        style={{'--accent':accent,'--button-text':contrast(accent),'--ws-ink':skin?ink(accent,dark):undefined} as CSSProperties}
         role={running?undefined:'button'} tabIndex={running?undefined:0} aria-pressed={running?undefined:active}
         onKeyDown={e=>{
           if(!running&&(e.key==='Enter'||e.key===' ')){e.preventDefault();inspect(s.id)}
@@ -109,7 +139,11 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
           inspect(s.id,s.locked?undefined:field)
         }}>
         {active&&<span className="wb-badge">{s.locked?<><Lock size={13}/>잠김</>:<><Pencil size={13}/>편집 중</>}</span>}
+        {skin&&questHero&&!copy&&<div className="ws-quest-name">{p.name}</div>}
         {copy&&<div className="wb-copy">
+          {skin&&s.kind==='hero'&&<span className="ws-folio" aria-hidden="true">
+            <b>{String(Math.max(1,index+1)).padStart(2,'0')}</b>{page.name}
+          </span>}
           {ActionMark&&<span className="od-web-icon"><ActionMark size={26}/></span>}
           {s.title&&<h2 data-wb-field="title">{s.title}</h2>}
           {s.kind==='features'?
@@ -123,14 +157,32 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
         </div>}
         {s.pattern&&(s.pattern.tag==='avatar'&&s.pattern.type==='card'&&p.avatar?<div className="av-piece"><Avatar spec={p.avatar}/></div>:
           tool?<div className="wb-quest" inert={!running}><OpenTool kind={tool} subject={s.pattern.label} sessionId={p.id} live={running} accent={s.pattern.style?.bg||accent}/></div>:
-          isNicheBlock(p,s.pattern)?<div className="wb-quest" inert={!running}><Niche p={p} el={s.pattern} live={running}/></div>:
-          isDeliveryBlock(p,s.pattern)?<div className="wb-quest" inert={!running}><Delivery p={p} el={s.pattern} live={running}/></div>:quest?
+          isNicheBlock(view,s.pattern)?<div className="wb-quest" inert={!running}><Niche p={view} el={s.pattern} live={running}/></div>:
+          isDeliveryBlock(view,s.pattern)?<div className="wb-quest" inert={!running}><Delivery p={view} el={s.pattern} live={running}/></div>:quest?
           <div className="wb-quest" inert={!running} style={{zoom:(s.pattern.style?.scale||100)/100}}>
-            <QuestBlock p={s.accent?{...p,design:{...p.design,accent:s.accent}}:p}
+            <QuestBlock useConceptArt p={s.accent?{...view,design:{...view.design,accent:s.accent}}:view}
               el={{...s.pattern,target:s.target}} live={running} go={id=>navigate(id,s.id)}/>
-          </div>:<WebPattern project={p} section={s} layout={layout} running={running} follow={follow}/>)}
-        {s.kind==='hero'&&(p.avatar?<div className="av-hero"><Avatar spec={p.avatar}/></div>:open?<CoverArt open={open}/>:<Artwork/>)}
+          </div>:<WebPattern project={view} section={s} layout={layout} running={running} follow={follow}/>)}
+        {s.kind==='hero'&&(skin?<div className="ws-art" aria-hidden="true">
+          {p.avatar&&skin!=='story'?<div className="av-hero"><Avatar spec={p.avatar}/></div>:<ConceptArt p={p} concept={skin}/>}
+        </div>:p.avatar?<div className="av-hero"><Avatar spec={p.avatar}/></div>:open?<CoverArt open={open}/>:<Artwork/>)}
       </article>
     })}
+  </>
+  return <div className="wb-site" data-viewport={web.viewport} style={style} data-ow={!concept&&page.id==='plan-web-a-home'?openLayout(open):undefined}
+    data-ws={concept} data-ws-wide={concept&&layout.width>=1024||undefined}
+    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion}>
+    <header>
+      <button className="wb-wordmark" onClick={()=>navigate(web.pages[0].id)}>
+        {Mark?<Mark size={30} strokeWidth={2.4} aria-hidden="true"/>:<i/>}<strong>{p.name}</strong>
+      </button>
+      <nav ref={nav}>{web.pages.map(x=>{
+        const Icon=pageIcon(x.id,x.name)
+        return <button key={x.id} aria-current={page.id===x.id?'page':undefined} onClick={()=>navigate(x.id)}>
+          {dark&&<Icon size={19} aria-hidden="true"/>}{x.name}
+        </button>
+      })}</nav>
+    </header>
+    {concept?<div className="ws-page">{content}</div>:content}
   </div>
 }

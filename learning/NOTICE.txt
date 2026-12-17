@@ -2,7 +2,7 @@ UI PICK · Model data sources
 Screen Annotation Dataset, Google Research. https://github.com/google-research-datasets/screen_annotation
 Gilles Baechler et al., ScreenAI: A Vision-Language Model for UI and Infographics Understanding, 2024. https://arxiv.org/abs/2402.04615
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-Modifications: derived action indicators and three layout labels from the training annotations and fitted a supervised classifier. Only aggregate parameters are bundled. No screenshots or OCR text included.
+Modifications: derived action indicators, three layout labels and four additional layout archetypes for prototype ordering from training annotations and fitted supervised classifiers. Only aggregate parameters are bundled. No screenshots or OCR text included.
 
 F-Droid metadata indexes, F-Droid contributors. https://f-droid.org/en/docs/All_our_APIs/
 https://f-droid.org/en/docs/Licenses/ · https://f-droid.org/repo/index-v2.json · https://f-droid.org/archive/index-v2.json

@@ -102,6 +102,7 @@ export function validProject(data:any):data is Project{
  const text=(a:any)=>typeof a==='string'
  const strings=(a:any,keys:string[])=>record(a)&&keys.every(k=>text(a[k]))
  const optional=(a:any,keys:string[])=>keys.every(k=>a[k]===undefined||text(a[k]))
+ const look=(v:any)=>strings(v,['shape','palette','accent'])&&/^#[0-9a-f]{6}$/i.test(v.accent)&&optional(v,['font','canvas'])&&(!v.canvas||/^#[0-9a-f]{6}$/i.test(v.canvas))
  const list=(a:any)=>Array.isArray(a)&&a.length<=5000&&a.every(text)
  const nodes=(a:any)=>Array.isArray(a)&&a.length<=5000&&a.every(v=>record(v)&&text(v.id)&&v.id.length>0)&&new Set(a.map(v=>v.id)).size===a.length
  const flat=(a:any)=>record(a)&&Object.values(a).every(v=>text(v)||typeof v==='boolean'||Number.isFinite(v))
@@ -121,7 +122,8 @@ export function validProject(data:any):data is Project{
  (data.attachments===undefined||Array.isArray(data.attachments)&&data.attachments.every((f:any)=>strings(f,['name','text'])))&&optional(data,['typedIdea'])&&
  (!data.journey||list(data.journey))&&optional(data,['journeyName','device','mode','notes','stage','selectedScreen'])&&(!data.launch||record(data.launch)&&Object.values(data.launch).every(text))&&
  (!data.booking||strings(data.booking,['date','time']))&&(!data.report||strings(data.report,['summary'])&&list(data.report.lines))&&
- strings(data.design,['shape','palette','accent'])&&/^#[0-9a-f]{6}$/i.test(data.design.accent)&&optional(data.design,['font','canvas'])&&(!data.design.canvas||/^#[0-9a-f]{6}$/i.test(data.design.canvas))&&['modal','sheet','toast','page'].includes(data.ux)&&
+ look(data.design)&&(data.concept===undefined||['folio','grid','pulse','story'].includes(data.concept))&&
+ (data.originalLook===undefined||look(data.originalLook)&&typeof data.originalLook.dark==='boolean'&&(data.originalLook.radius===undefined||Number.isFinite(data.originalLook.radius)))&&['modal','sheet','toast','page'].includes(data.ux)&&
  record(data.rules)&&Number.isInteger(data.rules.capacity)&&data.rules.capacity>0&&['approval','safe','reversible','shipping'].every(k=>typeof data.rules[k]==='boolean')&&
  strings(data.plan,['purpose','name','question'])&&['features','optional','ui','roles','flow','screens','cautions','exceptions'].every(k=>list(data.plan[k]))&&list(data.history)&&
  nodes(data.roles)&&data.roles.length>0&&data.roles.every((r:any)=>['a','b','admin'].includes(r.id)&&text(r.name))&&

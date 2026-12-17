@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict'
+import {pathToFileURL} from 'node:url'
+import {chromium} from 'playwright'
+import {mkdir} from 'node:fs/promises'
+
+const url=pathToFileURL(process.argv[2]||'demo/UI-PICK.html').href
+const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome'})
+await mkdir('.local/qa',{recursive:true})
+const options=['grid','pulse','folio','story']
+try{
+ for(const width of [1280,390,320]){
+  const page=await browser.newPage({viewport:{width,height:875},isMobile:width<600,hasTouch:width<600,offline:true,reducedMotion:'reduce'})
+  page.setDefaultTimeout(4800)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  const q=s=>page.locator(s)
+  const click=x=>width<600?x.tap():x.click()
+  const btn=(name,box=page)=>click(box.getByRole('button',{name,exact:true}))
+  const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects')||'[]')[0])
+  const shot=async name=>{
+   await page.screenshot({path:'.local/qa/concepts-'+width+'-'+name+'.png'})
+   assert.ok(await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('dialog[open],.cg-grid,.cg-try,.cg .ph-scroll')].every(e=>e.scrollWidth<=e.clientWidth+2)),name+' overflow')
+   assert.deepEqual(errors,[])
+  }
+  const card=k=>q('.cg-grid>article[data-key='+k+']')
+  const view=async k=>{await click(card(k).locator('.cg-hit'));await q('.cg-try').waitFor()}
+  const back=()=>btn('전체 시안')
+  const start=async (text,surface)=>{
+   await page.goto(url)
+   await page.evaluate(()=>localStorage.clear())
+   await page.reload()
+   await click(q('[data-surface='+surface+']'))
+   await page.getByLabel('서비스 아이디어').fill(text)
+   await btn('시안 4개 보기')
+   await q('.cg-grid').waitFor()
+   assert.equal(await q('.cg-grid>article').count(),4)
+  }
+  try{
+   await start('게임처럼 매일 미션을 클리어하는 성장형 플래너 앱','both')
+   await shot('quest')
+   for(const k of options){
+    await view(k)
+    const active=q('.cg-try .ph-run')
+    assert.equal(await active.getAttribute('data-concept'),k)
+    await click(active.locator('.qs-task').first())
+    assert.match(await active.innerText(),/Lv\. 5/)
+    await btn('미션 추가',active)
+    await active.locator('.qs-create input').waitFor()
+    await btn('홈',q('.cg-route'))
+    await back()
+   }
+   await btn('웹',q('.cg-switch'))
+   assert.equal(await q('.cg-grid .wb-site').count(),4)
+   await shot('web')
+   await view('story')
+   await click(q('.cg-try .qs-head button').first())
+   await q('.cg-try .qs-create input').waitFor()
+   await btn('다음 시안')
+   await back()
+   await btn('앱',q('.cg-switch'))
+   await btn('닫기')
+   assert.equal(await stored(),undefined)
+   assert.match(await page.getByLabel('서비스 아이디어').inputValue(),/성장형/)
+   await btn('시안 4개 보기')
+   await btn('이걸로 시작',card('grid'))
+   await q('.fl-board .ph-frame[data-concept=grid]').first().waitFor()
+   await shot('selected')
+   const before=await stored()
+   assert.equal(before.concept,'grid')
+   await btn('처음부터 체험')
+   await q('.ph-run .qs-task').first().waitFor()
+   assert.match(await q('.ph-run').innerText(),/Lv\. 4/)
+   await page.keyboard.press('Escape')
+   await btn('디자인 시안 비교')
+   await btn('이 디자인 적용',card('pulse'))
+   await q('.fl-board .ph-frame[data-concept=pulse]').first().waitFor()
+   assert.deepEqual((await stored()).screens,before.screens)
+   await click(q('.fl-bar [title="실행 취소"]'))
+   await q('.fl-board .ph-frame[data-concept=grid]').first().waitFor()
+   await btn('웹 편집')
+   await q('.wb-editor .wb-site[data-ws=grid]').waitFor()
+   await shot('web-editor')
+   await btn('디자인 시안 비교')
+   await btn('이 디자인 적용',card('story'))
+   await q('.wb-editor .wb-site[data-ws=story]').waitFor()
+   await page.reload()
+   await q('.wb-editor .wb-site[data-ws=story]').waitFor()
+   await btn('디자인 시안 비교')
+   await btn('기본 디자인 복원')
+   await q('.wb-editor .wb-site:not([data-ws])').waitFor()
+   assert.equal((await stored()).concept,undefined)
+   await start('빙하 두께를 기록하고 변화 추이를 그래프로 보고 대원들과 공유하는 앱','app')
+   await shot('tools')
+   await view('folio')
+   await click(q('.cg-try [data-plan-entry]').first())
+   await q('.cg-try .op-tool').first().waitFor()
+   await btn('이걸로 시작')
+   await q('.fl-board').waitFor()
+   const app=await stored()
+   assert.equal(app.concept,'folio')
+   const home=x=>x.screens.find(s=>s.id==='plan-app-a-home').elements
+   assert.match(home(app).at(-1).tag,/^preview:/)
+   await btn('디자인 시안 비교')
+   await btn('기본 디자인 복원')
+   await q('.fl-board .ph-frame:not([data-concept])').first().waitFor()
+   assert.match(home(await stored())[2].tag,/^preview:/)
+   await start('배달의 민족 같은 앱을 만들고 싶어','web')
+   await view('pulse')
+   await shot('web-live')
+   await btn('이걸로 시작')
+   await q('.wb-editor .wb-site[data-ws=pulse]').waitFor()
+   await start('병원 예약 앱','app')
+   await view('story')
+   await click(q('.cg-try .cx-links button').first())
+   assert.notEqual(await page.getByLabel('체험할 화면').inputValue(),'app-feed')
+   await btn('이걸로 시작')
+   await q('.fl-board').waitFor()
+   await shot('industry')
+   console.log('PASS',width,'art, trials, undo, persistence, app, web, industry, restored order')
+  }catch(err){
+   await page.screenshot({path:'.local/qa/concept-error.png'})
+   console.error(errors);throw err
+  }finally{await page.close()}
+ }
+}finally{await browser.close()}

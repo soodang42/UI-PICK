@@ -8,6 +8,7 @@ import {content,samples} from './data'
 import {art} from './visual'
 import './home.css'
 import {photos} from './screens/photos'
+import {ConceptArt} from './concepts/Art'
 
 export function Dialog({title,children,close,width}:{title:string,children:React.ReactNode,close:()=>void,width?:number}){
  const dialog=useRef<HTMLDialogElement>(null)
@@ -29,7 +30,7 @@ function adaptIdea(text:string,surface:Surface){
  return text.replace(/ 앱(을)?/,(_,particle)=>' '+targetNames[surface]+(particle?'를':''))
 }
 const recentFirst=(projects:Project[])=>[...projects].sort((a,b)=>b.updated-a.updated)
-export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets,surface,setSurface}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,surface:Surface,setSurface:(v:Surface)=>void,blank:()=>void,start:()=>void,plan:()=>void,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
+export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets,surface,setSurface}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,surface:Surface,setSurface:(v:Surface)=>void,blank:()=>void,start:(compare?:boolean)=>void,plan:()=>void,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
  const [error,setError]=useState(false),[expanded,expand]=useState(false)
  const intake=useAttachments(files,f=>{setFiles(f);setError(false)})
  const total=files.reduce((n,f)=>n+f.text.length,idea.length)
@@ -49,7 +50,7 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
    <div className="home-inner">
     <img className="home-cursor" alt="" src={art('other')}/>
     <h1>무엇을 만들고 싶으세요?</h1>
-    <p>한 문장만 적으면 필요한 화면을 만들어 드려요.</p>
+    <p>아이디어를 적고 네 가지 디자인을 직접 비교해 보세요.</p>
     <div {...intake.drop} className={'home-compose'+(error?' invalid':'')}>
      <ProjectTargets surface={surface} setSurface={switchSurface} targets={targets} setTargets={setTargets}/>
      <div className="ip-write"><textarea ref={input} value={idea} onChange={e=>{setIdea(e.target.value);setError(false)}} aria-label="서비스 아이디어" placeholder={files.length?'첨부한 기획서만으로도 시작할 수 있어요. 추가 요청이 있다면 적어 주세요.':hint} onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.nativeEvent.isComposing){e.preventDefault();submit()}}}/>
@@ -73,6 +74,9 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
       <button className="btn primary large" disabled={intake.busy} title="디자인 시작 (Ctrl + Enter)" onClick={submit}>디자인 시작<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
      </div>
     </div>
+    {!!(idea.trim()||files.length)&&<button type="button" disabled={intake.busy} className="cg-invite" onClick={()=>start(true)}>
+     <span aria-hidden="true">{(['folio','grid','pulse','story'] as const).map(k=><i key={k}><ConceptArt concept={k} p={{idea:(idea.trim()||files[0]?.text||'').slice(0,1200),name:'',kind:'other',screens:[]}}/></i>)}</span>시안 4개 보기<ArrowRight size={16}/>
+    </button>}
     {canSuggest&&!files.length&&<div className="home-chips" role="group" aria-label="체험용 아이디어">
      <button className={idea===adaptIdea(diaryIdea,surface)?'active':''} onClick={()=>pickIdea(adaptIdea(diaryIdea,surface))}><CalendarCheck size={16}/>운동 기록</button>
      <button className={idea===adaptIdea(cafeIdea,surface)?'active':''} onClick={()=>pickIdea(adaptIdea(cafeIdea,surface))}><Coffee size={16}/>카페 찾기</button>

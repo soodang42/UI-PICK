@@ -2,10 +2,11 @@ import {useRef,useState,useSyncExternalStore,type CSSProperties} from 'react'
 import {ArrowRight,BookOpen,CalendarDays,Check,ChevronRight,CirclePlus,Crown,Droplets,Footprints,House,Leaf,Lock,Plus,Sparkles,Star,Trophy} from 'lucide-react'
 import type {Project,El} from '../types'
 import {Scene} from './Scene'
+import {ConceptArt} from '../concepts/Art'
 import {addMission,current,progress,sample,subscribe,toggle,wear,type Category,type QuestSession} from './session'
 import './quest.css'
 
-type Props={p:Project;el:El;live:boolean;go:(id:string)=>void}
+type Props={p:Project;el:El;live:boolean;go:(id:string)=>void;useConceptArt?:boolean}
 const categories={mind:{icon:BookOpen,name:'공부'},move:{icon:Footprints,name:'운동'},life:{icon:Droplets,name:'일상'}}
 const keys=Object.keys(categories) as Category[]
 const badges=[
@@ -13,11 +14,11 @@ const badges=[
 ] as const
 type View=Props&{state:QuestSession}
 
-function Banner({p,el,live,go,state}:View){
+function Banner({p,el,live,go,state,useConceptArt}:View){
   const {level,remaining,total}=progress(state)
   const opened=el.tag==='quest-growth'
   const content=<>
-    <Scene badge={state.decoration} dark={p.design.dark} avatar={p.avatar}/>
+    {useConceptArt&&p.concept&&!p.avatar&&!el.locked&&!opened?<span className="cx-quest-art"><ConceptArt p={p} concept={p.concept}/></span>:<Scene badge={state.decoration} dark={p.design.dark} avatar={p.avatar}/>}
     <span className="qs-banner-label"><span className="qs-level"><Star fill="currentColor" size={11}/> Lv. {level}</span>
       <strong>{el.label}</strong>
       <span>{remaining} XP 더 모으면 레벨 업!</span>

@@ -62,7 +62,7 @@ body:has(dialog[open]){overflow:hidden}
 .u-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px 20px 15px 26px;position:sticky;top:0;background:var(--panel);z-index:2}
 .u-dialog h2{font-size:21px}
 .u-dialog-body{padding:4px 26px 26px}
-.u-dialog-body p{font-size:14px;line-height:1.65;color:var(--muted)}
+.u-dialog-body p:not(:where(.cg-window p)){font-size:14px;line-height:1.65;color:var(--muted)}
 .u-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;border-bottom:1px solid var(--line)}
 .u-row:last-child{border:0}
 .u-row strong{font-weight:630;font-size:15px}

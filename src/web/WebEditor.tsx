@@ -1,5 +1,6 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {LayoutBar} from '../open/Presentation'
+import {ConceptPicker} from '../concepts/Gallery'
 import type {CSSProperties} from 'react'
 import {
   AlignCenter, AlignLeft, ArrowDown, ArrowRight, ArrowUp, Check, ChevronDown,
@@ -292,6 +293,7 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
         {p.roles.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}
       </select>:<div className="wb-heading">
         <File size={16}/><b>{page.name}</b>
+        {!running&&<ConceptPicker compact p={p} commit={commit}/>}
         {!running&&<button className="icon-btn" title="페이지 이름 변경" aria-label="페이지 이름 변경" onClick={()=>{setName(page.name);setDialog('rename')}}><Pencil size={14}/></button>}
       </div>}
       <div className="wb-devices" role="group" aria-label="웹 화면 너비">
@@ -418,7 +420,7 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
           </details>
         </fieldset>
       </div>}
-      {p.planning?.composition&&<LayoutBar p={p} update={commit}/>}
+      {p.planning?.composition&&!p.concept&&<LayoutBar p={p} update={commit}/>}
       <details className="wb-group wb-layout">
         <summary><Columns3 size={16}/>{device.label} 화면 배치<ChevronDown size={15}/></summary>
         <div className="wb-grid" key={viewport}>

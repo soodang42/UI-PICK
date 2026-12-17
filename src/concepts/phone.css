@@ -1,0 +1,159 @@
+/* Four compositions. The editor, previews and playback share a single DOM. */
+.ph-frame[data-concept]{--cx-line:color-mix(in srgb,var(--p-ink) 14%,transparent);--cx-muted:color-mix(in srgb,var(--p-ink) 72%,var(--p-bg));--cx-serif:Georgia,"Batang","Noto Serif KR",serif}
+.ph-frame[data-concept] .ph-nav{min-height:41px;padding:4px 17px 6px;font-size:15px}
+.ph-frame[data-concept] .ph-nav>b{font-size:16px}
+.ph-frame[data-concept][data-plan-home] .ph-scroll{gap:9px;counter-reset:cx-step}
+.ph-frame[data-concept][data-plan-home] .ph-scroll .ph-detail{font-size:13px;line-height:1.45;color:var(--cx-muted)}
+.ph-frame[data-concept][data-plan-home] .ph-scroll button[data-plan-entry]{min-height:54px;padding:9px 12px;font-size:14px;gap:10px;box-shadow:none}
+.ph-frame[data-concept] [data-plan-entry] .pl-entry-icon{width:30px;height:30px}
+.cx-hero,.enx .cx-feature{display:flex;flex-direction:column;text-align:left;width:100%;color:inherit;align-items:stretch;overflow:hidden;gap:10px}
+.cx-heading,.cx-copy{display:grid;gap:5px;min-width:0;line-height:1.3}
+.cx-hero strong,.cx-feature strong{display:block;letter-spacing:-.055em;font-size:var(--enx-size,24px);font-weight:var(--enx-weight,820);overflow-wrap:anywhere}
+.cx-visual,.cx-plate{display:block;overflow:hidden;width:100%;height:143px;border-radius:var(--enx-radius,var(--p-r));flex:none}
+.cx-plate{height:100%}
+.enx-poster .cx-plate{flex:1;min-height:0;margin-block:10px}
+.enx-welcome .cx-plate{width:114px;height:114px;border-radius:50%;align-self:center}
+.ph-frame[data-concept=folio] .enx-welcome .cx-plate{width:100%;border-radius:2px}
+.ph-frame[data-concept=folio] .enx-poster:has(.cx-plate){align-items:stretch;text-align:left;padding-inline:18px}
+.ph-frame[data-concept=folio] .enx-poster:has(.cx-plate) .enx-title{order:0;padding-top:12px;border-top:2px solid currentColor}
+.ph-frame[data-concept=folio] .enx-caption{order:-1;text-align:left}
+.ph-frame[data-concept=grid] .enx-welcome .cx-plate{border-radius:30px;box-shadow:0 6px 20px #583cb426;transform:rotate(-6deg)}
+.ph-frame[data-concept=grid] .enx-poster .cx-plate{width:184px;height:184px;flex:none;align-self:center;border-radius:46px;margin-top:34px;box-shadow:0 12px 40px #6747ef33;transform:rotate(-7deg)}
+.ph-frame[data-concept=pulse] .enx-poster .cx-plate{align-self:center;flex:none;height:234px;width:234px;border-radius:50%;order:1}
+.ph-frame[data-concept=pulse] .enx-poster .enx-title{order:2;align-self:center}
+.ph-frame[data-concept=pulse] .enx-welcome .cx-plate{box-shadow:0 0 0 5px #56f4be21,0 0 0 12px #56f4be0b}
+.ph-frame[data-concept=story] .enx-caption{border-radius:18px;background:#fff0d8;color:#422515;padding:12px}
+.cx-visual.cx-album{position:relative;background:radial-gradient(ellipse at 50% 70%,var(--p-card),var(--p-soft))}
+.ph-frame[data-concept=folio] .cx-album .enx-photo-pack{inset:0}
+.ph-frame[data-concept=folio] .cx-album .enx-photo-deck{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;animation:none}
+.ph-frame[data-concept=folio] .cx-album .enx-photo-card{width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:auto;transform:none;animation:none;position:static;border-radius:0;background:none;padding:0}
+.ph-frame[data-concept=folio] .cx-album img{border-radius:0}
+.ph-frame[data-concept=folio] .cx-album .enx-photo-card span{display:none}
+.ph-frame[data-concept=pulse] .cx-album{background:repeating-radial-gradient(ellipse at 50% 90%,#08252417 0 8px,#2fc9a83b 9px 10px),#0b1d23}
+.ph-frame[data-concept=story] .cx-album{background:radial-gradient(#fff8da 2px,transparent 2px) 0 0 / 12px 12px,#ffc79b}
+.cx-caption,.cx-copy small{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.03em;color:var(--p-accent);font-weight:740}
+.cx-caption i{flex:1;height:1px;background:currentColor}
+.cx-copy b{display:flex;align-items:center;gap:7px;font-size:12px}
+.cx-copy>span{font-size:12px;font-weight:550;color:var(--cx-muted)}
+.cx-links{display:flex;gap:6px;margin:10px 0 0}
+.enx .cx-links button{min-width:0;flex:1;font-size:12px;font-weight:690;line-height:1.3;display:flex;align-items:center;justify-content:center;gap:5px}
+.cx-links em{color:var(--p-accent);font:italic 700 13px Georgia,serif}
+.ph-frame[data-concept] :is(.cx-feature,.cx-links button,.qs-task,button[data-plan-entry]){transition:filter .2s,transform .2s}
+.ph-run[data-concept] :is(.cx-feature,.cx-links button,.qs-task,button[data-plan-entry]):active{filter:brightness(.93);transform:scale(.97)}
+.ph-frame[data-concept] .enx-feed.enx-feature{padding:4px 17px 8px}
+.ph-frame[data-concept] .enx-feed.enx-top{padding:9px 18px 6px}
+.ph-frame[data-concept] .enx-feed.enx-search{padding:5px 17px 8px}
+.ph-frame[data-concept] .qs{--qs-paper:var(--p-card);--qs-soft:color-mix(in srgb,var(--p-ink) 5%,var(--p-bg));--qs-line:var(--cx-line);--qs-ink:var(--p-ink);--qs-brand:var(--p-accent);--qs-muted:var(--cx-muted)}
+.ph-frame[data-concept] .qs .qs-banner:has(.cx-quest-art){height:auto;display:grid;background:transparent;border-radius:0;color:var(--p-ink);gap:8px;box-shadow:none}
+.ph-frame[data-concept] .cx-quest-art{height:146px;overflow:hidden;border-radius:var(--p-r)}
+.ph-frame[data-concept] .qs .qs-banner:has(.cx-quest-art) .qs-banner-label{position:static;width:100%;display:flex;gap:8px;align-items:center}
+.ph-frame[data-concept] .qs .qs-banner:has(.cx-quest-art) .qs-banner-label strong{font-size:var(--qs-title,17px)}
+.ph-frame[data-concept] .qs .qs-banner:has(.cx-quest-art) .qs-banner-label>span:last-child{margin-left:auto;font-size:10px}
+.ph-frame[data-concept] .qs .qs-banner:has(.cx-quest-art) .qs-progress{position:static;width:100%;background:var(--p-card);color:var(--cx-muted);border:1px solid var(--cx-line);box-shadow:none}
+.ph-frame[data-concept] .qs .qs-banner:has(.cx-quest-art) .qs-progress b{color:var(--p-ink)}
+.ph-frame[data-concept] .qs-track i{background:var(--p-accent)}
+.ph-frame[data-concept] .qs-track{background:var(--cx-line)}
+/* Folio — full-width woodcut, typographic index, flat ruled list. */
+.ph-frame[data-concept=folio] :is(.cx-heading strong,.cx-copy strong,.qs .qs-head strong,.ph-nav b,.enx-feed.enx-top b,.enx-title){font-family:var(--cx-serif);letter-spacing:-.055em}
+.ph-frame[data-concept=folio] .cx-hero strong{font-size:29px}
+.ph-frame[data-concept=folio] .cx-visual{height:158px}
+.ph-frame[data-concept=folio] .cx-caption{color:var(--p-ink);font:italic 700 12px var(--cx-serif)}
+.ph-frame[data-concept=folio] .cx-copy{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.ph-frame[data-concept=folio] .cx-copy small{grid-column:1/-1}
+.ph-frame[data-concept=folio] .cx-copy b{grid-area:2/2;color:var(--p-accent)}
+.ph-frame[data-concept=folio] .cx-copy>span{grid-column:1/-1}
+.ph-frame[data-concept=folio] .cx-links{border-block:1px solid currentColor;gap:0;padding-block:7px}
+.ph-frame[data-concept=folio] .cx-links button{flex-direction:column;font-size:11px}
+.ph-frame[data-concept=folio] .cx-links button+button{border-left:1px solid var(--cx-line)}
+.ph-frame[data-concept=folio] .qs-banner:has(.cx-quest-art) .qs-banner-label{order:-1}
+.ph-frame[data-concept=folio] .qs .qs-task,.ph-frame[data-concept=folio] .ph-scroll .ph-link[data-plan-entry]{background:none;box-shadow:none;border-radius:0;border:0;border-bottom:1px solid var(--cx-line);padding:6px 1px;min-height:42px}
+.ph-frame[data-concept=folio] .qs .qs-items{gap:0;border-top:1.5px solid currentColor}
+.ph-frame[data-concept=folio] :is(.qs .qs-icon,.ph-link .pl-entry-icon){background:none;color:var(--p-accent)}
+.ph-frame[data-concept=folio] .qs .qs-level{border-radius:0;background:var(--p-accent)}
+.ph-frame[data-concept=folio] .qs .qs-tabs{border-radius:0}
+/* Pocket — small art tile and direct access dashboard. */
+.ph-frame[data-concept=grid] :is(.cx-hero,.cx-feature){display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:6px;background:var(--p-card);border-radius:var(--p-r);padding:6px}
+.ph-frame[data-concept=grid] :is(.cx-heading,.cx-copy){padding-left:9px;grid-area:1/1;gap:6px}
+.ph-frame[data-concept=grid] .cx-visual{height:122px;border-radius:14px}
+.ph-frame[data-concept=grid] .cx-copy strong{font-size:var(--enx-size,19px)}
+.ph-frame[data-concept=grid] .cx-hero strong{font-size:21px}
+.ph-frame[data-concept=grid] .cx-copy b{color:var(--p-accent)}
+.ph-frame[data-concept=grid] .cx-links button{padding:15px 3px;flex-direction:column;background:var(--p-card);border-radius:16px;gap:9px}
+.ph-frame[data-concept=grid] .cx-links button svg{color:var(--p-accent)}
+.ph-frame[data-concept=grid] .cx-links button:first-child{background:var(--p-accent);color:var(--p-contrast)}
+.ph-frame[data-concept=grid] .cx-links button:first-child svg{color:inherit}
+.ph-frame[data-concept=grid][data-plan-home]:not([data-large=true]) .ph-scroll:has([data-plan-entry]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;grid-auto-rows:max-content}
+.ph-frame[data-concept=grid] .ph-scroll>.ph-el{grid-column:1/-1;justify-self:center}
+.ph-frame[data-concept=grid] .ph-scroll>.ph-el:has([data-plan-entry]){grid-column:auto}
+.ph-frame[data-concept=grid] .ph-scroll>.ph-el:has([data-plan-entry]):last-child:nth-child(odd of .ph-el:has([data-plan-entry])){grid-column:1/-1}
+.ph-frame[data-concept=grid] .ph-scroll button[data-plan-entry]{min-height:86px;flex-direction:column;align-items:start}
+.ph-frame[data-concept=grid] .ph-scroll button[data-plan-entry]>svg{position:absolute;top:14px;right:10px}
+.ph-frame[data-concept=grid] .qs .qs-banner:has(.cx-quest-art){grid-template-columns:1fr 1fr;align-items:stretch;background:var(--p-card);padding:7px;border-radius:18px}
+.ph-frame[data-concept=grid] .cx-quest-art{height:117px;grid-row:1/3;grid-column:2;border-radius:14px}
+.ph-frame[data-concept=grid] .qs .qs-banner:has(.cx-quest-art) .qs-banner-label{display:grid;gap:6px;align-content:start;padding:6px 0 0 6px}
+.ph-frame[data-concept=grid] .qs .qs-banner:has(.cx-quest-art) .qs-banner-label>span:last-child{margin:0}
+.ph-frame[data-concept=grid] .qs .qs-banner:has(.cx-quest-art) .qs-progress{padding:4px;border:none}
+.ph-frame[data-concept=grid] .qs .qs-items{grid-template-columns:1fr 1fr}
+.ph-frame[data-concept=grid] .qs .qs-task{position:relative;min-height:106px;flex-direction:column;align-items:flex-start;gap:7px;padding:11px}
+.ph-frame[data-concept=grid] .qs .qs-task .qs-mark{position:absolute;right:10px;top:14px}
+.ph-frame[data-concept=grid] .qs .qs-task:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center;min-height:50px;padding-right:38px}
+/* Midnight — a central dial, live data strip and illuminated controls. */
+.ph-frame[data-concept=pulse][data-night=true] .ph-scroll{--p-ink:#ebfbff;--p-card:#142331;--p-soft:#1e3241}
+.ph-frame[data-concept=pulse] :is(.cx-hero,.cx-feature){align-items:center;text-align:center;gap:3px}
+.ph-frame[data-concept=pulse] .cx-visual{order:-1;height:160px}
+.ph-frame[data-concept=pulse] .cx-caption,.ph-frame[data-concept=pulse] .cx-copy small{justify-content:center}
+.ph-frame[data-concept=pulse] .cx-copy{grid-template-columns:1fr auto;text-align:left;width:100%;padding:5px 0;gap:4px}
+.ph-frame[data-concept=pulse] .cx-copy small{justify-content:start}
+.ph-frame[data-concept=pulse] .cx-copy strong{grid-area:2/1;font-size:var(--enx-size,21px)}
+.ph-frame[data-concept=pulse] .cx-copy b{grid-area:1/2/3/3;align-self:center;background:var(--p-accent);color:var(--p-contrast);border-radius:40px;padding:10px 14px}
+.ph-frame[data-concept=pulse] .cx-links{padding:10px 0;border-block:1px solid var(--cx-line)}
+.ph-frame[data-concept=pulse] .cx-links button{flex-direction:column;gap:6px;font-size:11px}
+.ph-frame[data-concept=pulse] .cx-links svg{color:var(--p-accent)}
+.ph-frame[data-concept=pulse] .qs .qs-level{background:var(--p-accent);color:var(--p-contrast)}
+.ph-frame[data-concept=pulse] .qs .qs-level svg{color:inherit}
+.ph-frame[data-concept=pulse] .qs-banner:has(.cx-quest-art) .qs-banner-label{justify-content:center}
+.ph-frame[data-concept=pulse] .qs .qs-progress{order:-1}
+.ph-frame[data-concept=pulse] .qs .qs-task{border-left:3px solid var(--p-accent);border-radius:4px 12px 12px 4px}
+.ph-frame[data-concept=pulse] .qs .qs-icon{background:transparent;color:var(--p-accent)}
+.ph-frame[data-concept=pulse] .qs .qs-mark{border-radius:50%}
+.ph-frame[data-concept=pulse] .ph-scroll button[data-plan-entry]{border-radius:40px;padding-inline:14px}
+.ph-frame[data-concept=pulse] .ph-scroll button.ph-button[data-plan-entry]{box-shadow:0 3px 19px #56f4be29}
+/* Path — storybook illustration with numbered, offset stops. */
+.ph-frame[data-concept=story] :is(.cx-hero,.cx-feature){gap:0;border-radius:23px;background:var(--p-card);border:1px solid #2520271c}
+.ph-frame[data-concept=story] .cx-visual{order:-1;border-radius:0;height:145px}
+.ph-frame[data-concept=story] .cx-heading{padding:9px 15px 12px;grid-template-columns:auto 1fr;align-items:center;gap:10px}
+.ph-frame[data-concept=story] .cx-heading strong{font-size:20px}
+.ph-frame[data-concept=story] .cx-caption{max-width:90px;word-break:keep-all}
+.ph-frame[data-concept=story] .cx-copy{grid-template-columns:1fr auto;padding:9px 13px;gap:3px}
+.ph-frame[data-concept=story] .cx-copy>span{grid-column:1/-1}
+.ph-frame[data-concept=story] .cx-copy strong{grid-area:2/1;font-size:var(--enx-size,21px)}
+.ph-frame[data-concept=story] .cx-copy b{grid-area:1/2/3/3;color:var(--p-accent)}
+.ph-frame[data-concept=story] .cx-links{display:grid;gap:5px}
+.ph-frame[data-concept=story] .cx-links button{background:#ffedce;justify-content:start;padding:6px 12px;border-radius:25px}
+.ph-frame[data-concept=story] .cx-links button:nth-child(even){margin-left:16px;background:#e0f1ff}
+.ph-frame[data-concept=story] .cx-links svg{margin-left:auto}
+.ph-frame[data-concept=story] .qs .qs-task{min-height:47px;border-radius:45px;box-shadow:0 3px 0 #43333017;background:#fff0d8}
+.ph-frame[data-concept=story] .qs .qs-task:nth-child(even){width:94%;margin-left:6%;background:#e6f4ff}
+.ph-frame[data-concept=story] .qs .qs-task[aria-pressed=true]{background:#e1f5e9}
+.ph-frame[data-concept=story] .qs .qs-icon{border-radius:50%;background:white}
+.ph-frame[data-concept=story] .qs .qs-head>button{background:var(--p-accent);color:white;border-radius:50%}
+.ph-frame[data-concept=story] .ph-el:has([data-plan-entry]){counter-increment:cx-step}
+.ph-frame[data-concept=story] .ph-scroll button[data-plan-entry]{box-shadow:0 3px 0 #43333017;border-radius:34px}
+.ph-frame[data-concept=story] button[data-plan-entry] .pl-entry-icon svg{display:none}
+.ph-frame[data-concept=story] button[data-plan-entry] .pl-entry-icon:after{content:counter(cx-step,decimal-leading-zero);font-weight:800}
+.ph-frame[data-concept=story] .ph-scroll .ph-link[data-plan-entry]{background:#fff0d8;color:#422515}
+.ph-frame[data-concept=story] .ph-el:nth-child(odd) .ph-link[data-plan-entry]{background:#e6f4ff;width:94%;margin-left:6%}
+.ph-frame[data-concept=story] .ph-scroll .ph-el:has(.ph-link[data-plan-entry]){align-self:flex-start}
+.ph-frame[data-concept=folio] .ph-scroll .ph-title{font-family:var(--cx-serif);font-size:26px;border-bottom:2px solid currentColor;padding-bottom:10px}
+.ph-frame[data-concept=grid] .dl-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ph-frame[data-concept=grid] .dl-menu>button{flex-direction:column;position:relative;align-items:flex-start;padding:10px;gap:4px}
+.ph-frame[data-concept=grid] .dl-menu>button>svg:last-child{position:absolute;right:7px;top:10px}
+.ph-frame[data-concept=grid] .dl-menu>button small{display:flex;flex-wrap:wrap;font-size:10px}
+.ph-frame[data-concept=grid] .dl-menu>button:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row}
+.ph-frame[data-concept=pulse] .ph-scroll .ph-title{border-left:3px solid var(--p-accent);padding:3px 11px;font-size:21px}
+.ph-frame[data-concept=story] .ph-scroll .ph-title{display:inline-block;border-radius:20px 20px 20px 0;padding:10px 16px;background:#fff0d8;color:#422515;font-size:19px}
+.ph-frame[data-concept=folio] .dl-menu>button{border:0;border-bottom:1px solid var(--dl-line);border-radius:0}
+.ph-frame[data-concept=story] .dl-menu>button{border-radius:22px}
+.ph-frame[data-concept=story] .qs .qs-badges button{border-radius:30px 30px 12px 12px}
+.ph-frame[data-concept=pulse] .qs .qs-create fieldset>div{grid-template-columns:1fr}
+.ph-frame[data-concept=pulse] .qs .qs-create fieldset button{grid-auto-flow:column;align-items:center;justify-content:start;padding:10px 15px}

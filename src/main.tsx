@@ -1,5 +1,6 @@
 import {Monitor} from 'lucide-react'
 import WebEditor from './web/WebEditor'
+import {ConceptGallery} from './concepts/Gallery'
 import {useAttachments} from './intake/Attachments'
 import {normalizeProject,readBackup,storedProject,startDesign,linkWarnings} from './project/model'
 import type {Surface} from './types'
@@ -185,12 +186,13 @@ function App(){
   const base=withTargets({...makeProject(fields.idea),...fields},targets)
   return newDesign(surface==='web'?base:summarize(generateFlow(base,suited(base))),surface)
  }
- const design=()=>{
+ const design=(compare=false)=>{
   const base=prepare()
   const fresh=quickDesign(base)
   if(fresh.planning?.composition?.origin==='suggestion'&&fresh.planning.composition.topic==='나의 관심사'){
    setDraft(base);setModal('planning');return
   }
+  if(compare){setDraft(fresh);setModal('concepts');return}
   open(fresh,'loading')
   resetBrief()
  }
@@ -397,6 +399,9 @@ function App(){
     }else{
       commit(next,'기획과 디자인 취향 반영',measured);go('editor');notify('기획을 반영했어요. 기존 편집은 유지했어요.')
     }
+  }}/>}
+  {modal==='concepts'&&draft&&<ConceptGallery p={draft} fresh close={()=>{setModal('');setDraft(undefined)}} apply={next=>{
+   setDraft(undefined);open(next,'loading');resetBrief()
   }}/>}
   {modal==='naming'&&<Naming p={p} close={()=>setModal('')} save={name=>rename(p,name)}/>}
   {modal==='character'&&<CharacterEditor p={p} close={()=>setModal('')} commit={commit}/>}

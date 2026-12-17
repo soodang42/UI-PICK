@@ -1,4 +1,6 @@
 import {useRef,useState} from 'react'
+import {ConceptArt} from '../../concepts/Art'
+import {ConceptFeature} from '../../concepts/Headers'
 import type {CSSProperties,ReactNode} from 'react'
 import {ArrowRight,ArrowUpRight,Bell,BookOpen,Check,ChevronLeft,ChevronRight,Coffee,Compass,GraduationCap,Heart,MapPin,PawPrint,Search,Sparkles,Star,UserRound} from 'lucide-react'
 import type {El,Project} from '../../types'
@@ -97,8 +99,9 @@ function Burst({star=false}:{star?:boolean}){
       Array.from({length:12},(_,i)=><ellipse key={i} fill="currentColor" cx="56" cy="29" rx="15" ry="28" transform={'rotate('+i*30+' 56 56)'}/>)}
   </svg>
 }
-function Artwork({p,v,slide=0,welcome=false}:{p:Project;v:number;slide?:number;welcome?:boolean}){
+function Artwork({p,v,slide=0,welcome=false,intro=false}:{p:Project;v:number;slide?:number;welcome?:boolean;intro?:boolean}){
   const Icon=editorial(p).icon
+  if(p.concept&&!p.avatar&&!intro)return <div className="cx-plate" aria-hidden="true"><ConceptArt p={p} concept={p.concept}/></div>
   return <div className="enx-figure" aria-hidden="true">
     {v===0?<><Burst/><div className="enx-orbit"/><span className="enx-medal"><Icon size={19}/></span></>:
       v===1?<><div className="enx-sun"/><span className="enx-index">0{slide+1}</span><div className="enx-rule"/></>:
@@ -118,7 +121,7 @@ function Story({p,v,label}:{p:Project;v:number;label:string}){
       onPointerDown={e=>{start.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId)}}
       onPointerUp={e=>{const dx=e.clientX-start.current;if(Math.abs(dx)>35)move(dx>0?-1:1)}}>
       <div className="enx-scene-art">
-        <Artwork p={p} v={v} slide={slide}/>
+        <Artwork p={p} v={v} slide={slide} intro/>
         {slide>0&&<div className="enx-sticker">{slide===1?<Search/>:<Heart fill="currentColor"/>}</div>}
       </div>
       <div className="enx-caption" aria-live="polite"><h2>{pages[slide][0]}</h2><p>{pages[slide][1]}</p></div>
@@ -167,6 +170,7 @@ export function EntryBlock({p,el,live,go,info}:BlockProps){
     if(part==='top')body=<><div>{v===1&&<small>{c.name} / JOURNAL</small>}<b data-long={label.length>10} title={label}>{label}</b></div>
       <button className="enx-bell" aria-label="알림" onClick={()=>live&&go('app-alerts')}><Bell size={18}/><i/></button></>
     else if(part==='search')body=<button className="enx-search" onClick={()=>route('app-search')}><Search size={17}/><span>{label}</span>{v===2&&<ArrowRight size={16}/>}</button>
+    else if(part==='feature'&&p.concept&&!el.locked)body=<ConceptFeature p={p} el={el} text={c} photo={isCardProject(p)?<PhotoPack slide={0}/>:undefined} open={()=>route('home')} go={id=>{if(live)go(id)}}/>
     else if(part==='feature')body=<button className="enx-feature" onClick={()=>route('home')}>
       <div className="enx-feat-image"><Burst star={v===2}/><Picture p={p}/><Sparkles size={19}/></div>
       <div className="enx-feat-caption"><small>{c.pill}</small><b>{label}</b><span>{c.detail}</span><strong>{c.price} <ArrowUpRight size={16}/></strong></div>
