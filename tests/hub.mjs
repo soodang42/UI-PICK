@@ -5,7 +5,7 @@ import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {mkdir} from 'node:fs/promises'
 
-const url=pathToFileURL(resolve('UI-PICK-Demo.html')).href
+const url=pathToFileURL(resolve('dist/index.html')).href
 await mkdir('evidence',{recursive:true})
 const browser=await chromium.launch({channel:'chrome',headless:true})
 const failures=[]

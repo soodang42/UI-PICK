@@ -73,7 +73,7 @@ function close(actual,expected){
 }
 let step='project'
 try{
-  await page.goto(pathToFileURL('UI-PICK-Demo.html').href)
+  await page.goto(pathToFileURL('dist/index.html').href)
   await page.locator('.pk-photo-idea').tap()
   await page.getByRole('button',{name:'디자인 시작',exact:true}).tap()
   await page.locator('.fl-card[data-page="app-cards"] .fl-edit').tap()

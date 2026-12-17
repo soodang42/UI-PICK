@@ -13,4 +13,9 @@
 @media(max-width:840px){.u-bar.working .u-current{padding-inline:0}.u-menu{left:-70px;top:40px}.u-export{padding:0 11px;font-size:13px;border-radius:9px;margin-left:3px;gap:5px}.working .u-nav button{flex:1;font-size:14px;gap:6px}.working .u-nav button svg{display:inline-block}.u-bar:not(.working) .u-nav button svg{display:none}}
 @media(max-width:420px){.working .u-nav button{padding:0 4px;font-size:13px}.u-export svg{display:none}.working .u-top-name{font-size:14px}.u-bar:not(.working) .u-nav button{padding:0 2px}}
 .u-toast{pointer-events:none;bottom:76px}
+.u-web-brief{position:relative}
+.u-web-brief textarea{margin-top:12px}
+.u-web-brief footer{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:12px}
+.u-check{padding:13px 14px;margin:12px 0;border-radius:12px;background:var(--bg);font-size:13px}
+.u-check summary{font-weight:650;cursor:pointer}
 @media(max-width:740px){.u-toast{bottom:calc(85px + env(safe-area-inset-bottom));padding:10px 14px;font-size:13px;border-radius:12px}}

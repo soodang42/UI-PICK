@@ -12,7 +12,7 @@ async function check(m){
  const q=s=>page.locator(s).first(),tap=l=>m?l.tap():l.click(),btn=t=>tap(page.getByRole('button',{name:t,exact:true}).first())
  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0])
  try{
- await page.goto(pathToFileURL('UI-PICK-Demo.html').href)
+ await page.goto(pathToFileURL('dist/index.html').href)
  await tap(q('.pk-photo-idea'));await btn('디자인 시작')
  await q('.fl-grid').waitFor()
  const ids=(await state()).journey

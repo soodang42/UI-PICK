@@ -3,7 +3,7 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 
-const url=pathToFileURL('UI-PICK-Demo.html').href
+const url=pathToFileURL('dist/index.html').href
 const browser=await chromium.launch({channel:'chrome',headless:true})
 const captures=[]
 const preview=process.argv.includes('--preview')

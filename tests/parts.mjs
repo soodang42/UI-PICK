@@ -74,7 +74,7 @@ function unchangedParent(actual,original){
   assert.deepEqual(a,b,'Editing a child must not change the poster style, label, action or target')
 }
 try{
-  await page.goto(pathToFileURL('UI-PICK-Demo.html').href)
+  await page.goto(pathToFileURL('dist/index.html').href)
   await page.locator('.pk-photo-idea').click()
   await button('디자인 시작').click()
   await page.locator('.fl-card[data-page="app-cards"] .fl-edit').click()

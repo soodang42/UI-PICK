@@ -10,7 +10,7 @@ try {
  p.on('request',r=>{if(/^https?:/.test(r.url()))issues.push(r.url())})
  p.setDefaultTimeout(16000)
  const q=s=>p.locator(s).first(),btn=name=>p.getByRole('button',{name,exact:true}).first().click()
- const url=pathToFileURL('UI-PICK-Demo.html').href
+ const url=pathToFileURL('dist/index.html').href
  const text='# 긴 문서\n앱 이름: 포링\n'+'추가 설명입니다.\n'.repeat(21000)+'포토카드 교환, 지도와 채팅.\n하트는 왼쪽 아래로'
  const doc={name:'long.md',mimeType:'text/markdown',buffer:Buffer.from(text)}
  await p.goto(url)

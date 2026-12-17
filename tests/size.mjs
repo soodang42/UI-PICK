@@ -10,7 +10,7 @@ async function verify(m){
  page.on('request',r=>{if(/^https?:/.test(r.url()))problems.push(r.url())})
  const q=s=>page.locator(s).first(),activate=l=>m?l.tap():l.click(),btn=t=>activate(page.getByRole('button',{name:t,exact:true}).first())
  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0].screens.find(s=>s.id==='app-cards').elements[1].style)
- await page.goto(pathToFileURL('UI-PICK-Demo.html').href)
+ await page.goto(pathToFileURL('dist/index.html').href)
  await activate(q('.pk-photo-idea'));await btn('디자인 시작')
  await activate(q('[data-page="app-cards"] .fl-edit'))
  await activate(q('.ph-edit .ph-el:has(.pcs)'))

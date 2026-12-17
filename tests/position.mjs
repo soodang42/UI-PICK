@@ -7,7 +7,7 @@ const page=await b.newPage({viewport:{width:1440,height:900},offline:true})
 page.setDefaultTimeout(4600)
 const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
-await page.goto(pathToFileURL('UI-PICK-Demo.html').href)
+await page.goto(pathToFileURL('dist/index.html').href)
 await page.locator('.home-sample.art-pet').click()
 const req=page.locator('.ph-edit [data-element=request]')
 const el=async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0].screens[0].elements.find(e=>e.id==='request'))

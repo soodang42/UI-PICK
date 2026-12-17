@@ -15,7 +15,7 @@ async function run(m){
  const el=async()=>(await state()).screens.find(s=>s.id==='app-cards').elements[1]
  const snap=async n=>{await p.waitForTimeout(380);await p.screenshot({path:'evidence/'+n+(m?'-mobile':'')+'.png'})}
  try{
- await p.goto(pathToFileURL('UI-PICK-Demo.html').href)
+ await p.goto(pathToFileURL('dist/index.html').href)
  await hit(q('.pk-photo-idea'));await btn('디자인 시작')
  await q('.fl-grid').waitFor()
  await snap('29-current')

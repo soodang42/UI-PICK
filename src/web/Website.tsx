@@ -1,0 +1,101 @@
+import {useId} from 'react'
+import type {CSSProperties} from 'react'
+import {ArrowRight, ArrowUpRight, Boxes, Compass, Layers, Lock, Plus, Sparkles} from 'lucide-react'
+import type {Project, WebDesign, WebLayout, WebPage} from '../types'
+
+export function visibleColumns({width, gutter, gap, columns}:WebLayout) {
+  const fit=Math.floor((width-2*gutter+gap)/(120+gap))
+  return Math.max(1,Math.min(columns,fit))
+}
+
+function Artwork() {
+  const id=useId()
+  return <svg className="wb-art" viewBox="0 0 450 344" aria-hidden="true">
+    <defs>
+      <linearGradient id={id} x1=".05" y1=".9" x2=".95" y2=".1">
+        <stop stopColor="var(--ink)"/><stop offset=".56" stopColor="var(--accent)"/>
+        <stop offset="1" stopColor="var(--wash)"/>
+      </linearGradient>
+      <radialGradient id={id+'a'} cx=".32" cy=".18" r=".93">
+        <stop stopColor="white"/><stop offset=".38" stopColor="var(--wash)"/>
+        <stop offset=".87" stopColor="var(--accent)"/><stop offset="1" stopColor="var(--ink)"/>
+      </radialGradient>
+    </defs>
+    <g fill={'url(#'+id+')'} stroke="white" strokeOpacity=".7">
+      {[4,3,2,1,0].map(n=><rect key={n} x="-102" y="-102" width="204" height="204" rx="40"
+        transform={'translate(222 '+(123+n*28)+') scale(1.19 .65) rotate('+(45+n*8)+')'}/>)}
+    </g>
+    <ellipse cx="218" cy="166" rx="215" ry="70" fill="none" stroke="var(--accent)" strokeOpacity=".38" strokeWidth="1.5" transform="rotate(-30 218 166)"/>
+    <circle cx="225" cy="98" r="72" fill={'url(#'+id+'a)'}/>
+    <circle cx="67" cy="289" r="20" fill={'url(#'+id+'a)'}/>
+    <circle cx="372" cy="46" r="12" fill="var(--ink)"/>
+    <path fill="var(--ink)" d="M79 62Q81 83 102 85Q81 87 79 108Q77 87 56 85Q77 83 79 62Z"/>
+    <path fill="var(--accent)" d="M361 238Q364 272 398 275Q364 278 361 312Q358 278 324 275Q358 272 361 238Z"/>
+  </svg>
+}
+
+function contrast(hex:string){
+  const [r,g,b] = [1,3,5].map(i=>{
+    const v=parseInt(hex.slice(i,i+2),16)/255
+    return v<=.04045 ? v/12.92 : ((v+.055)/1.055)**2.4
+  })
+  return r*.2126+g*.7152+b*.0722>.195?'#0b1220':'#fff'
+}
+
+type Props={p:Project; web:WebDesign; page:WebPage; selected?:string; running:boolean
+  navigate:(id:string)=>void; inspect:(id:string)=>void; insert:()=>void}
+const icons=[Layers, Compass, Sparkles, Boxes]
+export default function Website({p,web,page,selected,running,navigate,inspect,insert}:Props) {
+  const layout=web.layouts[web.viewport]
+  const style={
+    '--accent':p.design.accent,
+    '--gutter':layout.gutter+'px',
+    '--gap':layout.gap+'px',
+    '--columns':visibleColumns(layout)
+  } as CSSProperties
+  return <div className="wb-site" data-viewport={web.viewport} style={style}>
+    <header>
+      <button className="wb-wordmark" onClick={()=>navigate(web.pages[0].id)}>
+        <i/><strong>{p.name}</strong>
+      </button>
+      <nav>{web.pages.map(x=>
+        <button key={x.id} aria-current={page.id===x.id?'page':undefined} onClick={()=>navigate(x.id)}>{x.name}</button>
+      )}</nav>
+    </header>
+    {!page.sections.length&&<div className="wb-blank">
+      {!running&&<button className="btn primary" onClick={insert}><Plus size={17}/>첫 섹션 추가</button>}
+    </div>}
+    {page.sections.map(s=>{
+      const accent=s.accent||p.design.accent
+      const active=!running&&s.id===selected
+      return <article key={s.id} data-web-section={s.id} data-type={s.kind} data-align={s.align}
+        style={{'--accent':accent,'--button-text':contrast(accent)} as CSSProperties}
+        role={running?undefined:'button'} tabIndex={running?undefined:0} aria-pressed={running?undefined:active}
+        onKeyDown={e=>{
+          if(!running&&(e.key==='Enter'||e.key===' ')){e.preventDefault();inspect(s.id)}
+        }}
+        onClick={running?undefined:()=>inspect(s.id)}>
+        {active&&<span className="wb-badge">{s.locked&&<Lock size={13}/>}선택됨</span>}
+        <div className="wb-copy">
+          {s.title&&<h2>{s.title}</h2>}
+          {s.kind==='features'?
+            <div className="wb-cards">{s.body.split('\n').filter(x=>x.trim()).map((text,i)=>{
+              const Icon=icons[i%icons.length]
+              return <div key={i}><Icon size={25}/><b>{text}</b></div>
+            })}</div>:
+            s.body&&<p>{s.body}</p>}
+          {s.button&&(running?<button className="wb-site-cta" onClick={e=>{
+            if(s.target)navigate(s.target)
+            else {
+              const current=e.currentTarget.closest('article')
+              const next=current?.nextElementSibling??current?.parentElement
+              next?.scrollIntoView({block:'start',inline:'nearest'})
+            }
+          }}>{s.button}<ArrowRight size={20}/></button>:
+            <span className="wb-site-cta">{s.button}<ArrowUpRight size={20}/></span>)}
+        </div>
+        {s.kind==='hero'&&<Artwork/>}
+      </article>
+    })}
+  </div>
+}

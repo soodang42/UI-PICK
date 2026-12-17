@@ -18,7 +18,7 @@ async function check(m){
   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx,y+dy,{steps:9});await page.mouse.up();await page.waitForTimeout(165)
  }
  try{
- await page.goto(pathToFileURL('UI-PICK-Demo.html').href)
+ await page.goto(pathToFileURL('dist/index.html').href)
  await tap(q('.pk-photo-idea'));await btn('디자인 시작')
  await q('.fl-grid').waitFor()
  await snap('16-flow')

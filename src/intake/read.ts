@@ -218,7 +218,8 @@ export async function readBrief(file:File):Promise<string>{
   try{
     if(!file||!file.size)fail('빈 파일이에요. 내용이 있는 문서를 선택해 주세요.')
     const ext=/\.([^.]+)$/.exec(file.name)?.[1].toLowerCase()||''
-    if(ext==='hwp')fail('HWP 파일은 한글에서 HWPX 또는 TXT로 다시 저장한 뒤 넣어 주세요.')
+    if(ext==='hwp')fail('HWP 파일은 한글에서 HWPX 또는 TXT로 다시 저장하거나 본문을 복사해 붙여 넣어 주세요.')
+    if(['gif','png','jpg','jpeg','webp','svg','bmp','heic'].includes(ext))fail('이미지는 기획 문서로 읽지 않아요. 이미지 분석은 아직 지원하지 않으며 파일은 전송되지 않았어요.')
     if(ext==='pdf')fail('PDF는 직접 읽을 수 없어요. 본문을 복사해 붙여 넣거나 TXT 또는 DOCX로 저장해 주세요.')
     const doc=ext==='docx'||ext==='hwpx'
     if(!doc&&!plain.includes(ext))fail('지원하지 않는 파일 형식이에요. '+readableTypes+' 형식을 선택해 주세요.')

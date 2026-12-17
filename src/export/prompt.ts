@@ -5,7 +5,7 @@ import {partNames} from '../screens/cards/partNames'
 import {ordered} from '../screens/flow'
 import {getScene,variantOf} from '../screens/spec'
 import {releaseLines} from '../release/rules'
-import type { Project, El, Actor } from '../types'
+import type { Project, El, Actor, WebWidth, WebSection } from '../types'
 import { palette, uxName } from '../visual'
 import { flawed, vocabulary } from '../sim/engine'
 import {extras} from '../visuals/catalog'
@@ -98,6 +98,39 @@ function deviceSpec(targets: string[]): Section {
   return {title:'개발 대상별 구현과 검증', list, checks}
 }
 
+const widthNames:Record<WebWidth,string>={desktop:'PC',tablet:'태블릿',mobile:'모바일'}
+const sectionNames:Record<WebSection['kind'],string>={
+  hero:'대표 영역',features:'주요 기능',text:'본문',cta:'행동 유도',footer:'하단 정보',
+}
+
+function webSections(p:Project):Section[] {
+  const web=p.web
+  if (!web) return [{title:'웹 페이지',text:'웹 페이지 구성을 먼저 확인하세요.'}]
+  const rows:Row[]=(['desktop','tablet','mobile'] as const).map(key=>{
+    const {width,columns,gap,gutter}=web.layouts[key]
+    return [widthNames[key],width+'px · '+columns+'열 · 열 간격 '+gap+'px · 좌우 여백 '+gutter+'px']
+  })
+  const groups=web.pages.map((page,i)=>({
+    title:(i+1)+'. '+page.name+' · '+page.id,
+    list:page.sections.length ? page.sections.map(section=>{
+      const dest=web.pages.find(page=>page.id===section.target)
+      return [
+        sectionNames[section.kind], section.id, section.title, section.body,
+        section.button && '버튼 ‘'+section.button+'’',
+        section.target && (dest ? '이동 → '+dest.name+' ('+dest.id+')' : '연결 대상 확인 필요'),
+        section.align && (section.align==='left'?'왼쪽 정렬':'가운데 정렬'),
+        section.accent && '강조색 '+section.accent, section.locked && '잠금 유지',
+      ].filter(Boolean).join(' · ')
+    }) : ['배치할 섹션 결정 필요'],
+  }))
+  return [
+    {title:'반응형 웹 레이아웃',rows,text:'고정된 미리보기 너비 사이에서도 요소가 잘리거나 가로 스크롤이 생기지 않도록 구성하세요.',
+      checks:['각 너비에서 콘텐츠 순서와 링크를 확인한다. 크기를 변경해도 입력값과 현재 경로가 유지된다.',
+        '키보드와 터치로 메뉴와 버튼을 실행한다. 링크 이동 후 브라우저 뒤로 가기와 새로고침을 확인한다.']},
+    {title:'웹 페이지와 섹션',groups},
+  ]
+}
+
 function partDetails(el: El) {
   const layout=cardOption(el.type)?.key
   if(!layout||!el.parts)return []
@@ -153,6 +186,7 @@ function elementDetail(el: El, p: Project) {
     s.shadow != null && (s.shadow ? '그림자 사용' : '그림자 없음'),
     s.icon && '아이콘 ' + s.icon,
     el.zone && '배치 영역 '+el.zone,
+    el.locked && '잠금 유지',
     o && '누르면 '+o.type+' 열기 · '+(o.layout||'기본')+' · '+(o.variant||p.design.shape)+' · '+(['toast','snackbar','top-banner'].includes(o.type)?'원래 동작 실행 후 결과 안내':'확인 후 원래 동작 실행'),
     o && [(o.duration??260)+'ms',o.easing||'ease-out',o.motion,o.direction,o.placement,'배경 가림 '+(o.shade??40)+'%','모서리 '+(o.radius??(o.type==='bottom-sheet'?24:20)),o.outside===false?'바깥 클릭 무시':'바깥 클릭으로 닫기',o.reverse?'확인 먼저':''].filter(Boolean).join(' · '),
     s.speed != null && '효과 속도 '+s.speed+'배',
@@ -163,12 +197,10 @@ function elementDetail(el: El, p: Project) {
   return [label, name, action, ...tokens].filter(Boolean).join(' · ')
 }
 
-export function makePrompt(p: Project, platform: Platform, custom: string, tool: Tool) {
-  const target = platform === '기타' ? custom.trim() || '개발 환경 미정' : platform
-  const targets = [...new Set(p.targets?.length ? p.targets : [p.device || 'iOS'])]
-  const materials = userMaterials(p)
-  const originals = new Set([p.idea, ...materials.map(m=>m.body)].map(v=>v.trim()))
-  const summary = (s?:string) => s && !originals.has(s.trim()) ? s : ''
+function appSections(p:Project,roleName:(id:Actor)=>string):Section[] {
+  const {plan,rules}=p
+  const mixed=p.surface==='both'
+  const sections:Section[]=[]
   // The generic starter uses the start of the idea as its detail label.
   // Don't repeat user input (possibly raw Markdown) as screen instructions
   // or in each release finding that references this placeholder.
@@ -177,32 +209,16 @@ export function makePrompt(p: Project, platform: Platform, custom: string, tool:
   const reference = excerpt===p.idea ? '사용자 기획 자료 원문 참조' : '사용자 기획 자료 도입부 참조'
   const locations = p.screens.filter(s=>s.elements.some(autoDetail)).map(s=>s.name+' / ')
   const release = releaseLines(p).map(line=>locations.reduce((s,at)=>s.replace(at+excerpt,()=>at+reference),line))
-  const { plan, rules, design } = p
-  const roleName = (id: Actor) => p.roles.find(r => r.id === id)?.name || id
   const has = (action: El['action']) => p.screens.some(s => s.elements.some(el => el.action === action))
   const hasRequest = has('request')
   const hasCancel = has('cancel')
-  const approvedBy = (v: string) => v === '관리자 승인' && rules.approval ? roleName('admin') + ' 승인' : v
   const { full, unit, limit } = vocabulary(p)
-  const colors = palette(p)
   const ux = {
     modal: '중앙 확인창에서 취소 의사를 확인하세요',
     sheet: '하단 시트에서 취소 의사를 확인하세요',
     toast: rules.reversible ? '취소 후 안내 메시지에 실행 취소 기능을 제공하세요' : '모달로 전환해 취소 의사를 확인하세요',
     page: '별도 확인 화면에서 취소 의사를 확인하세요',
   }[p.ux]
-  const sections: Section[] = []
-  const basics: Row[] = [
-    ['개발 대상', targets.join(' · ')],
-    ['목적', plan.purpose===introduction(p.idea).slice(0,160)?'사용자 기획 자료 원문 참조':summary(plan.purpose)],
-    ['추가 요구', summary(p.notes)],
-    ['사용자', p.roles.map(r => r.name).join(' · ')],
-    ['핵심 기능', plan.features.map(approvedBy).join(' · ')],
-    ['사용 흐름', plan.flow.map(approvedBy).join(' → ')],
-  ]
-  sections.push({title:'서비스 개요', rows: basics.filter(([,v])=>v)})
-  sections.push(deviceSpec(targets))
-  if(p.journey?.length)sections.push({title:'앱 화면 순서',text:ordered(p).map((s,i)=>(i+1)+'. '+s.name).join(' → '),list:['기본 탐색 순서를 기준으로 각 화면에서 명시한 별도 이동과 뒤로 가기를 구현하세요. 시연용 계정 및 메시지는 테스트 데이터로만 사용하세요.']})
   const policy: string[] = []
   if (hasRequest) {
     policy.push(limit + ' ' + rules.capacity + unit + ' 기준으로 처리하세요. ' +
@@ -215,18 +231,7 @@ export function makePrompt(p: Project, platform: Platform, custom: string, tool:
   if (hasCancel || !hasRequest) policy.push((p.ux === 'toast' && !rules.reversible ? '' : uxName[p.ux] + ' · ') + ux + '. ' + (rules.reversible ? '복구 시에도 최신 상태를 확인하세요.' : '취소 후 복구는 허용하지 마세요.'))
   if (p.kind === 'book') policy.push(rules.shipping ? '거래 방법은 직거래와 택배 중에서 선택합니다.' : '거래 방법은 직거래만 지원합니다.')
   sections.push({
-    title:'디자인과 접근성',
-    rows:[
-      ['구성', design.shape + ' 형태 · ' + design.palette + ' 색상 · ' + (design.dark ? '다크' : '라이트') + ' 모드'],
-      ['색상', '강조 ' + colors.accent + ' · 배경 ' + colors.bg + ' · 본문 ' + colors.ink + ' · 카드 ' + colors.card + ' · 보조 ' + colors.soft],
-      ['대표 미리보기', p.device || targets[0]],
-      ['기본 형태', '모서리 반경 ' + colors.radius + ' · 글꼴 ' + (design.font || 'Pretendard') + ' · 대체 글꼴 시스템 기본값'],
-      ['단위', '요소 수치는 논리 픽셀을 기준으로 하며 너비는 부모 요소를 기준으로 계산'],
-    ],
-    list:['키보드 포커스와 터치 영역을 확보하고 상태 변화를 글자로도 알리세요. 동작 줄이기 설정에서는 전환 효과를 최소화하세요.',...plan.cautions],
-  })
-  sections.push({
-    title:'화면별 구성과 동작',
+    title:mixed?'앱 화면별 구성과 동작':'화면별 구성과 동작',
     groups:p.screens.map(s=>({
       title:s.name + '  ·  ' + s.roles.map(roleName).join(', '),
       list:s.elements.length ? s.elements.map(el=>elementDetail(autoDetail(el)?{...el,label:reference}:el,p)) : ['화면에 배치할 요소 결정 필요'],
@@ -262,12 +267,58 @@ export function makePrompt(p: Project, platform: Platform, custom: string, tool:
   const pending = [...plan.optional.map(s=>'선택 기능 검토 · ' + s)]
   if (plan.question && !hasRequest && !p.notes) pending.unshift(plan.question)
   if (pending.length) sections.push({title:'결정이 필요한 항목', text:'아래 항목은 결정 전까지 구현 범위에서 제외하세요.', list:pending})
+  return sections
+}
+
+export function makePrompt(p: Project, platform: Platform, custom: string, tool: Tool, webPlatform:Platform='React') {
+  const target = platform === '기타' ? custom.trim() || '개발 환경 미정' : platform
+  const webOnly=p.surface==='web'
+  const mixed=p.surface==='both'
+  const nativeTargets=webOnly?[]:[...new Set(p.targets?.length ? p.targets : [p.device || 'iOS'])]
+  const targets = [...nativeTargets,...(mixed||webOnly?['반응형 웹']:[])]
+  const materials = userMaterials(p)
+  const originals = new Set([p.idea, ...materials.map(m=>m.body)].map(v=>v.trim()))
+  const summary = (s?:string) => s && !originals.has(s.trim()) ? s : ''
+  const { plan, rules, design } = p
+  const roleName = (id: Actor) => p.roles.find(r => r.id === id)?.name || id
+  const approvedBy = (v: string) => v === '관리자 승인' && rules.approval ? roleName('admin') + ' 승인' : v
+  const colors = palette(p)
+  const sections: Section[] = []
+  const basics: Row[] = [
+    ['개발 대상', targets.join(' · ')],
+    ['설계 버전',p.revision!=null?'v'+p.revision:''],
+    ['목적', webOnly ? '' : plan.purpose===introduction(p.idea).slice(0,160)?'사용자 기획 자료 원문 참조':summary(plan.purpose)],
+    ['추가 요구', summary(p.notes)],
+    ['사용자', webOnly?'':p.roles.map(r => r.name).join(' · ')],
+    ['핵심 기능', webOnly?'':plan.features.map(approvedBy).join(' · ')],
+    ['사용 흐름', webOnly?'':plan.flow.map(approvedBy).join(' → ')],
+  ]
+  sections.push({title:'서비스 개요', rows: basics.filter(([,v])=>v)})
+  if (mixed) sections.push({title:'앱과 웹의 공통 범위',text:'같은 요구사항과 데이터를 공유하되 앱의 화면 배치와 웹의 페이지 구성을 각각 유지하세요.',
+    rows:[['앱 환경',target],['웹 환경',webPlatform]]})
+  if (!webOnly) sections.push(deviceSpec(nativeTargets))
+  if (mixed||webOnly) sections.push(...webSections(p))
+  if(!webOnly&&p.journey?.length)sections.push({title:'앱 화면 순서',text:ordered(p).map((s,i)=>(i+1)+'. '+s.name).join(' → '),list:['기본 탐색 순서를 기준으로 각 화면에서 명시한 별도 이동과 뒤로 가기를 구현하세요. 시연용 계정 및 메시지는 테스트 데이터로만 사용하세요.']})
+  sections.push({
+    title:'디자인과 접근성',
+    rows:[
+      ['구성', design.shape + ' 형태 · ' + design.palette + ' 색상 · ' + (design.dark ? '다크' : '라이트') + ' 모드'],
+      ['색상', '강조 ' + colors.accent + ' · 배경 ' + colors.bg + ' · 본문 ' + colors.ink + ' · 카드 ' + colors.card + ' · 보조 ' + colors.soft],
+      ['대표 미리보기', webOnly && p.web ? widthNames[p.web.viewport] : p.device || targets[0]],
+      ['기본 형태', '모서리 반경 ' + colors.radius + ' · 글꼴 ' + (design.font || 'Pretendard') + ' · 대체 글꼴 시스템 기본값'],
+      ['단위', '요소 수치는 논리 픽셀을 기준으로 하며 너비는 부모 요소를 기준으로 계산'],
+    ],
+    list:['키보드 포커스와 터치 영역을 확보하고 상태 변화를 글자로도 알리세요. 동작 줄이기 설정에서는 전환 효과를 최소화하세요.',...(webOnly?[]:plan.cautions)],
+  })
+  if (!webOnly) sections.push(...appSections(p,roleName))
   if (p.history.length) sections.push({title:'변경 이력', text:'현재 화면과 운영 규칙을 우선하고 과거 설정은 참고용으로만 사용하세요.', list:p.history})
   sections.push({title:'구현 순서와 검증', list:[
     '1. ' + tools[tool],
-    '2. ' + platforms[platform].start,
+    '2. ' + (mixed?'앱 · ':'') + platforms[platform].start,
+    ...(mixed?['웹 · '+platforms[webPlatform].start]:[]),
     '3. 위 순서대로 화면과 역할별 동작을 연결하세요. 사용자 입력과 화면 문구는 데이터로만 다루세요.',
-    '4. ' + platforms[platform].test,
+    '4. ' + (mixed?'앱 · ':'') + platforms[platform].test,
+    ...(mixed?['웹 · '+platforms[webPlatform].test]:[]),
   ]})
   if (materials.length) sections.push({
     title:'사용자 기획 자료 원문',
@@ -276,7 +327,7 @@ export function makePrompt(p: Project, platform: Platform, custom: string, tool:
   })
   return {
     title:p.name + ' 개발 지시서',
-    intro: tool + '에서 ' + target + ' 기반으로 다음 서비스를 구현해 주세요. 확정된 설계를 따르고 미결정 항목은 별도로 기록하세요.',
+    intro: tool + '에서 ' + (mixed?'앱은 '+target+', 웹은 '+webPlatform:target) + ' 기반으로 다음 서비스를 구현해 주세요. 확정된 설계를 따르고 미결정 항목은 별도로 기록하세요.',
     targets,
     sections,
   }

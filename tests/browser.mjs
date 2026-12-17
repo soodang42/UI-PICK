@@ -4,9 +4,10 @@ import {resolve} from 'node:path'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const b=await chromium.launch({channel:'chrome',headless:true})
-const url=pathToFileURL(resolve('UI-PICK-Demo.html')).href
+const url=pathToFileURL(resolve('dist/index.html')).href
 const folder='evidence'
 fs.mkdirSync(folder,{recursive:true})
+fs.mkdirSync('.local',{recursive:true})
 const errors=[]
 const page=await b.newPage({viewport:{width:1440,height:900},offline:true,acceptDownloads:true})
 page.setDefaultTimeout(3600)
@@ -107,7 +108,7 @@ try{
  const md=await exportType('Markdown','md'),text=await exportType('TXT','txt'),json=JSON.parse(await exportType('JSON','json'))
  for (const s of [md,text])for(const t of ['몽글살롱','출시 전 예비 점검','15:30','bottom-sheet','Natural'])assert(s.includes(t),t)
  for (const s of [md,text])assert.doesNotMatch(s,/12월 18일 \(금\)|고객와/)
- assert.equal(json.version,1)
+ assert.equal(json.version,2)
  assert.ok(json.launchReview.length)
  await page.pdf({path:'.local/output.pdf',format:'A4',printBackground:true})
  await page.reload()

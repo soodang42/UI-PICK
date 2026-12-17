@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright'
 
-const url=pathToFileURL(process.argv[2]||'UI-PICK-Demo.html').href
+const url=pathToFileURL(process.argv[2]||'dist/index.html').href
 const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome',headless:true})
 const errors=[]
 async function exercise(mobile){

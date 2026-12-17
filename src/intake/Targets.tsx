@@ -1,12 +1,11 @@
 import {useState} from 'react'
 import {Check,ChevronDown,Columns2,Smartphone,Monitor,MonitorSmartphone} from 'lucide-react'
-import type {Project,Screen,Commit} from '../types'
+import type {Project,Screen,Commit,Surface} from '../types'
 import {Dialog} from '../Home'
 import Dual from './Dual'
 import {both,platforms,withTargets,type OS} from './model'
 import './intake.css'
 
-export type Surface=NonNullable<Project['surface']>
 const surfaces=[
  {id:'app',label:'앱',icon:Smartphone},
  {id:'web',label:'웹사이트',icon:Monitor},

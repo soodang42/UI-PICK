@@ -8,7 +8,36 @@ export type Screen = {id:string; name:string; roles:Actor[]; elements:El[]}
 export type Plan = {name:string; kind:Kind; purpose:string; roles:string[]; features:string[]; screens:string[]; optional:string[]; flow:string[]; ui:string[]; exceptions:string[]; cautions:string[]; approval:boolean; capacity:number; question:string}
 export type Step = {actor:Actor; elementId:string; subject?:Actor; condition?:'normal'|'offline'|'missing'|'slow'|'retry'; expected:string}
 export type Scenario = {id:string; title:string; initial:string; steps:Step[]; checks:string[]}
-export type Project = {id:string; name:string; idea:string; kind:Kind; sample:boolean; source:string; plan:Plan; roles:Role[]; screens:Screen[]; rules:{approval:boolean;capacity:number;safe:boolean;reversible:boolean;shipping:boolean}; design:{shape:string;palette:string;accent:string;canvas?:string;dark:boolean;font?:string;radius?:number}; ux:'modal'|'sheet'|'toast'|'page'; history:string[]; updated:number; report?:{summary:string;lines:string[]}; selectedScreen?:string; stage?:string; device?:string;targets?:('iOS'|'Android')[];attachments?:{name:string;text:string}[];typedIdea?:string; notes?:string;launch?:Record<string,string>;booking?:{date:string;time:string};mode?:string;journey?:string[];journeyName?:string}
+export type Surface = 'app'|'web'|'both'
+export type WebWidth = 'desktop'|'tablet'|'mobile'
+export type WebLayout = {width:number; columns:number; gap:number; gutter:number}
+export type WebSection = {
+ id:string; kind:'hero'|'features'|'text'|'cta'|'footer'; title:string; body:string
+ button?:string; target?:string; locked?:boolean; align?:'left'|'center'; accent?:string
+}
+export type WebPage = {id:string; name:string; sections:WebSection[]}
+export type WebDesign = {
+ pages:WebPage[]; selectedPage:string; viewport:WebWidth; layouts:Record<WebWidth,WebLayout>
+}
+export type Requirement = {id:string; text:string}
+export type DesignEvent = {
+ id:string; owner:string; element:string; action:Action; target?:string; conditionId:string
+ roles:Actor[]; stateId:string; testId:string; changeId:string
+}
+export type Project = {
+ id:string; name:string; idea:string; kind:Kind; sample:boolean; source:string
+ schemaVersion?:number; revision?:number; surface?:Surface; activeSurface?:'app'|'web'
+ web?:WebDesign; requirements?:Requirement[]; graph?:DesignEvent[]
+ appViews?:Partial<Record<'iOS'|'Android',{screenId:string}>>
+ plan:Plan; roles:Role[]; screens:Screen[]
+ rules:{approval:boolean;capacity:number;safe:boolean;reversible:boolean;shipping:boolean}
+ design:{shape:string;palette:string;accent:string;canvas?:string;dark:boolean;font?:string;radius?:number}
+ ux:'modal'|'sheet'|'toast'|'page'; history:string[]; updated:number
+ report?:{summary:string;lines:string[]}; selectedScreen?:string; stage?:string
+ device?:string; targets?:('iOS'|'Android')[]; attachments?:{name:string;text:string}[]
+ typedIdea?:string; notes?:string; launch?:Record<string,string>; booking?:{date:string;time:string}
+ mode?:string; journey?:string[]; journeyName?:string
+}
 export type Commit = (next:Project,reason:string)=>void
 
 

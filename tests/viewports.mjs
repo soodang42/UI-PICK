@@ -4,7 +4,7 @@ import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright'
 import sharp from 'sharp'
 
-const html=pathToFileURL(process.argv[2]||'UI-PICK-Demo.html').href
+const html=pathToFileURL(process.argv[2]||'dist/index.html').href
 const viewports=[[1920,1080],[1440,900],[1366,768],[390,844]]
 const target='evidence/views'
 const problems=[]

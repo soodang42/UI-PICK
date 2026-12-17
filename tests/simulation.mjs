@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 
-const demo=pathToFileURL(process.argv[2] || 'UI-PICK-Demo.html').href
+const demo=pathToFileURL(process.argv[2] || 'dist/index.html').href
 const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome',headless:true})
 const errors=[]
 mkdirSync('evidence',{recursive:true})

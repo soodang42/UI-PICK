@@ -4,7 +4,7 @@ import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
 
-const url=pathToFileURL(resolve('UI-PICK-Demo.html')).href
+const url=pathToFileURL(resolve('dist/index.html')).href
 const browser=await chromium.launch({channel:'chrome',headless:true})
 const failures=[]
 const scenarios=[

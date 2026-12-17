@@ -3,7 +3,7 @@ import {mkdir} from 'node:fs/promises'
 import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright'
 
-const html=pathToFileURL(process.argv[2]||'UI-PICK-Demo.html').href
+const html=pathToFileURL(process.argv[2]||'dist/index.html').href
 const browser=await chromium.launch({channel:'chrome',headless:true})
 const errors=[]
 await mkdir('evidence',{recursive:true})

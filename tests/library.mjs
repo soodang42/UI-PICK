@@ -11,7 +11,7 @@ try {
   p.on('console',e=>{if(e.type()==='error')errors.push(e.text())})
   p.on('request',r=>{if(/^https?:/i.test(r.url()))errors.push('Unexpected network request '+r.url())})
   p.setDefaultTimeout(4200)
-  await p.goto(pathToFileURL(process.argv[2] || 'UI-PICK-Demo.html').href)
+  await p.goto(pathToFileURL(process.argv[2] || 'dist/index.html').href)
   assert.equal(await p.evaluate(()=>navigator.onLine),false)
   assert.equal(new URL(p.url()).protocol,'file:')
   const site=p.locator('.u-nav')

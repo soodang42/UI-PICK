@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 const browser=await chromium.launch({channel:'chrome',headless:true})
 const errors=[]
-const url=pathToFileURL('UI-PICK-Demo.html').href
+const url=pathToFileURL('dist/index.html').href
 async function exercise(touch){
  const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1440,height:900},offline:true,isMobile:touch,hasTouch:touch})
  page.setDefaultTimeout(4900)

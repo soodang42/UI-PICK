@@ -1,9 +1,9 @@
 import {useAttachments} from './intake/Attachments'
-import {Targets} from './intake/Targets'
+import {ProjectTargets} from './intake/Targets'
 import {platforms,type OS,type BriefFile} from './intake/model'
 import {useRef,useState,useEffect} from 'react'
-import {PawPrint, BookOpen, Coffee, Users, ArrowRight, Maximize2, ArrowUpRight, Sparkles, Play, Upload, FolderOpen, Copy, RotateCcw, Trash2, Plus, Check, Clock3, ChevronRight, X} from 'lucide-react'
-import type {Kind, Project} from './types'
+import {PawPrint, BookOpen, Coffee, Users, ArrowRight, Maximize2, ArrowUpRight, Sparkles, Upload, Pencil, Copy, RotateCcw, Trash2, Plus, Check, Clock3, ChevronRight, X} from 'lucide-react'
+import type {Kind, Project, Surface} from './types'
 import {content,ideas,samples} from './data'
 import {art} from './visual'
 import './home.css'
@@ -12,7 +12,7 @@ import {photos} from './screens/photos'
 export function Dialog({title,children,close,width}:{title:string,children:React.ReactNode,close:()=>void,width?:number}){
  const dialog=useRef<HTMLDialogElement>(null)
  useEffect(()=>{const d=dialog.current!;d.showModal();return ()=>d.close()},[])
- return <dialog className="u-dialog" style={{width:width?'min('+width+'px,94vw)':undefined}} ref={dialog} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
+ return <dialog className="u-dialog" aria-label={title} style={{width:width?'min('+width+'px,94vw)':undefined}} ref={dialog} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
   <header><h2>{title}</h2><button className="icon-btn" aria-label="닫기" onClick={close}><X size={20}/></button></header>
   <div className="u-dialog-body">{children}</div>
  </dialog>
@@ -23,11 +23,25 @@ export function Switch({checked,onChange,label}:{checked:boolean,onChange:()=>vo
 const names=['반려동물 미용 예약','중고 전공책 거래','스터디 모집','동네 카페 추천']
 const icons=[PawPrint,BookOpen,Users,Coffee]
 const options=[...samples,'cafe' as Kind]
-export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,blank:()=>void,start:()=>void,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
+const photoIdea='좋아하는 아티스트의 포토카드를 찾아보고 내 카드와 교환을 제안하고 채팅하는 앱을 만들고 싶어.'
+const targetNames={app:'앱',web:'웹사이트',both:'앱과 웹사이트'}
+function adaptIdea(text:string,surface:Surface){
+ if(surface==='app')return text
+ return text.replace(/ 앱(을)?/,(_,particle)=>' '+targetNames[surface]+(particle?'를':''))
+}
+const recentFirst=(projects:Project[])=>[...projects].sort((a,b)=>b.updated-a.updated)
+export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets,surface,setSurface}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,surface:Surface,setSurface:(v:Surface)=>void,blank:()=>void,start:()=>void,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
  const [error,setError]=useState(false),[expanded,expand]=useState(false)
  const intake=useAttachments(files,f=>{setFiles(f);setError(false)})
  const total=files.reduce((n,f)=>n+f.text.length,idea.length)
  const input=useRef<HTMLTextAreaElement>(null)
+ const hint=targetNames[surface]+'의 목적, 주요 사용자, 필요한 기능과 원하는 분위기를 알려 주세요.'
+ const switchSurface=(target:Surface)=>{
+  const preset=[photoIdea,...options.map(k=>ideas[k])].find(text=>idea===adaptIdea(text,surface))
+  if(preset)setIdea(adaptIdea(preset,target))
+  setSurface(target)
+ }
+ const pickIdea=(text:string)=>{setError(false);setIdea(text);input.current?.focus()}
  const submit=()=>{if(intake.busy)return;if(idea.trim()||files.length)start();else{setError(true);input.current?.focus()}}
  return <main className="home">
   <section className="home-hero">
@@ -35,25 +49,28 @@ export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,se
    <div className="home-inner">
     <img className="home-cursor" alt="" src={art('other')}/>
     <h1>어떤 서비스를 만들고 싶으세요?</h1>
-    <p>아이디어를 적거나 기획서를 첨부하면 필요한 화면을 순서대로 추천해요.</p>
+    <p>아이디어를 적거나 기획서를 첨부하고 앱과 웹에 맞는 UI를 직접 조합해 보세요.</p>
     <div {...intake.drop} className={'home-compose'+(error?' invalid':'')}>
-     <div className="ip-write"><textarea ref={input} value={idea} onChange={e=>{setIdea(e.target.value);setError(false)}} aria-label="서비스 아이디어" placeholder={files.length?'첨부한 기획서만으로도 시작할 수 있어요. 추가 요청이 있다면 적어 주세요.':'예) 반려동물 미용실을 예약하고, 예약 현황을 확인하는 앱을 만들고 싶어.'} onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.nativeEvent.isComposing){e.preventDefault();submit()}}}/>
+     <ProjectTargets surface={surface} setSurface={switchSurface} targets={targets} setTargets={setTargets}/>
+     <div className="ip-write"><textarea ref={input} value={idea} onChange={e=>{setIdea(e.target.value);setError(false)}} aria-label="서비스 아이디어" placeholder={files.length?'첨부한 기획서만으로도 시작할 수 있어요. 추가 요청이 있다면 적어 주세요.':hint} onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.nativeEvent.isComposing){e.preventDefault();submit()}}}/>
       <button type="button" className="ip-enlarge" aria-label="아이디어 크게 입력" title="넓은 창에서 작성" onClick={()=>expand(true)}><Maximize2 size={16}/></button>
      </div>
      {expanded&&<Dialog title="아이디어 작성" width={760} close={()=>expand(false)}>
-      <div className="ip-expanded"><textarea value={idea} aria-label="아이디어 전체 내용" placeholder="만들 앱의 목적, 사용자와 원하는 화면을 자유롭게 적어 주세요." onChange={e=>{setIdea(e.target.value);setError(false)}} autoFocus/>
+      <div className="ip-expanded"><textarea value={idea} aria-label="아이디어 전체 내용" placeholder={hint} onChange={e=>{setIdea(e.target.value);setError(false)}} autoFocus/>
        <div><span>{idea.length.toLocaleString('ko-KR')}자{files.length?' · 첨부 '+files.length+'개':''}</span><button type="button" className="btn primary" onClick={()=>expand(false)}>작성 완료</button></div>
       </div></Dialog>}
      {intake.list}
      {error&&<div role="alert" className="ip-issue">아이디어를 입력하거나 기획서를 첨부해 주세요.</div>}
      <div className="home-tools">
       {intake.button}
-      <Targets value={targets} change={setTargets}/>
       <span className="u-spacer"/>{!!total&&<span className="home-count">{total.toLocaleString('ko-KR')}자</span>}
       <button className="btn primary large" disabled={intake.busy} title="디자인 시작 (Ctrl + Enter)" onClick={submit}><Sparkles size={18} strokeWidth={2.1}/>디자인 시작<ArrowRight size={18}/></button>
      </div>
     </div>
-    <div className="home-chips"><button className="pk-photo-idea" onClick={()=>{setError(false);setIdea('좋아하는 아티스트의 포토카드를 찾아보고 내 카드와 교환을 제안하고 채팅하는 앱을 만들고 싶어.');input.current?.focus()}}><img src={photos[0]} alt=""/>포토카드 교환</button>{options.map((k,i)=>{const Icon=icons[i];return <button key={k} className={idea===ideas[k]?'active':''} onClick={()=>{setError(false);setIdea(ideas[k]);input.current?.focus()}}><Icon size={16}/>{names[i]}</button>})}</div>
+    <div className="home-chips" role="group" aria-label="체험용 아이디어">
+     {options.map((k,i)=>{const Icon=icons[i];const text=adaptIdea(ideas[k],surface);return <button key={k} className={idea===text?'active':''} onClick={()=>pickIdea(text)}><Icon size={16}/>{names[i]}</button>})}
+     <button className={'pk-photo-idea'+(idea===adaptIdea(photoIdea,surface)?' active':'')} onClick={()=>pickIdea(adaptIdea(photoIdea,surface))}><img src={photos[0]} alt=""/>포토카드 교환</button>
+    </div>
    </div>
   </section>
   <div className="home-content">
@@ -68,19 +85,111 @@ export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,se
      </button>
     )}</div>
    </section>
-   {!!projects.length&&<section className="home-recent"><header><h2>최근 프로젝트</h2><button onClick={all}>전체 보기<ChevronRight size={16}/></button></header>{projects.slice(0,3).map(p=><Recent key={p.id} project={p} open={open}/>)}</section>}
+   {!!projects.length&&<section className="home-recent"><header><h2>최근 프로젝트</h2><button onClick={all}>전체 보기<ChevronRight size={16}/></button></header>{recentFirst(projects).slice(0,3).map(p=><Recent key={p.id} project={p} open={open}/>)}</section>}
   </div>
  </main>
 }
 function Recent({project:p,open}:{project:Project,open:(p:Project)=>void}){
- return <button className="home-recent-item" onClick={()=>open(p)}><img src={art(p.kind)} alt="" className={'art-'+p.kind}/><span><b>{p.name}</b><small>{p.design.shape} · 화면 {p.screens.length}개 · {platforms(p).join(" + ")}</small></span><time><Clock3 size={14}/>{new Date(p.updated).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</time><ChevronRight size={17}/></button>
+ const surface=p.surface??'app'
+ const webPages=p.web?.pages.length??0
+ const detail=[
+  surface!=='web'&&platforms(p).join(' + '),
+  surface!=='web'&&'화면 '+p.screens.length+'개',
+  surface!=='app'&&'웹 페이지 '+webPages+'개',
+ ].filter(Boolean).join(' · ')
+ return <button className="home-recent-item" onClick={()=>open(p)} title={p.name+' 이어서 편집'}>
+  <img src={art(p.kind)} alt="" className={'art-'+p.kind}/>
+  <span className="home-file-detail">
+   <span className="home-file-title">
+    <b>{p.name}</b>
+    <em data-surface={surface}>{surface==='web'?'웹':surface==='both'?'앱 + 웹':'앱'}</em>
+   </span>
+   <small>{detail}</small>
+  </span>
+  <time><Clock3 size={14}/>{new Date(p.updated).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</time>
+  <ChevronRight size={17}/>
+ </button>
 }
-export function Projects({projects,open,copy,remove,reset,onImport,onNew}:{projects:Project[],open:(p:Project)=>void,copy:(p:Project)=>void,remove:(p:Project)=>void,reset:(p:Project)=>void,onImport:(f:File)=>void,onNew:()=>void}){
+
+const fileActions={
+ rename:{title:'이름 변경',icon:Pencil,submit:'저장',message:''},
+ copy:{title:'사본 만들기',icon:Copy,submit:'사본 만들기',message:'현재 상태를 복사해 새 프로젝트로 엽니다. 원본은 그대로 유지돼요.'},
+ reset:{title:'초기 상태 복원',icon:RotateCcw,submit:'복원',message:'편집한 내용을 초기화하고 원래 아이디어로 다시 시작합니다. 이 작업은 되돌릴 수 없어요.'},
+ remove:{title:'삭제',icon:Trash2,submit:'삭제',message:'이 브라우저에 저장된 프로젝트를 삭제합니다. 이 작업은 되돌릴 수 없어요.'},
+}
+type ProjectAction=keyof typeof fileActions
+type ProjectOp=(p:Project)=>void
+type ProjectsProps={
+ projects:Project[]
+ open:ProjectOp
+ rename:(p:Project,name:string)=>void
+ copy:ProjectOp
+ remove:ProjectOp
+ reset:ProjectOp
+ onImport:(f:File)=>void
+ onNew:()=>void
+}
+
+export function Projects({projects,open,rename,copy,remove,reset,onImport,onNew}:ProjectsProps){
  const input=useRef<HTMLInputElement>(null)
- const [confirm,setConfirm]=useState<[Project,boolean]|null>(null)
- return <main className="home-files"><header><div><h1>내 프로젝트</h1><p className="u-sub">이 브라우저에 자동 저장한 작업을 이어서 편집하세요.</p></div>
-  <div className="u-flex"><input hidden ref={input} type="file" accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)onImport(f);e.target.value=''}}/><button className="btn" onClick={()=>input.current?.click()}><Upload size={16}/>JSON 불러오기</button><button className="btn primary" onClick={onNew}><Plus size={18}/>새 프로젝트</button></div></header>
-  <div className="home-files-list">{projects.length?projects.map(p=><div key={p.id} className="u-flex"><Recent project={p} open={open}/><div className="u-flex"><button title="사본 만들기" className="icon-btn" onClick={()=>copy(p)}><Copy size={17}/></button><button title="초기 상태 복원" className="icon-btn" onClick={()=>setConfirm([p,true])}><RotateCcw size={17}/></button><button title="삭제" className="icon-btn" onClick={()=>setConfirm([p,false])}><Trash2 size={17}/></button></div></div>):<div className="home-empty"><img style={{width:78}} src={art("other")} alt=""/><h2>새 프로젝트를 시작해 보세요</h2><p className="u-sub">아이디어를 입력하거나 저장해 둔 JSON을 불러올 수 있어요.</p><button className="btn primary" onClick={onNew}>아이디어 입력하기<ArrowRight size={17}/></button></div>}</div>
-  {confirm&&<Dialog title={confirm[1]?'초기 상태로 복원할까요?':'프로젝트를 삭제할까요?'} close={()=>setConfirm(null)}><p>‘{confirm[0].name}’의 {confirm[1]?'디자인과 편집 내용을 초기화합니다. 원래 아이디어로 다시 시작할 수 있어요.':'저장된 작업이 삭제돼요. 이 작업은 되돌릴 수 없어요.'}</p><div className="u-flex" style={{justifyContent:'end',marginTop:20}}><button className="btn" onClick={()=>setConfirm(null)}>취소</button><button className="btn primary" onClick={()=>{(confirm[1]?reset:remove)(confirm[0]);setConfirm(null)}}><Check size={16}/>{confirm[1]?'복원':'삭제'}</button></div></Dialog>}
+ const [confirm,setConfirm]=useState<{project:Project;action:ProjectAction}|null>(null)
+ const [name,setName]=useState('')
+ const pending=confirm&&fileActions[confirm.action]
+ const close=()=>setConfirm(null)
+ const submit=()=>{
+  if(!confirm)return
+  const {project,action}=confirm
+  if(action==='rename'){
+   if(!name.trim()||name.trim()===project.name)return
+   rename(project,name.trim())
+  }else ({copy,reset,remove})[action](project)
+  close()
+ }
+ return <main className="home-files">
+  <header>
+   <div><h1>내 프로젝트</h1><p className="u-sub">이 브라우저에 자동 저장한 작업을 이어서 편집하세요.</p></div>
+   <div className="u-flex">
+    <input hidden ref={input} type="file" accept=".json" aria-label="프로젝트 JSON 선택" onChange={e=>{const f=e.target.files?.[0];if(f)onImport(f);e.target.value=''}}/>
+    <button className="btn" onClick={()=>input.current?.click()}><Upload size={16}/>JSON 불러오기</button>
+    <button className="btn primary" onClick={onNew}><Plus size={18}/>새 프로젝트</button>
+   </div>
+  </header>
+  <div className="home-files-list">
+   {!!projects.length&&<div className="home-files-summary"><strong>전체 프로젝트 <b>{projects.length}</b></strong>최근 수정순</div>}
+   {projects.length?recentFirst(projects).map(p=>
+    <div key={p.id} className="home-file-row">
+     <Recent project={p} open={open}/>
+     <div className="home-file-actions" role="group" aria-label={p.name+' 프로젝트 관리'}>
+      {(Object.keys(fileActions) as ProjectAction[]).map(action=>{
+       const {title,icon:Icon}=fileActions[action]
+       return <button key={action} title={title} aria-label={title} className="icon-btn"
+        onClick={()=>{setConfirm({project:p,action});setName(p.name)}}><Icon size={17}/><span>{title}</span></button>
+      })}
+     </div>
+    </div>
+   ):<div className="home-empty">
+    <img width={78} src={art('other')} alt=""/>
+    <h2>새 프로젝트를 시작해 보세요</h2>
+    <p className="u-sub">아이디어를 입력하거나 저장해 둔 JSON을 불러올 수 있어요.</p>
+    <button className="btn primary" onClick={onNew}>아이디어 입력하기<ArrowRight size={17}/></button>
+   </div>}
+  </div>
+  {confirm&&pending&&<Dialog title={confirm.action==='remove'?'프로젝트를 삭제할까요?':pending.title} close={close} width={430}>
+   <form onSubmit={e=>{e.preventDefault();submit()}} className="home-file-confirm">
+    {confirm.action==='rename'?<label>프로젝트 이름
+     <input aria-label="프로젝트 이름" className="u-field" autoFocus value={name} onFocus={e=>e.currentTarget.select()} onChange={e=>setName(e.target.value)}/>
+    </label>:<>
+     <strong>{confirm.project.name}</strong>
+     <p>{pending.message}</p>
+    </>}
+    <div className="u-flex">
+     <button type="button" className="btn" onClick={close}>취소</button>
+     <button type="submit" className={'btn primary'+(confirm.action==='remove'?' file-danger':'')}
+      disabled={confirm.action==='rename'&&(!name.trim()||name.trim()===confirm.project.name)}>
+      <Check size={16}/>{pending.submit}
+     </button>
+    </div>
+   </form>
+  </Dialog>}
  </main>
 }

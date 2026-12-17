@@ -89,7 +89,13 @@ export function Phone({parts,p,free,onPosition,onBook,trial,ghost,screen,mode='s
   if(c.bottom>r.bottom-5&&c.height<r.height-8)b.scrollTop+=(c.bottom-r.bottom+9)/scale
   if(c.top<r.top&&c.height<r.height-8)b.scrollTop-=(r.top-c.top+6)/scale
  },[selectedY,edit])
- const openPage=(id:string)=>{if(live&&!['비활성화','품절'].includes(trial||''))onPage?.(id)}
+ const openPage=(id:string)=>{
+  if(!live||['비활성화','품절'].includes(trial||''))return
+  const dest=p.screens.find(s=>s.id===id)
+  if(!dest){onPage?.(id);return} // The editor offers to add a missing destination.
+  if(!dest.roles.includes(actor)||!p.roles.some(r=>r.id===actor))return setInfo('현재 역할로 이 화면을 열 수 없어요.')
+  onPage?.(id)
+ }
  useEffect(()=>{
   if(!live||screen.id!=='app-splash')return
   const el=screen.elements.find(e=>e.type==='app-splash-start')

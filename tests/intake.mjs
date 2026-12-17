@@ -10,7 +10,7 @@ const md=title+'기획서의 상세 설명과 화면 구성 예시입니다.\n'.
 const txt='거래 전후로 후기를 남길 수 있도록 해 줘.\n'
 const typed='손으로 그린 분위기와 넓은 여백을 원해요. '.repeat(35)+'직접 적은 마지막 요청'
 const mdFile=file('포링 기획서.md',md),txtFile=file('추가 기능.txt',txt)
-const url=pathToFileURL('UI-PICK-Demo.html').href
+const url=pathToFileURL('dist/index.html').href
 async function run(m){
  const p=await b.newPage({viewport:m?{width:390,height:844}:{width:1440,height:940},offline:true,isMobile:m,hasTouch:m,acceptDownloads:true})
  p.setDefaultTimeout(6500)
@@ -98,7 +98,7 @@ async function run(m){
   await label('내 아이디어').fill(typed+' 수정함')
   await btn('저장');s=await state()
   assert.equal(s.typedIdea,typed+' 수정함');assert.equal(s.attachments.length,1);assert(s.idea.endsWith(md))
-  await btn('지시서 생성');await q('.pick-source-shortcut').waitFor()
+  await btn('지시서 생성');await label('포링 기획서.md 원문 포함').check();await q('.pick-source-shortcut').waitFor()
   assert.equal(await label('개발 환경').inputValue(),'Flutter')
   await hit(q('.pick-source-shortcut'));await snap('intake-export')
   assert.equal(await p.locator('.pick-material-text').last().textContent(),md)

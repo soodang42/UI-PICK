@@ -12,7 +12,7 @@ for(const mobile of [false,true]){
  const tap=loc=>mobile?loc.first().tap():loc.first().click()
  const btn=name=>p.getByRole('button',{name,exact:true})
  const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects')))
- await p.goto(pathToFileURL('UI-PICK-Demo.html').href)
+ await p.goto(pathToFileURL('dist/index.html').href)
  await tap(p.locator('.art-pet.home-sample'))
  const original=(await state())[0]
  await tap(p.locator('.u-current'));await tap(btn('스터디 모집'))
