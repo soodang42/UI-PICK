@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict'
+import {pathToFileURL} from 'node:url'
+import {chromium} from 'playwright'
+
+const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome'})
+try{
+ const page=await browser.newPage({viewport:{width:1257,height:902},offline:true,reducedMotion:'reduce'})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.setDefaultTimeout(6500)
+ const hero=page.locator('.ed-stage [data-element=hero]')
+ const choices=page.locator('.ed-left .sub-choice')
+ const choice=type=>page.locator('.ed-left .sub-choice[data-alt="'+type+'"]')
+ const positions=()=>choices.evaluateAll(nodes=>nodes.map(n=>{
+  const {x,y}=n.getBoundingClientRect()
+  return [n.dataset.alt,Math.round(x),Math.round(y)]
+ }))
+ const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0]
+  .screens.find(s=>s.id==='home').elements.find(e=>e.id==='hero').type)
+ // Chrome can dispatch another mouseenter on the next paint if a different card moves under the cursor.
+ const settle=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+ await page.goto(pathToFileURL(process.argv[2]||'dist/index.html').href)
+ await page.locator('.home-sample.art-pet').click()
+ await hero.click()
+ await choice('pro-cover').waitFor()
+ await page.evaluate(()=>document.fonts.ready)
+ const initial=await positions()
+ const checkApplied=async type=>{
+  await settle()
+  assert.equal(await saved(),type)
+  assert.equal(await hero.getAttribute('data-ghost'),'false','A preview replaced the applied design')
+  assert.ok(await hero.locator('.vx-'+type.slice(4)).isVisible(),type+' should be visible on the phone')
+  assert.deepEqual(await positions(),initial,'Design cards moved after a replacement')
+  assert.deepEqual(await page.locator('.ed-left .sub-choice[aria-pressed=true]').evaluateAll(nodes=>nodes.map(n=>n.dataset.alt)),[type])
+ }
+
+ await choice('pro-cover').click()
+ await checkApplied('pro-cover')
+ await choice('pro-studio').hover()
+ await hero.locator('.vx-studio').waitFor()
+ const status=page.locator('.ed-left .sub-status')
+ assert.match(await status.innerText(),/미리보기\s*스튜디오 배너/)
+ assert.equal(await hero.getAttribute('data-ghost'),'true')
+ assert.equal(await saved(),'pro-cover')
+ const box=await choice('pro-studio').boundingBox()
+ const x=box.x+box.width/2,y=box.y+box.height/2
+ await page.mouse.click(x,y)
+ await checkApplied('pro-studio')
+ await page.mouse.move(x+2,y+1)
+ await checkApplied('pro-studio')
+ assert.match(await status.innerText(),/적용 중\s*스튜디오 배너/)
+ await page.screenshot({path:'.local/qa/studio-selected.png',animations:'disabled'})
+ const revision=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0].revision)
+ const before=await revision()
+ await page.mouse.click(x,y)
+ await checkApplied('pro-studio')
+ assert.equal(await revision(),before,'Clicking the active card should not create a history entry')
+ await page.locator('.ed-toolbar').hover()
+ await checkApplied('pro-studio')
+ await choice('pro-cover').hover()
+ await hero.locator('.vx-cover').waitFor()
+ await page.screenshot({path:'.local/qa/studio-hover.png',animations:'disabled'})
+ assert.equal(await hero.getAttribute('data-ghost'),'true')
+ assert.equal(await saved(),'pro-studio')
+ await page.locator('.ed-toolbar').hover()
+ await checkApplied('pro-studio')
+ await page.keyboard.press('Control+z')
+ await checkApplied('pro-cover')
+ await page.keyboard.press('Control+Shift+z')
+ await checkApplied('pro-studio')
+ await choice('pro-cover').locator('..').locator('.sub-test').click()
+ await page.getByRole('button',{name:'이 디자인 적용',exact:true}).click()
+ await checkApplied('pro-cover')
+ await page.reload()
+ await hero.locator('.vx-cover').waitFor()
+ await hero.click()
+ await checkApplied('pro-cover')
+ assert.deepEqual(errors,[])
+ console.log('PASS banner choices stay in place across preview, apply, pointer movement, undo and redo')
+}finally{await browser.close()}

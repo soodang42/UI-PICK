@@ -221,7 +221,10 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
  return <main className="editor" data-panel={panel} data-preview={run}>
   <aside className="ed-left">
    <div className="ed-tabs">{[['pick','요소 추가',LayoutGrid],['layers','배치 순서',Layers],['saved','보관함',Bookmark]].map(([key,title,I]:any)=><button key={key} className={left===key||key==='pick'&&left==='related'?'active':''} onClick={()=>{setLeft(key);hover(undefined)}}><I size={16}/>{title}</button>)}</div>
-   {showRelated&&el&&<Related key={el.id} screen={screen} p={p} el={el} options={related} apply={e=>{update(e,'같은 기능의 디자인 교체');play(false);hover(undefined);setRight('style');notify('디자인을 바꿨어요')}} hover={hover} exit={()=>{setLeft('pick');hover(undefined)}}/>}
+   {showRelated&&el&&<Related key={el.id} screen={screen} p={p} el={el} options={related} preview={ghost} apply={(e,name)=>{
+    if(el.locked)return notify('잠금을 먼저 풀어 주세요.')
+    update(e,'같은 기능의 디자인 교체');play(false);setRight('style');notify(name+' 적용 완료')
+   }} hover={hover} exit={()=>{setLeft('pick');hover(undefined)}}/>}
    {left==='pick'&&el&&related.length>0&&<button className="sub-return" onClick={()=>setLeft('related')}><Sparkles size={14}/>같은 기능의 디자인 {related.length}개 보기<ChevronRight size={14}/></button>}
    <div className="ed-picker" hidden={!!showRelated||!['pick','related'].includes(left)}>
     <Picker {...pickerProps} add={e=>add(e)} screen={screen} hover={hover} compare={compare} comparing={comparing} onDates={()=>{setComparing(dates);setModal('compare')}}/>

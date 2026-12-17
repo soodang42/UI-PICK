@@ -135,15 +135,19 @@ function candidates(p:Project,el:El):SetOfOptions{
   return groups.filter(group=>has(group,id)).flat()
 }
 
-export function alternatives(p:Project,el:El):{id:string,why:string}[]{
-  const seen=new Set([el.type])
+// Keep the applied design in its normal slot so a click never swaps the
+// card under the pointer with the previously applied design.
+export function designChoices(p:Project,el:El):Option[]{
+  const seen=new Set<string>()
   const linked=!!el.overlay||!['none','demo'].includes(el.action)
-  return candidates(p,el).filter(({id})=>{
+  const options=candidates(p,el).filter(({id})=>{
     if(seen.has(id))return false
+    seen.add(id)
+    if(id===el.type)return true
     if(linked&&(id==='hero'||id==='secondary-button'))return false
     if(el.action==='none'&&!el.overlay&&(id==='button'||id==='link'))return false
     if(id==='snackbar'&&!p.rules.reversible)return false
-    seen.add(id)
     return true
   })
+  return options.some(o=>o.id!==el.type)?options:[]
 }

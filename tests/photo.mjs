@@ -28,7 +28,10 @@ async function check(m){
  await tap(q('.ph-edit .ph-el:has(.pcs)'))
  if(m)await btn('추천 UI')
  await snap('17-photo')
- assert.equal(await page.locator('.sub-choice').count(),5)
+ assert.equal(await page.locator('.sub-choice[aria-pressed=false]').count(),5)
+ const order=()=>page.locator('.sub-choice').evaluateAll(nodes=>nodes.map(b=>b.dataset.alt))
+ const originalOrder=await order()
+ assert.equal(await q('.sub-choice[aria-pressed=true]').getAttribute('data-alt'),'app-cards-poster')
  if(!m){
   const original=await edited()
   await q('[data-alt=app-cards-grid]').hover()
@@ -51,6 +54,8 @@ async function check(m){
   await q('.ed-toolbar').click({position:{x:162,y:36}})
  }
  await tap(q('[data-alt=app-cards-grid]'))
+ assert.deepEqual(await order(),originalOrder)
+ assert.equal(await q('.sub-choice[aria-pressed=true]').getAttribute('data-alt'),'app-cards-grid')
  assert.equal((await edited()).type,'app-cards-grid')
  assert.equal((await edited()).target,'app-carddetail')
  if(!m){
