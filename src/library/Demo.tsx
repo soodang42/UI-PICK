@@ -15,7 +15,7 @@ import './variants.css'
 export const variants=styles.map(s=>s.name)
 export const positions=['기본','위','가운데','아래']
 export const motions=['기본','페이드','슬라이드','바운스','확대','없음']
-type Props={id:string;label?:string;showcase?:boolean;variant?:string;motion?:string;position?:string;accent?:string;onResult?:(ok:boolean)=>void;speed?:number;guide?:boolean}
+type Props={id:string;label?:string;showcase?:boolean;variant?:string;motion?:string;position?:string;accent?:string;onResult?:(ok:boolean,text?:string)=>void;speed?:number;guide?:boolean}
 const examples=[
   {name:'반려견 미용',info:'금요일 오후 2시',art:art('pet'),color:'#d8e8ff'},
   {name:'전공책 거래',info:'도서관 앞 직거래',art:art('book'),color:'#ffead6'},
@@ -53,9 +53,9 @@ function Notice({id,showcase,label,variant,onResult}:Props) {
     setValue(snack?'삭제됨':toast?'저장 완료':'')
   }
   function close(text=''){
+    if(onResult)return onResult(!!text&&text!=='취소했어요',text)
     const returnFocus=focusArea.current?.contains(document.activeElement)
     setOpen(false);setValue(text);setInitial(false)
-    onResult?.(!!text&&text!=='취소했어요')
     if(returnFocus)requestAnimationFrame(()=>button.current?.focus({preventScroll:true}))
   }
   useEffect(()=>{

@@ -10,20 +10,31 @@ export const popups={modal:'중앙 확인창','bottom-sheet':'요약형 바텀�
 export const layouts=['아이콘 강조','제목 중심','매장 사진','영수증','세로 버튼','좌우 버튼']
 export const isPopup=(id:string)=>['modal','alert-dialog','bottom-sheet','full-screen','toast','snackbar','summary-sheet','action-sheet','top-banner','progress-toast','multi-select-sheet','expanding-sheet','share-sheet','searchable-sheet','checklist-dialog','typed-confirmation'].includes(id)
 type Popup=NonNullable<El['overlay']>
-type LayerProps={p:Project;el:El;close:()=>void;confirm:()=>void;booking:{date:string;time:string};undo?:()=>void;message?:string}
+// Previously saved summary sheets share the bottom-sheet ID with the time picker.
+export function overlayFor(el:El):Popup{
+ return {type:el.type,variant:el.variant,placement:el.placement,motion:el.style?.motion,
+  ...(el.type==='bottom-sheet'?{picker:true}:{})}
+}
+type LayerProps={p:Project;el:El;close:()=>void;confirm:(selection?:string)=>void;booking:{date:string;time:string};undo?:()=>void;message?:string}
+const focusable='button:not(:disabled):not([inert] *),input:not(:disabled)'
 export function Layer({p,el,close,confirm,booking,undo,message}:LayerProps){
  const o=el.overlay!,d=content[p.kind],l=o.layout||layouts[0]
- const type=o.type==='summary-sheet'?'bottom-sheet':o.type
- const sheet=type==='bottom-sheet',full=type==='full-screen',toast=['toast','snackbar','top-banner'].includes(type)
+ const type=o.type
+ const sheet=type.endsWith('-sheet'),full=type==='full-screen',toast=['toast','snackbar','top-banner'].includes(type)
+ const picker=sheet&&(type!=='bottom-sheet'||o.picker===true)
  const [leaving,setLeaving]=useState(false)
  const [hovered,hover]=useState(false)
  const [focused,focus]=useState(false)
  const snack=type==='snackbar'
  const canRestore=snack&&p.rules.reversible&&!!undo
  const ref=useRef<HTMLButtonElement>(null)
+ const panel=useRef<HTMLDivElement>(null)
  const run=useRef(false)
- const dismiss=(ok=false)=>{if(run.current)return;run.current=true;setLeaving(true);setTimeout(()=>{close();if(ok)confirm()},o.motion==='없음'?0:o.duration||260)}
- useEffect(()=>{ref.current?.focus({preventScroll:true})},[])
+ const dismiss=(ok=false,selection?:string)=>{if(run.current)return;run.current=true;setLeaving(true);setTimeout(()=>{close();if(ok)confirm(picker?selection:undefined)},o.motion==='없음'?0:o.duration||260)}
+ useEffect(()=>{
+  const start=ref.current||panel.current?.querySelector<HTMLElement>(focusable)
+  start?.focus({preventScroll:true})
+ },[])
  useEffect(()=>{
   if(!toast||hovered||focused)return
   const t=setTimeout(close,snack?6000:2400)
@@ -32,7 +43,7 @@ export function Layer({p,el,close,confirm,booking,undo,message}:LayerProps){
  const title=el.action==='request'?d.primary+(p.kind==='pet'?'을':'를')+(p.rules.approval?' 신청할까요?':' 확정할까요?'):el.action==='cancel'?d.primary+(p.kind==='pet'?'을':'를')+' 취소할까요?':'‘'+el.label+'’ 진행할까요?'
  const variant=o.variant||p.design.shape
  const color=variant===p.design.shape?p.design.accent:styles.find(s=>s.name===variant)?.color||p.design.accent
- const custom=!['modal','alert-dialog','bottom-sheet','full-screen','toast','snackbar'].includes(type)
+ const custom=picker||!['modal','alert-dialog','bottom-sheet','full-screen','toast','snackbar'].includes(type)
  const actions=<div className="ov-actions" style={{flexDirection:l==='세로 버튼'?(o.reverse?'column-reverse':'column'):o.reverse?'row-reverse':'row'}}><button onClick={()=>dismiss()}>취소</button><button ref={ref} onClick={()=>dismiss(true)}>확인</button></div>
  const sum=<div className="ov-sum"><b>{p.name}</b><span>{p.screens[0].elements.find(e=>e.id==='hero')?.label||d.item}</span><span><Clock3 size={14}/>{p.kind==='pet'?booking.date+' · '+booking.time:d.info}</span><b>{d.price}</b></div>
  if(snack)return <div className="ov-cover message" data-anchor={o.placement} data-motion={o.motion}
@@ -54,10 +65,10 @@ export function Layer({p,el,close,confirm,booking,undo,message}:LayerProps){
  </div>
  return <div className={'ov-cover'+(sheet?' sheet':'')+(full?' full':'')+(toast?' message':'')+(leaving?' leaving':'')} role="dialog" data-anchor={o.placement} data-motion={o.motion} aria-label="연결된 팝업" aria-modal="true"
    style={{alignItems:type==='top-banner'?'start':undefined,paddingTop:type==='top-banner'?44:undefined,background:toast?'transparent':'rgba(8,17,38,'+(o.shade??40)/100+')','--ov-accent':color,'--ov-time':(o.motion==='없음'?0:o.duration??260)+'ms','--ov-ease':o.easing||(o.motion==='바운스'?'cubic-bezier(.25,1.55,.5,1)':'ease-out')} as React.CSSProperties}
-   onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();dismiss()}if(e.key==='Tab'){const a=e.currentTarget.querySelectorAll('button');if(!e.shiftKey&&e.target===a[a.length-1]){e.preventDefault();a[0].focus()}if(e.shiftKey&&e.target===a[0]){e.preventDefault();a[a.length-1].focus()}}}}
+   onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();dismiss()}if(e.key==='Tab'){const a=e.currentTarget.querySelectorAll<HTMLElement>(focusable);if(!e.shiftKey&&e.target===a[a.length-1]){e.preventDefault();a[0].focus()}if(e.shiftKey&&e.target===a[0]){e.preventDefault();a[a.length-1].focus()}}}}
    onClick={e=>{if(e.target===e.currentTarget&&o.outside!==false)dismiss()}}>
-   <div className="ov-window" style={{borderRadius:full?0:sheet?(o.radius??24)+'px '+(o.radius??24)+'px 0 0':o.radius??20}} data-skin={variant} data-direction={o.direction||(o.motion==='페이드'?'페이드':sheet||o.motion==='슬라이드'?'아래':'확대')}>
-    {toast?<button onClick={()=>dismiss()}><Check size={17}/> {message||el.label+' 완료'}</button>:custom?<><button className="ov-close" onClick={()=>dismiss()}><X size={16}/></button><Demo id={type} variant={variant} motion={o.motion} position={o.placement} showcase onResult={ok=>dismiss(ok)}/></>:<>
+   <div ref={panel} className="ov-window" data-picker={picker||undefined} style={{borderRadius:full?0:sheet?(o.radius??24)+'px '+(o.radius??24)+'px 0 0':o.radius??20}} data-skin={variant} data-direction={o.direction||(o.motion==='페이드'?'페이드':sheet||o.motion==='슬라이드'?'아래':'확대')}>
+    {toast?<button onClick={()=>dismiss()}><Check size={17}/> {message||el.label+' 완료'}</button>:custom?<>{!picker&&<button className="ov-close" aria-label="팝업 닫기" onClick={()=>dismiss()}><X size={16}/></button>}<Demo id={type} variant={variant} motion={o.motion} position={o.placement} showcase onResult={dismiss}/></>:<>
      {sheet&&<i/>}{full&&<button className="ov-close" onClick={()=>dismiss()} title="돌아가기"><X size={20}/></button>}
      {(l==='매장 사진'||full||variant==='Illustration')&&<img src={art(p.kind)} alt=""/>}
      {l==='아이콘 강조'&&!full&&variant!=='Illustration'&&<div className="ov-symbol"><CalendarCheck size={24}/></div>}
@@ -73,7 +84,7 @@ export function OverlaySettings({el,change,play}:{el:El;change:(e:El,why?:string
  const update=(patch:Partial<Popup>)=>change({...el,overlay:{type:'modal',...o,...patch}},'팝업 속성 변경')
  return <div className="ov-settings">
   <div className="ins-heading"><b>누르면 열기</b>{o&&<button className="ed-plain" onClick={()=>change({...el,overlay:undefined},'팝업 연결 해제')}>연결 해제</button>}</div>
-  <div className="ov-options">{Object.entries(popups).map(([id,name])=><button key={id} aria-pressed={o?.type===id} onClick={()=>update({type:id})}><i data-ov={id}/>{name}</button>)}</div>
+  <div className="ov-options">{Object.entries(popups).map(([id,name])=><button key={id} aria-pressed={o?.type===id&&!o?.picker} onClick={()=>update({type:id,picker:undefined})}><i data-ov={id}/>{name}</button>)}</div>
   {o&&<>
    {o.type==='toast'&&<p>토스트는 결과만 알려줘요. 확인이 필요하다면 중앙 확인창이나 시트를 선택하세요.</p>}
    {o.type==='snackbar'&&<p>스낵바는 동작을 먼저 실행해요. 복구할 수 있는 변경만 안내가 사라지기 전에 되돌릴 수 있어요.</p>}

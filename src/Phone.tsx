@@ -234,7 +234,11 @@ export function Phone({parts,p,free,onPosition,onBook,trial,ghost,screen,mode='s
    {scene&&<TabBar p={p} id={screen.id} live={live} go={id=>onPage?.(id)}/>}
    {edit&&ghost&&screen.elements.filter(e=>e.id===ghost&&e.overlay).map(e=><div className="ph-ghost-layer" key={e.id+e.overlay?.type} inert><Layer p={p} el={e} booking={booking} close={()=>{}} confirm={()=>{}}/></div>)}
    {live&&info&&!temp&&!overlay&&<div role="status" className="ph-info">{info}</div>}
-   {live&&overlay&&<Layer p={p} el={overlay} booking={booking} message={info} undo={restore.current} close={()=>{setOverlay(undefined);keepMessage.current=false}} confirm={()=>resume.current?resume.current():act(overlay,['approve','reject'].includes(overlay.action)?p.roles.find(r=>sessionState.members[r.id].status==='pending')?.id:undefined,true)}/>}
+   {live&&overlay&&<Layer p={p} el={overlay} booking={booking} message={info} undo={restore.current} close={()=>{setOverlay(undefined);keepMessage.current=false}} confirm={selection=>{
+    if(resume.current)resume.current()
+    else act(overlay,['approve','reject'].includes(overlay.action)?p.roles.find(r=>sessionState.members[r.id].status==='pending')?.id:undefined,true)
+    if(selection&&overlay.action==='notify'&&overlay.id!=='save')setInfo(selection)
+   }}/>}
    {live&&temp&&<CancelFlow project={p} onConfirm={()=>setSession?.(perform(p,focusScreen(p,temp,actor,screen.id),{actor,elementId:screen.elements.find(e=>e.action==='cancel')!.id,expected:'요청 취소'}))} onUndo={()=>setSession?.(temp)} onClose={()=>setTemp(null)}/>}
    <i className="ph-line"/>
  </div>

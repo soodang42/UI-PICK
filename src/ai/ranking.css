@@ -1,0 +1,41 @@
+.pick-ai,.pick-ai-actions,.pick-ai-summary>div,.pick-ai-summary b,.pick-ai-review footer,.pick-ai-state button{
+  display:flex;align-items:center;gap:8px
+}
+.pick-ai{
+  flex-wrap:wrap;justify-content:space-between;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;padding:12px 15px;
+  margin-bottom:16px;font-size:13px;color:var(--muted)
+}
+.pick-ai-summary{flex:1 1 240px;min-width:0}
+.pick-ai-summary>div,.pick-ai-actions{flex-wrap:wrap;gap:6px 12px}
+.pick-ai-actions select{
+  border:1px solid var(--line);border-radius:9px;height:34px;background:var(--panel);
+  color:var(--text);font-size:13px;padding-inline:7px;cursor:pointer;max-width:100%
+}
+.pick-ai-summary>div>span{overflow-wrap:anywhere}
+.pick-ai-summary b{color:var(--text);gap:6px}
+.pick-ai:not([data-source="rules"]) .pick-ai-summary b,.pick-ai-rank{color:var(--blue)}
+.pick-ai:not([data-source="rules"]){border-color:var(--blue)}
+.pick-ai-summary p{margin:6px 0 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pick-ai-actions .lucide-loader-circle{animation:pick-ai-spin 1s linear infinite}
+@keyframes pick-ai-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pick-ai-actions .lucide-loader-circle{animation:none}}
+.pick-ai-review{display:grid;gap:14px;font-size:14px;line-height:1.55;color:var(--text);grid-template-columns:minmax(0,1fr)}
+.pick-ai-review p{margin:0;overflow-wrap:anywhere}
+.pick-ai-review p:first-of-type{font-weight:650;color:var(--text)}
+.pick-ai-review textarea.u-field{min-height:106px;resize:vertical;width:100%;line-height:1.55;padding:12px}
+.pick-ai-context,.pick-ai-state,.pick-ai-review .pick-ai-note{font-size:13px;color:var(--muted)}
+.pick-ai-context{display:grid;gap:4px;padding:12px 14px;background:var(--soft);border-radius:10px}
+.pick-ai-context strong{color:var(--text)}
+.pick-ai-review .pick-ai-note{display:flex;align-items:flex-start;gap:7px}
+.pick-ai-note svg{flex-shrink:0;margin-top:2px;color:var(--blue)}
+.pick-ai-state{border-top:1px solid var(--line);padding-top:14px;overflow-wrap:anywhere}
+.pick-ai-state strong{display:block;color:var(--text)}
+.pick-ai-state button{color:var(--blue);margin-top:6px}
+.pick-ai-review footer{justify-content:flex-end}
+@media(max-width:580px){
+  .pick-ai-actions{width:100%;justify-content:space-between;gap:6px}
+  .pick-ai-review footer .btn,.pick-ai-actions .btn{font-size:13px;padding-inline:10px}
+  .pick-ai{padding:12px}
+  .pick-ai-review{gap:10px}
+}

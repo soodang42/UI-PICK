@@ -2,7 +2,7 @@
 
 앱과 웹을 만들 때 필요한 화면과 UI를 추천받고 직접 비교·편집하는 도구입니다. 하나의 프로젝트에서 iOS와 Android, PC·태블릿·모바일 웹을 함께 설계할 수 있습니다.
 
-**2일차 구현 범위**　기획서 입력과 앱·웹 편집, 저장·복원에 이어 UI 140개의 검색, 추천, 비교, 조합 저장과 배치를 연결했습니다. 추천과 기획 분석은 현재 로컬 규칙으로 동작합니다. API 키 없이 실행할 수 있습니다. AI 서버 연결과 모델 비교는 3일차 작업입니다.
+UI 140개를 검색하고 추천·비교·편집할 수 있습니다. HTML 파일을 열면 인터넷 연결 없이 기본 추천을 사용할 수 있습니다. [실제 AI 추천을 쓰려면](docs/day3.md) 이 PC에서 서버를 켜고 **디자인 모음 → 프로젝트 맞춤 → AI 추천받기**를 선택하세요. 동의한 요청만 외부 모델로 보냅니다.
 
 ## 설치 없이 열기
 
@@ -69,6 +69,7 @@ pnpm dev
 | 입력·기획 파일 읽기 | `src/intake/` |
 | UI 도감과 편집 | `src/library/`, `src/Editor.tsx`, `src/screens/` |
 | 후보 검색과 AI 서버 인계 | [2일차 검증 기록](docs/day2.md), `src/library/search.ts`, `src/library/registry.ts` |
+| AI 연결과 모델 비교 | [실행 안내](docs/day3.md), [비교 절차](server/BENCHMARK.md), [검증용 자료](data/day3/README.md) |
 | 웹 페이지와 반응형 편집 | `src/web/` |
 | 내보내기와 원문 선택 | `src/export/` |
 | 자동 검증 | `tests/day1-*`, `tests/empty.mjs`, `tests/intake.mjs`, `tests/dual.mjs` |

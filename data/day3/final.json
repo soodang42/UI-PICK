@@ -1,0 +1,317 @@
+[
+  {
+    "project_id": "final-01-boat",
+    "task": "recommend",
+    "text": "주말에 출항하는 낚싯배를 찾아요. 여러 주에 걸쳐 어느 토요일에 자리가 남았는지 비교하고 가족 나들이 날짜를 고르고 싶어요.",
+    "surface": "web",
+    "role": "customer",
+    "candidate_ids": [
+      "pro-month",
+      "pro-dates",
+      "pro-week",
+      "date-picker",
+      "pro-wizard"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "final-02-board",
+    "task": "recommend",
+    "text": "보드게임 대회 운영진이 대기자 접수를 받고 있습니다. 현장에 온 팀의 순서와 앞으로 몇 팀이 남았는지를 바로 확인하게 해 주세요.",
+    "surface": "app",
+    "role": "admin",
+    "candidate_ids": [
+      "skeleton",
+      "pro-steps",
+      "waiting-queue",
+      "spinner",
+      "progress-bar"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "final-03-museum",
+    "task": "edit",
+    "text": "박물관 전시품에 대한 설명을 접어 놓은 항목의 글자 크기만 19px로 키워 주세요. 유물 사진과 펼침 동작은 그대로 두세요.",
+    "surface": "both",
+    "role": "customer",
+    "candidate_ids": [
+      "card",
+      "accordion",
+      "pro-profile",
+      "flip-card",
+      "pro-postcard"
+    ],
+    "answered": [],
+    "elements": [
+      {
+        "id": "focus",
+        "kind": "accordion",
+        "locked": false
+      },
+      {
+        "id": "fixed",
+        "kind": "pro-gallery",
+        "locked": true
+      }
+    ],
+    "allowed_targets": [
+      "focus"
+    ]
+  },
+  {
+    "project_id": "final-04-warehouse",
+    "task": "recommend",
+    "text": "창고에서 출고 요청을 보내면 확인까지 몇 초가 걸려요. 담당자가 같은 처리를 반복하지 않도록 누른 버튼 자체로 처리 중임을 알리고 싶어요.",
+    "surface": "web",
+    "role": "admin",
+    "candidate_ids": [
+      "primary-button",
+      "floating-action-button",
+      "split-button",
+      "loading-button",
+      "speed-dial"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "final-05-choir",
+    "task": "clarify",
+    "text": "합창제 참가자가 공연 일정과 팀 공지, 연습 장소를 둘러볼 때 쓸 메뉴를 정하려 해요. 어떤 구조가 적절할까요?",
+    "surface": "both",
+    "role": "customer",
+    "candidate_ids": [
+      "pro-dock",
+      "drawer",
+      "bottom-navigation",
+      "sidebar",
+      "pro-bridge"
+    ],
+    "answered": [
+      "참가자끼리 쓰는 서비스로 관리자 메뉴는 따로 있어요."
+    ],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "final-06-taxi",
+    "task": "edit",
+    "text": "택시 기사의 운행 종료 사유를 아래에서 선택합니다. 작업 메뉴 배경색만 #F2F6FF로 고치고 운행 지도와 종료 처리 방식은 바꾸지 마세요.",
+    "surface": "app",
+    "role": "admin",
+    "candidate_ids": [
+      "action-sheet",
+      "multi-select-sheet",
+      "expanding-sheet",
+      "bottom-sheet",
+      "searchable-sheet"
+    ],
+    "answered": [],
+    "elements": [
+      {
+        "id": "focus",
+        "kind": "action-sheet",
+        "locked": false
+      },
+      {
+        "id": "fixed",
+        "kind": "pro-map",
+        "locked": true
+      }
+    ],
+    "allowed_targets": [
+      "focus"
+    ]
+  },
+  {
+    "project_id": "final-07-adoption",
+    "task": "recommend",
+    "text": "보호소마다 입양을 기다리는 동물 사진이 있어요. 집에서 가까운 보호소를 먼저 살펴보도록 지도에서 위치를 보고 아래에서 동물 목록을 고르게 해 주세요.",
+    "surface": "both",
+    "role": "customer",
+    "candidate_ids": [
+      "pro-thumbnails",
+      "grid",
+      "pro-gallery",
+      "list",
+      "pro-map-list"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "final-08-printing",
+    "task": "clarify",
+    "text": "인쇄 작업을 마친 뒤 요청을 처리한 직원에게 그 결과를 알려 주려 합니다. 알림 화면을 만들어 주세요.",
+    "surface": "web",
+    "role": "admin",
+    "candidate_ids": [
+      "success-state",
+      "snackbar",
+      "inline-notice",
+      "top-banner",
+      "toast"
+    ],
+    "answered": [
+      "결과는 같은 공장에서 일하는 직원만 봅니다."
+    ],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "final-09-studio",
+    "task": "edit",
+    "text": "성우가 녹음실을 비워 두는 날짜를 찾아 예약합니다. 한 주 달력 글자색만 #183C80으로 바꿔 주세요. 음향 장비 소개와 날짜 선택 동작은 바꾸지 않기로 했어요.",
+    "surface": "app",
+    "role": "customer",
+    "candidate_ids": [
+      "pro-wizard",
+      "pro-month",
+      "pro-week",
+      "date-picker",
+      "pro-dates"
+    ],
+    "answered": [],
+    "elements": [
+      {
+        "id": "focus",
+        "kind": "pro-dates",
+        "locked": false
+      },
+      {
+        "id": "fixed",
+        "kind": "card",
+        "locked": true
+      }
+    ],
+    "allowed_targets": [
+      "focus"
+    ]
+  },
+  {
+    "project_id": "final-10-campus",
+    "task": "recommend",
+    "text": "학생 지원실에서 분실물을 보관하고 있어요. 직원이 사진보다 습득 일시와 보관 번호를 빠르게 읽으며 원하는 항목을 열기 쉬웠으면 합니다.",
+    "surface": "web",
+    "role": "admin",
+    "candidate_ids": [
+      "pro-magazine",
+      "grid",
+      "pro-gallery",
+      "list",
+      "pro-thumbnails"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "final-11-booth",
+    "task": "clarify",
+    "text": "행사장 배치도 아래쪽에서 배정할 부스를 골라야 합니다. 어느 정도의 선택 창이 편할지 아직 못 정했어요.",
+    "surface": "both",
+    "role": "admin",
+    "candidate_ids": [
+      "expanding-sheet",
+      "searchable-sheet",
+      "multi-select-sheet",
+      "bottom-sheet",
+      "action-sheet"
+    ],
+    "answered": [
+      "태블릿과 휴대폰에서 배치도를 확대해서 봐요."
+    ],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "final-12-bookclub",
+    "task": "recommend",
+    "text": "독서 토론 앱에서 사람들이 긴 토론 글을 읽다가 어느 지점에서든 새 의견을 빨리 덧붙이고 싶어 해요.",
+    "surface": "app",
+    "role": "customer",
+    "candidate_ids": [
+      "speed-dial",
+      "split-button",
+      "loading-button",
+      "floating-action-button",
+      "primary-button"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "final-13-camp",
+    "task": "clarify",
+    "text": "캠핑장 입장 때 확인할 예약 정보를 어떻게 보여 줄지 정하고 싶습니다. 보기 편하게 상세 디자인을 골라 주세요.",
+    "surface": "app",
+    "role": "customer",
+    "candidate_ids": [
+      "pro-profile",
+      "flip-card",
+      "card",
+      "pro-postcard",
+      "accordion"
+    ],
+    "answered": [
+      "캠핑장을 처음 방문하는 손님이 많아요."
+    ],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "final-14-language",
+    "task": "edit",
+    "text": "어학 강사가 왼쪽에서 학습반과 과제함을 옮겨 다닙니다. 옆 메뉴 글자 크기만 17px로 바꾸고 강사 소개와 각 메뉴의 경로는 그대로 두세요.",
+    "surface": "web",
+    "role": "admin",
+    "candidate_ids": [
+      "pro-dock",
+      "drawer",
+      "pro-bridge",
+      "bottom-navigation",
+      "sidebar"
+    ],
+    "answered": [],
+    "elements": [
+      {
+        "id": "focus",
+        "kind": "sidebar",
+        "locked": false
+      },
+      {
+        "id": "fixed",
+        "kind": "pro-profile",
+        "locked": true
+      }
+    ],
+    "allowed_targets": [
+      "focus"
+    ]
+  },
+  {
+    "project_id": "final-15-fund",
+    "task": "recommend",
+    "text": "후원을 신청한 뒤 그 자리에서 결과를 확인하고 영수증을 내려받을 수 있으면 좋겠어요. 다음 화면으로 넘기기 전까지 완료 상태를 유지하고 싶습니다.",
+    "surface": "both",
+    "role": "customer",
+    "candidate_ids": [
+      "snackbar",
+      "toast",
+      "top-banner",
+      "success-state",
+      "inline-notice"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  }
+]

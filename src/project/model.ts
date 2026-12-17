@@ -149,7 +149,8 @@ function checkWeb(web:WebDesign){
         if(!el||!describePattern(el.type)||el.action!=='demo'||typeof el.label!=='string'||
           (el.variant!==undefined&&!styles.some(style=>style.name===el.variant))||
           [el.placement,el.style?.motion].some(v=>v!==undefined&&typeof v!=='string')||
-          (el.style!==undefined&&(!object(el.style)||Object.keys(el.style).some(key=>!['motion','speed','scale'].includes(key))))||
+          (el.style!==undefined&&(!object(el.style)||Object.keys(el.style).some(key=>!['motion','speed','scale','color'].includes(key))))||
+          (el.style?.color!==undefined&&(typeof el.style.color!=='string'||!/^#[0-9a-f]{6}$/i.test(el.style.color)))||
           (el.style?.speed!==undefined&&(!Number.isFinite(el.style.speed)||el.style.speed<=0||el.style.speed>10))||
           (el.style?.scale!==undefined&&(!Number.isFinite(el.style.scale)||el.style.scale<25||el.style.scale>300)))
           fail('실행할 수 없는 웹 UI 또는 잘못된 옵션이 있어요.')

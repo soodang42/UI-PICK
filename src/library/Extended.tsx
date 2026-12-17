@@ -3,7 +3,7 @@ import type {ReactNode, PointerEvent, ComponentType} from 'react'
 import {ArrowRight, ArrowUpRight, Bell, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleAlert, CircleCheck, Clock, Copy, Eye, EyeOff, Frown, Globe2, Heart, Lock, MapPin, Meh, MessageCircle, Minus, Pencil, Plus, RefreshCw, Search, Send, Share2, Smile, Star, Trash2, Users, X} from 'lucide-react'
 import {art} from '../visual'
 import './extended.css'
-type Props={id:string;label?:string;showcase?:boolean;onResult?:(ok:boolean)=>void;guide?:boolean;speed?:number}
+type Props={id:string;label?:string;showcase?:boolean;onResult?:(ok:boolean,text?:string)=>void;guide?:boolean;speed?:number}
 const groups:[ComponentType<Props>,string[]][]=[
  [Popups,['typed-confirmation','checklist-dialog','top-banner','inline-notice','progress-toast','multi-select-sheet','expanding-sheet','summary-sheet','share-sheet','searchable-sheet']],
  [Controls,['split-button','speed-dial']],
@@ -42,8 +42,8 @@ function Popups({id,showcase,label,onResult}:Props){
   const banner=id==='top-banner'
   const add=(i:number)=>setPicks(toggleItem(picks,i))
   const finish=(text='',ok=!!text)=>{
+    if(onResult)return onResult(ok,text)
     setResult(text);setOpen(false);setExpanded(false);setValue('');setPicks([]);setProgress(0)
-    onResult?.(ok)
     requestAnimationFrame(()=>control.current?.focus({preventScroll:true}))
   }
   useEffect(()=>{

@@ -76,8 +76,9 @@
 .ph-el[data-zone=top]{top:0;box-shadow:0 6px 0 var(--p-bg)}
 .ph-el[data-zone=bottom]{bottom:0;order:1;margin-top:auto;box-shadow:0 -8px 0 var(--p-bg),0 -9px 0 #61676f1a}
 .ph-demo .ld{font-family:var(--override-font,inherit);letter-spacing:inherit}
-.ph-demo[style*='--override-size'] .ld .ld-btn{font-size:var(--override-size)}.ph-demo[style*='--override-weight'] .ld .ld-btn{font-weight:var(--override-weight)}
-.ph-demo[style*='--override-radius'] .ld .ld-btn{border-radius:var(--override-radius)}.ph-demo[style*='--override-fg'] .ld button.ld-btn{color:var(--override-fg)}
+.ph-demo[style*='--override-size'] .ld :is(.ld-btn,.ld-navbar nav button,.ld-sidebar nav button,.ld-tabs button,.ld-segment button){font-size:var(--override-size)}
+.ph-demo[style*='--override-weight'] .ld :is(.ld-btn,.ld-navbar nav button,.ld-sidebar nav button,.ld-tabs button,.ld-segment button){font-weight:var(--override-weight)}
+.ph-demo[style*='--override-radius'] .ld :is(.ld-btn,.ld-navbar nav button,.ld-sidebar nav button,.ld-tabs button,.ld-segment button){border-radius:var(--override-radius)}
 .ph-demo{display:grid;place-items:center;background:var(--p-soft)}
 .ph-demo .ld:has(.ld-cover){min-height:200px}
 .ph-el[data-effect=바운스],.pick-live[data-effect=바운스]{animation:phBounce .46s both}

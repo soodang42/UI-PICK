@@ -1,5 +1,11 @@
 node_modules/
 .local/
+__pycache__/
+.venv/
+*.pyc
+*.sqlite*
+*.dpapi
+.pytest_cache/
 dist/
 evidence/
 *.log

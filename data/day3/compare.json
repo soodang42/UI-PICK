@@ -1,0 +1,317 @@
+[
+  {
+    "project_id": "trial-01-workshop",
+    "task": "recommend",
+    "text": "목공 장비를 빌리는 앱이야. 회원들이 이번 주에 작업실이 비는 날을 보면서 날짜를 한 손으로 정하고 싶어.",
+    "surface": "app",
+    "role": "customer",
+    "candidate_ids": [
+      "date-picker",
+      "pro-week",
+      "pro-month",
+      "pro-wizard",
+      "pro-dates"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "trial-02-lunch",
+    "task": "clarify",
+    "text": "도시락 공장에서 주문 처리 상황을 표시할 화면이 필요해. 관리자가 작업이 어디까지 왔는지 알고 싶대.",
+    "surface": "web",
+    "role": "admin",
+    "candidate_ids": [
+      "waiting-queue",
+      "pro-steps",
+      "skeleton",
+      "spinner",
+      "progress-bar"
+    ],
+    "answered": [
+      "PC에서 여러 작업자가 돌아가며 확인해요."
+    ],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "trial-03-trails",
+    "task": "recommend",
+    "text": "걷기 여행 서비스에서 근처 산책로를 경치와 거리로 비교하고 싶어요. 지도에서 어느 동네인지 보고 목록에서 코스를 여는 게 중요해요.",
+    "surface": "both",
+    "role": "customer",
+    "candidate_ids": [
+      "list",
+      "pro-map-list",
+      "pro-gallery",
+      "pro-thumbnails",
+      "grid"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "trial-04-contest",
+    "task": "edit",
+    "text": "여행 사진 공모전에 제출하는 앱이에요. 제출 버튼만 글자를 18px로 키워 줘요. 위쪽 대표 사진과 버튼을 눌렀을 때 하는 일은 유지해 주세요.",
+    "surface": "app",
+    "role": "customer",
+    "candidate_ids": [
+      "split-button",
+      "loading-button",
+      "floating-action-button",
+      "speed-dial",
+      "primary-button"
+    ],
+    "answered": [],
+    "elements": [
+      {
+        "id": "focus",
+        "kind": "primary-button",
+        "locked": false
+      },
+      {
+        "id": "fixed",
+        "kind": "pro-postcard",
+        "locked": true
+      }
+    ],
+    "allowed_targets": [
+      "focus"
+    ]
+  },
+  {
+    "project_id": "trial-05-repair",
+    "task": "recommend",
+    "text": "가전제품 수리 요청을 접수한 고객이 접수 번호를 천천히 받아 적을 수 있게 완료 사실을 알려 주고 싶어요.",
+    "surface": "web",
+    "role": "customer",
+    "candidate_ids": [
+      "success-state",
+      "snackbar",
+      "top-banner",
+      "toast",
+      "inline-notice"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "trial-06-shops",
+    "task": "clarify",
+    "text": "여러 점포의 매출과 재고, 근무표 사이를 옮겨 다니는 메뉴가 필요해요. 어떻게 배치하는 게 나을까요?",
+    "surface": "both",
+    "role": "admin",
+    "candidate_ids": [
+      "pro-dock",
+      "bottom-navigation",
+      "pro-bridge",
+      "drawer",
+      "sidebar"
+    ],
+    "answered": [
+      "점장 전용이며 메뉴는 여덟 개예요."
+    ],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "trial-07-science",
+    "task": "edit",
+    "text": "과학 강연 안내 웹에 있는 일정 카드의 글자색만 #1749A6으로 바꿔 주세요. 맨 위 배너와 강연 신청 링크는 그대로 둘게요.",
+    "surface": "web",
+    "role": "customer",
+    "candidate_ids": [
+      "pro-ticket",
+      "flip-card",
+      "pro-postcard",
+      "card",
+      "accordion"
+    ],
+    "answered": [],
+    "elements": [
+      {
+        "id": "focus",
+        "kind": "pro-ticket",
+        "locked": false
+      },
+      {
+        "id": "fixed",
+        "kind": "pro-cover",
+        "locked": true
+      }
+    ],
+    "allowed_targets": [
+      "focus"
+    ]
+  },
+  {
+    "project_id": "trial-08-translator",
+    "task": "recommend",
+    "text": "번역 요청을 담당자에게 넘기고 싶어요. 원문을 보던 자리에서 아래쪽 창을 열고 80명의 번역가 중 한 사람을 이름으로 찾을 수 있어야 해요.",
+    "surface": "app",
+    "role": "admin",
+    "candidate_ids": [
+      "expanding-sheet",
+      "multi-select-sheet",
+      "searchable-sheet",
+      "action-sheet",
+      "bottom-sheet"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "trial-09-cinema",
+    "task": "recommend",
+    "text": "지역 극장 공연을 다음 달에 보려 해요. 달을 넘기며 휴관일과 남은 공연일을 한눈에 비교해 날짜를 정하고 싶어요.",
+    "surface": "both",
+    "role": "customer",
+    "candidate_ids": [
+      "pro-wizard",
+      "pro-dates",
+      "pro-month",
+      "pro-week",
+      "date-picker"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "trial-10-journal",
+    "task": "clarify",
+    "text": "학술지 편집자가 검토를 마친 뒤 다음 일을 시작할 버튼이 필요합니다. 한 번에 알아볼 수 있게 하고 싶어요.",
+    "surface": "web",
+    "role": "admin",
+    "candidate_ids": [
+      "speed-dial",
+      "primary-button",
+      "floating-action-button",
+      "loading-button",
+      "split-button"
+    ],
+    "answered": [
+      "웹에서 마우스와 키보드를 사용해요."
+    ],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "trial-11-tailor",
+    "task": "edit",
+    "text": "옷 수선 작업자가 쓰는 앱에서 화면 아래 이동 메뉴의 글자 크기만 16px로 바꿔 주세요. 맡긴 옷 사진과 기존 이동 경로는 건드리지 마세요.",
+    "surface": "app",
+    "role": "admin",
+    "candidate_ids": [
+      "drawer",
+      "pro-dock",
+      "sidebar",
+      "pro-bridge",
+      "bottom-navigation"
+    ],
+    "answered": [],
+    "elements": [
+      {
+        "id": "focus",
+        "kind": "bottom-navigation",
+        "locked": false
+      },
+      {
+        "id": "fixed",
+        "kind": "pro-gallery",
+        "locked": true
+      }
+    ],
+    "allowed_targets": [
+      "focus"
+    ]
+  },
+  {
+    "project_id": "trial-12-clouds",
+    "task": "recommend",
+    "text": "구름 사진을 수집하는 웹사이트예요. 가로로 긴 파노라마와 세로 사진을 자르지 않고 나란히 보고 한 장씩 열 수 있게 해 주세요.",
+    "surface": "web",
+    "role": "customer",
+    "candidate_ids": [
+      "pro-magazine",
+      "pro-gallery",
+      "grid",
+      "pro-thumbnails",
+      "list"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "trial-13-scores",
+    "task": "clarify",
+    "text": "연습할 악보를 보관함에 담았다는 걸 알려 주고 싶은데 어떤 방식이 좋을까요?",
+    "surface": "app",
+    "role": "customer",
+    "candidate_ids": [
+      "success-state",
+      "top-banner",
+      "snackbar",
+      "toast",
+      "inline-notice"
+    ],
+    "answered": [
+      "태블릿이나 컴퓨터는 쓰지 않고 휴대폰으로만 봐요."
+    ],
+    "elements": [],
+    "allowed_targets": []
+  },
+  {
+    "project_id": "trial-14-aquarium",
+    "task": "edit",
+    "text": "물을 갈 때마다 수질을 기록해요. 기록 추가 버튼의 글자색만 #123A7C로 고치고, 수조 목록과 저장 동작은 바꾸지 마세요.",
+    "surface": "both",
+    "role": "customer",
+    "candidate_ids": [
+      "speed-dial",
+      "loading-button",
+      "primary-button",
+      "floating-action-button",
+      "split-button"
+    ],
+    "answered": [],
+    "elements": [
+      {
+        "id": "focus",
+        "kind": "primary-button",
+        "locked": false
+      },
+      {
+        "id": "fixed",
+        "kind": "list",
+        "locked": true
+      }
+    ],
+    "allowed_targets": [
+      "focus"
+    ]
+  },
+  {
+    "project_id": "trial-15-school",
+    "task": "recommend",
+    "text": "학교 급식표에서 메뉴 이름을 누른 사람만 재료와 영양 정보를 펼쳐 보고 다시 접게 하고 싶습니다. 다른 메뉴도 계속 보여야 해요.",
+    "surface": "both",
+    "role": "customer",
+    "candidate_ids": [
+      "accordion",
+      "pro-profile",
+      "flip-card",
+      "pro-postcard",
+      "card"
+    ],
+    "answered": [],
+    "elements": [],
+    "allowed_targets": []
+  }
+]

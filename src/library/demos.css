@@ -9,6 +9,8 @@
 .ld strong{font-size:14px;font-weight:680}
 .ld .ld-btn,.ld select,.ld-field input,.ld-find{min-height:35px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ld-paper);border:1px solid var(--ld-line);border-radius:10px;padding:6px 11px;font-weight:600;color:var(--ld-ink);font-size:13px;max-width:100%;cursor:pointer}
 .ld .ld-btn:hover:not(:disabled){border-color:color-mix(in srgb,var(--ld-blue),transparent 45%)}
+:is(.ph-demo,.wb-pattern)[style*='--override-fg'] .ld{--ld-ink:var(--override-fg);color:var(--override-fg)}
+:is(.ph-demo,.wb-pattern)[style*='--override-fg'] .ld :is(button.ld-btn,.ld-navbar nav button,.ld-sidebar nav button,.ld-tabs button,.ld-segment button){color:var(--override-fg)}
 .ld .ld-raised,.ld select,.ld-switch,.ld-upload,.ld .ld-item,.ld-sidebar,.ld-navbar,.ld-field input,.ld-group,.ld-find,.ld-accord,.ld .ld-scroll,.ld .ld-list,.ld-grab,.ld .ld-order li{box-shadow:var(--ld-shadow)}
 .ld .ld-primary,.ld .ld-pages [aria-current]{background:var(--ld-pop);border-color:transparent;color:white;box-shadow:0 5px 13px #265bff2e,inset 0 1px #ffffff36}
 .ld .ld-alert{background:#cc3b30;border-color:transparent;color:white}

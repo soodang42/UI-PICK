@@ -6,6 +6,7 @@ import { ArrowLeftRight, ArrowUp, ChevronLeft, Clock3, FolderHeart, Monitor, Pal
 import {categories,items,specs,type Pattern} from './catalog'
 import {easyName} from './directory'
 import {describePattern,searchCatalog} from './search'
+import {useRanking} from '../ai/Ranking'
 import {Demo,variants,positions,motions} from './Demo'
 import {styles} from '../visual'
 import {catalog,labelFor} from '../Picker'
@@ -32,12 +33,12 @@ function asElement(item:Pattern,options:Options,p:Project):El {
 }
 type Props={
   project:Project|null
-  onApply:(el:El)=>void
+  onApply:(el:El,ranked:boolean)=>void
   onCompare:()=>void
   favorites:string[]
   onFavorite:(id:string)=>void
   replacing?:El
-  onApplyMany?:(items:El[])=>void
+  onApplyMany?:(items:El[],ranked:boolean)=>void
 }
 const icons=[MessageSquare,MousePointerClick,Compass,List,SlidersHorizontal,CircleDashed,Hand]
 const modes=[['전체',Component],['프로젝트 맞춤',Layers],['즐겨찾기',Bookmark],['최근 사용',Clock3],['저장한 조합',FolderHeart]] as const
@@ -312,7 +313,28 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
     (mode!==2||favorites.includes(item.id))&&(mode!==3||recent.includes(item.id)))
   if(mode===3&&!searching)filtered.sort((a,b)=>recent.indexOf(a.item.id)-recent.indexOf(b.item.id))
   const narrowed=filtered.filter(r=>category<0||r.item.category===category)
-  const results=recommended&&!searching?narrowed.slice(0,12):narrowed
+  const defaults=recommended&&!searching?narrowed.slice(0,12):narrowed
+  // Keep one action and distinct structures. Preserve the local order of
+  // compatible designs when picking the first group that can be compared.
+  const required=replacing&&describePattern(replacing.type)?.actions
+  const groups=new Map<string,Pattern[]>()
+  if(recommended)for(const {item} of narrowed){
+    const actions=describePattern(item.id)?.actions
+    if(!actions?.length||(replacing&&!required?.every(key=>actions.includes(key))))continue
+    const action=actions[0]
+    if(!groups.has(action))groups.set(action,[])
+    const candidates=groups.get(action)!
+    if(candidates.length<5)candidates.push(item)
+  }
+  const goals=Array.from(groups).filter(([,items])=>items.length>=3)
+  const [selectedGoal,selectGoal]=useState('')
+  useLayoutEffect(()=>selectGoal(''),[key,mode,category,feature,query,audience])
+  const [goal,options]=goals.find(([name])=>name===selectedGoal)??goals[0]??['',[]]
+  const screenName=web?current.web?.pages.find(s=>s.id===current.web?.selectedPage)?.name:screen?.name
+  const role=audience||(screen?.roles.length===1&&screen.roles[0]==='admin'||/관리자|운영자/.test(screenName||'')?'admin':'customer')
+  const {ranking,panel}=useRanking(JSON.stringify([key,current.revision,current.selectedScreen,current.web?.selectedPage,
+    mode,category,feature,query,audience,role,goal,...options.map(item=>item.id)]))
+  const results=ranking?ranking.map(({id,reason})=>({...ids.get(id)!,reason})):defaults
   const available=combos.filter(combo=>combo.choices.every(c=>supported.has(c.id)))
   const matching=available.filter(combo=>!searching||combo.name.toLowerCase().includes(query.trim().toLowerCase())||combo.choices.some(c=>ids.has(c.id)))
   const chosen=board&&board!=='tray'?board.choices:tray.map(id=>({id,options:config(findItem(id)!)}))
@@ -353,13 +375,13 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
     if(!supported.has(choice.id))return
     setDetail(null);setBoard(null)
     rememberUsed([choice.id])
-    onApply(element(choice))
+    onApply(element(choice),!!ranking?.some(r=>r.id===choice.id))
   }
   const addAll=!replacing&&onApplyMany?(entries:Choice[])=>{
     if(!entries.every(c=>supported.has(c.id)))return
     setBoard(null)
     rememberUsed(entries.map(c=>c.id))
-    onApplyMany(entries.map(element))
+    onApplyMany(entries.map(element),!!ranking?.some(r=>entries.some(e=>e.id===r.id)))
   }:undefined
   function reset(nextMode=0) {
     showResults()
@@ -370,7 +392,7 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
   const toggle=(id:string)=>setTray(prev=>prev.includes(id)?prev.filter(value=>value!==id):prev.length<4?[...prev,id]:prev)
   useEffect(()=>{
     const shortcut=(e:KeyboardEvent)=>{
-      if(e.key==='/'&&!detail&&!board&&!e.ctrlKey&&!e.metaKey&&e.target instanceof HTMLElement&&!e.target.closest('input,textarea,select,[contenteditable]')){
+      if(e.key==='/'&&!detail&&!board&&!document.querySelector('dialog[open]')&&!e.ctrlKey&&!e.metaKey&&e.target instanceof HTMLElement&&!e.target.closest('input,textarea,select,[contenteditable]')){
         e.preventDefault()
         search.current?.focus()
       }
@@ -445,7 +467,9 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
           </select></label>}
           {(feature||audience||category!==-1||searching)&&<button className="lib-filter-reset" onClick={()=>reset(mode)}><RotateCcw size={14}/>초기화</button>}
         </div>
-        {recommended&&<p className="lib-relevant">{current.name} · {web?current.web?.pages.find(s=>s.id===current.web?.selectedPage)?.name:screen?.name}에 맞춰 {narrowed.length>total?'상위 '+total+'개를 ':''}추천해요.</p>}
+        {recommended&&panel({projectId:current.id,surface,role,options,goal,target:web?'웹 · '+target:target||'앱',
+          goals:goals.map(([name,items])=>({name,count:items.length})),selectGoal,
+          description:[current.name,screenName].filter(Boolean).join(' · ')})}
         {searching&&response.clarify.length>0&&<div className="lib-clarify"><strong>어떤 동작을 찾으세요?</strong>{response.clarify.map(s=>
           <button key={s} className="btn small" onClick={()=>ask(s)}>{s}</button>)}</div>}
         {results.length===0?<div className="lib-empty">
@@ -455,7 +479,7 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
           {mode<2&&<div className="lib-help">{(web?['가로로 사진 넘기기','검색','가격 비교','삭제 확인']:['아래서 올라오는 창','사진을 옆으로 넘기기','실수로 지워도 되돌리기','손가락으로 밀어서 확정']).map(s=>
             <button className="btn small" key={s} onClick={()=>{reset();setQuery(s)}}>{s}</button>)}</div>}
           <button className="btn" onClick={()=>reset()}>전체 보기</button>
-        </div>:<div className="lib-grid">{results.map(({item,feature,reason,structure})=>{
+        </div>:<div className="lib-grid">{results.map(({item,feature,reason,structure},index)=>{
           const picked=tray.includes(item.id)
           return <article className="lib-item" key={item.id} data-pattern={item.id} data-feature={feature} data-structure={structure} data-selected={picked}>
             <Stage item={item} options={config(item)} project={current}/>
@@ -463,7 +487,7 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
               <button onClick={()=>setDetail(item)}><strong>{item.name}</strong><span>{easyName(item)!==item.name?easyName(item):describePattern(item.id)?.feature}</span></button>
               <Favorite item={item} saved={favorites.includes(item.id)} onClick={()=>onFavorite(item.id)}/>
             </div>
-            {(recommended||searching)&&<p className="lib-card-reason">{reason}</p>}
+            {(recommended||searching)&&<p className="lib-card-reason">{ranking&&<b className="pick-ai-rank">{index+1}순위 </b>}{reason}</p>}
             <footer>
               <button onClick={()=>setDetail(item)}>{isExtra(item)?'자세히 보기':'디자인 보기'} <ChevronRight size={14}/></button>
               {!isExtra(item)&&<button className="lib-cycle" title={'다음 스타일 · 현재 '+(styles.find(s=>s.name===config(item).variant)?.ko||config(item).variant)} aria-label={item.name+' 다음 디자인'} onClick={()=>cycle(item)}><Palette size={15}/></button>}
@@ -493,6 +517,6 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
         describePattern(detail.id)?.alternatives.includes(hit.item.id))).map(hit=>hit.item)}
       selected={tray.includes(detail.id)} full={tray.length===4} compare={()=>toggle(detail.id)}
       back={details.length>1?()=>setDetails(history=>history.slice(0,-1)):undefined}
-      explore={item=>setDetails(history=>[...history,item])} reason={ids.get(detail.id)?.reason??supported.get(detail.id)?.reason}/>}
+      explore={item=>setDetails(history=>[...history,item])} reason={ranking?.find(r=>r.id===detail.id)?.reason??ids.get(detail.id)?.reason??supported.get(detail.id)?.reason}/>}
   </div>
 }

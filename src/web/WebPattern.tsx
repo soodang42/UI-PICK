@@ -1,5 +1,5 @@
 import {ArrowLeftRight, ChevronDown, Component} from 'lucide-react'
-import type {MouseEvent} from 'react'
+import type {CSSProperties,MouseEvent} from 'react'
 import type {El, Project, WebLayout, WebSection} from '../types'
 import {Demo, motions, positions} from '../library/Demo'
 import {items} from '../library/catalog'
@@ -47,6 +47,14 @@ export function PatternSettings({el,project,replace,change}:ControlsProps) {
     <label>디자인 스타일<select className="u-field" aria-label="UI 스타일" value={variant} onChange={e=>change({...el,variant:e.target.value})}>
       {styles.map(style=><option key={style.name} value={style.name}>{style.ko}</option>)}
     </select></label>
+    <div className="wb-row">
+      <label className="wb-row wb-color">글자색
+        <span><input type="color" aria-label="UI 글자색" value={el.style?.color||'#202538'}
+          onChange={e=>setStyle({color:e.target.value})}/>{el.style?.color||'스타일 기본값'}</span>
+      </label>
+      {el.style?.color&&<button className="btn small" type="button" aria-label="UI 글자색 초기화"
+        onClick={()=>setStyle({color:undefined})}>초기화</button>}
+    </div>
     <details className="wb-fine">
       <summary>크기와 효과<ChevronDown size={15}/></summary>
       <div className="wb-effects">
@@ -84,7 +92,7 @@ export function WebPattern({project,section,layout,running,follow}:DisplayProps)
   // Keep a usable intrinsic width for calendars and forms, including at 320 px.
   const zoom=Math.min(room/272,(el.style?.scale??100)/100*(layout.width>=1024?1.4:1))
   return <div className="wb-pattern" data-ui={el.type} inert={!running}
-    key={[el.id,variant,motion,running].join('/')} style={{zoom}}
+    key={[el.id,variant,motion,running].join('/')} style={{zoom,'--override-fg':el.style?.color} as CSSProperties}
     onClick={running&&link?event=>{if((event.target as Element).closest('button'))follow(event)}:undefined}>
     {extra?<div className="lib-extra" data-motion={motion}>
       <Extra p={preview} el={el}/>

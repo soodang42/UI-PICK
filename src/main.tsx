@@ -14,12 +14,13 @@ import './base.css'
 import {Dialog,Home,Projects,Switch} from './Home'
 import Plan from './Plan'
 import Library from './library/Library'
+import {projectClosed,projectSaved,recommendationApplied} from './ai/session'
 import {labelFor,pattern} from './Picker'
 import {describePattern} from './library/registry'
 import Compare from './library/Compare'
 import Simulation from './sim/Simulation'
 import Export from './export/Export'
-import {isPopup} from './Overlay'
+import {isPopup,overlayFor} from './Overlay'
 import {isButton} from './triggers'
 import Editor from './Editor'
 import Styles from './Styles'
@@ -103,7 +104,7 @@ function App(){
  const [modal,setModal]=useState(''),[menu,setMenu]=useState(false)
  const [dark,setDark]=useState(!!load('dark',false)),[motion,setMotion]=useState(!!load('motion',true))
  const [fav,setFav]=useState<string[]>(()=>{const a=load('favorites',[]);return Array.isArray(a)?a:[]})
- const [pending,setPending]=useState<El>()
+ const [pending,setPending]=useState<{el:El;ranked:boolean}>()
  const [replaceSection,setReplaceSection]=useState<string>()
  const [focusSection,setFocusSection]=useState<string>()
  const resetBrief=()=>{setIdea('');setFiles([]);setTargets(both);setSurface('app')}
@@ -177,7 +178,7 @@ function App(){
   setList(l=>l.map(x=>x.id===p.id?{...x,activeSurface:target}:x))
   setSel('');setPending(undefined);go('editor')
  }
- const commit=(edited:Project,reason:string)=>{
+ const commit=(edited:Project,reason:string,ranked=false)=>{
   const now=Date.now()
   const same=reason===last.current.reason&&now-last.current.at<550&&/색상|입력|크기|속성|글꼴|여백|위치|수치/.test(reason)
   if(!same){undo.current=[...undo.current.slice(-59),p];redo.current=[]}
@@ -185,6 +186,7 @@ function App(){
   const changed=JSON.stringify([edited.rules,edited.screens,edited.roles,edited.web])!==JSON.stringify([p.rules,p.screens,p.roles,p.web])
   const history=[...(same?p.history.slice(0,-1):p.history),reason].slice(-100)
   const next=normalizeProject(summarize({...edited,revision:(p.revision||1)+1,updated:now,history,report:changed&&edited.report===p.report?undefined:edited.report}))
+  if(ranked)recommendationApplied(next)
   if(!list.length)setId(next.id)
   if(next.selectedScreen&&next.selectedScreen!==p.selectedScreen){setScreen(next.selectedScreen);setSel('')}
   setList(l=>[next,...l.filter(x=>x.id!==next.id)])
@@ -205,7 +207,7 @@ function App(){
  const current=p?.screens.find(s=>s.id===screen)??p?.screens[0]
  const webPage=p.web?.pages.find(page=>page.id===p.web?.selectedPage)
  const replacing=webPage?.sections.find(s=>s.id===replaceSection)
- function placeMany(items:El[]){
+ function placeMany(items:El[],ranked:boolean){
   if(!items.length||items.some(el=>!pattern(el.type)))return
   const additions=items.map(el=>({...el,id:uid()}))
   if(webActive&&p.web&&webPage){
@@ -226,23 +228,23 @@ function App(){
    }
    const pages=p.web.pages.map(page=>page===webPage?{...page,sections}:page)
    const message=replacing?'웹 UI 교체':'웹 UI '+parts.length+'개 추가'
-   commit({...p,web:{...p.web,pages}},message)
+   commit({...p,web:{...p.web,pages}},message,ranked)
    go('editor',replacing?.id??parts[0].id);notify(message+' 완료')
    return
   }
   const elements=additions.map(el=>isPopup(el.type)?{
    id:el.id,type:'button',label:el.label+' 열기',action:'notify' as const,
-   overlay:{type:el.type,variant:el.variant,placement:el.placement,motion:el.style?.motion}
+   overlay:overlayFor(el)
   }:el)
-  addToScreen(elements)
+  addToScreen(elements,ranked)
  }
- function addToScreen(elements:El[]){
-  commit({...p,screens:p.screens.map(s=>s.id===current.id?{...s,elements:[...s.elements,...elements]}:s)},elements.length===1?elements[0].label+' 추가':'UI 조합 '+elements.length+'개 추가')
+ function addToScreen(elements:El[],ranked=false){
+  commit({...p,screens:p.screens.map(s=>s.id===current.id?{...s,elements:[...s.elements,...elements]}:s)},elements.length===1?elements[0].label+' 추가':'UI 조합 '+elements.length+'개 추가',ranked)
   setSel(elements[0].id);go('editor');notify(current.name+' 화면에 추가했어요')
  }
- function place(el:El){
-  if(!webActive&&isPopup(el.type)&&current.elements.some(isButton)){setPending(el);go('editor');return}
-  placeMany([el])
+ function place(el:El,ranked:boolean){
+  if(!webActive&&isPopup(el.type)&&current.elements.some(isButton)){setPending({el,ranked});go('editor');return}
+  placeMany([el],ranked)
  }
  function applyCancel(ux:Project['ux']){
   const target=p.screens.find(s=>s.elements.some(el=>el.action==='cancel'))
@@ -262,9 +264,10 @@ function App(){
    notify(linkWarnings(imported).length?'사본으로 열었어요. 설정에서 화면 연결을 확인하세요.':'사본으로 불러왔어요')
   }catch(e){notify(e instanceof Error?e.message:'UI PICK 프로젝트 JSON을 확인해 주세요.')}
  }
+ useEffect(()=>()=>projectClosed(p.id),[p.id])
  useEffect(()=>{if(init.blocked){setSaved(false);return}
    const ok=saveList(list)
-   if(ok)store('active',list[0]?p.id:'')
+   if(ok){store('active',list[0]?p.id:'');projectSaved(p)}
    setSaved(ok)
  },[list,id])
  useEffect(()=>{if(init.message)notify(init.message)},[])
@@ -333,7 +336,7 @@ function App(){
    {view==='library'&&<Library project={p} replacing={replacing?.pattern} onApply={place} onApplyMany={placeMany} onCompare={()=>go('compare')} favorites={fav} onFavorite={toggleFav}/>}
    {view==='compare'&&<Compare project={p} onBack={()=>go('library')} onApply={applyCancel}/>}
    {view==='editor'&&webActive&&<WebEditor p={p} commit={commit} go={go} focusSection={focusSection} notify={notify} canUndo={canUndo} canRedo={canRedo} revert={revert}/>}
-   {view==='editor'&&!webActive&&<Editor pending={pending} clearPending={()=>setPending(undefined)} p={p} commit={commit} screen={current} page={page} sel={sel} select={setSel} canUndo={canUndo} canRedo={canRedo} revert={revert} favorites={fav} toggleFav={toggleFav} notify={notify} go={go}/>}
+   {view==='editor'&&!webActive&&<Editor pending={pending?.el} clearPending={()=>setPending(undefined)} p={p} commit={pending?.ranked?(next,reason)=>commit(next,reason,true):commit} screen={current} page={page} sel={sel} select={setSel} canUndo={canUndo} canRedo={canRedo} revert={revert} favorites={fav} toggleFav={toggleFav} notify={notify} go={go}/>}
    {view==='simulation'&&<Simulation project={p} commit={commit} onLocate={(sid,eid)=>{page(sid);setSel(eid);back()}} onSample={()=>sample('pet',true)}/>}
    {view==='export'&&<Export project={p} onBack={()=>go(exportFrom)}/>}
   </div>

@@ -16,7 +16,7 @@ import {pattern,Picker,Tryout,makeEl,ranked,reason,Tile} from './Picker'
 import {Demo} from './library/Demo'
 import {rememberUsed} from './library/Library'
 import {Extra} from './visuals'
-import {isPopup} from './Overlay'
+import {isPopup,overlayFor} from './Overlay'
 import type {Pattern} from './library/catalog'
 import Inspector,{typeName} from './Inspector'
 import type {Go} from './Inspector'
@@ -31,7 +31,6 @@ import Related,{near} from './Related'
 type Props={p:Project;commit:Commit;screen:Screen;page:(s:string)=>void;sel:string;select:(s:string)=>void;canUndo:boolean;canRedo:boolean;revert:(forward?:boolean)=>void;favorites:string[];toggleFav:(s:string)=>void;notify:(s:string)=>void;go:Go;pending?:El;clearPending:()=>void}
 const dates=['pro-month','pro-dates','pro-week','pro-wizard']
 const readCombos=():El[]=>{try{return JSON.parse(localStorage.getItem('uipick.combos')||'[]')}catch{return []}}
-function overlayFor(el:El){return {type:el.type,variant:el.variant,placement:el.placement,motion:el.style?.motion}}
 function replacement(old:El,next:El):El{
  const same=isButton(old)&&isButton(next)||old.type===next.type||old.type==='hero'&&next.type.startsWith('pro-')||pattern(old.type)?.category===pattern(next.type)?.category
  return {...next,id:old.id,label:same?old.label:next.label,style:{...old.style,...next.style},zone:old.zone,overlay:old.overlay,tag:old.tag,group:old.group,action:old.action==='none'?next.action:old.action,target:old.target}

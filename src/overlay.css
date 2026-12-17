@@ -7,6 +7,17 @@
 .ov-cover.leaving .ov-window{animation:ovHide var(--ov-time) var(--ov-ease) forwards}
 @keyframes ovHide{to{opacity:0;transform:var(--inv,scale(.87))}}
 .ov-cover.full .ov-window{padding-top:66px}
+.ov-window[data-picker]{padding:0;text-align:left}
+.ov-window[data-picker] .ld[data-variant]{padding:0;min-height:0;display:block}
+.ov-window[data-picker] .ld :is(.ld-stack,.ld-box,.ld-cover,.ldx-sheet){animation:none}
+.ov-window[data-picker] .ld>.ld-stack[inert]{display:none}
+.ov-window[data-picker] .ld .ld-cover{position:relative;background:none}
+.ov-window[data-picker] .ld :is(.ld-box,.ldx-sheet){width:100%;border-radius:0;padding:18px 16px 25px}
+.ov-window[data-picker] .ld .ldx-sheet{gap:10px}
+.ov-window[data-picker] .ld .ldx-sheet:has(.ldx-handle){height:118px}
+.ov-window[data-picker] .ld .ldx-sheet[data-expanded=true]:has(.ldx-handle){height:196px}
+.ov-window[data-picker] .ld .ldx-box>.ldx-close{right:11px;top:12px}
+.ov-window[data-picker] .ld .ldx-chips button{min-height:36px;font-size:13px}
 .ov-window[data-skin="Pastel"]{background:#fff2ec;color:#823c4d}
 .ov-window[data-skin="Modern Dark"]{background:#1e2231;color:white}
 .ov-window[data-skin="Retro Pixel"],.ov-window[data-skin="Neo Brutalism"]{border:3px solid #191e2b;background:#fff1b7;box-shadow:5px 5px #151623;border-radius:3px!important}
