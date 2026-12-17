@@ -1,0 +1,206 @@
+.so {
+  --so-fg:var(--p-ink,#18203b);--so-bg:var(--p-bg,#fff);--so-ca:var(--p-card,#fff);--so-tint:var(--p-soft,#eaf1ff);
+  --so-ac:var(--p-accent,#305aff);--so-on:var(--p-contrast,#fff);--so-r:min(var(--p-r,16px),20px);
+  --so-line:color-mix(in srgb,var(--so-fg) 10%,transparent);--so-fade:color-mix(in srgb,var(--so-fg) 65%,var(--so-bg));
+  --so-cloud:color-mix(in srgb,var(--so-fg) 5%,var(--so-ca));
+  color:var(--so-fg);font-size:13px;line-height:1.35;letter-spacing:-.025em;padding:0 16px;
+  width:100%;word-break:keep-all;overflow-wrap:anywhere;position:relative;
+}
+.so *{box-sizing:border-box}
+.so button,.so input{font:inherit;color:inherit;letter-spacing:inherit;min-width:0;background:none;padding:0;border:0}
+.so button{text-align:inherit;cursor:pointer;transition:transform .18s,background .2s,color .2s}
+.so button:not(:disabled):active{transform:scale(.965)}
+.so button:hover:not(:disabled){filter:brightness(.96)}
+.so button:focus-visible,.so input:focus-visible{outline:2px solid var(--so-ac);outline-offset:2px}
+.so input{width:100%}
+.so small{display:block;font-size:11px;font-weight:480;color:var(--so-fade);line-height:1.45}
+.so-title{display:block;font-size:14px;letter-spacing:-.029em;font-weight:720;text-align:inherit;min-width:0}
+.so .so-face,.so .so-art{
+ display:grid;place-items:center;width:40px;height:40px;min-width:40px;flex:none;
+ border-radius:50%;overflow:hidden;background:var(--so-tint);color:var(--so-ac)
+}
+.so-art img{display:block;width:100%;height:100%;object-fit:contain}
+.so img.so-photo{display:block;object-fit:cover;object-position:50% 4%}
+.so .so-card-photo{display:block;width:33px;height:46px;object-fit:cover;object-position:50% 30%;border-radius:5px;box-shadow:0 2px 5px #10204d26;transform:rotate(-4deg);margin-inline:2px 4px}
+.so :is(.so-head,.so-eyebrow,.so-find,.so-tabs,.so-recent,.so-open,.so-topic-row,.so-entry,.so-replies,.so-bio,.so-bio>button,.so-actions,.so-actions button,.so-row,.so-account,.so-edit>div,.so-reset-dialog>div){
+ display:flex;align-items:center;gap:9px
+}
+.so :is(.so-icon,.so-count,.so-open i,.so-recent button,.so-entry>button,.so-toggle i,.so-pin){
+ display:grid;place-items:center;flex-shrink:0
+}
+.so-heading{padding-top:5px;padding-bottom:3px}
+.so-head{min-height:47px}
+.so-head>.so-title,.so-head>span:not(.so-count,.so-art){flex:1;font-size:20px;font-weight:785;letter-spacing:-.05em;min-width:0}
+.so-head button.so-icon{width:32px;height:32px;border-radius:50%;background:var(--so-cloud)}
+.so-head button.so-icon:first-child{margin-left:-6px}
+.so-head button.so-icon+.so-icon{margin-left:-3px}
+.so-count{font-size:11px;color:var(--so-on);background:var(--so-ac);min-width:22px;height:22px;padding-inline:6px;border-radius:12px;font-weight:710}
+.so-eyebrow{font-size:9px;letter-spacing:.17em;font-weight:740;padding-top:6px}
+.so-eyebrow i{height:1px;background:currentColor;opacity:.47;flex:1}
+.so-find{margin-top:3px;background:var(--so-cloud);border-radius:12px;padding:7px 10px;animation:so-in .2s both}
+.so-find input{min-height:23px;font-size:12px}
+.so .so-recent{justify-content:space-between;gap:3px;padding:4px 0 7px}
+.so-recent button{border-radius:14px;gap:5px;flex:1;min-width:0}
+.so-recent .so-face,.so-recent .so-art{width:39px;height:39px;min-width:39px}
+.so-recent button:first-child .so-art{outline:2px solid var(--so-ac);outline-offset:2px}
+.so-recent button>span:last-child{max-width:47px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:10.5px;font-weight:570}
+.so .so-tabs{gap:4px;min-height:37px}
+.so-tabs .so-title,.so-tabs button{font-size:12px}
+.so-tabs button{min-height:30px;padding:5px 11px;border-radius:18px;font-weight:600;color:var(--so-fade)}
+.so-tabs button[aria-pressed=true]{background:var(--so-fg);color:var(--so-bg)}
+.so-thread{position:relative;animation:so-in .21s both}
+.so .so-open{min-height:62px;width:100%;padding:9px 0}
+.so-thread+.so-thread{border-top:1px solid var(--so-line)}
+.so-open>span:nth-child(2),.so-topic-row>span:nth-child(2),.so-account>span:nth-child(2){flex:1;min-width:0}
+.so-open>span:nth-child(2)>b{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:720}
+.so-open>span:nth-child(2)>small,.so-head .so-title,.so-account .so-title,.so-topic-row .so-title{
+ white-space:nowrap;text-overflow:ellipsis;overflow:hidden
+}
+.so-open small,.so-account small,.so-topic-row small{margin-top:3px}
+.so-open i,.so-actions i,.so-head small i{display:inline-block;border-radius:50%;width:6px;height:6px;background:var(--so-ac)}
+.so-open time{flex-shrink:0;font-size:10px;color:var(--so-fade);align-self:flex-start;padding-top:1px}
+.so-thread .so-pin{width:27px;height:27px;position:absolute;right:0;bottom:5px;color:var(--so-fade);opacity:.42;border-radius:8px}
+.so-pin[aria-pressed=true]{color:var(--so-ac);opacity:1}
+.so-empty{padding:38px 8px;display:grid;justify-items:center;gap:11px;color:var(--so-fade)}
+.so-empty button{color:var(--so-ac);font-weight:680}
+.so-ornament{position:absolute;right:0;top:0;height:100%;width:42%;pointer-events:none;color:white}
+.so-banner{height:78px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:13px;position:relative;overflow:hidden;border-radius:var(--so-r);background:var(--so-ac);color:var(--so-on)}
+.so-banner small{color:inherit;font-size:9px;letter-spacing:.16em;opacity:.9}
+.so-banner b{font-size:18px;font-weight:750}
+.so-chat .so-head .so-title{font-size:14px}
+.so-chat .so-head .so-face,.so-chat .so-head .so-art{width:35px;height:35px;min-width:35px}
+.so-chat .so-head small{margin-top:1px;font-size:10px}
+.so-chat .so-head small i{background:#12aa86;margin-right:4px}
+.so-chat.so-topic{padding-block:5px}
+.so .so-topic-row{width:100%;min-height:65px;border:1px solid var(--so-line);border-radius:var(--so-r);padding:9px 11px;background:var(--so-ca)}
+.so-topic-row .so-title{font-size:13px}
+.so-topic-row .so-art{border-radius:calc(var(--so-r)*.65);width:43px;min-width:43px;height:43px}
+.so-topic-row>svg:last-child{opacity:.7}
+.so-room{height:395px;display:flex;flex-direction:column;gap:9px;padding:7px 0}
+.so-history{flex:1;min-height:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;display:flex;flex-direction:column;gap:15px;padding:5px 1px 7px}
+.so-history>*{flex-shrink:0}
+.so-day{font-size:10px;background:var(--so-cloud);border-radius:17px;color:var(--so-fade);padding:5px 10px;align-self:center}
+.so-message{display:flex;align-items:flex-end;gap:6px;animation:so-chat-in .3s cubic-bezier(.17,.7,.35,1.22) both}
+.so-message .so-face,.so-message .so-art{height:29px;width:29px;min-width:29px}
+.so-message>div{max-width:78%;border-radius:var(--so-r) var(--so-r) var(--so-r) 4px;background:var(--so-cloud);padding:10px 12px;line-height:1.55;white-space:pre-wrap;word-break:keep-all}
+.so-message.own{justify-content:flex-end}
+.so-message.own>svg{color:var(--so-ac);margin-bottom:2px}
+.so-message.own>div{background:var(--so-ac);color:var(--so-on);border-radius:var(--so-r) var(--so-r) 4px var(--so-r)}
+.so-typing{display:flex;align-items:center;gap:4px;margin-left:35px}
+.so-typing i{background:var(--so-fade);border-radius:50%;width:5px;height:5px;animation:so-bounce .6s ease-in-out infinite alternate}
+.so-typing i:nth-child(2){animation-delay:.13s}.so-typing i:last-child{animation-delay:.26s}
+.so .so-replies{gap:6px}
+.so-replies button{border:1px solid var(--so-line);border-radius:19px;min-height:31px;flex:1;text-align:center;font-size:11px;font-weight:610;background:var(--so-ca)}
+.so .so-entry{border:1px solid var(--so-line);padding:6px 7px 6px 13px;border-radius:24px;background:var(--so-cloud)}
+.so-entry input{font-size:13px}
+.so-entry input:focus-visible{outline:none}
+.so-entry:focus-within{outline:2px solid var(--so-ac);outline-offset:1px}
+.so-entry>button{height:32px;width:32px;border-radius:50%;background:var(--so-ac);color:var(--so-on)}
+.so-identity{padding-top:7px;padding-bottom:16px}
+.so-bio{flex-direction:column;text-align:center;position:relative}
+.so-bio .so-avatar{position:relative}
+.so-avatar .so-face{width:74px;height:74px;outline:3px solid var(--so-tint);outline-offset:3px}
+.so-avatar svg:last-child{color:#f39a29;position:absolute;right:-6px;top:0;filter:drop-shadow(1px 1px 0 white)}
+.so-bio .so-title{font-size:21px;font-weight:785;letter-spacing:-.05em}
+.so-bio>span small{margin-top:1px}
+.so .so-bio>button{font-size:11px;border:1px solid var(--so-line);padding:7px 11px;gap:5px;border-radius:18px;background:var(--so-ca);color:var(--so-fg);font-weight:620}
+.so .so-actions{gap:7px;padding:10px 0 13px}
+.so-actions button{min-height:74px;flex:1;flex-direction:column;font-size:11px;justify-content:center;font-weight:610;background:var(--so-tint);border-radius:var(--so-r);text-align:center;position:relative}
+.so-actions button svg:first-child{color:var(--so-ac)}
+.so-actions i{position:absolute;top:12px;right:22%}
+.so .so-row{width:100%;min-height:47px;gap:11px;font-weight:550;text-align:left;padding:8px 2px;border-top:1px solid var(--so-line)}
+.so-row>svg:last-child{margin-left:auto;opacity:.6}
+.so-row .so-title{font-size:13px;font-weight:570}
+.so-edit{padding:14px;background:var(--so-tint);border-radius:var(--so-r);animation:so-in .25s both}
+.so-edit>div{justify-content:space-between}
+.so-edit button[aria-pressed=true] .so-face{outline:2px solid var(--so-ac);outline-offset:2px}
+.so-edit input{margin-block:12px;border-radius:10px;padding:10px;background:var(--so-ca)}
+.so-edit>div:last-child button,.so-reset-dialog button{background:var(--so-ca);padding:8px;min-height:34px;flex:1;border-radius:9px;font-size:12px;font-weight:650;text-align:center}
+.so-edit>div:last-child button:last-child,.so-reset-dialog button:last-child{background:var(--so-ac);color:var(--so-on)}
+.so-switches{padding-top:15px}
+.so-switches>.so-title{margin-bottom:10px}
+.so .so-account{width:100%;min-height:76px;background:var(--so-tint);border-radius:var(--so-r);padding:12px}
+.so-account .so-face{height:48px;width:48px}
+.so-preferences .so-row{min-height:51px}
+.so-preferences .so-row span{flex:1}
+.so-preferences .so-row>svg{color:var(--so-fade)}
+.so-toggle{display:block;width:38px;height:23px;padding:3px;border-radius:18px;background:color-mix(in srgb,var(--so-fg) 22%,var(--so-ca));transition:background .24s}
+.so-toggle i{background:white;width:17px;height:17px;box-shadow:0 1px 4px #17244122;border-radius:50%;color:#1c2751;transition:transform .25s cubic-bezier(.18,.77,.36,1.35)}
+.so-preferences button[aria-checked=true] .so-toggle{background:var(--so-ac)}
+.so-preferences button[aria-checked=true] .so-toggle i{transform:translateX(15px)}
+.so-reset{padding-top:8px}
+.so-reset>small{margin-top:5px}
+.so-reset-dialog{font-size:12px;line-height:1.5;border-radius:var(--so-r);padding:12px;background:var(--so-cloud);animation:so-in .2s both}
+.so-reset-dialog>div{display:flex;gap:6px;margin-top:8px}
+.so-v1{padding-inline:18px}
+.so-v1 .so-head>.so-title{font-size:24px;letter-spacing:-.065em;line-height:1.3}
+.so-v1 .so-head .so-icon{background:none}
+.so-v1 .so-count{border:1px solid currentColor;color:var(--so-fg);background:transparent}
+.so-v1 .so-tabs{border-bottom:2px solid currentColor;gap:14px}
+.so-v1 .so-tabs button{padding:5px 0;border-radius:0}
+.so-v1 .so-tabs button[aria-pressed=true]{background:transparent;color:var(--so-fg);font-weight:760;box-shadow:0 2px var(--so-ac)}
+.so-v1 .so-thread .so-face,.so-v1 .so-thread .so-art{border-radius:3px}
+.so-v1 .so-thread:first-child .so-open{min-height:85px}
+.so-v1 .so-thread:first-child .so-art,.so-v1 .so-thread:first-child .so-face{width:61px;height:61px}
+.so-v1 .so-thread:first-child .so-open b{font-size:16px}
+.so-v1 .so-thread:first-child .so-open small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.so-v1 .so-thread .so-open{min-height:68px}
+.so-v1 .so-topic-row,.so-v1 .so-account{background:none;border:0;border-block:1.5px solid currentColor;border-radius:0;padding-inline:0}
+.so-v1 .so-topic-row .so-art{border-radius:3px}
+.so-v1 .so-history{gap:20px}
+.so-v1 .so-message>div{border-radius:0;border-left:2px solid var(--so-fade);background:transparent;padding:4px 10px;font-size:14px}
+.so-v1 .so-message.own>div{color:var(--so-fg);border-left:0;border-right:2px solid var(--so-ac);background:var(--so-tint)}
+.so-v1 .so-entry{border:0;border-top:1.5px solid currentColor;border-radius:0;background:none;padding:8px 0}
+.so.so-v1 .so-bio{display:grid;grid-template-columns:94px 1fr;text-align:left;column-gap:14px;row-gap:6px;border-top:1px solid currentColor;padding-top:14px}
+.so-v1 .so-avatar{grid-row:1/3}
+.so-v1 .so-avatar .so-face{border-radius:3px;width:94px;height:102px;outline:0}
+.so-v1 .so-bio>button{justify-self:start;border-radius:4px}
+.so-v1.so-links>.so-title{font-size:12px;font-weight:640}
+.so-v1 .so-actions{flex-direction:column;gap:0;padding-bottom:0}
+.so-v1 .so-actions button{width:100%;flex-direction:row;justify-content:flex-start;min-height:39px;font-size:13px;border-radius:0;border-top:1px solid var(--so-line);background:transparent}
+.so.so-v1 .so-actions{gap:0}
+.so-v1 .so-actions button svg{width:16px;color:inherit}
+.so-v1 .so-actions button svg:last-child{margin-left:auto}
+.so-v1 .so-actions i{position:relative;top:auto;right:auto}
+.so-v1 .so-account .so-face{border-radius:3px}
+.so-v1 .so-preferences .so-row{min-height:55px}
+.so-v1 .so-preferences .so-toggle{border-radius:5px}
+.so-v1 .so-preferences .so-toggle i{border-radius:3px}
+.so-v2 .so-head>.so-title{font-size:19px}
+.so-v2 .so-tabs{margin-block:4px}
+.so-v2 .so-tabs button{flex:1;text-align:center;border-radius:10px}
+.so-v2 .so-tabs button[aria-pressed=true]{background:var(--so-ac);color:var(--so-on)}
+.so-v2 .so-thread{margin-bottom:6px;border:1px solid var(--so-line);border-radius:var(--so-r);background:var(--so-ca)}
+.so-v2 .so-thread .so-open{min-height:52px;padding:7px 10px}
+.so-v2 .so-open .so-face,.so-v2 .so-open .so-art{width:34px;height:34px;min-width:34px;border-radius:11px}
+.so-v2 .so-thread .so-pin{bottom:2px;right:5px}
+.so-v2 .so-topic-row{background:var(--so-ac);color:var(--so-on)}
+.so-v2 .so-topic-row small{color:inherit;opacity:.85}
+.so-v2 .so-topic-row .so-art{order:1;background:#ffffff36}
+.so-v2 .so-room{background:var(--so-cloud);border-radius:var(--so-r);padding:10px}
+.so-v2 .so-message>div{background:var(--so-ca);border-radius:13px;box-shadow:0 3px 12px #14223709}
+.so-v2 .so-message.own>div{background:#d7f777;color:#1b2d24}
+.so-v2 .so-entry{background:var(--so-ca);border-radius:13px}
+.so-v2 .so-entry button{border-radius:8px}
+.so.so-v2 .so-bio{padding:16px;align-items:flex-start;text-align:left;isolation:isolate;background:var(--so-ac);color:var(--so-on);border-radius:var(--so-r);overflow:hidden}
+.so-v2 .so-bio .so-ornament{height:84%;top:22%;opacity:.88;z-index:-1}
+.so-v2 .so-bio small{color:inherit;opacity:.9}
+.so-v2 .so-bio .so-face{outline:0;width:54px;height:54px;border-radius:16px}
+.so-v2 .so-bio .so-title{font-size:23px}
+.so-v2 .so-bio>button{position:absolute;right:12px;top:12px}
+.so.so-v2 .so-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.so-v2 .so-actions button{min-height:52px;flex-direction:row;font-size:12px}
+.so-v2 .so-actions button:first-child{grid-row:1/3;height:100%;flex-direction:column;background:#d7f777;color:#1b2d24}
+.so-v2 .so-actions button:first-child svg{width:28px;height:28px;color:inherit}
+.so-v2 .so-actions i{right:10%;top:29%}
+.so-v2 .so-account{background:var(--so-ac);color:var(--so-on)}
+.so-v2 .so-account small{color:inherit;opacity:.91}
+.so-v2 .so-preferences{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.so-v2 .so-preferences .so-row{min-height:91px;border:1px solid var(--so-line);border-radius:var(--so-r);background:var(--so-ca);flex-direction:column;align-items:flex-start;gap:12px;padding:13px 10px;position:relative}
+.so-v2 .so-preferences .so-row>svg{margin-top:3px;color:inherit}
+.so-v2 .so-preferences .so-row[aria-checked=true]{background:var(--so-tint);border-color:transparent}
+.so-v2 .so-preferences .so-row span{font-weight:660;font-size:12px}
+.so-v2 .so-toggle{position:absolute;right:10px;top:11px}
+@keyframes so-in{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes so-chat-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes so-bounce{0%{transform:none;opacity:.35}to{transform:translateY(-3px);opacity:1}}

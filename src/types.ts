@@ -1,0 +1,16 @@
+export type Kind = 'pet'|'book'|'study'|'cafe'|'other'
+export type Actor = 'a'|'b'|'admin'
+export type Role = {id:Actor; name:string}
+export type Action = 'request'|'approve'|'reject'|'cancel'|'navigate'|'none'|'demo'|'notify'
+export type CardPartStyle = {x?:number; y?:number; scale?:number; color?:string; text?:string}
+export type El = { id:string; type:string; label:string; action:Action; parts?:Record<string,CardPartStyle>; target?:string; tag?:string; variant?:string;placement?:string;locked?:boolean;group?:string;zone?:string;overlay?:{type:string;variant?:string;layout?:string;shade?:number;outside?:boolean;reverse?:boolean;radius?:number;direction?:string;duration?:number;easing?:string;motion?:string;placement?:string}; style?:{x?:number;y?:number;speed?:number;scale?:number;boxH?:number;tracking?:number;color?:string;bg?:string;width?:number;height?:number;font?:string;size?:number;weight?:number;pad?:number;radius?:number;shadow?:boolean;icon?:string;align?:'left'|'center'|'right';motion?:string} }
+export type Screen = {id:string; name:string; roles:Actor[]; elements:El[]}
+export type Plan = {name:string; kind:Kind; purpose:string; roles:string[]; features:string[]; screens:string[]; optional:string[]; flow:string[]; ui:string[]; exceptions:string[]; cautions:string[]; approval:boolean; capacity:number; question:string}
+export type Step = {actor:Actor; elementId:string; subject?:Actor; condition?:'normal'|'offline'|'missing'|'slow'|'retry'; expected:string}
+export type Scenario = {id:string; title:string; initial:string; steps:Step[]; checks:string[]}
+export type Project = {id:string; name:string; idea:string; kind:Kind; sample:boolean; source:string; plan:Plan; roles:Role[]; screens:Screen[]; rules:{approval:boolean;capacity:number;safe:boolean;reversible:boolean;shipping:boolean}; design:{shape:string;palette:string;accent:string;canvas?:string;dark:boolean;font?:string;radius?:number}; ux:'modal'|'sheet'|'toast'|'page'; history:string[]; updated:number; report?:{summary:string;lines:string[]}; selectedScreen?:string; stage?:string; device?:string;targets?:('iOS'|'Android')[];attachments?:{name:string;text:string}[];typedIdea?:string; notes?:string;launch?:Record<string,string>;booking?:{date:string;time:string};mode?:string;journey?:string[];journeyName?:string}
+export type Commit = (next:Project,reason:string)=>void
+
+
+
+

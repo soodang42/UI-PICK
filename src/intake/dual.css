@@ -1,0 +1,96 @@
+/* Dual has its own dialog geometry. The OS shells keep Phone's native dimensions. */
+.u-dialog:has(.du-root){max-height:96dvh;overflow-x:hidden;overscroll-behavior:contain}
+.u-dialog:has(.du-root)>header{padding:13px 17px 10px 23px}
+.u-dialog-body:has(>.du-root){padding:0 21px 16px}
+.du-root{container:dual / inline-size;--du-dim:color-mix(in srgb,var(--muted) 68%,var(--text))}
+.du-tools,.du-route,.du-actions,.du-screen,.du-label,.du-label>*,.du-switch,.du-switch>button,.du-caption{display:flex;align-items:center}
+.du-tools{gap:10px;margin-bottom:13px}
+.du-tools .btn{min-height:38px;padding:0 13px;gap:6px;font-size:13px}
+.du-tools .btn.ghost{padding:0 9px}
+.du-route{flex:1;min-width:0;max-width:328px;gap:1px;padding:2px;background:var(--bg);border:1px solid var(--line);border-radius:11px}
+.du-route .icon-btn{min-width:30px;min-height:32px;border-radius:8px;color:var(--du-dim)}
+.du-screen{flex:1;min-width:0;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;height:32px;box-shadow:0 1px 3px #23304f06}
+.du-screen span{font-size:11.5px;font-weight:650;color:var(--blue);padding:0 7px 0 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.du-screen select{flex:1;min-width:0;height:100%;width:100%;appearance:none;border:0;padding:0 23px 0 0;border-radius:7px;font-weight:680;font-size:13.5px;text-overflow:ellipsis;cursor:pointer}
+.du-screen svg{position:absolute;right:7px;pointer-events:none;color:var(--muted)}
+.du-tools .du-link{color:var(--muted);min-width:98px}
+.du-tools .du-link[aria-pressed=true]{background:var(--soft);color:var(--blue);border-color:color-mix(in srgb,var(--blue) 18%,var(--panel))}
+.du-tools .du-link:hover{border-color:var(--blue)}
+.du-actions{margin-left:auto;gap:8px}
+.du-actions .btn span{margin-left:-3px}
+.du-stage{
+  --dual-zoom:.81;
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  gap:clamp(28px,7cqw,64px);
+  padding:9px 8px 20px;
+  overflow:hidden;
+  border-radius:18px;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--dot) 66%,transparent) .8px,transparent 1px) 0 0 / 17px 17px,
+    radial-gradient(ellipse at 18% 72%,color-mix(in srgb,var(--blue) 9%,transparent),transparent 65%),
+    radial-gradient(ellipse at 89% 80%,color-mix(in srgb,var(--green) 9%,transparent),transparent 63%),
+    var(--bg)
+}
+.du-stage:before{position:absolute;content:"";z-index:-1;inset:7% auto 3% 50%;width:1px;background:linear-gradient(transparent,var(--line) 20%,var(--line) 80%,transparent)}
+.du-device{position:relative;min-width:0;display:grid;justify-items:center}
+.du-label{height:29px;max-width:100%;justify-content:center;margin-bottom:8px}
+.du-label>*,.du-switch>button{font-size:14px;line-height:1;letter-spacing:-.022em;font-weight:690;gap:7px;justify-content:center}
+.du-label svg{color:var(--du-dim)}
+.du-device[data-os=Android] .du-label svg{color:var(--green)}
+.du-label button{color:var(--muted);font-size:13px;padding:6px 12px;border-radius:9px;white-space:nowrap;max-width:min(30cqw,235px);height:30px}
+.du-label button:hover{background:var(--panel)}
+.du-label button[aria-pressed=true]{background:var(--panel);box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 36%,transparent),0 2px 10px #132b4609;color:var(--blue)}
+.du-label button svg{height:16px}
+.du-label button span{border-left:1px solid var(--line);padding:2px 0 2px 8px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-size:12px;font-weight:580}
+.du-switch{display:none}
+.du-phone{zoom:var(--dual-zoom);border-radius:43px;box-shadow:0 10px 22px #132b4612}
+.du-device[data-os=Android] .du-phone{border-radius:24px}
+.du-phone>.ph-frame{box-shadow:0 0 0 1.5px #838d9f,0 12px 20px #23304f12}
+.du-root[data-linked=false] .du-device[data-active=true] .du-phone{box-shadow:0 0 0 5px var(--panel),0 0 0 7px var(--blue),0 10px 24px #284da324}
+.du-msg{position:absolute;z-index:2;bottom:15px;left:50%;translate:-50% 0;width:max-content;max-width:94%;padding:10px 15px;font-size:13px;line-height:1.45;text-align:center;pointer-events:none;color:white;font-weight:560;background:#182038ef;box-shadow:0 4px 18px #14203820;border-radius:12px;animation:uAppear .2s ease}
+.du-caption{font-size:13px;line-height:1.45;color:var(--muted);justify-content:center;gap:7px;margin:12px 3px 0}
+.du-caption svg{color:var(--blue)}
+@container dual (max-width:780px){
+  .du-tools,.du-actions{gap:6px}
+  .du-tools .btn{padding:0 10px}
+  .du-actions .btn span{display:none}
+  .du-screen span{font-size:11px;padding:0 6px}
+}
+@container dual (max-width:711px){
+  .du-stage{gap:0;align-items:center;flex-direction:column;padding:9px 4px 14px}
+  .du-stage:before,.du-label,.du-device[data-active=false]{display:none}
+  .du-device{max-width:100%}
+  .du-switch{display:flex;background:color-mix(in srgb,var(--line) 75%,var(--panel));padding:3px;margin:0 0 12px;border-radius:12px;gap:3px}
+  .du-switch>button{padding:0 15px;height:31px;border-radius:9px;min-width:100px;color:var(--du-dim);font-size:13px}
+  .du-switch svg{height:16px}
+  .du-switch>button[aria-pressed=true]{color:var(--blue);background:var(--panel);box-shadow:0 1px 5px #132b4614}
+  .du-switch>button:last-child[aria-pressed=true]{color:var(--green)}
+  .du-root[data-linked=false] .du-device[data-active=true] .du-phone{box-shadow:0 10px 22px #132b4612}
+  .du-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-bottom:9px}
+  .du-tools .du-link{min-width:0}
+  .du-route{max-width:none}
+  .du-actions{margin:0;grid-column:1/-1;justify-content:space-between}
+  .du-actions .btn{flex:1;min-height:36px;padding:0 7px;gap:5px}
+  .du-actions .btn.ghost{flex:.77;padding:0 3px}
+  .du-caption{align-items:flex-start;font-size:12px;line-height:1.4;gap:5px;margin:9px 4px 0}
+}
+@container dual (max-width:330px){
+  .du-tools .btn{padding-inline:6px;font-size:12px;gap:4px}
+  .du-route .icon-btn{min-width:25px}
+  .du-screen select{font-size:12px;padding-right:16px}
+  .du-screen span{font-size:10px;padding-inline:4px}
+  .du-screen svg{width:12px;right:3px}
+  .du-actions .btn.ghost{padding-inline:0}
+}
+@media(max-width:810px){
+  .u-dialog:has(.du-root){width:min(94vw,535px)!important}
+  .u-dialog-body:has(>.du-root){padding:0 11px 10px}
+  .u-dialog:has(.du-root)>header{padding:7px 9px 6px 15px}
+  .u-dialog:has(.du-root)>header h2{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.du-msg{animation:none}}

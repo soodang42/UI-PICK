@@ -1,0 +1,223 @@
+import {isButton} from './triggers'
+import type {PartEditor} from './screens/cards/partNames'
+import {businessSelection} from './screens/business'
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
+import type {CSSProperties} from 'react'
+import {BatteryFull,Wifi,Signal, PawPrint, BookOpen, GraduationCap, Coffee, Compass, CalendarDays, Heart, Check, ArrowRight, ChevronRight, Star, Clock3, Plus, Bell, ChevronLeft, MapPin, Sparkles} from 'lucide-react'
+import type {Actor, El, Project, Screen} from './types'
+import {art,palette} from './visual'
+import {content,starter} from './data'
+import {Demo} from './library/Demo'
+import {items} from './library/catalog'
+import {Extra} from './visuals'
+import {CancelFlow} from './library/Compare'
+import {initial,focusScreen,perform,describe,statusText} from './sim/engine'
+import type {State} from './sim/engine'
+import {Layer} from './Overlay'
+import {Remedy} from './release/Release'
+import './phone.css'
+import {getScene} from './screens/spec'
+import {ScreenBlock,TabBar} from './screens/blocks'
+const phoneIcons={pet:PawPrint,study:GraduationCap,book:BookOpen,cafe:Coffee,other:Compass}
+export const extraIcons={화살표:ArrowRight,별:Star,체크:Check,시계:Clock3,하트:Heart,더하기:Plus,달력:CalendarDays,알림:Bell}
+type Props={parts?:PartEditor;free?:boolean;onPosition?:(el:El)=>void;onBook?:(b:{date:string;time:string})=>void;trial?:string;ghost?:string;p:Project,screen:Screen,mode?:'edit'|'run'|'sample',selected?:string,onSelect?:(id:string)=>void,onMove?:(id:string,pos:number,target?:string)=>void,onPage?:(id:string)=>void,session?:State,setSession?:(s:State)=>void}
+function luminance(input:string){
+ const hex=input.length===4?input.replace(/[^#]/g,v=>v+v):input
+ const c=hex.match(/[a-f\d]{2}/gi)?.map(s=>parseInt(s,16)/255).map(v=>v<.04?v/12.92:Math.pow((v+.055)/1.055,2.4))
+ return c?.length===3?c[0]*.2126+c[1]*.7152+c[2]*.0722:0
+}
+export function ratio(a:string,b:string){
+ const x=luminance(a),y=luminance(b)
+ return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)
+}
+export function contrast(bg:string){
+ return ratio('#ffffff',bg)>=4.5?'#ffffff':ratio('#111827',bg)>=4.5?'#111827':'#000000'
+}
+export function Phone({parts,p,free,onPosition,onBook,trial,ghost,screen,mode='sample',selected,onSelect,onMove,onPage,session,setSession}:Props){
+ const look=palette(p), baseData=content[p.kind], synced=liveSelection(),d={...baseData,...synced},Logo=phoneIcons[p.kind]
+ function liveSelection(){return mode==='run'?businessSelection(p):undefined}
+ const edit=mode==='edit',live=mode==='run'
+ const scene=getScene(screen.id),inKit=p.screens.some(s=>s.id==='app-feed')
+ const actor=screen.roles[0]||'a',sessionState=session||initial(p)
+ const [temp,setTemp]=useState<State|null>(null)
+ const resume=useRef<(()=>void)|null>(null),replay=useRef(false),restore=useRef<(()=>void)|undefined>(undefined)
+ const keepMessage=useRef(false)
+ const [overlay,setOverlay]=useState<El>();const booking=p.booking||{date:'12월 18일',time:'14:00'};const [drag,setDrag]=useState<{id:string,x:number,y:number}>();const [saved,setSaved]=useState(false)
+ const [info,setInfo]=useState(''),[hover,setHover]=useState(-1)
+ const [resize,resizing]=useState<El>()
+ function startResize(e:React.PointerEvent,el:El,axis:string){
+  e.preventDefault();e.stopPropagation()
+  if(!edit||!e.isPrimary||el.locked)return
+  const node=e.currentTarget.parentElement!,box=node.getBoundingClientRect()
+  const ratio=box.width/node.offsetWidth||1, x=e.clientX,y=e.clientY
+  const style=el.style||{},initialScale=style.scale??100
+  let next=el
+  const change=(event:PointerEvent)=>{
+   const dx=event.clientX-x,dy=event.clientY-y
+   const k=Math.abs(dx)>Math.abs(dy)?(2*dx/box.width):dy/box.height
+   const value=axis==='scale'?Math.max(35,Math.min(150,Math.round(initialScale*(1+k)))):axis==='width'?Math.max(20,Math.min(100,Math.round((style.width||100)*(1+2*dx/box.width)))):Math.max(24,Math.min(1200,Math.round((box.height+dy)/ratio)))
+   const height=axis==='scale'&&style.boxH?{boxH:Math.max(24,Math.min(1200,Math.round(style.boxH*value/initialScale)))}:{}
+   next={...el,style:{...style,...height,[axis]:value}}
+   resizing(next)
+  }
+  const clear=()=>{resizing(undefined);removeEventListener('pointermove',change);removeEventListener('pointerup',finish);removeEventListener('pointercancel',clear)}
+  const finish=()=>{clear();if(next!==el)onPosition?.(next)}
+  addEventListener('pointermove',change);addEventListener('pointerup',finish);addEventListener('pointercancel',clear)
+ }
+ const body=useRef<HTMLDivElement>(null)
+ useLayoutEffect(()=>{
+  const b=body.current
+  if(!ghost||!b)return
+  const previous=b.scrollTop
+  const target=b.querySelector<HTMLElement>('[data-ghost=true]')
+  if(target)target.scrollIntoView({block:'nearest',inline:'nearest'})
+  return ()=>{b.scrollTop=previous}
+ },[ghost])
+ const [query,setQuery]=useState('')
+ useEffect(()=>{setInfo('');setTemp(null);if(!keepMessage.current||!live)setOverlay(undefined);keepMessage.current=false;if(body.current)body.current.scrollTop=0},[screen.id,mode])
+ useEffect(()=>{
+  if(info){const timer=setTimeout(()=>setInfo(''),2800);return()=>clearTimeout(timer)}
+ },[info])
+ useEffect(()=>{
+  if(edit&&selected)body.current?.querySelector('[data-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})
+ },[selected,edit])
+ const selectedY=screen.elements.find(s=>s.id===selected)?.style?.y
+ useLayoutEffect(()=>{
+  const b=body.current,n=b?.querySelector<HTMLElement>('[data-selected=true]')
+  if(!edit||!b||!n||ghost||drag)return
+  const r=b.getBoundingClientRect(),c=n.getBoundingClientRect(),scale=r.height/b.offsetHeight||1
+  if(c.bottom>r.bottom-5&&c.height<r.height-8)b.scrollTop+=(c.bottom-r.bottom+9)/scale
+  if(c.top<r.top&&c.height<r.height-8)b.scrollTop-=(r.top-c.top+6)/scale
+ },[selectedY,edit])
+ const openPage=(id:string)=>{if(live&&!['비활성화','품절'].includes(trial||''))onPage?.(id)}
+ useEffect(()=>{
+  if(!live||screen.id!=='app-splash')return
+  const el=screen.elements.find(e=>e.type==='app-splash-start')
+  if(!el||el.overlay||el.action!=='navigate'||!el.target||!p.screens.some(s=>s.id===el.target))return
+  const timer=setTimeout(()=>openPage(el.target!),2400)
+  return()=>clearTimeout(timer)
+ },[screen.id,live,trial])
+ function act(el:El,subject?:Actor,bypass=false){
+  if(trial==='비활성화'||trial==='품절')return
+  if(el.overlay&&!bypass&&live){
+   resume.current=null
+   restore.current=el.overlay.type==='snackbar'&&['request','approve','reject','cancel','navigate','notify'].includes(el.action)&&p.rules.reversible?()=>{
+    setSession?.(sessionState);setSaved(saved);onPage?.(screen.id);setInfo('이전 상태로 돌아왔어요.')
+   }:undefined
+   setOverlay(el)
+   if(!['toast','snackbar','top-banner'].includes(el.overlay.type))return
+   keepMessage.current=true
+  }
+  if(!live)return
+  if(el.action==='navigate'&&el.target&&el.target.startsWith('app-'))return openPage(el.target)
+  if(el.action==='cancel'){
+   if(!['pending','confirmed','waiting'].includes(sessionState.members[actor].status))return setInfo('먼저 신청을 완료해 주세요.')
+   if(!bypass&&!el.overlay)return setTemp(sessionState)
+  }
+  if(el.action==='notify'){
+   if(el.id==='save'){setSaved(!saved);setInfo(saved?'관심 목록에서 뺐어요.':'관심 목록에 저장했어요.')}
+   else setInfo(el.label+' 완료')
+   return
+  }
+  const next=perform(p,focusScreen(p,sessionState,actor,screen.id),{actor,elementId:el.id,subject,expected:el.label})
+  setSession?.(next)
+  if(next.members[actor].screenId!==screen.id)onPage?.(next.members[actor].screenId)
+  else setInfo(describe(p,next,actor))
+ }
+ const style={fontFamily:p.design.font,'--p-bg':look.bg,'--p-card':look.card,'--p-ink':look.ink,'--p-soft':look.soft,'--p-accent':look.accent,'--p-contrast':contrast(look.accent),'--p-r':look.radius+'px'} as CSSProperties
+ const data=sessionState.members[actor]
+ const liveStatus=starter(p.kind)?describe(p,sessionState,actor):saved?'관심 목록에 저장됨':'아직 저장한 항목이 없어요.'
+ const t=['10:30','14:00','16:30']
+ const partEdit=(el:El)=>edit&&selected===el.id&&!ghost&&!el.locked?parts:undefined
+ function render(el:El){
+  if(synced&&el.type==='hero'&&el.label===baseData.item)el={...el,label:synced.item}
+  if(synced&&el.type==='detail'&&el.label===baseData.detail)el={...el,label:synced.detail}
+  const s=el.style||{}
+  if(el.type.startsWith('app-'))return <ScreenBlock parts={partEdit(el)} book={onBook} live={live} p={p} el={el} go={id=>{if(id==='app-collection'&&el.type==='app-cards-cta'||replay.current||el.action==='demo'||el.action==='navigate'&&!el.overlay)openPage(id);else if(el.action!=='none')act(el)}} info={setInfo}/>
+  if(el.type.startsWith('fix-'))return <Remedy p={p} el={el}/>
+  const Icon=s.icon&&extraIcons[s.icon as keyof typeof extraIcons]
+  const icon=Icon&&<Icon size={17}/>
+  const css:CSSProperties={color:s.color||(s.bg?contrast(s.bg):undefined),background:s.bg,borderRadius:s.radius,fontWeight:s.weight,fontFamily:s.font,fontSize:s.size,textAlign:s.align,padding:s.pad,minHeight:s.height,boxShadow:s.shadow==null?undefined:s.shadow?'0 6px 13px #121c3828':'none',justifyContent:s.align?({left:'flex-start',right:'flex-end',center:'center'} as const)[s.align]:undefined}
+  const common={style:css,className:'ph-'+el.type}
+  const subject=el.action==='approve'||el.action==='reject'?p.roles.find(r=>sessionState.members[r.id].status==='pending')?.id:undefined
+  css.letterSpacing=s.tracking
+  const handle=()=>{if(el.overlay||el.action!=='none'&&el.action!=='demo')act(el,subject)}
+  if(el.type.startsWith('pro-'))return <Extra p={p} el={el} onAction={handle} booking={booking} onBooking={onBook}/>
+  if(items.some(i=>i.id===el.type))return <div style={{...css,'--override-font':s.font||p.design.font,'--override-fg':s.color,'--override-radius':s.radius!=null?s.radius+'px':undefined,'--override-size':s.size?s.size+'px':undefined,'--override-weight':s.weight} as CSSProperties} className="ph-demo" onClick={e=>{e.stopPropagation();if((e.target as HTMLElement).closest('button'))handle()}}><Demo id={el.type} label={el.label} variant={el.variant||p.design.shape} motion={s.motion} speed={s.speed} position={el.placement} accent={s.bg} showcase={!live}/></div>
+  if(el.type==='hero')return <div {...common}><div className="ph-image">{p.kind==='cafe'?<Coffee size={92} strokeWidth={1.3}/>:<img draggable={false} src={art(p.kind)} alt=""/>}<span>{d.price}</span></div>
+    <strong>{icon}{el.label}</strong><small>{p.kind==='pet'||p.kind==='study'?<CalendarDays size={15}/>:<MapPin size={15}/>}{p.kind==='pet'?booking.date+' · '+booking.time:d.info}</small></div>
+  if(el.type==='times')return <div {...common}><b>{el.label}</b><div>{t.map((v,i)=><button key={v} aria-pressed={booking.time===v} onClick={()=>onBook?.({...booking,time:v})}>{v}</button>)}</div></div>
+  if(el.type==='field')return <input {...common} aria-label={el.label} placeholder={el.label} onKeyDown={e=>{if(e.key==='Enter')setInfo('입력한 내용을 이 화면에 보관했어요.')}} onChange={e=>setQuery(e.target.value)}/>
+  if(el.type==='status')return <div {...common}><b>{p.kind==='pet'?booking.date+' · '+booking.time:el.label}</b><p>{liveStatus}</p>{actor==='admin'&&p.roles.filter(r=>r.id!=='admin').map(r=><div className="ph-person" key={r.id}>{r.name}<b>{statusText[sessionState.members[r.id].status]}</b></div>)}</div>
+  if(['button','link'].includes(el.type)){
+    const locked=el.action==='request'&&['pending','confirmed','waiting'].includes(data.status)
+    return <button {...common} disabled={live&&el.action==='none'} onClick={()=>act(el,subject)}>
+      {icon}{el.id==='save'&&saved?'저장됨 · 삭제':live&&locked?statusText[data.status]:el.label}{el.type==='link'&&el.action==='navigate'&&<ChevronRight size={15}/>}
+    </button>
+  }
+  return <div {...common}>{icon}{el.label}</div>
+ }
+ return <div data-screen={screen.id} data-trial={trial} className={'ph-frame ph-'+mode+(scene?' ph-app':'')+(p.device==='Android'?' ph-android':'')} data-look={p.design.shape} data-night={p.design.dark} style={style}>
+   <div className="ph-stats"><b>9:41</b><i/><span><Signal size={14} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={19}/></span></div>
+   {!scene&&<div className="ph-nav">{(screen.id!=='home'||inKit)&&actor!=='admin'?<button aria-label="처음 화면" onClick={()=>onPage?.(screen.id==='home'&&inKit?'app-feed':'home')}><ChevronLeft size={19}/></button>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'?p.name:screen.name}</b>
+     {live&&screen.id==='home'?<button aria-label="관심 표시" onClick={()=>{setSaved(!saved);setInfo(saved?'관심 표시를 해제했어요.':'관심 목록에 추가했어요.')}}><Heart size={19} fill={saved?'currentColor':'none'}/></button>:<Sparkles size={18}/>}</div>}
+   <div key={screen.id} data-live={live} ref={body} className="ph-scroll" data-dragging={!!drag} onDragOver={e=>{if(edit)e.preventDefault()}} onDrop={e=>{e.preventDefault();onMove?.(e.dataTransfer.getData('text/plain'),screen.elements.length);setHover(-1)}}>
+    {trial&&trial!=='기본'&&trial!=='글자 확대'&&trial!=='긴 한글'&&<div className="ph-trial" role="status">{{'빈 결과':'표시할 항목이 없습니다.','로딩':'불러오는 중…','입력 오류':'필수 정보를 입력해 주세요.','성공':'저장했어요.','품절':'마감 · 남은 수량 0','비활성화':'지금은 신청할 수 없어요.'}[trial]}</div>}
+    {trial!=='빈 결과'&&trial!=='로딩'&&screen.elements.map((original,i)=>{
+     const el=resize?.id===original.id?resize:original
+     const size=(el.style?.scale??100)/100
+     const width=(el.style?.width??100)*Math.min(1,size)
+     return <div key={el.id+mode+el.type} className={'ph-el'+(hover===i?' ph-drop':hover===i+.5?' ph-drop-end':'')} style={{width:width+'%',left:drag?.id===el.id?drag.x:el.style?.x,marginTop:drag?.id===el.id?drag.y:el.zone==='top'||el.zone==='bottom'?undefined:el.style?.y,zIndex:selected===el.id?4:undefined}}
+      data-part-active={!!partEdit(el)?.active} data-app={el.type.startsWith('app-')} data-zone={drag?.id===el.id?'body':el.zone} data-ghost={ghost===el.id} data-element={el.id} data-selected={edit&&selected===el.id} data-effect={el.style?.motion}
+      onPointerDown={e=>{
+       if(!edit||!free||el.locked||!e.isPrimary||e.button!==0||e.pointerType==='touch'&&selected!==el.id)return
+       const b=body.current!
+       const initialScroll=b.scrollTop
+       e.preventDefault();onSelect?.(el.id)
+       const startX=e.clientX,startY=e.clientY,scale=e.currentTarget.getBoundingClientRect().width/e.currentTarget.offsetWidth
+       const xy=(ev:PointerEvent)=>({id:el.id,x:Math.max(-130,Math.min(130,Math.round((el.style?.x||0)+(ev.clientX-startX)/scale))),y:Math.max(i===0?0:-300,Math.min(1200,Math.round((el.style?.y||0)+(ev.clientY-startY)/scale+b.scrollTop-initialScroll)))})
+       const move=(ev:PointerEvent)=>{
+        const rect=b.getBoundingClientRect()
+        if(ev.clientY>rect.bottom-24&&ev.clientY>startY)b.scrollTop+=7
+        if(ev.clientY<rect.top+24&&ev.clientY<startY)b.scrollTop-=7
+        setDrag(xy(ev))
+       }
+       const clearDrag=()=>{setDrag(undefined);window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',done);window.removeEventListener('pointercancel',clearDrag)}
+       const done=(ev:PointerEvent)=>{const {x,y}=xy(ev);clearDrag();if(ev.clientX!==startX||ev.clientY!==startY)onPosition?.({...el,zone:'body',style:{...el.style,x,y}})}
+       window.addEventListener('pointercancel',clearDrag)
+       window.addEventListener('pointermove',move);window.addEventListener('pointerup',done)
+      }}
+      draggable={edit&&!free&&!el.locked&&!partEdit(el)?.active} role={edit?'button':undefined} aria-label={edit?el.label+' 선택':undefined} tabIndex={edit?0:undefined}
+      onDragStart={e=>{e.dataTransfer.setData('text/plain',el.id);onSelect?.(el.id)}} onDragOver={e=>{if(edit){e.preventDefault();const r=e.currentTarget.getBoundingClientRect();setHover(e.clientY>r.top+r.height*.6?i+.5:i)}}} onDragEnd={()=>setHover(-1)} onDragLeave={()=>setHover(-1)}
+      onDrop={e=>{e.stopPropagation();e.preventDefault();if(edit){const data=e.dataTransfer.getData('text/plain');const r=e.currentTarget.getBoundingClientRect();const after=e.clientY>r.top+r.height*.6;onMove?.(data,i+(after?1:0),el.id)}setHover(-1)}}
+      onClickCapture={e=>{
+       const button=(e.target as HTMLElement).closest('button')
+       if(!live||!button||replay.current||!el.overlay||!el.type.startsWith('app-')||!isButton(el)||button.classList.contains('pc-album'))return
+       if(['toast','snackbar','top-banner'].includes(el.overlay.type)){
+        restore.current=undefined;resume.current=null;setOverlay(el);keepMessage.current=true;replay.current=true;queueMicrotask(()=>{replay.current=false});return
+       }
+       e.preventDefault();e.stopPropagation()
+       resume.current=()=>{replay.current=true;try{button.click()}finally{replay.current=false}}
+       restore.current=undefined;setOverlay(el)
+      }}
+      onClick={()=>{if(edit)onSelect?.(el.id);if(live&&!['link','button'].includes(el.type)&&!['none','demo'].includes(el.action))act(el)}}
+      onKeyDown={e=>{if(edit&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onSelect?.(el.id)}}}>
+      <div inert={!live&&!partEdit(el)} key={el.style?.motion} className="pn-content" data-forced={!!el.style?.boxH} style={{zoom:size,height:el.style?.boxH?el.style.boxH/size:undefined}}>{render(trial==='긴 한글'?{...el,label:el.label+' · 아주 길게 적은 부가 설명입니다'}:el)}</div>{edit&&el.overlay&&<span className='ph-badge' title='팝업 연결됨'>↗</span>}
+      {edit&&selected===el.id&&!el.locked&&!ghost&&!partEdit(el)?.active&&<>
+       {['width','boxH','scale'].map((axis,n)=><button key={axis} type="button" tabIndex={-1} className={'pn-handle pn-'+axis} aria-label={['너비 조절','높이 조절','크기 조절'][n]} title={['너비 조절','높이 조절','비율 조절'][n]} onPointerDown={ev=>startResize(ev,el,axis)} onDragStart={ev=>{ev.stopPropagation();ev.preventDefault()}} onClick={e=>e.stopPropagation()}/>)}
+       {resize?.id===el.id&&<span className="pn-dims">{Math.round(width)}% 너비 · {Math.round(size*100)}% 배율{el.style?.boxH?' · '+el.style.boxH+'px':''}</span>}
+      </>}
+     </div>
+    })}
+    {live&&query&&screen.id==='home'&&!starter(p.kind)&&<p className="ph-detail">‘{query}’ 관련 예시 · {p.kind==='cafe'?'연남 로스터리':p.name}</p>}
+    {edit&&drag&&<div className="pk-drag-label">X {drag.x} · Y {drag.y}</div>}
+    {edit&&!screen.elements.length&&<p className="ph-detail">UI 요소를 추가해 보세요</p>}
+   </div>
+   {scene&&<TabBar p={p} id={screen.id} live={live} go={id=>onPage?.(id)}/>}
+   {edit&&ghost&&screen.elements.filter(e=>e.id===ghost&&e.overlay).map(e=><div className="ph-ghost-layer" key={e.id+e.overlay?.type} inert><Layer p={p} el={e} booking={booking} close={()=>{}} confirm={()=>{}}/></div>)}
+   {live&&info&&!temp&&!overlay&&<div role="status" className="ph-info">{info}</div>}
+   {live&&overlay&&<Layer p={p} el={overlay} booking={booking} message={info} undo={restore.current} close={()=>{setOverlay(undefined);keepMessage.current=false}} confirm={()=>resume.current?resume.current():act(overlay,['approve','reject'].includes(overlay.action)?p.roles.find(r=>sessionState.members[r.id].status==='pending')?.id:undefined,true)}/>}
+   {live&&temp&&<CancelFlow project={p} onConfirm={()=>setSession?.(perform(p,focusScreen(p,temp,actor,screen.id),{actor,elementId:screen.elements.find(e=>e.action==='cancel')!.id,expected:'요청 취소'}))} onUndo={()=>setSession?.(temp)} onClose={()=>setTemp(null)}/>}
+   <i className="ph-line"/>
+ </div>
+}

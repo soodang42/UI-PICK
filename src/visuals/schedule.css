@@ -1,0 +1,54 @@
+.vx .vs-shell{border:1px solid var(--x-line);--x-pad:11px;--x-radius:15px}
+.vs-shell .vs-nav,.vs-shell .vs-summary,.vs-shell .vs-buttons,.vs-shell .vs-buttons button,.vs-shell .vs-manual,.vs-shell.vs-wheel,.vs-shell .vs-review{
+ display:flex;align-items:center;gap:5px
+}
+.vs-shell .vs-nav>*:first-child{flex:1}
+.vs-shell .vs-nav button{width:25px;height:27px;display:grid;place-items:center;border-radius:9px}
+.vs-shell .vs-nav button:hover{background:var(--x-line)}
+.vs-shell .vs-nav>span:not(.vx-title){font-size:12px;font-weight:670}
+.vs-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:8px;row-gap:2px}
+.vs-calendar small{text-align:center;font-size:11px;font-weight:630;padding-bottom:4px}
+.vs-calendar button{height:28px;display:grid;place-items:center;font-size:12px;font-weight:540;border-radius:10px}
+.vs-calendar button:nth-child(7n+1){color:#e04c40}
+.vs-calendar button[data-between]{border-radius:0;background:var(--vx-soft);color:var(--vx-ink)}
+.vs-calendar button:hover,.vs-plan button:hover:not(:disabled){background:var(--x-line)}
+.vs-calendar button[aria-pressed=true],.vs-plan button[aria-pressed=true]{color:var(--vx-against);background:var(--vx-accent);font-weight:770}
+.vs-plan{margin-top:9px;display:grid;grid-template-columns:38px repeat(7,minmax(0,1fr));gap:4px;align-items:center}
+.vs-plan>small{font-size:10px;text-align:center}
+.vs-plan>small b{display:block;font-size:12px;color:var(--vx-text,var(--vx-ink))}
+.vs-plan>div{display:contents}
+.vs-plan>div>b{font-size:10px;font-weight:580;font-variant-numeric:tabular-nums}
+.vs-plan button{border-radius:5px;background:var(--vx-soft);min-height:21px;display:grid;place-items:center}
+.vs-plan button:disabled{background:repeating-linear-gradient(135deg,var(--x-line) 0 2px,transparent 2px 5px);opacity:.8}
+.vs-plan button[aria-pressed=true]{color:var(--vx-against);background:var(--vx-accent)}
+.vs-summary{margin-top:10px;color:var(--vx-accent);font-size:12px;font-weight:700}
+.vs-summary>span{font-size:10px;margin-left:auto;color:var(--vx-text,var(--vx-ink));opacity:.72;font-weight:500}
+.vs-rail{margin:9px 0 13px;display:flex;gap:4px}
+.vs-rail span{height:4px;background:var(--x-line);border-radius:3px;flex:1}
+.vs-rail span[data-check]{background:var(--vx-accent)}
+.vs-buttons{margin-top:11px}
+.vs-buttons button,.vs-manual button{
+  border-radius:10px;flex:1;min-height:34px;justify-content:center;font-size:12px;font-weight:640;background:var(--x-line);
+}
+.vs-buttons button:last-child,.vs-shell .vs-manual button{background:var(--vx-accent);color:var(--vx-against);flex:1.5}
+.vs-review{justify-content:center;font-size:15px;gap:10px;background:var(--vx-soft);color:var(--vx-ink);min-height:76px;border-radius:12px}
+.vs-review span{font-weight:670}
+.vs-wheel{justify-content:space-between}
+.vs-wheel>div:first-child{flex:1}
+.vs-wheel>div:first-child small{margin-top:5px}
+.vs-wheel>div+div{width:50%;text-align:center;font-variant-numeric:tabular-nums}
+.vs-wheel button,.vs-wheel b{width:100%;display:flex;align-items:center;gap:7px;justify-content:center;min-height:32px}
+.vs-wheel b{font-size:19px;font-weight:730;color:var(--vx-ink);background:var(--vx-soft);border-radius:11px;animation:vx-lift .2s ease both}
+.vs-wheel button{color:var(--x-sub)}
+.vs-shell .vs-manual{align-items:flex-end;margin-top:10px}
+.vs-manual label{min-width:0;display:block;flex:2;font-size:11px;font-weight:540}
+.vs-manual input{display:block;height:34px;margin-top:4px;border:1px solid var(--x-line);font-size:14px;line-height:1;padding:5px 8px;border-radius:10px;width:100%}
+.vx .vs-error{color:#ce452f;margin-top:9px;font-size:12px}
+.vx[data-compact] .vs-calendar button{height:15px;font-size:11px}
+.vx[data-compact] .vs-shell{padding:6px 10px}
+.vx[data-compact] .vs-nav button{height:18px;min-height:18px}
+.vx[data-compact] .vs-plan button{min-height:12px}
+.vx[data-compact] .vs-summary,.vx[data-compact] .vs-rail{margin:4px 0}
+.vx[data-compact] .vs-plan,.vx[data-compact] .vs-calendar{margin-top:2px;row-gap:1px}
+.vx[data-compact] .vs-plan>small{display:flex;justify-content:center;align-items:center;gap:1px}
+.vx[data-compact] .vs-buttons{margin-top:6px}

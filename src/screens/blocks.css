@@ -1,0 +1,17 @@
+.ph-frame.ph-app .ph-scroll{padding:0;gap:0;overflow-x:hidden;min-height:0}
+.ph-app .ph-stats{margin-bottom:3px}.ph-app .ph-line{margin:6px auto 8px}
+.ph-app.ph-edit .ph-el{outline-offset:-2px}.ph-app.ph-edit .ph-el[data-selected=true]:before{top:0;left:0}.ph-app.ph-edit .ph-el[data-selected=true]:after{bottom:0;right:0}
+.ph-app .ph-scroll>.ph-el:not([data-app=true]){padding:6px 15px}
+.ph-frame.ph-app .ph-scroll[data-live=true]{animation:sceneIn .29s cubic-bezier(.21,.74,.18,1)}
+@keyframes sceneIn{from{opacity:.33;transform:translateX(13px)}}
+.pk-tabbar{display:flex;align-items:center;width:100%;padding:5px 4px 0;flex-shrink:0;height:54px;background:var(--p-card);border-top:1px solid color-mix(in srgb,var(--p-ink) 9%,transparent)}
+.ph-frame .pk-tabbar button{flex:1;display:grid;place-items:center;gap:3px;font-size:10.5px;min-height:42px;align-content:center;font-weight:560;color:color-mix(in srgb,var(--p-ink) 65%,var(--p-card))}
+.ph-frame .pk-tabbar button[aria-current]{font-weight:770;color:var(--p-accent)}
+.ph-frame[data-night=true] .pk-tabbar button[aria-current]{color:color-mix(in srgb,var(--p-accent) 40%,white)}
+.pk-tabbar button[aria-current] svg{animation:tabTap .28s both}
+@keyframes tabTap{50%{transform:translateY(-2px) scale(1.18)}}
+.ph-frame .pk-block .xp-head b{font-size:var(--xp-size,inherit);font-weight:var(--xp-weight,750)}
+.ph-app:has(.pk-tabbar) .ph-line{box-shadow:0 4px 0 18px var(--p-card);position:relative;z-index:0}.ph-app:has(.pk-tabbar) .ph-line:after{content:'';background:var(--p-ink);height:4px;display:block;border-radius:4px}
+.pk-tabbar{z-index:1}
+.ph-app .ph-info{bottom:74px}
+.ph-app .pk-block{line-height:1.4}
