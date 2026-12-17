@@ -28,7 +28,7 @@ try{
     await p.reload()
     if(both)await click(q('[data-surface="both"]'))
     await p.getByLabel('서비스 아이디어').fill(txt)
-    await button('디자인 시작')
+    await button(live?'AI 없이 빠른 초안':'디자인 시작')
   }
   try{
     await make('빙하 두께를 기록하고 변화 추이를 그래프로 보고 대원들과 공유하는 앱')

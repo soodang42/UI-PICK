@@ -1,0 +1,103 @@
+import {useEffect,useRef,useState} from 'react'
+import {ArrowRight,LoaderCircle,Monitor,MonitorSmartphone,ShieldCheck,Smartphone} from 'lucide-react'
+import {Dialog} from '../Home'
+import {originalText} from '../intake/model'
+import {projectClosed,recommendationRequested} from '../ai/session'
+import type {Project} from '../types'
+import {validDesign,type Composition} from './schema'
+import {localComposition} from './local'
+import {Choices} from './Choices'
+
+type Status={available:boolean;token:string;model:string;compose:boolean;compose_max_krw:number;remaining_krw:number}
+const messages:Record<string,string>={
+ budget:'사용 가능한 예산이 부족해요.',missing_key:'서버에 AI 키가 연결되지 않았어요.',quota:'AI 사용 한도에 도달했어요.',
+ auth:'AI 키 설정을 확인해 주세요.',timeout:'응답을 기다리다 시간이 초과됐어요.',network:'AI 서버와 연결할 수 없어요.',
+ invalid_input:'개인정보나 코드가 포함됐는지 확인하고, 공개할 수 있는 문장만 선택해 주세요.',
+ output_limit:'시안이 길어져 끝까지 받지 못했어요. 핵심 기능을 먼저 적어 다시 시도해 주세요.',
+ missing_camera:'생성된 시안에 요청한 카메라가 빠졌어요.',excluded_camera:'제외한 카메라가 시안에 포함됐어요.',
+ target:'버튼과 화면이 올바르게 연결되지 않았어요.',repeat:'배치가 중복된 시안이 있어요.',
+ session:'서버가 다시 시작됐어요. 창을 닫고 다시 열어 주세요.',
+ schema:'AI가 보낸 화면 구성을 안전하게 열 수 없어요.'
+}
+function serverMessage(code:string){return messages[code]||'완성된 시안을 받지 못했어요. 다시 시도해 주세요.'}
+const requests={mode:'same-origin',redirect:'error',cache:'no-store'} as const
+const take=(text:string)=>Array.from(text).slice(0,6000).join('')
+type Props={p:Project;close:()=>void;apply:(next:Project)=>void;initial?:Composition;planBrief?:string}
+export function Composer({p,close,apply,initial,planBrief}:Props){
+ const [brief,edit]=useState(take(planBrief||originalText(p)))
+ const [status,connect]=useState<Status|null>()
+ const [working,busy]=useState(false)
+ const [issue,report]=useState('')
+ const [elapsed,count]=useState(0)
+ const [result,show]=useState<{draft:Composition;note?:string}|undefined>(initial?{draft:initial,note:'저장된 결과'}:undefined)
+ const controller=useRef<AbortController|undefined>(undefined)
+ const surface=p.surface||'app'
+ const Icon=surface==='web'?Monitor:surface==='both'?MonitorSmartphone:Smartphone
+ const n=Array.from(brief).length
+ const excerpt=brief.trim()
+ const fromFile=location.protocol==='file:'
+ useEffect(()=>{
+  if(fromFile||initial){connect(null);return}
+  const ctl=new AbortController()
+  const timeout=setTimeout(()=>ctl.abort(),5000)
+  fetch('/api/status',{...requests,signal:ctl.signal}).then(r=>r.ok?r.json():null)
+   .then(s=>connect(s?.compose&&s?.token?s:null)).catch(()=>connect(null)).finally(()=>clearTimeout(timeout))
+  return ()=>{clearTimeout(timeout);ctl.abort();controller.current?.abort()}
+ },[])
+ useEffect(()=>{
+  if(!working)return
+  const start=Date.now()
+  const timer=setInterval(()=>count(Math.floor((Date.now()-start)/1000)),500)
+  return ()=>clearInterval(timer)
+ },[working])
+ function leave(){
+  controller.current?.abort()
+  projectClosed(p.id)
+  close()
+ }
+ async function create(){
+  if(!status?.available||!excerpt||n>6000||controller.current)return
+  const ctl=controller.current=new AbortController()
+  busy(true);report('');count(0);recommendationRequested(p.id,status.token)
+  const timeout=setTimeout(()=>ctl.abort(),59000)
+  try{
+   const response=await fetch('/api/compose',{...requests,method:'POST',signal:ctl.signal,
+    headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
+    body:JSON.stringify({text:excerpt,project_id:p.id,surface,consent:true})})
+   const data=await response.json()
+   if(ctl.signal.aborted)return
+   if(typeof data.remaining_krw==='number')connect({...status,remaining_krw:data.remaining_krw})
+   const cost=typeof data.cost_krw==='number'?'약 '+data.cost_krw.toFixed(2)+'원':''
+   if(!response.ok||data.mode!=='ai'||data.source!=='ai'||!validDesign(data.design)){
+    report(serverMessage(data.error||'schema')+(cost?' 이번 요청 '+cost:''));return
+   }
+   show({draft:{design:data.design,index:0,origin:'ai',model:status.model,prompt:excerpt},note:cost})
+  }catch{report(serverMessage(ctl.signal.aborted?'timeout':'network'))}
+  finally{clearTimeout(timeout);controller.current=undefined;busy(false)}
+ }
+ const textForLocal=brief===take(originalText(p))?p.idea:excerpt||p.idea
+ if(result)return <Choices p={p} draft={result.draft} note={result.note} close={leave} revise={()=>{report('');show(undefined)}} apply={apply}/>
+ const canPay=!!status?.available&&(status.compose_max_krw??0)<=status.remaining_krw
+ return <Dialog title={working?'AI가 시안을 설계하고 있어요':'디자인 요청 확인'} width={605} close={leave}>
+  <section className="co-compose">
+   <div className="co-summary"><Icon size={17}/>{{app:'앱',web:'웹사이트',both:'앱 + 웹사이트'}[surface]}<span>{working?status?.model:'요청에 맞춰 화면과 배치를 새로 설계해요.'}</span></div>
+   {working?<div className="co-wait" role="status"><LoaderCircle size={32}/><b>AI 응답을 기다리는 중 · {elapsed}초</b>
+     <span>{excerpt.slice(0,120)}</span><small>창을 닫아도 이미 보낸 요청에는 비용이 들 수 있어요.</small>
+    </div>:<>
+    <textarea aria-label="AI에 보낼 요청" value={brief} onChange={e=>edit(e.target.value)} placeholder="공개해도 되는 내용만 입력해 주세요."/>
+    <div className="co-extras">{p.attachments?.map((a,i)=><button key={i} onClick={()=>edit(take([brief,a.text].filter(Boolean).join('\n\n')))}>+ {a.name} 내용 넣기</button>)}
+      <small>{n.toLocaleString('ko-KR')} / 6,000자</small></div>
+    {(n>6000||Array.from(planBrief||p.idea).length>6000)&&<small>원문은 프로젝트에 보존돼요. 한 번에 보낼 부분을 6,000자까지 골라 주세요.</small>}
+    {status===undefined?<p role="status">AI 연결 확인 중…</p>:!canPay?<p role="alert">{status?serverMessage(status.model?'budget':'missing_key'):fromFile?'HTML 파일은 오프라인용이에요. AI를 사용하려면 UI PICK 서버에서 열어 주세요.':'AI 생성 서버가 연결되지 않았어요. UI PICK 서버에서 열어 주세요.'} 자동으로 다른 시안을 만들지 않아요.</p>:
+    <div className="co-privacy"><ShieldCheck size={19}/><span><b>{status!.model} · 1회 최대 약 {status!.compose_max_krw}원</b>
+     위 문구와 제작 대상만 AI에 보내요. 첨부 파일은 직접 넣은 부분만 포함돼요. 카메라 영상은 전송하지 않아요.</span></div>}
+    {status===null&&location.origin!=='http://127.0.0.1:8765'&&<a href="http://127.0.0.1:8765/" target="_blank" rel="noreferrer">이 PC의 AI 서버에서 열기 ↗</a>}
+    {issue&&<p role="alert">{issue}</p>}
+    <footer>
+     <button className="btn" onClick={()=>{projectClosed(p.id);show({draft:{design:localComposition(textForLocal,surface),origin:'local',index:0}})}}>기기에서만 조합</button>
+     <button className="btn primary" disabled={!canPay||!excerpt||n>6000} onClick={create}>AI로 시안 만들기<ArrowRight size={17}/></button>
+    </footer>
+   </>}
+  </section>
+ </Dialog>
+}

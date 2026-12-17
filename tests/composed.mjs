@@ -1,0 +1,106 @@
+// End-to-end generation against the isolated provider transport, never the real endpoint.
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import {spawn} from 'node:child_process'
+import {mkdir} from 'node:fs/promises'
+import {setTimeout as delay} from 'node:timers/promises'
+import {pathToFileURL} from 'node:url'
+
+const python=process.env.TEST_PYTHON||(process.platform==='win32'?'.local/day3env/Scripts/python.exe':'python3')
+const origin='http://127.0.0.1:18767'
+const server=spawn(python,['-B','-m','server.tests.local_http','--compose'],{stdio:'inherit',windowsHide:true})
+let browser
+try{
+ await mkdir('.local/qa',{recursive:true})
+ for(let i=0;i<55;i++){
+  await delay(200)
+  if(server.exitCode!==null)throw Error('fixture unavailable')
+  if(await fetch(origin+'/api/status').then(r=>r.ok).catch(()=>false))break
+ }
+ assert.equal(server.exitCode,null)
+ browser=await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
+ for(const [width,surface] of [[1370,'web'],[1240,'both'],[390,'app'],[320,'web']]){
+  const page=await browser.newPage({viewport:{width,height:860},reducedMotion:'reduce'})
+  page.setDefaultTimeout(6000)
+  const errors=[],calls=[]
+  const q=s=>page.locator(s)
+  const btn=(name,scope=page)=>scope.getByRole('button',{name,exact:true})
+  const snap=async k=>{await page.screenshot({path:'.local/qa/compose-'+width+'-'+k+'.png'})
+   const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('dialog[open],.co-compose,.cg-grid,.cg-try,.cg-window .wb-site,.cg .ph-scroll')].filter(e=>e.scrollWidth>e.clientWidth+3).map(e=>[e.className,e.clientWidth,e.scrollWidth]))
+   assert.deepEqual(overflow,[],k+' '+JSON.stringify(overflow))
+  }
+  page.on('pageerror',e=>errors.push(String(e)))
+  page.on('request',r=>{
+   if(!r.url().startsWith(origin+'/'))errors.push(r.url().slice(0,60))
+   if(r.url()===origin+'/api/compose')calls.push(r.postDataJSON())
+  })
+  await page.goto(origin)
+  const brief='친구랑 캠을 키고 공부하는 열품타 같은 '+(surface==='web'?'웹':surface==='app'?'앱':'앱과 웹')+'을 만들고 싶어'
+  await q('.ip-write textarea').fill(brief)
+  assert.equal(await q('.ip-surfaces [aria-pressed=true]').getAttribute('data-surface'),surface)
+  await btn('디자인 시작').click()
+  await q('.co-privacy').waitFor()
+  await snap('confirm')
+  assert.equal(calls.length,0)
+  await btn('AI로 시안 만들기').click()
+  await q('.co-gallery .cg-grid').waitFor()
+  assert.equal(calls.length,1)
+  assert.deepEqual(calls[0],{project_id:calls[0].project_id,surface,consent:true,text:brief})
+  assert.equal(await q('.cg-grid article[data-current]').count(),3)
+  await snap('compare')
+  if(surface==='both'){
+   await btn('웹',q('.cg-switch')).click()
+   await q('.cg-grid .wb-site').first().waitFor()
+   await btn('앱',q('.cg-switch')).click()
+  }
+  await q('.cg-hit').first().click()
+  const box=q('.cg-try')
+  await btn('그림으로 체험',box).click()
+  await btn('체험 종료',box).click()
+  await btn('시작',box).click()
+  await btn('일시정지',box).click()
+  if(width===1370){
+   await btn('캠 켜기',box).click()
+   await btn('캠 끄기',box).waitFor()
+   await btn('캠 끄기',box).click()
+  }
+  await snap('live')
+  await btn('친구 더 부르기',box).click()
+  await btn('집중실로 돌아가기',box).click()
+  await btn('이걸로 시작',box).click()
+  await q(surface==='web'?'.wb-editor':'.ph-edit').first().waitFor()
+  await snap('edited')
+  await page.reload()
+  await q('[data-composed] .co-block[data-kind=camera]').first().waitFor()
+  const p=await page.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0])
+  assert.equal(p.composed.origin,'ai')
+  assert.equal(p.name,'나란서재')
+  await q('.u-current').click()
+  await btn('AI로 새 시안 만들기').click()
+  await q('.co-privacy').waitFor()
+  assert.equal(await q('.co-compose textarea').inputValue(),brief)
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects')).length),1)
+  assert.equal(calls.length,1)
+  assert.deepEqual(errors,[])
+  await page.close()
+  console.log(surface,width,'ok')
+ }
+ const offline=await browser.newPage()
+ await offline.goto(pathToFileURL('dist/index.html').href)
+ await offline.locator('.ip-write textarea').fill('친구랑 캠 키고 공부하는 웹')
+ await offline.getByRole('button',{name:'디자인 시작',exact:true}).click()
+ await offline.locator('.co-gallery').waitFor({timeout:5000})
+ assert.match(await offline.locator('.co-gallery').innerText(),/로컬 조합/)
+ const failure=await browser.newPage()
+ await failure.route('**/api/compose',r=>r.fulfill({json:{error:'missing_camera',design:null,mode:'rules'}}))
+ await failure.goto(origin)
+ await failure.locator('.ip-write textarea').fill('친구랑 카메라 켜고 공부')
+ await failure.getByRole('button',{name:'디자인 시작',exact:true}).click()
+ await failure.getByRole('button',{name:'AI로 시안 만들기',exact:true}).click()
+ await failure.getByText(/카메라가 빠졌어요/).waitFor({timeout:5000})
+ assert.equal(await failure.locator('.cg-grid').count(),0)
+ await failure.getByRole('button',{name:'기기에서만 조합'}).click()
+ await failure.locator('.co-gallery').waitFor({timeout:5000})
+ assert.match(await failure.locator('.co-gallery').innerText(),/로컬 조합/)
+ console.log('offline and no silent fallback ok')
+}finally{if(browser)await browser.close();server.kill()}

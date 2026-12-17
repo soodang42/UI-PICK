@@ -6,6 +6,9 @@ import {
   House, Layers, Lock, MapPin, Package, Pencil, Plus, ReceiptText, ShoppingCart, Sparkles
 } from 'lucide-react'
 import type {Project, WebDesign, WebLayout, WebPage} from '../types'
+import {BuiltBlock} from '../composed/Block'
+import {generated} from '../composed/schema'
+import {compositionVars,selectedVariant} from '../composed/generate'
 import {buttonText, patternName, WebPattern} from './WebPattern'
 import {webAction} from '../planning/access'
 import {isQuestBlock} from '../quest/generate'
@@ -91,6 +94,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
     if(current)rail.scrollLeft=current.offsetLeft-(rail.clientWidth-current.offsetWidth)/2
   },[concept,page.id,layout.width])
   const style={
+    ...compositionVars(p),
     '--accent':p.design.accent,
     '--ws-ink':concept?ink(p.design.accent,dark):undefined,
     '--gutter':layout.gutter+'px',
@@ -127,7 +131,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
         }
       }
       return <article key={s.id} data-web-section={s.id} data-type={s.kind} data-align={s.align} data-open-card={ActionMark?'yes':undefined}
-        data-ws-kind={skin?(quest?s.pattern?.tag:s.kind):undefined}
+        data-co-span={generated(s.pattern)?.span} data-ws-kind={skin?(quest?s.pattern?.tag:s.kind):undefined}
         data-copy={copy} data-locked={!!s.locked} aria-label={s.pattern?s.title||patternName(s.pattern):undefined}
         style={{'--accent':accent,'--button-text':contrast(accent),'--ws-ink':skin?ink(accent,dark):undefined} as CSSProperties}
         role={running?undefined:'button'} tabIndex={running?undefined:0} aria-pressed={running?undefined:active}
@@ -155,7 +159,9 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
           {button&&(running?<button className="wb-site-cta" onClick={follow}>{button}<ArrowRight size={20}/></button>:
             <span className="wb-site-cta" data-wb-field="button">{button}<ArrowUpRight size={20}/></span>)}
         </div>}
-        {s.pattern&&(s.pattern.tag==='avatar'&&s.pattern.type==='card'&&p.avatar?<div className="av-piece"><Avatar spec={p.avatar}/></div>:
+        {s.pattern&&(generated(s.pattern)?<div className="co-inline" style={{zoom:(s.pattern.style?.scale||100)/100}}>
+          <BuiltBlock el={s.pattern} p={p} live={running} accent={accent} move={s.target?()=>navigate(s.target!,s.id):undefined}/>
+        </div>:s.pattern.tag==='avatar'&&s.pattern.type==='card'&&p.avatar?<div className="av-piece"><Avatar spec={p.avatar}/></div>:
           tool?<div className="wb-quest" inert={!running}><OpenTool kind={tool} subject={s.pattern.label} sessionId={p.id} live={running} accent={s.pattern.style?.bg||accent}/></div>:
           isNicheBlock(view,s.pattern)?<div className="wb-quest" inert={!running}><Niche p={view} el={s.pattern} live={running}/></div>:
           isDeliveryBlock(view,s.pattern)?<div className="wb-quest" inert={!running}><Delivery p={view} el={s.pattern} live={running}/></div>:quest?
@@ -170,7 +176,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
     })}
   </>
   return <div className="wb-site" data-viewport={web.viewport} style={style} data-ow={!concept&&page.id==='plan-web-a-home'?openLayout(open):undefined}
-    data-ws={concept} data-ws-wide={concept&&layout.width>=1024||undefined}
+    data-composed={selectedVariant(p)?.nav} data-ws={concept} data-ws-wide={concept&&layout.width>=1024||undefined}
     data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion}>
     <header>
       <button className="wb-wordmark" onClick={()=>navigate(web.pages[0].id)}>
@@ -183,6 +189,6 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
         </button>
       })}</nav>
     </header>
-    {concept?<div className="ws-page">{content}</div>:content}
+    {p.composed?<div className="co-page" key={page.id}>{content}</div>:concept?<div className="ws-page">{content}</div>:content}
   </div>
 }

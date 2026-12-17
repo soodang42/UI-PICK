@@ -8,8 +8,9 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .contracts import Finish, Request
 from .keys import ROOT
-from .service import Service
+from .service import Service, compose_max_krw
 from .planning import Analysis
+from .composition import Compose
 
 
 def create_app(service=None):
@@ -55,7 +56,8 @@ def create_app(service=None):
         model = service.model()
         ledger = service.budget.status()
         return {"available": bool(model) and ledger["remaining_krw"] > 0,
-                "token": nonce, "model": model, **ledger}
+                "token": nonce, "model": model, "compose": True,
+                "compose_max_krw": compose_max_krw(model), **ledger}
 
     @app.post("/api/recommend")
     def recommend(req: Request):
@@ -63,6 +65,10 @@ def create_app(service=None):
 
     @app.post("/api/analyze")
     def analyze(req: Analysis):
+        return service.run(req, service.model())
+
+    @app.post("/api/compose")
+    def compose(req: Compose):
         return service.run(req, service.model())
 
     @app.post("/api/session/finish")

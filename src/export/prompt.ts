@@ -1,4 +1,5 @@
 import {introduction} from '../intake/model'
+import {generated} from '../composed/schema'
 import {gapNotes} from '../gaps/checks'
 import {cardOption} from '../screens/blocks'
 import {partNames} from '../screens/cards/partNames'
@@ -116,7 +117,7 @@ function webSections(p:Project):Section[] {
       const dest=web.pages.find(page=>page.id===section.target)
       return [
         sectionNames[section.kind], section.id, section.title, section.body,
-        section.pattern && [section.pattern.type,elementDetail(section.pattern,p)].join(' · '),
+        section.pattern && [generated(section.pattern)?.kind??section.pattern.type,elementDetail(section.pattern,p)].join(' · '),
         section.button && '버튼 ‘'+section.button+'’',
         section.target && (dest ? '이동 → '+dest.name+' ('+dest.id+')' : '연결 대상 확인 필요'),
         section.align && (section.align==='left'?'왼쪽 정렬':'가운데 정렬'),
@@ -151,6 +152,7 @@ function partDetails(el: El) {
 }
 
 function elementDetail(el: El, p: Project) {
+  const block=generated(el)
   const target = p.screens.find(s => s.id === el.target)
   const component = items.find(item => item.id === el.type) || extras.find(item=>item.id===el.type)
   const scene=getScene(el.type.split('-').slice(0,2).join('-'))
@@ -168,6 +170,9 @@ function elementDetail(el: El, p: Project) {
   const s = el.style || {}
   const o=el.overlay
   const tokens = [
+    block&&(block.span==='half'?'넓은 화면에서 나란히':'한 줄 전체'),
+    block&&block.kind!=='button'&&block.items.join(' / '),
+    block?.kind==='camera'&&'사용자가 직접 켜면 내 기기에서 영상만 미리 보고, 화면을 벗어나면 카메라를 해제한다. 가상 참여자와 실제 사용자를 구분한다.',
     !scene && el.variant && '형태 ' + el.variant,
     el.placement && '배치 ' + el.placement,
     s.x != null && 'X ' + s.x,
@@ -195,7 +200,7 @@ function elementDetail(el: El, p: Project) {
     ...partDetails(el),
   ].filter(Boolean)
   const label=el.type==='status'&&p.kind==='pet'&&p.booking?p.booking.date+' · '+p.booking.time:el.label
-  return [label, name, action, ...tokens].filter(Boolean).join(' · ')
+  return [label, block?.kind??name, block&&el.action==='demo'?'요소 자체 동작':action, ...tokens].filter(Boolean).join(' · ')
 }
 
 function appSections(p:Project,roleName:(id:Actor)=>string):Section[] {

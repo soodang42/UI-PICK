@@ -1,3 +1,6 @@
+import {BuiltBlock} from './composed/Block'
+import {generated} from './composed/schema'
+import {compositionVars,selectedVariant} from './composed/generate'
 import {isButton} from './triggers'
 import {ConceptTitle} from './concepts/Headers'
 import {isQuestBlock} from './quest/generate'
@@ -158,6 +161,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  const conceptHome=!!p.concept&&screen.id===plannedHome
  const homeLayout=open&&plannedHome===screen.id?openLayout(open):undefined
  function render(el:El){
+  if(generated(el))return <BuiltBlock p={p} el={el} live={live} move={el.target||el.overlay||el.action!=='demo'?()=>el.action==='navigate'&&el.target&&!el.overlay?openPage(el.target):act(el):undefined}/>
   if(synced&&el.type==='hero'&&el.label===baseData.item)el={...el,label:synced.item}
   if(synced&&el.type==='detail'&&el.label===baseData.detail)el={...el,label:synced.detail}
   const s=el.style||{}
@@ -212,9 +216,12 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  return <div data-screen={screen.id} data-trial={trial} className={'ph-frame ph-'+mode+(scene?' ph-app':'')+(p.device==='Android'?' ph-android':'')} data-look={p.design.shape} data-night={p.design.dark}
    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion} data-plan-home={plannedHome===screen.id||undefined}
    data-concept={p.concept} data-oh={p.concept?undefined:homeLayout} data-open={open?'yes':undefined}
-   style={p.taste?{...style,'--taste-gap':p.taste.spacing+'px'} as CSSProperties:style}>
+   data-composed={selectedVariant(p)?.nav} style={{...style,...compositionVars(p),...(p.taste?{'--taste-gap':p.taste.spacing+'px'}:{})} as CSSProperties}>
+   {p.composed&&<div className="co-nav"><b><i/>{p.name}</b>
+    <nav>{p.screens.map(x=><button key={x.id} aria-current={x.id===screen.id?'page':undefined} onClick={()=>live?openPage(x.id):onPage?.(x.id)}>{x.name}</button>)}</nav>
+   </div>}
    <div className="ph-stats"><b>9:41</b><i/><span><Signal size={14} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={19}/></span></div>
-   {!scene&&<div className="ph-nav">{(plannedHome?screen.id!==plannedHome&&!isSignIn(screen):(screen.id!=='home'||inKit)&&actor!=='admin')?<button aria-label="처음 화면" onClick={()=>onPage?.(plannedHome||(screen.id==='home'&&inKit?'app-feed':'home'))}><ChevronLeft size={19}/></button>:quest?<Sprout size={20}/>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'||quest&&screen.id===plannedHome?p.name:screen.name}</b>
+   {!scene&&!p.composed&&<div className="ph-nav">{(plannedHome?screen.id!==plannedHome&&!isSignIn(screen):(screen.id!=='home'||inKit)&&actor!=='admin')?<button aria-label="처음 화면" onClick={()=>onPage?.(plannedHome||(screen.id==='home'&&inKit?'app-feed':'home'))}><ChevronLeft size={19}/></button>:quest?<Sprout size={20}/>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'||quest&&screen.id===plannedHome?p.name:screen.name}</b>
      {live&&screen.id==='home'?<button aria-label="관심 표시" onClick={()=>{setSaved(!saved);setInfo(saved?'관심 표시를 해제했어요.':'관심 목록에 추가했어요.')}}><Heart size={19} fill={saved?'currentColor':'none'}/></button>:quest?null:<Sparkles size={18}/>}</div>}
    <div key={screen.id} data-live={live} ref={body} className="ph-scroll" data-dragging={!!drag} onClick={e=>{if(edit&&selected&&e.target===e.currentTarget)onSelect?.('')}} onDragOver={e=>{if(edit)e.preventDefault()}} onDrop={e=>{e.preventDefault();onMove?.(e.dataTransfer.getData('text/plain'),screen.elements.length);setHover(-1)}}>
     {trial&&trial!=='기본'&&trial!=='글자 확대'&&trial!=='긴 한글'&&<div className="ph-trial" role="status">{{'빈 결과':'표시할 항목이 없습니다.','로딩':'불러오는 중…','입력 오류':'필수 정보를 입력해 주세요.','성공':'저장했어요.','품절':'마감 · 남은 수량 0','비활성화':'지금은 신청할 수 없어요.'}[trial]}</div>}
@@ -224,7 +231,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
      const size=(el.style?.scale??100)/100
      const width=(el.style?.width??100)*Math.min(1,size)
      return <div key={el.id+mode+el.type} className={'ph-el'+(hover===i?' ph-drop':hover===i+.5?' ph-drop-end':'')} style={{width:width+'%',left:drag?.id===el.id?drag.x:el.style?.x,marginTop:drag?.id===el.id?drag.y:el.zone==='top'||el.zone==='bottom'?undefined:el.style?.y,zIndex:selected===el.id?4:undefined}}
-      data-part-active={!!partEdit(el)?.active} data-app={el.type.startsWith('app-')} data-zone={drag?.id===el.id?'body':el.zone} data-ghost={ghost===el.id} data-element={el.id} data-selected={edit&&selected===el.id} data-effect={el.style?.motion}
+      data-co-span={generated(el)?.span} data-part-active={!!partEdit(el)?.active} data-app={el.type.startsWith('app-')} data-zone={drag?.id===el.id?'body':el.zone} data-ghost={ghost===el.id} data-element={el.id} data-selected={edit&&selected===el.id} data-effect={el.style?.motion}
       onPointerDown={e=>{
        if(!edit||!free||el.locked||!e.isPrimary||e.button!==0||e.pointerType==='touch'&&selected!==el.id)return
        const b=body.current!

@@ -17,7 +17,7 @@ import {Customize} from '../open/Presentation'
 export const hasServer=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)
 const sources={typed:'내 설명',answer:'직접 결정',file:'첨부 문서',rule:'기본 제안',ai:'AI 제안'}
 const views=['기획 확인','질문에 답하기','디자인 취향']
-type Props={p:Project;existing:boolean;close:()=>void;save:(plan:Planning,taste:Taste|undefined,measured:boolean)=>void}
+type Props={p:Project;existing:boolean;close:()=>void;save:(plan:Planning,taste:Taste|undefined,measured:boolean,generate?:boolean)=>void}
 const messages:Record<string,string>={
   invalid_input:'전화번호, 이메일 주소, 코드 등을 지우고 다시 시도해 주세요.',
   quota:'이 모델의 이용 한도에 도달했어요.',budget:'이 PC에서 정한 예산을 모두 사용했어요.',
@@ -118,10 +118,10 @@ export function Planner({p,existing,close,save}:Props){
     if(plan.items.some(i=>i.text===newText.trim())){note('이미 정리한 내용이에요.');return}
     set({...plan,items:[...plan.items,item(kind,newText.trim(),'answer')]});add('');note('')
   }
-  const apply=()=>{
+  const apply=(generate=false)=>{
     if(newText.trim()){note('작성한 조건을 추가하거나 비워 주세요.');page(0);return}
     const deferred=pending.map(q=>q.topic)
-    save({...plan,items:plan.items.map(i=>({...i,text:i.text.trim()})),deferred},taste,measured.current)
+    save({...plan,items:plan.items.map(i=>({...i,text:i.text.trim()})),deferred},taste,measured.current,generate)
   }
   const names=new Map([...p.screens,...p.web?.pages||[]].map(s=>[s.id,s.name]))
   const active=plan.items.filter(i=>i.status!=='excluded')
@@ -227,7 +227,8 @@ export function Planner({p,existing,close,save}:Props){
       </div>}
       </div>
       <footer className="pl-bottom"><span><FileText size={15}/>{confirmed.length}개 반영{pending.length?' · '+pending.length+'개 미결정':''}</span>
-        <button className={'btn'+(tab<2?' ghost':' primary')} onClick={apply} disabled={!confirmed.length||active.some(i=>!i.text.trim())}>{existing?'설계에 반영':'이대로 만들기'}</button>
+        <button className={'btn'+(tab<2||!existing&&hasServer?' ghost':' primary')} title={!existing?'기기에서만 초안 만들기':undefined} onClick={()=>apply()} disabled={!confirmed.length||active.some(i=>!i.text.trim())}>{existing?'설계에 반영':'이대로 만들기'}</button>
+        {!existing&&hasServer&&tab===2&&<button className="btn primary" onClick={()=>apply(true)} disabled={!confirmed.length||active.some(i=>!i.text.trim())}>AI로 시안 만들기</button>}
         {tab<2&&<button className="btn primary" onClick={()=>page(tab===0&&!questions.length?2:tab+1)}>{tab===0&&questions.length?'질문 확인':'취향 선택'}<ArrowRight size={16}/></button>}
       </footer>
     </div>

@@ -1,0 +1,192 @@
+/* The preview has its own viewport. All breakpoints refer to its content,
+   independently of the editor size or the user's zoom level. */
+:is(.ph-frame,.wb-site)[data-composed]{
+  --co-wash:color-mix(in srgb,var(--co-accent) 9%,var(--co-bg));
+  --co-nav-r:clamp(5px,var(--co-r),15px);
+  color:var(--co-ink);background:var(--co-bg);font-family:var(--co-font);
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+:is(.ph-frame,.wb-site)[data-composed] :is(.co-nav,.wb-wordmark){
+  color:var(--co-ink);font-weight:800;letter-spacing:-.05em;
+}
+:is(.ph-frame,.wb-site)[data-composed] :is(.co-nav>b,.wb-wordmark)>i{
+  flex:none;display:block;position:relative;width:1.06em;height:1.06em;
+  background:var(--co-accent);border-radius:40% 40% 40% 12%;transform:none;
+}
+:is(.ph-frame,.wb-site)[data-composed] :is(.co-nav>b,.wb-wordmark)>i::after{
+  content:'';position:absolute;inset:21%;border:solid currentColor;
+  color:var(--co-on);border-width:0 0 .13em .13em;transform:rotate(-45deg);
+  width:56%;height:32%;top:23%;border-bottom-left-radius:20%;
+}
+:is(.ph-frame,.wb-site)[data-composed] > :where(header,.co-nav) > nav{
+  min-width:0;display:flex;gap:4px;align-items:center;max-width:100%;
+  scrollbar-width:thin;scrollbar-color:var(--co-line) transparent;
+}
+:is(.ph-frame,.wb-site)[data-composed] > :where(header,.co-nav) > nav button{
+  text-align:center;font-size:inherit;letter-spacing:-.03em;line-height:1.3;
+  color:var(--co-muted);font-weight:560;min-width:0;white-space:normal;
+  border-radius:var(--co-nav-r);padding:.68em .96em;
+}
+:is(.ph-frame,.wb-site)[data-composed] > :where(header,.co-nav) > nav button:hover{
+  color:var(--co-ink);background:var(--co-wash);
+}
+:is(.ph-frame,.wb-site)[data-composed] > :where(header,.co-nav) > nav button[aria-current]{
+  font-weight:740;background:var(--co-accent);color:var(--co-on);
+}
+:is(.ph-frame,.wb-site)[data-composed] > :is(header,.co-nav) > nav button:focus-visible{
+  outline:2px solid currentColor;outline-offset:-3px;
+}
+:is(.ph-frame,.wb-site)[data-composed=tabs] > :is(header,.co-nav) > nav{
+  background:var(--co-card);border-radius:calc(var(--co-nav-r) + 4px);
+  padding:4px;box-shadow:inset 0 0 0 1px var(--co-line);
+}
+:is(.ph-frame,.wb-site)[data-composed=tabs] :is(.co-nav>b,.wb-wordmark)>i{border-radius:50%}
+:is(.ph-frame,.wb-site)[data-composed=tabs] :is(.co-nav>b,.wb-wordmark)>i::after{
+  border-radius:50%;border:.12em solid var(--co-on);transform:none;box-sizing:border-box;
+  height:56%;inset:22%;
+}
+
+/* The status bar, title and home indicator never overlap the scroll area. */
+.ph-frame[data-composed]>.ph-stats{order:-2;flex:none}
+.ph-frame[data-composed]>.ph-line{order:2;background:var(--co-ink)}
+.ph-frame[data-composed]>.co-nav{display:contents}
+.ph-frame[data-composed]>.co-nav>b{
+  order:-1;display:flex;align-items:center;gap:7px;flex:none;
+  margin:7px 15px 10px;line-height:1.2;font-size:19px;font-weight:800;
+}
+.ph-frame[data-composed]>.co-nav>nav{
+  order:-1;flex:none;font-size:12px;margin:0 12px;align-items:stretch;
+  gap:2px;
+}
+.ph-frame[data-composed]>.co-nav>nav button{
+  flex:1 1 0;padding:7px 3px;min-height:32px;
+}
+.ph-frame[data-composed=tabs]>.co-nav>b{justify-content:center}
+.ph-frame[data-composed=rail]>.co-nav>nav{border-bottom:1px solid var(--co-line)}
+.ph-frame[data-composed=rail]>.co-nav>nav button{
+  border-radius:6px 6px 0 0;position:relative;
+}
+.ph-frame[data-composed=rail]>.co-nav>nav button[aria-current]{
+  color:var(--co-ink);background:none;box-shadow:inset 0 -3px var(--co-accent);
+}
+.ph-frame[data-composed=bar]>.co-nav>nav{
+  order:1;background:var(--co-card);padding:5px;margin:0 10px;
+  border:1px solid var(--co-line);border-radius:calc(var(--co-nav-r) + 5px);
+  box-shadow:0 -6px 18px color-mix(in srgb,var(--co-ink) 4%,transparent);
+}
+.ph-frame[data-composed=bar]>.co-nav>b{margin-bottom:1px}
+.ph-frame[data-composed]>.ph-scroll{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;
+  padding:11px 12px 18px;gap:10px;min-height:0;
+}
+.ph-frame[data-composed]>.ph-scroll>*{grid-column:1/-1;min-width:0}
+.ph-frame[data-composed]>.ph-scroll>.ph-el{justify-self:center;align-self:start}
+/* Split only adjacent compact actions. A timer or a camera always has
+   enough room even when a desktop composition is opened on a phone. */
+.ph-frame[data-composed]>.ph-scroll>:is(
+  [data-co-span=half]:has(.co-block:is([data-kind=button],[data-kind=text],[data-kind=photo])):has(+ [data-co-span=half] .co-block:is([data-kind=button],[data-kind=text],[data-kind=photo])),
+  [data-co-span=half]:has(.co-block:is([data-kind=button],[data-kind=text],[data-kind=photo])) + [data-co-span=half]:has(.co-block:is([data-kind=button],[data-kind=text],[data-kind=photo]))
+){grid-column:auto}
+
+/* One grid handles desktop, tablet and phone width website previews. */
+.wb-site[data-composed]{
+  container:co-site / inline-size;display:grid;grid-template-columns:auto minmax(0,1fr);
+  align-items:start;--co-page-gap:clamp(12px,1.6cqw,24px);
+}
+.wb-site[data-composed]>header,.wb-site[data-composed]>.co-page{grid-column:1/-1;min-width:0}
+.wb-site[data-composed]>header{
+  padding:clamp(15px,2cqw,28px) clamp(14px,3.2cqw,56px);
+  gap:clamp(12px,2.5cqw,34px);align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--co-line);background:var(--co-card);flex-wrap:wrap;
+}
+.wb-site[data-composed]>header>.wb-wordmark{
+  gap:.4em;font-size:clamp(21px,2.1cqw,30px);min-width:0;flex-shrink:0;
+}
+.wb-site[data-composed]>header>.wb-wordmark strong{font-weight:810;max-width:100%;min-width:0}
+.wb-site[data-composed]>header>nav{
+  font-size:clamp(14px,1.34cqw,18px);flex-wrap:wrap;
+  gap:clamp(4px,.5cqw,10px);flex:0 1 auto;
+}
+.wb-site[data-composed=tabs]>header{
+  flex-direction:column;gap:clamp(13px,1.5cqw,21px);
+  border-bottom:none;background:none;padding-bottom:0;
+}
+.wb-site[data-composed=tabs]>header>nav{justify-content:center}
+.wb-site[data-composed=tabs]>header>nav button{padding:.7em clamp(14px,2cqw,32px)}
+.wb-site[data-composed=bar]>header{
+  color:var(--co-on);background:var(--co-accent);border-bottom:none;
+}
+.wb-site[data-composed=bar]>header>.wb-wordmark,
+.wb-site[data-composed=bar]>header>nav button{color:var(--co-on)}
+.wb-site[data-composed=bar]>header>.wb-wordmark>i{background:var(--co-on);border-radius:25%}
+.wb-site[data-composed=bar]>header>.wb-wordmark>i::after{color:var(--co-accent)}
+.wb-site[data-composed=bar]>header>nav button:hover{background:color-mix(in srgb,var(--co-on) 12%,transparent)}
+.wb-site[data-composed=bar]>header>nav button[aria-current]{color:var(--co-accent);background:var(--co-on)}
+.wb-site[data-composed]>.co-page{
+  width:100%;max-width:1460px;margin-inline:auto;align-content:start;
+  padding:clamp(14px,2.8cqw,46px);display:grid;gap:var(--co-page-gap);
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.wb-site[data-composed]>.co-page>*{grid-column:1/-1;min-width:0}
+.wb-site[data-composed]>.co-page>article[data-co-span]{
+  min-height:0;display:block;padding:0;background:none;color:var(--co-ink);
+  border-radius:var(--co-r);text-align:left;
+}
+.wb-site[data-composed]>.co-page>article[data-co-span]>.wb-copy{
+  padding:clamp(10px,1.5cqw,24px);
+}
+.wb-site[data-composed]>.co-page>article[data-co-span]>.wb-copy p{color:var(--co-muted)}
+.wb-site[data-composed]>.co-page>article[data-co-span]>.co-inline{
+  min-width:0;width:100%;position:relative;isolation:isolate;
+}
+.wb-site[data-composed]>.co-page>article[data-co-span][role=button]>.co-inline{pointer-events:none}
+.wb-site[data-composed]>.co-page>article[data-co-span][role=button]:is(:hover,[aria-pressed=true]){
+  outline:2px solid #7595fe;outline-offset:3px;box-shadow:none;
+}
+.wb-site[data-composed]>.co-page>article[data-co-span][aria-pressed=true]{outline-color:#285aff}
+.wb-site[data-composed]>.co-page>article[data-co-span]>.wb-badge{
+  top:-9px;left:auto;right:-3px;border-radius:6px;z-index:1;
+  font:650 12px/1.2 Pretendard,sans-serif;pointer-events:none;padding:5px 8px;
+}
+@container co-site (min-width:650px){
+  .wb-site[data-composed]>.co-page>article[data-co-span=half]{grid-column:auto}
+  .wb-site[data-composed=rail]>.co-page:has(>article[data-co-span=half]:first-child .co-block[data-kind=camera]){
+    grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  }
+  /* When a tall preview runs beside several controls, stack those controls
+     without reserving an entire camera-height row for each short card. */
+  .wb-site[data-composed]>.co-page:has(>article:first-child .co-block[data-kind=camera]):has(>article[data-co-span=half]+article[data-co-span=half]+article[data-co-span=half]){
+    display:block;columns:2;
+    &>article{break-inside:avoid;margin-block-end:var(--co-page-gap)}
+    &>article:not([data-co-span=half]){column-span:all;margin-block-start:var(--co-page-gap)}
+    &>article:last-child{margin-block-end:0}
+  }
+}
+@container co-site (min-width:925px){
+  .wb-site[data-composed=rail]>header{
+    grid-area:1/1/2/2;align-self:stretch;align-items:stretch;
+    flex-direction:column;justify-content:flex-start;flex-wrap:nowrap;
+    width:clamp(182px,17cqw,254px);padding:clamp(22px,3.2cqw,46px) clamp(12px,1.4cqw,24px);
+    border-bottom:none;border-right:1px solid var(--co-line);
+  }
+  .wb-site[data-composed=rail]>header>.wb-wordmark{font-size:clamp(20px,1.9cqw,29px);padding-inline:6px}
+  .wb-site[data-composed=rail]>header>nav{
+    flex-direction:column;align-items:stretch;gap:6px;flex-wrap:nowrap;
+    position:sticky;top:14px;overflow:visible;
+  }
+  .wb-site[data-composed=rail]>header>nav button{
+    display:flex;align-items:center;gap:10px;text-align:left;padding:.86em .85em;
+  }
+  .wb-site[data-composed=rail]>header>nav button::before{
+    content:'';display:block;width:.48em;height:.48em;
+    border-radius:50%;box-shadow:0 0 0 1.5px currentColor;flex:none;
+  }
+  .wb-site[data-composed=rail]>header>nav button[aria-current]::before{background:currentColor}
+  .wb-site[data-composed=rail]>.co-page{grid-area:1/2/2/3}
+}
+@container co-site (max-width:649px){
+  .wb-site[data-composed]>header{gap:12px}
+  .wb-site[data-composed]>header>nav{width:100%;gap:3px;align-items:stretch}
+  .wb-site[data-composed]>header>nav button{padding:9px 7px;flex:1;min-width:min(58px,100%);font-size:13px}
+  .wb-site[data-composed]>.co-page{gap:12px}
+}

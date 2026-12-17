@@ -69,7 +69,7 @@ try{
       await page.goto(offline?url.href:'http://127.0.0.1:8777/')
       if(web)await q('[data-surface="web"]').click()
       await q('.ip-write textarea').fill('프로젝트 이름: 비공개자료\n나만의 일정 관리와 예약 서비스')
-      await button('디자인 시작').click()
+      await button(offline?'디자인 시작':'AI 없이 빠른 초안').click()
       await q(web?'.wb-editor':'.fl-board').waitFor()
       await library()
       assert.ok((await q('.pick-ai').innerText()).includes('기본 추천(규칙)'))

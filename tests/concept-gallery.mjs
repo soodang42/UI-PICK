@@ -31,7 +31,7 @@ try{
    await page.reload()
    await click(q('[data-surface='+surface+']'))
    await page.getByLabel('서비스 아이디어').fill(text)
-   await btn('시안 4개 보기')
+   await btn('기본 스타일 4개 보기')
    await q('.cg-grid').waitFor()
    assert.equal(await q('.cg-grid>article').count(),4)
   }
@@ -61,7 +61,7 @@ try{
    await btn('닫기')
    assert.equal(await stored(),undefined)
    assert.match(await page.getByLabel('서비스 아이디어').inputValue(),/성장형/)
-   await btn('시안 4개 보기')
+   await btn('기본 스타일 4개 보기')
    await btn('이걸로 시작',card('grid'))
    await q('.fl-board .ph-frame[data-concept=grid]').first().waitFor()
    await shot('selected')

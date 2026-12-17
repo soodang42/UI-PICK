@@ -349,7 +349,7 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
             onDrop={e=>{e.preventDefault();move(page.sections.findIndex(x=>x.id===drag),i)}}
             onDragEnd={()=>{setDrag('');setOver('')}}>
             <Icon size={16}/><span><b>{s.pattern?patternName(s.pattern):label}</b>
-              <small>{s.pattern&&s.title===patternName(s.pattern)?label:s.title||'제목 없음'}</small></span>
+              <small>{s.pattern?.block&&!s.title?s.pattern.block.span==='full'?'한 줄 전체':'나란히':s.pattern&&s.title===patternName(s.pattern)?label:s.title||'제목 없음'}</small></span>
             {s.locked?<Lock size={14}/>:<GripVertical size={15}/>}
           </button>
         })}

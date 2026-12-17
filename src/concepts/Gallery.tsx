@@ -13,10 +13,11 @@ import {getScene,suggestScene} from '../screens/spec'
 import {screenFor} from '../screens/blocks'
 import {specs,isAction} from '../open/design'
 import './gallery.css'
+import {Choices,NewDraft} from '../composed/Choices'
 
 type Props={p:Project;close:()=>void;apply:(next:Project)=>void;fresh?:boolean}
 const noop=()=>{}
-function Preview({project,web,live=false}:{project:Project;web:boolean;live?:boolean}){
+export function Preview({project,web,live=false}:{project:Project;web:boolean;live?:boolean}){
  const home=conceptHome(project)
  const actor=home?.roles[0]??project.roles[0]?.id??'a'
  const design=project.web
@@ -42,7 +43,7 @@ function Preview({project,web,live=false}:{project:Project;web:boolean;live?:boo
  const page=pages.find(x=>x.id===id)??pages[0]
  const screen=screens.find(x=>x.id===id)??home
  const viewport=mobile?'mobile':'desktop'
- const target=web&&design?design.layouts[viewport].width:318
+ const target=web&&design?project.composed&&!live?Math.min(1120,design.layouts[viewport].width):design.layouts[viewport].width:318
  const zoom=width?Math.min(live?1.1:1,width/target):.5
  const p={...project,booking,screens:extra.length?screens:project.screens}
  const onPage=(next:string,trigger?:string)=>{
@@ -61,8 +62,8 @@ function Preview({project,web,live=false}:{project:Project;web:boolean;live?:boo
     {(web?pages:screens).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
    </select>
    {web&&<button onClick={()=>setMobile(!mobile)}>{mobile?<Monitor size={14}/>:<Smartphone size={14}/>}{mobile?'PC':'모바일'}</button>}</div>}
-  <div ref={node} inert={!live} className="cg-window">
-   {web&&design&&page?<div className="wb-frame" style={{zoom,width:target}}>
+  <div ref={node} inert={!live} className="cg-window" style={p.composed&&web?{background:p.design.canvas}:undefined}>
+   {web&&design&&page?<div className="wb-frame" style={{zoom,width:target,'--preview-height':target*.89+'px'} as React.CSSProperties}>
     <Website p={p} web={{...design,pages,viewport}} page={page} running navigate={onPage} insert={noop} inspect={noop}/>
    </div>:!web?<div className="cg-phone" style={{zoom,width:318}}>
     <Phone p={p} screen={screen} mode={live?'run':'sample'} runAs={actor} onPage={onPage} session={state} setSession={setState} onBook={book}/>
@@ -124,6 +125,7 @@ export function ConceptGallery({p,close,apply,fresh}:Props){
     </div>
    </article>)}</div>}
    {!active&&<div className="cg-notes"><span>{p.surface==='both'?'한 번 고르면 앱과 웹에 함께 적용돼요. ':''}{fresh?'선택한 뒤에도 다시 바꿀 수 있어요.':'현재 화면과 편집한 내용은 그대로 유지돼요.'}</span>
+    {!fresh&&<NewDraft close={close}/>}
     {p.concept&&<button onClick={()=>apply(withConcept(p))}><RotateCcw size={14}/>기본 디자인 복원</button>}
    </div>}
   </div>
@@ -135,7 +137,11 @@ export function ConceptPicker({p,commit,compact=false}:{p:Project;commit:Commit;
   <button type="button" className="btn cg-pick" data-compact={compact} title="디자인 시안 비교" aria-label="디자인 시안 비교" onClick={()=>open(true)}>
    {compact?<Columns2 size={16}/>:<LayoutGrid size={16}/>}<span>시안 비교</span>
   </button>
-  {show&&<ConceptGallery p={p} close={()=>open(false)} apply={next=>{
+  {show&&p.composed&&<Choices p={p} draft={p.composed} close={()=>open(false)} apply={next=>{
+   if(next!==p)commit(next,'시안 전체 교체')
+   open(false)
+  }}/>}
+  {show&&!p.composed&&<ConceptGallery p={p} close={()=>open(false)} apply={next=>{
    commit(next,next.concept?concepts[next.concept].name+' 시안 적용':'기본 디자인 복원')
    open(false)
   }}/>}

@@ -5,10 +5,12 @@ import {Demo, motions, positions} from '../library/Demo'
 import {items} from '../library/catalog'
 import {Extra, extras} from '../visuals'
 import {setLook, styles} from '../visual'
+import {generated} from '../composed/schema'
+import {BlockControls} from '../composed/BlockControls'
 
 const library = new Map([...items,...extras].map(item=>[item.id,item]))
 export function patternName(element:El) {
-  return library.get(element.type)?.name??element.label
+  return generated(element)?element.label:library.get(element.type)?.name??element.label
 }
 
 // These controls perform a single action. A form, menu or dialog must retain
@@ -33,6 +35,7 @@ type ControlsProps={
   el:El; project:Project; replace:()=>void; change:(element:El)=>void
 }
 export function PatternSettings({el,project,replace,change}:ControlsProps) {
+  const custom=generated(el)
   const item=library.get(el.type)
   const variant=el.variant||project.design.shape
   const extra=el.type.startsWith('pro-')
@@ -42,6 +45,7 @@ export function PatternSettings({el,project,replace,change}:ControlsProps) {
       <Component size={18}/><b>{patternName(el)}</b>
       <button type="button" className="btn small" onClick={replace} aria-label="다른 UI로 교체"><ArrowLeftRight size={14}/>다른 디자인</button>
     </div>
+    {custom?<BlockControls key={el.id} web el={el} change={change}/>:<>
     {hasLabel(el)&&<label>표시할 문구<input className="u-field" aria-label="UI 문구" value={el.label}
       placeholder="기본 문구 사용" onChange={e=>change({...el,label:e.target.value})}/></label>}
     <label>디자인 스타일<select className="u-field" aria-label="UI 스타일" value={variant} onChange={e=>change({...el,variant:e.target.value})}>
@@ -72,6 +76,7 @@ export function PatternSettings({el,project,replace,change}:ControlsProps) {
       </select></label>}
       </div>
     </details>
+    </>}
   </>
 }
 

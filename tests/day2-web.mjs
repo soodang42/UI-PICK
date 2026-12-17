@@ -35,7 +35,7 @@ try {
       await page.goto(url)
       await q('[data-surface="'+surface+'"]').click()
       await q('.ip-write textarea').fill('프로젝트 이름: 모아\n주제별로 자료를 정리합니다.\n- 저장\n- 검색')
-      await button('디자인 시작').click()
+      await button(url.startsWith('file:')?'디자인 시작':'AI 없이 빠른 초안').click()
       if(surface==='both'){
         await q('.fl-board').waitFor()
         await button('웹 편집').click()

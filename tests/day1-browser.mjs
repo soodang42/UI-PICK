@@ -22,7 +22,7 @@ try {
       await page.goto(url)
       await q('[data-surface="'+surface+'"]').click()
       await q('.ip-write textarea').fill('프로젝트 이름: 모아\n유용한 글을 모으고 주제별로 분류합니다.\n- 주제별 탐색\n- 글 저장\n- 검색')
-      await click('디자인 시작')
+      await click(url.startsWith('file:')?'디자인 시작':'AI 없이 빠른 초안')
       if(surface!=='web'){
         await q('.fl-board').waitFor()
         await click(surface==='both'?'앱 편집':'디자인 편집')

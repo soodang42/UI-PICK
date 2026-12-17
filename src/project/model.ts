@@ -65,6 +65,7 @@ export function startDesign(p:Project,surface:Surface):Project {
 
 // IDs are scoped to one project. Names, list indices and viewport are never used as keys.
 function requirements(p:Project):Requirement[]{
+  if(p.composed&&p.requirements)return p.requirements
   if(p.planning)return p.planning.items.map(({id,text,source,status,history,screenIds})=>({id,text,source,status,history,screenIds}))
   const previous=new Map<string,string>()
   for(const item of Array.isArray(p.requirements)?p.requirements:[]){
@@ -142,6 +143,7 @@ const object=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object'&&
 const unique=(items:{id:string}[])=>items.every(x=>typeof x?.id==='string'&&x.id.trim())&&new Set(items.map(x=>x.id)).size===items.length
 const range=(n:number,lo:number,hi:number)=>Number.isFinite(n)&&n>=lo&&n<=hi
 
+import {validBlock} from '../composed/schema'
 function checkWeb(web:WebDesign){
   if(!web||!Array.isArray(web.pages)||!web.pages.length||web.pages.length>5000||!unique(web.pages))fail('웹 페이지 번호가 없거나 중복돼요.')
   if(!Object.hasOwn(widths,web.viewport)||!object(web.layouts))fail('웹 미리보기 너비를 확인해 주세요.')
@@ -162,7 +164,7 @@ function checkWeb(web:WebDesign){
           fail('웹 섹션의 내용 또는 스타일을 확인해 주세요.')
       const el=s.pattern
       if(s.kind==='pattern'){
-        if(!el||!describePattern(el.type)||el.action!=='demo'||typeof el.label!=='string'||
+        if(!el||!describePattern(el.type)||el.action!=='demo'||typeof el.label!=='string'||(el.block!==undefined&&!validBlock(el.block))||
           (el.variant!==undefined&&!styles.some(style=>style.name===el.variant))||
           [el.placement,el.style?.motion].some(v=>v!==undefined&&typeof v!=='string')||
           (el.style!==undefined&&(!object(el.style)||Object.keys(el.style).some(key=>!['motion','speed','scale','color'].includes(key))))||

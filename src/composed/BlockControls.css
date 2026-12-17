@@ -1,0 +1,16 @@
+.co-ctrl,.co-ctrl label,.co-ctrl-items{display:grid;min-width:0;gap:8px}
+.co-ctrl{font-size:13px;color:var(--muted);font-weight:550;gap:12px}
+.co-ctrl input{background:var(--bg);border:var(--rule);border-radius:8px;width:100%;min-width:0;min-height:34px;padding:7px 9px;font:inherit;color:var(--text);font-weight:480}
+.co-ctrl input:focus{outline:2px solid var(--blue);outline-offset:-1px}
+.ins-element .co-ctrl input{background:var(--panel);border:var(--edge)}
+.co-ctrl-span,.co-ctrl-top,.co-ctrl-item,.co-ctrl button{display:flex;align-items:center;gap:5px}
+.co-ctrl button{flex:none;justify-content:center;min-height:27px;min-width:24px;border-radius:7px;color:var(--muted);font-size:12px;white-space:nowrap}
+.co-ctrl-top{justify-content:space-between}
+.co-ctrl button:hover,.co-ctrl button[aria-pressed=true]{background:var(--soft);color:var(--blue)}
+.co-ctrl-span button{flex:1;min-height:32px;background:var(--bg)}
+.co-ctrl-top button{color:var(--blue);padding:0 6px}
+.co-ctrl-item button:hover{color:#e04150}
+.co-ctrl-item.paired input:first-child{flex:1.3}
+.co-ctrl-item.paired input:nth-child(2){flex:1}
+.ins-quick .co-ctrl{margin:0 0 13px}
+.wb-pattern-row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

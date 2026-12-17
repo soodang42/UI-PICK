@@ -1,0 +1,40 @@
+.co-block{container-type:inline-size;width:100%;max-width:100%;min-width:0;font-size:14px;text-align:left;color:var(--co-ink);line-height:1.42;overflow-wrap:anywhere;word-break:keep-all;--co-tint:color-mix(in srgb,var(--co-accent) 11%,var(--co-card))}
+.co-block[inert]{pointer-events:none}
+.co-box,.co-story,.co-photo{display:flex;flex-direction:column;align-items:stretch;gap:12px;border-radius:var(--co-r);padding:clamp(12px,4cqw,24px);border:1px solid var(--co-line);background:var(--co-card)}
+.co-box>strong,.co-story>strong{font-size:1.1em;font-weight:760;letter-spacing:-.035em;line-height:1.25}
+.co-box small,.co-tool>small{display:block;font-size:12px;color:var(--co-muted);font-weight:500;line-height:1.55}
+.co-block[data-kind=hero] .co-story{min-height:155px;justify-content:flex-end;position:relative;isolation:isolate;overflow:hidden;background:var(--co-accent);color:var(--co-on);padding:clamp(20px,6cqw,58px);border:0}
+.co-block[data-kind=hero] strong{display:block;font-size:clamp(25px,7cqw,62px);letter-spacing:-.055em;max-width:19ch;line-height:1.12}
+.co-block[data-kind=hero] span{font-size:clamp(13px,2.8cqw,20px)}
+.co-block[data-kind=hero] .co-story:before{content:"";position:absolute;z-index:-1;right:-11%;top:-50%;width:57%;aspect-ratio:1;transform:rotate(27deg);border:5cqw solid currentColor;opacity:.11;border-radius:calc(var(--co-r) * 3)}
+.co-block .co-cta,.co-input button,.co-counter button{display:flex;justify-content:center;align-items:center;background:var(--co-accent);color:var(--co-on);border-radius:var(--co-r);padding:13px 16px;gap:7px;width:100%;font-weight:700;min-height:44px}
+.co-block .co-cta:hover,.co-input button:hover{filter:brightness(.94)}
+.co-input,.co-counter,.co-photo{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.co-input{background:var(--co-bg);border:1px solid var(--co-line);padding:5px 5px 5px 11px;border-radius:clamp(8px,var(--co-r),23px)}
+.co-input input{font:inherit;flex:1;min-width:0;background:none;color:inherit;border:0;padding:4px}
+.co-input button,.co-counter button{width:32px;height:32px;min-height:0;padding:0;border-radius:min(var(--co-r),13px);flex-shrink:0}
+.co-counter b{font-size:22px}
+.co-options{display:flex;flex-direction:column;gap:6px}
+.co-options button,.co-options>div{display:flex;align-items:center;gap:9px;padding:10px 6px;color:inherit;text-align:left;min-width:0;flex-wrap:wrap;font-size:.96em;font-weight:580;border-bottom:1px solid var(--co-line)}
+.co-options>div{display:block}
+.co-options button span{flex:1}
+.co-options button>i{width:17px;height:17px;border:1px solid var(--co-line);border-radius:5px;display:grid;place-items:center}
+.co-options button[aria-pressed=true] i{background:var(--co-accent);color:var(--co-on)}
+.co-options button:hover,.co-options button[aria-pressed=true],.co-msg{background:var(--co-tint);border-radius:min(14px,var(--co-r))}
+.co-options button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--co-accent)}
+.co-block:is([data-kind=stats],[data-kind=cards]) .co-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(105px,100%),1fr))}
+.co-block:is([data-kind=stats],[data-kind=cards]) .co-options>*{background:var(--co-tint);border-radius:min(var(--co-r),18px);padding:14px 10px;border:0}
+.co-block[data-kind=stats] b{font-size:1.26em;font-variant-numeric:tabular-nums}
+.co-block[data-kind=choice] .co-options{flex-direction:row;flex-wrap:wrap}
+.co-block[data-kind=choice] button{border:1px solid var(--co-line);border-radius:24px;padding:7px 12px}
+.co-bar{height:8px;overflow:hidden;border-radius:5px;background:var(--co-line);margin-top:7px}
+.co-bar i{display:block;height:100%;background:var(--co-accent);border-radius:inherit}
+.co-msg{padding:9px 12px;align-self:flex-start;max-width:90%}
+.co-mine{align-self:flex-end;background:var(--co-accent);color:var(--co-on)}
+.co-photo{cursor:pointer;border-style:dashed;position:relative}
+.co-photo input{opacity:0;position:absolute;inset:0;width:100%;cursor:pointer}
+.co-photo img{width:100%;max-height:240px;object-fit:contain}
+.co-scene{position:relative;aspect-ratio:1.45;isolation:isolate}
+.co-scene button{position:absolute;overflow:hidden;display:grid;place-items:center;font-size:clamp(10px,3cqw,18px);font-weight:680;line-height:1.1;padding:0}
+.co-scene button[aria-pressed=true]{outline:3px solid var(--co-accent);outline-offset:2px;z-index:2}
+.co-tool{max-width:580px;margin:auto}

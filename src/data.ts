@@ -1,3 +1,4 @@
+import {validBlock,validComposition} from './composed/schema'
 import {briefName,introduction} from './intake/model'
 import {nameIdeas} from './intake/names'
 import type { Kind,Actor,Role,Project,El,Screen,Action,Plan } from './types'
@@ -113,7 +114,7 @@ export function validProject(data:any):data is Project{
  const validParts=(parts:any)=>record(parts)&&Object.entries(parts).every(([key,value])=>
   /^(poster|stack|grid|carousel|ticket|film)\.[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(key)&&validPart(value))
  const isEl=(e:any)=>strings(e,['type','label','action'])&&optional(e,['target','variant','tag','zone','placement','group'])&&
-  (e.parts===undefined||validParts(e.parts))&&
+  (e.parts===undefined||validParts(e.parts))&&(e.block===undefined||validBlock(e.block))&&
   ['request','approve','reject','cancel','navigate','none','demo','notify'].includes(e.action)&&
   (!e.overlay||flat(e.overlay)&&text(e.overlay.type)&&optional(e.overlay,['variant','layout','placement','easing','motion','direction']))&&
   (!e.style||flat(e.style)&&optional(e.style,['bg','color','font','align','icon','motion'])&&['bg','color'].every(k=>!e.style[k]||/^#[0-9a-f]{6}$/i.test(e.style[k])))
@@ -122,7 +123,7 @@ export function validProject(data:any):data is Project{
  (data.attachments===undefined||Array.isArray(data.attachments)&&data.attachments.every((f:any)=>strings(f,['name','text'])))&&optional(data,['typedIdea'])&&
  (!data.journey||list(data.journey))&&optional(data,['journeyName','device','mode','notes','stage','selectedScreen'])&&(!data.launch||record(data.launch)&&Object.values(data.launch).every(text))&&
  (!data.booking||strings(data.booking,['date','time']))&&(!data.report||strings(data.report,['summary'])&&list(data.report.lines))&&
- look(data.design)&&(data.concept===undefined||['folio','grid','pulse','story'].includes(data.concept))&&
+ look(data.design)&&(data.composed===undefined||validComposition(data.composed))&&(data.concept===undefined||['folio','grid','pulse','story'].includes(data.concept))&&
  (data.originalLook===undefined||look(data.originalLook)&&typeof data.originalLook.dark==='boolean'&&(data.originalLook.radius===undefined||Number.isFinite(data.originalLook.radius)))&&['modal','sheet','toast','page'].includes(data.ux)&&
  record(data.rules)&&Number.isInteger(data.rules.capacity)&&data.rules.capacity>0&&['approval','safe','reversible','shipping'].every(k=>typeof data.rules[k]==='boolean')&&
  strings(data.plan,['purpose','name','question'])&&['features','optional','ui','roles','flow','screens','cautions','exceptions'].every(k=>list(data.plan[k]))&&list(data.history)&&

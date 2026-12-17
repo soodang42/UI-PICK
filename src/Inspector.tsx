@@ -1,4 +1,6 @@
 import {isButton} from './triggers'
+import {generated} from './composed/schema'
+import {BlockControls} from './composed/BlockControls'
 import {ConceptPicker} from './concepts/Gallery'
 import {Lock,Unlock} from 'lucide-react'
 import {OverlaySettings} from './Overlay'
@@ -18,7 +20,7 @@ type Props={hover?:(e?:El)=>void;saveCombo:()=>void;p:Project;el?:El;screen:Scre
 const fonts=['Pretendard','Malgun Gothic','Gungsuh','Batang','Arial','Georgia','monospace']
 const fontName=(v:string)=>({Batang:'바탕',Gungsuh:'궁서','Malgun Gothic':'맑은 고딕',monospace:'고정폭'}[v]||v)
 const types:Record<string,string>={hero:'대표 카드',button:'버튼',link:'텍스트 링크',title:'제목',status:'상태 카드',times:'시간 선택',field:'입력란',detail:'설명 문구'}
-export function typeName(el:El){return el.type.startsWith('app-')?el.label:types[el.type]||pattern(el.type)?.name||el.type}
+export function typeName(el:El){return generated(el)||el.type.startsWith('app-')?el.label:types[el.type]||pattern(el.type)?.name||el.type}
 const actions:Record<Action,string>={request:'신청하기',approve:'승인하기',reject:'거절하기',cancel:'취소하기',navigate:'화면 이동',notify:'안내 띄우기',none:'동작 없음',demo:'요소 자체 동작'}
 export const hues=['#315eff','#8857ec','#e45388','#ff8141','#12a88c','#162237']
 export function Color({value,update,label}:{value:string;update:(s:string)=>void;label:string}){
@@ -66,7 +68,8 @@ export default function Inspector({p,saveCombo,hover,el,screen,change,commit,go,
    <button onClick={()=>go('compare')}><ArrowLeftRight/>취소 UX 비교<ChevronRight/></button>
   </section>
  </div>
- const s=el.style||{},it=pattern(el.type),demo=!!it&&!it.id.startsWith('pro-')&&!el.type.startsWith('app-')
+ const custom=generated(el)
+ const s=el.style||{},it=pattern(el.type),demo=!custom&&!!it&&!it.id.startsWith('pro-')&&!el.type.startsWith('app-')
  const set=(patch:El['style'])=>change({...el,style:{...s,...patch}})
  const num=(key:keyof typeof s,name:string,v:number,min=0,max=100,unit='',step=1)=><NumberBox name={name} value={Number(s[key]??v)} min={min} max={max} unit={unit} step={step} set={n=>set({[key]:n})}/>
  const index=screen.elements.indexOf(el)
@@ -97,11 +100,11 @@ export default function Inspector({p,saveCombo,hover,el,screen,change,commit,go,
    <button className="btn primary" style={{marginTop:16}} onClick={play}><Play size={15}/>직접 눌러보기</button>
   </section>:<>
   <section className="ins-quick">
-   <div className="ins-line"><span>문구</span><input aria-label="요소 문구" className="ins-text" value={el.parts?.[el.type.slice(10)+'.title']?.text??el.label} maxLength={80} onChange={e=>{
+   {custom?<BlockControls key={el.id} el={el} change={change}/>:<div className="ins-line"><span>문구</span><input aria-label="요소 문구" className="ins-text" value={el.parts?.[el.type.slice(10)+'.title']?.text??el.label} maxLength={80} onChange={e=>{
     const key=el.type.slice(10)+'.title',parts={...el.parts}
     if(parts[key]?.text!=null)parts[key]={...parts[key],text:undefined}
     change({...el,label:e.target.value,parts:el.parts?parts:undefined},'문구 입력')
-   }}/></div>
+   }}/></div>}
    {demo&&<div className="ins-line"><span>스타일</span><select aria-label="요소 스타일" value={el.variant||p.design.shape} onChange={e=>change({...el,variant:e.target.value},'요소 스타일 교체')}>{styles.map(s=><option key={s.name} value={s.name}>{s.ko}</option>)}</select></div>}
    <div className="ins-line ins-swatches"><span>배경색</span>
     <div role="group" aria-label="배경색 고르기">
@@ -144,8 +147,8 @@ export default function Inspector({p,saveCombo,hover,el,screen,change,commit,go,
    </details>
   </section>
   <section><div className="ins-line"><span>애니메이션</span><select value={s.motion||'기본'} aria-label="요소 애니메이션" onChange={e=>set({motion:e.target.value})}>{motions.map(m=><option key={m}>{m}</option>)}</select></div>
-   {it?.category===0&&<div className="ins-line"><span>팝업 위치</span><select aria-label="팝업 위치" value={el.placement||'기본'} onChange={e=>change({...el,placement:e.target.value})}>{positions.map(l=><option key={l}>{l}</option>)}</select></div>}
-   {it&&<button className="ed-plain ins-try" onClick={()=>preview(it)}><MousePointerClick size={15}/>동작 체험 및 설명</button>}
+   {!custom&&it?.category===0&&<div className="ins-line"><span>팝업 위치</span><select aria-label="팝업 위치" value={el.placement||'기본'} onChange={e=>change({...el,placement:e.target.value})}>{positions.map(l=><option key={l}>{l}</option>)}</select></div>}
+   {!custom&&it&&<button className="ed-plain ins-try" onClick={()=>preview(it)}><MousePointerClick size={15}/>동작 체험 및 설명</button>}
   </section></>}
  </div>
 }

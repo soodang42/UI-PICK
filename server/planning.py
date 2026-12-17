@@ -98,8 +98,7 @@ def _project_name(brief, proposed):
     raise Invalid("schema")
 
 
-class Analysis(Strict):
-    task: Literal["intake"] = "intake"
+class ConsentedBrief(Strict):
     project_id: ID
     surface: Literal["app", "web", "both"]
     text: str = Field(min_length=1, max_length=6000)
@@ -110,6 +109,10 @@ class Analysis(Strict):
         if not self.consent or PRIVATE.search(self.text) or CODE.search(self.text):
             raise ValueError("공개 가능한 설명만 선택해 주세요.")
         return self
+
+
+class Analysis(ConsentedBrief):
+    task: Literal["intake"] = "intake"
 
 
 class Finding(Strict):

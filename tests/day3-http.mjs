@@ -24,7 +24,7 @@ try {
   await page.goto(base)
   await page.locator('[data-surface="web"]').click()
   await page.locator('.ip-write textarea').fill('체육 시설 이용 날짜를 고르는 예약 서비스')
-  await button('디자인 시작').click()
+  await button('AI 없이 빠른 초안').click()
   await page.locator('.wb-editor').waitFor()
   await page.locator('.u-nav').getByText('디자인 모음',{exact:true}).click()
   await page.locator('.lib-tabs').getByText('프로젝트 맞춤').click()
