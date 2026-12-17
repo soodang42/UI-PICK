@@ -24,8 +24,15 @@ export function ProjectTargets({surface,setSurface,targets,setTargets}:{
    )}
   </div>
   {surface==='web'
-   ? <span className="ip-web-widths">반응형 웹<span>PC · 태블릿 · 모바일</span></span>
-   : <Targets value={targets} change={setTargets}/>}
+   ? <span className="ip-web-widths">PC · 태블릿 · 휴대폰</span>
+   : <label className="ip-phone-choice">
+     <select aria-label="사용할 휴대폰" value={targets.length===2?'both':targets[0]}
+      onChange={e=>{const os=e.currentTarget.value;setTargets(os==='both'?both:[os as OS])}}>
+      <option value="both">아이폰 + 안드로이드</option>
+      <option value="iOS">아이폰만</option>
+      <option value="Android">안드로이드만</option>
+     </select><ChevronDown size={14}/>
+    </label>}
  </div>
 }
 

@@ -100,7 +100,7 @@ try{
  await btn('스타일 조합')
  await page.getByLabel('색상 스타일').selectOption('Natural')
  await btn('편집기에 적용')
- await btn('지시서 생성')
+ await btn('내보내기')
  await snap('09-handoff')
  await btn('지시서 복사')
  await page.waitForTimeout(250)

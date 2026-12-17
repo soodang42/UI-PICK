@@ -19,7 +19,7 @@ try {
     const ui=id=>q('.wb-pattern[data-ui="'+id+'"]')
     const play=()=>q('.wb-play').click()
     async function pick(id,replace=false){
-      await button(replace?'다른 UI로 교체':'라이브러리에서 추가').click()
+      await button(replace?'다른 UI로 교체':'디자인 모음에서 추가').click()
       await q('.lib-shell[data-surface=web]').waitFor()
       await q('.lib-item[data-pattern="'+id+'"] > footer button[aria-label$=" '+(replace?'교체':'적용')+'"]').click()
       const item=q('[data-web-section][aria-pressed=true] .wb-pattern[data-ui="'+id+'"][inert]')
@@ -37,10 +37,25 @@ try {
       }
       await q('.wb-editor').waitFor()
       const initial=await stored()
+      assert.equal(await q('.wb-layout[open]').count(),0)
+      await q('.wb-copy h2').first().click()
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('data-edit')==='title')
+      await q('.wb-cards>div').nth(1).click()
+      await page.waitForFunction(()=>{
+        const el=document.activeElement
+        return el?.getAttribute('data-edit')==='body'&&el.value.slice(el.selectionStart,el.selectionEnd)==='검색'
+      })
+      await q('.wb-add-card').click()
+      await page.waitForFunction(()=>document.activeElement?.value?.endsWith('새 카드'))
+      await page.keyboard.insertText('새 항목')
+      assert.equal(await q('.wb-cards b').last().textContent(),'새 항목')
+      await q('.wb-palette button').nth(1).click()
+      assert.equal((await stored()).web.pages[0].sections[1].accent,'#8054da')
       await pick('modal')
       await field('섹션 제목').fill('목록에 보관')
       await field('UI 문구').fill('보관하기')
       await field('UI 스타일').selectOption('Pastel')
+      await q('.wb-fine summary').click()
       await field('등장 효과').selectOption('바운스')
       await field('팝업 위치').selectOption('위')
       await field('UI 크기').selectOption('125')
@@ -89,6 +104,7 @@ try {
       await button('다시 실행').click()
       await ui('alert-dialog').waitFor()
       assert.deepEqual(await patterns(),swapped)
+      await q('.wb-more summary').click()
       await button('복제').click()
       const copies=await patterns()
       assert.equal(copies.length,2)
@@ -100,6 +116,7 @@ try {
       await pick('pro-month')
       await button('섹션 위로').click()
       await button('모바일').click()
+      await q('.wb-layout summary').click()
       await field('화면 너비').fill('320')
       await play()
       const date=ui('pro-month').locator('.vs-calendar button').first()
@@ -121,7 +138,7 @@ try {
       await play()
       if(surface==='web'){
         const group=['dropdown','sidebar','card','compact-form']
-        await button('라이브러리에서 추가').click()
+        await button('디자인 모음에서 추가').click()
         for(const id of group)await q('.lib-item[data-pattern="'+id+'"] .lib-choose').click()
         await q('.lib-compare-open').click()
         await q('.lib-board .lib-combo-apply').click()
@@ -152,7 +169,7 @@ try {
       await page.reload()
       await ui('primary-button').waitFor()
       assert.deepEqual((await stored()).web,current.web)
-      await button('지시서 생성').click()
+      await button('내보내기').click()
       const [file]=await Promise.all([page.waitForEvent('download'),button('JSON').click()])
       const exported=JSON.parse(await readFile(await file.path(),'utf8'))
       assert.deepEqual(exported.project.web,current.web)

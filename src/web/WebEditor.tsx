@@ -1,7 +1,7 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import type {CSSProperties} from 'react'
 import {
-  AlignCenter, AlignLeft, ArrowDown, ArrowRight, ArrowUp, Check,
+  AlignCenter, AlignLeft, ArrowDown, ArrowRight, ArrowUp, Check, ChevronDown,
   Columns3, Component, Copy, File, GripVertical, Image, LayoutGrid, Lock,
   Monitor, MousePointerClick, PanelBottom, PanelLeft, Pencil, Play,
   Plus, Redo2, SlidersHorizontal, Smartphone, Square, Tablet,
@@ -31,12 +31,12 @@ const widths = {
   mobile: {label:'모바일', icon:Smartphone, min:320, max:599}
 }
 const blocks = {
-  pattern: {label:'라이브러리 UI', icon:Component, description:'다양한 UI를 직접 체험하고 선택'},
-  hero: {label:'메인 비주얼', icon:Image, description:'첫인상을 정하는 큰 제목과 대표 버튼'},
+  pattern: {label:'디자인 요소', icon:Component, description:'다양한 UI를 직접 체험하고 선택'},
+  hero: {label:'첫 화면 소개', icon:Image, description:'첫인상을 정하는 큰 제목과 대표 버튼'},
   features: {label:'카드 목록', icon:LayoutGrid, description:'여러 내용을 열과 간격에 맞춰 정리'},
   text: {label:'본문', icon:Text, description:'제목과 긴 설명을 담는 글 영역'},
-  cta: {label:'행동 유도', icon:MousePointerClick, description:'다음 페이지로 연결하는 강조 영역'},
-  footer: {label:'푸터', icon:PanelBottom, description:'페이지 하단의 안내 정보'}
+  cta: {label:'강조 버튼', icon:MousePointerClick, description:'다음 페이지로 연결하는 강조 영역'},
+  footer: {label:'하단 안내', icon:PanelBottom, description:'페이지 하단의 안내 정보'}
 }
 function makeSection(kind:Exclude<Kind,'pattern'>, p:Project):WebSection {
   const hero = kind==='hero'
@@ -90,6 +90,32 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
   const [drag,setDrag] = useState('')
   const [over,setOver] = useState('')
   const canvas = useRef<HTMLDivElement>(null)
+  const inspector = useRef<HTMLElement>(null)
+  const accent = section?.accent||p.design.accent
+  const palette = ['#315eff','#8054da','#dc477d','#e56726','#0f9076','#17233d']
+  const highlight = (field:string) => {
+    requestAnimationFrame(()=>{
+      const card=field.startsWith('card-')?Number(field.slice(5)):-1
+      const input=inspector.current?.querySelector<HTMLInputElement|HTMLTextAreaElement>(
+        '[data-edit="'+(card<0?field:'body')+'"]')
+      if(!input||input.disabled)return
+      input.focus({preventScroll:true})
+      input.scrollIntoView({block:'nearest'})
+      if(card<0)input.select()
+      else {
+        const lines=input.value.split('\n')
+        const start=lines.slice(0,card).reduce((n,line)=>n+line.length+1,0)
+        input.setSelectionRange(start,start+(lines[card]?.length??0))
+        input.scrollTop=Math.max(0,card*parseFloat(getComputedStyle(input).lineHeight)-input.clientHeight/2)
+      }
+    })
+  }
+  const inspect = (id:string,field?:string) => {
+    select(id)
+    if(window.matchMedia('(max-width: 940px)').matches)showPanel('settings')
+    if(field)highlight(field)
+  }
+  useLayoutEffect(()=>{inspector.current?.scrollTo(0,0)},[section?.id,panel])
   const zoom = fit&&available?Math.min(1, available/layout.width):1
   const save = (patch:Partial<WebDesign>,reason:string) =>
     commit({...p, web:{...web,...patch}},reason)
@@ -145,6 +171,7 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
     sections.splice(index+1,0,value)
     editPage({sections},'웹 섹션 추가')
     choose(value.id)
+    if(!value.pattern&&!value.locked)inspect(value.id,'title')
     setDialog('')
   }
   const close = ()=>setDialog('')
@@ -188,7 +215,7 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
 
   return <main className={'wb-editor'+(running?' wb-running':'')} data-panel={panel}>
     <header className="wb-toolbar">
-      {!running&&<button className="icon-btn wb-mobile" title="페이지와 섹션" aria-label="페이지와 섹션" onClick={()=>showPanel('pages')}><PanelLeft size={18}/></button>}
+      {!running&&<button className="icon-btn wb-mobile" title="페이지와 섹션" aria-label="페이지와 섹션" onClick={()=>showPanel('pages')}><PanelLeft size={18}/><span>구성</span></button>}
       <div className="wb-heading">
         <File size={16}/><b>{page.name}</b>
         {!running&&<button className="icon-btn" title="페이지 이름 변경" aria-label="페이지 이름 변경" onClick={()=>{setName(page.name);setDialog('rename')}}><Pencil size={14}/></button>}
@@ -207,12 +234,12 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
         <button className="icon-btn" disabled={!canUndo} title="실행 취소" aria-label="실행 취소" onClick={()=>revert()}><Undo2 size={17}/></button>
         <button className="icon-btn" disabled={!canRedo} title="다시 실행" aria-label="다시 실행" onClick={()=>revert(true)}><Redo2 size={17}/></button>
       </div>}
-      {!running&&<button className="icon-btn wb-mobile" title="디자인 속성" aria-label="디자인 속성" onClick={()=>showPanel('settings')}><SlidersHorizontal size={17}/></button>}
+      {!running&&<button className="icon-btn wb-mobile" title="디자인 속성" aria-label="디자인 속성" onClick={()=>showPanel('settings')}><SlidersHorizontal size={17}/><span>수정</span></button>}
       <button className="btn primary small wb-play" onClick={()=>{
         showPanel('')
         setPreview(running?undefined:page.id)
       }}>
-        {running?<><Square size={13} fill="currentColor"/>편집</>:<><Play size={13} fill="currentColor"/>실행</>}
+        {running?<><Square size={13} fill="currentColor"/>편집으로</>:<><Play size={13} fill="currentColor"/>미리보기</>}
       </button>
     </header>
     {panel&&<button className="wb-scrim" aria-label="패널 닫기" onClick={()=>showPanel('')}/>}
@@ -226,10 +253,10 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
         </button>)}</div>
       </div>
       <div className="wb-group">
-        <div className="wb-row"><h2>섹션 <small>{page.sections.length}</small></h2>
+        <div className="wb-row"><h2>페이지 구성 <small>{page.sections.length}</small></h2>
           <button className="icon-btn wb-mobile" aria-label="구성 패널 닫기" onClick={()=>showPanel('')}><X size={15}/></button>
         </div>
-        <button className="btn small wb-library" onClick={()=>go('library')}><Component size={16}/>라이브러리에서 추가</button>
+        <button className="btn small wb-library" onClick={()=>go('library')}><Component size={16}/>디자인 모음에서 추가</button>
         {page.sections.map((s,i)=>{
           const {icon:Icon,label}=blocks[s.kind]
           return <button key={s.id} className={'wb-layer'+(over===s.id?' wb-drop':'')} aria-pressed={s===section}
@@ -245,34 +272,23 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
             {s.locked?<Lock size={14}/>:<GripVertical size={15}/>}
           </button>
         })}
-        <button className="btn small wb-add" onClick={()=>setDialog('section')}><Plus size={15}/>섹션 추가</button>
+        <button className="btn small wb-add" aria-label="섹션 추가" onClick={()=>setDialog('section')}><Plus size={15}/>내용 추가</button>
       </div>
     </aside>}
     <div className="wb-canvas" ref={canvas}>
       <div className="wb-frame" style={{width:layout.width,zoom} as CSSProperties}>
         <div className="wb-chrome"><i/><i/><i/><span>{page.name}</span><b>{layout.width} px</b></div>
-        <Website p={p} web={web} page={page} selected={section?.id} running={running} navigate={navigate} insert={()=>setDialog('section')} inspect={id=>{
-          select(id)
-          if(window.matchMedia('(max-width: 940px)').matches)showPanel('settings')
-        }}/>
+        <Website p={p} web={web} page={page} selected={section?.id} running={running} navigate={navigate} insert={()=>setDialog('section')} inspect={inspect}/>
       </div>
     </div>
-    {!running&&<aside className="wb-right" aria-label="디자인 속성">
-      <div className="wb-group">
-        <div className="wb-row"><h2><Columns3 size={16}/>{device.label} 레이아웃</h2>
+    {!running&&<aside ref={inspector} className="wb-right" aria-label="디자인 속성">
+      <div className="wb-group wb-mobile">
+        <div className="wb-row wb-inspector-title">
+          <h2><Pencil size={15}/>내용 편집</h2>
           <button className="icon-btn wb-mobile" aria-label="속성 닫기" onClick={()=>showPanel('')}><X size={16}/></button>
         </div>
-        <div className="wb-grid" key={viewport}>
-          <Metric label="화면 너비" min={device.min} max={device.max} value={layout.width} change={width=>resize({width})}/>
-          <Metric label="열 수" min={1} max={6} value={layout.columns} change={columns=>resize({columns})}/>
-          <Metric label="간격" min={0} max={64} value={layout.gap} change={gap=>resize({gap})}/>
-          <Metric label="좌우 여백" min={0} max={96} value={layout.gutter} change={gutter=>resize({gutter})}/>
-        </div>
-        <p className="wb-tip">{visibleColumns(layout)<layout.columns
-          ?'카드가 좁아져 현재 너비에서는 '+visibleColumns(layout)+'열로 표시해요. 열 수 설정은 유지돼요.'
-          :'레이아웃은 화면 크기별로 저장돼요.'}</p>
       </div>
-      {section&&<div className="wb-group">
+      {section&&<div className="wb-group wb-section">
         <div className="wb-row">
           <h2>{blocks[section.kind].label}</h2>
           <button className="icon-btn" aria-label="섹션 위로" title="섹션 위로" disabled={!moveAllowed(index,index-1)} onClick={()=>move(index,index-1)}><ArrowUp size={16}/></button>
@@ -286,29 +302,51 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
         <fieldset disabled={section.locked} className="wb-content">
           {section.pattern&&<PatternSettings el={section.pattern} project={p}
             replace={()=>go('library',section.id)} change={pattern=>update({pattern},'웹 UI 수정')}/>}
-          <label>섹션 제목<input className="u-field" value={section.title} onChange={e=>update({title:e.target.value})}/></label>
-          <label>본문<textarea className="u-field" aria-label="본문" rows={3} value={section.body} onChange={e=>update({body:e.target.value})}/></label>
-          {section.kind==='features'&&<p className="wb-tip">한 줄에 카드 하나씩 입력하세요.</p>}
-          {!isLinkPattern(section)&&<label>{section.pattern?'추가 버튼 문구':'버튼 문구'}<input className="u-field" placeholder="입력하면 버튼이 표시돼요"
+          <label>제목<input aria-label="섹션 제목" data-edit="title" className="u-field" value={section.title} onChange={e=>update({title:e.target.value})}/></label>
+          <label>{section.kind==='features'?'카드 내용':'본문'}<textarea data-edit="body" className="u-field" aria-label="본문" rows={section.kind==='features'?Math.min(7,Math.max(3,section.body.split('\n').length)):3} value={section.body} onChange={e=>update({body:e.target.value})}/></label>
+          {section.kind==='features'&&<button className="btn small wb-add-card" onClick={()=>{
+            const rows=section.body.trimEnd()?section.body.trimEnd().split('\n'):[]
+            update({body:[...rows,'새 카드'].join('\n')},'카드 추가')
+            highlight('card-'+rows.length)
+          }}><Plus size={14}/>카드 추가</button>}
+          {!isLinkPattern(section)&&<label>{section.pattern?'추가 버튼 문구':'버튼 문구'}<input className="u-field" data-edit="button" placeholder="버튼에 넣을 글자"
             value={buttonText(section)} onChange={e=>update({button:e.target.value,target:e.target.value?section.target:undefined})}/></label>}
-          {(buttonText(section)||isLinkPattern(section))&&<label>이동 페이지<select className="u-field" aria-label="이동 페이지" value={section.target??''} onChange={e=>update({target:e.target.value||undefined},'웹 페이지 연결')}>
-            <option value="">{index===page.sections.length-1?'맨 위로':'다음 섹션으로'}</option>
+          {(buttonText(section)||isLinkPattern(section))&&<label>버튼을 누르면<select className="u-field" aria-label="이동 페이지" value={section.target??''} onChange={e=>update({target:e.target.value||undefined},'웹 페이지 연결')}>
+            <option value="">{index===page.sections.length-1?'맨 위로':'다음 내용으로'}</option>
             {pages.map(x=><option key={x.id} value={x.id}>{x.name}{x.id===page.id?' · 현재 페이지':''}</option>)}
           </select></label>}
-          <div className="wb-row">
-            <span>정렬</span>
-            <button className="icon-btn" aria-label="왼쪽 정렬" aria-pressed={section.align!=='center'} onClick={()=>update({align:'left'})}><AlignLeft size={17}/></button>
-            <button className="icon-btn" aria-label="가운데 정렬" aria-pressed={section.align==='center'} onClick={()=>update({align:'center'})}><AlignCenter size={17}/></button>
-          </div>
           <label className="wb-row wb-color">강조 색상
-            <span><input type="color" aria-label="강조 색상" value={section.accent||p.design.accent} onChange={e=>update({accent:e.target.value})}/>{section.accent||p.design.accent}</span>
+            <span><input type="color" aria-label="강조 색상" value={accent} onChange={e=>update({accent:e.target.value})}/>직접 선택</span>
           </label>
-          <div className="wb-grid">
-            <button className="btn small" onClick={()=>add({...section,id:uid(),...(section.pattern?{pattern:{...section.pattern,id:uid()}}:{})})}><Copy size={14}/>복제</button>
-            <button className="btn small" onClick={()=>setDialog('delete')}><Trash2 size={14}/>삭제</button>
+          <div className="wb-palette" role="group" aria-label="색상 선택">
+            {palette.map((color,i)=><button key={color} aria-label={['파랑','보라','분홍','주황','초록','남색'][i]}
+              aria-pressed={accent.toLowerCase()===color} style={{background:color}} onClick={()=>update({accent:color},'웹 강조 색상')}>
+              {accent.toLowerCase()===color&&<Check size={15}/>}
+            </button>)}
           </div>
+          <details className="wb-more">
+            <summary>정렬 · 복제 · 삭제<ChevronDown size={15}/></summary>
+            <div className="wb-row">
+              <button className="icon-btn" aria-label="왼쪽 정렬" aria-pressed={section.align!=='center'} onClick={()=>update({align:'left'})}><AlignLeft size={17}/>왼쪽</button>
+              <button className="icon-btn" aria-label="가운데 정렬" aria-pressed={section.align==='center'} onClick={()=>update({align:'center'})}><AlignCenter size={17}/>가운데</button>
+            </div>
+            <div className="wb-grid">
+              <button className="btn small" onClick={()=>add({...section,id:uid(),...(section.pattern?{pattern:{...section.pattern,id:uid()}}:{})})}><Copy size={14}/>복제</button>
+              <button className="btn small" onClick={()=>setDialog('delete')}><Trash2 size={14}/>삭제</button>
+            </div>
+          </details>
         </fieldset>
       </div>}
+      <details className="wb-group wb-layout">
+        <summary><Columns3 size={16}/>{device.label} 화면 배치<ChevronDown size={15}/></summary>
+        <div className="wb-grid" key={viewport}>
+          <Metric label="화면 너비" min={device.min} max={device.max} value={layout.width} change={width=>resize({width})}/>
+          <Metric label="열 수" min={1} max={6} value={layout.columns} change={columns=>resize({columns})}/>
+          <Metric label="간격" min={0} max={64} value={layout.gap} change={gap=>resize({gap})}/>
+          <Metric label="좌우 여백" min={0} max={96} value={layout.gutter} change={gutter=>resize({gutter})}/>
+        </div>
+        {visibleColumns(layout)<layout.columns&&<p className="wb-tip">현재 화면에는 카드가 한 줄에 {visibleColumns(layout)}개씩 보여요.</p>}
+      </details>
     </aside>}
     {(dialog==='create'||dialog==='rename')&&<Dialog title={dialog==='create'?'페이지 추가':'페이지 이름 변경'} close={close}>
       <form className="wb-form" onSubmit={e=>{e.preventDefault();namePage()}}>
@@ -316,7 +354,7 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
         <button className="btn primary" disabled={!name.trim()}>{dialog==='create'?'추가':'변경'}</button>
       </form>
     </Dialog>}
-    {dialog==='section'&&<Dialog title="섹션 추가" close={close}>
+    {dialog==='section'&&<Dialog title="내용 추가" close={close}>
       <div className="wb-types">
         {(Object.keys(blocks) as Kind[]).map(kind=>{
           const {label,icon:Icon,description}=blocks[kind]
@@ -326,8 +364,8 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
         })}
       </div>
     </Dialog>}
-    {dialog==='delete'&&section&&<Dialog title="이 섹션을 삭제할까요?" close={close}>
-      <p>{section.title||blocks[section.kind].label} 섹션과 연결된 버튼이 함께 사라져요.</p>
+    {dialog==='delete'&&section&&<Dialog title="이 부분을 삭제할까요?" close={close}>
+      <p>‘{section.title||blocks[section.kind].label}’의 내용과 연결된 버튼이 함께 사라져요.</p>
       <div className="wb-actions"><button className="btn" onClick={close}>취소</button>
         <button className="btn primary" onClick={()=>{
           const sections=page.sections.filter(x=>x.id!==section.id)

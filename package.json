@@ -9,6 +9,7 @@
    "check":"tsc --noEmit",
    "test":"node --import tsx --test tests/*.ts",
    "qa":"node build.mjs && node tests/browser.mjs",
+   "qa:first":"node build.mjs && node tests/first-use.mjs",
    "qa:day1":"node build.mjs && node tests/day1-home.mjs && node tests/day1-browser.mjs",
    "qa:day2":"node build.mjs && node --import tsx --test tests/day2-search.ts && node tests/day2-render.mjs && node tests/day2-library.mjs && node tests/day2-web.mjs"
  },

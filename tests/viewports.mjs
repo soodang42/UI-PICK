@@ -113,7 +113,7 @@ async function inspect(browser,width,height){
     await tap(name('.st-page','편집기로'))
     await tap(name(mobile?'.ed-mobile':'.ed-right .ed-tabs','출시 점검'))
     await capture('launch','.ed-right .rl')
-    await navigate('UI 라이브러리')
+    await navigate('디자인 모음')
     await capture('library','.lib-shell')
     await tap(page.locator('.u-current'))
     await tap(name('.u-menu','기획 및 운영 규칙'))

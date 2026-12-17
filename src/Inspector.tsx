@@ -39,9 +39,8 @@ export default function Inspector({p,saveCombo,hover,el,screen,change,commit,go,
   design({dark,accent,canvas:undefined},'앱 다크 모드 전환')
  }
  if(!el)return <div className="ins-global">
-  <div className="ins-title"><b>앱 디자인</b><button className="ed-plain" onClick={()=>go('styles')}>스타일 비교<ChevronRight size={15}/></button></div>
+  <div className="ins-title"><b>전체 스타일</b><button className="ed-plain" onClick={()=>go('styles')}>스타일 비교<ChevronRight size={15}/></button></div>
   <section>
-   <div className="ins-heading"><b>디자인 스타일</b><span>전체 화면</span></div>
    <div className="ins-sets" role="group" aria-label="스타일 모음">{['기본','테마'].map((v,i)=><button key={v} aria-pressed={page===i} onClick={()=>setPage(i)}>{v} <span>12</span>{i!==page&&i===currentPage&&<i title="적용한 스타일"/>}</button>)}</div>
    <div className="ins-themes">{styles.slice(page*12,page*12+12).map((s,i)=><button key={s.name} aria-label={s.name} title={s.ko+' · '+s.desc} aria-pressed={p.design.shape===s.name} onClick={()=>commit(setLook(p,s.name),s.name+' 스타일 적용')}>
     <div className={'ins-art theme-'+(page*12+i)}><strong>Aa</strong><i/><em/></div>
@@ -53,9 +52,11 @@ export default function Inspector({p,saveCombo,hover,el,screen,change,commit,go,
    <div className="ins-hues">{hues.map(h=><button key={h} aria-label={h} style={{background:h}} aria-pressed={h===p.design.accent} onClick={()=>design({accent:h},'전체 색상 변경')}>{h===p.design.accent&&<Check size={15} strokeWidth={3}/>}</button>)}
    <label title="직접 색상 선택"><Plus size={15}/><input type="color" value={look.accent} aria-label="앱 포인트 색상" onChange={e=>design({accent:e.target.value},'전체 색상 변경')}/></label></div>
    {ratio(look.accent,look.bg)<3&&<p className="u-sub">배경과 포인트 색이 비슷해요. <button className="ed-plain" onClick={()=>design({accent:p.design.dark?'#9ebaff':'#254acc'},'포인트 색상 대비 개선')}>대비 높이기</button></p>}
+   <details className="ins-fold"><summary>글꼴과 모서리 · 다크 모드<ChevronDown size={15}/></summary>
    <div className="ins-line"><span>글꼴</span><select value={p.design.font||'Pretendard'} aria-label="전체 글꼴" onChange={e=>design({font:e.target.value},'전체 글꼴 변경')}>{fonts.map(f=><option key={f} value={f}>{fontName(f)}</option>)}</select></div>
    <div className="ins-line"><label htmlFor="all-radius">모서리</label><input type="range" min="0" max="32" id="all-radius" value={look.radius} onChange={e=>design({radius:+e.target.value},'모서리 수치 변경')}/><span className="ins-val">{look.radius} px</span></div>
    <div className="ins-line"><span>앱 다크 모드</span><Switch checked={p.design.dark} label="앱 다크 모드" onChange={toggleDark}/></div>
+   </details>
   </section>
   <section className="ins-goto">
    <button onClick={()=>go('plan')}><Settings2/>기획 및 운영 규칙<ChevronRight/></button>
@@ -69,8 +70,8 @@ export default function Inspector({p,saveCombo,hover,el,screen,change,commit,go,
  const bg=s.bg||(el.type==='button'?look.accent:look.card),fg=s.color||(s.bg||el.type==='button'?contrast(bg):look.ink)
  const trigger=isButton(el)
  return <div className="ins-element">
-  <div className="ins-title"><b>{typeName(el)}</b><button className="icon-btn" title="선택 해제" onClick={clear}><X size={17}/></button></div>
-  <div className="ins-tabs"><button className={!behavior?'on':''} onClick={()=>setBehavior(false)}>디자인</button><button className={behavior?'on':''} onClick={()=>setBehavior(true)}>클릭 동작</button></div>
+  <div className="ins-title"><b title={typeName(el)}>{typeName(el)}</b><button className="icon-btn" title="선택 해제" onClick={clear}><X size={17}/></button></div>
+  <div className="ins-tabs"><button aria-pressed={!behavior} className={!behavior?'on':''} onClick={()=>setBehavior(false)}>꾸미기</button><button aria-pressed={behavior} className={behavior?'on':''} onClick={()=>setBehavior(true)}>클릭 동작</button></div>
   {behavior?<section>
    {trigger&&<OverlaySettings el={el} change={change} play={play}/>}
    <div className="ins-heading"><b>누르면 어떻게 될까요?</b></div>
@@ -79,47 +80,58 @@ export default function Inspector({p,saveCombo,hover,el,screen,change,commit,go,
    </select>
    {el.action==='navigate'&&<div className="ins-line"><span>이동할 화면</span><select aria-label="이동할 화면" value={el.target||''} onChange={e=>change({...el,target:e.target.value},'연결 변경')}><option value="" disabled>선택</option>{p.screens.filter(sc=>sc.roles.includes(screen.roles[0])).map(sc=><option key={sc.id} value={sc.id}>{sc.name}</option>)}</select></div>}
    {el.action==='cancel'&&<div className="ins-line"><span>확인 방식</span><button className="ed-plain" onClick={()=>go('compare')}>{uxName[p.ux]} 비교<ChevronRight size={14}/></button></div>}
-   <p className="u-sub" style={{margin:'16px 0'}}>실행 모드에서 스마트폰의 요소를 직접 눌러 확인할 수 있어요.</p>
-   <button className="btn primary" onClick={play}><Play size={15}/>실행 모드</button>
+   <button className="btn primary" style={{marginTop:16}} onClick={play}><Play size={15}/>직접 눌러보기</button>
   </section>:<>
+  <section className="ins-quick">
+   <div className="ins-line"><span>문구</span><input aria-label="요소 문구" className="ins-text" value={el.parts?.[el.type.slice(10)+'.title']?.text??el.label} maxLength={80} onChange={e=>{
+    const key=el.type.slice(10)+'.title',parts={...el.parts}
+    if(parts[key]?.text!=null)parts[key]={...parts[key],text:undefined}
+    change({...el,label:e.target.value,parts:el.parts?parts:undefined},'문구 입력')
+   }}/></div>
+   {demo&&<div className="ins-line"><span>스타일</span><select aria-label="요소 스타일" value={el.variant||p.design.shape} onChange={e=>change({...el,variant:e.target.value},'요소 스타일 교체')}>{styles.map(s=><option key={s.name} value={s.name}>{s.ko}</option>)}</select></div>}
+   <div className="ins-line ins-swatches"><span>배경색</span>
+    <div role="group" aria-label="배경색 고르기">
+     {[...hues,'#ffffff'].map((h,i)=><button key={h} aria-label={['파랑','보라','분홍','주황','민트','남색','흰색'][i]+' 배경'} aria-pressed={h===bg} style={{background:h,color:contrast(h)}} onClick={()=>set({bg:h})}>{h===bg&&<Check size={13} strokeWidth={3}/>}</button>)}
+     <label title="다른 배경색"><Plus size={14}/><input type="color" value={bg} aria-label="요소 배경색" onChange={e=>set({bg:e.target.value})}/></label>
+    </div>
+   </div>
+   <div className="ins-line"><span>글자색</span><Color value={fg} label="글자색" update={color=>set({color})}/></div>
+   {ratio(fg,bg)<4.5&&<p className="u-sub" role="status">글자와 배경의 대비가 낮아요. <button className="ed-plain" onClick={()=>set({color:contrast(bg)})}>글자색 추천 적용</button></p>}
+   <div className="ins-line"><span>전체 크기</span><input aria-label="요소 크기 비율" type="range" min="35" max="150" step="1" value={s.scale??100} onChange={e=>{const scale=+e.target.value;set({scale,...(s.boxH?{boxH:Math.max(24,Math.min(1200,Math.round(s.boxH*scale/(s.scale||100))))}:{})})}}/><span className="ins-val">{s.scale??100}%</span></div>
+   <div className="ins-shortcuts">
+    <button onClick={()=>swap()}><ArrowLeftRight size={15}/>다른 UI 찾기</button>
+    <button onClick={saveCombo}><Plus size={15}/>내 조합 저장</button>
+   </div>
+   <div className="ins-buttons"><button className="icon-btn" title="앞으로 이동" disabled={index===0} onClick={()=>move(-1)}><ArrowUp size={16}/></button><button className="icon-btn" title="뒤로 이동" disabled={index===screen.elements.length-1} onClick={()=>move(1)}><ArrowDown size={16}/></button><button className="icon-btn" title="복제" onClick={copy}><Copy size={16}/></button><button className="icon-btn" title="속성 초기화" onClick={()=>change({...el,style:{}},'속성 초기화')}><RotateCcw size={16}/></button><button className="icon-btn" title="요소 삭제" onClick={remove}><Trash2 size={16}/></button></div>
+  </section>
   <section>
    <div className="ins-heading"><b>위치 조절</b><button className="ed-plain" onClick={()=>set({x:0,y:0})}>원위치<RotateCcw size={13}/></button></div>
    <div className="ins-matrix">{num('x','X',0,-130,130,'px')}{num('y','Y',0,index===0?0:-300,1200,'px')}</div>
    <div className="pk-pos"><button onClick={()=>set({y:Math.max(index===0?0:-300,(s.y||0)-10)})}><ArrowUp size={14}/>위로 10px</button><button onClick={()=>set({y:Math.min(1200,(s.y||0)+10)})}><ArrowDown size={14}/>아래로 10px</button></div>
    <div className="pk-spacer"><input type="range" aria-label="위아래 위치" min={index===0?0:Math.min(-60,s.y||0)} max={Math.max(240,s.y||0)} value={s.y||0} onChange={e=>set({y:Number(e.target.value)})}/></div>
    <div className="ins-heading"><b>크기 조절</b><button className="ed-plain" onClick={()=>set({scale:undefined,width:undefined,boxH:undefined,height:undefined})}>원래 크기<RotateCcw size={13}/></button></div>
-   <div className="ins-line"><span>비율</span><input aria-label="요소 크기 비율" type="range" min="35" max="150" step="1" value={s.scale??100} onChange={e=>{const scale=+e.target.value;set({scale,...(s.boxH?{boxH:Math.max(24,Math.min(1200,Math.round(s.boxH*scale/(s.scale||100))))}:{})})}}/><span className="ins-val">{s.scale??100}%</span></div>
    <div className="ins-matrix">{num('width','너비',100,20,100,'%')}{num('boxH','높이',0,0,1200,'px')}</div>
    <div className="size-help">모서리를 끌면 비율이 바뀌어요. 높이 0은 자동이에요.</div>
-   <div className="ins-heading"><b>요소 디자인</b><button className="ed-plain" onClick={()=>swap()}>다른 UI 찾기<ChevronRight size={14}/></button></div>
-   {demo&&<div className="ins-line"><span>스타일</span><select aria-label="요소 스타일" value={el.variant||p.design.shape} onChange={e=>change({...el,variant:e.target.value},'요소 스타일 교체')}>{styles.map(s=><option key={s.name} value={s.name}>{s.ko}</option>)}</select></div>}
-   <button className='ed-plain ins-try' onClick={saveCombo}><Plus size={14}/>내 조합 저장</button> {it&&<button className="ed-plain ins-try" onClick={()=>preview(it)}><MousePointerClick size={15}/>동작 체험 및 설명</button>}
-   <div className="ins-line"><span>문구</span><input aria-label="요소 문구" className="ins-text" value={el.parts?.[el.type.slice(10)+'.title']?.text??el.label} maxLength={80} onChange={e=>{
-    const key=el.type.slice(10)+'.title',parts={...el.parts}
-    if(parts[key]?.text!=null)parts[key]={...parts[key],text:undefined}
-    change({...el,label:e.target.value,parts:el.parts?parts:undefined},'문구 입력')
-   }}/></div>
-   <div className="ins-buttons"><button className="icon-btn" title="앞으로 이동" disabled={index===0} onClick={()=>move(-1)}><ArrowUp size={16}/></button><button className="icon-btn" title="뒤로 이동" disabled={index===screen.elements.length-1} onClick={()=>move(1)}><ArrowDown size={16}/></button><button className="icon-btn" title="복제" onClick={copy}><Copy size={16}/></button><button className="icon-btn" title="속성 초기화" onClick={()=>change({...el,style:{}},'속성 초기화')}><RotateCcw size={16}/></button><button className="icon-btn" title="요소 삭제" onClick={remove}><Trash2 size={16}/></button></div>
   </section>
   <section>
-   {trigger&&<OverlaySettings el={el} change={change} play={play}/>}
-   <div className="ins-heading"><b>크기와 여백</b><span>배치 설정</span></div>
-   <div className="ins-line"><span>배치 영역</span><select value={el.zone||'body'} onChange={e=>change({...el,zone:e.target.value},'배치 영역 변경')}><option value="body">스크롤 본문</option><option value="top">상단 고정</option><option value="bottom">하단 고정</option></select></div>
-   <div className="ins-matrix">{num('pad','여백',0,0,60,'px')}{num('radius','모서리',look.radius,0,100,'px')}</div>
-  </section>
-  <section>
-   <div className="ins-heading"><b>모양과 글자</b></div>
-   <div className="ins-line"><span>배경</span><Color value={bg} label="요소 배경색" update={bg=>set({bg})}/></div>
-   <div className="ins-line"><span>글자색</span><Color value={fg} label="글자색" update={color=>set({color})}/></div>
-   {ratio(fg,bg)<4.5&&<p className="u-sub" role="status">글자와 배경의 대비가 낮아요. <button className="ed-plain" onClick={()=>set({color:contrast(bg)})}>글자색 추천 적용</button></p>}
+   <details className="ins-fold"><summary>글꼴 · 아이콘 · 그림자<ChevronDown size={15}/></summary>
    <div className="ins-line"><span>글꼴</span><select value={s.font||p.design.font||'Pretendard'} aria-label="요소 글꼴" onChange={e=>set({font:e.target.value})}>{fonts.map(f=><option key={f} value={f}>{fontName(f)}</option>)}</select></div>
    <div className="ins-matrix">{num('size','크기',15,9,52,'px')}{num('weight','굵기',600,100,900,'',50)}{num('tracking','자간',0,-3,8,'',.1)}
    <select value={s.align||'center'} aria-label="정렬" onChange={e=>set({align:e.target.value as any})}><option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option></select></div>
    <div className="ins-line"><span>아이콘</span><select value={s.icon||''} aria-label="아이콘" onChange={e=>set({icon:e.target.value})}><option value="">기본</option>{Object.keys(extraIcons).map(ico=><option key={ico}>{ico}</option>)}</select></div>
    <div className="ins-line"><span>그림자</span><Switch checked={!!s.shadow} label="그림자" onChange={()=>set({shadow:!s.shadow})}/></div>
+   </details>
+  </section>
+  <section>
+   {trigger&&el.overlay&&<OverlaySettings el={el} change={change} play={play}/>}
+   <details className="ins-fold"><summary>고정 위치 · 여백 · 모서리<ChevronDown size={15}/></summary>
+   <div className="ins-line"><span>배치 영역</span><select value={el.zone||'body'} onChange={e=>change({...el,zone:e.target.value},'배치 영역 변경')}><option value="body">스크롤 본문</option><option value="top">상단 고정</option><option value="bottom">하단 고정</option></select></div>
+   <div className="ins-matrix">{num('pad','여백',0,0,60,'px')}{num('radius','모서리',look.radius,0,100,'px')}</div>
+   </details>
   </section>
   <section><div className="ins-line"><span>애니메이션</span><select value={s.motion||'기본'} aria-label="요소 애니메이션" onChange={e=>set({motion:e.target.value})}>{motions.map(m=><option key={m}>{m}</option>)}</select></div>
    {it?.category===0&&<div className="ins-line"><span>팝업 위치</span><select aria-label="팝업 위치" value={el.placement||'기본'} onChange={e=>change({...el,placement:e.target.value})}>{positions.map(l=><option key={l}>{l}</option>)}</select></div>}
+   {it&&<button className="ed-plain ins-try" onClick={()=>preview(it)}><MousePointerClick size={15}/>동작 체험 및 설명</button>}
   </section></>}
  </div>
 }

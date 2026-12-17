@@ -20,7 +20,7 @@ try {
     await b.evaluate(el=>el.scrollIntoView({block:'center'}))
     await b.click()
   }
-  const nav=()=>q('.u-nav').getByText('UI 라이브러리',{exact:true}).click()
+  const nav=()=>q('.u-nav').getByText('디자인 모음',{exact:true}).click()
   const assertWidth=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Unexpected horizontal overflow')
   const shot=name=>page.screenshot({path:'.local/qa/day2-library-'+name+'.png'})
   const structureCheck=async()=>{

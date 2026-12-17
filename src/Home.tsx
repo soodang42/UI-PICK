@@ -2,9 +2,9 @@ import {useAttachments} from './intake/Attachments'
 import {ProjectTargets} from './intake/Targets'
 import {platforms,type OS,type BriefFile} from './intake/model'
 import {useRef,useState,useEffect} from 'react'
-import {PawPrint, BookOpen, Coffee, Users, ArrowRight, Maximize2, ArrowUpRight, Sparkles, Upload, Pencil, Copy, RotateCcw, Trash2, Plus, Check, Clock3, ChevronRight, X} from 'lucide-react'
+import {CalendarCheck, Coffee, ArrowRight, Maximize2, ArrowUpRight, Sparkles, Upload, Pencil, Copy, RotateCcw, Trash2, Plus, Check, Clock3, ChevronRight, X} from 'lucide-react'
 import type {Kind, Project, Surface} from './types'
-import {content,ideas,samples} from './data'
+import {content,samples} from './data'
 import {art} from './visual'
 import './home.css'
 import {photos} from './screens/photos'
@@ -20,9 +20,8 @@ export function Dialog({title,children,close,width}:{title:string,children:React
 export function Switch({checked,onChange,label}:{checked:boolean,onChange:()=>void,label:string}){
  return <button role="switch" className="u-toggle" aria-checked={checked} onClick={onChange} aria-label={label}><i/></button>
 }
-const names=['반려동물 미용 예약','중고 전공책 거래','스터디 모집','동네 카페 추천']
-const icons=[PawPrint,BookOpen,Users,Coffee]
-const options=[...samples,'cafe' as Kind]
+const diaryIdea='운동 기록 앱을 만들고 싶어. 운동한 날을 달력에 표시하고 달성률을 보고 싶어.'
+const cafeIdea='주변 카페를 지도에서 찾고 마음에 드는 곳을 저장하는 앱을 만들고 싶어.'
 const photoIdea='좋아하는 아티스트의 포토카드를 찾아보고 내 카드와 교환을 제안하고 채팅하는 앱을 만들고 싶어.'
 const targetNames={app:'앱',web:'웹사이트',both:'앱과 웹사이트'}
 function adaptIdea(text:string,surface:Surface){
@@ -35,9 +34,10 @@ export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,se
  const intake=useAttachments(files,f=>{setFiles(f);setError(false)})
  const total=files.reduce((n,f)=>n+f.text.length,idea.length)
  const input=useRef<HTMLTextAreaElement>(null)
- const hint=targetNames[surface]+'의 목적, 주요 사용자, 필요한 기능과 원하는 분위기를 알려 주세요.'
+ const hint='예) 친구와 여행 일정을 짜는 '+targetNames[surface]
+ const canSuggest=!idea.trim()||[photoIdea,diaryIdea,cafeIdea].some(t=>idea===adaptIdea(t,surface))
  const switchSurface=(target:Surface)=>{
-  const preset=[photoIdea,...options.map(k=>ideas[k])].find(text=>idea===adaptIdea(text,surface))
+  const preset=[photoIdea,diaryIdea,cafeIdea].find(text=>idea===adaptIdea(text,surface))
   if(preset)setIdea(adaptIdea(preset,target))
   setSurface(target)
  }
@@ -48,8 +48,8 @@ export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,se
    <div className="home-sky"/><div className="home-dots"/>
    <div className="home-inner">
     <img className="home-cursor" alt="" src={art('other')}/>
-    <h1>어떤 서비스를 만들고 싶으세요?</h1>
-    <p>아이디어를 적거나 기획서를 첨부하고 앱과 웹에 맞는 UI를 직접 조합해 보세요.</p>
+    <h1>무엇을 만들고 싶으세요?</h1>
+    <p>한 문장만 적으면 필요한 화면을 만들어 드려요.</p>
     <div {...intake.drop} className={'home-compose'+(error?' invalid':'')}>
      <ProjectTargets surface={surface} setSurface={switchSurface} targets={targets} setTargets={setTargets}/>
      <div className="ip-write"><textarea ref={input} value={idea} onChange={e=>{setIdea(e.target.value);setError(false)}} aria-label="서비스 아이디어" placeholder={files.length?'첨부한 기획서만으로도 시작할 수 있어요. 추가 요청이 있다면 적어 주세요.':hint} onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.nativeEvent.isComposing){e.preventDefault();submit()}}}/>
@@ -67,18 +67,19 @@ export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,se
       <button className="btn primary large" disabled={intake.busy} title="디자인 시작 (Ctrl + Enter)" onClick={submit}><Sparkles size={18} strokeWidth={2.1}/>디자인 시작<ArrowRight size={18}/></button>
      </div>
     </div>
-    <div className="home-chips" role="group" aria-label="체험용 아이디어">
-     {options.map((k,i)=>{const Icon=icons[i];const text=adaptIdea(ideas[k],surface);return <button key={k} className={idea===text?'active':''} onClick={()=>pickIdea(text)}><Icon size={16}/>{names[i]}</button>})}
+    {canSuggest&&!files.length&&<div className="home-chips" role="group" aria-label="체험용 아이디어">
+     <button className={idea===adaptIdea(diaryIdea,surface)?'active':''} onClick={()=>pickIdea(adaptIdea(diaryIdea,surface))}><CalendarCheck size={16}/>운동 기록</button>
+     <button className={idea===adaptIdea(cafeIdea,surface)?'active':''} onClick={()=>pickIdea(adaptIdea(cafeIdea,surface))}><Coffee size={16}/>카페 찾기</button>
      <button className={'pk-photo-idea'+(idea===adaptIdea(photoIdea,surface)?' active':'')} onClick={()=>pickIdea(adaptIdea(photoIdea,surface))}><img src={photos[0]} alt=""/>포토카드 교환</button>
-    </div>
+    </div>}
    </div>
   </section>
   <div className="home-content">
    <section className="home-examples">
-    <header><h2>샘플로 체험하기</h2><button onClick={blank}><Plus size={17}/>빈 화면에서 시작<ChevronRight size={16}/></button></header>
+    <header><h2>바로 체험하기</h2><button onClick={blank}><Plus size={17}/>빈 화면에서 시작<ChevronRight size={16}/></button></header>
     <div className="home-cards">{samples.map((k,i)=>
      <button key={k} className={'home-sample art-'+k} onClick={()=>sample(k)}>
-      <span className="home-kind">{['Booking','Marketplace','Community'][i]}</span><strong>{content[k].title}</strong>
+      <span className="home-kind">{['예약','쇼핑','커뮤니티'][i]}</span><strong>{content[k].title}</strong>
       <span className="home-flow">{content[k].desc}</span>
       <span className="home-go"><ArrowUpRight size={20}/></span>
       <img alt="" src={art(k)}/>

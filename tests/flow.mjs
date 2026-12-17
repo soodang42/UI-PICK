@@ -55,6 +55,7 @@ async function check(m){
  await tap(q('.sk-scond button.btn'))
  await q('.ph-edit[data-screen="'+key+'"]').waitFor()
  await btn('앱 화면')
+ await tap(q('.fl-more-tools'))
  await btn('다시 추천')
  await btn('추천 순서 적용')
  assert.deepEqual((await state()).journey,ids)

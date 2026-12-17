@@ -17,7 +17,11 @@ async function exercise(page,mobile){
  const hub=page.locator('.gh'), release=hub.locator('.gh-release')
  const gap=key=>hub.locator('[data-gap="gap-app-'+key+'"]')
  const card=key=>page.locator('.fl-grid [data-page="app-'+key+'"]')
- const open=title=>page.locator('.gh-bar button').filter({hasText:title}).click()
+ const open=async title=>{
+  const more=page.locator('.fl-more-tools[aria-expanded=false]')
+  if(await more.count())await more.click()
+  await page.locator('.gh-bar button').filter({hasText:title}).click()
+ }
  const screen=async name=>{
   await page.waitForTimeout(300)
   const overflow=await hub.evaluate(el=>{

@@ -99,7 +99,8 @@ function Trial({project,method,onApply}:{project:Project;method:typeof methods[n
   const blocked=method.id==='toast'&&!project.rules.reversible
   const track=(action:string)=>setLog(log=>[...log,action])
   const [reset,setReset]=useState(0)
-  const selected=project.ux===method.id&&!blocked
+  const hasCancel=project.screens.some(s=>s.elements.some(el=>el.action==='cancel'))
+  const selected=hasCancel&&project.ux===method.id&&!blocked
   return <article className={'ux-trial'+(selected?' ux-current':'')}>
     <header><method.icon size={18}/><h3>{method.name}</h3><button className="icon-btn" aria-label={method.name+' 초기화'} title="이 방식만 초기화"
       onClick={()=>{setLog([]);setOpen(false);setDone(false);setReset(n=>n+1)}}><RotateCcw size={15}/></button></header>
@@ -127,7 +128,7 @@ function Trial({project,method,onApply}:{project:Project;method:typeof methods[n
     </div>
     <p className="ux-log" aria-live="polite">{log.join(' → ')||'아직 조작 기록이 없어요.'}</p>
     <p className="ux-note"><b>설계 관점</b>{method.why}</p>
-    {!blocked&&<button className={selected?'btn primary':'btn'} onClick={()=>onApply(method.id)}>{selected?<><Check size={16}/>선택한 방식으로 돌아가기</>:'이 방식 적용'}</button>}
+    {!blocked&&<button className={selected?'btn primary':'btn'} onClick={()=>onApply(method.id)}>{!hasCancel?'이 디자인으로 취소 버튼 추가':selected?<><Check size={16}/>선택한 방식으로 돌아가기</>:'이 방식 적용'}</button>}
   </article>
 }
 
@@ -135,8 +136,8 @@ export default function Compare({project,onApply,onBack}:{project:Project;onAppl
   const [round,setRound]=useState(0)
   const {noun}=details(project)
   return <div className="ux-compare">
-    <button className="btn ghost" onClick={onBack}><ArrowLeft size={16}/> UI 라이브러리</button>
-    <header><div><h2><Layers size={25}/>{noun} 취소 UX 비교</h2>
+    <button className="btn ghost" onClick={onBack}><ArrowLeft size={16}/> 디자인 모음</button>
+    <header><div><h2><Layers size={25}/>{noun} 취소 방식 비교</h2>
       <p>같은 {objectName(noun)} 네 가지 방식으로 취소해 보세요. 실제 조작만 기록하며, 프로젝트 데이터는 바뀌지 않아요.</p></div>
       <button className="btn" onClick={()=>setRound(n=>n+1)}><RotateCcw size={16}/>전체 초기화</button>
     </header>

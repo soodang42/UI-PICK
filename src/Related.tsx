@@ -53,8 +53,9 @@ export default function Related({p,screen,el,options,apply,hover,exit}:Props){
     <article key={option.el.type+option.el.variant}>
      <button className="sub-choice" data-alt={option.el.type} aria-label={option.name+' 적용'} onMouseEnter={()=>{if(matchMedia('(hover:hover)').matches)hover(option.el)}} onMouseLeave={()=>hover()} onClick={()=>{hover();apply(option.el)}}>
        {image(option.el)}
-       <span className="sub-name"><b>{option.name}</b><ArrowLeftRight size={14}/></span>
+       <span className="sub-name"><b>{option.name}</b></span>
        <small>{option.summary}</small>
+       <span className="sub-use"><ArrowLeftRight size={13}/>이걸로 교체</span>
      </button>
      <button className="sub-test" onClick={()=>{tryIt(option);hover()}}><Play size={12}/>직접 체험</button>
     </article>)}</div>

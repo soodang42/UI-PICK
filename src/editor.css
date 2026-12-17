@@ -194,4 +194,50 @@ body.picking .ed-stage .ph-frame{outline:2px dashed var(--blue);outline-offset:7
 .ed-stage[data-free=true] .ph-edit .ph-el:not([data-selected=true]){touch-action:pan-y}
 .ed-stage[data-free=true] .ph-run .ph-el{touch-action:auto;cursor:auto}
 .ph-edit .ph-el{user-select:none}.ph-edit .ph-el[data-selected=true]{cursor:move}
+.editor .ins-title>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-element>section.ins-quick{padding-block:12px 16px}
+.ins-quick .ins-line{margin-top:2px}
+.ins-quick .ins-line>.ins-text,.ins-quick .ins-line>select,.ins-quick .ins-line>.ed-color{width:74%}
+.ins-quick .ins-line>.ins-text:focus{border-color:var(--blue)}
+.ins-swatches>div{width:74%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.ins-swatches :is(button,label){position:relative;cursor:pointer;width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 1px #71819840}
+.ins-swatches button[aria-pressed=true]{outline:1px solid var(--blue);outline-offset:2px}
+.ins-swatches label{color:var(--muted)}
+.ins-swatches input[type=color]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.ins-swatches label:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.ins-shortcuts{display:flex;gap:6px;margin-top:9px}
+.ins-shortcuts button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;border:var(--edge);border-radius:9px;min-height:36px;font-size:12.5px;font-weight:620}
+.ins-shortcuts button:first-child,.ins-shortcuts button:hover{background:var(--soft);color:var(--blue);border-color:transparent}
+.ins-shortcuts button:first-child:hover{background:var(--blue);color:white}
+.pick-item{display:flex;flex-direction:column}
+.pick-item .pick-drag{flex:1}
+.pick-item .pick-drag>span{padding-right:8px}
+.pick-item .pick-add{position:static;display:flex;justify-content:center;gap:3px;align-items:center;margin:0 7px 7px;width:auto;min-height:29px;background:var(--soft);font-size:12px;font-weight:620}
+.pick-item .pick-add:hover,.pick-item .pick-add:focus-visible{background:#285aff;color:white}
+.ed-switch button[aria-label=실행]:not(.active){color:var(--blue)}
+.editor[data-preview=true] .ed-switch button[aria-label=편집]{color:var(--blue);background:var(--soft)}
+.ed-switch .ed-return{margin-left:-6px}
+.ed-switch button.active[aria-label=실행]{background:#07775d}
+@media(max-width:480px),(min-width:981px) and (max-width:1040px){.ed-switch .ed-return{display:none}}
+@media(max-width:980px){.pick-item .pick-add{min-height:36px}.ins-swatches>div{max-width:265px;gap:6px}}
+.ins-fold summary,.pick-fold summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:13px;font-weight:630;list-style:none}
+.ins-fold summary::-webkit-details-marker,.pick-fold summary::-webkit-details-marker{display:none}
+:is(.ins-fold,.pick-fold) summary svg{color:var(--muted)}
+:is(.ins-fold,.pick-fold)[open]>summary svg{transform:rotate(180deg)}
+.ins-global .ins-fold{margin-top:18px;border-top:var(--edge);padding-top:15px}
+.ins-element>section:has(.ins-fold){padding-block:14px}
+.ins-fold[open]>summary{margin-bottom:12px}
+.pick-fold summary{justify-content:end;color:var(--muted);border-bottom:var(--edge);font-size:12px;padding:8px var(--pad)}
+.editor[data-preview=true]{display:flex;flex-direction:column;padding-bottom:0}
+.editor[data-preview=true] .ed-center{visibility:visible;flex:1}
+.editor[data-preview=true] :is(.ed-left,.ed-right,.ed-mobile,.ed-warning,.ed-options){display:none}
+.editor[data-preview=true] .ed-switch .ed-return{display:inline}
+.editor[data-preview=true] .ed-toolbar .u-flex{visibility:hidden}
+.editor[data-preview=true] .ed-toolbar{display:flex;justify-content:center}
+.editor[data-preview=true] .ed-toolbar>.u-flex{display:none}
+.editor[data-preview=true] .ed-canvas-foot{width:min(100%,590px);align-self:center}
+.editor[data-preview=true] .ed-switch button{font-size:14px;gap:6px;padding-inline:18px}
+.ed-screen-tools{display:grid;gap:10px}
+.ed-screen-tools>button,.ed-screen-tools>.ed-drop{display:flex;gap:8px;align-items:center;justify-content:flex-start;text-align:left;border-radius:10px;padding:13px;background:var(--bg);color:var(--text);font:inherit}
+.ed-screen-tools>*:hover{color:var(--blue);background:var(--soft)}
 

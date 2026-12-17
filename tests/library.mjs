@@ -15,7 +15,7 @@ try {
   assert.equal(await p.evaluate(()=>navigator.onLine),false)
   assert.equal(new URL(p.url()).protocol,'file:')
   const site=p.locator('.u-nav')
-  if(await site.count())await site.getByText('UI 라이브러리').click()
+  if(await site.count())await site.getByText('디자인 모음').click()
   const shell=p.locator('.lib-shell')
   await shell.waitFor()
   const card=id=>shell.locator('[data-pattern="'+id+'"]')
@@ -311,7 +311,7 @@ try {
   await dialog.getByText('체험 초기화',{exact:true}).click()
   await dialog.getByText('보관 버튼 열기',{exact:true}).waitFor()
   await dialog.getByLabel('상세 설명 닫기').click()
-  await shell.getByText('UX 비교',{exact:true}).click()
+  await shell.getByText('취소 방식 비교',{exact:true}).click()
   const row=i=>p.locator('.ux-trial').nth(i)
   for(const i of [0,1,3]){
     await row(i).locator('.ux-start').click()

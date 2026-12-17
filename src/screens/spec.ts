@@ -5,8 +5,8 @@ import type {Project,Screen} from '../types'
 import {Sunrise,Layers,LogIn,House,Search,Heart,MessageCircle,MessagesSquare,Bell,UserRound,Settings2,Star} from 'lucide-react'
 
 export const scenes=[
- {key:'splash',label:'스플래시',group:'앱 시작',icon:Sunrise,desc:'앱을 처음 열었을 때 잠깐 보이는 첫인상을 정해요.',variants:['브랜드 스폿','타이포 포스터','그래픽 심볼']},
- {key:'onboard',label:'온보딩',group:'앱 시작',icon:Layers,desc:'처음 온 사람에게 중요한 기능을 짧게 소개해요.',variants:['그림으로 안내','스토리북','기능 카드']},
+ {key:'splash',label:'시작 화면',group:'앱 시작',icon:Sunrise,desc:'앱을 처음 열었을 때 잠깐 보이는 첫인상을 정해요.',variants:['로고 중심','큰 글씨','그림 중심']},
+ {key:'onboard',label:'앱 소개',group:'앱 시작',icon:Layers,desc:'처음 온 사람에게 중요한 기능을 짧게 소개해요.',variants:['그림으로 안내','스토리북','기능 카드']},
  {key:'login',label:'로그인',group:'앱 시작',icon:LogIn,desc:'데모 계정으로 로그인 흐름을 체험해요. 실제 정보 입력이 필요 없어요.',variants:['웰컴 로그인','브랜드 패널','계정 선택']},
  {key:'feed',label:'홈',group:'탐색',icon:House,desc:'대표 콘텐츠를 보여 주고 사용자가 가장 많이 할 행동을 앞에 두세요.',variants:['추천 피드','매거진','빠른 메뉴']},
  {key:'search',label:'검색',group:'탐색',icon:Search,desc:'검색어와 분류를 조합해 필요한 항목을 찾고 마음에 드는 항목을 저장해요.',variants:['목록으로 찾기','이미지 탐색','번호순 랭킹']},
@@ -15,7 +15,7 @@ export const scenes=[
  {key:'chat',label:'채팅방',group:'소통',icon:MessageCircle,desc:'직접 메시지를 보내고 대화 흐름을 확인해요. 외부로 전송되지 않아요.',variants:['말풍선','대화 기록','메신저 카드']},
  {key:'alerts',label:'알림',group:'소통',icon:Bell,desc:'새 소식을 읽고 관련 화면으로 바로 이동해요.',variants:['받은 알림','타임라인','알림 카드']},
  {key:'review',label:'후기 작성',group:'소통',icon:Star,desc:'별점이나 키워드, 짧은 글로 경험을 기록해요.',variants:['별점과 한 줄','키워드 선택','감정 선택']},
- {key:'my',label:'MY',group:'내 공간',icon:UserRound,desc:'프로필을 바꾸고 내 기록과 자주 쓰는 메뉴를 한곳에 모아요.',variants:['마이 페이지','프로필 커버','대시보드']},
+ {key:'my',label:'내 정보',group:'내 공간',icon:UserRound,desc:'프로필을 바꾸고 내 기록과 자주 쓰는 메뉴를 한곳에 모아요.',variants:['마이 페이지','프로필 커버','대시보드']},
  {key:'settings',label:'설정',group:'내 공간',icon:Settings2,desc:'알림과 개인 설정을 변경하고 결과를 확인할 수 있어요.',variants:['설정 목록','그룹별 설정','컨트롤 패널']},
  ...tradeScenes,...businessScenes,...moreScenes
 ]

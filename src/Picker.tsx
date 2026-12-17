@@ -109,9 +109,9 @@ export function Picker({p,screen,hover,compare,comparing,onDates,favorites,toggl
     <label className={tab>3&&!saved?'active':''}>{!saved&&tab>3?cats[tab]:'더보기'}<ChevronDown size={13}/><select aria-label="UI 카테고리" value={tab>3?tab:''} onChange={e=>{setTab(+e.target.value);setQuery('');setSaved(false)}}><option disabled value="">카테고리</option>{categories.map((n,i)=><option value={i+2} key={n}>{n}</option>)}</select></label>
    </div>
   </div>
-  {screen&&rec&&<div className="pick-context"><button onClick={()=>setScope(!scope)}>{scope?'현재 화면':'앱 전체'}<ArrowLeftRight size={12}/></button><select aria-label="추천 조건" value={focus} onChange={e=>setFocus(e.target.value)}><option value="">추천 조건</option>{['더 차분하게','한 손으로','큰 글자로','정보를 많이','움직임 줄이기'].map(x=><option key={x}>{x}</option>)}</select></div>}
+  {screen&&rec&&<details className="pick-fold"><summary>{focus||'추천 조건'}<ChevronDown size={13}/></summary><div className="pick-context"><button onClick={()=>setScope(!scope)}>{scope?'현재 화면':'앱 전체'}<ArrowLeftRight size={12}/></button><select aria-label="추천 조건" value={focus} onChange={e=>setFocus(e.target.value)}><option value="">추천 조건</option>{['더 차분하게','한 손으로','큰 글자로','정보를 많이','움직임 줄이기'].map(x=><option key={x}>{x}</option>)}</select></div></details>}
   <div className="pick-scroll" key={tab+query+saved}>
-   <header><b>{saved?'즐겨찾기':query?'검색 결과':tab===0?'프로젝트 맞춤 추천':tab===1?'모든 UI':categories[tab-2]}</b><span>{pool.length}</span><button title="UI 라이브러리 열기" onClick={library}><Expand size={15}/></button></header>
+   <header><b>{saved?'즐겨찾기':query?'검색 결과':tab===0?'프로젝트 맞춤 추천':tab===1?'모든 UI':categories[tab-2]}</b><span>{pool.length}</span><button title="디자인 모음 열기" onClick={library}><Expand size={15}/></button></header>
    {dateSet&&onDates&&<button className="date-set" onClick={onDates}><Sparkles size={15}/>날짜 선택 4가지 비교<ChevronRight size={15}/></button>}
    <div className="pick-grid">
    {(rec&&!more?pool.slice(0,8):pool).map(it=><div key={it.id} className="pick-item" data-picker={it.id} onMouseEnter={()=>start(it)} onMouseLeave={stop} onDragStartCapture={stop}>
@@ -122,7 +122,7 @@ export function Picker({p,screen,hover,compare,comparing,onDates,favorites,toggl
      </div>
      <button aria-label={it.name+' 즐겨찾기'} className={'pick-mark'+(favorites.includes(it.id)?' on':'')} onClick={()=>toggleFav(it.id)}><Bookmark size={14} fill={favorites.includes(it.id)?'currentColor':'none'}/></button>
      {compare&&<button title={comparing?.includes(it.id)?'비교에서 빼기':'비교 담기'} aria-label={it.name+' 비교 담기'} aria-pressed={comparing?.includes(it.id)} className="pick-compare" onClick={()=>{stop();compare(it.id)}}>{comparing?.includes(it.id)?<Check size={13}/>:<ArrowLeftRight size={14}/>}</button>}
-     <button aria-label={it.name+(replace?' 교체':' 추가')} title={replace?'선택한 요소 교체':'바로 추가'} className="pick-add" onClick={()=>{stop();add(makeEl(p,it))}}>{replace?<ArrowLeftRight size={14}/>:<Plus size={16}/>}</button>
+     <button aria-label={it.name+(replace?' 교체':' 추가')} title={replace?'선택한 요소 교체':'바로 추가'} className="pick-add" onClick={()=>{stop();add(makeEl(p,it))}}>{replace?<><ArrowLeftRight size={14}/>교체</>:<><Plus size={14}/>추가</>}</button>
    </div>)}
    </div>
    {rec&&pool.length>8&&<button className="ed-more" onClick={()=>setMore(!more)}>{more?'추천 접기':'다른 방식 더 보기'}<ChevronDown size={14}/></button>}

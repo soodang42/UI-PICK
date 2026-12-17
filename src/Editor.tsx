@@ -105,6 +105,7 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
   if(isPopup(e.type)){
    const button=buttons.find(b=>b.id===(target||sel))
    if(button)return attach(button,e)
+   if(!buttons.length)return insert({...element(uid(),'button',e.label+' 열기','notify'),overlay:overlayFor(e)},pos)
    setItem(undefined);setModal('');setLink(e);return
   }
   const smart=p.kind==='pet'&&['pro-month','pro-week','pro-wizard','pro-dates','pro-slots','pro-period','pro-wheel','pro-direct'].includes(e.type)?screen.elements.findIndex(a=>a.action==='request'):-1
@@ -217,10 +218,10 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
   <p className="u-sub">방향키로 1px, Shift와 함께 10px씩 움직여요. Alt + ↑↓ 로 순서를 바꿔요.</p>
  </div>
  const compareItems=comparing.map(pattern).filter((i):i is Pattern=>!!i)
- return <main className="editor" data-panel={panel}>
+ return <main className="editor" data-panel={panel} data-preview={run}>
   <aside className="ed-left">
-   <div className="ed-tabs">{[['pick','UI 요소',LayoutGrid],['layers','레이어',Layers],['saved','보관함',Bookmark]].map(([key,title,I]:any)=><button key={key} className={left===key||key==='pick'&&left==='related'?'active':''} onClick={()=>{setLeft(key);hover(undefined)}}><I size={16}/>{title}</button>)}</div>
-   {showRelated&&el&&<Related key={el.id} screen={screen} p={p} el={el} options={related} apply={e=>{update(e,'같은 기능의 디자인 교체');play(false);hover(undefined);setRight('style')}} hover={hover} exit={()=>{setLeft('pick');hover(undefined)}}/>}
+   <div className="ed-tabs">{[['pick','요소 추가',LayoutGrid],['layers','배치 순서',Layers],['saved','보관함',Bookmark]].map(([key,title,I]:any)=><button key={key} className={left===key||key==='pick'&&left==='related'?'active':''} onClick={()=>{setLeft(key);hover(undefined)}}><I size={16}/>{title}</button>)}</div>
+   {showRelated&&el&&<Related key={el.id} screen={screen} p={p} el={el} options={related} apply={e=>{update(e,'같은 기능의 디자인 교체');play(false);hover(undefined);setRight('style');notify('디자인을 바꿨어요')}} hover={hover} exit={()=>{setLeft('pick');hover(undefined)}}/>}
    {left==='pick'&&el&&related.length>0&&<button className="sub-return" onClick={()=>setLeft('related')}><Sparkles size={14}/>같은 기능의 디자인 {related.length}개 보기<ChevronRight size={14}/></button>}
    <div className="ed-picker" hidden={!!showRelated||!['pick','related'].includes(left)}>
     <Picker {...pickerProps} add={e=>add(e)} screen={screen} hover={hover} compare={compare} comparing={comparing} onDates={()=>{setComparing(dates);setModal('compare')}}/>
@@ -233,8 +234,11 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
   <section className="ed-center">
    <div className="ed-toolbar">
     <div className="u-flex"><button className="icon-btn" onClick={()=>revert()} title="실행 취소" disabled={!canUndo}><Undo2 size={17}/></button><button title="다시 실행" className="icon-btn" onClick={()=>revert(true)} disabled={!canRedo}><Redo2 size={17}/></button></div>
-    <div className="ed-switch"><button className={!run?'active':''} onClick={()=>play(false)}><MousePointer2 size={15}/>편집</button><button className={run?'active':''} onClick={()=>play(true)}><Play size={14} fill="currentColor"/>실행</button></div>
-    <div className="u-flex"><BriefButton p={p} screen={screen} commit={commit} finish={()=>{play(false);choose('');notify('시안을 적용했어요. 실행 취소로 돌아갈 수 있어요.')}}/><button title="여러 화면 비교" className="icon-btn" onClick={()=>setModal('pages')}><Columns2 size={17}/></button><button title="디자인 도우미" className="icon-btn ed-magic" onClick={()=>setModal('helper')}><Sparkles size={18}/></button></div>
+    <div className="ed-switch" role="group" aria-label="편집과 실행">
+     <button aria-label="편집" aria-pressed={!run} className={!run?'active':''} onClick={()=>play(false)}><MousePointer2 size={15}/><span>편집</span>{run&&<span className="ed-return">으로</span>}</button>
+     <button aria-label="실행" aria-pressed={run} className={run?'active':''} onClick={()=>play(true)}><Play size={14} fill="currentColor"/><span>실행</span>{run&&<span className="ed-return"> 중</span>}</button>
+    </div>
+    <div className="u-flex"><BriefButton p={p} screen={screen} commit={commit} finish={()=>{play(false);choose('');notify('시안을 적용했어요. 실행 취소로 돌아갈 수 있어요.')}}/><button title="디자인 도우미" className="icon-btn ed-magic" onClick={()=>setModal('helper')}><Sparkles size={18}/></button></div>
    </div>
    <div className="ed-stage" data-free={free} ref={workspace} onClick={e=>{if(e.target===e.currentTarget)choose('')}}>
     <div className="ed-phone-wrap" style={{zoom}}>
@@ -248,9 +252,8 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
    </div>
    <div className="ed-options">
     <button className="pk-create" onClick={()=>go('pick')} title="앱 화면 디자인 고르기"><PanelsTopLeft size={14}/>{getScene(screen.id)?'화면 교체':'화면 추가'}</button>
-    {hasKit&&<button title="앱 처음부터 실행" onClick={()=>{screenChange(startPage(p));play(true)}}><Play size={14}/>처음부터</button>}
     <button title={free?'드래그로 위치 이동 · 누르면 순서 변경 모드':'드래그로 순서 변경 · 누르면 자유 배치'} onClick={()=>{setFree(!free);notify(free?'순서 변경 모드 · 요소 사이로 끌어 놓으세요':'자유 배치 모드 · 원하는 위치로 끌어 놓으세요')}} className={free?'active':''}><Scan size={14}/>{free?'자유 배치':'순서 변경'}</button>
-    <label className="ed-drop">상태 · {trial}<ChevronDown size={13}/><select aria-label="화면 상태" value={trial} onChange={e=>setTrial(e.target.value)}>{['기본','긴 한글','빈 결과','로딩','입력 오류','성공','비활성화','품절','글자 확대'].map(x=><option key={x}>{x}</option>)}</select></label>
+    <button aria-label="화면 도구" onClick={()=>setModal('screen-tools')}><Columns2 size={14}/>더보기</button>
    </div>
    {warning&&<button className="ed-warning" onClick={()=>setLeft('layers')}><AlertTriangle size={15}/>{warning}</button>}
    {active&&<div className="ed-previewing">임시 미리보기</div>}
@@ -261,11 +264,18 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
     {right==='check'?<><GapHub compact p={p} screen={screen} commit={commit} locate={(sid,eid)=>{page(sid);select(eid);setRight('style');play(false)}} undo={()=>revert()}/><Release p={p} screen={screen} commit={commit} locate={(s,id)=>{page(s);select(id);play(false)}} notify={notify}/></>:<>
     {right==='style'&&parts&&el&&photo&&<PartPanel el={el} editor={parts} label={photo.label}/>}
     {(!part||right==='theme')&&<Inspector p={p} el={right==='theme'?undefined:el} screen={screen} commit={commit} go={go} change={update} move={nudge} remove={del} copy={()=>clone(el)} swap={swap} clear={()=>choose('')} preview={preview} hover={hover} play={()=>play(true)} saveCombo={()=>{if(el){save([el,...combos].slice(0,50));notify('보관함에 내 조합을 저장했어요')}}}/>}
-    {el&&!part&&right!=='theme'&&<div className="ed-scope"><strong>이 스타일 적용 범위</strong><div className="u-flex">{['같은 종류','프로젝트 전체'].map((t,i)=><button key={t} className="btn small" onClick={()=>{commit({...p,screens:p.screens.map(s=>({...s,elements:s.elements.map(a=>!a.locked&&!a.type.startsWith('fix-')&&(i||a.type===el.type)?{...a,style:{...a.style,bg:el.style?.bg,color:el.style?.color,font:el.style?.font,radius:el.style?.radius,weight:el.style?.weight},variant:a.type.startsWith('app-')||el.type.startsWith('app-')?a.variant:el.variant??a.variant}:a)}))},t+'에 스타일 적용');notify(t+'에 반영했어요') }}>{t}</button>)}</div></div>}
+    {el&&!part&&right!=='theme'&&<details className="ed-scope ins-fold"><summary>다른 요소에도 적용<ChevronDown size={15}/></summary><div className="u-flex">{['같은 종류','프로젝트 전체'].map((t,i)=><button key={t} className="btn small" onClick={()=>{commit({...p,screens:p.screens.map(s=>({...s,elements:s.elements.map(a=>!a.locked&&!a.type.startsWith('fix-')&&(i||a.type===el.type)?{...a,style:{...a.style,bg:el.style?.bg,color:el.style?.color,font:el.style?.font,radius:el.style?.radius,weight:el.style?.weight},variant:a.type.startsWith('app-')||el.type.startsWith('app-')?a.variant:el.variant??a.variant}:a)}))},t+'에 스타일 적용');notify(t+'에 반영했어요') }}>{t}</button>)}</div></details>}
     </>}
    </div>
   </aside>
-  <nav className="ed-mobile">{[['left','UI 추가',Plus],['canvas','화면',Smartphone],['right','속성',Paintbrush],['check','출시 점검',ShieldCheck]].map(([key,t,I]:any)=><button key={key} onPointerUp={e=>{if(e.pointerType==='touch'){setPanel(key==='check'?'right':key);if(key==='check')setRight('check');else if(key==='right')setRight('style')}}} onClick={()=>{setPanel(key==='check'?'right':key);if(key==='check')setRight('check');else if(key==='right')setRight('style')}} className={(panel==='right'&&right==='check'?'check':panel)===key?'active':''}><I size={17}/>{key==='left'&&showRelated?'추천 UI':t}</button>)}</nav>
+  <nav className="ed-mobile" aria-label="화면 편집 도구">{[['left','UI 추가',Plus],['canvas','화면',Smartphone],['right','속성',Paintbrush],['check','출시 점검',ShieldCheck]].map(([key,t,I]:any)=><button key={key} aria-label={key==='left'&&showRelated?'추천 UI':t} onPointerUp={e=>{if(e.pointerType==='touch'){setPanel(key==='check'?'right':key);if(key==='check')setRight('check');else if(key==='right')setRight('style')}}} onClick={()=>{setPanel(key==='check'?'right':key);if(key==='check')setRight('check');else if(key==='right')setRight('style')}} className={(panel==='right'&&right==='check'?'check':panel)===key?'active':''}><I size={17}/>{key==='left'&&showRelated?'디자인 교체':key==='right'?'꾸미기':t}</button>)}</nav>
+  {modal==='screen-tools'&&<Dialog title="화면 도구" close={close}>
+   <div className="ed-screen-tools">
+    {hasKit&&<button title="앱 처음부터 실행" onClick={()=>{close();screenChange(startPage(p));play(true)}}><Play size={14}/>처음부터 실행</button>}
+    <button title="여러 화면 비교" onClick={()=>setModal('pages')}><Columns2 size={16}/>여러 화면 비교</button>
+    <label className="ed-drop">화면 상태 · {trial}<ChevronDown size={13}/><select aria-label="화면 상태" value={trial} onChange={e=>{setTrial(e.target.value);close()}}>{['기본','긴 한글','빈 결과','로딩','입력 오류','성공','비활성화','품절','글자 확대'].map(x=><option key={x}>{x}</option>)}</select></label>
+   </div>
+  </Dialog>}
   {item&&<Tryout it={item} p={p} selected={el} close={close} apply={(e,replace)=>replace?swap(e):add(e)}/>}
   {!!missing&&<Dialog title={(getScene(missing)?.label||'새')+' 화면을 연결할까요?'} close={()=>setMissing('')}><p className="u-sub">아직 프로젝트에 없는 화면이에요. 지금 추가하면 이 자리에서 계속 체험할 수 있어요.</p><div className="u-flex" style={{marginTop:20,justifyContent:'end'}}><button className="btn" onClick={()=>setMissing('')}>닫기</button><button className="btn primary" onClick={()=>{const n=kit(p,missing.slice(4),variantOf(screen),false);commit(insertPage(p,n.screens.find(s=>s.id===missing)!,step+1),'앱 화면 연결 · '+getScene(missing)?.label);page(missing);setMissing('')}}>추가하고 이동</button></div></Dialog>}
   {modal==='helper'&&<Suggestions p={p} screen={screen} el={el} commit={commit} close={close} notify={notify}/>}

@@ -55,6 +55,7 @@ try {
         await click('기획 자료 저장')
         await q('dialog').waitFor({state:'hidden'})
         assert.equal((await state()).idea,body)
+        await q('.wb-layout summary').click()
         for(const [label,width,gap] of [['PC',1366,28],['태블릿',768,21],['모바일',412,9]]){
           await click(label)
           await page.getByLabel('화면 너비',{exact:true}).fill(String(width))
@@ -84,7 +85,7 @@ try {
       await page.reload()
       await q(surface==='app'?'.editor':'.wb-editor').waitFor()
       assert.deepEqual(await state(),original,'State after refresh')
-      await click('지시서 생성')
+      await click('내보내기')
       const file=await Promise.all([page.waitForEvent('download'),click('JSON')]).then(([d])=>d)
       const json=await readFile(await file.path(),'utf8')
       const exported=JSON.parse(json)

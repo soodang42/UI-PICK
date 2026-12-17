@@ -1,6 +1,6 @@
 import {useId} from 'react'
 import type {CSSProperties, MouseEvent} from 'react'
-import {ArrowRight, ArrowUpRight, Boxes, Compass, Layers, Lock, Plus, Sparkles} from 'lucide-react'
+import {ArrowRight, ArrowUpRight, Boxes, Compass, Layers, Lock, Pencil, Plus, Sparkles} from 'lucide-react'
 import type {Project, WebDesign, WebLayout, WebPage} from '../types'
 import {buttonText, patternName, WebPattern} from './WebPattern'
 
@@ -44,7 +44,7 @@ function contrast(hex:string){
 }
 
 type Props={p:Project; web:WebDesign; page:WebPage; selected?:string; running:boolean
-  navigate:(id:string)=>void; inspect:(id:string)=>void; insert:()=>void}
+  navigate:(id:string)=>void; inspect:(id:string,field?:string)=>void; insert:()=>void}
 const icons=[Layers, Compass, Sparkles, Boxes]
 export default function Website({p,web,page,selected,running,navigate,inspect,insert}:Props) {
   const layout=web.layouts[web.viewport]
@@ -80,24 +80,27 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
         }
       }
       return <article key={s.id} data-web-section={s.id} data-type={s.kind} data-align={s.align}
-        data-copy={copy} aria-label={s.pattern?s.title||patternName(s.pattern):undefined}
+        data-copy={copy} data-locked={!!s.locked} aria-label={s.pattern?s.title||patternName(s.pattern):undefined}
         style={{'--accent':accent,'--button-text':contrast(accent)} as CSSProperties}
         role={running?undefined:'button'} tabIndex={running?undefined:0} aria-pressed={running?undefined:active}
         onKeyDown={e=>{
           if(!running&&(e.key==='Enter'||e.key===' ')){e.preventDefault();inspect(s.id)}
         }}
-        onClick={running?undefined:()=>inspect(s.id)}>
-        {active&&<span className="wb-badge">{s.locked&&<Lock size={13}/>}선택됨</span>}
+        onClick={running?undefined:e=>{
+          const field=(e.target as Element).closest<HTMLElement>('[data-wb-field]')?.dataset.wbField
+          inspect(s.id,s.locked?undefined:field)
+        }}>
+        {active&&<span className="wb-badge">{s.locked?<><Lock size={13}/>잠김</>:<><Pencil size={13}/>편집 중</>}</span>}
         {copy&&<div className="wb-copy">
-          {s.title&&<h2>{s.title}</h2>}
+          {s.title&&<h2 data-wb-field="title">{s.title}</h2>}
           {s.kind==='features'?
-            <div className="wb-cards">{s.body.split('\n').filter(x=>x.trim()).map((text,i)=>{
+            <div className="wb-cards">{s.body.split('\n').map((text,i)=>{
               const Icon=icons[i%icons.length]
-              return <div key={i}><Icon size={25}/><b>{text}</b></div>
+              return text.trim()?<div key={i} data-wb-field={'card-'+i}><Icon size={25}/><b>{text}</b></div>:null
             })}</div>:
-            s.body&&<p>{s.body}</p>}
+            s.body&&<p data-wb-field="body">{s.body}</p>}
           {button&&(running?<button className="wb-site-cta" onClick={follow}>{button}<ArrowRight size={20}/></button>:
-            <span className="wb-site-cta">{button}<ArrowUpRight size={20}/></span>)}
+            <span className="wb-site-cta" data-wb-field="button">{button}<ArrowUpRight size={20}/></span>)}
         </div>}
         {s.pattern&&<WebPattern project={p} section={s} layout={layout} running={running} follow={follow}/>}
         {s.kind==='hero'&&<Artwork/>}

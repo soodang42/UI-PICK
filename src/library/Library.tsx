@@ -331,10 +331,10 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
 
   return <div className="lib-shell" data-surface={surface} data-tray={tray.length>0}>
     <header className="lib-top">
-      <div><h1>UI 라이브러리 <span>{web?<Monitor size={14}/>:<Smartphone size={14}/>}{web?'웹 · ':''}{target}</span></h1>
-        <p>행동 패턴 {counts.patterns}종 · 구조가 다른 시안 {counts.structures}개 · 기본 요소 스타일 {variants.length}종</p>
+      <div><h1>디자인 모음 <span>{web?<Monitor size={14}/>:<Smartphone size={14}/>}{web?'웹 · ':''}{target}</span></h1>
+        <p>디자인 {counts.registered}개 · 스타일 {variants.length}종</p>
       </div>
-      {!web&&<button className="btn lib-compare" onClick={onCompare}><Columns2 size={17}/> UX 비교 <ArrowUpRight size={16}/></button>}
+      {!web&&<button className="btn lib-compare" onClick={onCompare}><Columns2 size={17}/> 취소 방식 비교 <ArrowUpRight size={16}/></button>}
     </header>
     <div className="lib-tools">
       <div className="lib-tabs">{modes.map(([name,I],i)=>{
@@ -406,7 +406,7 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
           return <article className="lib-item" key={item.id} data-pattern={item.id} data-feature={feature} data-structure={structure} data-selected={picked}>
             <Stage item={item} options={config(item)} project={current}/>
             <div className="lib-title">
-              <button onClick={()=>setDetail(item)}><strong>{item.name}</strong><span>{item.en}</span></button>
+              <button onClick={()=>setDetail(item)}><strong>{item.name}</strong><span>{easyName(item)!==item.name?easyName(item):describePattern(item.id)?.feature}</span></button>
               <Favorite item={item} saved={favorites.includes(item.id)} onClick={()=>onFavorite(item.id)}/>
             </div>
             {(recommended||searching)&&<p className="lib-card-reason">{reason}</p>}

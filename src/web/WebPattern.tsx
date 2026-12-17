@@ -1,4 +1,4 @@
-import {ArrowLeftRight, Component} from 'lucide-react'
+import {ArrowLeftRight, ChevronDown, Component} from 'lucide-react'
 import type {MouseEvent} from 'react'
 import type {El, Project, WebLayout, WebSection} from '../types'
 import {Demo, motions, positions} from '../library/Demo'
@@ -40,19 +40,20 @@ export function PatternSettings({el,project,replace,change}:ControlsProps) {
   return <>
     <div className="wb-pattern-row">
       <Component size={18}/><b>{patternName(el)}</b>
-      <button type="button" className="btn small" onClick={replace} aria-label="다른 UI로 교체"><ArrowLeftRight size={14}/>교체</button>
+      <button type="button" className="btn small" onClick={replace} aria-label="다른 UI로 교체"><ArrowLeftRight size={14}/>다른 디자인</button>
     </div>
-    <p className="wb-tip">실행을 누르면 이 UI를 직접 사용할 수 있어요.</p>
-    {hasLabel(el)&&<label>UI 문구<input className="u-field" value={el.label}
+    {hasLabel(el)&&<label>표시할 문구<input className="u-field" aria-label="UI 문구" value={el.label}
       placeholder="기본 문구 사용" onChange={e=>change({...el,label:e.target.value})}/></label>}
-    <label>UI 스타일<select className="u-field" aria-label="UI 스타일" value={variant} onChange={e=>change({...el,variant:e.target.value})}>
+    <label>디자인 스타일<select className="u-field" aria-label="UI 스타일" value={variant} onChange={e=>change({...el,variant:e.target.value})}>
       {styles.map(style=><option key={style.name} value={style.name}>{style.ko}</option>)}
     </select></label>
-    <div className="wb-effects">
+    <details className="wb-fine">
+      <summary>크기와 효과<ChevronDown size={15}/></summary>
+      <div className="wb-effects">
       <label>등장 효과<select className="u-field" aria-label="등장 효과" value={el.style?.motion??'기본'} onChange={e=>setStyle({motion:e.target.value})}>
         {motions.map(motion=><option key={motion}>{motion}</option>)}
       </select></label>
-      <label>UI 크기<select className="u-field" aria-label="UI 크기" value={el.style?.scale??100} onChange={e=>setStyle({scale:Number(e.target.value)})}>
+      <label>크기<select className="u-field" aria-label="UI 크기" value={el.style?.scale??100} onChange={e=>setStyle({scale:Number(e.target.value)})}>
         {[75,90,100,110,125,150].map(scale=><option key={scale} value={scale}>{scale}%</option>)}
       </select></label>
       {item?.category===0&&!extra&&<label>팝업 위치<select className="u-field" aria-label="팝업 위치" value={el.placement??'기본'} onChange={e=>change({...el,placement:e.target.value})}>
@@ -61,7 +62,8 @@ export function PatternSettings({el,project,replace,change}:ControlsProps) {
       {item?.category===6&&!extra&&<label>동작 속도<select className="u-field" aria-label="동작 속도" value={el.style?.speed??1} onChange={e=>setStyle({speed:Number(e.target.value)})}>
         {[.5,1,1.5,2].map(speed=><option key={speed} value={speed}>{speed}×</option>)}
       </select></label>}
-    </div>
+      </div>
+    </details>
   </>
 }
 

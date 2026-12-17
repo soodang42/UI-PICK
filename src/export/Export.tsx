@@ -2,8 +2,8 @@ import {forSharing, projectJSON, typedBrief} from './privacy'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft, ArrowDownToLine, Asterisk, Atom, Braces, Check, ChevronDown, CodeXml, Copy,
-  FileCode2, FileJson2, FileText, Layers, MousePointer2, Paperclip, Printer, Smartphone, Sparkles,
-  Square, SquareTerminal, X, Eye, Globe2,
+  FileJson2, FileText, Layers, MousePointer2, Paperclip, Printer, Smartphone, Sparkles,
+  Square, SquareTerminal, X, Eye, Globe2, SlidersHorizontal, List,
 } from 'lucide-react'
 import type { Project } from '../types'
 import { makePrompt, platformNames, serializePrompt, toolNames } from './prompt'
@@ -110,6 +110,7 @@ function ExportPane({ project, onBack }: Props) {
   const reviewed=useMemo(()=>forSharing(project,keepTyped,included),[project,keepTyped,included])
   const [markdown, setMarkdown] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [settings,setSettings]=useState(platform==='기타'&&!custom.trim())
   const manual = useRef<HTMLDialogElement>(null)
   const preview = useRef<HTMLDivElement>(null)
   const Icon = platformIcon[platform]
@@ -120,7 +121,12 @@ function ExportPane({ project, onBack }: Props) {
   const base = reviewed.name.trim().slice(0, 64) || 'UI PICK'
   const incomplete = platform === '기타' && !custom.trim()
   const fileCount = project.attachments?.length || 0
-  const allIncluded=(!typed || keepTyped)&&included.size===fileCount
+  const excluded=fileCount-included.size+Number(!!typed&&!keepTyped)
+  const designCount=[
+    project.surface!=='web'&&'앱 화면 전체 '+project.screens.length+'개',
+    project.web&&'웹 페이지 '+project.web.pages.length+'개'
+  ].filter(Boolean).join(' · ')
+  const Destination=toolIcon[tool]
 
   function sourceOption(name:string, text:string, selected:boolean, toggle:(value:boolean)=>void, direct=false) {
     const fullLabel=direct?'직접 입력한 원문':name+' 원문'
@@ -162,19 +168,20 @@ function ExportPane({ project, onBack }: Props) {
     manual.current?.querySelector('textarea')?.select()
   }
 
-  function showMaterials() {
-    const section=preview.current?.querySelector<HTMLElement>('.pick-materials')
-    section?.focus({preventScroll:true})
-    section?.scrollIntoView({block:'start'})
+  function jumpTo(section?:HTMLElement|null) {
+    if(!section)return
+    section.tabIndex=-1
+    section.focus({preventScroll:true})
+    section.scrollIntoView({block:'start'})
   }
 
   return <div className="pick-export">
     <div className="pick-export-heading">
       <button className="icon-btn" onClick={onBack} aria-label="이전 단계로" title="이전 단계로"><ArrowLeft size={19}/></button>
       <div>
-        <h1>개발 지시서</h1>
-        <p>{doc.targets.join(' · ')} 설계와 검증 항목을 전달하세요.
-          {included.size>0 && !markdown && <button className="pick-source-shortcut" onClick={showMaterials}>
+        <h1>AI에 전달할 개발 지시서</h1>
+        <p>{designCount} · {doc.targets.join(' · ')}
+          {included.size>0 && !markdown && <button className="pick-source-shortcut" onClick={()=>jumpTo(preview.current?.querySelector<HTMLElement>('.pick-materials'))}>
             <Paperclip size={13}/>첨부 {included.size}개 원문 보기
           </button>}
         </p>
@@ -183,39 +190,48 @@ function ExportPane({ project, onBack }: Props) {
     <div className="pick-export-grid">
       <aside className="pick-export-options" aria-label="지시서 설정">
         <div className="pick-export-fields">
-          <label className="pick-export-label">
-            {mixed?'앱 개발 환경':'개발 환경'}
-            <span className="pick-export-select">
-              <Icon size={18} aria-hidden="true"/>
-              <select value={platform} aria-label="개발 환경" onChange={e => change({ platform:e.target.value as Platform })}>
-                {platformNames.filter(p=>project.surface!=='web' || p!=='React Native').map(p => <option key={p}>{p}</option>)}
-              </select>
-              <ChevronDown size={16} aria-hidden="true"/>
-            </span>
-          </label>
-          {platform === '기타' && <input className="pick-export-custom" placeholder="사용할 개발 환경을 입력하세요" value={custom}
-            aria-label="직접 입력할 개발 환경" maxLength={80} onChange={e => change({ custom:e.target.value })}/>}
-          {mixed&&<label className="pick-export-label pick-web-choice">웹 개발 환경
-            <span className="pick-export-select">
-              <Globe2 size={18} aria-hidden="true"/>
-              <select value={webPlatform} aria-label="웹 개발 환경" onChange={e=>change({webPlatform:e.target.value as Prefs['webPlatform']})}>
-                <option>React</option>
-                <option>HTML/CSS/JavaScript</option>
-              </select>
-              <ChevronDown size={16} aria-hidden="true"/>
-            </span>
-          </label>}
-          <fieldset>
-            <legend>개발 도구</legend>
-            <div className="pick-export-tools">{toolNames.map(name => {
-              const ToolIcon = toolIcon[name]
-              return <button key={name} aria-pressed={tool === name} onClick={() => change({tool:name})}>
-                <ToolIcon size={17} aria-hidden="true"/>{name}
-              </button>
-            })}</div>
-          </fieldset>
+          <div className="pick-target">
+            <span><Destination size={21}/></span>
+            <div><strong>{tool}용 지시서</strong><small role="status">{incomplete?'개발 환경 입력 필요':copied?tool+'에 붙여넣으세요.':markdown?'마크다운 형식':'일반 텍스트'}</small></div>
+            <button className="btn small" aria-controls="pick-settings" aria-label={settings?'지시서 설정 닫기':'지시서 설정 변경'} aria-expanded={settings} onClick={()=>setSettings(!settings)}>
+              <SlidersHorizontal size={15}/>{settings?'닫기':'설정'}
+            </button>
+          </div>
+          <div id="pick-settings" hidden={!settings}>
+            <fieldset>
+              <legend>개발 AI</legend>
+              <div className="pick-export-tools">{toolNames.map(name => {
+                const ToolIcon = toolIcon[name]
+                return <button key={name} aria-pressed={tool === name} onClick={() => change({tool:name})}>
+                  <ToolIcon size={17} aria-hidden="true"/>{name}
+                </button>
+              })}</div>
+            </fieldset>
+            <label className="pick-export-label">
+              {mixed?'앱 개발 환경':'개발 환경'}
+              <span className="pick-export-select">
+                <Icon size={18} aria-hidden="true"/>
+                <select value={platform} aria-label="개발 환경" onChange={e => change({ platform:e.target.value as Platform })}>
+                  {platformNames.filter(p=>project.surface!=='web' || p!=='React Native').map(p => <option key={p}>{p}</option>)}
+                </select>
+                <ChevronDown size={16} aria-hidden="true"/>
+              </span>
+            </label>
+            {platform === '기타' && <input className="pick-export-custom" placeholder="사용할 개발 환경을 입력하세요" value={custom}
+              aria-label="직접 입력할 개발 환경" maxLength={80} onChange={e => change({ custom:e.target.value })}/>}
+            {mixed&&<label className="pick-export-label pick-web-choice">웹 개발 환경
+              <span className="pick-export-select">
+                <Globe2 size={18} aria-hidden="true"/>
+                <select value={webPlatform} aria-label="웹 개발 환경" onChange={e=>change({webPlatform:e.target.value as Prefs['webPlatform']})}>
+                  <option>React</option>
+                  <option>HTML/CSS/JavaScript</option>
+                </select>
+                <ChevronDown size={16} aria-hidden="true"/>
+              </span>
+            </label>}
+          </div>
           {(typed||fileCount>0)&&<fieldset className="pick-privacy">
-            <legend>공유할 원문 <span>{included.size+Number(!!typed&&keepTyped)} / {fileCount+Number(!!typed)}</span></legend>
+            <legend>함께 보낼 원문 <span>{included.size+Number(!!typed&&keepTyped)} / {fileCount+Number(!!typed)}</span></legend>
             <div className="pick-privacy-items">
               {typed&&sourceOption('직접 입력',typed,keepTyped,setKeepTyped,true)}
               {project.attachments?.map((file,index)=><div key={index}>
@@ -227,39 +243,47 @@ function ExportPane({ project, onBack }: Props) {
                 })}
               </div>)}
             </div>
-            <p>선택한 원문만 지시서와 JSON에 포함돼요. 직접 편집한 문구와 기록도 공유 전에 확인하세요.</p>
+            {fileCount>0&&<p>선택한 원문과 편집 내용이 지시서와 백업에 담겨요.</p>}
           </fieldset>}
-          <button className="btn primary pick-export-copy" disabled={incomplete} onClick={copy}>
+          <button className="btn primary pick-export-copy" disabled={incomplete} onClick={copy} data-copied={copied}>
             {copied ? <><Check size={17}/>복사 완료</> : <><Copy size={17}/>지시서 복사</>}
           </button>
-          <p role="status">{incomplete ? '개발 환경을 입력하면 복사할 수 있어요.' : copied ?
-            tool + '의 입력창에 붙여넣으세요.' : (markdown ? 'Markdown' : '일반 텍스트') + ' 형식으로 전체 내용을 복사합니다.'}</p>
+          {incomplete&&<p>설정에서 개발 환경을 입력해 주세요.</p>}
         </div>
         <div className="pick-export-files">
-          <h2>파일로 저장</h2>
+          <h2>프로젝트 백업</h2>
+          <button className="pick-backup" aria-label="JSON" aria-describedby="pick-backup-purpose" onClick={() => download(base + '-프로젝트.json',projectJSON(reviewed),'application/json')}>
+            <FileJson2 size={19}/><span id="pick-backup-purpose">다시 편집할 파일 저장</span><small>JSON</small><ArrowDownToLine size={15}/>
+          </button>
+          {excluded>0&&<p>선택하지 않은 원문 {excluded}개는 복원할 수 없어요.</p>}
+          <h2>지시서 저장</h2>
           <div>
-            <button disabled={incomplete} onClick={() => download(base + '-개발지시서.txt','\ufeff' + plain,'text/plain')}>
-              <FileText size={17}/>TXT<ArrowDownToLine size={14}/>
+            <button aria-label="TXT" aria-description="텍스트 파일로 저장" title="텍스트 파일로 저장 (TXT)" disabled={incomplete} onClick={() => download(base + '-개발지시서.txt','\ufeff' + plain,'text/plain')}>
+              <ArrowDownToLine size={15}/>텍스트
             </button>
-            <button disabled={incomplete} onClick={() => download(base + '-개발지시서.md',md,'text/markdown')}>
-              <FileCode2 size={17}/>Markdown<ArrowDownToLine size={14}/>
+            <button aria-label="Markdown" aria-description="마크다운 파일로 저장" title="마크다운 파일로 저장 (MD)" disabled={incomplete} onClick={() => download(base + '-개발지시서.md',md,'text/markdown')}>
+              <ArrowDownToLine size={15}/>마크다운
             </button>
-            <button onClick={() => download(base + '-프로젝트.json',projectJSON(reviewed),'application/json')}>
-              <FileJson2 size={17}/>JSON<ArrowDownToLine size={14}/>
-            </button>
-            <button disabled={incomplete} onClick={() => window.print()} title="인쇄 창에서 PDF로 저장을 선택하세요.">
-              <Printer size={17}/>PDF 인쇄
+            <button aria-label="PDF 인쇄" disabled={incomplete} onClick={() => window.print()} title="인쇄 창에서 PDF로 저장을 선택하세요.">
+              <Printer size={15}/>PDF
             </button>
           </div>
-          <p>{allIncluded?'JSON으로 프로젝트 전체를 백업할 수 있어요.':'체크하지 않은 원문은 JSON으로 복원할 수 없어요. 전체 백업은 원문을 모두 선택하세요.'} PDF는 인쇄 창에서 저장하세요.</p>
         </div>
       </aside>
       <div className="pick-export-paper">
         <div className="pick-export-bar">
           <span><FileText size={16}/>미리보기<small>{source.length.toLocaleString('ko-KR')}자</small></span>
+          {!markdown&&<label className="pick-toc"><List size={15}/>목차<ChevronDown size={13}/>
+            <select aria-label="내용 바로가기" value="" onChange={e=>{
+              if(e.currentTarget.value)jumpTo(preview.current?.querySelectorAll<HTMLElement>('.pick-script section')[Number(e.currentTarget.value)])
+            }}>
+              <option disabled value="">목차</option>
+              {doc.sections.map((s,i)=><option key={s.title} value={i}>{s.title}</option>)}
+            </select>
+          </label>}
           <div role="group" aria-label="미리보기 형식">
             <button aria-pressed={!markdown} onClick={() => setMarkdown(false)}>문서</button>
-            <button aria-pressed={markdown} onClick={() => setMarkdown(true)}>Markdown</button>
+            <button aria-pressed={markdown} onClick={() => setMarkdown(true)}>마크다운</button>
           </div>
         </div>
         <div className={'pick-export-reader' + (markdown ? ' is-source' : '')} ref={preview} tabIndex={0} aria-label="지시서 본문">

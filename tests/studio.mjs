@@ -75,7 +75,7 @@ async function run(m){
  await q('.ph-edit[data-screen=app-login]').waitFor()
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
  if(!m){
-  await btn('지시서 생성')
+  await btn('내보내기')
   const grab=async type=>{
     const [d]=await Promise.all([p.waitForEvent('download'),btn(type)])
     return readFile(await d.path(),'utf8')
