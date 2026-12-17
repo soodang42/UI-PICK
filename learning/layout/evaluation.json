@@ -1,0 +1,97 @@
+{
+  "train": {
+    "count": 15548,
+    "with_action": 13302,
+    "sha256": "b72f4e217eefb4be19a7df3843faface942978d037b6505cd4a9a93d4aac1690"
+  },
+  "classes": [
+    "cover",
+    "list",
+    "panel"
+  ],
+  "targets": {
+    "cover": 3285,
+    "list": 4606,
+    "panel": 7657
+  },
+  "support": {
+    "search": 3706,
+    "map": 2744,
+    "record": 4185,
+    "track": 1116,
+    "schedule": 1162,
+    "alert": 1377,
+    "calculate": 665,
+    "compare": 833,
+    "capture": 3932,
+    "share": 2960,
+    "discuss": 1721,
+    "checklist": 201,
+    "vote": 1374,
+    "timer": 1005,
+    "save": 1848,
+    "order": 1315,
+    "review": 1996,
+    "play": 2493
+  },
+  "valid": {
+    "count": 2311,
+    "with_action": 1997,
+    "sha256": "a1f5928168d2dc71e70f41f8dcd7cc8f855d76bde709ddfd4b58e4660aa18457",
+    "majority": {
+      "accuracy": 0.524,
+      "balanced_accuracy": 0.3333
+    },
+    "model": {
+      "accuracy": 0.4647,
+      "balanced_accuracy": 0.4388
+    },
+    "confusion": [
+      [
+        219,
+        124,
+        192
+      ],
+      [
+        167,
+        213,
+        185
+      ],
+      [
+        295,
+        274,
+        642
+      ]
+    ]
+  },
+  "test": {
+    "count": 4217,
+    "with_action": 3677,
+    "sha256": "db247ac02ce875c49c3429ae0bdfef0039cacc663598c61b7541f24342537f98",
+    "majority": {
+      "accuracy": 0.5217,
+      "balanced_accuracy": 0.3333
+    },
+    "model": {
+      "accuracy": 0.4536,
+      "balanced_accuracy": 0.4209
+    },
+    "confusion": [
+      [
+        339,
+        248,
+        395
+      ],
+      [
+        310,
+        395,
+        330
+      ],
+      [
+        549,
+        472,
+        1179
+      ]
+    ]
+  }
+}

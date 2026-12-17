@@ -1,4 +1,5 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react'
+import {LayoutBar} from '../open/Presentation'
 import type {CSSProperties} from 'react'
 import {
   AlignCenter, AlignLeft, ArrowDown, ArrowRight, ArrowUp, Check, ChevronDown,
@@ -417,6 +418,7 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
           </details>
         </fieldset>
       </div>}
+      {p.planning?.composition&&<LayoutBar p={p} update={commit}/>}
       <details className="wb-group wb-layout">
         <summary><Columns3 size={16}/>{device.label} 화면 배치<ChevronDown size={15}/></summary>
         <div className="wb-grid" key={viewport}>

@@ -1,0 +1,47 @@
+{
+  "sources": [
+    {
+      "url": "https://f-droid.org/repo/index-v2.json",
+      "sha256": "3b196010bc06f171ca0a73bcf9abf9d5ed3906229d97acbeafce8b6c76d4b57c",
+      "utc": "2026-12-16T17:31:43.038000+00:00",
+      "packages": 5152,
+      "added": 5152
+    },
+    {
+      "url": "https://f-droid.org/archive/index-v2.json",
+      "sha256": "03a69e15f5ada4cf1163343829f914c974b067c852f9ca6fb91b72915be1859a",
+      "utc": "2026-12-16T16:39:16.866000+00:00",
+      "packages": 5587,
+      "added": 2320
+    }
+  ],
+  "evaluation": {
+    "groups": 6943,
+    "train": 5938,
+    "test": 1534,
+    "calibration": {
+      "validation": 1172,
+      "threshold": 600,
+      "accepted": 312,
+      "correct": 231
+    },
+    "noEnglishText": 89,
+    "correct": 610,
+    "accepted": 418,
+    "acceptedCorrect": 292,
+    "majority": 90,
+    "acceptedAnyLabel": 313,
+    "noFeatures": 111
+  },
+  "production": {
+    "rows": 7472,
+    "uniqueEnglishTitles": 7297,
+    "distinctLabels": 108,
+    "totalTopics": 108,
+    "referenceHashes": 7692,
+    "rowsWithAlias": 7232,
+    "terms": 3343,
+    "bytes": 463441,
+    "sha256": "bef8faf8a92e3bba1bc7d52fa2baae5bba01dcc2ba829185413b260221e2ec91"
+  }
+}

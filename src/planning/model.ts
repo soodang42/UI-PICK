@@ -3,6 +3,7 @@ import {categories,type Category,type PlanItem,type Planning,type PlanQuestion,t
 import {briefName,originalText} from '../intake/model'
 import {uid} from '../data'
 import {supportedBlueprint} from './generic'
+import {isComposition,isAction,layouts} from '../open/design'
 import type {Blueprint} from './types'
 
 export const label:Record<Topic,string>={role:'사용 권한',auth:'로그인',audience:'주 이용자',environment:'사용 환경',feature:'첫 화면',approval:'신청 처리'}
@@ -44,13 +45,15 @@ export function localPlan(p:Project):Planning{
     const seen=new Set(items.map(i=>i.text))
     let purpose=items.some(i=>i.kind==='purpose')
     const parts=original.replace(/^#{1,6}[ \t]+.*$/gm,head=>featureWords.test(head)?head:'')
+      .replace(/((?:하고|하며|하고요|보며|보고|두고|싶고|한 뒤|하는데|고 싶어|지만|하는 앱|해주세요)\s+)(?=[가-힣a-zA-Z]{2,12}(?:\s*기능)?[는은을를도]?\s*(?:없이|빼줘|빼고|제외|원하지 않|금지|하지 않|불필요|필요 없))/g,'$1;')
       .replace(/(로그인|회원\s*가입|가입|인증)\s*(?:은|을)?\s*(없이|생략|제외|불필요|필요\s*없[고음]?)/g,'$1 $2,')
-      .split(/[\n。.!?;]+|,\s*(?=(?:고객|관리자|운영자|사용자|일반|로그인|가입|결제|채팅|알림))|(?<=없이|제외|불필요|생략|없고|없음),\s*/)
+      .replace(/(?<!빠짐|관계|상관|부담|문제|제한)(없이|제외하고|빼고|불필요|없고|금지하고)\s+(?=\S)/g,'$1,')
+      .split(/[\n。!?;]+|(?<!\d)\.(?!\d)|,\s*(?=(?:고객|관리자|운영자|사용자|일반|로그인|가입|결제|채팅|알림|[^,\n]{1,18}(?:없이|빼줘|빼고|제외|불필요|금지)))|(?<=없이|제외하고|금지하고|빼고|제외|불필요|생략|없고|없음),\s*/)
     for(const block of parts){
       const line=block.replace(/^[#>*\- )\t]+|^\d+\)\s*/g,'').replace(/,$/,'').trim()
       if(!line||seen.has(line)||/^(?:기획서|주요 기능|필수 기능|이용 대상|요구 사항|요구사항|사용자|서비스 소개|(?:바로 )?(?:사용|이용)(?:해요|합니다|할 수 있[게어].*))[:：]?$/.test(line))continue
       seen.add(line)
-      const negative=neg.test(line)&&!/결과\s*없|기록이 없|없을 때|실패/.test(line)
+      const negative=neg.test(line.replace(/(?:빠짐|관계|상관|부담|문제|제한)없이/g,''))&&!/결과\s*없|기록이 없|없을 때|실패/.test(line)
       if(!negative&&!purpose){items.push(item('purpose',line,src));purpose=true;continue}
       const kind:Category=negative?'exclude':/예외|실패|정원|네트워크|오류|마감|없을 때|결과\s*없/.test(line)?'exception':
         /화면|페이지|섹션/.test(line)?'screen':featureWords.test(line)?'feature':env.test(line)?'environment':
@@ -60,7 +63,9 @@ export function localPlan(p:Project):Planning{
   }
   read(originalText(p),'typed')
   for(const file of p.attachments||[])read(file.text,'file')
-  const role=/관리자\s*(없이|제외|불필요)/.test(full)?'customer':staff.test(full)?
+  // Receiving a reminder alone does not imply a second editor or admin app.
+  const roleText=full.replace(/(?:담당자|직원|선생님|교사|강사)(?:에게|한테|께)(?=.{0,12}(?:알림|통지|연락|공유))/g,'')
+  const role=/관리자\s*(없이|제외|불필요)/.test(full)?'customer':staff.test(roleText)?
     /관리자(만|용| 전용)/.test(full)||!visitor.test(full)&&!/승인|고객과|둘 다/.test(full)?'admin':'both':'customer'
   const auth=authExcluded.test(full)?'guest':/로그인|가입|인증|계정|회원만/.test(full)?'required':'later'
   const answers:Planning['answers']={}
@@ -148,5 +153,9 @@ export function isPlanning(input:unknown):input is Planning{
     (!p.answers||Object.entries(p.answers).every(([k,v])=>topic(k)&&typeof v==='string'))&&
     (!p.summary||typeof p.summary==='string')&&(!p.model||typeof p.model==='string')&&
     (p.blueprint===undefined||!!supportedBlueprint(p.blueprint))&&(p.intent===undefined||typeof p.intent==='string')&&
-    (p.manualIntent===undefined||typeof p.manualIntent==='string')
+    (p.manualIntent===undefined||typeof p.manualIntent==='string')&&
+    (p.composition===undefined||isComposition(p.composition))&&
+    (p.customTopic===undefined||typeof p.customTopic==='string'&&p.customTopic.length<=32)&&
+    (p.customActions===undefined||Array.isArray(p.customActions)&&p.customActions.every(isAction)&&new Set(p.customActions).size===p.customActions.length)&&
+    (p.layoutChoice===undefined||typeof p.layoutChoice==='string'&&Object.hasOwn(layouts,p.layoutChoice))
 }

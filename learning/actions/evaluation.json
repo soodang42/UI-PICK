@@ -1,0 +1,311 @@
+{
+  "versions": {
+    "numpy": "2.5.5",
+    "sklearn": "1.10.0"
+  },
+  "training": {
+    "groups": 37,
+    "features": 1288,
+    "threshold": 1600,
+    "examples_by_action": {
+      "search": 35,
+      "map": 34,
+      "record": 39,
+      "track": 34,
+      "schedule": 37,
+      "alert": 36,
+      "calculate": 38,
+      "compare": 35,
+      "capture": 36,
+      "share": 36,
+      "discuss": 35,
+      "checklist": 34,
+      "vote": 34,
+      "timer": 34,
+      "save": 35,
+      "order": 34,
+      "review": 34,
+      "play": 34
+    }
+  },
+  "grouped_cv": {
+    "literal": {
+      "requests": 568,
+      "actions": 634,
+      "predicted": 213,
+      "exact": 226,
+      "precision": 0.9812,
+      "recall": 0.3297,
+      "f1": 0.4935
+    },
+    "actions": {
+      "requests": 568,
+      "actions": 634,
+      "predicted": 501,
+      "exact": 381,
+      "precision": 0.9222,
+      "recall": 0.7287,
+      "f1": 0.8141
+    }
+  },
+  "holdout": {
+    "groups": 12,
+    "literal": {
+      "requests": 72,
+      "actions": 112,
+      "predicted": 49,
+      "exact": 23,
+      "precision": 1.0,
+      "recall": 0.4375,
+      "f1": 0.6087
+    },
+    "actions": {
+      "requests": 72,
+      "actions": 112,
+      "predicted": 106,
+      "exact": 59,
+      "precision": 0.9623,
+      "recall": 0.9107,
+      "f1": 0.9358
+    }
+  },
+  "predictions": [
+    [
+      "record",
+      "map",
+      "capture"
+    ],
+    [
+      "share",
+      "track"
+    ],
+    [
+      "search",
+      "schedule"
+    ],
+    [
+      "checklist"
+    ],
+    [],
+    [],
+    [
+      "record"
+    ],
+    [
+      "compare",
+      "calculate"
+    ],
+    [
+      "track"
+    ],
+    [
+      "search",
+      "map"
+    ],
+    [
+      "vote",
+      "schedule"
+    ],
+    [],
+    [
+      "track",
+      "timer"
+    ],
+    [
+      "play",
+      "capture"
+    ],
+    [
+      "save"
+    ],
+    [
+      "review",
+      "discuss"
+    ],
+    [
+      "schedule"
+    ],
+    [],
+    [
+      "alert",
+      "map"
+    ],
+    [
+      "save",
+      "play"
+    ],
+    [
+      "search",
+      "review"
+    ],
+    [
+      "record"
+    ],
+    [
+      "discuss",
+      "schedule"
+    ],
+    [],
+    [
+      "calculate",
+      "record"
+    ],
+    [
+      "checklist",
+      "compare"
+    ],
+    [
+      "search",
+      "order"
+    ],
+    [
+      "review",
+      "save"
+    ],
+    [
+      "share",
+      "vote"
+    ],
+    [],
+    [
+      "record",
+      "capture"
+    ],
+    [
+      "track",
+      "alert"
+    ],
+    [
+      "checklist",
+      "schedule"
+    ],
+    [
+      "timer"
+    ],
+    [
+      "share",
+      "map"
+    ],
+    [],
+    [
+      "compare",
+      "capture"
+    ],
+    [
+      "calculate"
+    ],
+    [
+      "timer",
+      "play"
+    ],
+    [
+      "vote"
+    ],
+    [
+      "record",
+      "track"
+    ],
+    [],
+    [
+      "search",
+      "save"
+    ],
+    [
+      "capture",
+      "discuss"
+    ],
+    [
+      "schedule",
+      "alert"
+    ],
+    [
+      "compare",
+      "review"
+    ],
+    [
+      "checklist"
+    ],
+    [],
+    [
+      "timer",
+      "record"
+    ],
+    [
+      "calculate"
+    ],
+    [
+      "share",
+      "discuss"
+    ],
+    [
+      "alert",
+      "schedule"
+    ],
+    [
+      "vote",
+      "review"
+    ],
+    [],
+    [
+      "record",
+      "map"
+    ],
+    [
+      "compare",
+      "track"
+    ],
+    [
+      "play",
+      "capture"
+    ],
+    [
+      "share",
+      "search"
+    ],
+    [
+      "checklist",
+      "timer"
+    ],
+    [],
+    [
+      "map",
+      "search",
+      "save"
+    ],
+    [
+      "schedule",
+      "order"
+    ],
+    [
+      "save"
+    ],
+    [
+      "capture"
+    ],
+    [
+      "review",
+      "discuss"
+    ],
+    [],
+    [
+      "capture",
+      "record"
+    ],
+    [
+      "map"
+    ],
+    [
+      "alert",
+      "discuss"
+    ],
+    [
+      "track",
+      "search"
+    ],
+    [
+      "share",
+      "schedule"
+    ],
+    []
+  ]
+}

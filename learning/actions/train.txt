@@ -1,0 +1,641 @@
+# 카페
+search 디저트 이름으로 가게 찾기
+map 근처 커피숍을 지도에 띄워
+record 원두 산지와 향을 메모
+track 스탬프 적립 현황
+schedule 좌석 예약하기
+alert 음료가 다 되면 알려줘
+calculate 옵션을 추가한 총액 계산
+compare 유리잔 크기별 용량 비교
+capture 라떼 아트를 사진으로 남겨
+share 할인 쿠폰을 친구에게 보내기
+discuss 바리스타와 채팅
+checklist 마감할 때 청소 항목 체크
+vote 다음달 시즌 음료 투표
+timer 핸드드립 타이머
+save 단골 매장 즐겨찾기
+order 아메리카노 주문하고 결제까지
+review 카페마다 별점을 남겨
+play 매장 음악 재생
+- 카페 로고가 들어간 시작 화면
+
+# 러닝
+search 코스를 거리로 검색
+map 내 위치에서 출발하는 경로
+record 달린 거리를 기록하고 싶어
+track 페이스 변화 그래프
+schedule 마라톤 일정 달력
+alert 저녁마다 뛰자고 알림
+calculate 남은 거리와 속도로 소요 시간 구해줘
+compare 두 사람의 구간별 속도를 나란히 보여줘
+capture 완주 인증샷 올리기
+share 내 러닝 경로를 링크로 공유해
+discuss 같이 달리는 사람들끼리 대화
+checklist 몸풀기 동작 끝날 때마다 체크해
+vote 모임 장소를 다수결로 정해
+timer 구간별 스톱워치
+save 나중에 달릴 코스를 찜해
+order 러닝화 바로 구매
+review 운동장 사용 후기
+play 운동하면서 코치 음성 듣기
+- 불꽃이 달리는 애니메이션
+
+# 학교
+search 학번으로 동문 조회
+map 강의실이 어디 있는지 안내
+record 과제 내용 추가하기
+track 학생별 학습 진도 확인
+schedule 수업 시간표 짜기
+alert 휴강 공지 알림을 받고 싶어
+calculate 이번 학기 성적 평균 내기
+compare 학과별 취업률 차이 보기
+capture 과제 파일 업로드
+share 발표 자료를 팀원에게 전송
+discuss 교수님께 쪽지를 보내
+checklist 준비물 목록에 체크 표시
+vote 익명으로 반장 뽑기
+timer 문제 푸는 동안 초시계
+save 관심 강좌 보관함
+order 교재를 장바구니에 담기
+review 수강생의 강의 평가
+play 온라인 강의를 배속으로 틀어줘
+- 학교 색상으로 꾸민 학과 소개 웹
+
+# 숙박
+search 숙소를 가격대와 인원으로 필터링
+map 현재 위치 주변 모텔 지도 보기
+record 호스트가 새 숙소 등록
+track 방 청소 진행 상황
+schedule 체크인 날짜 선택
+alert 빈방이 나오면 알람 울려줘
+calculate 인원별 숙박비 정산
+compare 호텔 요금 비교하기
+capture 방 사진 첨부
+share 숙소 주소 복사해서 공유
+discuss 주인과 실시간 메시지 주고받기
+checklist 객실 비품 체크리스트
+vote 일행끼리 숙소 후보에 한 표씩
+timer 사우나 남은 시간 카운트다운
+save 마음에 드는 펜션 찜하기
+order 조식 룸서비스 시키기
+review 자고 간 숙소에 평점 매기기
+play 객실 소개 영상 보기
+- 호텔 안내를 영어로 번역
+
+# 댄스
+search 난이도별 안무 탐색
+map 연습실로 가는 길찾기
+record 오늘 배운 동작을 일지에 적어
+track 연습량 통계
+schedule 연습실 시간 잡기
+alert 수업 십 분 전에 푸시
+calculate 대회 참가비를 인원수대로 나눠
+compare 선생님과 내 자세 대조
+capture 안무를 동영상으로 촬영
+share 만든 안무를 모두에게 공개하기
+discuss 게시물에 댓글 달기
+checklist 익힌 스텝을 하나씩 완료 처리
+vote 가장 좋았던 공연을 투표로 결정
+timer 몸풀기 30초 세기
+save 멋진 안무를 따로 모아두기
+order 공연 의상 구입
+review 안무 난이도를 별 다섯 개로 평가
+play 연습곡 구간 반복 재생
+- 춤추는 고양이가 있는 메인화면
+
+# 독서
+search 저자나 ISBN으로 책을 찾아줘
+map 동네 도서관 위치 핀 찍기
+record 인상 깊은 문장을 적어두기
+track 읽은 페이지 추이
+schedule 독서 모임 날짜 정하기
+alert 반납일을 잊지 않게 알려주기
+calculate 완독까지 며칠 걸릴지 계산해줘
+compare 번역본 둘을 한눈에 비교
+capture 책 표지를 카메라로 찍기
+share 독서 카드 외부 공유
+discuss 독자끼리 토론하는 게시판
+checklist 다 읽은 챕터에 완료 표시
+vote 다음에 읽을 책을 표결로 선정
+timer 집중해서 읽은 시간 재기
+save 읽고 싶은 책 북마크
+order 전자책 결제
+review 책에 대한 감상평 작성
+play 오디오북 듣고 멈추기
+- 눈이 편한 종이 질감의 화면
+
+# 차량
+search 번호판으로 차량 정보 검색하기
+map 주차한 곳을 지도에 표시
+record 수리 내역 입력
+track 정비 이력 조회
+schedule 정비소 방문 예약을 받아
+alert 오일 교체 시기 푸시 알림
+calculate 주행 거리와 주유량으로 연비 산출
+compare 차량 사양을 표로 비교해줘
+capture 파손 부위를 찍어 올려
+share 주차 지점 가족에게 공유하기
+discuss 차종별 단체 채팅방
+checklist 출발 전 점검표
+vote 동호회에서 최고의 차 투표하기
+timer 랩타임 측정
+save 자주 가는 주유소를 즐겨찾기에 추가
+order 자동차 용품 온라인 주문
+review 정비 업체에 별점과 한 줄 후기
+play 블랙박스 영상 재생하기
+- 자동차 제조사 목록을 깔끔하게
+
+# 장터
+search 중고 물건을 키워드로 찾고 싶어
+map 직거래 장소를 지도에서 고르기
+record 판매할 물건 등록하기
+track 택배 배송 추적
+schedule 거래 약속 날짜와 시간 선택
+alert 가격이 떨어지면 알림 보내기
+calculate 판매 수수료 계산기
+compare 새 제품과 중고 가격 차이 계산 없이 비교만
+capture 판매 사진 업로드하기
+share 상품 링크 보내기
+discuss 판매자와 일대일 채팅하기
+checklist 포장한 물건 하나씩 체크하기
+vote 공구할 품목을 무기명 투표로 정해요
+timer 경매 종료까지 남은 시간 표시
+save 나중에 살 물건 관심 목록에 담기
+order 물건을 사고 결제하는 쇼핑몰
+review 거래 상대 매너 점수 주기
+play 라이브 방송 시청
+- 명랑한 색으로 장터 배너 만들어줘
+
+# 반려동물
+search 품종을 입력해서 정보 찾기
+map 산책한 길을 지도로 그려줘
+record 고양이가 먹은 양 기록하기
+track 체중 변화 한눈에 보기
+schedule 예방접종 스케줄 관리
+alert 약 먹일 시간이 되면 알려 주는 앱
+calculate 몸무게에 따라 사료량 계산
+compare 이번 달과 지난달 활동량 비교
+capture 강아지 사진을 올리는 공간
+share 산책 일지를 가족과 나누기
+discuss 집사들끼리 질문하고 답글 달아
+checklist 밥 줬는지 체크하는 목록
+vote 제일 귀여운 펫 사진에 투표
+timer 반려견 훈련 시간 측정
+save 다시 보고 싶은 돌봄 글 스크랩
+order 간식을 배달 주문해
+review 이용한 동물병원 리뷰를 남겨
+play 강아지가 좋아하는 소리 틀기
+- 귀여운 동물 아바타 키우기
+
+# 베이킹
+search 재료로 만들 수 있는 빵 검색
+map 가까운 제과점 위치 안내
+record 반죽 비율을 노트에 작성
+track 발효 진행률 보기
+schedule 제과 수업을 캘린더에 추가
+alert 반죽 휴지 끝나기 전에 리마인드
+calculate 온도를 화씨에서 섭씨로 변환
+compare 밀가루 종류별 성분 비교
+capture 완성한 빵 사진 올리기
+share 레시피 공유 링크 만들기
+discuss 제빵사에게 댓글로 질문하기
+checklist 필요한 재료 체크박스
+vote 선호하는 빵 설문 조사
+timer 오븐에 굽는 타이머 시작
+save 레시피를 즐겨찾기에 저장
+order 모자란 재료를 장바구니에 넣어
+review 만든 사람의 후기와 별점
+play 만드는 영상을 재생해
+- 컵케이크 캐릭터 그려줘
+
+# 공연
+search 장르와 지역에 따라 공연 찾아보기
+map 무대 입구까지 길 안내
+record 오디션 참여자 등록
+track 입장객 수 실시간 현황판
+schedule 공연 날짜 예매
+alert 티켓 오픈 알림 신청
+calculate 공연 수익을 멤버별로 분배
+compare 좌석 등급에 따른 시야 비교
+capture 데모 음원을 파일로 첨부하기
+share 모바일 초대장을 보내줘
+discuss 팬끼리 수다 떠는 대화방
+checklist 리허설 할 일 완료 체크
+vote 관객이 앙코르 곡 선정 투표
+timer 공연 시작까지 초 단위로 카운트다운
+save 관심 가수 하트 눌러 찜
+order 기념품을 구매하고 싶어
+review 공연 만족도 별점 주기
+play 지난 무대 다시 보기
+- 극장 좌석 배치도 그리기
+
+# 캠핑
+search 조건에 맞는 사이트 골라보기
+map 인근 야영장을 지도에서 찾고 싶어
+record 사용한 장비와 날씨를 기록
+track 캠핑장 자리 잔여 현황
+schedule 텐트 칠 자리 예약
+alert 폭우 예보가 뜨면 미리 알려줘
+calculate 파운드를 킬로그램으로 환산
+compare 랜턴 밝기 비교표
+capture 야영 사진을 찍어서 업로드해
+share 일행에게 좌표 전송하기
+discuss 캠핑 카페에서 쪽지 주고받기
+checklist 챙긴 물품을 리스트에서 지워가며 확인
+vote 캠핑 갈 날 설문조사
+timer 불멍하는 시간 재줘
+save 자주 찾는 캠핑장을 따로 저장해 둬
+order 캠핑 용품 주문하기
+review 자리가 어땠는지 한줄평
+play 캠핑할 때 빗소리를 들려줘
+- 야영장을 소개하는 홈페이지
+
+# 비행
+search+map 주변에서 날릴 수 있는 곳 찾아서 지도에 핀 꽂아
+record+capture 드론 비행 로그를 남기고 항공 사진 첨부해
+discuss+share 팀과 채팅하며 경로를 공유하고 싶어
+track+alert 배터리 남은 양 추적하고 부족할 때 알람
+schedule+timer 다음 비행 일정을 잡고 비행 중엔 시간 재기
+compare+calculate 모델별 비행 거리 차이를 비교하고 마일을 km로 환산해
+checklist+record 정비할 항목에 체크한 뒤 특이 사항 입력
+order+save 부품을 바로 주문하거나 찜해둘 수 있게
+review+vote 비행장 평점 남기고 인기 비행장 뽑는 투표
+play+capture 카메라로 영상을 녹화하고 다시 재생하기
+- 무인 비행체 안전 교육 안내
+- 초보자용 조종기 사용법과 자주 묻는 질문
+
+# 미술
+search+save 작품명이나 작가로 검색해서 마음에 들면 북마크
+map+schedule 미술관들 위치 보고 방문 일정을 달력에서 정해
+record+track 전시 준비 과정 기록과 진행도 차트
+alert+schedule 그리기 모임 예약을 받고 모임 전날 알림
+compare+vote 공모작을 나란히 놓고 비교해서 한 표를 던져
+capture+discuss 그림을 올리고 다른 사람들하고 댓글로 얘기하고 싶어
+share+play 음성 해설을 듣고 감상 링크를 공유하는 곳
+calculate+order 재료비 합계 구해보고 바로 구입하는 기능
+checklist+timer 실기 시험 앞두고 준비물 체크와 제한 시간 타이머
+review+record 다녀온 전시를 등록한 뒤 별점 남기기
+- 화풍에 맞게 이미지를 바꿔주는 앱
+- 일러스트를 크게 보여주는 작가 소개
+
+# 소모임
+search+discuss 동아리 탐색하고 운영자랑 대화하기
+map+share 약속 장소가 어디인지 지도에 표시하고 멤버들에게 보내
+record+schedule 회원 명단 등록과 활동 일정 관리
+alert+vote 다음 모임 장소 투표 올리고 마감 임박하면 알림 줘
+calculate+track 회비 총액 계산하고 매달 잔액 추이도 보여줘
+compare+review 모임별 장단점을 비교하고 별점도 달아
+capture+share 사진 찍어 모임방에 공유할래
+checklist+save 이벤트 준비 목록 체크하고 좋은 아이디어 따로 스크랩
+order+timer 공동 구매 주문하기와 남은 시간 카운트다운
+play+discuss 영상을 함께 틀고 실시간 채팅해
+- 회원 탈퇴와 개인정보 동의
+- 내 동아리는 지도 교수와 학생으로 구분돼
+
+# 가구
+map+search 가까운 쇼룸 위치를 지도에서 검색하기
+record+calculate 크기를 입력한 다음 인치를 센티미터로 바꿔
+track+capture 가구 제작 진척도와 매일 찍는 사진
+alert+order 특가 알림을 받고 바로 결제하기
+schedule+review 배송받을 날짜를 선택하고 설치 기사님 평가
+compare+save 의자 두 개를 비교하고 하나를 장바구니 대신 찜할래
+share+discuss 도면 파일 링크를 공유하고 인테리어 상담 채팅
+checklist+play 조립 설명 동영상 보고 단계마다 완료 체크
+vote+record 후보를 등록한 다음 가족 투표로 색상 정하기
+timer+alert 코팅 말리는 시간 타이머랑 끝나면 푸시 알림
+- 책상 배치를 드래그해서 바꾸고 싶어
+- 가구 카탈로그 넘기는 효과
+
+# 농장
+search+map 지역별 농장 검색과 밭 위치 지도
+record+alert 파종 날짜 적어놓고 물 줄 때 알림
+track+calculate 수확량을 누적 그래프로 보고 밭 면적당 생산량 구하기
+schedule+share 수확일 달력을 이웃과 공유
+compare+capture 작물 사진을 업로드하고 두 시기의 상태를 비교해
+checklist+vote 농사할 일 체크하고 작물 정하는 투표
+timer+record 급수 경과 시간을 재서 보관 일지에 기록하기
+order+review 직접 채소를 구매하고 농가에 평점을 줘요
+discuss+save 질문 답변 게시판에서 맘에 든 글 저장
+play+schedule 농업 교육 방송 시청이나 현장 실습 예약
+- 농장 운영 홍보 사이트
+- 과일 아이콘이 달린 로그인 창
+
+# 천문
+search+alert 행성 이름 검색하고 관측 시각에 푸시 받아
+map+schedule 관측 장소를 지도 위에 표시하고 방문 예약 잡기
+record+capture 망원경 관측 일지를 쓰고 이미지 업로드하기
+track+timer 오늘 관측 시간 측정과 주별 통계 화면
+calculate+compare 광년 단위 변환과 은하 사이 거리 비교
+share+vote 별 사진 공유하고 최고의 사진에 한표
+discuss+review 천문대 후기에 답글 남기고 싶어
+checklist+play 관측법 영상 보면서 해야 할 작업을 체크
+save+order 위시리스트에 담았다가 망원경 주문까지
+schedule+alert 유성우 날짜를 캘린더에 넣고 하루 전 리마인더 설정
+- 우주 느낌의 어두운 랜딩 페이지
+- 천체에 대한 이야기를 소개하는 웹
+
+# 출판
+search+save+review 서평을 검색해서 읽기 목록에 저장하고 나도 리뷰를 쓸래
+map+alert 출판사 위치와 신간 소식 알림
+record+track+schedule 교정 내용을 입력하고 진행률과 마감 일정을 한눈에
+calculate+compare+order 판형별로 견적 계산하고 비용을 비교해서 주문을 넣어
+capture+share+discuss 원고 파일을 올리고 검토 링크 공유 후 작가와 메신저 대화
+checklist+timer 교열한 항목을 체크하고 집중 시간 타이머를 켜고 싶어
+vote+play 온라인 북 토크를 시청하고 표지 디자인에 투표하기
+- 책 속 등장인물 소개
+- 편집 권한은 담당자에게만
+
+# 분리수거
+search+map+save 수거함 주소를 검색해서 지도에서 보고 자주 쓰는 곳으로 등록해두기
+record+track 페트병을 몇 개 버렸는지 기록하고 월별 추세 보기
+schedule+alert 의류 수거를 예약하고 방문 당일 알림
+calculate+compare 플라스틱 무게로 포인트 계산한 다음 동네별 점수 비교
+capture+share+review 수거함 사진을 찍고 별점 매겨서 이웃과 공유
+discuss+vote 재사용 아이디어 댓글 달고 우수 제안 투표
+checklist+timer+play 분리수거 안내 영상을 보고 항목을 체크하면서 시간도 재기
+order 재사용 용기 온라인으로 구매해
+- 헷갈리는 분리수거 방법 알려주는 백과사전
+- 탐색 없이 분리수거 규칙만 표시해
+
+# 보류
+- 개인 정보 처리 방침 안내
+- 내 이름으로 브랜드 사이트를 만들고 싶어
+- 앱을 하나 만들건데 아직 결정을 못했어
+- 로그인과 회원가입 화면만 필요해
+- 버튼 크기와 색 바꿀 수 있게 해줘
+- 처음 온 사람을 위한 앱 소개
+- 큼직한 글씨에 밝은 분위기
+- 설정에서 다크 모드로 전환
+- 1인 창업자를 위한 서비스
+- 기후 변화에 대해 소개하는 페이지
+- 비밀번호 없이 인증
+- 주소와 전화번호를 보여주는 명함
+- 출근하기 싫을 때 보는 명언
+- 앱 언어 바꾸는 기능
+- 친구 목록을 아바타로 꾸며
+- 광고 제거
+- 단순한 웹사이트
+- 버튼 모서리 둥글게 바꿔줘
+- 자동 번역 사이트
+- 배경에 사진 한 장만
+- 개인 포트폴리오
+- 팝업을 쓰지 않는 디자인
+- 사용자와 관리자 화면으로 나눠 줘
+- 입문자도 쉽게 쓸 수 있는 사전
+- 이게 뭐야
+- 외국인이 이해하기 좋은 화면
+- 버튼이 없는 홈
+- 식당 메뉴를 한눈에 보여줘
+- 모바일 화면과 데스크톱 화면
+- 폰트는 고딕체로
+- 질문이 있어
+- 가위바위보 게임
+- 말하는 인공지능
+- 작고 가벼운 앱 하나면 돼
+- 고객 응대 도우미
+- 응원하는 팀 이름
+- 기능을 생각해보자
+- 우리 할머니를 위한 어플
+- 곡선보다 직선 위주로
+- 모던한 파란색으로 부탁해
+
+# 집안일
+search+checklist 청소 도구를 종류별로 필터링하고 할 일을 하나씩 완료 표시해
+map 세탁방까지 가는 길 안내
+record+schedule 집안일 분담표에 메모하고 오늘 날짜를 선택
+track+alert 냉장고 재고 현황을 보여주고 다 떨어지면 알람
+calculate+compare 세제 단위 변환 후 가격 차이 보기
+capture 영수증을 카메라로 찍어서 올려
+share+discuss 가족끼리 분담표를 나누고 메시지 주고받기
+vote 다수결로 설거지 당번 뽑아줘
+timer 청소하는 동안 스톱워치를 켜고 싶어요
+save 살림 팁을 스크랩해둬
+order+review 생활용품을 구입한 뒤 후기를 쓴다
+play 오디오를 들으며 일해요
+
+# 다국어
+search+save 한국어 뜻으로 단어 조회하고 복습용으로 따로 모아줘
+map 현지 체험 교실 위치를 지도 위에 찍어봐
+record+track 오늘 공부한 표현을 적어두고 진도를 표시해
+schedule+alert 매주 학습 스케줄 짜고 수업 리마인더
+calculate+timer 말하기 시간을 재고 분당 단어 수를 구해
+compare+play 두 발음을 번갈아 듣고 차이를 보여주세요
+capture+share 교재 페이지를 찍어 친구에게 링크 보내기
+discuss 현지인과 실시간 대화방
+checklist 외운 표현 완료 처리
+vote+order 같이 살 교재 설문을 거쳐 공동 구매하기
+review 회화 수업 만족도를 평가
+
+# 온라인게임
+search+save+discuss 서버별 유저를 찾고 친구 목록에 담아서 메신저로 채팅해
+map 던전 입구까지 가는 길찾기
+record+track 전투 결과 입력과 승률 그래프
+schedule+vote 다 같이 레이드 시간 잡는 설문
+alert+timer 버프 지속 시간 카운트다운 후 알려줘
+calculate+compare 공격력 증가량 산출과 장비 옵션 대조
+capture+play 이전 전투를 녹화하고 다시 보고 싶어
+share+review 공략을 공개하고 다른 공략에는 평점을 줘
+checklist 매일 해야 할 미션 체크리스트
+order 아이템 담고 결제하기
+- 스테이지 선택 화면
+
+# 낚시
+search 어종이나 수심을 기준으로 필터링해줘
+map+save 포인트 위치와 자주 가는 곳 즐겨찾기
+record 낚시한 장소를 일지에 적어
+track+compare 시간별 조과 추이를 한 화면에 나란히 놓고 비교
+schedule+alert 출항 스케줄과 기상 악화 시 알람을 울려줘
+calculate 그램을 온스로 단위 환산
+capture+share 잡은 물고기를 촬영해 친구와 나누기
+discuss 낚시꾼끼리 쪽지 보내고 답장해
+checklist+timer 참가 전 점검표와 대회 초시계
+vote 어촌 체험 후보에 한 표씩 행사
+order+review 미끼를 사고 판매처에 점수를 매긴다
+play 바다 소리를 이어서 들려줘
+
+# 수영
+search+schedule 원하는 레슨을 찾아서 수업 시간표 만들기
+map+discuss 실내 수영장 가는 길 안내와 코치님께 쪽지
+record+track 강습 내용을 메모하고 실력 변화 추세 확인
+alert 오전 강습 리마인드
+calculate+timer 자유형 랩타임 재고 구간 평균 내기
+compare+capture 동작을 촬영해서 선생님 자세와 나란히 비교하고 싶어
+share+save 좋아하는 강습을 마음에 담아뒀다가 지인에게 전송
+checklist 익힌 영법을 하나씩 완료 처리
+vote 강습 희망 시간 설문조사
+order 수영복을 장바구니에 담고 싶어
+review 시설 사용 후 평점 매기기
+play 안전 교육 동영상 시청
+
+# 미용
+search+map 스타일리스트 이름으로 찾아서 미용실까지 길찾기
+record+capture 커트한 스타일을 촬영하고 고객 정보를 등록하기
+track+calculate 매출 이력을 보고 급여 정산
+schedule+alert 방문할 날짜와 시간을 선택한 뒤 전날 리마인더
+compare+review 컷트 전과 후를 대조하고 만족도 평가하기
+share+save 헤어스타일 보관함에서 사진을 지인에게 전송
+discuss 디자이너와 메시지를 주고받는 공간
+checklist 시술이 끝나면 완료 표시
+vote 인기 스타일 뽑기
+timer 약 바르는 시간 재고 싶어
+order 헤어 용품 장바구니
+play 샴푸 방법 영상 보기
+
+# 화초
+search+record 식물 이름을 찾아보고 새 화분 추가하기
+map 새 모종 파는 곳이 어디 있는지 지도 넣어줘
+track+schedule 개화 이력과 물 주기 달력 만들기
+alert 거름 줄 때를 잊지 않게 푸시 보내줘
+calculate+compare 토질별 성장 속도 차이를 표로 보고 일 평균 구해줘
+capture 파종부터 성장까지 사진 첨부하기
+share+discuss 분갈이 팁을 나누고 댓글로 소통하고 싶어
+checklist+timer 관리 체크박스랑 햇볕에 놓은 시간 측정하기
+vote 다음에 키울 식물은 다수결로 결정해
+save 꽃집 위시리스트랑 북마크
+order+review 씨앗 구입하고 판매자에게 한줄평을 써
+play 화초에 들려줄 음악 틀기
+
+# 음악작업
+search 장르별 음원 탐색하기
+map+share 근처 연습실 지도와 링크로 보내기
+record+track 작업 구간을 적어두고 완성한 비율을 그래프에 표시
+schedule+vote 합주 시간표와 신곡 제목 선정 설문 조사
+alert+calculate 정산 내역을 멤버별로 계산하고 매달 푸시 보내줘
+compare+play 두 버전을 들어보고 대조하고 싶어
+capture+review 음원 파일 첨부해서 곡에 대한 감상평 받기
+discuss+save 영감이 되는 아이디어는 스크랩하고 멤버끼리 토론
+checklist+timer 남은 작업 완료 처리와 스톱워치
+order 악보 구매하기
+- 플레이리스트 표지를 그려줘
+
+# 세탁
+search 옷감별 관리법 찾아주는 앱
+record+timer 세탁 경과 시간 측정하고 주의사항 입력
+map+schedule 근거리 빨래방을 지도에서 보고 시간 예약하기
+track+alert 가게별 가동 현황을 보고 끝나기 직전에 알람 울려
+calculate+compare 무게에 따라 비용을 산출한 뒤 업체별 차이 보기
+capture+discuss 옷에 붙은 기호를 찍고 전문가한테 쪽지로 물어봐
+share+checklist 가족하고 할 일 목록 공유하고 완료한 항목을 체크
+play+review 얼룩 제거 강의 시청 후 평점을 줘
+order+save 세제를 바로 주문하거나 찜해서 나중에 살래
+vote 동아리 티셔츠 색상을 투표로 골라
+- 옷 옵션 선택 화면
+- 파일 목록이 있고 그걸 분류하는 게 다야
+
+# 당구
+search+save 당구장 찾기랑 나만의 가게 목록 저장
+record+track 경기 결과 메모와 승률 추이
+map+alert 매장 위치 표시 및 빈자리 알림
+schedule+calculate 레슨을 예약하면 인당 금액을 정산해
+capture+play 묘기를 촬영해서 느린 속도로 재생
+share+vote 대진표를 공유하고 우승 후보 투표
+compare+timer+checklist 1분씩 시간 재며 연습 항목 체크하고 어제 성공률과 비교
+discuss 회원끼리 게시판에서 쪽지 주고받기
+order+review 장갑 주문해서 써보고 후기를 남겨
+- 팀을 무작위로 섞어줘
+- 카운터에 인원 수만 보여줘
+
+# 실내악
+search 연주자 이름으로 검색하거나 악기로 찾아요
+record+capture 연습 소감 기록과 악보 이미지 첨부
+map+schedule 연주회장 위치를 보고 공연 일정 잡고 싶어
+track+alert 예매 현황 보고 매진 전에 알람 설정
+compare+play 서로 다른 해석 차이를 들어 보고 비교
+calculate+timer 연습 시간 측정하고 월 합계 구해줘
+discuss+share 합주 영상 공유하고 댓글로 얘기 나눠
+save+review 신보를 찜해두고 나중에 감상평을 달아줘
+order+vote 악기 대여용품을 투표로 정해서 구입
+checklist 무대 올라가기 전 마지막으로 체크
+- 연주 영상 대신 곡 이름과 배경 사진
+- 연주자에게 바치는 응원 앱
+
+# 변환도구
+calculate 단위 환산 앱
+calculate 원화를 달러로 환산하고 싶어
+calculate 백분율을 자동으로 구해
+calculate 표준시 변환
+record+save 시간대 입력하고 자주 쓰는 값 저장하는 도구
+capture+share 이미지 첨부하고 변환한 결과를 공유하는 앱
+search+compare 비슷한 단위를 찾아서 차이만 확인
+- 숫자를 한글로 읽어줘
+- 파일을 압축하는 프로그램
+- 사진 모자이크 어플
+- 사진 배경을 지우고 싶어
+- 타이포그래피 디자인
+- 비디오 편집기
+
+# 배경설정
+- 어르신에게 적합한 큼직한 글자
+- 어린이끼리 쓰는 교육 도구
+- 선생님에게 어울리는 분위기
+- 사람들에게 도움이 되는 앱
+- 누구에게나 쉬운 화면
+- 로그인 완료 뒤 첫 화면 구성
+- 도움이 되는 게시물 목록
+- 태블릿 설정을 알려줘
+- 인원 제한이 있는 행사안내
+- 사진 중심의 포트폴리오
+- 홈에서 영상 대신 글을 보여줘
+- 멋진 음악 축제 앱을 원해
+- 메뉴 옵션을 고를 수 있어야 해
+- 레벨을 올리는 게임
+- 그래픽 편집이 가능한 디자인 도구
+- 제목은 타이틀 아래에
+- 지도자 양성 과정 소개
+- 자리를 나누어 앉으면 돼
+- 위치 조절이 가능한 버튼
+- 캠퍼스 안내 책자
+- 이용 방법을 알려주는 친절한 화면
+- 점수만 크게 보여주기
+- 다 같이 쓰는 프로그램
+- 음악을 만드는 작곡 앱
+- 비밀번호 입력 화면
+- 학생끼리 모이는 동아리 웹
+- 내 정보를 기기에 저장하지 말아줘
+- 이미지 파일 편집 화면
+- 일대일로 사용할 수 있는 거
+- 초보에게 쉬운 앱이어야 해
+
+# 골프
+search 코스 찾기
+map+schedule 예약한 코스까지 길찾기를 하고 새 예약도 넣자
+record+capture 홀마다 사진과 감상 기록
+review+save 캐디 리뷰가 좋은 곳을 찜해줬으면 해
+checklist 라운드 준비물을 확인할 체크리스트
+alert+timer 경기 시작 알림이랑 경기 시간 측정
+compare+track 순위 변동 그래프와 통산 점수 비교
+discuss+vote 경기 후 단체 채팅과 다음 경기장 투표
+order+share 할인권 구입하고 동료에게 선물 전송
+play+calculate 해설 방송 시청하면서 합산 점수 계산
+- 그린 위치 알려줘
+- 홀별 공략법 알려주는 사이트
+
+# 박물관
+search+map 실내에서 전시물 검색하고 길찾기
+capture+review 기념품을 찍고 리뷰를 써줘
+save 유물을 찜해놨다가 다시 보기
+record+play 방문 일기 적고 작품별 해설을 듣고 싶어
+discuss+share 방명록을 공유하고 댓글 달기
+track+compare 연도별 관람객 수를 차트로 비교하고 싶어
+checklist+schedule 달력에서 단체 관람을 예약하고 준비사항 체크
+timer+alert 전시 관람 시간 재고 종료 전 알람 설정
+vote+order 다음 기념품을 선정하는 투표랑 사전 구매
+calculate 티켓 가격이랑 할인율로 실제 비용 계산
+- 길을 알려줘
+- 이게 뭔지 알려주는 페이지
+- 관심 있는 사람에게 보여줄 거야
+
+# 교통
+map+save 지하철 길찾기와 내 경로 저장
+search+review 노선 찾기랑 이용객 리뷰
+alert+track 실시간 도착 현황 조회와 하차 알림
+schedule+calculate+compare 예매할 날짜 정해서 예상 요금 계산하고 경로별 비용을 나란히 비교
+record+capture 역 이름 입력하고 주변 사진 찍기
+share+discuss 비슷한 교통편끼리 대화방 열고 노선 공유해
+checklist+timer 기차 타기 전 체크리스트에 출발시각 카운트다운
+order+vote 좌석에서 간식 주문하고 인기 간식 설문조사
+play 안내방송 다시 듣기
+- 관심사에 맞는 교통수단 추천
+- 갈아타는 방법 알려줘
+- 사진이 들어간 교통카드
+- 택시를 구해줘

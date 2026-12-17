@@ -31,12 +31,11 @@ import Studio from './screens/Studio'
 import './start.css'
 import {Planner} from './planning/Planner'
 import {localPlan} from './planning/model'
-import {newPlan,quickDesign,upgradeKind} from './planning/creation'
+import {newPlan,quickDesign,replan,upgradeKind} from './planning/creation'
 import {applyName,oldPlaceholder,proposedName} from './intake/names'
 import {Naming} from './intake/Naming'
 import {CharacterEditor} from './character/Editor'
 import {Smile} from 'lucide-react'
-import {buildPlanned} from './planning/generate'
 import {applyTaste} from './preference/model'
 import {setLook} from './visual'
 import {Routes} from './routes/Routes'
@@ -187,7 +186,12 @@ function App(){
   return newDesign(surface==='web'?base:summarize(generateFlow(base,suited(base))),surface)
  }
  const design=()=>{
-  open(quickDesign(prepare()),'loading')
+  const base=prepare()
+  const fresh=quickDesign(base)
+  if(fresh.planning?.composition?.origin==='suggestion'&&fresh.planning.composition.topic==='나의 관심사'){
+   setDraft(base);setModal('planning');return
+  }
+  open(fresh,'loading')
   resetBrief()
  }
  const selectSurface=(target:'app'|'web')=>{
@@ -381,7 +385,7 @@ function App(){
   </div>
   {toast&&<div role="status" className="u-toast"><CheckCircle2 size={18}/>{toast}</div>}
   {modal==='planning'&&<Planner p={draft||p} existing={!draft} close={()=>{setModal('');setDraft(undefined)}} save={(plan,taste,measured)=>{
-    const built=draft?newPlan(draft,plan):buildPlanned(p,plan,true)
+    const built=draft?newPlan(draft,plan):replan(p,plan)
     const next=taste?applyTaste(draft?setLook(built,'Minimal'):built,taste):built
     if(draft){
       const normalized=normalizeProject(next)

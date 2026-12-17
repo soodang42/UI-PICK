@@ -5,6 +5,9 @@ import {Sprout} from 'lucide-react'
 import {Avatar} from './character/Avatar'
 import {Delivery,isDeliveryBlock} from './planning/Delivery'
 import {Niche,isNicheBlock} from './planning/Niche'
+import {OpenTool} from './open/Tools'
+import {toolFrom,variant as openLayout} from './open/design'
+import {actionIcon,OpenTitle} from './open/Presentation'
 import {canRun,canVisit,isSignIn} from './planning/access'
 import {CalendarClock,LineChart,Search,Map,Image,MessageCircle,FilePenLine,Layers,ShieldCheck,ListChecks,ShoppingBag,BellRing,Wallet,ArrowUpRight} from 'lucide-react'
 import './planning/phone.css'
@@ -149,10 +152,15 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  const t=['10:30','14:00','16:30']
  const partEdit=(el:El)=>edit&&selected===el.id&&!ghost&&!el.locked?parts:undefined
  const quest=screen.elements.some(isQuestBlock)
+ const open=p.planning?.composition
+ const homeLayout=open&&plannedHome===screen.id?openLayout(open):undefined
  function render(el:El){
   if(synced&&el.type==='hero'&&el.label===baseData.item)el={...el,label:synced.item}
   if(synced&&el.type==='detail'&&el.label===baseData.detail)el={...el,label:synced.detail}
   const s=el.style||{}
+  const tool=toolFrom(el)
+  if(tool)return <OpenTool live={live&&trial!=='비활성화'&&trial!=='품절'} kind={tool} subject={el.label} sessionId={p.id} accent={s.bg||look.accent}/>
+  if(homeLayout&&open&&el.type==='title'&&el.id.endsWith('-home-0'))return <OpenTitle el={el} open={open}/>
   if(el.tag==='avatar'&&el.type==='card'&&p.avatar)return <div className="av-piece" style={{background:s.bg,borderRadius:s.radius}}><Avatar spec={p.avatar}/></div>
   if(isDeliveryBlock(p,el))return <Delivery p={p} el={el} live={live}/>
   if(isNicheBlock(p,el))return <Niche p={p} el={el} live={live}/>
@@ -182,7 +190,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
     const locked=el.action==='request'&&['pending','confirmed','waiting'].includes(data.status)
     if(plannedHome===screen.id&&el.action==='navigate'&&el.target?.startsWith('plan-app-')){
       const feature=el.target.split('-')[3]
-      const Mark=({date:CalendarDays,stats:LineChart,request:CalendarClock,search:Search,map:Map,gallery:Image,
+      const Mark=actionIcon(feature)||({date:CalendarDays,stats:LineChart,request:CalendarClock,search:Search,map:Map,gallery:Image,
         messages:MessageCircle,note:FilePenLine,admin:ShieldCheck,manage:ListChecks,cart:ShoppingBag,alerts:BellRing,
         pay:Wallet,saved:Heart,review:Star,history:Clock3} as Record<string,typeof Layers>)[feature]||Layers
       return <button {...common} data-plan-entry={feature} onClick={()=>act(el,subject)}>
@@ -199,6 +207,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  }
  return <div data-screen={screen.id} data-trial={trial} className={'ph-frame ph-'+mode+(scene?' ph-app':'')+(p.device==='Android'?' ph-android':'')} data-look={p.design.shape} data-night={p.design.dark}
    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion} data-plan-home={plannedHome===screen.id||undefined}
+   data-oh={homeLayout} data-open={open?'yes':undefined}
    style={p.taste?{...style,'--taste-gap':p.taste.spacing+'px'} as CSSProperties:style}>
    <div className="ph-stats"><b>9:41</b><i/><span><Signal size={14} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={19}/></span></div>
    {!scene&&<div className="ph-nav">{(plannedHome?screen.id!==plannedHome&&!isSignIn(screen):(screen.id!=='home'||inKit)&&actor!=='admin')?<button aria-label="처음 화면" onClick={()=>onPage?.(plannedHome||(screen.id==='home'&&inKit?'app-feed':'home'))}><ChevronLeft size={19}/></button>:quest?<Sprout size={20}/>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'||quest&&screen.id===plannedHome?p.name:screen.name}</b>

@@ -1,0 +1,109 @@
+# Priority order for multi-category packages. Fields: F-Droid tags, Korean topic, suggested editor actions, optional existing intent.
+Podcast	팟캐스트	search play save alert
+Audiobook	오디오북	search play save track
+Public Transport	대중교통	map schedule save alert
+Translation & Dictionary	번역·사전	search save record share
+Music Practice Tool	악기 연습	record timer track schedule	practice
+Medication	복약 관리	record schedule alert track
+Recipe Manager	요리법	search record save checklist
+Finance Manager	가계부	record calculate track compare	finance
+Market & Price	시세	search compare save alert
+Health Manager	건강 관리	record track schedule alert	health
+Diet	식단	record calculate track schedule	meal
+Workout	운동	record timer track schedule	exercise
+Habit Tracker	습관	checklist track schedule alert	routine
+Mental Health	마음 건강	record track schedule
+Meditation	명상	timer play track alert
+Digital Wellbeing	사용 시간	timer track alert
+Inventory	재고	record search track alert	inventory
+Shopping List	장보기	checklist record share
+Location Tracker & Sharer	위치 공유	map record share track
+Weather	날씨	map search compare alert
+Ebook Reader	전자책	search save track
+Alarm Clock	알람	schedule alert timer
+Calendar & Agenda,Schedule	일정	schedule record alert share
+Time Tracker	작업 시간	timer record track calculate
+Stopwatch	스톱워치	timer record compare
+Timer	타이머	timer alert save
+Clock	시계	search compare alert
+Unit Convertor	단위 변환	calculate compare save
+Calculator	계산	calculate track save
+Pass Wallet	모바일 이용권	capture save alert
+Wallet	전자지갑	record track calculate
+File Manager	파일 관리	search save share
+Browser	웹 탐색	search save track share
+Email	이메일	search record share alert
+AI Chat	AI 대화	discuss search save share
+Voice & Video Chat	음성·영상 통화	search discuss share
+Messaging	메시지	discuss search share alert	chat
+Social Network	소셜	search discuss share save	social
+Forum	게시판	search record discuss vote	social
+News	뉴스	search save share alert
+Bookmark	북마크	save search share
+Note	메모	record search save share	note
+Task	할 일	checklist schedule alert track
+Text Editor	문서 작성	record save search share
+Contact	연락처	search record share
+Network Analyzer	네트워크 진단	track compare record
+Code & Forge	코드 관리	search record track discuss
+Phone & SMS	전화·문자	search discuss track
+Speech Recognizer	음성 인식	capture record save share
+Text to Speech	음성 읽기	record play save
+OCR	문자 인식	capture record share
+Camera	카메라	capture save share
+Draw	그림	record save share
+Gallery	사진첩	search capture save share
+Recorder	녹음	capture play save share
+Online Media Player	온라인 미디어	search play save share
+Local Media Player	미디어 재생	search play save
+Radio	라디오	search play save timer
+Ambient Sound	배경음	play timer save
+Lyrics	가사	search play save
+Cloud Storage & File Sync	파일 동기화	capture share track
+File Transfer	파일 전송	capture share track
+Download	다운로드	search save track
+Battery	배터리	track compare alert
+Emergency Action	긴급 연락	record map share alert
+App Store & Updater	앱 스토어	search save review alert
+App Manager	앱 관리	search checklist track
+Password & 2FA	계정 인증	search record checklist
+Wallpaper	배경화면	search capture save
+Icon Pack	아이콘	search save compare
+Theming	테마	search compare save
+Game Helper	게임 도우미	record calculate track
+Puzzle Game	퍼즐	checklist timer track
+Board Game	보드게임	record timer calculate track
+Party Game	파티 게임	record vote timer
+Card Game	카드 게임	record calculate track
+Dice	주사위	calculate record track
+Word Game	낱말 게임	record timer track
+Educational Game	학습 게임	checklist track review
+Role-Playing Game	역할 놀이	record checklist track
+Strategy Game	전략 게임	record compare track
+Action Game,Shooter Game,Platformer Game,Casual Game,Sport Game	게임	timer track review
+Visual Novel	인터랙티브 소설	search save track
+Remote Access,Remote Controller	원격 제어	search save track
+File Encryption & Vault,Text Encryption	보안 보관함	record save search
+VPN & Proxy,DNS & Hosts,Firewall	네트워크 설정	search checklist track
+Notification,Push	알림	schedule alert track
+Clipboard	클립보드	record search share
+Cast	화면 공유	search share play
+Flashlight	조명	timer save record
+Launcher	홈 화면	search save checklist
+Keyboard & IME	키보드	record compare save
+Volume	소리 설정	play save schedule
+Emulator	에뮬레이터	search save track
+Religion	종교	search schedule save
+Covid	건강 정보	search track alert
+Navigation	지도	map search save share
+Sports & Health	운동·건강	record track schedule
+Science & Education	과학·교육	search record track review
+Reading	읽을거리	search save track
+Writing	글쓰기	record save share
+Graphics	그래픽	capture compare save
+Development	개발 도구	search record track
+Multimedia	미디어	search play save
+Security	보안	checklist track alert
+Connectivity	연결	search track save
+Internet	인터넷	search save share
+System	시스템 도구	search checklist track

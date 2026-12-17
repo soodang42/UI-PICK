@@ -6,6 +6,7 @@ import type {Action} from '../types'
 import type {Blueprint,Planning,PlanItem} from './types'
 
 export type Task={
+  tool?:import('../open/design').ActionId
   key:string;name:string;help:string;ui:string[];items:PlanItem[];action?:Action
   button?:string;labels?:string[];quick?:boolean;extras?:string[];quickItems?:PlanItem[];intent?:string
 }

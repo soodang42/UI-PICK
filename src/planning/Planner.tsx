@@ -12,6 +12,7 @@ import {item,localPlan,mergeAnalysis,resolve,label,targets,roleNames,authNames,t
 import './planning.css'
 import {newPlan} from './creation'
 import {domains,profile} from './profiles'
+import {Customize} from '../open/Presentation'
 
 export const hasServer=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)
 const sources={typed:'내 설명',answer:'직접 결정',file:'첨부 문서',rule:'기본 제안',ai:'AI 제안'}
@@ -173,12 +174,14 @@ export function Planner({p,existing,close,save}:Props){
           <b>{preview.name}</b>
           {!plan.blueprint&&plan.role!=='admin'&&<label className="pl-domain">분야
             <select aria-label="서비스 분야" value={plan.manualIntent||''} onChange={e=>set({...plan,manualIntent:e.target.value||undefined})}>
-              <option value="">자동 · {profile(preview.planning?.intent)?.label||'기본 구성'}</option>
+              <option value="">자동 · {preview.planning?.composition?.topic||profile(preview.planning?.intent)?.label||'기본 구성'}</option>
+              {plan.role==='customer'&&<option value="compose">기능을 직접 조합</option>}
               {domains.map(d=><option key={d.id} value={d.id}>{d.label}</option>)}
             </select>
           </label>}
           <span>{plan.blueprint?'AI 기획 반영':preview.source} · {preview.plan.screens.length}개</span>
           <ol>{preview.plan.screens.map((name,i)=><li key={i}>{name}</li>)}</ol>
+          {preview.planning?.composition&&<Customize plan={plan} open={preview.planning.composition} set={set}/>}
           {plan.blueprint&&<button onClick={()=>set({...plan,blueprint:undefined})}>AI 화면 제안 제외</button>}
         </div>}
         {existing&&p.planning&&<button className="pl-tip" onClick={()=>showLinks(true)}><ClipboardList size={15}/>저장된 조건과 화면 연결 보기<ChevronRight size={16}/></button>}

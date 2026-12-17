@@ -12,6 +12,7 @@ import {Dialog} from '../Home'
 import {Naming} from '../intake/Naming'
 import {applyName} from '../intake/names'
 import {CharacterButton} from '../character/Editor'
+import {LayoutBar} from '../open/Presentation'
 import './board.css'
 type BoardProps={p:Project;update:Commit;edit:(id:string)=>void;watch:(id:string)=>void;pick:(id:string)=>void;insert:(at:number)=>void;undo:()=>void;redo:()=>void;canUndo:boolean;canRedo:boolean;highlight?:string;reveal:(id:string)=>void}
 export function Board({p,update,edit,watch,pick,insert,undo,redo,canUndo,canRedo,highlight,reveal}:BoardProps){
@@ -57,6 +58,7 @@ export function Board({p,update,edit,watch,pick,insert,undo,redo,canUndo,canRedo
    <button className="btn fl-add" onClick={()=>insert(list.length)}><Plus size={16}/>화면 추가</button>
    <BriefButton p={p} commit={update} finish={edit}/>
    <CharacterButton p={p} commit={update}/>
+   <LayoutBar p={p} update={update}/>
    <div className="u-spacer"/>
    <button className="fl-more-tools" aria-expanded={more} aria-controls="fl-optional" onClick={()=>showMore(!more)}><SlidersHorizontal size={15}/>더보기</button>
    {(canUndo||canRedo)&&<>

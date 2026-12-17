@@ -105,6 +105,7 @@ export function forSharing(p:Project, keepTyped:boolean, included:ReadonlySet<nu
   // authoritative items before that step. Keep routing and role restrictions.
   const planning=p.planning && {
     role:p.planning.role,auth:p.planning.auth,inactive:p.planning.inactive,
+    ...(p.planning.composition?{composition:{...p.planning.composition,topic:clean(p.planning.composition.topic).slice(0,32)}}:{}),
     items:(planItems||[]).map(({id,kind,source,status,text,screenIds})=>
       ({id,kind,source,status,text:clean(text),screenIds,history:[]}))
   }

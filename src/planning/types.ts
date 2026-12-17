@@ -22,4 +22,8 @@ export type Planning={
   blueprint?:Blueprint
   intent?:string
   manualIntent?:string
+  composition?:import('../open/design').Composition
+  customTopic?:string
+  customActions?:import('../open/design').ActionId[]
+  layoutChoice?:import('../open/design').Layout
 }

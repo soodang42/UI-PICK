@@ -10,6 +10,9 @@ import {QuestBlock} from '../quest/QuestBlock'
 import {Avatar} from '../character/Avatar'
 import {Delivery,isDeliveryBlock} from '../planning/Delivery'
 import {Niche,isNicheBlock} from '../planning/Niche'
+import {OpenTool} from '../open/Tools'
+import {toolFrom,variant as openLayout} from '../open/design'
+import {CoverArt,actionIcon} from '../open/Presentation'
 
 export function visibleColumns({width, gutter, gap, columns}:WebLayout) {
   const fit=Math.floor((width-2*gutter+gap)/(120+gap))
@@ -62,7 +65,8 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
     '--columns':visibleColumns(layout),
     ...(p.taste?{fontFamily:p.design.font,'--taste-radius':(p.design.radius??p.taste.radius)+'px'}:{})
   } as CSSProperties
-  return <div className="wb-site" data-viewport={web.viewport} style={style}
+  const open=p.planning?.composition
+  return <div className="wb-site" data-viewport={web.viewport} style={style} data-ow={page.id==='plan-web-a-home'?openLayout(open):undefined}
     data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion}>
     <header>
       <button className="wb-wordmark" onClick={()=>navigate(web.pages[0].id)}>
@@ -81,6 +85,8 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
       const accent=s.accent||p.design.accent
       const active=!running&&s.id===selected
       const quest=isQuestBlock(s.pattern)
+      const tool=toolFrom(s.pattern)
+      const ActionMark=open&&page.id==='plan-web-a-home'&&s.kind==='text'&&s.target?actionIcon(s.target.split('-').at(-1)!):undefined
       const button=quest?'':buttonText(s)
       const copy=!!(s.title||s.body||button)
       const follow=(event:MouseEvent)=>{
@@ -91,7 +97,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
           next?.scrollIntoView({block:'start',inline:'nearest'})
         }
       }
-      return <article key={s.id} data-web-section={s.id} data-type={s.kind} data-align={s.align}
+      return <article key={s.id} data-web-section={s.id} data-type={s.kind} data-align={s.align} data-open-card={ActionMark?'yes':undefined}
         data-copy={copy} data-locked={!!s.locked} aria-label={s.pattern?s.title||patternName(s.pattern):undefined}
         style={{'--accent':accent,'--button-text':contrast(accent)} as CSSProperties}
         role={running?undefined:'button'} tabIndex={running?undefined:0} aria-pressed={running?undefined:active}
@@ -104,6 +110,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
         }}>
         {active&&<span className="wb-badge">{s.locked?<><Lock size={13}/>잠김</>:<><Pencil size={13}/>편집 중</>}</span>}
         {copy&&<div className="wb-copy">
+          {ActionMark&&<span className="od-web-icon"><ActionMark size={26}/></span>}
           {s.title&&<h2 data-wb-field="title">{s.title}</h2>}
           {s.kind==='features'?
             <div className="wb-cards">{s.body.split('\n').map((text,i)=>{
@@ -115,13 +122,14 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
             <span className="wb-site-cta" data-wb-field="button">{button}<ArrowUpRight size={20}/></span>)}
         </div>}
         {s.pattern&&(s.pattern.tag==='avatar'&&s.pattern.type==='card'&&p.avatar?<div className="av-piece"><Avatar spec={p.avatar}/></div>:
+          tool?<div className="wb-quest" inert={!running}><OpenTool kind={tool} subject={s.pattern.label} sessionId={p.id} live={running} accent={s.pattern.style?.bg||accent}/></div>:
           isNicheBlock(p,s.pattern)?<div className="wb-quest" inert={!running}><Niche p={p} el={s.pattern} live={running}/></div>:
           isDeliveryBlock(p,s.pattern)?<div className="wb-quest" inert={!running}><Delivery p={p} el={s.pattern} live={running}/></div>:quest?
           <div className="wb-quest" inert={!running} style={{zoom:(s.pattern.style?.scale||100)/100}}>
             <QuestBlock p={s.accent?{...p,design:{...p.design,accent:s.accent}}:p}
               el={{...s.pattern,target:s.target}} live={running} go={id=>navigate(id,s.id)}/>
           </div>:<WebPattern project={p} section={s} layout={layout} running={running} follow={follow}/>)}
-        {s.kind==='hero'&&(p.avatar?<div className="av-hero"><Avatar spec={p.avatar}/></div>:<Artwork/>)}
+        {s.kind==='hero'&&(p.avatar?<div className="av-hero"><Avatar spec={p.avatar}/></div>:open?<CoverArt open={open}/>:<Artwork/>)}
       </article>
     })}
   </div>

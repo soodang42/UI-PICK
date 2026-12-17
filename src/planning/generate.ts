@@ -3,6 +3,8 @@ import {normalizeProject,newWeb} from '../project/model'
 import type {Planning,PlanItem} from './types'
 import {enrichTasks,supportedBlueprint,type Task} from './generic'
 import {isQuestPlan,withQuest} from '../quest/generate'
+import {composeTasks} from '../open/compose'
+import {tagFor} from '../open/design'
 
 type Side='a'|'admin'
 type Rule=[string,RegExp,string,string,string[]]
@@ -111,6 +113,7 @@ const tasksFor=(planning:Planning,side:Side,projectName:string)=>{
         /일기|식단|독서|운동|메모|업무|약속|시험/.test(i.text))
     })
   }
+  if(!admin&&planning.composition&&!planning.blueprint)return composeTasks(planning,original)
   return enrichTasks(planning,admin,original,features,forbidden,projectName)
 }
 
@@ -196,13 +199,15 @@ export function buildPlanned(base:Project,plan:Planning,regenerate=false):Projec
         const extra=task.extras?.includes(pattern)
         const el=block(type,task.labels?.[n]||task.name,site+owner+'-pattern-'+(extra?pattern:n))
         if(extra)el.tag='blueprint:'+pattern
+        if(task.tool)el.tag=tagFor(task.tool)
         if(large||still||reachable)el.style={...(large?{scale:125}:reachable?{scale:110}:{}),...(still?{motion:'없음'}:{})}
         return [el]
       })
     }
     const quick=first?.quick?controlsFor(first,'home').slice(0,1).map(el=>({...el,label:first.intent?first.name:el.label,
-      tag:'preview:'+first.key+(first.intent?'|'+first.intent+'|'+el.type:'')})):[]
-    const intro=admin&&!quick.length?'처리할 업무를 선택해 현황을 확인하세요.':first?.help||purpose
+      tag:'preview:'+first.key+(first.tool?'|'+el.type:first.intent?'|'+first.intent+'|'+el.type:'')})):[]
+    const intro=first?.tool?tasks.slice(0,3).map(t=>t.name).join('  ·  '):
+      admin&&!quick.length?'처리할 업무를 선택해 현황을 확인하세요.':first?.help||purpose
     const homeSources=active.filter(i=>['purpose','role','audience','preference','environment','device'].includes(i.kind)||/^(홈|메인|대시보드)$/.test(clean(i.text))||/^로그인 · /.test(i.text)&&!signIn)
     add('home',home,[
       title(base.name),note(intro),...quick,
