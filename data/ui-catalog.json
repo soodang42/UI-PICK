@@ -1,0 +1,5293 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "modal",
+      "name": "모달",
+      "en": "Modal",
+      "easyName": "가운데서 결정을 묻는 창",
+      "alias": "중앙 확인 가운데 뜨는 창 팝업 팝업창",
+      "category": "팝업과 알림",
+      "feature": "확인과 취소",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자",
+        "초보자",
+        "고령층"
+      ],
+      "styles": [
+        "간결한",
+        "큰 글자 중심"
+      ],
+      "actions": [
+        "결정 확인",
+        "삭제 확인"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "modal",
+      "behavior": "modal",
+      "use": "중요한 설정을 저장할 때",
+      "description": "화면 가운데에서 짧은 선택을 받는 창이에요.",
+      "pro": "현재 작업에 집중하기 쉬워요.",
+      "con": "다른 내용을 잠시 볼 수 없어요.",
+      "warning": "창 위에 또 창을 띄우지 마세요.",
+      "access": "초점을 창 안에 두고 닫을 때 원래 버튼으로 돌려주세요."
+    },
+    {
+      "id": "alert-dialog",
+      "name": "경고 대화상자",
+      "en": "Alert Dialog",
+      "easyName": "위험한 작업을 다시 묻는 창",
+      "alias": "경고창 경고창이 떠요 삭제 확인 알림창",
+      "category": "팝업과 알림",
+      "feature": "확인과 취소",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "결정 확인",
+        "삭제 확인"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "modal",
+      "behavior": "modal",
+      "use": "계정 또는 파일을 삭제할 때",
+      "description": "되돌리기 어려운 행동을 하기 전에 다시 물어봐요.",
+      "pro": "실수하기 쉬운 결정을 한 번 더 검토해요.",
+      "con": "너무 자주 나오면 읽지 않고 넘기게 돼요.",
+      "warning": "무엇이 사라지는지 정확히 적어주세요.",
+      "access": "안전한 선택에 먼저 초점을 주세요."
+    },
+    {
+      "id": "bottom-sheet",
+      "name": "바텀시트",
+      "en": "Bottom Sheet",
+      "easyName": "아래에서 올라오는 선택 창",
+      "alias": "밑에서 올라오는 창 하단에서 나오는 창 밑에서 위로 슬라이드 아래서 올라오는 창 아래에서 올라오는 창 밑에서 올라오는 팝업",
+      "category": "팝업과 알림",
+      "feature": "아래에서 고르기",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "하단 선택"
+      ],
+      "core": true,
+      "alternatives": [
+        "action-sheet",
+        "expanding-sheet"
+      ],
+      "structure": "bottom-sheet",
+      "behavior": "bottom-sheet",
+      "use": "정렬 기준이나 시간을 선택할 때",
+      "description": "화면 아래에서 올라오는 창으로 옵션을 펼쳐요.",
+      "pro": "한 손으로 아래쪽 선택지를 누르기 편해요.",
+      "con": "화면 아래의 정보가 가려져요.",
+      "warning": "본문의 스크롤과 창 닫기 동작을 구분하세요.",
+      "access": "쓸어내리지 않아도 닫을 수 있는 버튼을 두세요."
+    },
+    {
+      "id": "toast",
+      "name": "토스트",
+      "en": "Toast",
+      "easyName": "잠시 보이는 결과 안내",
+      "alias": "잠깐 보이는 메시지 사라지는 알림 잠시 떴다 사라짐 토스트 메시지",
+      "category": "팝업과 알림",
+      "feature": "안내와 축하",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "결과 알림",
+        "자동 닫기"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "toast",
+      "behavior": "toast",
+      "use": "즐겨찾기나 저장 완료를 알릴 때",
+      "description": "잠깐 떴다가 사라지는 안내로 결과를 알려요.",
+      "pro": "진행 중인 작업을 끊지 않아요.",
+      "con": "뒤늦게 보면 놓칠 수 있어요.",
+      "warning": "꼭 읽어야 하는 오류는 화면에 남기세요.",
+      "access": "초점을 옮기지 말고 상태 알림 영역으로 읽어주세요."
+    },
+    {
+      "id": "snackbar",
+      "name": "스낵바",
+      "en": "Snackbar",
+      "easyName": "바로 되돌릴 수 있는 알림",
+      "alias": "실행 취소 되돌리기 가능한 토스트 하단 안내 실수로 지워도 되돌리기 방금 지운 내용 복구",
+      "category": "팝업과 알림",
+      "feature": "안내와 축하",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "결과 알림",
+        "되돌리기",
+        "자동 닫기"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "snackbar",
+      "behavior": "toast",
+      "use": "삭제한 항목을 잠시 복구할 수 있을 때",
+      "description": "작은 알림 옆에 바로 누를 수 있는 동작을 붙여요.",
+      "pro": "화면을 이동하지 않고 실수를 고쳐요.",
+      "con": "안내가 사라지면 기회를 놓쳐요.",
+      "warning": "복구할 수 있을 때만 실행 취소를 보여주세요.",
+      "access": "버튼에 초점이 오면 자동 닫기를 멈추세요."
+    },
+    {
+      "id": "tooltip",
+      "name": "툴팁",
+      "en": "Tooltip",
+      "easyName": "아이콘 옆 도움말",
+      "alias": "말풍선 마우스를 올리면 보이는 도움말 호버",
+      "category": "팝업과 알림",
+      "feature": "안내와 축하",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "설명 열기"
+      ],
+      "core": false,
+      "alternatives": [
+        "popover"
+      ],
+      "structure": "tooltip",
+      "behavior": "tooltip",
+      "use": "낯선 도구의 의미를 알릴 때",
+      "description": "아이콘에 마우스를 올리거나 초점을 주면 짧은 설명이 보여요.",
+      "pro": "공간을 차지하지 않아요.",
+      "con": "터치 화면에서는 찾기 어려워요.",
+      "warning": "필수 지시는 툴팁 밖에도 적어주세요.",
+      "access": "키보드 초점과 터치로도 설명을 열어 주세요."
+    },
+    {
+      "id": "popover",
+      "name": "팝오버",
+      "en": "Popover",
+      "easyName": "버튼 옆에 뜨는 작은 도구 상자",
+      "alias": "작은 팝업 옆에 뜨는 메뉴",
+      "category": "팝업과 알림",
+      "feature": "안내와 축하",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "설명 열기"
+      ],
+      "core": false,
+      "alternatives": [
+        "tooltip"
+      ],
+      "structure": "popover",
+      "behavior": "popover",
+      "use": "색상처럼 간단한 설정을 바꿀 때",
+      "description": "누른 버튼 옆에 작은 도구 상자를 띄워요.",
+      "pro": "버튼과 옵션의 관계가 잘 보여요.",
+      "con": "좁은 화면에서는 위치가 어긋나요.",
+      "warning": "창 가장자리에서 잘리지 않도록 방향을 바꾸세요.",
+      "access": "Esc로 닫고 실행한 버튼으로 돌아가게 하세요."
+    },
+    {
+      "id": "action-sheet",
+      "name": "작업 메뉴",
+      "en": "Action Sheet",
+      "easyName": "아래에서 동작 고르기",
+      "alias": "액션 시트 아래 뜨는 더보기 메뉴",
+      "category": "팝업과 알림",
+      "feature": "아래에서 고르기",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "하단 선택"
+      ],
+      "core": true,
+      "alternatives": [
+        "bottom-sheet",
+        "expanding-sheet"
+      ],
+      "structure": "action-sheet",
+      "behavior": "bottom-sheet",
+      "use": "사진을 공유하거나 보관할 때",
+      "description": "관련 있는 여러 행동을 아래에서 목록으로 보여줘요.",
+      "pro": "한곳에서 여러 행동을 찾을 수 있어요.",
+      "con": "메뉴를 열어야 선택지가 보여요.",
+      "warning": "삭제 같은 위험한 행동은 다른 항목과 구분하세요.",
+      "access": "행동마다 명확한 동사를 쓰고 취소를 따로 두세요."
+    },
+    {
+      "id": "primary-button",
+      "name": "주요 버튼",
+      "en": "Primary Button",
+      "easyName": "다음 행동을 강조하는 버튼",
+      "alias": "파란색 메인 버튼 기본 단추",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자",
+        "초보자",
+        "고령층"
+      ],
+      "styles": [
+        "간결한",
+        "큰 글자 중심"
+      ],
+      "actions": [
+        "버튼 실행"
+      ],
+      "core": true,
+      "alternatives": [
+        "loading-button",
+        "floating-action-button"
+      ],
+      "structure": "primary-button",
+      "behavior": "primary-button",
+      "use": "예약이나 주문을 확정할 때",
+      "description": "가장 중요한 다음 행동을 강조해요.",
+      "pro": "다음에 무엇을 할지 분명해요.",
+      "con": "여러 개면 우선순위가 흐려져요.",
+      "warning": "한 영역에서 한 가지 행동만 강조하세요.",
+      "access": "버튼과 글자의 밝기 차이를 충분히 주세요."
+    },
+    {
+      "id": "secondary-button",
+      "name": "보조 버튼",
+      "en": "Secondary Button",
+      "easyName": "보조 버튼",
+      "alias": "테두리 선 버튼",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "버튼 실행"
+      ],
+      "core": false,
+      "alternatives": [
+        "loading-button",
+        "floating-action-button"
+      ],
+      "structure": "primary-button",
+      "behavior": "primary-button",
+      "use": "임시 저장처럼 대안을 줄 때",
+      "description": "다른 행동을 덜 강조한 버튼으로 제공해요.",
+      "pro": "의사결정의 우선순위를 유지해요.",
+      "con": "너무 옅으면 비활성으로 보여요.",
+      "warning": "핵심 동작과 같은 무게로 꾸미지 마세요.",
+      "access": "윤곽선과 키보드 초점이 구분되게 하세요."
+    },
+    {
+      "id": "floating-action-button",
+      "name": "플로팅 버튼",
+      "en": "Floating Action Button",
+      "easyName": "화면 위에 떠 있는 버튼",
+      "alias": "fab 떠 있는 둥근 동그란 더하기 플러스",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "버튼 실행"
+      ],
+      "core": false,
+      "alternatives": [
+        "primary-button",
+        "secondary-button",
+        "loading-button",
+        "pro-go",
+        "pro-candy",
+        "pro-aurora"
+      ],
+      "structure": "floating-action-button",
+      "behavior": "floating-action-button",
+      "use": "목록에서 새 항목을 자주 추가할 때",
+      "description": "화면 위에 둥근 바로가기 버튼이 떠 있어요.",
+      "pro": "스크롤 중에도 찾기 쉬워요.",
+      "con": "본문의 일부를 가릴 수 있어요.",
+      "warning": "마지막 항목은 버튼 위로 올라오도록 여백을 주세요.",
+      "access": "아이콘만 있다면 행동을 설명하는 이름을 붙이세요."
+    },
+    {
+      "id": "toggle-button",
+      "name": "토글 버튼",
+      "en": "Toggle Button",
+      "easyName": "토글 버튼",
+      "alias": "하트 좋아요 찜 켜고 끄기 선택",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "상태 전환",
+        "좋아요"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "toggle-button",
+      "behavior": "toggle-button",
+      "use": "관심 항목을 찜할 때",
+      "description": "같은 버튼을 눌러 선택하고 다시 눌러 해제해요.",
+      "pro": "두 가지 상태를 빠르게 바꿔요.",
+      "con": "현재 상태와 다음 동작이 헷갈릴 수 있어요.",
+      "warning": "선택과 해제의 표현을 일관되게 맞추세요.",
+      "access": "눌린 상태를 화면 읽기 도구에 알려주세요."
+    },
+    {
+      "id": "loading-button",
+      "name": "로딩 버튼",
+      "en": "Loading Button",
+      "easyName": "기다리는 동안 중복 클릭 막기",
+      "alias": "기다리기 중복 클릭 방지",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "버튼 실행",
+        "진행 표시"
+      ],
+      "core": false,
+      "alternatives": [
+        "primary-button",
+        "secondary-button",
+        "floating-action-button",
+        "pro-go",
+        "pro-candy",
+        "pro-aurora"
+      ],
+      "structure": "loading-button",
+      "behavior": "primary-button",
+      "use": "신청 내용을 전송할 때",
+      "description": "누른 자리에서 처리 중임을 표시해요.",
+      "pro": "중복 클릭을 줄이고 진행을 알려요.",
+      "con": "오래 기다리면 멈춘 듯 보여요.",
+      "warning": "실패하면 버튼을 다시 활성화하세요.",
+      "access": "회전 그림 옆에 진행 중이라는 글자를 제공하세요."
+    },
+    {
+      "id": "slide-to-confirm",
+      "name": "밀어서 확인",
+      "en": "Slide to Confirm",
+      "easyName": "밀어서 실수 없이 확정",
+      "alias": "슬라이드 밀어서 잠금 해제 옆으로 밀기 손가락으로 밀어서 확정 손으로 드래그해서 확인",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "동작 확인",
+        "드래그"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "slide-to-confirm",
+      "behavior": "slide-to-confirm",
+      "use": "실수하면 취소가 어려운 작업을 확정할 때",
+      "description": "손잡이를 끝까지 끌어야 완료돼요.",
+      "pro": "무심코 한 번 누르는 실수를 막아요.",
+      "con": "손가락을 길게 움직여야 해요.",
+      "warning": "완료 지점을 넘기기 전에는 취소할 수 있게 하세요.",
+      "access": "드래그 없이도 확인할 수 있는 수단을 두세요."
+    },
+    {
+      "id": "bottom-navigation",
+      "name": "하단 내비게이션",
+      "en": "Bottom Navigation",
+      "easyName": "화면 아래 고정 메뉴",
+      "alias": "아래 메뉴 하단 바 탭바",
+      "category": "내비게이션",
+      "feature": "메뉴와 이동",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자",
+        "초보자",
+        "고령층"
+      ],
+      "styles": [
+        "간결한",
+        "큰 글자 중심"
+      ],
+      "actions": [
+        "화면 이동",
+        "하단 이동"
+      ],
+      "core": true,
+      "alternatives": [
+        "pro-dock",
+        "pro-bridge"
+      ],
+      "structure": "bottom-navigation",
+      "behavior": "bottom-navigation",
+      "use": "앱의 주요 화면을 오갈 때",
+      "description": "화면 아래에 자주 찾는 메뉴를 고정해요.",
+      "pro": "엄지가 닿기 쉬워요.",
+      "con": "화면의 세로 공간이 줄어요.",
+      "warning": "너무 많은 항목을 넣지 마세요.",
+      "access": "아이콘 밑에 이름을 쓰고 현재 위치를 알려주세요."
+    },
+    {
+      "id": "tab-bar",
+      "name": "탭 바",
+      "en": "Tab Bar",
+      "easyName": "위쪽 탭으로 내용 바꾸기",
+      "alias": "상단 탭 메뉴",
+      "category": "내비게이션",
+      "feature": "메뉴와 이동",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "보기 전환"
+      ],
+      "core": true,
+      "alternatives": [
+        "segmented-control",
+        "pro-segment",
+        "pro-scroll-tabs"
+      ],
+      "structure": "tab-bar",
+      "behavior": "tab-bar",
+      "use": "진행 중인 일과 끝난 일을 나눌 때",
+      "description": "관련된 여러 내용을 탭으로 바꿔 봐요.",
+      "pro": "페이지를 떠나지 않고 내용을 바꿔요.",
+      "con": "숨겨진 탭의 정보는 비교하기 어려워요.",
+      "warning": "탭 이동 시 입력한 내용을 보관하세요.",
+      "access": "방향키 이동과 선택 상태를 지원하세요."
+    },
+    {
+      "id": "sidebar",
+      "name": "사이드바",
+      "en": "Sidebar",
+      "easyName": "화면 옆 세로 메뉴",
+      "alias": "왼쪽 옆 메뉴",
+      "category": "내비게이션",
+      "feature": "메뉴와 이동",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "관리자",
+        "운영자"
+      ],
+      "styles": [
+        "정보 중심",
+        "촘촘한"
+      ],
+      "actions": [
+        "화면 이동"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "sidebar",
+      "behavior": "sidebar",
+      "use": "작업 도구에서 화면을 자주 이동할 때",
+      "description": "옆에 메뉴를 두고 본문을 바꿔요.",
+      "pro": "여러 메뉴를 한눈에 훑을 수 있어요.",
+      "con": "좁은 화면에서 본문이 압축돼요.",
+      "warning": "작은 화면에서는 접을 수 있게 하세요.",
+      "access": "주요 메뉴 영역에 이름을 붙이세요."
+    },
+    {
+      "id": "drawer",
+      "name": "드로어",
+      "en": "Drawer",
+      "easyName": "옆에서 펼치는 메뉴",
+      "alias": "햄버거 왼쪽에서 나오는 옆 서랍 메뉴",
+      "category": "내비게이션",
+      "feature": "메뉴와 이동",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "화면 이동",
+        "펼치기"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "drawer",
+      "behavior": "sidebar",
+      "use": "가끔 사용하는 메뉴를 보관할 때",
+      "description": "화면 가장자리에서 메뉴를 꺼내요.",
+      "pro": "평소에는 본문을 넓게 쓸 수 있어요.",
+      "con": "숨은 기능을 발견하기 어려워요.",
+      "warning": "메뉴를 여는 버튼의 위치를 유지하세요.",
+      "access": "닫을 때 원래 메뉴 버튼으로 초점을 돌리세요."
+    },
+    {
+      "id": "dropdown",
+      "name": "드롭다운",
+      "en": "Dropdown",
+      "easyName": "드롭다운",
+      "alias": "아래 펼치는 목록 콤보박스 셀렉트",
+      "category": "내비게이션",
+      "feature": "메뉴와 이동",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "메뉴 선택",
+        "정렬",
+        "펼치기"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "dropdown",
+      "behavior": "dropdown",
+      "use": "정렬 방식 하나를 고를 때",
+      "description": "버튼 아래에 선택 목록을 펼쳐요.",
+      "pro": "여러 옵션을 좁은 곳에 담아요.",
+      "con": "다른 선택지는 열어야 보여요.",
+      "warning": "선택한 옵션을 닫힌 상태에도 표시하세요.",
+      "access": "키보드 탐색을 지원하는 기본 선택 상자를 활용하세요."
+    },
+    {
+      "id": "segmented-control",
+      "name": "분할 선택",
+      "en": "Segmented Control",
+      "easyName": "한 줄에서 보기 방식 선택",
+      "alias": "세그먼트 여러 버튼 선택",
+      "category": "내비게이션",
+      "feature": "메뉴와 이동",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "보기 전환"
+      ],
+      "core": false,
+      "alternatives": [
+        "tab-bar",
+        "pro-scroll-tabs"
+      ],
+      "structure": "segmented-control",
+      "behavior": "segmented-control",
+      "use": "주간과 월간 보기를 바꿀 때",
+      "description": "붙어 있는 버튼 중 한 가지를 골라요.",
+      "pro": "가능한 선택지가 항상 보여요.",
+      "con": "긴 이름은 넣기 어려워요.",
+      "warning": "서로 겹치지 않는 몇 가지 옵션만 넣으세요.",
+      "access": "단일 선택 묶음에 질문이나 이름을 지정하세요."
+    },
+    {
+      "id": "grid",
+      "name": "격자 목록",
+      "en": "Grid",
+      "easyName": "여러 칸으로 나눠 보기",
+      "alias": "그리드 바둑판 타일",
+      "category": "목록과 콘텐츠",
+      "feature": "콘텐츠 탐색",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "목록 탐색"
+      ],
+      "core": true,
+      "alternatives": [
+        "list",
+        "pro-products",
+        "pro-magazine"
+      ],
+      "structure": "grid",
+      "behavior": "grid",
+      "use": "색이나 사진을 비교할 때",
+      "description": "이미지나 항목을 여러 칸에 나란히 배치해요.",
+      "pro": "시각적인 차이를 빨리 찾을 수 있어요.",
+      "con": "항목별 설명 공간이 줄어들어요.",
+      "warning": "내용이 긴 항목도 정렬을 유지하세요.",
+      "access": "보이는 순서대로 키보드가 이동하게 하세요."
+    },
+    {
+      "id": "list",
+      "name": "세로 목록",
+      "en": "List",
+      "easyName": "위아래로 한 줄씩 보기",
+      "alias": "리스트 줄 목록",
+      "category": "목록과 콘텐츠",
+      "feature": "콘텐츠 탐색",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "관리자",
+        "운영자",
+        "초보자",
+        "고령층"
+      ],
+      "styles": [
+        "정보 중심",
+        "촘촘한"
+      ],
+      "actions": [
+        "목록 탐색"
+      ],
+      "core": true,
+      "alternatives": [
+        "grid",
+        "pro-products",
+        "pro-magazine"
+      ],
+      "structure": "list",
+      "behavior": "list",
+      "use": "일정을 읽거나 선택할 때",
+      "description": "여러 항목을 한 줄씩 나열해요.",
+      "pro": "제목과 세부 정보를 함께 읽기 쉬워요.",
+      "con": "항목이 많으면 오래 스크롤해야 해요.",
+      "warning": "행마다 같은 위치에 같은 종류의 정보를 두세요.",
+      "access": "각 항목을 목록의 일부로 읽게 하세요."
+    },
+    {
+      "id": "card",
+      "name": "정보 카드",
+      "en": "Card",
+      "easyName": "눌러서 자세히 보는 카드",
+      "alias": "카드형 콘텐츠 상세",
+      "category": "목록과 콘텐츠",
+      "feature": "카드와 상세",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "상세 보기"
+      ],
+      "core": true,
+      "alternatives": [
+        "pro-postcard",
+        "pro-studio",
+        "pro-cover",
+        "pro-ticket",
+        "flip-card",
+        "pro-flip"
+      ],
+      "structure": "card",
+      "behavior": "card",
+      "use": "게시물 요약에서 자세한 내용으로 이동할 때",
+      "description": "한 항목의 핵심 정보와 행동을 한 묶음으로 보여줘요.",
+      "pro": "정보의 경계가 분명해요.",
+      "con": "테두리와 여백이 반복되면 복잡해요.",
+      "warning": "카드 전체와 내부 버튼의 동작이 겹치지 않게 하세요.",
+      "access": "이동하는 목적지를 제목으로 알려주세요."
+    },
+    {
+      "id": "carousel",
+      "name": "캐러셀",
+      "en": "Carousel",
+      "easyName": "옆으로 넘겨 보는 사진",
+      "alias": "슬라이더 좌우 사진 넘기기 사진을 옆으로 넘기기 사진 옆으로 스와이프",
+      "category": "목록과 콘텐츠",
+      "feature": "카드와 상세",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "카드 넘기기",
+        "가로 넘기기",
+        "사진 보기"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "carousel",
+      "behavior": "carousel",
+      "use": "사진을 한 장씩 살펴볼 때",
+      "description": "여러 장의 내용을 옆으로 넘겨 봐요.",
+      "pro": "좁은 공간에서 큰 이미지를 볼 수 있어요.",
+      "con": "뒤쪽 항목은 지나치기 쉬워요.",
+      "warning": "중요한 내용은 첫 번째 장에 두세요.",
+      "access": "넘기기 버튼과 현재 순서 표시를 제공하세요."
+    },
+    {
+      "id": "accordion",
+      "name": "아코디언",
+      "en": "Accordion",
+      "easyName": "눌러서 펼치고 접기",
+      "alias": "접었다 펴기 질문 답변 FAQ",
+      "category": "목록과 콘텐츠",
+      "feature": "카드와 상세",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "상세 보기",
+        "펼치기",
+        "펼쳐 보기"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "accordion",
+      "behavior": "accordion",
+      "use": "자주 묻는 질문을 정리할 때",
+      "description": "제목을 누르면 아래에 답변이 열리고 닫혀요.",
+      "pro": "관심 있는 정보만 열 수 있어요.",
+      "con": "숨긴 내용은 바로 읽을 수 없어요.",
+      "warning": "한 항목을 열 때 다른 항목이 닫히는지 일관되게 정하세요.",
+      "access": "펼쳐진 상태와 제목을 함께 읽게 하세요."
+    },
+    {
+      "id": "infinite-scroll",
+      "name": "무한 스크롤",
+      "en": "Infinite Scroll",
+      "easyName": "무한 스크롤",
+      "alias": "계속 나오는 목록",
+      "category": "목록과 콘텐츠",
+      "feature": "콘텐츠 탐색",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "더 보기"
+      ],
+      "core": false,
+      "alternatives": [
+        "pagination"
+      ],
+      "structure": "infinite-scroll",
+      "behavior": "infinite-scroll",
+      "use": "끝이 긴 피드를 둘러볼 때",
+      "description": "아래로 내려가면 다음 항목을 자동으로 불러와요.",
+      "pro": "다음 페이지 버튼을 찾지 않아도 돼요.",
+      "con": "이전 위치를 다시 찾기 어려워요.",
+      "warning": "돌아왔을 때 읽던 곳을 복원하세요.",
+      "access": "자동 로딩 외에 더 보기 버튼을 제공하세요."
+    },
+    {
+      "id": "pagination",
+      "name": "페이지 나누기",
+      "en": "Pagination",
+      "easyName": "페이지 번호로 이동",
+      "alias": "페이지네이션 다음 이전 번호",
+      "category": "목록과 콘텐츠",
+      "feature": "콘텐츠 탐색",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "관리자",
+        "운영자"
+      ],
+      "styles": [
+        "정보 중심",
+        "촘촘한"
+      ],
+      "actions": [
+        "더 보기"
+      ],
+      "core": true,
+      "alternatives": [
+        "infinite-scroll"
+      ],
+      "structure": "pagination",
+      "behavior": "pagination",
+      "use": "검색 결과를 나눠 볼 때",
+      "description": "번호로 원하는 분량의 목록을 열어요.",
+      "pro": "보고 있던 페이지를 다시 찾기 쉬워요.",
+      "con": "연속적으로 읽는 흐름이 끊겨요.",
+      "warning": "필터 변경 시 첫 페이지로 이동하세요.",
+      "access": "현재 페이지 번호를 명시하세요."
+    },
+    {
+      "id": "text-field",
+      "name": "텍스트 입력",
+      "en": "Text Field",
+      "easyName": "텍스트 입력",
+      "alias": "입력창 한 줄 필드",
+      "category": "입력",
+      "feature": "폼과 가입",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "문자 입력"
+      ],
+      "core": false,
+      "alternatives": [
+        "floating-label",
+        "live-validation"
+      ],
+      "structure": "text-field",
+      "behavior": "text-field",
+      "use": "이름이나 제목을 받을 때",
+      "description": "짧은 글자를 직접 입력해요.",
+      "pro": "다양한 답을 받을 수 있어요.",
+      "con": "오타나 형식 오류가 생겨요.",
+      "warning": "입력 제한을 미리 알려주세요.",
+      "access": "예시 문구와 별도로 고정된 이름을 두세요."
+    },
+    {
+      "id": "search-bar",
+      "name": "검색창",
+      "en": "Search Bar",
+      "easyName": "검색어 입력하기",
+      "alias": "돋보기 검색 바",
+      "category": "입력",
+      "feature": "검색과 필터",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "검색"
+      ],
+      "core": true,
+      "alternatives": [
+        "pro-recent"
+      ],
+      "structure": "search-bar",
+      "behavior": "search-bar",
+      "use": "긴 목록에서 원하는 항목을 찾을 때",
+      "description": "입력한 단어와 맞는 항목을 찾아요.",
+      "pro": "정확한 이름을 알면 빠르게 찾아요.",
+      "con": "다른 표현을 쓰면 놓치기 쉬워요.",
+      "warning": "결과가 없을 때 다시 찾는 방법을 알려주세요.",
+      "access": "결과 개수를 상태 영역에서 읽어주세요."
+    },
+    {
+      "id": "checkbox",
+      "name": "체크박스",
+      "en": "Checkbox",
+      "easyName": "체크해서 선택하기",
+      "alias": "체크 상자 다중 선택",
+      "category": "입력",
+      "feature": "폼과 가입",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "항목 선택",
+        "여러 개 선택"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "checkbox",
+      "behavior": "checkbox",
+      "use": "여러 개의 알림 수단을 정할 때",
+      "description": "한 가지 이상을 자유롭게 고를 수 있어요.",
+      "pro": "원하는 조합을 만들어요.",
+      "con": "모두 해제해도 되는지 모호해요.",
+      "warning": "최소 선택 수가 있다면 미리 적어주세요.",
+      "access": "체크 칸 옆 글자도 누를 수 있게 하세요."
+    },
+    {
+      "id": "radio-button",
+      "name": "라디오 버튼",
+      "en": "Radio Button",
+      "easyName": "하나만 고르기",
+      "alias": "하나만 단일 동그라미 선택",
+      "category": "입력",
+      "feature": "폼과 가입",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자",
+        "초보자",
+        "고령층"
+      ],
+      "styles": [
+        "간결한",
+        "큰 글자 중심"
+      ],
+      "actions": [
+        "항목 선택",
+        "개별 선택"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "radio-button",
+      "behavior": "radio-button",
+      "use": "수령 방식 하나를 고를 때",
+      "description": "여러 보기에서 하나만 선택해요.",
+      "pro": "다른 보기와 비교하기 쉬워요.",
+      "con": "선택한 뒤 아무것도 안 고른 상태로 돌아가기 어려워요.",
+      "warning": "필요하면 선택 안 함 항목도 두세요.",
+      "access": "전체 질문과 개별 선택지 이름을 묶어서 제공하세요."
+    },
+    {
+      "id": "toggle-switch",
+      "name": "스위치",
+      "en": "Toggle Switch",
+      "easyName": "켜고 끄는 스위치",
+      "alias": "토글 온오프 설정 켜기 끄기",
+      "category": "입력",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "상태 전환"
+      ],
+      "core": true,
+      "alternatives": [
+        "pro-bell"
+      ],
+      "structure": "toggle-switch",
+      "behavior": "toggle-switch",
+      "use": "알림 수신 여부를 바로 바꿀 때",
+      "description": "설정을 바로 켜고 꺼요.",
+      "pro": "현재 상태가 한눈에 보여요.",
+      "con": "별도 저장이 필요하면 헷갈려요.",
+      "warning": "즉시 반영되는 설정에 사용하세요.",
+      "access": "켜진 상태를 색으로만 구분하지 마세요."
+    },
+    {
+      "id": "date-picker",
+      "name": "날짜 선택",
+      "en": "Date Picker",
+      "easyName": "날짜 선택",
+      "alias": "데이트 피커 달력 캘린더",
+      "category": "입력",
+      "feature": "날짜와 시간",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "날짜 선택",
+        "예약"
+      ],
+      "core": false,
+      "alternatives": [
+        "pro-dates",
+        "pro-month"
+      ],
+      "structure": "date-picker",
+      "behavior": "date-picker",
+      "use": "방문일을 예약할 때",
+      "description": "달력에서 특정 날짜를 골라요.",
+      "pro": "요일을 보면서 날짜를 고를 수 있어요.",
+      "con": "먼 날짜로 이동하기 불편해요.",
+      "warning": "지난 날짜와 휴무일은 선택 전에 표시하세요.",
+      "access": "직접 날짜를 입력할 수 있게 하세요."
+    },
+    {
+      "id": "time-picker",
+      "name": "시간 선택",
+      "en": "Time Picker",
+      "easyName": "시간 선택",
+      "alias": "시계 타임 피커",
+      "category": "입력",
+      "feature": "날짜와 시간",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "시간 선택",
+        "예약"
+      ],
+      "core": false,
+      "alternatives": [
+        "pro-slots",
+        "pro-wheel"
+      ],
+      "structure": "time-picker",
+      "behavior": "time-picker",
+      "use": "약속 시각을 정할 때",
+      "description": "시와 분을 지정해요.",
+      "pro": "잘못된 시간 형식을 줄여요.",
+      "con": "오전과 오후를 착각하기 쉬워요.",
+      "warning": "예약할 수 있는 시간 단위를 표시하세요.",
+      "access": "선택한 시간을 텍스트로도 알려주세요."
+    },
+    {
+      "id": "file-upload",
+      "name": "파일 첨부",
+      "en": "File Upload",
+      "easyName": "내 기기에서 파일 고르기",
+      "alias": "사진 업로드 불러오기",
+      "category": "입력",
+      "feature": "사진과 파일",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "파일 첨부"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "file-upload",
+      "behavior": "file-upload",
+      "use": "등록할 사진을 선택할 때",
+      "description": "기기에 있는 파일을 골라 첨부해요.",
+      "pro": "글로 설명하기 어려운 정보를 전달해요.",
+      "con": "큰 파일은 처리에 오래 걸려요.",
+      "warning": "선택과 실제 전송을 구분하세요.",
+      "access": "파일 선택 버튼과 선택한 파일 이름을 읽어주세요."
+    },
+    {
+      "id": "skeleton",
+      "name": "스켈레톤",
+      "en": "Skeleton",
+      "easyName": "내용이 뜰 자리를 미리 표시",
+      "alias": "뼈대 반짝 반짝 회색 로딩",
+      "category": "로딩과 상태",
+      "feature": "진행과 예외",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "진행 표시"
+      ],
+      "core": false,
+      "alternatives": [
+        "spinner",
+        "progress-bar"
+      ],
+      "structure": "skeleton",
+      "behavior": "skeleton",
+      "use": "목록과 이미지가 불러와지는 동안",
+      "description": "내용이 올 자리를 윤곽으로 먼저 보여줘요.",
+      "pro": "최종 배치를 예상할 수 있어요.",
+      "con": "오래 보이면 오류처럼 느껴져요.",
+      "warning": "최종 콘텐츠와 비슷한 크기로 만드세요.",
+      "access": "장식은 읽지 않고 로딩 상태를 한 번만 알려주세요."
+    },
+    {
+      "id": "spinner",
+      "name": "회전 표시",
+      "en": "Spinner",
+      "easyName": "기다리는 동안 도는 표시",
+      "alias": "스피너 빙글 돌아가는 로딩",
+      "category": "로딩과 상태",
+      "feature": "진행과 예외",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "진행 표시"
+      ],
+      "core": false,
+      "alternatives": [
+        "skeleton",
+        "progress-bar"
+      ],
+      "structure": "spinner",
+      "behavior": "skeleton",
+      "use": "남은 시간을 모르는 짧은 작업에서",
+      "description": "작업 중일 때 동그란 표시가 돌아가요.",
+      "pro": "작은 공간으로 대기 상태를 알려요.",
+      "con": "얼마나 남았는지 알 수 없어요.",
+      "warning": "오래 걸리면 이유와 취소 방법을 보여주세요.",
+      "access": "회전 없이도 상태를 알 수 있는 문구를 두세요."
+    },
+    {
+      "id": "progress-bar",
+      "name": "진행 막대",
+      "en": "Progress Bar",
+      "easyName": "얼마나 끝났는지 막대로 보기",
+      "alias": "프로그레스 바 게이지 진행률",
+      "category": "로딩과 상태",
+      "feature": "진행과 예외",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "관리자",
+        "운영자"
+      ],
+      "styles": [
+        "정보 중심",
+        "촘촘한"
+      ],
+      "actions": [
+        "진행 표시"
+      ],
+      "core": true,
+      "alternatives": [
+        "skeleton",
+        "spinner"
+      ],
+      "structure": "progress-bar",
+      "behavior": "skeleton",
+      "use": "진행량을 계산할 수 있는 작업에서",
+      "description": "전체 중 끝난 분량을 막대로 보여줘요.",
+      "pro": "남은 분량을 확인할 수 있어요.",
+      "con": "부정확하면 신뢰하기 어려워요.",
+      "warning": "측정할 수 없는 진행률을 만들어내지 마세요.",
+      "access": "현재 값과 전체 범위를 함께 알려주세요."
+    },
+    {
+      "id": "empty-state",
+      "name": "빈 화면",
+      "en": "Empty State",
+      "easyName": "내용이 없을 때 다음 행동 안내",
+      "alias": "비어 있음 데이터 없음",
+      "category": "로딩과 상태",
+      "feature": "진행과 예외",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "빈 상태"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "empty-state",
+      "behavior": "empty-state",
+      "use": "저장한 항목이 아직 없을 때",
+      "description": "내용이 없을 때 이유와 첫 행동을 알려줘요.",
+      "pro": "막막함을 줄이고 첫 행동을 안내해요.",
+      "con": "설명이 길면 핵심 행동을 놓쳐요.",
+      "warning": "불러오기 실패와 빈 결과를 구분하세요.",
+      "access": "그림 옆에 상태를 설명하는 글을 두세요."
+    },
+    {
+      "id": "error-state",
+      "name": "오류 상태",
+      "en": "Error State",
+      "easyName": "실패한 작업 다시 시도하기",
+      "alias": "에러 실패 재시도",
+      "category": "로딩과 상태",
+      "feature": "진행과 예외",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자",
+        "초보자",
+        "고령층"
+      ],
+      "styles": [
+        "간결한",
+        "큰 글자 중심"
+      ],
+      "actions": [
+        "실패 안내",
+        "재시도"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "error-state",
+      "behavior": "error-state",
+      "use": "저장이나 전송이 실패했을 때",
+      "description": "실패한 이유와 다시 시작할 방법을 알려줘요.",
+      "pro": "실패에서 회복할 수 있어요.",
+      "con": "원인이 모호하면 반복 시도가 늘어요.",
+      "warning": "다시 시도할 때 입력을 보존하세요.",
+      "access": "색 외에 글로 오류를 알리고 필요하면 초점을 이동하세요."
+    },
+    {
+      "id": "success-state",
+      "name": "완료 상태",
+      "en": "Success State",
+      "easyName": "완료 상태",
+      "alias": "성공 체크 완료",
+      "category": "로딩과 상태",
+      "feature": "안내와 축하",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "결과 알림"
+      ],
+      "core": false,
+      "alternatives": [
+        "top-banner",
+        "inline-notice",
+        "progress-toast"
+      ],
+      "structure": "success-state",
+      "behavior": "success-state",
+      "use": "신청이나 결제가 완료됐을 때",
+      "description": "처리가 끝났다는 사실과 다음 행동을 알려줘요.",
+      "pro": "중복 제출을 줄여요.",
+      "con": "화면 이동이 잦으면 흐름이 끊겨요.",
+      "warning": "접수와 최종 승인을 구분하세요.",
+      "access": "성공 여부를 화면 읽기 도구에 알려주세요."
+    },
+    {
+      "id": "offline-state",
+      "name": "연결 끊김",
+      "en": "Offline State",
+      "easyName": "인터넷 연결이 끊겼을 때 안내",
+      "alias": "오프라인 네트워크 와이파이",
+      "category": "로딩과 상태",
+      "feature": "진행과 예외",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "실패 안내",
+        "재시도",
+        "오프라인"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "offline-state",
+      "behavior": "error-state",
+      "use": "통신이 중단된 상황에서",
+      "description": "인터넷이 끊겼을 때 할 수 있는 일을 안내해요.",
+      "pro": "저장 여부에 대한 불안을 줄여요.",
+      "con": "동기화 시점이 헷갈릴 수 있어요.",
+      "warning": "복구 후 중복 전송을 막으세요.",
+      "access": "복구 상태를 자동으로 읽어주세요."
+    },
+    {
+      "id": "fade",
+      "name": "서서히 나타나기",
+      "en": "Fade",
+      "easyName": "천천히 나타나는 효과",
+      "alias": "페이드 사라짐 투명",
+      "category": "움직임과 제스처",
+      "feature": "전환과 미세 동작",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "화면 전환"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "fade",
+      "behavior": "fade",
+      "use": "짧은 안내를 띄울 때",
+      "description": "투명도가 바뀌면서 내용이 부드럽게 보여요.",
+      "pro": "급격한 전환을 완화해요.",
+      "con": "너무 느리면 기다려야 해요.",
+      "warning": "보이지 않는 동안에 누르지 못하게 하세요.",
+      "access": "동작 줄이기 설정에서는 즉시 보여주세요."
+    },
+    {
+      "id": "slide",
+      "name": "밀려 들어오기",
+      "en": "Slide",
+      "easyName": "밀려 들어오기",
+      "alias": "슬라이드 옆에서 나타나는 전환",
+      "category": "움직임과 제스처",
+      "feature": "전환과 미세 동작",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "화면 전환"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "fade",
+      "behavior": "fade",
+      "use": "상세 화면이나 메뉴에 진입할 때",
+      "description": "화면 밖의 내용이 한 방향에서 들어와요.",
+      "pro": "내용이 온 방향을 짐작할 수 있어요.",
+      "con": "큰 이동은 어지러울 수 있어요.",
+      "warning": "이동과 복귀의 방향을 맞추세요.",
+      "access": "움직임을 줄인 경우 위치 이동을 생략하세요."
+    },
+    {
+      "id": "scale",
+      "name": "크기 바꾸기",
+      "en": "Scale",
+      "easyName": "크기 바꾸기",
+      "alias": "스케일 커지는 확대 축소",
+      "category": "움직임과 제스처",
+      "feature": "전환과 미세 동작",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "화면 전환"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "fade",
+      "behavior": "fade",
+      "use": "선택한 대상을 강조할 때",
+      "description": "작은 요소가 커지며 초점을 끌어요.",
+      "pro": "행동에 반응한 대상을 알아보기 쉬워요.",
+      "con": "과하면 산만해요.",
+      "warning": "주변 요소의 위치가 바뀌지 않게 하세요.",
+      "access": "크기 외에 상태 표시를 더하세요."
+    },
+    {
+      "id": "swipe",
+      "name": "옆으로 쓸기",
+      "en": "Swipe",
+      "easyName": "옆으로 쓸기",
+      "alias": "스와이프 옆으로 밀어서 삭제",
+      "category": "움직임과 제스처",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "밀기"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "swipe",
+      "behavior": "swipe",
+      "use": "목록에서 항목을 보관할 때",
+      "description": "행을 좌우로 밀어 숨겨진 동작을 꺼내요.",
+      "pro": "이동 없이 빠르게 처리해요.",
+      "con": "제스처를 모르면 기능을 놓쳐요.",
+      "warning": "한 번 쓸어 넘긴다고 바로 삭제하지 마세요.",
+      "access": "버튼으로도 같은 동작을 열 수 있게 하세요."
+    },
+    {
+      "id": "drag-and-drop",
+      "name": "끌어 놓기",
+      "en": "Drag and Drop",
+      "easyName": "끌어 놓기",
+      "alias": "드래그 앤 드롭 순서 바꾸기",
+      "category": "움직임과 제스처",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "끌어 놓기",
+        "드래그"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "drag-and-drop",
+      "behavior": "drag-and-drop",
+      "use": "목록의 순서를 바꿀 때",
+      "description": "항목을 잡아서 다른 위치에 내려놓아요.",
+      "pro": "최종 위치를 직접 고를 수 있어요.",
+      "con": "세밀한 조작이 어려울 수 있어요.",
+      "warning": "놓을 위치를 이동 중에 표시하세요.",
+      "access": "위아래 이동 버튼을 함께 제공하세요."
+    },
+    {
+      "id": "pull-to-refresh",
+      "name": "당겨서 새로고침",
+      "en": "Pull to Refresh",
+      "easyName": "당겨서 새로고침",
+      "alias": "끌어내리기 아래로 당기기 리프레시",
+      "category": "움직임과 제스처",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "새로고침"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "pull-to-refresh",
+      "behavior": "pull-to-refresh",
+      "use": "알림 목록을 갱신할 때",
+      "description": "목록을 아래로 당겨 새 내용을 가져와요.",
+      "pro": "자주 쓰는 기능에 빠르게 접근해요.",
+      "con": "스크롤과 혼동하기 쉬워요.",
+      "warning": "맨 위에 있는 경우에만 반응하세요.",
+      "access": "별도의 새로고침 버튼도 제공하세요."
+    },
+    {
+      "id": "long-press",
+      "name": "길게 누르기",
+      "en": "Long Press",
+      "easyName": "길게 누르기",
+      "alias": "꾹 누르기 롱 프레스",
+      "category": "움직임과 제스처",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "동작 확인"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "long-press",
+      "behavior": "long-press",
+      "use": "항목 선택 모드를 켤 때",
+      "description": "잠시 누르고 있으면 추가 기능이 열려요.",
+      "pro": "좁은 영역에도 보조 동작을 담아요.",
+      "con": "누르는 시간을 예측하기 어려워요.",
+      "warning": "손을 일찍 떼면 취소되게 하세요.",
+      "access": "한 번 누르는 대체 버튼을 제공하세요."
+    },
+    {
+      "id": "typed-confirmation",
+      "name": "재입력 확인창",
+      "en": "Typed Confirmation",
+      "easyName": "단어를 써야 확인되는 창",
+      "alias": "위험 작업 삭제 다시 입력 모달 확인",
+      "category": "팝업과 알림",
+      "feature": "확인과 취소",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "결정 확인",
+        "삭제 확인",
+        "재입력"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "typed-confirmation",
+      "behavior": "modal",
+      "use": "작업을 되돌릴 수 없을 때",
+      "description": "지정된 글자를 정확히 입력해야 확정할 수 있어요.",
+      "pro": "즉흥적인 삭제를 막아요.",
+      "con": "문구를 기억하고 입력해야 해요.",
+      "warning": "중대한 작업에만 사용하세요.",
+      "access": "입력할 단어를 글자로 적고 붙여넣기를 허용하세요."
+    },
+    {
+      "id": "checklist-dialog",
+      "name": "체크리스트 확인창",
+      "en": "Checklist Dialog",
+      "easyName": "모두 체크한 뒤 확인하는 창",
+      "alias": "약관 여러 개 확인 모달",
+      "category": "팝업과 알림",
+      "feature": "확인과 취소",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "결정 확인",
+        "삭제 확인",
+        "체크 확인"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "checklist-dialog",
+      "behavior": "modal",
+      "use": "제출 전에 정보를 대조할 때",
+      "description": "필수 조건을 하나씩 확인한 뒤 진행해요.",
+      "pro": "누락 여부가 보여요.",
+      "con": "확인에 시간이 들어요.",
+      "warning": "합의할 내용을 한꺼번에 묶지 마세요.",
+      "access": "확인한 항목 수를 소리로 읽을 수 있게 하세요."
+    },
+    {
+      "id": "top-banner",
+      "name": "상단 배너",
+      "en": "Top Banner",
+      "easyName": "상단 배너",
+      "alias": "맨 위에 나오는 공지 알림",
+      "category": "팝업과 알림",
+      "feature": "안내와 축하",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "결과 알림"
+      ],
+      "core": false,
+      "alternatives": [
+        "inline-notice",
+        "progress-toast",
+        "success-state"
+      ],
+      "structure": "top-banner",
+      "behavior": "top-banner",
+      "use": "전체에 영향을 주는 변경을 알릴 때",
+      "description": "맨 위에서 새 소식을 알리고 내용을 펼쳐요.",
+      "pro": "눈에 잘 띄어요.",
+      "con": "상단 공간이 줄어요.",
+      "warning": "한 번 닫은 안내를 계속 띄우지 마세요.",
+      "access": "닫는 버튼에 설명을 붙이세요."
+    },
+    {
+      "id": "inline-notice",
+      "name": "인라인 안내",
+      "en": "Inline Notice",
+      "easyName": "본문에 남아 있는 안내",
+      "alias": "고정 본문 경고 해결",
+      "category": "팝업과 알림",
+      "feature": "안내와 축하",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자",
+        "초보자",
+        "고령층"
+      ],
+      "styles": [
+        "간결한",
+        "큰 글자 중심"
+      ],
+      "actions": [
+        "결과 알림"
+      ],
+      "core": true,
+      "alternatives": [
+        "top-banner",
+        "progress-toast",
+        "success-state"
+      ],
+      "structure": "inline-notice",
+      "behavior": "top-banner",
+      "use": "선택한 조건에 예외가 생길 때",
+      "description": "작업 바로 옆의 안내를 펼치고 해결해요.",
+      "pro": "사용자가 하던 일을 유지해요.",
+      "con": "화면 밖에서 나타나면 놓치기 쉬워요.",
+      "warning": "문제와 해결 행동을 가깝게 두세요.",
+      "access": "변경 사항이 발생하면 읽어 주세요."
+    },
+    {
+      "id": "progress-toast",
+      "name": "진행 토스트",
+      "en": "Progress Toast",
+      "easyName": "진행 토스트",
+      "alias": "작은 진행률 알림 중단",
+      "category": "팝업과 알림",
+      "feature": "안내와 축하",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "결과 알림",
+        "진행 표시"
+      ],
+      "core": false,
+      "alternatives": [
+        "top-banner",
+        "inline-notice",
+        "success-state"
+      ],
+      "structure": "progress-toast",
+      "behavior": "toast",
+      "use": "여러 건의 작업이 끝나길 기다릴 때",
+      "description": "진행 중인 작업 수를 알림에서 확인하고 중단해요.",
+      "pro": "다른 화면을 가리지 않아요.",
+      "con": "시간이 긴 작업에는 불리해요.",
+      "warning": "중단했을 때 처리된 범위를 남기세요.",
+      "access": "모든 숫자 변화를 소리로 연달아 읽지 마세요."
+    },
+    {
+      "id": "multi-select-sheet",
+      "name": "여러 개 선택 시트",
+      "en": "Multi Select Sheet",
+      "easyName": "아래 창에서 여러 개 선택",
+      "alias": "아래서 올라오는 창 다중 선택 바텀시트",
+      "category": "팝업과 알림",
+      "feature": "아래에서 고르기",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "하단 선택",
+        "여러 개 선택"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "multi-select-sheet",
+      "behavior": "bottom-sheet",
+      "use": "추가 서비스를 조합할 때",
+      "description": "아래에서 여러 옵션을 골라 한꺼번에 반영해요.",
+      "pro": "선택 내용을 함께 검토해요.",
+      "con": "즉시 반영된 것으로 오해할 수 있어요.",
+      "warning": "확정하기 전 변경은 임시로 보관하세요.",
+      "access": "선택 개수와 적용 버튼을 표시하세요."
+    },
+    {
+      "id": "expanding-sheet",
+      "name": "높이 조절 시트",
+      "en": "Expanding Sheet",
+      "easyName": "높이를 바꾸는 아래 창",
+      "alias": "아래에서 올라오는 창 끌어서 크게 접기",
+      "category": "팝업과 알림",
+      "feature": "아래에서 고르기",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "하단 선택"
+      ],
+      "core": false,
+      "alternatives": [
+        "bottom-sheet",
+        "action-sheet"
+      ],
+      "structure": "expanding-sheet",
+      "behavior": "bottom-sheet",
+      "use": "배경을 보면서 정보를 확인할 때",
+      "description": "손잡이를 끌어 상세 정보를 더 볼 수 있어요.",
+      "pro": "원하는 만큼 화면을 펼쳐요.",
+      "con": "손잡이를 알아채지 못할 수 있어요.",
+      "warning": "스크롤과 끌기 영역을 분리하세요.",
+      "access": "누르기만 해도 높이가 바뀌게 하세요."
+    },
+    {
+      "id": "summary-sheet",
+      "name": "요약형 바텀시트",
+      "en": "Summary Sheet",
+      "easyName": "아래에서 펼치는 요약",
+      "alias": "결제 영수증 아래서 올라오는 창 주문",
+      "category": "팝업과 알림",
+      "feature": "아래에서 고르기",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "하단 선택",
+        "요약 확인"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "summary-sheet",
+      "behavior": "summary-sheet",
+      "use": "예약 내용을 최종 확인할 때",
+      "description": "세부 금액을 펼쳐 합계와 함께 확인해요.",
+      "pro": "금액과 조건을 한자리에서 봐요.",
+      "con": "정보가 많으면 아래로 길어져요.",
+      "warning": "결제 여부를 명시하세요.",
+      "access": "금액은 단위까지 읽을 수 있게 하세요."
+    },
+    {
+      "id": "share-sheet",
+      "name": "공유 시트",
+      "en": "Share Sheet",
+      "easyName": "공유할 곳 고르기",
+      "alias": "친구에게 공유하기 초대 바텀시트",
+      "category": "팝업과 알림",
+      "feature": "아래에서 고르기",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "하단 선택",
+        "공유"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "share-sheet",
+      "behavior": "bottom-sheet",
+      "use": "함께할 사람을 초대할 때",
+      "description": "보낼 상대를 고르고 전달 내용을 미리 봐요.",
+      "pro": "대상과 내용을 확인해요.",
+      "con": "대상을 잘못 고를 수 있어요.",
+      "warning": "전송 전 받는 대상을 다시 알려주세요.",
+      "access": "아이콘 옆에 이름을 적으세요."
+    },
+    {
+      "id": "searchable-sheet",
+      "name": "검색형 시트",
+      "en": "Searchable Sheet",
+      "easyName": "아래 창에서 검색해 고르기",
+      "alias": "하단 검색 포함 시트",
+      "category": "팝업과 알림",
+      "feature": "아래에서 고르기",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "하단 선택",
+        "검색"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "searchable-sheet",
+      "behavior": "bottom-sheet",
+      "use": "여러 지점 중 하나를 찾을 때",
+      "description": "시트 안에서 키워드로 선택지를 좁혀요.",
+      "pro": "전체 목록을 스크롤할 필요가 줄어요.",
+      "con": "키보드가 결과를 가릴 수 있어요.",
+      "warning": "결과가 없을 때 원인을 알려주세요.",
+      "access": "검색 결과 변경을 알리세요."
+    },
+    {
+      "id": "split-button",
+      "name": "분할 버튼",
+      "en": "Split Button",
+      "easyName": "분할 버튼",
+      "alias": "버튼 옆 화살표 드롭다운 더보기",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "버튼 실행",
+        "펼치기"
+      ],
+      "core": false,
+      "alternatives": [
+        "speed-dial",
+        "pro-fab"
+      ],
+      "structure": "split-button",
+      "behavior": "split-button",
+      "use": "저장 방법이 여러 가지일 때",
+      "description": "주요 행동과 대안 메뉴를 붙여두는 버튼이에요.",
+      "pro": "자주 쓰는 행동에 바로 접근해요.",
+      "con": "뒤쪽 메뉴를 못 볼 수 있어요.",
+      "warning": "두 영역을 분명히 나누세요.",
+      "access": "메뉴가 펼쳐졌는지 알려주세요."
+    },
+    {
+      "id": "speed-dial",
+      "name": "확장 플로팅 버튼",
+      "en": "Speed Dial",
+      "easyName": "누르면 펼쳐지는 버튼",
+      "alias": "떠 있는 메뉴 확장 버튼 fab",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "버튼 실행",
+        "펼치기"
+      ],
+      "core": false,
+      "alternatives": [
+        "split-button",
+        "pro-split"
+      ],
+      "structure": "speed-dial",
+      "behavior": "floating-action-button",
+      "use": "나열하기 어려운 도구를 묶을 때",
+      "description": "더하기를 누르면 작은 도구들이 펼쳐져요.",
+      "pro": "한 손으로 여러 동작에 접근해요.",
+      "con": "펼쳤을 때 본문이 가려져요.",
+      "warning": "주요 행동이 무엇인지 먼저 정하세요.",
+      "access": "아이콘마다 구체적인 이름을 지정하세요."
+    },
+    {
+      "id": "chat-bubbles",
+      "name": "연속 말풍선",
+      "en": "Chat Bubbles",
+      "easyName": "대화 주고받기",
+      "alias": "채팅 대화 연속 전송 읽음 상태",
+      "category": "목록과 콘텐츠",
+      "feature": "대화와 커뮤니티",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "대화"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "chat-bubbles",
+      "behavior": "chat-bubbles",
+      "use": "짧은 대화를 나눌 때",
+      "description": "메시지를 입력해 대화에 이어 붙여요.",
+      "pro": "발신자와 수신자를 분리해요.",
+      "con": "대화가 길어지면 앞부분을 놓쳐요.",
+      "warning": "메시지 도착과 전송을 구분하세요.",
+      "access": "새 메시지만 읽어주는 대화 영역을 쓰세요."
+    },
+    {
+      "id": "quoted-reply",
+      "name": "인용 답장",
+      "en": "Quoted Reply",
+      "easyName": "이전 메시지에 답장하기",
+      "alias": "답장 인용 채팅 원문",
+      "category": "목록과 콘텐츠",
+      "feature": "대화와 커뮤니티",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "대화",
+        "답장"
+      ],
+      "core": true,
+      "alternatives": [
+        "comment-thread"
+      ],
+      "structure": "quoted-reply",
+      "behavior": "chat-bubbles",
+      "use": "여러 질문에 따로 대답할 때",
+      "description": "이전 메시지를 선택해 인용하고 답해요.",
+      "pro": "대화 맥락을 유지해요.",
+      "con": "인용문이 길면 화면을 차지해요.",
+      "warning": "원문이 삭제된 상황도 정하세요.",
+      "access": "원문과 답장을 구분해서 읽어 주세요."
+    },
+    {
+      "id": "message-reaction",
+      "name": "메시지 반응",
+      "en": "Message Reaction",
+      "easyName": "메시지 반응",
+      "alias": "공감 채팅 리액션 하트",
+      "category": "목록과 콘텐츠",
+      "feature": "대화와 커뮤니티",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "반응",
+        "좋아요"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "message-reaction",
+      "behavior": "chat-bubbles",
+      "use": "가볍게 공감을 표시할 때",
+      "description": "원하는 반응을 골라 말풍선 밑에 붙여요.",
+      "pro": "여러 번 답장을 입력하지 않아도 돼요.",
+      "con": "반응의 뜻이 모호해요.",
+      "warning": "같은 버튼을 누르면 취소되는지 알리세요.",
+      "access": "반응마다 의미와 상태를 제공하세요."
+    },
+    {
+      "id": "comment-thread",
+      "name": "댓글 스레드",
+      "en": "Comment Thread",
+      "easyName": "댓글 스레드",
+      "alias": "대댓글 답변 게시물 공개 댓글",
+      "category": "목록과 콘텐츠",
+      "feature": "대화와 커뮤니티",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "대화",
+        "답장"
+      ],
+      "core": false,
+      "alternatives": [
+        "quoted-reply"
+      ],
+      "structure": "comment-thread",
+      "behavior": "chat-bubbles",
+      "use": "커뮤니티 질문과 답변을 읽을 때",
+      "description": "한 댓글에 달린 답변을 펼치고 답글을 남겨요.",
+      "pro": "주제별 대화를 따라가기 쉬워요.",
+      "con": "들여쓰기가 깊으면 글이 잘려요.",
+      "warning": "중첩 깊이를 제한하세요.",
+      "access": "누구에게 보내는 답글인지 알리세요."
+    },
+    {
+      "id": "retry-message",
+      "name": "전송 재시도",
+      "en": "Retry Message",
+      "easyName": "전송 재시도",
+      "alias": "실패 재전송 채팅 메시지",
+      "category": "목록과 콘텐츠",
+      "feature": "대화와 커뮤니티",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "대화",
+        "재시도"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "retry-message",
+      "behavior": "chat-bubbles",
+      "use": "대화 중 연결이 끊길 때",
+      "description": "보내지 못한 말풍선을 다시 보내거나 고쳐요.",
+      "pro": "기존 문구를 다시 입력할 필요가 없어요.",
+      "con": "이중 전송으로 보일 수 있어요.",
+      "warning": "같은 요청을 중복 등록하지 마세요.",
+      "access": "실패와 완료 상태를 글자로 표시하세요."
+    },
+    {
+      "id": "price-table",
+      "name": "가격 비교표",
+      "en": "Price Table",
+      "easyName": "요금제 차이 비교",
+      "alias": "결제 비용 비교표 연간 월간 금액",
+      "category": "목록과 콘텐츠",
+      "feature": "비용과 구독",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "요금 비교",
+        "비교"
+      ],
+      "core": true,
+      "alternatives": [
+        "plan-cards"
+      ],
+      "structure": "price-table",
+      "behavior": "price-table",
+      "use": "구독 상품을 비교할 때",
+      "description": "기간을 바꿔 두 요금의 비용과 혜택을 대조해요.",
+      "pro": "항목별 차이가 잘 보여요.",
+      "con": "열이 많으면 읽기 어려워요.",
+      "warning": "가격에 적용된 기간을 표시하세요.",
+      "access": "행과 열에 제목을 붙이세요."
+    },
+    {
+      "id": "plan-cards",
+      "name": "요금제 카드",
+      "en": "Plan Cards",
+      "easyName": "요금제 카드",
+      "alias": "구독 요금제 카드 유료 가격",
+      "category": "목록과 콘텐츠",
+      "feature": "비용과 구독",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "요금 비교",
+        "비교"
+      ],
+      "core": false,
+      "alternatives": [
+        "price-table"
+      ],
+      "structure": "plan-cards",
+      "behavior": "price-table",
+      "use": "구독을 선택할 때",
+      "description": "카드를 선택하면 다른 제공 조건과 비용을 보여줘요.",
+      "pro": "중요한 차이를 강조해요.",
+      "con": "혜택을 생략할 수 있어요.",
+      "warning": "총액과 반복 조건을 분명하게 적으세요.",
+      "access": "선택 표시를 색에만 의존하지 마세요."
+    },
+    {
+      "id": "renewal-notice",
+      "name": "갱신 안내",
+      "en": "Renewal Notice",
+      "easyName": "갱신 안내",
+      "alias": "갱신 알림 구독 일정",
+      "category": "목록과 콘텐츠",
+      "feature": "비용과 구독",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "구독 갱신"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "renewal-notice",
+      "behavior": "renewal-notice",
+      "use": "정기 이용권을 관리할 때",
+      "description": "다음 갱신일을 확인하고 미리 알림 시점을 정해요.",
+      "pro": "반복 비용을 다시 확인해요.",
+      "con": "알림을 놓칠 수 있어요.",
+      "warning": "다음 비용과 날짜를 함께 적으세요.",
+      "access": "날짜를 전체 연월일로 제공하세요."
+    },
+    {
+      "id": "cancel-subscription",
+      "name": "구독 해지와 복원",
+      "en": "Cancel Subscription",
+      "easyName": "구독 끊기와 되살리기",
+      "alias": "구매 복원 구독 해지 취소",
+      "category": "목록과 콘텐츠",
+      "feature": "비용과 구독",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "구독 취소",
+        "되돌리기"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "cancel-subscription",
+      "behavior": "cancel-subscription",
+      "use": "정기 구독을 종료할 때",
+      "description": "해지 뒤 남은 이용 기간을 확인하고 복원해요.",
+      "pro": "이용 종료 시점을 알 수 있어요.",
+      "con": "즉시 종료로 오해하기 쉬워요.",
+      "warning": "해지 경로를 숨기지 마세요.",
+      "access": "해지와 복원의 결과를 발표하세요."
+    },
+    {
+      "id": "onboarding-tour",
+      "name": "첫 사용 투어",
+      "en": "Onboarding Tour",
+      "easyName": "처음 쓰는 사람을 위한 안내",
+      "alias": "온보딩 첫 사용 안내 넘기는 설명 튜토리얼",
+      "category": "목록과 콘텐츠",
+      "feature": "첫 사용 안내",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "첫 사용"
+      ],
+      "core": true,
+      "alternatives": [
+        "feature-tour"
+      ],
+      "structure": "onboarding-tour",
+      "behavior": "onboarding-tour",
+      "use": "낯선 도구를 처음 접할 때",
+      "description": "한 장씩 도움말을 넘겨 보고 건너뛸 수도 있어요.",
+      "pro": "처음 할 일을 보여줘요.",
+      "con": "시작이 지연돼요.",
+      "warning": "도움말을 다시 열 수 있게 하세요.",
+      "access": "이전과 다음 버튼으로도 이동하게 하세요."
+    },
+    {
+      "id": "compact-form",
+      "name": "한 장 입력",
+      "en": "Compact Form",
+      "easyName": "한 화면에서 입력 완료",
+      "alias": "가입 폼 신청 한 화면",
+      "category": "입력",
+      "feature": "폼과 가입",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "입력 양식"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "compact-form",
+      "behavior": "compact-form",
+      "use": "짧은 신청서를 받을 때",
+      "description": "두 항목을 작성하고 같은 화면에서 내용을 검토해요.",
+      "pro": "전부 한눈에 보여요.",
+      "con": "항목이 많아지면 복잡해져요.",
+      "warning": "검토할 때 원래 입력을 유지하세요.",
+      "access": "각 입력의 이름을 명시하세요."
+    },
+    {
+      "id": "step-form",
+      "name": "단계별 입력",
+      "en": "Step Form",
+      "easyName": "한 단계씩 나눠 입력",
+      "alias": "가입 질문 순서대로 폼",
+      "category": "입력",
+      "feature": "폼과 가입",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자",
+        "초보자",
+        "고령층"
+      ],
+      "styles": [
+        "간결한",
+        "큰 글자 중심"
+      ],
+      "actions": [
+        "입력 양식",
+        "단계별 진행",
+        "단계별 입력"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "step-form",
+      "behavior": "compact-form",
+      "use": "응답 단계가 분명할 때",
+      "description": "한 가지씩 입력하고 돌아가서 수정해요.",
+      "pro": "한 작업에 집중해요.",
+      "con": "이전 답변을 보기 어려워요.",
+      "warning": "남은 단계를 알려주세요.",
+      "access": "단계 제목과 번호를 발표하세요."
+    },
+    {
+      "id": "floating-label",
+      "name": "떠오르는 라벨",
+      "en": "Floating Label",
+      "easyName": "떠오르는 라벨",
+      "alias": "움직이는 이름 입력창",
+      "category": "입력",
+      "feature": "폼과 가입",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "문자 입력"
+      ],
+      "core": false,
+      "alternatives": [
+        "text-field",
+        "live-validation"
+      ],
+      "structure": "floating-label",
+      "behavior": "text-field",
+      "use": "입력 공간이 좁을 때",
+      "description": "입력할 때 안내가 칸의 위쪽으로 올라가요.",
+      "pro": "내용과 제목을 같이 읽어요.",
+      "con": "글자가 작아질 수 있어요.",
+      "warning": "입력 중에도 설명을 숨기지 마세요.",
+      "access": "입력과 라벨을 연결하세요."
+    },
+    {
+      "id": "verification-code",
+      "name": "인증번호 입력",
+      "en": "Verification Code",
+      "easyName": "인증번호 입력 칸",
+      "alias": "otp 인증번호 코드 숫자",
+      "category": "입력",
+      "feature": "폼과 가입",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "인증"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "verification-code",
+      "behavior": "verification-code",
+      "use": "확인용 번호를 입력할 때",
+      "description": "예시 숫자 네 자리를 칸마다 나눠 확인해요.",
+      "pro": "입력한 자릿수가 분명해요.",
+      "con": "초점이 강제로 이동하면 불편해요.",
+      "warning": "예시 번호는 실제 인증에 쓰지 마세요.",
+      "access": "한 번에 붙여넣는 입력을 지원하세요."
+    },
+    {
+      "id": "password-reveal",
+      "name": "비밀번호 표시",
+      "en": "Password Reveal",
+      "easyName": "비밀번호 표시",
+      "alias": "비밀번호 보이기 눈 아이콘",
+      "category": "입력",
+      "feature": "폼과 가입",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "비밀번호"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "password-reveal",
+      "behavior": "password-reveal",
+      "use": "오타를 확인할 때",
+      "description": "가려진 예시 값을 잠시 드러냈다가 숨겨요.",
+      "pro": "입력 실수를 바로 발견해요.",
+      "con": "다른 사람이 볼 수 있어요.",
+      "warning": "실제 비밀번호를 예시에 입력하지 마세요.",
+      "access": "버튼이 표시할지 숨길지 명시하세요."
+    },
+    {
+      "id": "live-validation",
+      "name": "실시간 형식 검증",
+      "en": "Live Validation",
+      "easyName": "실시간 형식 검증",
+      "alias": "회원가입 아이디 오류 검사",
+      "category": "입력",
+      "feature": "폼과 가입",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "문자 입력"
+      ],
+      "core": false,
+      "alternatives": [
+        "text-field",
+        "floating-label"
+      ],
+      "structure": "live-validation",
+      "behavior": "text-field",
+      "use": "특정 형식이 필요할 때",
+      "description": "입력할 때 충족한 조건을 표시해요.",
+      "pro": "제출 전 오류를 고쳐요.",
+      "con": "너무 빠른 경고는 방해돼요.",
+      "warning": "잘못된 조건만 구체적으로 알려주세요.",
+      "access": "검증 결과에 글자와 모양을 함께 쓰세요."
+    },
+    {
+      "id": "address-suggestions",
+      "name": "주소 자동완성",
+      "en": "Address Suggestions",
+      "easyName": "주소 자동완성",
+      "alias": "배송지 자동완성 도로명",
+      "category": "입력",
+      "feature": "폼과 가입",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "주소 검색",
+        "검색",
+        "검색 제안"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "address-suggestions",
+      "behavior": "search-bar",
+      "use": "직접 입력이 긴 항목을 채울 때",
+      "description": "입력한 글자에 맞는 예시 주소를 제안해요.",
+      "pro": "타이핑을 줄여요.",
+      "con": "예시 후보에 없는 주소도 있어요.",
+      "warning": "직접 입력하는 방법을 두세요.",
+      "access": "선택지를 키보드로 이동할 수 있게 하세요."
+    },
+    {
+      "id": "coupon-selector",
+      "name": "쿠폰 선택",
+      "en": "Coupon Selector",
+      "easyName": "쿠폰 선택",
+      "alias": "비용 결제 쿠폰 할인 선택",
+      "category": "입력",
+      "feature": "비용과 구독",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "쿠폰 선택"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "coupon-selector",
+      "behavior": "radio-button",
+      "use": "최종 결제 금액을 확인할 때",
+      "description": "할인권을 고르면 할인액과 예상 비용이 바뀌어요.",
+      "pro": "할인 차이를 비교해요.",
+      "con": "조건이 복잡하면 혼동해요.",
+      "warning": "정액과 정률 할인 단위를 구분하세요.",
+      "access": "바뀐 합계를 알려주세요."
+    },
+    {
+      "id": "consent-group",
+      "name": "약관 선택",
+      "en": "Consent Group",
+      "easyName": "동의할 약관 고르기",
+      "alias": "가입 약관 동의 모두 체크",
+      "category": "입력",
+      "feature": "신뢰와 권한",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "약관 동의",
+        "여러 개 선택"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "consent-group",
+      "behavior": "checkbox",
+      "use": "여러 약관을 검토할 때",
+      "description": "전체 또는 개별 동의를 바꾸며 필수 항목을 확인해요.",
+      "pro": "필수와 선택을 구분해요.",
+      "con": "무심코 전부 동의할 수 있어요.",
+      "warning": "선택 항목을 필수로 취급하지 마세요.",
+      "access": "그룹 선택 상태를 구분해서 읽어주세요."
+    },
+    {
+      "id": "audience-picker",
+      "name": "공개 범위 선택",
+      "en": "Audience Picker",
+      "easyName": "공개 범위 선택",
+      "alias": "게시물 공개 범위 친구 비공개",
+      "category": "입력",
+      "feature": "신뢰와 권한",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "공개 범위"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "audience-picker",
+      "behavior": "radio-button",
+      "use": "글을 등록하기 전",
+      "description": "게시물을 볼 사람을 선택하고 범위를 확인해요.",
+      "pro": "예상 독자를 확인해요.",
+      "con": "기본 범위를 놓치기 쉬워요.",
+      "warning": "공개 범위를 저장 전에 다시 보여주세요.",
+      "access": "대상 범위를 텍스트로 제공하세요."
+    },
+    {
+      "id": "draft-recovery",
+      "name": "임시저장 복구",
+      "en": "Draft Recovery",
+      "easyName": "임시저장 복구",
+      "alias": "임시 저장 뒤로가기 복원",
+      "category": "로딩과 상태",
+      "feature": "진행과 예외",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "작성 복구"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "draft-recovery",
+      "behavior": "draft-recovery",
+      "use": "입력을 중간에 멈출 때",
+      "description": "작성한 내용을 접어 두고 복원하거나 비워요.",
+      "pro": "작성 내용을 다시 불러올 수 있어요.",
+      "con": "기기 이동 시 사라질 수 있어요.",
+      "warning": "저장 위치와 기간을 명시하세요.",
+      "access": "복구 버튼에 대상의 이름을 적으세요."
+    },
+    {
+      "id": "partial-success",
+      "name": "부분 성공",
+      "en": "Partial Success",
+      "easyName": "부분 성공",
+      "alias": "일부 실패 다시 시도 전송",
+      "category": "로딩과 상태",
+      "feature": "진행과 예외",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "관리자",
+        "운영자"
+      ],
+      "styles": [
+        "정보 중심",
+        "촘촘한"
+      ],
+      "actions": [
+        "실패 안내",
+        "재시도",
+        "부분 실패"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "partial-success",
+      "behavior": "error-state",
+      "use": "여러 건을 함께 보낼 때",
+      "description": "실패한 항목만 골라 다시 처리해요.",
+      "pro": "이미 끝난 일을 반복하지 않아요.",
+      "con": "전체 완료로 오해하기 쉬워요.",
+      "warning": "실패한 항목과 이유를 표시하세요.",
+      "access": "항목마다 상태를 읽어주세요."
+    },
+    {
+      "id": "flip-card",
+      "name": "뒤집는 카드",
+      "en": "Flip Card",
+      "easyName": "뒤집는 카드",
+      "alias": "카드 뒤집기 앞뒤 플립",
+      "category": "움직임과 제스처",
+      "feature": "카드와 상세",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "상세 보기"
+      ],
+      "core": false,
+      "alternatives": [
+        "card",
+        "pro-postcard",
+        "pro-studio",
+        "pro-cover",
+        "pro-ticket"
+      ],
+      "structure": "flip-card",
+      "behavior": "card",
+      "use": "간단한 퀴즈를 풀 때",
+      "description": "카드를 누르면 뒷면의 추가 정보가 보여요.",
+      "pro": "답을 숨겨 둘 수 있어요.",
+      "con": "뒷면을 놓칠 수 있어요.",
+      "warning": "뒤집는다는 사실을 안내하세요.",
+      "access": "키보드와 동작 줄이기를 지원하세요."
+    },
+    {
+      "id": "stacked-cards",
+      "name": "쌓인 카드",
+      "en": "Stacked Cards",
+      "easyName": "쌓인 카드",
+      "alias": "카드 쌓기 밀어서 넘기기",
+      "category": "움직임과 제스처",
+      "feature": "카드와 상세",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "카드 넘기기",
+        "가로 넘기기"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "stacked-cards",
+      "behavior": "carousel",
+      "use": "후보를 하나씩 확인할 때",
+      "description": "맨 위 카드를 밀어 다음 장으로 보내요.",
+      "pro": "한 가지에 집중해요.",
+      "con": "지나간 내용이 안 보여요.",
+      "warning": "이전 장으로 돌아갈 수 있게 하세요.",
+      "access": "이동 버튼과 현재 순서를 제공하세요."
+    },
+    {
+      "id": "waiting-queue",
+      "name": "대기 순번",
+      "en": "Waiting Queue",
+      "easyName": "대기 순번",
+      "alias": "대기자 줄서기 순번 번호 대기열",
+      "category": "로딩과 상태",
+      "feature": "진행과 예외",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "진행 표시",
+        "대기 순서"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "waiting-queue",
+      "behavior": "waiting-queue",
+      "use": "마감된 모임이나 매장에 대기할 때",
+      "description": "앞사람이 입장할 때마다 내 순번이 줄어들어요.",
+      "pro": "남은 차례를 확인해요.",
+      "con": "대기 시간은 알 수 없어요.",
+      "warning": "순번과 예상 시간을 혼동하지 마세요.",
+      "access": "순번 변경과 입장 시점을 읽어 주세요."
+    },
+    {
+      "id": "sold-out-options",
+      "name": "품절 대체 옵션",
+      "en": "Sold Out Options",
+      "easyName": "품절 대체 옵션",
+      "alias": "재고 품절 마감 재입고 알림",
+      "category": "로딩과 상태",
+      "feature": "진행과 예외",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "실패 안내",
+        "품절 대처"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "sold-out-options",
+      "behavior": "sold-out-options",
+      "use": "선택하려던 재고가 없을 때",
+      "description": "원하는 상품이 매진되면 재입고 안내를 선택하거나 대체 상품을 찾아요.",
+      "pro": "다음 행동을 고를 수 있어요.",
+      "con": "대안의 조건이 다를 수 있어요.",
+      "warning": "상품이 다른 경우 차이를 명시하세요.",
+      "access": "품절 사유를 비활성 버튼 밖에도 적으세요."
+    },
+    {
+      "id": "permission-fallback",
+      "name": "권한 거부 후 대안",
+      "en": "Permission Fallback",
+      "easyName": "권한을 거절한 뒤 다른 방법 안내",
+      "alias": "위치 권한 거부 후 대체 경로 허용 동의",
+      "category": "입력",
+      "feature": "신뢰와 권한",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "권한 대안"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "permission-fallback",
+      "behavior": "permission-fallback",
+      "use": "사용자 위치가 선택 사항일 때",
+      "description": "위치 사용 여부를 결정하고 거절하면 지역을 직접 골라요.",
+      "pro": "거절해도 계속할 수 있어요.",
+      "con": "수동 입력에는 추가 조작이 필요해요.",
+      "warning": "이 체험은 실제 기기 권한을 요청하지 않아요.",
+      "access": "거절과 허용 버튼을 똑같이 찾기 쉽게 하세요."
+    },
+    {
+      "id": "feature-tour",
+      "name": "기능 강조 안내",
+      "en": "Feature Tour",
+      "easyName": "기능을 짚어 주는 도움말",
+      "alias": "첫 사용 온보딩 툴팁 말풍선 강조 튜토리얼",
+      "category": "내비게이션",
+      "feature": "첫 사용 안내",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "첫 사용"
+      ],
+      "core": true,
+      "alternatives": [
+        "onboarding-tour"
+      ],
+      "structure": "feature-tour",
+      "behavior": "onboarding-tour",
+      "use": "처음 보는 작업 도구를 배울 때",
+      "description": "도구의 위치를 가리키는 도움말을 따라 기능을 실행해요.",
+      "pro": "사용하는 자리에서 익혀요.",
+      "con": "설명이 도구를 가릴 수 있어요.",
+      "warning": "바로 끝낼 수 있는 경로를 두세요.",
+      "access": "현재 목표를 텍스트로도 알려주세요."
+    },
+    {
+      "id": "sentiment-survey",
+      "name": "표정 설문",
+      "en": "Sentiment Survey",
+      "easyName": "표정 설문",
+      "alias": "평가 사용자 설문 만족도 표정 척도 의견",
+      "category": "입력",
+      "feature": "사용자 평가",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "의견 수집"
+      ],
+      "core": false,
+      "alternatives": [
+        "pro-rating"
+      ],
+      "structure": "sentiment-survey",
+      "behavior": "pro-rating",
+      "use": "간단한 사용 소감을 받을 때",
+      "description": "표정 하나를 고르고 이유를 짧게 남겨요.",
+      "pro": "느낌과 원인을 함께 확인해요.",
+      "con": "표정의 의미가 다르게 읽혀요.",
+      "warning": "결과를 전체 사용자 조사로 해석하지 마세요.",
+      "access": "표정에 쉬운 이름을 붙이세요."
+    },
+    {
+      "id": "batch-inbox",
+      "name": "일괄 선택함",
+      "en": "Batch Inbox",
+      "easyName": "여러 건 한꺼번에 처리",
+      "alias": "대화 여러 항목 선택 보관함 일괄 편집",
+      "category": "목록과 콘텐츠",
+      "feature": "콘텐츠 탐색",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "관리자",
+        "운영자"
+      ],
+      "styles": [
+        "정보 중심",
+        "촘촘한"
+      ],
+      "actions": [
+        "여러 항목 처리",
+        "여러 개 선택"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "batch-inbox",
+      "behavior": "list",
+      "use": "받은 편지함을 정리할 때",
+      "description": "여러 메시지를 한 번에 선택하고 보관해요.",
+      "pro": "반복 조작을 줄여요.",
+      "con": "대상을 잘못 고를 수 있어요.",
+      "warning": "처리할 개수를 먼저 보여주세요.",
+      "access": "체크한 항목 수와 처리 결과를 읽어 주세요."
+    },
+    {
+      "id": "order-review",
+      "name": "주문 항목 검토",
+      "en": "Order Review",
+      "easyName": "주문 항목 검토",
+      "alias": "장바구니 합계 수량 주문 금액 비용",
+      "category": "목록과 콘텐츠",
+      "feature": "비용과 구독",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "주문 확인"
+      ],
+      "core": false,
+      "alternatives": [
+        "pro-checkout",
+        "pro-invoice"
+      ],
+      "structure": "order-review",
+      "behavior": "order-review",
+      "use": "여러 상품의 주문을 검토할 때",
+      "description": "옵션별 수량을 바꾸면 항목별 금액과 전체 금액이 함께 갱신돼요.",
+      "pro": "수량이 비용을 어떻게 바꾸는지 보여요.",
+      "con": "중간 합계가 최종 비용처럼 보일 수 있어요.",
+      "warning": "실제 결제와 금액 체험을 구분하세요.",
+      "access": "수량 조절 버튼에 상품 이름을 함께 넣으세요."
+    },
+    {
+      "id": "pro-postcard",
+      "name": "피치 포스터",
+      "en": "Peach Postcard",
+      "easyName": "피치 포스터",
+      "alias": "상단 히어로 배너 커버 사진 강아지 복숭아 일러스트",
+      "category": "목록과 콘텐츠",
+      "feature": "카드와 상세",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "상세 보기"
+      ],
+      "core": false,
+      "alternatives": [
+        "card",
+        "pro-ticket",
+        "flip-card",
+        "pro-flip"
+      ],
+      "structure": "pro-postcard",
+      "behavior": "card",
+      "use": "대표 서비스를 소개할 때",
+      "description": "접힌 엽서를 눌러 상세 정보를 펼쳐요.",
+      "pro": "그림과 설명을 한눈에 봐요.",
+      "con": "긴 제목과 그림이 겹치지 않게 확인하세요.",
+      "warning": "긴 제목과 그림이 겹치지 않게 확인하세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-studio",
+      "name": "스튜디오 배너",
+      "en": "Studio Hero",
+      "easyName": "스튜디오 배너",
+      "alias": "상단 히어로 일러스트 사진 스튜디오 블루",
+      "category": "목록과 콘텐츠",
+      "feature": "카드와 상세",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "상세 보기"
+      ],
+      "core": false,
+      "alternatives": [
+        "card",
+        "pro-ticket",
+        "flip-card",
+        "pro-flip"
+      ],
+      "structure": "pro-postcard",
+      "behavior": "card",
+      "use": "앱의 첫 예약을 안내할 때",
+      "description": "선명한 배경에 큰 제목과 그림을 놓고 누르면 세부 내용이 보여요.",
+      "pro": "주요 서비스를 선명하게 보여줘요.",
+      "con": "강한 색을 넓은 영역에 반복하지 마세요.",
+      "warning": "강한 색을 넓은 영역에 반복하지 마세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-cover",
+      "name": "그래픽 커버",
+      "en": "Graphic Cover",
+      "easyName": "그래픽 커버",
+      "alias": "상단 히어로 배너 사진 라임 마스코트 매거진",
+      "category": "목록과 콘텐츠",
+      "feature": "카드와 상세",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "상세 보기"
+      ],
+      "core": false,
+      "alternatives": [
+        "card",
+        "pro-ticket",
+        "flip-card",
+        "pro-flip"
+      ],
+      "structure": "pro-postcard",
+      "behavior": "card",
+      "use": "추천 항목 하나를 강조할 때",
+      "description": "잡지 표지 같은 큰 제목과 그림 뒤에 세부 정보를 담아요.",
+      "pro": "강한 대비로 주제가 눈에 띄어요.",
+      "con": "나열할 항목이 많다면 다른 형태가 좋아요.",
+      "warning": "나열할 항목이 많다면 다른 형태가 좋아요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-dock",
+      "name": "플로팅 독",
+      "en": "Floating Dock",
+      "easyName": "플로팅 독",
+      "alias": "검정 동그란 하단 내비게이션 네비게이션 탭바",
+      "category": "내비게이션",
+      "feature": "메뉴와 이동",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "화면 이동",
+        "하단 이동"
+      ],
+      "core": false,
+      "alternatives": [
+        "bottom-navigation",
+        "pro-bridge",
+        "pro-line"
+      ],
+      "structure": "pro-dock",
+      "behavior": "bottom-navigation",
+      "use": "아이콘이 익숙한 주요 화면을 오갈 때",
+      "description": "선택한 메뉴만 길게 늘어나는 둥근 하단 바예요.",
+      "pro": "짧은 공간에 현재 위치를 드러내요.",
+      "con": "아이콘만 있는 메뉴도 의미가 분명해야 해요.",
+      "warning": "아이콘만 있는 메뉴도 의미가 분명해야 해요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-bridge",
+      "name": "센터 플러스 탭",
+      "en": "Raised Navigation",
+      "easyName": "센터 플러스 탭",
+      "alias": "하단 내비게이션 네비게이션 탭 바 플러스 추가",
+      "category": "내비게이션",
+      "feature": "메뉴와 이동",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "화면 이동",
+        "하단 이동"
+      ],
+      "core": false,
+      "alternatives": [
+        "bottom-navigation",
+        "pro-dock",
+        "pro-line"
+      ],
+      "structure": "pro-bridge",
+      "behavior": "bottom-navigation",
+      "use": "새 글을 자주 등록할 때",
+      "description": "중앙에 새로 만들기 버튼이 솟아 있는 아래 메뉴예요.",
+      "pro": "가장 자주 하는 작업이 가까워요.",
+      "con": "가운데 버튼을 눌렀을 때의 동작을 명확하게 정하세요.",
+      "warning": "가운데 버튼을 눌렀을 때의 동작을 명확하게 정하세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-line",
+      "name": "라인 탭 바",
+      "en": "Indicator Bar",
+      "easyName": "라인 탭 바",
+      "alias": "하단 내비게이션 네비게이션 탭바 메뉴 선택선",
+      "category": "내비게이션",
+      "feature": "메뉴와 이동",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "화면 이동",
+        "하단 이동"
+      ],
+      "core": false,
+      "alternatives": [
+        "pro-dock",
+        "pro-bridge"
+      ],
+      "structure": "bottom-navigation",
+      "behavior": "bottom-navigation",
+      "use": "여러 화면의 이름을 늘 보여주고 싶을 때",
+      "description": "선택한 아이콘 위로 짧은 표시선이 이동해요.",
+      "pro": "현재 위치와 다른 목적지가 함께 보여요.",
+      "con": "긴 화면 이름을 줄여 주세요.",
+      "warning": "긴 화면 이름을 줄여 주세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-go",
+      "name": "화살표 캡슐",
+      "en": "Arrow Capsule",
+      "easyName": "화살표 캡슐",
+      "alias": "긴 파란 버튼 메인 다음 예약 cta",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "버튼 실행"
+      ],
+      "core": false,
+      "alternatives": [
+        "loading-button",
+        "floating-action-button"
+      ],
+      "structure": "primary-button",
+      "behavior": "primary-button",
+      "use": "다음 과정으로 넘어갈 때",
+      "description": "오른쪽의 화살표를 확인 표시로 바꾸는 둥근 버튼이에요.",
+      "pro": "누른 결과가 버튼 안에 남아요.",
+      "con": "완료와 다음 단계 이동을 혼동하지 않게 이름을 정하세요.",
+      "warning": "완료와 다음 단계 이동을 혼동하지 않게 이름을 정하세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-candy",
+      "name": "입체 키 버튼",
+      "en": "Press Key",
+      "easyName": "입체 키 버튼",
+      "alias": "오렌지 입체 3d 레트로 버튼 cta",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "버튼 실행"
+      ],
+      "core": false,
+      "alternatives": [
+        "loading-button",
+        "floating-action-button"
+      ],
+      "structure": "primary-button",
+      "behavior": "primary-button",
+      "use": "발랄한 앱에서 주 행동을 강조할 때",
+      "description": "누르면 실제 키처럼 아래로 들어가며 선택돼요.",
+      "pro": "눌리는 느낌을 분명하게 전달해요.",
+      "con": "그림자가 다른 버튼과 겹치지 않게 하세요.",
+      "warning": "그림자가 다른 버튼과 겹치지 않게 하세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-invoice",
+      "name": "가격 표시 버튼",
+      "en": "Price Action",
+      "easyName": "가격 표시 버튼",
+      "alias": "검정 주문 결제 구매 가격 버튼 cta",
+      "category": "버튼",
+      "feature": "비용과 구독",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "주문 확인"
+      ],
+      "core": false,
+      "alternatives": [
+        "order-review",
+        "pro-checkout"
+      ],
+      "structure": "pro-invoice",
+      "behavior": "primary-button",
+      "use": "주문을 확인하기 직전에",
+      "description": "금액과 다음 행동이 양쪽 끝에 나란히 보여요.",
+      "pro": "결정할 때 금액을 다시 볼 수 있어요.",
+      "con": "옵션이 바뀌면 금액도 함께 바뀌어야 해요.",
+      "warning": "옵션이 바뀌면 금액도 함께 바뀌어야 해요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-aurora",
+      "name": "오로라 버튼",
+      "en": "Aurora Outline",
+      "easyName": "오로라 버튼",
+      "alias": "무지개 반짝이 추천 마법 배경 버튼 cta",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "버튼 실행"
+      ],
+      "core": false,
+      "alternatives": [
+        "loading-button",
+        "floating-action-button"
+      ],
+      "structure": "primary-button",
+      "behavior": "primary-button",
+      "use": "추가 제안이나 꾸미기를 열 때",
+      "description": "빛나는 얇은 테두리 안의 별이 누를 때 회전해요.",
+      "pro": "다른 버튼과 성격이 달라 보여요.",
+      "con": "모션을 짧게 유지하세요.",
+      "warning": "모션을 짧게 유지하세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-love",
+      "name": "하트 리액션",
+      "en": "Heart Burst",
+      "easyName": "하트 리액션",
+      "alias": "좋아요 찜 누르면 터지는 하트 버튼",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "상태 전환",
+        "좋아요"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "toggle-button",
+      "behavior": "toggle-button",
+      "use": "관심 목록에 추가할 때",
+      "description": "하트를 누르면 작은 조각이 퍼지고 저장 상태가 바뀌어요.",
+      "pro": "선택과 해제를 바로 확인해요.",
+      "con": "색으로만 저장을 표현하지 마세요.",
+      "warning": "색으로만 저장을 표현하지 마세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-daynight",
+      "name": "낮과 밤 스위치",
+      "en": "Day & Night",
+      "easyName": "낮과 밤 스위치",
+      "alias": "다크 모드 토글 라이트 스위치 켜기",
+      "category": "입력",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "상태 전환"
+      ],
+      "core": false,
+      "alternatives": [
+        "pro-bell"
+      ],
+      "structure": "toggle-switch",
+      "behavior": "toggle-switch",
+      "use": "화면 모드 설정에서",
+      "description": "해와 달이 좌우로 옮겨 다니며 낮과 밤 중 하나를 선택해요.",
+      "pro": "그림으로 모드 차이를 보여줘요.",
+      "con": "아이콘과 글자를 함께 사용하세요.",
+      "warning": "아이콘과 글자를 함께 사용하세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-bell",
+      "name": "알림 시간 스위치",
+      "en": "Reminder Switch",
+      "easyName": "알림 시간 스위치",
+      "alias": "알림 토글 종 켜기 예약 리마인더",
+      "category": "입력",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "상태 전환"
+      ],
+      "core": false,
+      "alternatives": [
+        "toggle-switch",
+        "pro-daynight"
+      ],
+      "structure": "pro-bell",
+      "behavior": "toggle-switch",
+      "use": "방문 전 알림을 설정할 때",
+      "description": "알림을 켜면 원하는 시간을 고르는 선택지가 나타나요.",
+      "pro": "필요할 때만 설정이 보여요.",
+      "con": "실제 알림을 보낼 때는 권한 확인이 필요해요.",
+      "warning": "실제 알림을 보낼 때는 권한 확인이 필요해요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-dates",
+      "name": "한 주 달력",
+      "en": "Week Strip",
+      "easyName": "한 주에서 날짜 고르기",
+      "alias": "캘린더 예약 날짜 요일 달력 가로",
+      "category": "입력",
+      "feature": "날짜와 시간",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "날짜 선택",
+        "예약"
+      ],
+      "core": true,
+      "alternatives": [
+        "date-picker",
+        "pro-month"
+      ],
+      "structure": "pro-dates",
+      "behavior": "date-picker",
+      "use": "근처 날짜를 고르는 일정 화면에서",
+      "description": "일주일의 날짜를 줄로 놓고 화살표로 주를 옮겨요.",
+      "pro": "요일과 날짜가 함께 보여요.",
+      "con": "먼 날짜를 고르기는 번거로워요.",
+      "warning": "먼 날짜를 고르기는 번거로워요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-slots",
+      "name": "시간대 선택판",
+      "en": "Booking Slots",
+      "easyName": "가능한 시간 고르기",
+      "alias": "시각 시간표 마감 시간 선택 오전 오후 예약",
+      "category": "입력",
+      "feature": "날짜와 시간",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자",
+        "초보자",
+        "고령층"
+      ],
+      "styles": [
+        "간결한",
+        "큰 글자 중심"
+      ],
+      "actions": [
+        "시간 선택",
+        "예약"
+      ],
+      "core": true,
+      "alternatives": [
+        "time-picker",
+        "pro-wheel"
+      ],
+      "structure": "pro-slots",
+      "behavior": "time-picker",
+      "use": "예약할 방문 시간을 고를 때",
+      "description": "마감된 시간과 선택할 수 있는 시간을 나눠 보여줘요.",
+      "pro": "가능한 시간이 바로 보여요.",
+      "con": "확정하기 전 최신 가능 여부를 확인하세요.",
+      "warning": "확정하기 전 최신 가능 여부를 확인하세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-segment",
+      "name": "보기 전환 탭",
+      "en": "View Switcher",
+      "easyName": "보기 전환 탭",
+      "alias": "세그먼트 분할 선택 메뉴 목록 지도 격자",
+      "category": "내비게이션",
+      "feature": "메뉴와 이동",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "보기 전환"
+      ],
+      "core": false,
+      "alternatives": [
+        "tab-bar",
+        "pro-scroll-tabs"
+      ],
+      "structure": "segmented-control",
+      "behavior": "segmented-control",
+      "use": "같은 내용을 여러 방식으로 제공할 때",
+      "description": "움직이는 배경과 아이콘으로 보기 방식을 바꿔요.",
+      "pro": "현재 보기를 빠르게 식별해요.",
+      "con": "보기 전환 시 선택한 항목을 유지하세요.",
+      "warning": "보기 전환 시 선택한 항목을 유지하세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-quantity",
+      "name": "수량 조절기",
+      "en": "Quantity Stepper",
+      "easyName": "수량 조절기",
+      "alias": "인원 숫자 플러스 마이너스 개수 카운터",
+      "category": "입력",
+      "feature": "비용과 구독",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "수량 변경"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "pro-quantity",
+      "behavior": "pro-quantity",
+      "use": "인원이나 상품 수량을 고를 때",
+      "description": "빼기와 더하기로 정확한 개수를 정해요.",
+      "pro": "최소값과 최대값을 지킬 수 있어요.",
+      "con": "넓은 범위는 직접 입력도 제공하세요.",
+      "warning": "넓은 범위는 직접 입력도 제공하세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-chips",
+      "name": "조건 필터 칩",
+      "en": "Multi-select Chips",
+      "easyName": "원하는 조건만 골라 보기",
+      "alias": "필터 뱃지 태그 다중 선택 옵션",
+      "category": "입력",
+      "feature": "검색과 필터",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "조건 필터",
+        "여러 개 선택"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "pro-chips",
+      "behavior": "checkbox",
+      "use": "검색 결과의 범위를 정할 때",
+      "description": "눌러서 여러 조건을 함께 고르거나 하나씩 해제해요.",
+      "pro": "고른 조건을 바꾸기 쉬워요.",
+      "con": "조건을 너무 많이 늘어놓지 마세요.",
+      "warning": "조건을 너무 많이 늘어놓지 마세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-rating",
+      "name": "별점 입력",
+      "en": "Star Rating",
+      "easyName": "별을 눌러 점수 주기",
+      "alias": "리뷰 평가 만족도 별 다섯개",
+      "category": "입력",
+      "feature": "사용자 평가",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "의견 수집"
+      ],
+      "core": true,
+      "alternatives": [
+        "sentiment-survey"
+      ],
+      "structure": "pro-rating",
+      "behavior": "pro-rating",
+      "use": "작업을 마친 뒤 후기를 받을 때",
+      "description": "다섯 개의 별을 눌러 평점과 의미를 함께 확인해요.",
+      "pro": "응답의 의미를 말로도 알려줘요.",
+      "con": "별점만으로 사용자의 이유를 추측하지 마세요.",
+      "warning": "별점만으로 사용자의 이유를 추측하지 마세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-profile",
+      "name": "미니 프로필",
+      "en": "Mini Profile",
+      "easyName": "미니 프로필",
+      "alias": "아바타 사람 팔로우 구독 판매자",
+      "category": "목록과 콘텐츠",
+      "feature": "카드와 상세",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "상세 보기",
+        "관심 등록"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "pro-profile",
+      "behavior": "card",
+      "use": "판매자나 모임을 소개할 때",
+      "description": "사진과 설명 옆에서 관심 등록을 켜고 꺼요.",
+      "pro": "목록을 벗어나지 않고 관심을 표시해요.",
+      "con": "이름과 보조 정보를 짧게 유지하세요.",
+      "warning": "이름과 보조 정보를 짧게 유지하세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-ticket",
+      "name": "일정 티켓",
+      "en": "Appointment Pass",
+      "easyName": "일정 티켓",
+      "alias": "예약 패스 쿠폰 표 일정 카드 스탬프",
+      "category": "목록과 콘텐츠",
+      "feature": "카드와 상세",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "상세 보기"
+      ],
+      "core": false,
+      "alternatives": [
+        "card",
+        "pro-postcard",
+        "pro-studio",
+        "pro-cover",
+        "flip-card",
+        "pro-flip"
+      ],
+      "structure": "pro-ticket",
+      "behavior": "card",
+      "use": "예약이나 약속 정보를 다시 확인할 때",
+      "description": "종이 티켓처럼 보이는 일정표에 세부 항목을 담아요.",
+      "pro": "시간과 항목을 한 덩어리로 볼 수 있어요.",
+      "con": "중요 정보는 접힌 영역 밖에 두세요.",
+      "warning": "중요 정보는 접힌 영역 밖에 두세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-checkout",
+      "name": "주문 요약 카드",
+      "en": "Order Summary",
+      "easyName": "주문 내용과 금액 보기",
+      "alias": "영수증 결제 구매 장바구니 카드 항목",
+      "category": "목록과 콘텐츠",
+      "feature": "비용과 구독",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "주문 확인"
+      ],
+      "core": true,
+      "alternatives": [
+        "order-review",
+        "pro-invoice"
+      ],
+      "structure": "pro-checkout",
+      "behavior": "card",
+      "use": "선택 내용을 최종 확인할 때",
+      "description": "일러스트와 금액을 한 줄로 줄여 놓고 눌러 펼쳐요.",
+      "pro": "상세 정보를 한자리에 정리해요.",
+      "con": "필수 비용은 접기 전에 표시하세요.",
+      "warning": "필수 비용은 접기 전에 표시하세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-map",
+      "name": "동네 지도 카드",
+      "en": "Neighborhood Map",
+      "easyName": "동네 지도 카드",
+      "alias": "위치 지도 핀 주소 오시는 길 길찾기",
+      "category": "목록과 콘텐츠",
+      "feature": "카드와 상세",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "상세 보기",
+        "지도"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "pro-map",
+      "behavior": "card",
+      "use": "약속 장소나 방문 위치를 보여줄 때",
+      "description": "약식 지도와 위치 핀 아래에서 길 안내를 펼쳐요.",
+      "pro": "장소 이름과 경로를 연결해요.",
+      "con": "실제 길 안내에는 검증된 지도 정보가 필요해요.",
+      "warning": "실제 길 안내에는 검증된 지도 정보가 필요해요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-steps",
+      "name": "단계 진행 표시",
+      "en": "Milestone Tracker",
+      "easyName": "단계 진행 표시",
+      "alias": "순서 절차 단계 진행률 상태 타임라인",
+      "category": "로딩과 상태",
+      "feature": "진행과 예외",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자",
+        "초보자",
+        "고령층"
+      ],
+      "styles": [
+        "간결한",
+        "큰 글자 중심"
+      ],
+      "actions": [
+        "진행 표시",
+        "단계별 진행"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "pro-steps",
+      "behavior": "skeleton",
+      "use": "신청 진행 상황을 설명할 때",
+      "description": "원형 표시를 누르며 선택부터 완료까지 단계를 살펴봐요.",
+      "pro": "다음 단계가 무엇인지 쉽게 알아요.",
+      "con": "진행한 단계와 단순 미리보기를 구분하세요.",
+      "warning": "진행한 단계와 단순 미리보기를 구분하세요.",
+      "access": "버튼 이름을 구체적으로 쓰고 선택 상태와 키보드 초점을 함께 표시하세요."
+    },
+    {
+      "id": "pro-month",
+      "name": "월간 달력",
+      "en": "Monthly Calendar",
+      "easyName": "한 달을 한눈에 보기",
+      "alias": "달력형 달력 월간 날짜 예약 캘린더",
+      "category": "입력",
+      "feature": "날짜와 시간",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자",
+        "초보자",
+        "고령층"
+      ],
+      "styles": [
+        "간결한",
+        "큰 글자 중심"
+      ],
+      "actions": [
+        "날짜 선택",
+        "예약"
+      ],
+      "core": true,
+      "alternatives": [
+        "date-picker",
+        "pro-dates"
+      ],
+      "structure": "pro-month",
+      "behavior": "date-picker",
+      "use": "다음 달의 방문일을 예약할 때",
+      "description": "한 달을 모두 보면서 날짜를 골라요.",
+      "pro": "휴일과 요일을 함께 볼 수 있어요.",
+      "con": "작은 화면에서는 날짜 사이가 좁아요.",
+      "warning": "작은 화면에서는 날짜 사이가 좁아요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-week",
+      "name": "주간 시간표",
+      "en": "Weekly Schedule",
+      "easyName": "주간 시간표",
+      "alias": "주간 시간표 일주일 시간표 예약",
+      "category": "입력",
+      "feature": "날짜와 시간",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "날짜 선택",
+        "예약",
+        "날짜와 시간 지정"
+      ],
+      "core": false,
+      "alternatives": [
+        "pro-direct"
+      ],
+      "structure": "pro-week",
+      "behavior": "date-picker",
+      "use": "여러 날의 빈 시간을 비교할 때",
+      "description": "요일과 시간대가 만나는 칸에서 둘을 한 번에 골라요.",
+      "pro": "원하는 조합을 한 번에 선택해요.",
+      "con": "표가 넓으면 가로 탐색이 필요해요.",
+      "warning": "표가 넓으면 가로 탐색이 필요해요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-wizard",
+      "name": "단계별 선택",
+      "en": "Guided Booking",
+      "easyName": "단계별 선택",
+      "alias": "순서대로 날짜 시간 한 단계씩 예약",
+      "category": "입력",
+      "feature": "날짜와 시간",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "날짜 선택",
+        "단계별 진행",
+        "예약",
+        "날짜와 시간 지정"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "pro-wizard",
+      "behavior": "pro-wizard",
+      "use": "처음 예약하는 사용자에게",
+      "description": "방문 날짜를 고른 뒤 시간 선택과 요약으로 이동해요.",
+      "pro": "한 번에 한 가지 결정만 요청해요.",
+      "con": "앞 선택을 고치려면 돌아가야 해요.",
+      "warning": "앞 선택을 고치려면 돌아가야 해요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-period",
+      "name": "기간 선택",
+      "en": "Date Range",
+      "easyName": "시작일과 종료일 고르기",
+      "alias": "며칠 날짜 범위 시작 끝 기간",
+      "category": "입력",
+      "feature": "날짜와 시간",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "기간 선택",
+        "예약"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "pro-period",
+      "behavior": "pro-period",
+      "use": "체험이나 대여 기간을 정할 때",
+      "description": "시작일과 종료일을 눌러 며칠을 묶어요.",
+      "pro": "선택한 범위를 띠로 확인해요.",
+      "con": "시작일과 끝날을 포함하는지 알려주세요.",
+      "warning": "시작일과 끝날을 포함하는지 알려주세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-wheel",
+      "name": "시간 휠",
+      "en": "Time Wheel",
+      "easyName": "돌려서 시간 맞추기",
+      "alias": "바퀴 휠 피커 스크롤 시간 선택 돌리기",
+      "category": "입력",
+      "feature": "날짜와 시간",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "시간 선택",
+        "예약"
+      ],
+      "core": true,
+      "alternatives": [
+        "time-picker",
+        "pro-slots"
+      ],
+      "structure": "pro-wheel",
+      "behavior": "time-picker",
+      "use": "한 손으로 시간을 선택할 때",
+      "description": "세로로 굴리거나 화살표를 눌러 방문 시간을 골라요.",
+      "pro": "손가락을 크게 이동하지 않아도 돼요.",
+      "con": "현재 선택값과 후보를 분명히 나눠 주세요.",
+      "warning": "현재 선택값과 후보를 분명히 나눠 주세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-direct",
+      "name": "날짜 직접 입력",
+      "en": "Direct Date Entry",
+      "easyName": "날짜 직접 입력",
+      "alias": "직접 입력 숫자 날짜 시간 키보드",
+      "category": "입력",
+      "feature": "날짜와 시간",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "날짜 선택",
+        "예약",
+        "날짜와 시간 지정"
+      ],
+      "core": false,
+      "alternatives": [
+        "pro-week"
+      ],
+      "structure": "pro-direct",
+      "behavior": "date-picker",
+      "use": "정확한 일정을 이미 알 때",
+      "description": "날짜와 시각을 숫자로 적고 잘못된 값을 확인해요.",
+      "pro": "먼 날짜를 빨리 입력할 수 있어요.",
+      "con": "입력 형식과 오류 위치를 알려주세요.",
+      "warning": "입력 형식과 오류 위치를 알려주세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-gallery",
+      "name": "높이가 다른 사진 격자",
+      "en": "Masonry Gallery",
+      "easyName": "높이가 다른 사진 격자",
+      "alias": "사진 구경 작품 갤러리 높이 포트폴리오 메이슨리",
+      "category": "목록과 콘텐츠",
+      "feature": "콘텐츠 탐색",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "목록 탐색",
+        "사진 보기"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "pro-gallery",
+      "behavior": "grid",
+      "use": "사진 포트폴리오를 둘러볼 때",
+      "description": "세로와 가로 사진을 섞어 배치하고 원하는 작품을 크게 봐요.",
+      "pro": "원래 구도의 차이를 살릴 수 있어요.",
+      "con": "항목의 읽기 순서를 일정하게 두세요.",
+      "warning": "항목의 읽기 순서를 일정하게 두세요.",
+      "access": "사진을 열고 닫을 때 초점을 돌려주고 이미지 설명을 제공하세요."
+    },
+    {
+      "id": "pro-comparison",
+      "name": "전후 비교 슬라이더",
+      "en": "Before & After",
+      "easyName": "전후 비교 슬라이더",
+      "alias": "슬라이더 전후 사진 비교 밀기 옆으로 비포 애프터",
+      "category": "움직임과 제스처",
+      "feature": "사진과 파일",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "사진 보기",
+        "비교",
+        "드래그",
+        "전후 비교"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "pro-comparison",
+      "behavior": "pro-comparison",
+      "use": "미용이나 리모델링 전후를 살펴볼 때",
+      "description": "손잡이를 옆으로 밀어 같은 자리에서 두 사진을 비교해요.",
+      "pro": "작은 시각적 차이를 파악하기 쉬워요.",
+      "con": "키보드와 양쪽 보기 버튼으로도 조절하게 하세요.",
+      "warning": "키보드와 양쪽 보기 버튼으로도 조절하게 하세요.",
+      "access": "방향키로 조절할 수 있는 숫자 범위와 현재 값을 제공하세요."
+    },
+    {
+      "id": "pro-zoom",
+      "name": "전체 화면 확대",
+      "en": "Image Zoom",
+      "easyName": "사진 크게 보기",
+      "alias": "포트폴리오 사진 확대 크게 보기 줌 돋보기",
+      "category": "움직임과 제스처",
+      "feature": "사진과 파일",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "사진 보기",
+        "확대"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "pro-zoom",
+      "behavior": "pro-zoom",
+      "use": "사진의 세부를 확인할 때",
+      "description": "이미지를 열고 배율을 바꿔가며 확대된 부분을 움직여요.",
+      "pro": "원하는 부분을 크게 볼 수 있어요.",
+      "con": "원래 크기로 돌아가는 방법을 함께 제공하세요.",
+      "warning": "원래 크기로 돌아가는 방법을 함께 제공하세요.",
+      "access": "사진을 열고 닫을 때 초점을 돌려주고 이미지 설명을 제공하세요."
+    },
+    {
+      "id": "pro-thumbnails",
+      "name": "가로 썸네일 목록",
+      "en": "Thumbnail Strip",
+      "easyName": "가로 썸네일 목록",
+      "alias": "사진을 옆으로 넘기기 포트폴리오 썸네일 가로 스크롤 목록",
+      "category": "목록과 콘텐츠",
+      "feature": "콘텐츠 탐색",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "목록 탐색",
+        "가로 넘기기",
+        "사진 보기"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "pro-thumbnails",
+      "behavior": "list",
+      "use": "작품 여러 개를 좁은 공간에 넣을 때",
+      "description": "작은 사진을 옆으로 넘기거나 화살표로 골라요.",
+      "pro": "전체 흐름을 한 줄로 살펴봐요.",
+      "con": "화면 너머에도 항목이 있음을 알려주세요.",
+      "warning": "화면 너머에도 항목이 있음을 알려주세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-magazine",
+      "name": "잡지형 목록",
+      "en": "Magazine Feed",
+      "easyName": "잡지형 목록",
+      "alias": "에디토리얼 모음 잡지 목록 콘텐츠 사진을 옆으로 넘기기",
+      "category": "목록과 콘텐츠",
+      "feature": "콘텐츠 탐색",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "목록 탐색"
+      ],
+      "core": false,
+      "alternatives": [
+        "grid",
+        "list",
+        "pro-products"
+      ],
+      "structure": "pro-magazine",
+      "behavior": "list",
+      "use": "작품마다 이야기를 소개할 때",
+      "description": "큰 표지와 짧은 기사를 차례로 넘겨 읽어요.",
+      "pro": "제목과 사진의 순서가 눈에 들어와요.",
+      "con": "긴 목록을 빠르게 훑기에는 불편해요.",
+      "warning": "긴 목록을 빠르게 훑기에는 불편해요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-products",
+      "name": "두 열 상품 격자",
+      "en": "Product Grid",
+      "easyName": "두 열 상품 격자",
+      "alias": "2열 상품 카드 쇼핑 가격 목록 찜",
+      "category": "목록과 콘텐츠",
+      "feature": "콘텐츠 탐색",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "목록 탐색"
+      ],
+      "core": false,
+      "alternatives": [
+        "grid",
+        "list",
+        "pro-magazine"
+      ],
+      "structure": "pro-products",
+      "behavior": "grid",
+      "use": "여러 상품 중 후보를 고를 때",
+      "description": "두 상품의 그림과 가격을 비교하며 관심 항목을 표시해요.",
+      "pro": "비슷한 항목의 가격을 바로 비교해요.",
+      "con": "긴 상품 이름이 잘리지 않게 하세요.",
+      "warning": "긴 상품 이름이 잘리지 않게 하세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-map-list",
+      "name": "지도와 목록",
+      "en": "Map Results",
+      "easyName": "지도와 목록",
+      "alias": "목록 지도 함께 위치 장소 비교",
+      "category": "목록과 콘텐츠",
+      "feature": "콘텐츠 탐색",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "관리자",
+        "운영자"
+      ],
+      "styles": [
+        "정보 중심",
+        "촘촘한"
+      ],
+      "actions": [
+        "목록 탐색",
+        "지도"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "pro-map-list",
+      "behavior": "pro-map-list",
+      "use": "근처 방문 장소를 고를 때",
+      "description": "목록에서 장소를 선택하면 지도에서 같은 위치가 강조돼요.",
+      "pro": "공간과 목록의 관계를 볼 수 있어요.",
+      "con": "지도 없이도 이름과 위치를 확인하게 하세요.",
+      "warning": "지도 없이도 이름과 위치를 확인하게 하세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-compare-table",
+      "name": "기능 비교표",
+      "en": "Feature Matrix",
+      "easyName": "기능 비교표",
+      "alias": "비교 목록 표 옵션 나란히 표형",
+      "category": "목록과 콘텐츠",
+      "feature": "콘텐츠 탐색",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "관리자",
+        "운영자"
+      ],
+      "styles": [
+        "정보 중심",
+        "촘촘한"
+      ],
+      "actions": [
+        "항목 비교",
+        "비교"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "pro-compare-table",
+      "behavior": "price-table",
+      "use": "메뉴를 결정하기 전에",
+      "description": "열을 눌러 서로 다른 옵션의 조건을 나란히 비교해요.",
+      "pro": "같은 기준으로 차이를 찾을 수 있어요.",
+      "con": "비교할 항목 수를 적절히 제한하세요.",
+      "warning": "비교할 항목 수를 적절히 제한하세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-flip",
+      "name": "앞뒤 뒤집기",
+      "en": "Flip Card",
+      "easyName": "앞뒤 뒤집기",
+      "alias": "카드 앞뒤 회전 뒤집기 이미지",
+      "category": "목록과 콘텐츠",
+      "feature": "카드와 상세",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "이미지 중심",
+        "감성적인"
+      ],
+      "actions": [
+        "상세 보기"
+      ],
+      "core": false,
+      "alternatives": [
+        "card",
+        "pro-postcard",
+        "pro-studio",
+        "pro-cover",
+        "pro-ticket"
+      ],
+      "structure": "flip-card",
+      "behavior": "card",
+      "use": "짧은 정보가 든 사진을 탐색할 때",
+      "description": "앞면에서 사진을 보고 뒤집어서 상세 설명을 읽어요.",
+      "pro": "추가 설명을 별도 화면 없이 보여줘요.",
+      "con": "중요한 필수 내용은 뒷면에만 두지 마세요.",
+      "warning": "중요한 필수 내용은 뒷면에만 두지 마세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-suggest",
+      "name": "실시간 검색 제안",
+      "en": "Search Suggestions",
+      "easyName": "입력하는 동안 검색어 추천",
+      "alias": "검색창 자동완성 실시간 제안 찾기",
+      "category": "입력",
+      "feature": "검색과 필터",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "검색",
+        "검색 제안"
+      ],
+      "core": true,
+      "alternatives": [],
+      "structure": "address-suggestions",
+      "behavior": "search-bar",
+      "use": "찾을 대상의 일부만 기억날 때",
+      "description": "입력한 단어에 맞는 항목만 남겨 빠르게 골라요.",
+      "pro": "맞는 항목을 확인하며 입력해요.",
+      "con": "검색 결과가 없을 때 새 검색 방법을 알려주세요.",
+      "warning": "검색 결과가 없을 때 새 검색 방법을 알려주세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-recent",
+      "name": "최근 검색",
+      "en": "Recent Searches",
+      "easyName": "최근 검색",
+      "alias": "검색 기록 찾기 최근 검색어 삭제",
+      "category": "입력",
+      "feature": "검색과 필터",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "검색"
+      ],
+      "core": false,
+      "alternatives": [
+        "search-bar"
+      ],
+      "structure": "pro-recent",
+      "behavior": "search-bar",
+      "use": "같은 검색을 반복할 때",
+      "description": "검색을 실행하면 이 화면 안에서 다시 쓰거나 하나씩 지울 수 있어요.",
+      "pro": "자주 쓰는 단어를 빠르게 다시 입력해요.",
+      "con": "민감한 정보는 기록하지 마세요.",
+      "warning": "민감한 정보는 기록하지 마세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-filter-sheet",
+      "name": "여러 조건 필터",
+      "en": "Filter Sheet",
+      "easyName": "여러 조건 필터",
+      "alias": "검색 다중 필터 시트 여러 조건 아래에서",
+      "category": "입력",
+      "feature": "아래에서 고르기",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "관리자",
+        "운영자"
+      ],
+      "styles": [
+        "정보 중심",
+        "촘촘한"
+      ],
+      "actions": [
+        "하단 선택",
+        "여러 개 선택"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "multi-select-sheet",
+      "behavior": "bottom-sheet",
+      "use": "검색 조건이 여러 그룹일 때",
+      "description": "아래 패널에서 조건을 고르고 적용하거나 이전 선택을 유지해요.",
+      "pro": "결정을 마친 뒤 한 번에 적용해요.",
+      "con": "미리보기와 적용된 상태를 구분하세요.",
+      "warning": "미리보기와 적용된 상태를 구분하세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-range",
+      "name": "범위 슬라이더",
+      "en": "Range Slider",
+      "easyName": "범위 슬라이더",
+      "alias": "검색 가격 범위 필터 최저 최고 슬라이더",
+      "category": "입력",
+      "feature": "검색과 필터",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "조건 필터",
+        "드래그"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "pro-range",
+      "behavior": "pro-range",
+      "use": "가격대나 소요 시간을 좁힐 때",
+      "description": "두 개의 손잡이로 최솟값과 최댓값을 정해요.",
+      "pro": "범위 변화와 결과 수를 같이 봐요.",
+      "con": "정밀한 값은 키보드 조절을 지원하세요.",
+      "warning": "정밀한 값은 키보드 조절을 지원하세요.",
+      "access": "방향키로 조절할 수 있는 숫자 범위와 현재 값을 제공하세요."
+    },
+    {
+      "id": "pro-sort",
+      "name": "정렬 메뉴",
+      "en": "Sort Menu",
+      "easyName": "정렬 메뉴",
+      "alias": "목록 정렬 검색 필터 순서 가나다순",
+      "category": "입력",
+      "feature": "검색과 필터",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "관리자",
+        "운영자"
+      ],
+      "styles": [
+        "정보 중심",
+        "촘촘한"
+      ],
+      "actions": [
+        "정렬"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "pro-sort",
+      "behavior": "dropdown",
+      "use": "후보가 많아 빠른 순서로 보고 싶을 때",
+      "description": "기준을 선택하면 바로 아래의 검색 결과 순서가 달라져요.",
+      "pro": "같은 항목을 다른 관점으로 볼 수 있어요.",
+      "con": "현재 적용된 정렬 기준을 남겨 두세요.",
+      "warning": "현재 적용된 정렬 기준을 남겨 두세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-scroll-tabs",
+      "name": "가로 스크롤 탭",
+      "en": "Scrollable Tabs",
+      "easyName": "가로 스크롤 탭",
+      "alias": "스크롤 상단 메뉴 탭 좌우 넘기기",
+      "category": "내비게이션",
+      "feature": "메뉴와 이동",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "보기 전환"
+      ],
+      "core": false,
+      "alternatives": [
+        "tab-bar",
+        "segmented-control",
+        "pro-segment"
+      ],
+      "structure": "pro-scroll-tabs",
+      "behavior": "tab-bar",
+      "use": "메뉴 이름이 길고 항목이 많을 때",
+      "description": "현재 탭을 가운데로 옮기며 분류별 내용을 바꿔 봐요.",
+      "pro": "화면을 넓게 쓸 수 있어요.",
+      "con": "보이지 않는 탭으로 이동할 방법도 제공하세요.",
+      "warning": "보이지 않는 탭으로 이동할 방법도 제공하세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-rail",
+      "name": "세로 메뉴 레일",
+      "en": "Navigation Rail",
+      "easyName": "세로 메뉴 레일",
+      "alias": "세로 메뉴 레일 내비게이션 사이드",
+      "category": "내비게이션",
+      "feature": "메뉴와 이동",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "관리자",
+        "운영자"
+      ],
+      "styles": [
+        "정보 중심",
+        "촘촘한"
+      ],
+      "actions": [
+        "화면 이동"
+      ],
+      "core": false,
+      "alternatives": [],
+      "structure": "sidebar",
+      "behavior": "sidebar",
+      "use": "목록과 검색을 자주 오갈 때",
+      "description": "좁은 아이콘 열에서 메뉴를 바꾸고 옆에서 내용을 확인해요.",
+      "pro": "본문을 유지하며 탐색할 수 있어요.",
+      "con": "너무 좁은 화면에서는 본문이 줄어들어요.",
+      "warning": "너무 좁은 화면에서는 본문이 줄어들어요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-split",
+      "name": "분할 실행 버튼",
+      "en": "Split Button",
+      "easyName": "분할 실행 버튼",
+      "alias": "버튼 둘로 나눈 분할 액션 드롭다운",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "버튼 실행",
+        "펼치기"
+      ],
+      "core": false,
+      "alternatives": [
+        "speed-dial",
+        "pro-fab"
+      ],
+      "structure": "split-button",
+      "behavior": "split-button",
+      "use": "대표 동작 외에 대안이 있을 때",
+      "description": "왼쪽에서 실행하고 오른쪽에서 실행 방식을 고르는 두 칸 버튼이에요.",
+      "pro": "기본 동작을 한 번에 쓸 수 있어요.",
+      "con": "화살표와 실행 영역을 분리하세요.",
+      "warning": "화살표와 실행 영역을 분리하세요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    },
+    {
+      "id": "pro-fab",
+      "name": "펼치는 플로팅 버튼",
+      "en": "Speed Dial",
+      "easyName": "펼치는 플로팅 버튼",
+      "alias": "플로팅 확장 여러 개 동그라미 추가 버튼",
+      "category": "버튼",
+      "feature": "버튼과 제스처",
+      "devices": [
+        "iOS",
+        "Android",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "audience": [
+        "일반 사용자"
+      ],
+      "styles": [
+        "기본형"
+      ],
+      "actions": [
+        "버튼 실행",
+        "펼치기"
+      ],
+      "core": false,
+      "alternatives": [
+        "split-button",
+        "pro-split"
+      ],
+      "structure": "speed-dial",
+      "behavior": "floating-action-button",
+      "use": "바로가기 여러 개를 제공할 때",
+      "description": "하나의 둥근 버튼을 누르면 여러 단축 동작이 부채처럼 열려요.",
+      "pro": "쓰지 않을 때는 자리를 적게 차지해요.",
+      "con": "펼친 메뉴가 본문을 가릴 수 있어요.",
+      "warning": "펼친 메뉴가 본문을 가릴 수 있어요.",
+      "access": "키보드로 선택할 수 있게 하고 선택 상태를 이름과 함께 알려주세요."
+    }
+  ]
+}

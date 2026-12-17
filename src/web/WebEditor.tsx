@@ -2,7 +2,7 @@ import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import type {CSSProperties} from 'react'
 import {
   AlignCenter, AlignLeft, ArrowDown, ArrowRight, ArrowUp, Check,
-  Columns3, Copy, File, GripVertical, Image, LayoutGrid, Lock,
+  Columns3, Component, Copy, File, GripVertical, Image, LayoutGrid, Lock,
   Monitor, MousePointerClick, PanelBottom, PanelLeft, Pencil, Play,
   Plus, Redo2, SlidersHorizontal, Smartphone, Square, Tablet,
   Text, Trash2, Undo2, Unlock, X
@@ -11,12 +11,14 @@ import type {Commit, Project, WebDesign, WebLayout, WebPage, WebSection, WebWidt
 import {uid} from '../data'
 import {Dialog} from '../Home'
 import Website, {visibleColumns} from './Website'
+import {PatternSettings, buttonText, isLinkPattern, patternName} from './WebPattern'
 import './web.css'
 
 type Props = {
   p:Project
   commit:Commit
-  go:(view:any)=>void
+  go:(view:'library',sectionId?:string)=>void
+  focusSection?:string
   notify:(message:string)=>void
   canUndo?:boolean
   canRedo?:boolean
@@ -29,13 +31,14 @@ const widths = {
   mobile: {label:'모바일', icon:Smartphone, min:320, max:599}
 }
 const blocks = {
+  pattern: {label:'라이브러리 UI', icon:Component, description:'다양한 UI를 직접 체험하고 선택'},
   hero: {label:'메인 비주얼', icon:Image, description:'첫인상을 정하는 큰 제목과 대표 버튼'},
   features: {label:'카드 목록', icon:LayoutGrid, description:'여러 내용을 열과 간격에 맞춰 정리'},
   text: {label:'본문', icon:Text, description:'제목과 긴 설명을 담는 글 영역'},
   cta: {label:'행동 유도', icon:MousePointerClick, description:'다음 페이지로 연결하는 강조 영역'},
   footer: {label:'푸터', icon:PanelBottom, description:'페이지 하단의 안내 정보'}
 }
-function makeSection(kind:Kind, p:Project):WebSection {
+function makeSection(kind:Exclude<Kind,'pattern'>, p:Project):WebSection {
   const hero = kind==='hero'
   return {
     id:uid(), kind, title:hero||kind==='footer'?p.name:blocks[kind].label,
@@ -68,7 +71,7 @@ function Metric({label,value,min,max,change}:{
   </label>
 }
 
-export default function WebEditor({p,commit,notify,canUndo,canRedo,revert}:Props) {
+export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRedo,revert}:Props) {
   const web = p.web!
   const {layouts,viewport,pages} = web
   const layout = layouts[viewport]
@@ -76,7 +79,7 @@ export default function WebEditor({p,commit,notify,canUndo,canRedo,revert}:Props
   const [preview,setPreview] = useState<string>()
   const running = preview!==undefined
   const page = pages.find(x=>x.id===(preview??web.selectedPage))??pages[0]
-  const [selection,select] = useState('')
+  const [selection,select] = useState(focusSection??'')
   const section = page.sections.find(s=>s.id===selection)??page.sections[0]
   const index = page.sections.indexOf(section)
   const [panel,showPanel] = useState<'pages'|'settings'|''>('')
@@ -112,14 +115,18 @@ export default function WebEditor({p,commit,notify,canUndo,canRedo,revert}:Props
     }
     canvas.current?.scrollTo(0,0)
   }
-  const choose = (id:string) => {
-    select(id)
-    showPanel('')
+  const reveal = (id:string,focus=false) => {
     requestAnimationFrame(()=>{
       const item = Array.from(canvas.current?.querySelectorAll<HTMLElement>('[data-web-section]')??[])
         .find(x=>x.dataset.webSection===id)
       item?.scrollIntoView({block:'nearest',inline:'nearest'})
+      if(focus)item?.focus({preventScroll:true})
     })
+  }
+  const choose = (id:string) => {
+    select(id)
+    showPanel('')
+    reveal(id)
   }
   const moveAllowed = (from:number,to:number) =>
     from>=0 && to>=0 && to<page.sections.length && from!==to &&
@@ -159,9 +166,19 @@ export default function WebEditor({p,commit,notify,canUndo,canRedo,revert}:Props
     return ()=>observer.disconnect()
   },[])
   useLayoutEffect(()=>{canvas.current?.scrollTo(0,0)},[page.id,running])
+  // Hiding the inspector changes the fitted zoom on the next resize pass.
+  // Keep the chosen UI in sight after that pass, also when switching widths.
+  useLayoutEffect(()=>{
+    if(section?.pattern&&page.id===web.selectedPage)reveal(section.id)
+  },[page.id,running,zoom,layout.width])
+  useEffect(()=>{
+    if(!focusSection)return
+    select(focusSection)
+    reveal(focusSection,true)
+  },[focusSection])
   useEffect(()=>{
     function escape(e:KeyboardEvent) {
-      if(e.key!=='Escape'||dialog)return
+      if(e.key!=='Escape'||dialog||e.defaultPrevented||document.querySelector('dialog[open]'))return
       showPanel('')
       setPreview(undefined)
     }
@@ -191,7 +208,10 @@ export default function WebEditor({p,commit,notify,canUndo,canRedo,revert}:Props
         <button className="icon-btn" disabled={!canRedo} title="다시 실행" aria-label="다시 실행" onClick={()=>revert(true)}><Redo2 size={17}/></button>
       </div>}
       {!running&&<button className="icon-btn wb-mobile" title="디자인 속성" aria-label="디자인 속성" onClick={()=>showPanel('settings')}><SlidersHorizontal size={17}/></button>}
-      <button className="btn primary small wb-play" onClick={()=>setPreview(running?undefined:page.id)}>
+      <button className="btn primary small wb-play" onClick={()=>{
+        showPanel('')
+        setPreview(running?undefined:page.id)
+      }}>
         {running?<><Square size={13} fill="currentColor"/>편집</>:<><Play size={13} fill="currentColor"/>실행</>}
       </button>
     </header>
@@ -209,6 +229,7 @@ export default function WebEditor({p,commit,notify,canUndo,canRedo,revert}:Props
         <div className="wb-row"><h2>섹션 <small>{page.sections.length}</small></h2>
           <button className="icon-btn wb-mobile" aria-label="구성 패널 닫기" onClick={()=>showPanel('')}><X size={15}/></button>
         </div>
+        <button className="btn small wb-library" onClick={()=>go('library')}><Component size={16}/>라이브러리에서 추가</button>
         {page.sections.map((s,i)=>{
           const {icon:Icon,label}=blocks[s.kind]
           return <button key={s.id} className={'wb-layer'+(over===s.id?' wb-drop':'')} aria-pressed={s===section}
@@ -219,7 +240,8 @@ export default function WebEditor({p,commit,notify,canUndo,canRedo,revert}:Props
             }} onDragOver={e=>{if(drag){e.preventDefault();setOver(s.id)}}}
             onDrop={e=>{e.preventDefault();move(page.sections.findIndex(x=>x.id===drag),i)}}
             onDragEnd={()=>{setDrag('');setOver('')}}>
-            <Icon size={16}/><span><b>{label}</b><small>{s.title||'제목 없음'}</small></span>
+            <Icon size={16}/><span><b>{s.pattern?patternName(s.pattern):label}</b>
+              <small>{s.pattern&&s.title===patternName(s.pattern)?label:s.title||'제목 없음'}</small></span>
             {s.locked?<Lock size={14}/>:<GripVertical size={15}/>}
           </button>
         })}
@@ -262,11 +284,14 @@ export default function WebEditor({p,commit,notify,canUndo,canRedo,revert}:Props
         </div>
         {section.locked&&<p className="wb-tip">편집하려면 잠금을 먼저 풀어 주세요.</p>}
         <fieldset disabled={section.locked} className="wb-content">
+          {section.pattern&&<PatternSettings el={section.pattern} project={p}
+            replace={()=>go('library',section.id)} change={pattern=>update({pattern},'웹 UI 수정')}/>}
           <label>섹션 제목<input className="u-field" value={section.title} onChange={e=>update({title:e.target.value})}/></label>
           <label>본문<textarea className="u-field" aria-label="본문" rows={3} value={section.body} onChange={e=>update({body:e.target.value})}/></label>
           {section.kind==='features'&&<p className="wb-tip">한 줄에 카드 하나씩 입력하세요.</p>}
-          <label>버튼 문구<input className="u-field" placeholder="입력하면 버튼이 표시돼요" value={section.button??''} onChange={e=>update({button:e.target.value})}/></label>
-          {section.button&&<label>이동 페이지<select className="u-field" aria-label="이동 페이지" value={section.target??''} onChange={e=>update({target:e.target.value||undefined},'웹 페이지 연결')}>
+          {!isLinkPattern(section)&&<label>{section.pattern?'추가 버튼 문구':'버튼 문구'}<input className="u-field" placeholder="입력하면 버튼이 표시돼요"
+            value={buttonText(section)} onChange={e=>update({button:e.target.value,target:e.target.value?section.target:undefined})}/></label>}
+          {(buttonText(section)||isLinkPattern(section))&&<label>이동 페이지<select className="u-field" aria-label="이동 페이지" value={section.target??''} onChange={e=>update({target:e.target.value||undefined},'웹 페이지 연결')}>
             <option value="">{index===page.sections.length-1?'맨 위로':'다음 섹션으로'}</option>
             {pages.map(x=><option key={x.id} value={x.id}>{x.name}{x.id===page.id?' · 현재 페이지':''}</option>)}
           </select></label>}
@@ -279,7 +304,7 @@ export default function WebEditor({p,commit,notify,canUndo,canRedo,revert}:Props
             <span><input type="color" aria-label="강조 색상" value={section.accent||p.design.accent} onChange={e=>update({accent:e.target.value})}/>{section.accent||p.design.accent}</span>
           </label>
           <div className="wb-grid">
-            <button className="btn small" onClick={()=>add({...section,id:uid()})}><Copy size={14}/>복제</button>
+            <button className="btn small" onClick={()=>add({...section,id:uid(),...(section.pattern?{pattern:{...section.pattern,id:uid()}}:{})})}><Copy size={14}/>복제</button>
             <button className="btn small" onClick={()=>setDialog('delete')}><Trash2 size={14}/>삭제</button>
           </div>
         </fieldset>
@@ -295,7 +320,7 @@ export default function WebEditor({p,commit,notify,canUndo,canRedo,revert}:Props
       <div className="wb-types">
         {(Object.keys(blocks) as Kind[]).map(kind=>{
           const {label,icon:Icon,description}=blocks[kind]
-          return <button key={kind} onClick={()=>add(makeSection(kind,p))}>
+          return <button key={kind} onClick={()=>kind==='pattern'?go('library'):add(makeSection(kind,p))}>
             <Icon size={20}/><span><b>{label}</b><small>{description}</small></span><ArrowRight size={16}/>
           </button>
         })}

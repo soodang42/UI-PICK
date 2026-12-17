@@ -1,7 +1,8 @@
 import {useId} from 'react'
-import type {CSSProperties} from 'react'
+import type {CSSProperties, MouseEvent} from 'react'
 import {ArrowRight, ArrowUpRight, Boxes, Compass, Layers, Lock, Plus, Sparkles} from 'lucide-react'
 import type {Project, WebDesign, WebLayout, WebPage} from '../types'
+import {buttonText, patternName, WebPattern} from './WebPattern'
 
 export function visibleColumns({width, gutter, gap, columns}:WebLayout) {
   const fit=Math.floor((width-2*gutter+gap)/(120+gap))
@@ -68,7 +69,18 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
     {page.sections.map(s=>{
       const accent=s.accent||p.design.accent
       const active=!running&&s.id===selected
+      const button=buttonText(s)
+      const copy=!!(s.title||s.body||button)
+      const follow=(event:MouseEvent)=>{
+        if(s.target)navigate(s.target)
+        else {
+          const current=event.currentTarget.closest('article')
+          const next=current?.nextElementSibling??current?.parentElement
+          next?.scrollIntoView({block:'start',inline:'nearest'})
+        }
+      }
       return <article key={s.id} data-web-section={s.id} data-type={s.kind} data-align={s.align}
+        data-copy={copy} aria-label={s.pattern?s.title||patternName(s.pattern):undefined}
         style={{'--accent':accent,'--button-text':contrast(accent)} as CSSProperties}
         role={running?undefined:'button'} tabIndex={running?undefined:0} aria-pressed={running?undefined:active}
         onKeyDown={e=>{
@@ -76,7 +88,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
         }}
         onClick={running?undefined:()=>inspect(s.id)}>
         {active&&<span className="wb-badge">{s.locked&&<Lock size={13}/>}선택됨</span>}
-        <div className="wb-copy">
+        {copy&&<div className="wb-copy">
           {s.title&&<h2>{s.title}</h2>}
           {s.kind==='features'?
             <div className="wb-cards">{s.body.split('\n').filter(x=>x.trim()).map((text,i)=>{
@@ -84,16 +96,10 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
               return <div key={i}><Icon size={25}/><b>{text}</b></div>
             })}</div>:
             s.body&&<p>{s.body}</p>}
-          {s.button&&(running?<button className="wb-site-cta" onClick={e=>{
-            if(s.target)navigate(s.target)
-            else {
-              const current=e.currentTarget.closest('article')
-              const next=current?.nextElementSibling??current?.parentElement
-              next?.scrollIntoView({block:'start',inline:'nearest'})
-            }
-          }}>{s.button}<ArrowRight size={20}/></button>:
-            <span className="wb-site-cta">{s.button}<ArrowUpRight size={20}/></span>)}
-        </div>
+          {button&&(running?<button className="wb-site-cta" onClick={follow}>{button}<ArrowRight size={20}/></button>:
+            <span className="wb-site-cta">{button}<ArrowUpRight size={20}/></span>)}
+        </div>}
+        {s.pattern&&<WebPattern project={p} section={s} layout={layout} running={running} follow={follow}/>}
         {s.kind==='hero'&&<Artwork/>}
       </article>
     })}

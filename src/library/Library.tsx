@@ -1,17 +1,24 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {createPortal} from 'react-dom'
 import type { El, Project } from '../types'
 import { ArrowUpRight, Bookmark, Check, ChevronRight, CircleAlert, CircleDashed, CircleMinus, CirclePlus, Columns2, Component, Compass, Hand, Keyboard, Layers, List, MessageSquare, MousePointerClick, Plus, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react'
-import {categories,items,matches,reason,specs,type Pattern} from './catalog'
+import { ArrowLeftRight, Clock3, FolderHeart, Monitor, Smartphone, Trash2 } from 'lucide-react'
+import {categories,items,specs,type Pattern} from './catalog'
+import {easyName} from './directory'
+import {describePattern,searchCatalog} from './search'
 import {Demo,variants,positions,motions} from './Demo'
 import {styles} from '../visual'
-import {catalog,ranked,labelFor} from '../Picker'
+import {catalog,labelFor} from '../Picker'
 import {Extra} from '../visuals'
 import {ideas,makeProject} from '../data'
 import {countCatalog} from './counts'
 import './library.css'
 export {items,Demo,variants,positions,motions}
 type Options={variant:string;motion:string;position:string;speed?:number}
-type ViewState={query:string;mode:number;category:number;choices:Record<string,Options>;scroll:number}
+type Choice={id:string;options:Options}
+type Combo={id:string;name:string;choices:Choice[]}
+type Audience=''|'customer'|'admin'
+type ViewState={query:string;mode:number;category:number;feature:string;audience:Audience;tray:string[];choices:Record<string,Options>;scroll:number}
 const views=new Map<string,ViewState>()
 function suggested(item:Pattern):Options {
   const pick=[7,0,2,5,1,6,3,4,0,9,4,5,1,2,7,8,1,6,10,11]
@@ -29,17 +36,18 @@ type Props={
   onCompare:()=>void
   favorites:string[]
   onFavorite:(id:string)=>void
+  replacing?:El
+  onApplyMany?:(items:El[])=>void
 }
 const icons=[MessageSquare,MousePointerClick,Compass,List,SlidersHorizontal,CircleDashed,Hand]
-const modes=[['전체',Component],['프로젝트 맞춤',Layers],['즐겨찾기',Bookmark]] as const
-const counts=countCatalog(catalog)
+const modes=[['전체',Component],['프로젝트 맞춤',Layers],['즐겨찾기',Bookmark],['최근 사용',Clock3],['저장한 조합',FolderHeart]] as const
 function Favorite({item,saved,onClick}:{item:Pattern;saved:boolean;onClick:()=>void}){
   const title=saved?'즐겨찾기 해제':'즐겨찾기'
   return <button className="lib-save" onClick={onClick} title={title} aria-label={item.name+' '+title} aria-pressed={saved}>
     <Bookmark size={17} fill={saved?'currentColor':'none'}/>
   </button>
 }
-function Stage({item,options,project,guide}:{item:Pattern;options:Options;project:Project;guide?:boolean}){
+export function Stage({item,options,project,guide}:{item:Pattern;options:Options;project:Project;guide?:boolean}){
   const [cycle,setCycle]=useState(0)
   return <div className={'lib-stage lib-tint-'+catalog.indexOf(item)%6}>
     {isExtra(item)?<div key={cycle+options.motion} className="lib-extra" data-motion={options.motion}>
@@ -49,10 +57,17 @@ function Stage({item,options,project,guide}:{item:Pattern;options:Options;projec
   </div>
 }
 
-function Details({item,options,change,onClose,onApply,saved,toggle,project,recommended}:{item:Pattern;options:Options;change:(options:Options)=>void;onClose:()=>void;onApply:()=>void;saved:boolean;toggle:()=>void;project:Project;recommended:boolean}){
+type DetailProps={
+  item:Pattern;options:Options;change:(options:Options)=>void;onClose:()=>void;onApply:()=>void
+  saved:boolean;toggle:()=>void;project:Project;reason?:string;replacing?:El
+  related:Pattern[];explore:(item:Pattern)=>void
+}
+function Details({item,options,change,onClose,onApply,saved,toggle,project,reason,replacing,related,explore}:DetailProps){
   const dialog=useRef<HTMLDialogElement>(null)
   const [cycle,play]=useState(0)
   const [guide,setGuide]=useState(false)
+  const meta=describePattern(item.id)
+  const spec=specs(item)
   useEffect(()=>{
     const el=dialog.current!
     el.showModal()
@@ -73,16 +88,34 @@ function Details({item,options,change,onClose,onApply,saved,toggle,project,recom
             {item.category===6&&<label>속도<select value={options.speed||1} onChange={e=>change({...options,speed:+e.currentTarget.value})}>{[0.5,1,1.5,2].map(n=><option key={n} value={n}>{n}×</option>)}</select></label>}
             <button className="btn small" onClick={()=>{setGuide(true);play(c=>c+1)}}><RotateCcw size={14}/>다시 보기</button>
           </div>
-          <p>{item.description}</p>
-          <p className="lib-placement">배치 위치 · {specs(item).placement.join(' / ')}</p>
+          <p>{easyName(item)!==item.name&&<><b>{easyName(item)}</b><br/></>}{item.description}</p>
+          <dl className="lib-meta">
+            {meta&&<>
+              <div><dt>주요 기능</dt><dd>{meta.actions.join(' · ')}</dd></div>
+              <div><dt>주요 이용자</dt><dd>{meta.audience.join(' · ')}</dd></div>
+              <div><dt>디자인 특징</dt><dd>{meta.styles.join(' · ')}</dd></div>
+            </>}
+            <div><dt>배치 위치</dt><dd>{spec.placement.join(' · ')}</dd></div>
+            <div><dt>동작 상태</dt><dd>{spec.states.join(' · ')}</dd></div>
+          </dl>
           {item.category===6&&<button className="lib-reset" onClick={()=>{change(suggested(item));setGuide(false);play(c=>c+1)}}>체험 초기화</button>}
-          {recommended&&<p className="lib-reason">{reason(item,project)}</p>}
+          {reason&&<p className="lib-reason">{reason}</p>}
+          {related.length>0&&<div className="lib-related">
+            <strong>같은 기능의 다른 디자인</strong>
+            {related.map(other=><button key={other.id} className="btn small" onClick={()=>explore(other)}>
+              {other.name}<ChevronRight size={13}/>
+            </button>)}
+          </div>}
         </div>
         <div>
           {!isExtra(item)&&<><h3>디자인 <span>{options.variant}</span></h3>
           <div className="lib-swatches">
             {styles.map(s=><button key={s.name} aria-label={s.name} title={s.name} aria-pressed={s.name===options.variant} onClick={()=>change({...options,variant:s.name})}>
-              <span data-design={s.name}><i/><b/><i/></span>{s.ko}</button>)}
+              <span data-design={s.name} style={s.ink?{backgroundColor:s.base,color:s.color}:undefined}>
+                <i style={s.ink?{backgroundColor:s.color,borderRadius:s.radius/3}:undefined}/>
+                <b style={s.ink?{backgroundColor:s.ink}:undefined}/>
+                <i style={s.ink?{backgroundColor:s.color,opacity:.65}:undefined}/>
+              </span>{s.ko}</button>)}
           </div></>}
           <dl>
           {([['이럴 때 써요',item.use,Check],['좋은 점',item.pro,CirclePlus],['아쉬운 점',item.con,CircleMinus],['주의할 점',item.warning,CircleAlert],['접근성',item.access,Keyboard]] as const).map(([name,definition,I])=>
@@ -90,27 +123,154 @@ function Details({item,options,change,onClose,onApply,saved,toggle,project,recom
           </dl>
         </div>
       </div>
-      <footer><span>{project?.name || '새 프로젝트'}</span><button className="btn primary" onClick={onApply}><Plus size={16}/> 내 프로젝트에 적용</button></footer>
+      <footer><span>{replacing?.label || project.name || '새 프로젝트'}</span>
+        <button className="btn primary" onClick={onApply}>{replacing?<><ArrowLeftRight size={16}/>이 디자인으로 교체</>:<><Plus size={16}/> 내 프로젝트에 적용</>}</button>
+      </footer>
     </div>
   </dialog>
 }
-export default function Library({project,onApply,onCompare,favorites,onFavorite}:Props){
-  const key=project?.id??'new'
+const comboKey='uipick.v1.combos'
+const recentKey='uipick.v1.recent'
+const findItem=(id:string)=>catalog.find(item=>item.id===id)
+function readList<T>(key:string,valid:(entry:T)=>boolean):T[] {
+  try{
+    const parsed=JSON.parse(localStorage.getItem(key)??'[]')
+    return Array.isArray(parsed)?parsed.filter(valid):[]
+  }catch{return []}
+}
+function validCombo(value:Combo) {
+  return typeof value?.id==='string'&&typeof value.name==='string'&&Array.isArray(value.choices)&&
+    value.choices.length>=2&&value.choices.length<=4&&
+    new Set(value.choices.map(c=>c?.id)).size===value.choices.length&&
+    value.choices.every(c=>!!findItem(c?.id)&&variants.includes(c.options?.variant)&&
+      motions.includes(c.options.motion)&&positions.includes(c.options.position)&&
+      (c.options.speed===undefined||[.5,1,1.5,2].includes(c.options.speed)))
+}
+
+type BoardProps={
+  project:Project
+  chosen:Choice[]
+  close:()=>void
+  name?:string
+  save:(name:string)=>boolean
+  apply:(choice:Choice)=>void
+  applyAll?:()=>void
+  replacing?:El
+}
+function Board({project,chosen,close,name,save,apply,applyAll,replacing}:BoardProps){
+  const dialog=useRef<HTMLDialogElement>(null)
+  const [title,setTitle]=useState(name||'')
+  const [feedback,setFeedback]=useState('')
+  useEffect(()=>{
+    const el=dialog.current!
+    el.showModal()
+    return ()=>el.close()
+  },[])
+  const names=chosen.map(c=>findItem(c.id)!.name)
+  const defaultTitle=names.slice(0,2).join(' + ')+(chosen.length>2?' 외 '+(chosen.length-2)+'개':'')
+  return <dialog ref={dialog} className="lib-board" aria-label="선택한 UI 비교" onCancel={close}
+    style={{width:'min(95vw, '+(368*chosen.length+40)+'px)'}} onMouseDown={e=>{if(e.target===e.currentTarget)close()}}>
+    <div>
+      <header>
+        <div><h2>{name||'선택한 UI 비교'} <span>{chosen.length}개</span></h2>
+          <p>직접 눌러 보고 어떤 디자인이 더 잘 맞는지 비교해 보세요.</p>
+          <small className="lib-swipe-hint"><ArrowLeftRight size={13}/>옆으로 밀어 다른 디자인 보기</small>
+        </div>
+        <button className="icon-btn" onClick={close} aria-label="비교 닫기"><X size={20}/></button>
+      </header>
+      <div className="lib-columns-scroll" role="group" aria-label="비교할 디자인" tabIndex={0}>
+        {chosen.map(c=>{
+          const item=findItem(c.id)!
+          const variant=isExtra(item)?project.design.shape:c.options.variant
+          const style=styles.find(s=>s.name===variant)?.ko||variant
+          return <section key={item.id} className="lib-column">
+            <Stage item={item} options={c.options} project={project}/>
+            <header><div><h3>{item.name}</h3><small>{style} · {c.options.motion==='기본'?'기본 효과':c.options.motion}</small></div>
+              <button className="btn small" onClick={()=>apply(c)}>{replacing?'교체':'적용'}</button>
+            </header>
+            <dl>
+              <dt>이럴 때 써요</dt><dd>{item.use}</dd>
+              <dt><CirclePlus size={14}/>좋은 점</dt><dd>{item.pro}</dd>
+              <dt><CircleMinus size={14}/>아쉬운 점</dt><dd>{item.con}</dd>
+              <dt>접근성</dt><dd>{item.access}</dd>
+            </dl>
+          </section>
+        })}
+      </div>
+      <footer>
+        {name?<span>저장한 디자인 설정으로 적용해요.</span>:<form onSubmit={e=>{
+          e.preventDefault()
+          setFeedback(save(title.trim()||defaultTitle)?'저장한 조합에서 다시 사용할 수 있어요.':'브라우저에 저장할 수 없어요. 저장 공간을 확인해 주세요.')
+        }}>
+          <input aria-label="조합 이름" className="u-field" value={title} onChange={e=>{setTitle(e.target.value);setFeedback('')}} placeholder={defaultTitle}/>
+          <button className="btn lib-combo-save" type="submit"><FolderHeart size={16}/>조합 저장</button>
+        </form>}
+        {applyAll&&<button className="btn primary lib-combo-apply" onClick={applyAll}><Plus size={16}/>조합 적용</button>}
+        {feedback&&<span role="status">{feedback}</span>}
+      </footer>
+    </div>
+  </dialog>
+}
+
+export function rememberUsed(ids:string[]){
+  try{
+    const previous=readList<string>(recentKey,id=>!!findItem(id))
+    localStorage.setItem(recentKey,JSON.stringify([...new Set([...ids,...previous])].slice(0,24)))
+  }catch{/* Local storage can be disabled. Placement still works. */}
+}
+
+export default function Library({project,onApply,onCompare,favorites,onFavorite,replacing,onApplyMany}:Props){
+  const [fallback]=useState(()=>project||makeProject(ideas.pet))
+  const current=project||fallback
+  const surface=current.activeSurface||(current.surface==='web'?'web':'app')
+  const web=surface==='web'
+  const screen=web?undefined:current.screens.find(s=>s.id===current.selectedScreen)??current.screens[0]
+  const device=web?current.web?.viewport:current.device==='Android'?'Android':'iOS'
+  const key=current.id+'/'+surface+'/'+(device||'')+(replacing?'/replace/'+replacing.type:'')
   const previous=views.get(key)
   const [category,setCategory]=useState(previous?.category??-1)
   const [query,setQuery]=useState(previous?.query??'')
   const [mode,setMode]=useState(previous?.mode??0)
+  const [audience,setAudience]=useState<Audience>(previous?.audience??'')
   const [detail,setDetail]=useState<Pattern|null>(null)
-  const [fallback]=useState(()=>project||makeProject(ideas.pet))
-  const current=project||fallback
-  const recommended=project?ranked(project):[]
   const [choices,choose]=useState<Record<string,Options>>(previous?.choices??{})
+  const [recent]=useState(()=>readList<string>(recentKey,id=>!!findItem(id)))
+  const [combos,setCombos]=useState(()=>readList<Combo>(comboKey,validCombo))
+  const [board,setBoard]=useState<Combo|'tray'|null>(null)
+  const [deleting,setDeleting]=useState('')
+  const [storageError,setStorageError]=useState(false)
   const config=(item:Pattern)=>choices[item.id]||suggested(item)
   const update=(item:Pattern,options:Options)=>choose(prev=>({...prev,[item.id]:options}))
   const cycle=(item:Pattern)=>update(item,{...config(item),variant:variants[(variants.indexOf(config(item).variant)+1)%variants.length]})
   const search=useRef<HTMLInputElement>(null)
-  const filtered=(mode===1?recommended:catalog).filter(item=>matches(item,query)&&(mode!==2||favorites.includes(item.id)))
-  const results=filtered.filter(item=>category<0||item.category===category)
+  const context={project:current,surface,device,screen} as const
+  const all=useMemo(()=>searchCatalog(catalog,{...context,query:'',dedupe:false}).results,[current,surface,device,screen])
+  const supported=new Map(all.map(result=>[result.item.id,result]))
+  const [feature,setFeature]=useState(previous?.feature??(replacing?supported.get(replacing.type)?.feature:'')??'')
+  const [tray,setTray]=useState<string[]>(()=>previous?.tray.filter(id=>supported.has(id))||[])
+  const features=Array.from(new Set(all.map(r=>r.feature))).sort((a,b)=>a.localeCompare(b,'ko'))
+  const counts=countCatalog(all.map(r=>r.item))
+  const recommended=mode===1
+  const searching=!!query.trim()
+  const response=useMemo(()=>searchCatalog(catalog,{
+    ...context,query,feature:feature||undefined,role:audience||undefined,dedupe:mode===1||(mode===0&&searching)
+  }),[current,surface,device,screen,query,feature,audience,mode])
+  const ids=new Map(response.results.map(r=>[r.item.id,r]))
+  // Keep the original catalog order outside ranked recommendations and text search.
+  const source=recommended||searching?response.results:catalog.flatMap(item=>ids.get(item.id)??[])
+  const filtered=source.filter(({item})=>supported.has(item.id)&&
+    (mode!==2||favorites.includes(item.id))&&(mode!==3||recent.includes(item.id)))
+  if(mode===3&&!searching)filtered.sort((a,b)=>recent.indexOf(a.item.id)-recent.indexOf(b.item.id))
+  const narrowed=filtered.filter(r=>category<0||r.item.category===category)
+  const results=recommended&&!searching?narrowed.slice(0,12):narrowed
+  const available=combos.filter(combo=>combo.choices.every(c=>supported.has(c.id)))
+  const matching=available.filter(combo=>!searching||combo.name.toLowerCase().includes(query.trim().toLowerCase())||combo.choices.some(c=>ids.has(c.id)))
+  const chosen=board&&board!=='tray'?board.choices:tray.map(id=>({id,options:config(findItem(id)!)}))
+  const favoriteCount=favorites.filter(id=>supported.has(id)).length
+  const recentCount=recent.filter(id=>supported.has(id)).length
+  const target=web?({desktop:'데스크톱',tablet:'태블릿',mobile:'모바일'}[current.web?.viewport||'desktop']):device
+  const applyTitle=replacing?'교체':'적용'
+
   useLayoutEffect(()=>{
     const restore=views.get(key)?.scroll||0
     if(restore>0)window.scrollTo({top:restore,behavior:'instant'})
@@ -122,74 +282,161 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite}
     return ()=>window.removeEventListener('scroll',scroll)
   },[key])
   useLayoutEffect(()=>{
-    views.set(key,{category,mode,query,choices,scroll:window.scrollY})
-  },[key,category,mode,query,choices])
-  const apply=(item:Pattern)=>{
-    setDetail(null)
-    onApply({...asElement(item,config(item),current),id:'ui-'+crypto.randomUUID()})
+    views.set(key,{category,mode,feature,audience,query,choices,tray,scroll:window.scrollY})
+  },[key,category,mode,feature,audience,query,choices,tray])
+
+  function commitCombos(next:Combo[]){
+    try{
+      localStorage.setItem(comboKey,JSON.stringify(next))
+      setCombos(next);setStorageError(false)
+      return true
+    }catch{setStorageError(true);return false}
   }
-  function reset() {setCategory(-1);setMode(0);setQuery('')}
+  function saveCombo(name:string){
+    if(combos.some(combo=>combo.name===name&&JSON.stringify(combo.choices)===JSON.stringify(chosen)))return true
+    return commitCombos([{id:crypto.randomUUID(),name,choices:chosen},...combos])
+  }
+  const element=({id,options}:Choice)=>({...asElement(supported.get(id)!.item,options,current),id:'ui-'+crypto.randomUUID()})
+  function apply(choice:Choice){
+    if(!supported.has(choice.id))return
+    setDetail(null);setBoard(null)
+    rememberUsed([choice.id])
+    onApply(element(choice))
+  }
+  const addAll=!replacing&&onApplyMany?(entries:Choice[])=>{
+    if(!entries.every(c=>supported.has(c.id)))return
+    setBoard(null)
+    rememberUsed(entries.map(c=>c.id))
+    onApplyMany(entries.map(element))
+  }:undefined
+  function reset(nextMode=0) {
+    setMode(nextMode);setCategory(-1);setQuery('');setFeature('');setAudience('');setDeleting('')
+  }
+  function pickFeature(next:string){setFeature(next);setCategory(-1)}
+  function ask(next:string){setQuery(next);pickFeature('')}
+  const toggle=(id:string)=>setTray(prev=>prev.includes(id)?prev.filter(value=>value!==id):prev.length<4?[...prev,id]:prev)
   useEffect(()=>{
     const shortcut=(e:KeyboardEvent)=>{
-      if(e.key==='/'&&!detail&&!e.ctrlKey&&!e.metaKey&&e.target instanceof HTMLElement&&!e.target.closest('input,textarea,select,[contenteditable]')){
+      if(e.key==='/'&&!detail&&!board&&!e.ctrlKey&&!e.metaKey&&e.target instanceof HTMLElement&&!e.target.closest('input,textarea,select,[contenteditable]')){
         e.preventDefault()
         search.current?.focus()
       }
     }
     document.addEventListener('keydown',shortcut)
     return ()=>document.removeEventListener('keydown',shortcut)
-  },[detail])
-  return <div className="lib-shell">
+  },[detail,board])
+  const emptyFavorites=mode===2&&!favoriteCount
+  const emptyRecent=mode===3&&!recentCount
+  const total=mode===4?matching.length:results.length
+
+  return <div className="lib-shell" data-surface={surface} data-tray={tray.length>0}>
     <header className="lib-top">
-      <div><h1>UI 라이브러리</h1><p>행동 패턴 {counts.patterns}종 · 구조가 다른 시안 {counts.structures}개 · 기본 요소 스타일 {variants.length}종</p></div>
-      <button className="btn lib-compare" onClick={onCompare}><Columns2 size={17}/> UX 비교 <ArrowUpRight size={16}/></button>
+      <div><h1>UI 라이브러리 <span>{web?<Monitor size={14}/>:<Smartphone size={14}/>}{web?'웹 · ':''}{target}</span></h1>
+        <p>행동 패턴 {counts.patterns}종 · 구조가 다른 시안 {counts.structures}개 · 기본 요소 스타일 {variants.length}종</p>
+      </div>
+      {!web&&<button className="btn lib-compare" onClick={onCompare}><Columns2 size={17}/> UX 비교 <ArrowUpRight size={16}/></button>}
     </header>
     <div className="lib-tools">
-      <div className="lib-tabs">{modes.map(([name,I],i)=>i===1&&!project?null:
-        <button key={name} aria-pressed={mode===i} onClick={()=>{setMode(i);setCategory(-1)}}><I size={16}/>{name}{i===2&&favorites.length>0&&<small>{favorites.length}</small>}</button>)}
-      </div>
+      <div className="lib-tabs">{modes.map(([name,I],i)=>{
+        if(i===1&&!project)return null
+        const count=i===2?favoriteCount:i===4?available.length:0
+        return <button key={name} aria-pressed={mode===i} onClick={()=>reset(i)}><I size={16}/>{name}{count>0&&<small>{count}</small>}</button>
+      })}</div>
       <label className="lib-search"><Search size={18}/>
         <input ref={search} value={query} type="search" aria-label="UI 검색" onChange={e=>{setQuery(e.target.value);setCategory(-1)}}
-          placeholder="이름이나 동작 검색 · 아래에서 올라오는 창"/>
+          placeholder={mode===4?'조합 이름이나 포함된 UI 검색':'이름이나 동작 검색 · 아래에서 올라오는 창'}/>
         {!query?<kbd>/</kbd>:<button onClick={()=>{setQuery('');search.current?.focus()}} aria-label="검색 지우기"><X size={16}/></button>}
       </label>
     </div>
-    <div className="lib-layout">
+    {replacing&&<p className="lib-relevant"><ArrowLeftRight size={16}/>‘{replacing.label}’ 대신 사용할 디자인을 골라 주세요.</p>}
+    {mode===4?<div className="lib-combos">
+      {storageError&&<p role="alert">브라우저 저장 공간을 확인한 뒤 다시 시도해 주세요.</p>}
+      {available.length!==combos.length&&<p>현재 기기에서 사용할 수 있는 조합만 표시해요.</p>}
+      {matching.length===0?<div className="lib-empty"><FolderHeart size={30}/>
+        <strong>{searching?'검색 조건에 맞는 조합이 없어요.':'아직 저장한 조합이 없어요.'}</strong>
+        <p>원하는 UI를 2~4개 선택하고 비교 화면에서 조합을 저장하세요.</p>
+        <button className="btn" onClick={()=>reset()}>UI 둘러보기</button>
+      </div>:matching.map(combo=><article key={combo.id} className="lib-combo">
+        <header><h2>{combo.name}</h2>
+          {deleting===combo.id?<div><span>조합을 삭제할까요?</span>
+            <button className="btn small" onClick={()=>setDeleting('')}>취소</button>
+            <button className="btn small" onClick={()=>{if(commitCombos(combos.filter(c=>c.id!==combo.id)))setDeleting('')}}>삭제</button>
+          </div>:<button className="icon-btn" aria-label={combo.name+' 삭제'} onClick={()=>setDeleting(combo.id)}><Trash2 size={16}/></button>}
+        </header>
+        <div>{combo.choices.map(c=>{
+          const item=findItem(c.id)!
+          return <section key={c.id}><Stage item={item} options={c.options} project={current}/>
+            <strong>{item.name}</strong><span>{styles.find(s=>s.name===(isExtra(item)?current.design.shape:c.options.variant))?.ko}</span></section>
+        })}</div>
+        <footer><button className="btn" onClick={()=>setBoard(combo)}><Columns2 size={16}/>비교하기</button>
+          {addAll&&<button className="btn primary lib-combo-apply" onClick={()=>addAll(combo.choices)}><Plus size={16}/>조합 적용</button>}
+        </footer>
+      </article>)}
+    </div>:<div className="lib-layout">
       <aside aria-label="UI 카테고리">
         {['모든 카테고리',...categories].map((name,i)=>{
           const I=icons[i-1]||Component
-          const count=i===0?filtered.length:filtered.filter(item=>item.category===i-1).length
-          return <button key={name} onClick={()=>setCategory(i-1)} aria-pressed={category===i-1}><I size={17}/>{name}<small>{count}</small></button>
+          const count=i===0?filtered.length:filtered.filter(r=>r.item.category===i-1).length
+          return <button key={name} onClick={()=>{setCategory(i-1);window.scrollTo(0,0)}} aria-pressed={category===i-1}><I size={17}/>{name}<small>{count}</small></button>
         })}
       </aside>
       <div>
-        <span className="lib-hidden" role="status">UI {results.length}개</span>
-        {mode===1&&project&&<p className="lib-relevant">{project.name}의 용도와 화면 구성에 맞춘 목록이에요.</p>}
+        <div className="lib-filters">
+          <span role="status">{searching?'검색 결과':recommended?'맞춤 추천':modes[mode][0]+' UI'} <b>{total}</b></span>
+          <label><SlidersHorizontal size={15}/><select aria-label="기능별 보기" value={feature} onChange={e=>pickFeature(e.currentTarget.value)}>
+            <option value="">모든 기능</option>{features.map(name=><option key={name} value={name}>{name}</option>)}
+          </select></label>
+          {recommended&&<label><select aria-label="주요 이용자" value={audience} onChange={e=>setAudience(e.currentTarget.value as Audience)}>
+            <option value="">프로젝트 기준</option><option value="customer">고객용</option><option value="admin">관리자용</option>
+          </select></label>}
+          {(feature||audience||category!==-1||searching)&&<button className="lib-filter-reset" onClick={()=>reset(mode)}><RotateCcw size={14}/>초기화</button>}
+        </div>
+        {recommended&&<p className="lib-relevant">{current.name} · {web?current.web?.pages.find(s=>s.id===current.web?.selectedPage)?.name:screen?.name}에 맞춰 {narrowed.length>total?'상위 '+total+'개를 ':''}추천해요.</p>}
+        {searching&&response.clarify.length>0&&<div className="lib-clarify"><strong>어떤 동작을 찾으세요?</strong>{response.clarify.map(s=>
+          <button key={s} className="btn small" onClick={()=>ask(s)}>{s}</button>)}</div>}
         {results.length===0?<div className="lib-empty">
-          {mode===2?<Bookmark size={30}/>:<Search size={30}/>}
-          <strong>{mode===2&&!favorites.length?'즐겨찾기가 비어 있어요.':'조건에 맞는 UI가 없어요.'}</strong>
-          <p>{mode===2&&!favorites.length?'원하는 요소의 북마크를 눌러 모아보세요.':'다른 표현으로 검색하거나 필터를 바꿔보세요.'}</p>
-          {mode!==2&&<div className="lib-help">{['아래서 올라오는 창','사진을 옆으로 넘기기','실수로 지워도 되돌리기','손가락으로 밀어서 확정'].map(s=>
+          {mode===2?<Bookmark size={30}/>:mode===3?<Clock3 size={30}/>:<Search size={30}/>}
+          <strong>{emptyFavorites?'즐겨찾기가 비어 있어요.':emptyRecent?'아직 사용한 UI가 없어요.':'조건에 맞는 UI가 없어요.'}</strong>
+          <p>{emptyFavorites?'원하는 요소의 북마크를 눌러 모아보세요.':emptyRecent?'프로젝트에 적용한 UI를 최근 순으로 보여 드려요.':response.emptyReason||'다른 표현으로 검색하거나 필터를 바꿔보세요.'}</p>
+          {mode<2&&<div className="lib-help">{(web?['가로로 사진 넘기기','검색','가격 비교','삭제 확인']:['아래서 올라오는 창','사진을 옆으로 넘기기','실수로 지워도 되돌리기','손가락으로 밀어서 확정']).map(s=>
             <button className="btn small" key={s} onClick={()=>{reset();setQuery(s)}}>{s}</button>)}</div>}
-          <button className="btn" onClick={reset}>전체 보기</button>
-        </div>:<div className="lib-grid">{results.map(item=>
-          <article className="lib-item" key={item.id} data-pattern={item.id}>
+          <button className="btn" onClick={()=>reset()}>전체 보기</button>
+        </div>:<div className="lib-grid">{results.map(({item,feature,reason,structure})=>{
+          const picked=tray.includes(item.id)
+          return <article className="lib-item" key={item.id} data-pattern={item.id} data-feature={feature} data-structure={structure} data-selected={picked}>
             <Stage item={item} options={config(item)} project={current}/>
             <div className="lib-title">
               <button onClick={()=>setDetail(item)}><strong>{item.name}</strong><span>{item.en}</span></button>
               <Favorite item={item} saved={favorites.includes(item.id)} onClick={()=>onFavorite(item.id)}/>
             </div>
-            {mode===1&&project&&<p className="lib-card-reason">{reason(item,project)}</p>}
+            {(recommended||searching)&&<p className="lib-card-reason">{reason}</p>}
             <footer>
               <button onClick={()=>setDetail(item)}>{isExtra(item)?'자세히 보기':'디자인 보기'} <ChevronRight size={14}/></button>
               {!isExtra(item)&&<button className="lib-cycle" title={'다음 디자인 · 현재 '+config(item).variant} aria-label={item.name+' 다음 디자인'} onClick={()=>cycle(item)}><RotateCcw size={14}/></button>}
-              <button onClick={()=>apply(item)} aria-label={item.name+' 적용'}><Plus size={14}/> 적용</button>
+              <button className="lib-choose" disabled={!picked&&tray.length>=4} title={picked?'비교에서 빼기':'비교할 UI는 4개까지 선택할 수 있어요.'}
+                aria-label={item.name+' 비교 선택'} aria-pressed={picked} onClick={()=>toggle(item.id)}>{picked?<Check size={14}/>:<Columns2 size={14}/>}비교</button>
+              <button onClick={()=>apply({id:item.id,options:config(item)})} aria-label={item.name+' '+applyTitle}>
+                {replacing?<ArrowLeftRight size={14}/>:<Plus size={14}/>}{applyTitle}
+              </button>
             </footer>
           </article>
-        )}</div>}
+        })}</div>}
       </div>
-    </div>
-    {detail&&<Details item={detail} options={config(detail)} change={v=>update(detail,v)} saved={favorites.includes(detail.id)} toggle={()=>onFavorite(detail.id)}
-      onClose={()=>setDetail(null)} onApply={()=>apply(detail)} project={current} recommended={recommended.includes(detail)}/>}
+    </div>}
+    {tray.length>0&&mode!==4&&createPortal(<div className="lib-tray" role="region" aria-label="비교할 UI">
+      <strong aria-live="polite">{tray.length} / 4</strong>
+      <div>{tray.map(id=><button key={id} aria-label={findItem(id)!.name+' 비교에서 빼기'} onClick={()=>toggle(id)}>{findItem(id)!.name}<X size={13}/></button>)}</div>
+      <button className="btn primary lib-compare-open" disabled={tray.length<2} onClick={()=>setBoard('tray')}>
+        {tray.length<2?'1개 더 선택':'비교 · 조합 저장'}
+      </button>
+      <button className="icon-btn" onClick={()=>setTray([])} aria-label="선택 모두 해제" title="선택 모두 해제"><X size={18}/></button>
+    </div>,document.body)}
+    {board&&<Board project={current} chosen={chosen} close={()=>setBoard(null)} name={board==='tray'?undefined:board.name}
+      save={saveCombo} apply={apply} applyAll={addAll?()=>addAll(chosen):undefined} replacing={replacing}/>}
+    {detail&&<Details key={detail.id} item={detail} options={config(detail)} change={v=>update(detail,v)} saved={favorites.includes(detail.id)} toggle={()=>onFavorite(detail.id)}
+      onClose={()=>setDetail(null)} onApply={()=>apply({id:detail.id,options:config(detail)})} project={current} replacing={replacing}
+      related={all.filter(hit=>hit.item!==detail&&(hit.structure===supported.get(detail.id)?.structure||
+        describePattern(detail.id)?.alternatives.includes(hit.item.id))).map(hit=>hit.item)}
+      explore={setDetail} reason={ids.get(detail.id)?.reason??supported.get(detail.id)?.reason}/>}
   </div>
 }

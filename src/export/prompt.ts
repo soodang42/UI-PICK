@@ -100,7 +100,7 @@ function deviceSpec(targets: string[]): Section {
 
 const widthNames:Record<WebWidth,string>={desktop:'PC',tablet:'태블릿',mobile:'모바일'}
 const sectionNames:Record<WebSection['kind'],string>={
-  hero:'대표 영역',features:'주요 기능',text:'본문',cta:'행동 유도',footer:'하단 정보',
+  hero:'대표 영역',features:'주요 기능',text:'본문',cta:'행동 유도',footer:'하단 정보',pattern:'UI 라이브러리',
 }
 
 function webSections(p:Project):Section[] {
@@ -116,6 +116,7 @@ function webSections(p:Project):Section[] {
       const dest=web.pages.find(page=>page.id===section.target)
       return [
         sectionNames[section.kind], section.id, section.title, section.body,
+        section.pattern && [section.pattern.type,elementDetail(section.pattern,p)].join(' · '),
         section.button && '버튼 ‘'+section.button+'’',
         section.target && (dest ? '이동 → '+dest.name+' ('+dest.id+')' : '연결 대상 확인 필요'),
         section.align && (section.align==='left'?'왼쪽 정렬':'가운데 정렬'),

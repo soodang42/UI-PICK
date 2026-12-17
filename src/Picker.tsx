@@ -1,7 +1,8 @@
 import {sceneRecommendations} from './screens/spec'
 import {useState,useRef,useEffect} from 'react'
 import {ArrowLeftRight,Bookmark,Check,ChevronDown,ChevronRight,Expand,GripVertical,Lightbulb,Plus,RotateCcw,Search,Sparkles,X} from 'lucide-react'
-import {items,matches,categories,relevant} from './library/catalog'
+import {items,categories,relevant} from './library/catalog'
+import {searchCatalog} from './library/search'
 import type {Pattern} from './library/catalog'
 import {Demo,motions,variants,positions} from './library/Demo'
 import {Extra,extras,extraLabel} from './visuals'
@@ -95,7 +96,10 @@ export function Picker({p,screen,hover,compare,comparing,onDates,favorites,toggl
  const start=(it:Pattern)=>{stop();if(!matchMedia('(hover: hover)').matches)return;time.current=window.setTimeout(()=>hover?.(makeEl(p,it)),420)}
  const dateSet=rec&&list.some(x=>x.id==='pro-month')
 
- const pool=(saved?catalog.filter(it=>favorites.includes(it.id)):tab===0&&!query?list:tab<=1?catalog:catalog.filter(it=>it.category===tab-2)).filter(it=>matches(it,query)||!!query&&query.includes('팝업')&&it.category===0)
+ const candidates=saved?catalog.filter(it=>favorites.includes(it.id)):rec?list:catalog
+ const search=searchCatalog(candidates,{query,project:p,surface:'app',category:saved?-1:tab-2,
+  preferred:rec?list.map(item=>item.id):undefined,dedupe:rec||!!query.trim()})
+ const pool=search.results.map(result=>result.item)
  return <>
   <div className="pick-tools">
    <div className="u-flex"><label className="pick-search"><Search size={17}/><input placeholder="예) 아래에서 올라오는 창" aria-label="UI 요소 검색" value={query} onChange={e=>{setQuery(e.target.value);setTab(1);setSaved(false)}}/>{query&&<button aria-label="검색 초기화" onClick={()=>setQuery('')}><X size={15}/></button>}</label>
@@ -122,7 +126,7 @@ export function Picker({p,screen,hover,compare,comparing,onDates,favorites,toggl
    </div>)}
    </div>
    {rec&&pool.length>8&&<button className="ed-more" onClick={()=>setMore(!more)}>{more?'추천 접기':'다른 방식 더 보기'}<ChevronDown size={14}/></button>}
-   {!pool.length&&<div className="pick-empty">{saved?'마음에 드는 요소에 북마크를 눌러 보세요.':'다른 말로 검색하거나 전체 목록을 둘러보세요.'}<button className="btn small" onClick={()=>{setSaved(false);setQuery('');setTab(1)}}>전체 보기</button></div>}
+   {!pool.length&&<div className="pick-empty">{saved&&!favorites.length?'마음에 드는 요소에 북마크를 눌러 보세요.':search.emptyReason}<button className="btn small" onClick={()=>{setSaved(false);setQuery('');setTab(1)}}>전체 보기</button></div>}
   </div>
  </>
 }

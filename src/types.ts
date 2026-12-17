@@ -12,7 +12,8 @@ export type Surface = 'app'|'web'|'both'
 export type WebWidth = 'desktop'|'tablet'|'mobile'
 export type WebLayout = {width:number; columns:number; gap:number; gutter:number}
 export type WebSection = {
- id:string; kind:'hero'|'features'|'text'|'cta'|'footer'; title:string; body:string
+ id:string; kind:'hero'|'features'|'text'|'cta'|'footer'|'pattern'; title:string; body:string
+ pattern?:El
  button?:string; target?:string; locked?:boolean; align?:'left'|'center'; accent?:string
 }
 export type WebPage = {id:string; name:string; sections:WebSection[]}

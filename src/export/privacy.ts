@@ -1,6 +1,6 @@
 import type {Project} from '../types'
 import {briefName, combine, introduction, sourceFields} from '../intake/model'
-import {normalizeProject,schemaVersion} from '../project/model'
+import {normalizeProject,schemaVersion,webIntro} from '../project/model'
 import {releaseLines} from '../release/rules'
 
 // Older backups have a combined brief but no typedIdea. An unrecognized
@@ -27,6 +27,15 @@ export function forSharing(p:Project, keepTyped:boolean, included:ReadonlySet<nu
   // Scrub the known projections, not IDs, routes or CSS token names.
   const filenames=new Set(omitted.map(f=>f.name))
   const copies=new Set<string>([p.idea,...filenames])
+  if(p.web){
+    // The generated intro combines lines from one or more attachments, then
+    // truncates the combined text, so a raw substring check can miss it.
+    const lines=webIntro(p)
+    if(lines[0]&&hidden.some(body=>body.includes(lines[0])))copies.add(lines[0].slice(0,150))
+    const description=lines.slice(1,4)
+    if(description.some(line=>hidden.some(body=>body.includes(line))))
+      copies.add(description.join(' ').slice(0,240))
+  }
   for (const body of hidden) {
     const first=introduction(body)
     for (const part of [body,body.trim(),first,first.slice(0,65),first.slice(0,160),briefName(body)]) {
@@ -64,7 +73,8 @@ export function forSharing(p:Project, keepTyped:boolean, included:ReadonlySet<nu
   }))
   const web=p.web && {...p.web,pages:p.web.pages.map(page=>({
     ...page,name:clean(page.name),sections:page.sections.map(section=>({
-      ...section,title:clean(section.title),body:clean(section.body),button:section.button && clean(section.button)
+      ...section,title:clean(section.title),body:clean(section.body),button:section.button && clean(section.button),
+      pattern:section.pattern && {...section.pattern,label:clean(section.pattern.label)}
     }))
   }))}
   const roles=p.roles.map(r=>({...r,name:clean(r.name)}))

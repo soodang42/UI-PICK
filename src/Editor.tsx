@@ -14,6 +14,7 @@ import {Dialog} from './Home'
 import {Phone} from './Phone'
 import {pattern,Picker,Tryout,makeEl,ranked,reason,Tile} from './Picker'
 import {Demo} from './library/Demo'
+import {rememberUsed} from './library/Library'
 import {Extra} from './visuals'
 import {isPopup} from './Overlay'
 import type {Pattern} from './library/catalog'
@@ -89,11 +90,13 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
  }:undefined
  useEffect(()=>focusPart(''),[sel,el?.type,screen.id,el?.locked])
  const insert=(e:El,pos=screen.elements.length)=>{
+  if(pattern(e.overlay?.type||e.type))rememberUsed([e.overlay?.type||e.type])
   const next=screen.elements.slice()
   next.splice(pos,0,e);commitEls(next,typeName(e)+' 배치');choose(e.id);play(false);close();notify(screen.name+'에 추가했어요')
  }
  const attach=(target:El,overlay:El)=>{
   if(target.locked)return notify('잠긴 버튼이에요.')
+  rememberUsed([overlay.type])
   update({...target,overlay:overlayFor(overlay)},target.label+' → '+overlay.label+' 연결')
   choose(target.id);play(false);close();notify('연결했어요. 실행 모드에서 버튼을 눌러 보세요.')
  }
@@ -113,6 +116,7 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
   if(!e){setModal('swap');return}
   if(isPopup(e.type))return add(e)
   if(!force&&isButton(el)&&!isButton(e)&&el.action!=='demo'){setAsk(e);setModal('warn');setItem(undefined);return}
+  rememberUsed([e.type])
   update(replacement(el,e),typeName(el)+' → '+typeName(e)+' 교체')
   close();play(false);notify('같은 위치에서 교체했어요')
  }

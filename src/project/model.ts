@@ -1,6 +1,8 @@
 import type { Actor, DesignEvent, Project, Requirement, Surface, WebDesign, WebPage, WebSection, WebWidth } from '../types'
 import { uid, validProject } from '../data'
 import { combine, platforms } from '../intake/model'
+import { describePattern } from '../library/registry'
+import { styles } from '../visual'
 
 export const schemaVersion = 2
 const widths:Record<WebWidth, [number, number]> = {
@@ -12,7 +14,7 @@ function newPage(name:string, sections:Omit<WebSection,'id'>[], id=uid()):WebPag
 
 const writtenFeatures=(idea:string)=>Array.from(new Set(idea.split(/\n/).map(x=>x.trim())
   .filter(x=>/^[-*•]\s+/.test(x)).map(x=>x.slice(1).trim().slice(0,64)).filter(Boolean))).slice(0,6)
-function webIntro(p:Project){
+export function webIntro(p:Pick<Project,'idea'|'typedIdea'>){
   const lines=(p.typedIdea?.trim()||p.idea).split('\n').map(t=>t.trim())
   return lines.filter(l=>l&&!/^[#*•-]|^(?:웹사이트|앱|프로젝트|서비스)\s*(?:이름|명)\s*[:：]/.test(l))
 }
@@ -85,6 +87,7 @@ function buildGraph(p:Project):DesignEvent[]{
     add('app',s.id,e.id,e.action,allowed,e.target)
   }
   if(p.web)for(const page of p.web.pages)for(const s of page.sections){
+    if(s.pattern)add('web-ui',page.id,s.pattern.id,'demo',p.roles.map(r=>r.id))
     if(s.button||s.target)add('web',page.id,s.id,s.target?'navigate':'none',p.roles.map(r=>r.id),s.target)
   }
   return events
@@ -137,14 +140,25 @@ function checkWeb(web:WebDesign){
   for(const page of web.pages){
     if(typeof page.name!=='string'||!Array.isArray(page.sections)||page.sections.length>5000)fail('웹 페이지 구성이 올바르지 않아요.')
     for(const s of page.sections){
-      if(!s||!['hero','features','text','cta','footer'].includes(s.kind)||typeof s.title!=='string'||typeof s.body!=='string'
+      if(!s||!['hero','features','text','cta','footer','pattern'].includes(s.kind)||typeof s.title!=='string'||typeof s.body!=='string'
         ||(s.align!==undefined&&!['left','center'].includes(s.align))||(s.accent!==undefined&&(typeof s.accent!=='string'||!/^#[0-9a-f]{6}$/i.test(s.accent)))
         ||(s.button!==undefined&&typeof s.button!=='string')||(s.locked!==undefined&&typeof s.locked!=='boolean'))
           fail('웹 섹션의 내용 또는 스타일을 확인해 주세요.')
+      const el=s.pattern
+      if(s.kind==='pattern'){
+        if(!el||!describePattern(el.type)||el.action!=='demo'||typeof el.label!=='string'||
+          (el.variant!==undefined&&!styles.some(style=>style.name===el.variant))||
+          [el.placement,el.style?.motion].some(v=>v!==undefined&&typeof v!=='string')||
+          (el.style!==undefined&&(!object(el.style)||Object.keys(el.style).some(key=>!['motion','speed','scale'].includes(key))))||
+          (el.style?.speed!==undefined&&(!Number.isFinite(el.style.speed)||el.style.speed<=0||el.style.speed>10))||
+          (el.style?.scale!==undefined&&(!Number.isFinite(el.style.scale)||el.style.scale<25||el.style.scale>300)))
+          fail('실행할 수 없는 웹 UI 또는 잘못된 옵션이 있어요.')
+      }else if(el!==undefined)fail('웹 UI와 섹션의 종류가 일치하지 않아요.')
       if(s.target&&!web.pages.some(x=>x.id===s.target))fail('웹 섹션에 연결된 페이지가 없어요.')
     }
   }
   if(!unique(web.pages.flatMap(s=>s.sections)))fail('웹 섹션 번호가 중복됐어요.')
+  if(!unique(web.pages.flatMap(page=>page.sections.flatMap(s=>s.pattern?[s.pattern]:[]))))fail('웹 UI 번호가 없거나 중복됐어요.')
 }
 
 export function linkWarnings(p:Project):string[] {
@@ -162,7 +176,7 @@ export function linkWarnings(p:Project):string[] {
 
 export function readProject(raw:unknown):Project{
   if(!object(raw))fail('프로젝트 내용이 비어 있어요.')
-  if(!validProject(raw))throw new Error('프로젝트 형식과 화면·요소의 중복 번호를 확인해 주세요.')
+  if(!validProject(raw))throw new Error('프로젝트 형식과 화면·요소의 중복 번호를 확인해 주세요. UI PICK에서 내보낸 프로젝트 JSON을 선택해 주세요.')
   const p:Project=raw
   if(!p.id.trim()||typeof p.sample!=='boolean'||(p.schemaVersion!==undefined&&![1,2].includes(p.schemaVersion)))fail('지원하지 않는 프로젝트 버전이에요.')
   if(p.surface!==undefined&&!['app','web','both'].includes(p.surface))fail('제작 대상을 확인해 주세요.')

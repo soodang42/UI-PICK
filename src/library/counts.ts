@@ -53,9 +53,11 @@ function normalizeKeys(groups:string[]){
 }
 const layouts=normalizeKeys(layoutGroups)
 const patterns=normalizeKeys(patternGroups)
+export const structureKey=(id:string)=>layouts.get(id)??id
+export const behaviorKey=(id:string)=>patterns.get(structureKey(id))??structureKey(id)
 export function countCatalog(registry:{id:string}[]){
   const ids=new Set(registry.map(item=>item.id))
-  const distinct=new Set([...ids].map(id=>layouts.get(id)||id))
-  const families=new Set([...distinct].map(id=>patterns.get(id)||id))
+  const distinct=new Set([...ids].map(structureKey))
+  const families=new Set([...distinct].map(behaviorKey))
   return {registered:ids.size,structures:distinct.size,patterns:families.size}
 }

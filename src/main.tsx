@@ -14,6 +14,8 @@ import './base.css'
 import {Dialog,Home,Projects,Switch} from './Home'
 import Plan from './Plan'
 import Library from './library/Library'
+import {labelFor,pattern} from './Picker'
+import {describePattern} from './library/registry'
 import Compare from './library/Compare'
 import Simulation from './sim/Simulation'
 import Export from './export/Export'
@@ -89,13 +91,19 @@ function App(){
  const [dark,setDark]=useState(!!load('dark',false)),[motion,setMotion]=useState(!!load('motion',true))
  const [fav,setFav]=useState<string[]>(()=>{const a=load('favorites',[]);return Array.isArray(a)?a:[]})
  const [pending,setPending]=useState<El>()
+ const [replaceSection,setReplaceSection]=useState<string>()
+ const [focusSection,setFocusSection]=useState<string>()
  const [targets,setTargets]=useState<OS[]>(both),[files,setFiles]=useState<BriefFile[]>([])
  const resetBrief=()=>{setIdea('');setFiles([]);setTargets(both);setSurface('app')}
  const [idea,setIdea]=useState(''),[toast,setToast]=useState(''), [saved,setSaved]=useState(true)
  const [screen,setScreen]=useState(p.selectedScreen||'home'),[sel,setSel]=useState('')
  const undo=useRef<Project[]>([]),redo=useRef<Project[]>([]),toastTimer=useRef(0)
  const last=useRef({reason:'',at:0})
- const go=(to:View)=>{setToast('');setMenu(false);setModal('');setView(to);window.scrollTo(0,0)}
+ const go=(to:View,sectionId?:string)=>{
+  setReplaceSection(to==='library'?sectionId:undefined)
+  setFocusSection(to==='editor'?sectionId??replaceSection:undefined)
+  setToast('');setMenu(false);setModal('');setView(to);window.scrollTo(0,0)
+ }
  const notify=(message:string)=>{clearTimeout(toastTimer.current);setToast(message);toastTimer.current=window.setTimeout(()=>setToast(''),2600)}
  const toggleFav=(x:string)=>setFav(a=>a.includes(x)?a.filter(y=>y!==x):[...a,x])
  const open=(project:Project,to:View='editor')=>{
@@ -161,7 +169,8 @@ function App(){
   const prev=from.pop();if(!prev)return
   last.current={reason:'',at:0};to.push(p)
   const restored=normalizeProject({...prev,revision:(p.revision||1)+1,updated:Date.now()})
-  setScreen(restored.selectedScreen!);setSel('')
+  setScreen(restored.selectedScreen!)
+  if(restored.selectedScreen!==screen||!restored.screens.find(s=>s.id===screen)?.elements.some(el=>el.id===sel))setSel('')
   setList(l=>[restored,...l.filter(x=>x.id!==prev.id)])
   notify(forward?'다시 실행했어요':'변경을 되돌렸어요')
  }
@@ -169,11 +178,43 @@ function App(){
   setScreen(sid);setSel('');setList(l=>l.map(x=>x.id===p.id?normalizeProject({...x,selectedScreen:sid}):x))
  }
  const current=p?.screens.find(s=>s.id===screen)??p?.screens[0]
+ const webPage=p.web?.pages.find(page=>page.id===p.web?.selectedPage)
+ const replacing=webPage?.sections.find(s=>s.id===replaceSection)
+ function placeMany(items:El[]){
+  if(!items.length||items.some(el=>!pattern(el.type)))return
+  const additions=items.map(el=>({...el,id:uid()}))
+  if(webActive&&p.web&&webPage){
+   if(replaceSection&&(!replacing?.pattern||replacing.locked||items.length!==1))return notify('교체할 섹션과 잠금 상태를 확인해 주세요.')
+   const parts=additions.map(el=>({kind:'pattern' as const,id:uid(),title:pattern(el.type)!.name,body:'',pattern:el}))
+   const sections=webPage.sections.slice()
+   if(replacing?.pattern){
+    const old=pattern(replacing.pattern.type)
+    const keepLabel=old&&replacing.pattern.label!==labelFor(p,old)&&
+     describePattern(old.id)?.actions[0]===describePattern(parts[0].pattern.type)?.actions[0]
+    sections[sections.indexOf(replacing)]={...replacing,
+     title:replacing.title===old?.name?parts[0].title:replacing.title,
+     pattern:{...parts[0].pattern,id:replacing.pattern.id,
+      label:keepLabel?replacing.pattern.label:parts[0].pattern.label}}
+   }else{
+    const footer=sections.findIndex(section=>section.kind==='footer')
+    sections.splice(footer<0?sections.length:footer,0,...parts)
+   }
+   const pages=p.web.pages.map(page=>page===webPage?{...page,sections}:page)
+   const message=replacing?'웹 UI 교체':'웹 UI '+parts.length+'개 추가'
+   commit({...p,web:{...p.web,pages}},message)
+   go('editor',replacing?.id??parts[0].id);notify(message+' 완료')
+   return
+  }
+  const elements=additions.map(el=>isPopup(el.type)?{
+   id:el.id,type:'button',label:el.label+' 열기',action:'notify' as const,
+   overlay:{type:el.type,variant:el.variant,placement:el.placement,motion:el.style?.motion}
+  }:el)
+  commit({...p,screens:p.screens.map(s=>s.id===current.id?{...s,elements:[...s.elements,...elements]}:s)},additions.length===1?additions[0].label+' 추가':'UI 조합 '+additions.length+'개 추가')
+  setSel(additions[0].id);go('editor');notify(current.name+' 화면에 추가했어요')
+ }
  function place(el:El){
-  if(isPopup(el.type)){if(!list.length)open(starterPreview);setPending(el);go('editor');return}
-  const added={...el,id:uid()}
-  commit({...p,screens:p.screens.map(s=>s.id===current.id?{...s,elements:[...s.elements,added]}:s)},el.label+' 추가')
-  setSel(added.id);go('editor');notify(current.name+' 화면에 추가했어요')
+  if(!webActive&&isPopup(el.type)){if(!list.length)open(starterPreview);setPending(el);go('editor');return}
+  placeMany([el])
  }
  async function onImport(f:File){
   try{
@@ -221,12 +262,12 @@ function App(){
     </div>}
    </div></>}
    <nav className="u-nav" aria-label="메인 메뉴">
-    {isHome?<>{nav('home','새 프로젝트',Plus)}{nav('editor','편집기',PanelsTopLeft)}{!webActive&&nav('screens','앱 화면',Smartphone)}{!webActive&&nav('library','UI 라이브러리',LayoutGrid)}{nav('projects','내 프로젝트',FolderOpen)}</>:<>
+    {isHome?<>{nav('home','새 프로젝트',Plus)}{nav('editor','편집기',PanelsTopLeft)}{!webActive&&nav('screens','앱 화면',Smartphone)}{nav('library','UI 라이브러리',LayoutGrid)}{nav('projects','내 프로젝트',FolderOpen)}</>:<>
      {p.surface==='both'?<>
       <button className={!webActive&&view==='editor'?'on':''} onClick={()=>selectSurface('app')}><Smartphone size={17}/>앱 편집</button>
       <button className={webActive&&view==='editor'?'on':''} onClick={()=>selectSurface('web')}><Monitor size={17}/>웹 편집</button>
      </>:nav('editor',webActive?'웹 편집':'디자인 편집',webActive?Monitor:PanelsTopLeft)}
-     {webActive?<>{nav('projects','내 프로젝트',FolderOpen)}{nav('home','새 프로젝트',Plus)}</>:<>
+     {webActive?<>{nav('library','UI 라이브러리',LayoutGrid)}{nav('projects','내 프로젝트',FolderOpen)}</>:<>
       {nav('screens','앱 화면',Smartphone)}{nav('library',p.surface==='both'?'도감':'UI 라이브러리',LayoutGrid)}{nav('simulation','가상 테스트',Play)}
      </>}
     </>}
@@ -252,9 +293,9 @@ function App(){
     else{commit(next,all?'앱 화면 전체 연결':'앱 화면 디자인 적용');go('editor')}
     setScreen(next.selectedScreen!);setSel('');notify(all?'앱 화면을 연결했어요. 실행을 눌러 보세요.':'화면을 적용했어요.')
    }}/>}
-   {view==='library'&&<Library project={p} onApply={place} onCompare={()=>go('compare')} favorites={fav} onFavorite={toggleFav}/>}
+   {view==='library'&&<Library project={p} replacing={replacing?.pattern} onApply={place} onApplyMany={placeMany} onCompare={()=>go('compare')} favorites={fav} onFavorite={toggleFav}/>}
    {view==='compare'&&<Compare project={p} onBack={()=>go('library')} onApply={ux=>{commit({...p,ux},'취소 UX 변경');go('editor');page('records');setSel('cancel');notify('취소 동작을 적용했어요')}}/>}
-   {view==='editor'&&webActive&&<WebEditor p={p} commit={commit} go={go} notify={notify} canUndo={canUndo} canRedo={canRedo} revert={revert}/>}
+   {view==='editor'&&webActive&&<WebEditor p={p} commit={commit} go={go} focusSection={focusSection} notify={notify} canUndo={canUndo} canRedo={canRedo} revert={revert}/>}
    {view==='editor'&&!webActive&&<Editor pending={pending} clearPending={()=>setPending(undefined)} p={p} commit={commit} screen={current} page={page} sel={sel} select={setSel} canUndo={canUndo} canRedo={canRedo} revert={revert} favorites={fav} toggleFav={toggleFav} notify={notify} go={go}/>}
    {view==='simulation'&&<Simulation project={p} commit={commit} onLocate={(sid,eid)=>{page(sid);setSel(eid);back()}} onSample={()=>sample('pet',true)}/>}
    {view==='export'&&<Export project={p} onBack={back}/>}

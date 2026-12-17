@@ -140,7 +140,8 @@ function Buttons({id,label}:Props){
   // A custom label can be tied to another screen or a pending confirmation.
   // Only the library example owns its completion text.
   const completed=on&&!label
-  return <button className={'ld-btn ld-large '+(secondary?'ld-raised':completed?'ld-ok':'ld-primary')} disabled={busy} aria-busy={busy} onClick={()=>{
+  const accessibleLabel=label||(busy?'전송 중':completed?(secondary?'임시 저장됨':'완료'):secondary?'임시 저장':loading?'전송하기':'다음 단계')
+  return <button aria-label={accessibleLabel} className={'ld-btn ld-large '+(secondary?'ld-raised':completed?'ld-ok':'ld-primary')} disabled={busy} aria-busy={busy} onClick={()=>{
     if(loading&&!on)setBusy(true)
     else setOn(!on)
   }}><span role="status" key={String(on)}>{busy?<><LoaderCircle className="ld-spin"/>{label||'전송 중'}</>:completed?<><Check/>{secondary?'임시 저장됨':'완료'}</>:
