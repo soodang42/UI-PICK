@@ -42,6 +42,22 @@
 .sk-focus .fl-bar>.bf-trigger{width:auto}
 .u-bar .u-export{background:var(--soft);color:var(--blue);border:1px solid color-mix(in srgb,var(--blue) 13%,transparent);box-shadow:none}
 .u-bar .u-export:hover{background:var(--blue);color:#fff}
+.u-bar.working .u-menu-wrap,.u-bar.working .u-top-name{min-width:0}
+.u-bar.working .u-current>svg{flex:none}
+.u-bar.working .u-util,.u-bar.working .u-brand{flex:none}
+.sk-studio.sk-focus[hidden]{display:none}
+.sk-focus .fl-board{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+.sk-focus .fl-card{scroll-margin-block:18px calc(70px + env(safe-area-inset-bottom))}
+.sk-focus .fl-card[data-highlight=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue),0 6px 22px #285aff21}
+.sk-focus .fl-card[data-highlight=true] .fl-title{background:var(--soft);border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.sk-focus .sk-find input{min-width:0;width:0}
+.sk-focus .sk-find button{min-height:34px;display:grid;place-items:center;width:28px;color:var(--muted)}
+.sk-focus .sk-find:focus-within{border-color:var(--blue)}
+.sk-quick{flex:none;display:flex;justify-content:center;gap:10px;padding:5px 12px calc(5px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
+.sk-quick button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;max-width:172px;font-size:13px;font-weight:620;min-height:38px;border-radius:9px}
+.sk-quick button:hover,.sk-quick button:last-child{color:var(--blue);background:var(--soft)}
+.u-screen:has(.sk-studio[data-view=overview]:not([hidden]) .sk-quick)+.u-toast{top:calc(var(--head) + 12px);bottom:auto}
+@media(max-width:379px){.u-bar.working{gap:5px}.u-bar.working .u-brand span{display:none}.u-bar.working .u-menu{left:-34px}.u-bar.working .u-top-name{max-width:34vw}}
 @media(hover:none){.sk-focus .fl-card .sk-scape:hover>span{opacity:0}}
 @media(max-width:580px){
  .sk-mobile-options{display:flex;justify-content:center;gap:5px;margin:0 auto 12px}
@@ -80,7 +96,7 @@
 @media(max-width:1059px){.sk-focus .fl-grid{--z:.49}}
 @media(max-width:850px){.sk-focus .fl-tools{gap:0;padding-inline:5px}.fl-tools .fl-looks{padding-inline:4px}.fl-tools .fl-edit{padding-inline:7px}}
 @media(max-width:725px){
- .sk-focus .fl-board{padding:20px 22px 42px 14px}
+ .sk-focus .fl-board{padding:20px 22px calc(70px + env(safe-area-inset-bottom)) 14px}
  .sk-focus .fl-head{gap:14px;margin-bottom:13px}
  .sk-focus .fl-head h1{font-size:24px}
  .sk-focus .fl-head h1 span{font-size:12px}

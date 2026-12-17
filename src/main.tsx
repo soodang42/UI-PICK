@@ -98,6 +98,7 @@ function App(){
  const starterPreview=useMemo(()=>emptyDesign(targets,surface),[targets,surface])
  const p=list.find(x=>x.id===id)??list[0]??starterPreview
  const webActive=p.activeSurface==='web'
+ const [exportFrom,setExportFrom]=useState<View>('editor')
  const [view,setView]=useState<View>(init.active?'editor':'home')
  const [modal,setModal]=useState(''),[menu,setMenu]=useState(false)
  const [dark,setDark]=useState(!!load('dark',false)),[motion,setMotion]=useState(!!load('motion',true))
@@ -111,7 +112,9 @@ function App(){
  const undo=useRef<Project[]>([]),redo=useRef<Project[]>([]),toastTimer=useRef(0)
  const last=useRef({reason:'',at:0})
  const go=(to:View,sectionId?:string)=>{
-  setReplaceSection(to==='library'?sectionId:undefined)
+  if(to==='export'&&view!=='export')setExportFrom(view)
+  // A round trip to Export must not change a replacement into an insertion.
+  if(to!=='export')setReplaceSection(to==='library'?(sectionId??(view==='export'?replaceSection:undefined)):undefined)
   setFocusSection(to==='editor'?sectionId??replaceSection:undefined)
   setToast('');setMenu(false);setModal('');setView(to);window.scrollTo(0,0)
  }
@@ -119,8 +122,8 @@ function App(){
  const toggleFav=(x:string)=>setFav(a=>a.includes(x)?a.filter(y=>y!==x):[...a,x])
  const open=(project:Project,to:View='editor')=>{
   const x=normalizeProject(project)
-  undo.current=[];redo.current=[];last.current={reason:'',at:0}
-  resetBrief();setPending(undefined);setId(x.id);setScreen(x.selectedScreen||x.screens[0].id);setSel('')
+  if(project!==p){undo.current=[];redo.current=[];last.current={reason:'',at:0}}
+  setPending(undefined);setId(x.id);setScreen(x.selectedScreen||x.screens[0].id);setSel('')
   setList(l=>[x,...l.filter(y=>y.id!==x.id)]);go(to)
  }
  const removeProject=(x:Project)=>{
@@ -129,13 +132,21 @@ function App(){
    const first=next[0]
    undo.current=[];redo.current=[];last.current={reason:'',at:0}
    setId(first?.id||'');setScreen(first?.selectedScreen||first?.screens[0].id||'home');setSel('')
-   setPending(undefined);resetBrief()
+   setPending(undefined)
   }
-  setList(next);notify('프로젝트를 삭제했어요')
+  setList(next)
+ }
+ const restoreProject=(x:Project)=>{
+  if(list.some(y=>y.id===x.id))return
+  if(!list.length){
+   setId(x.id);setScreen(x.selectedScreen||x.screens[0].id);setSel('')
+  }
+  setList(items=>[...items,x])
+  notify('프로젝트를 복원했어요')
  }
  const sample=(k:Kind,sim=false)=>{
-  const target=sim?'app':surface
-  const base=withTargets(makeProject(ideas[k],true),targets)
+  const target=sim?'app':view==='home'?surface:p.surface||'app'
+  const base=withTargets(makeProject(ideas[k],true),view==='home'?targets:platforms(p))
   open(newDesign(target==='web'?base:summarize(generateFlow(base)),target),sim?'simulation':'editor')
  }
  const blank=()=>{
@@ -147,18 +158,22 @@ function App(){
   open(startDesign(fresh,x.surface||'app'))
  }
  const rename=(x:Project,name:string)=>{
+  if(x.id===p.id){
+   commit({...x,name},'프로젝트 이름 변경')
+   return notify('프로젝트 이름을 변경했어요')
+  }
   const next=normalizeProject(summarize({...x,name,updated:Date.now(),revision:(x.revision||1)+1}))
   setList(l=>l.map(y=>y.id===x.id?next:y))
-  if(x.id===id){undo.current=[];redo.current=[]}
   notify('프로젝트 이름을 변경했어요')
  }
  const design=()=>{
   const fields=sourceFields(idea,files)
   const base=withTargets({...makeProject(fields.idea),...fields},targets)
   open(newDesign(surface==='web'?base:summarize(generateFlow(base,suited(base))),surface),'loading')
+  resetBrief()
  }
  const selectSurface=(target:'app'|'web')=>{
-  if(!list.length||p.surface!=='both')return
+  if(!list.length||p.surface!=='both'||(view==='editor'&&p.activeSurface===target))return
   setList(l=>l.map(x=>x.id===p.id?{...x,activeSurface:target}:x))
   setSel('');setPending(undefined);go('editor')
  }
@@ -271,14 +286,15 @@ function App(){
  const isHome=view==='home'||view==='projects'||view==='loading'||(!list.length&&['compare','library','screens'].includes(view))
  const nav=(v:View,title:string,I:any)=><button key={v} className={view===v||v==='screens'&&view==='pick'||v==='editor'&&view==='styles'||v==='library'&&view==='compare'?'on':''} onClick={()=>{if(v==='editor'&&!list.length)blank();else go(v)}}><I size={17}/>{title}</button>
  const back=()=>go('editor')
+ const contentView=view==='export'?exportFrom:view
  const canUndo=undo.current.length>0,canRedo=redo.current.length>0
  return <>
   <header className={'u-bar'+(!isHome?' working':'')}>
    <button onClick={()=>go('home')} aria-label="UI PICK 홈"><Brand/></button>
    {!isHome&&<><span className="u-line"/><div className="u-menu-wrap">
-    <button className="u-current" onClick={()=>setMenu(!menu)} aria-expanded={menu}><span className="u-top-name">{p.name}</span><ChevronDown size={15}/></button>
+    <button className="u-current" title={p.name+' · 프로젝트 메뉴'} onClick={()=>setMenu(!menu)} aria-expanded={menu}><span className="u-top-name">{p.name}</span><ChevronDown size={15}/></button>
     {menu&&<div className="u-menu">
-     <button onClick={()=>{resetBrief();go('home')}}><Plus/>새 프로젝트</button><button onClick={()=>go('projects')}><FolderOpen/>내 프로젝트</button>
+     <button onClick={()=>go('home')}><Plus/>새 프로젝트</button><button onClick={()=>go('projects')}><FolderOpen/>내 프로젝트</button>
      {webActive?<button onClick={()=>{setMenu(false);setModal('web-brief')}}><ClipboardList/>기획 원문과 첨부</button>:<button onClick={()=>go('plan')}><ClipboardList/>기획 및 운영 규칙</button>}
      <h4>샘플로 새로 시작</h4>
      {samples.map(k=><button key={k} onClick={()=>sample(k)}><img src={art(k)} alt=""/>{content[k].title}</button>)}
@@ -300,16 +316,16 @@ function App(){
     {!isHome&&<span className="u-save" title="현재 브라우저에만 저장됩니다"><CloudCheck size={16}/>{saved?'이 기기에 저장됨':'임시 작업'}</span>}
     <button className="icon-btn" title={dark?'라이트 모드':'다크 모드'} onClick={()=>setDark(!dark)}>{dark?<Sun size={19}/>:<Moon size={19}/>}</button>
     <button className="icon-btn u-settings" title="설정" onClick={()=>setModal('settings')}><Settings2 size={19}/></button>
-    {!isHome&&<button className="btn primary u-export" onClick={()=>go(view==='export'?'editor':'export')}>{view==='export'?<><ArrowLeft size={16}/>편집기로</>:<><FileCode2 size={17}/>내보내기</>}</button>}
+    {!isHome&&<button className="btn primary u-export" onClick={()=>go(view==='export'?exportFrom:'export')}>{view==='export'?<><ArrowLeft size={16}/>{exportFrom==='editor'?'편집기로':'돌아가기'}</>:<><FileCode2 size={17}/>내보내기</>}</button>}
    </div>
   </header>
-  <div key={view+(list.length?p.id:'')} className="u-screen" onClickCapture={()=>{if(toast)setToast('')}}>
+  <div key={contentView+(contentView!=='projects'&&list.length?p.id:'')} className="u-screen" onClickCapture={()=>{if(toast)setToast('')}}>
    {view==='home'&&<Home surface={surface} setSurface={setSurface} files={files} setFiles={setFiles} targets={targets} setTargets={setTargets} blank={blank} start={design} sample={sample} projects={list.filter(x=>x.history.length||!x.sample)} open={x=>open(x)} all={()=>go('projects')} idea={idea} setIdea={setIdea}/>}
-   {view==='projects'&&<Projects projects={list} rename={rename} open={x=>open(x)} copy={x=>open(summarize({...x,id:uid(),revision:1,name:x.name+' 사본',updated:Date.now()}))} remove={removeProject} reset={resetProject} onImport={onImport} onNew={()=>{resetBrief();go('home')}}/>}
+   {view==='projects'&&<Projects projects={list} rename={rename} open={x=>open(x)} copy={x=>open(summarize({...x,id:uid(),revision:1,name:x.name+' 사본',updated:Date.now()}))} remove={removeProject} restore={restoreProject} reset={resetProject} onImport={onImport} onNew={()=>go('home')}/>}
    {view==='loading'&&<div className="u-load" role="status"><img src={art('other')} alt=""/><h2>{p.surface==='web'?'웹사이트를 만들고 있어요':p.surface==='both'?'앱과 웹사이트를 만들고 있어요':'앱 화면을 만들고 있어요'}</h2><span className="u-sub">이 기기에서 만드는 미리보기</span><i className="u-load-line"/></div>}
    {view==='plan'&&<Plan project={p} commit={commit} onNext={()=>go('styles')} onBack={()=>{setIdea(originalText(p));setFiles(p.attachments||[]);setTargets(platforms(p));setSurface(p.surface||'app');go('home')}}/>}
    {view==='styles'&&<Styles p={p} commit={commit} onClose={back}/>}
-   {(view==='screens'||view==='pick')&&<Studio p={p} mode={view} update={commit} undo={()=>revert()} redo={()=>revert(true)} canUndo={canUndo} canRedo={canRedo} back={()=>go(list.length?'editor':'home')} edit={id=>{if(!list.length)open({...p,selectedScreen:id});else{page(id);go('editor')}}} use={(next,all)=>{
+   {(contentView==='screens'||contentView==='pick')&&<Studio p={p} hidden={view==='export'} notify={notify} mode={contentView} update={commit} undo={()=>revert()} redo={()=>revert(true)} canUndo={canUndo} canRedo={canRedo} back={()=>go(list.length?'editor':'home')} edit={id=>{if(!list.length)open({...p,selectedScreen:id});else{page(id);go('editor')}}} use={(next,all)=>{
     if(!list.length)open(summarize(next))
     else{commit(next,all?'앱 화면 전체 연결':'앱 화면 디자인 적용');go('editor')}
     setScreen(next.selectedScreen!);setSel('');notify(all?'앱 화면을 연결했어요. 실행을 눌러 보세요.':'화면을 적용했어요.')
@@ -319,7 +335,7 @@ function App(){
    {view==='editor'&&webActive&&<WebEditor p={p} commit={commit} go={go} focusSection={focusSection} notify={notify} canUndo={canUndo} canRedo={canRedo} revert={revert}/>}
    {view==='editor'&&!webActive&&<Editor pending={pending} clearPending={()=>setPending(undefined)} p={p} commit={commit} screen={current} page={page} sel={sel} select={setSel} canUndo={canUndo} canRedo={canRedo} revert={revert} favorites={fav} toggleFav={toggleFav} notify={notify} go={go}/>}
    {view==='simulation'&&<Simulation project={p} commit={commit} onLocate={(sid,eid)=>{page(sid);setSel(eid);back()}} onSample={()=>sample('pet',true)}/>}
-   {view==='export'&&<Export project={p} onBack={back}/>}
+   {view==='export'&&<Export project={p} onBack={()=>go(exportFrom)}/>}
   </div>
   {toast&&<div role="status" className="u-toast"><CheckCircle2 size={18}/>{toast}</div>}
   {modal==='web-brief'&&<WebBrief p={p} close={()=>setModal('')} save={next=>{commit(next,'기획 자료 변경');setModal('');notify('기획 자료를 저장했어요')}}/>}
@@ -327,7 +343,7 @@ function App(){
     <p>UI PICK은 오프라인 시연판이에요. 추천과 기획, 진단에는 샘플 데이터와 로컬 규칙을 사용해요. 외부 AI로 내용을 전송하지 않아요.</p>
     <div className="u-row"><strong>다크 모드</strong><Switch label="다크 모드" checked={dark} onChange={()=>setDark(!dark)}/></div>
     <div className="u-row"><strong>화면 애니메이션</strong><Switch label="화면 애니메이션" checked={motion} onChange={()=>setMotion(!motion)}/></div>
-    <div className="u-row"><div><strong>{saved?'브라우저에 자동 저장 중':'현재 창에서만 작업 중'}</strong><p>파일을 옮기거나 브라우저 데이터를 지우기 전, 내보내기에서 JSON을 보관하세요.</p></div></div>
+    <div className="u-row"><div><strong>{saved?'브라우저에 자동 저장 중':'현재 창에서만 작업 중'}</strong><p>다른 기기에서 이어서 작업하려면 ‘내보내기’에서 ‘다시 편집할 파일 저장’을 선택하세요.</p></div></div>
     {list.length>0&&<details className="u-check"><summary>설계 버전 {p.revision} · 연결 확인 {linkWarnings(p).length}건</summary>
      {linkWarnings(p).map((x,i)=><p key={i}>{x}</p>)}<p>요구사항 {p.requirements?.length}개 · 연결 동작 {p.graph?.length}개</p>
     </details>}

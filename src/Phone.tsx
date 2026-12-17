@@ -3,7 +3,7 @@ import type {PartEditor} from './screens/cards/partNames'
 import {businessSelection} from './screens/business'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import type {CSSProperties} from 'react'
-import {BatteryFull,Wifi,Signal, PawPrint, BookOpen, GraduationCap, Coffee, Compass, CalendarDays, Heart, Check, ArrowRight, ChevronRight, Star, Clock3, Plus, Bell, ChevronLeft, MapPin, Sparkles} from 'lucide-react'
+import {BatteryFull,Wifi,Signal, PawPrint, BookOpen, GraduationCap, Coffee, Compass, CalendarDays, Heart, Check, ArrowRight, ChevronRight, Star, Clock3, Plus, Bell, ChevronLeft, MapPin, Sparkles, Lock} from 'lucide-react'
 import type {Actor, El, Project, Screen} from './types'
 import {art,palette} from './visual'
 import {content,starter} from './data'
@@ -167,7 +167,7 @@ export function Phone({parts,p,free,onPosition,onBook,trial,ghost,screen,mode='s
    <div className="ph-stats"><b>9:41</b><i/><span><Signal size={14} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={19}/></span></div>
    {!scene&&<div className="ph-nav">{(screen.id!=='home'||inKit)&&actor!=='admin'?<button aria-label="처음 화면" onClick={()=>onPage?.(screen.id==='home'&&inKit?'app-feed':'home')}><ChevronLeft size={19}/></button>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'?p.name:screen.name}</b>
      {live&&screen.id==='home'?<button aria-label="관심 표시" onClick={()=>{setSaved(!saved);setInfo(saved?'관심 표시를 해제했어요.':'관심 목록에 추가했어요.')}}><Heart size={19} fill={saved?'currentColor':'none'}/></button>:<Sparkles size={18}/>}</div>}
-   <div key={screen.id} data-live={live} ref={body} className="ph-scroll" data-dragging={!!drag} onDragOver={e=>{if(edit)e.preventDefault()}} onDrop={e=>{e.preventDefault();onMove?.(e.dataTransfer.getData('text/plain'),screen.elements.length);setHover(-1)}}>
+   <div key={screen.id} data-live={live} ref={body} className="ph-scroll" data-dragging={!!drag} onClick={e=>{if(edit&&selected&&e.target===e.currentTarget)onSelect?.('')}} onDragOver={e=>{if(edit)e.preventDefault()}} onDrop={e=>{e.preventDefault();onMove?.(e.dataTransfer.getData('text/plain'),screen.elements.length);setHover(-1)}}>
     {trial&&trial!=='기본'&&trial!=='글자 확대'&&trial!=='긴 한글'&&<div className="ph-trial" role="status">{{'빈 결과':'표시할 항목이 없습니다.','로딩':'불러오는 중…','입력 오류':'필수 정보를 입력해 주세요.','성공':'저장했어요.','품절':'마감 · 남은 수량 0','비활성화':'지금은 신청할 수 없어요.'}[trial]}</div>}
     {trial!=='빈 결과'&&trial!=='로딩'&&screen.elements.map((original,i)=>{
      const el=resize?.id===original.id?resize:original
@@ -182,14 +182,25 @@ export function Phone({parts,p,free,onPosition,onBook,trial,ghost,screen,mode='s
        e.preventDefault();onSelect?.(el.id)
        const startX=e.clientX,startY=e.clientY,scale=e.currentTarget.getBoundingClientRect().width/e.currentTarget.offsetWidth
        const xy=(ev:PointerEvent)=>({id:el.id,x:Math.max(-130,Math.min(130,Math.round((el.style?.x||0)+(ev.clientX-startX)/scale))),y:Math.max(i===0?0:-300,Math.min(1200,Math.round((el.style?.y||0)+(ev.clientY-startY)/scale+b.scrollTop-initialScroll)))})
+       const pointerId=e.pointerId,threshold=e.pointerType==='touch'?6:4
+       let moving=false
        const move=(ev:PointerEvent)=>{
+        if(ev.pointerId!==pointerId)return
+        if(!moving&&Math.hypot(ev.clientX-startX,ev.clientY-startY)<threshold)return
+        moving=true
         const rect=b.getBoundingClientRect()
         if(ev.clientY>rect.bottom-24&&ev.clientY>startY)b.scrollTop+=7
         if(ev.clientY<rect.top+24&&ev.clientY<startY)b.scrollTop-=7
         setDrag(xy(ev))
        }
        const clearDrag=()=>{setDrag(undefined);window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',done);window.removeEventListener('pointercancel',clearDrag)}
-       const done=(ev:PointerEvent)=>{const {x,y}=xy(ev);clearDrag();if(ev.clientX!==startX||ev.clientY!==startY)onPosition?.({...el,zone:'body',style:{...el.style,x,y}})}
+       const done=(ev:PointerEvent)=>{
+        if(ev.pointerId!==pointerId)return
+        clearDrag()
+        if(!moving)return
+        const {x,y}=xy(ev)
+        if(x!==(el.style?.x||0)||y!==(el.style?.y||0))onPosition?.({...el,zone:'body',style:{...el.style,x,y}})
+       }
        window.addEventListener('pointercancel',clearDrag)
        window.addEventListener('pointermove',move);window.addEventListener('pointerup',done)
       }}
@@ -209,6 +220,7 @@ export function Phone({parts,p,free,onPosition,onBook,trial,ghost,screen,mode='s
       onClick={()=>{if(edit)onSelect?.(el.id);if(live&&!['link','button'].includes(el.type)&&!['none','demo'].includes(el.action))act(el)}}
       onKeyDown={e=>{if(edit&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onSelect?.(el.id)}}}>
       <div inert={!live&&!partEdit(el)} key={el.style?.motion} className="pn-content" data-forced={!!el.style?.boxH} style={{zoom:size,height:el.style?.boxH?el.style.boxH/size:undefined}}>{render(trial==='긴 한글'?{...el,label:el.label+' · 아주 길게 적은 부가 설명입니다'}:el)}</div>{edit&&el.overlay&&<span className='ph-badge' title='팝업 연결됨'>↗</span>}
+      {edit&&el.locked&&<span className="ph-lock" title="잠김"><Lock size={12}/></span>}
       {edit&&selected===el.id&&!el.locked&&!ghost&&!partEdit(el)?.active&&<>
        {['width','boxH','scale'].map((axis,n)=><button key={axis} type="button" tabIndex={-1} className={'pn-handle pn-'+axis} aria-label={['너비 조절','높이 조절','크기 조절'][n]} title={['너비 조절','높이 조절','비율 조절'][n]} onPointerDown={ev=>startResize(ev,el,axis)} onDragStart={ev=>{ev.stopPropagation();ev.preventDefault()}} onClick={e=>e.stopPropagation()}/>)}
        {resize?.id===el.id&&<span className="pn-dims">{Math.round(width)}% 너비 · {Math.round(size*100)}% 배율{el.style?.boxH?' · '+el.style.boxH+'px':''}</span>}

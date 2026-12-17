@@ -116,7 +116,7 @@ const fileActions={
  rename:{title:'이름 변경',icon:Pencil,submit:'저장',message:''},
  copy:{title:'사본 만들기',icon:Copy,submit:'사본 만들기',message:'현재 상태를 복사해 새 프로젝트로 엽니다. 원본은 그대로 유지돼요.'},
  reset:{title:'초기 상태 복원',icon:RotateCcw,submit:'복원',message:'편집한 내용을 초기화하고 원래 아이디어로 다시 시작합니다. 이 작업은 되돌릴 수 없어요.'},
- remove:{title:'삭제',icon:Trash2,submit:'삭제',message:'이 브라우저에 저장된 프로젝트를 삭제합니다. 이 작업은 되돌릴 수 없어요.'},
+ remove:{title:'삭제',icon:Trash2,submit:'삭제',message:'이 브라우저에서 삭제해요. 내 프로젝트를 나가기 전까지 마지막으로 삭제한 작업을 되돌릴 수 있어요.'},
 }
 type ProjectAction=keyof typeof fileActions
 type ProjectOp=(p:Project)=>void
@@ -126,13 +126,15 @@ type ProjectsProps={
  rename:(p:Project,name:string)=>void
  copy:ProjectOp
  remove:ProjectOp
+ restore:ProjectOp
  reset:ProjectOp
  onImport:(f:File)=>void
  onNew:()=>void
 }
 
-export function Projects({projects,open,rename,copy,remove,reset,onImport,onNew}:ProjectsProps){
+export function Projects({projects,open,rename,copy,remove,restore,reset,onImport,onNew}:ProjectsProps){
  const input=useRef<HTMLInputElement>(null)
+ const [removed,remember]=useState<Project>()
  const [confirm,setConfirm]=useState<{project:Project;action:ProjectAction}|null>(null)
  const [name,setName]=useState('')
  const pending=confirm&&fileActions[confirm.action]
@@ -143,7 +145,10 @@ export function Projects({projects,open,rename,copy,remove,reset,onImport,onNew}
   if(action==='rename'){
    if(!name.trim()||name.trim()===project.name)return
    rename(project,name.trim())
-  }else ({copy,reset,remove})[action](project)
+  }else if(action==='remove'){
+   remember(project)
+   remove(project)
+  }else ({copy,reset})[action](project)
   close()
  }
  return <main className="home-files">
@@ -151,10 +156,14 @@ export function Projects({projects,open,rename,copy,remove,reset,onImport,onNew}
    <div><h1>내 프로젝트</h1><p className="u-sub">이 브라우저에 자동 저장한 작업을 이어서 편집하세요.</p></div>
    <div className="u-flex">
     <input hidden ref={input} type="file" accept=".json" aria-label="프로젝트 JSON 선택" onChange={e=>{const f=e.target.files?.[0];if(f)onImport(f);e.target.value=''}}/>
-    <button className="btn" onClick={()=>input.current?.click()}><Upload size={16}/>JSON 불러오기</button>
+    <button className="btn" title="내보내기에서 저장한 프로젝트 파일(.json)" onClick={()=>input.current?.click()}><Upload size={16}/>파일 불러오기</button>
     <button className="btn primary" onClick={onNew}><Plus size={18}/>새 프로젝트</button>
    </div>
   </header>
+  {removed&&<div className="home-recover" role="status">
+   <span><b>{removed.name}</b> 삭제됨</span>
+   <button onClick={()=>{restore(removed);remember(undefined)}}><RotateCcw size={15}/>삭제 되돌리기</button>
+  </div>}
   <div className="home-files-list">
    {!!projects.length&&<div className="home-files-summary"><strong>전체 프로젝트 <b>{projects.length}</b></strong>최근 수정순</div>}
    {projects.length?recentFirst(projects).map(p=>
@@ -171,7 +180,7 @@ export function Projects({projects,open,rename,copy,remove,reset,onImport,onNew}
    ):<div className="home-empty">
     <img width={78} src={art('other')} alt=""/>
     <h2>새 프로젝트를 시작해 보세요</h2>
-    <p className="u-sub">아이디어를 입력하거나 저장해 둔 JSON을 불러올 수 있어요.</p>
+    <p className="u-sub">아이디어를 입력하거나 저장해 둔 프로젝트 파일(.json)을 불러오세요.</p>
     <button className="btn primary" onClick={onNew}>아이디어 입력하기<ArrowRight size={17}/></button>
    </div>}
   </div>

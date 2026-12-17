@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict'
+import {pathToFileURL} from 'node:url'
+import {chromium} from 'playwright'
+
+const url=pathToFileURL(process.argv[2]||'dist/index.html').href
+const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome'})
+try{
+ for(const width of [1280,390,320]){
+  const touch=width<540
+  const page=await browser.newPage({viewport:{width,height:width===320?665:790},offline:true,hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('request',r=>{if(/^https?:/i.test(r.url()))errors.push(r.url())})
+  page.setDefaultTimeout(7500)
+  const q=s=>page.locator(s)
+  const hit=el=>touch?el.tap():el.click()
+  const press=(name,root=page)=>hit(root.getByRole('button',{name,exact:true}))
+  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0])
+  const settle=()=>page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok()))))
+  const shot=async name=>{
+   await settle()
+   await page.screenshot({path:'.local/qa/journey-'+width+'-'+name+'.png',animations:'disabled'})
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' overflow')
+  }
+  const remove=async()=>{
+   await hit(q('.home-files-list [title="삭제"]').first())
+   await press('삭제',q('dialog'))
+  }
+  try{
+   await page.goto(url)
+   const idea='운동하고 기록을 나누는 달력 앱과 웹사이트'
+   const text=page.getByLabel('서비스 아이디어')
+   await press('앱 + 웹')
+   await text.fill(idea)
+   await page.getByLabel('사용할 휴대폰').selectOption('Android')
+   await page.getByLabel('기획 파일 선택').setInputFiles({name:'기획.md',mimeType:'text/plain',buffer:Buffer.from('운동 기록과 통계')})
+   await q('.ip-file').waitFor()
+   await hit(q('.home-sample.art-pet'))
+   await q('.editor').waitFor()
+   await hit(q('.ed-stage [data-element=hero]'))
+   if(touch)await press('추천 UI')
+   await hit(q('.sub-choice[data-alt=pro-studio]'))
+   await press('UI PICK 홈')
+   await hit(q('.home-recent-item').first())
+   await q('.ed-toolbar').waitFor()
+   assert.ok(await q('.ed-toolbar [title="실행 취소"]').isEnabled())
+   await press('UI PICK 홈')
+   assert.equal(await text.inputValue(),idea)
+   assert.equal(await q('.ip-surfaces [data-surface=both]').getAttribute('aria-pressed'),'true')
+   assert.equal(await page.getByLabel('사용할 휴대폰').inputValue(),'Android')
+   assert.equal(await q('.ip-file').count(),1)
+   await press('디자인 시작')
+   await q('.fl-grid').waitFor()
+   await shot('overview')
+   await press('화면 추가')
+   const last=q('.sk-sample').last()
+   await hit(last)
+   await q('.sk-variants').waitFor()
+   await hit(q('.sk-back'))
+   await settle()
+   const tail=await last.boundingBox()
+   assert.ok(tail.y<page.viewportSize().height&&tail.y+tail.height>110,'Return to the same row')
+   await press('화면 검색으로')
+   const search=page.getByLabel('화면 검색',{exact:true})
+   await search.fill('존재하지않는검색어')
+   assert.equal(await q('.sk-sample').count(),0)
+   await press('화면 검색어 지우기')
+   assert.equal(await q('.sk-sample').count(),41)
+   await press('직접 만들기',q('.sk-head'))
+   await page.getByLabel('새 화면 이름').fill('운동 친구 찾기')
+   await press('흐름에 추가')
+   const id=(await state()).journey.at(-1)
+   const added=q('[data-page="'+id+'"]')
+   await added.waitFor()
+   await shot('added')
+   assert.ok(await added.evaluate(el=>{
+    const card=el.getBoundingClientRect(),panel=el.closest('.sk-body').getBoundingClientRect()
+    return card.top>=panel.top&&card.bottom<=panel.bottom+1
+   }),'The entire added card should fit above the quick actions')
+   assert.ok(await added.locator('.fl-edit').evaluate(el=>{
+    const {x,y,width,height}=el.getBoundingClientRect()
+    return el.contains(document.elementFromPoint(x+width/2,y+height/2))
+   }),'Newly added card should be editable without scrolling')
+   const top=()=>q('.sk-body').evaluate(el=>el.scrollTop)
+   const offset=await top()
+   await press('내보내기')
+   await press('이전 단계로')
+   await settle()
+   assert.ok(Math.abs(await top()-offset)<2,'Restore board scroll position')
+   if(await q('.sk-quick').isVisible())await press('화면 목록 맨 위로')
+   await hit(q('[data-page=app-feed] .fl-plus'))
+   await hit(q('.sk-sample[data-scene=splash]'))
+   await hit(q('.sk-apply'))
+   const {journey}=await state()
+   assert.equal(journey[journey.indexOf('app-feed')+1],'app-splash')
+   assert.equal(journey.filter(id=>id==='app-splash').length,1)
+   if(!touch){
+    await page.keyboard.press('Control+z')
+    assert.equal((await state()).journey[0],'app-splash')
+    await page.keyboard.press('Control+Shift+z')
+    assert.deepEqual((await state()).journey,journey)
+   }
+   await hit(q('[data-page=app-splash] .fl-looks'))
+   await hit(q(touch?'.sk-mobile-options button':'.sk-choose').nth(2))
+   await press('내보내기')
+   await press('돌아가기',q('.u-bar'))
+   assert.equal(await q('.sk-card.chosen').getAttribute('data-v'),'2')
+   await hit(q('.u-current'))
+   await press('내 프로젝트',q('.u-menu'))
+   await remove()
+   const lastProject=await state()
+   await remove()
+   await q('.home-empty').waitFor()
+   await shot('deleted')
+   await press('삭제 되돌리기')
+   await q('.home-file-row').waitFor()
+   assert.equal((await state()).id,lastProject.id)
+   await page.reload()
+   await q('.editor').waitFor()
+   assert.equal((await state()).id,lastProject.id)
+   assert.deepEqual(errors,[])
+   console.log('PASS project journey',width,'draft, undo, gallery, insertion, export, recovery')
+  }catch(e){await page.screenshot({path:'.local/qa/journey-failure.png'});throw e}
+  finally{await page.close()}
+ }
+}finally{await browser.close()}

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {createPortal} from 'react-dom'
 import type { El, Project } from '../types'
 import { ArrowUpRight, Bookmark, Check, ChevronRight, CircleAlert, CircleDashed, CircleMinus, CirclePlus, Columns2, Component, Compass, Hand, Keyboard, Layers, List, MessageSquare, MousePointerClick, Plus, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react'
-import { ArrowLeftRight, Clock3, FolderHeart, Monitor, Smartphone, Trash2 } from 'lucide-react'
+import { ArrowLeftRight, ArrowUp, ChevronLeft, Clock3, FolderHeart, Monitor, Palette, Smartphone, Trash2 } from 'lucide-react'
 import {categories,items,specs,type Pattern} from './catalog'
 import {easyName} from './directory'
 import {describePattern,searchCatalog} from './search'
@@ -61,22 +61,36 @@ type DetailProps={
   item:Pattern;options:Options;change:(options:Options)=>void;onClose:()=>void;onApply:()=>void
   saved:boolean;toggle:()=>void;project:Project;reason?:string;replacing?:El
   related:Pattern[];explore:(item:Pattern)=>void
+  back?:()=>void; selected:boolean; full:boolean; compare:()=>void
 }
-function Details({item,options,change,onClose,onApply,saved,toggle,project,reason,replacing,related,explore}:DetailProps){
+function Details({item,options,change,onClose,onApply,saved,toggle,project,reason,replacing,related,explore,back,selected,full,compare}:DetailProps){
   const dialog=useRef<HTMLDialogElement>(null)
+  const swatches=useRef<HTMLDivElement>(null)
   const [cycle,play]=useState(0)
   const [guide,setGuide]=useState(false)
   const meta=describePattern(item.id)
   const spec=specs(item)
+  const styleIndex=variants.indexOf(options.variant)
+  const step=(by:number)=>change({...options,variant:variants[(styleIndex+by+variants.length)%variants.length]})
   useEffect(()=>{
     const el=dialog.current!
     el.showModal()
     return ()=>el.close()
   },[])
+  useEffect(()=>{
+    const list=swatches.current
+    const button=list?.querySelector<HTMLElement>('[aria-pressed=true]')
+    if(!list||!button||list.scrollWidth<=list.clientWidth)return
+    const box=button.getBoundingClientRect(),frame=list.getBoundingClientRect()
+    if(box.left<frame.left||box.right>frame.right)
+      list.scrollLeft+=box.left-frame.left-(frame.width-box.width)/2
+  },[styleIndex])
   return <dialog ref={dialog} aria-label={item.name+' 상세 설명'} className="lib-detail" onCancel={onClose}
     onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
     <div>
-      <header><div><small>{categories[item.category]}</small><h2>{item.name} <span>{item.en}</span></h2></div>
+      <header>
+        {back&&<button className="icon-btn" onClick={back} aria-label="이전 디자인으로 돌아가기" title="이전 디자인"><ChevronLeft size={20}/></button>}
+        <div><small>{categories[item.category]}</small><h2>{item.name} <span>{item.en}</span></h2></div>
         <Favorite item={item} saved={saved} onClick={toggle}/><button className="icon-btn" onClick={onClose} aria-label="상세 설명 닫기"><X size={20}/></button>
       </header>
       <div className="lib-columns">
@@ -108,15 +122,22 @@ function Details({item,options,change,onClose,onApply,saved,toggle,project,reaso
           </div>}
         </div>
         <div>
-          {!isExtra(item)&&<><h3>디자인 <span>{options.variant}</span></h3>
-          <div className="lib-swatches">
+          {!isExtra(item)&&<div className="lib-styles">
+          <h3>스타일 <span>{styles[styleIndex]?.ko||options.variant}</span>
+            <span className="lib-style-step">
+              <button aria-label="이전 스타일" onClick={()=>step(-1)}><ChevronLeft size={16}/></button>
+              {styleIndex+1} / {styles.length}
+              <button aria-label="다음 스타일" onClick={()=>step(1)}><ChevronRight size={16}/></button>
+            </span>
+          </h3>
+          <div className="lib-swatches" ref={swatches}>
             {styles.map(s=><button key={s.name} aria-label={s.name} title={s.name} aria-pressed={s.name===options.variant} onClick={()=>change({...options,variant:s.name})}>
               <span data-design={s.name} style={s.ink?{backgroundColor:s.base,color:s.color}:undefined}>
                 <i style={s.ink?{backgroundColor:s.color,borderRadius:s.radius/3}:undefined}/>
                 <b style={s.ink?{backgroundColor:s.ink}:undefined}/>
                 <i style={s.ink?{backgroundColor:s.color,opacity:.65}:undefined}/>
               </span>{s.ko}</button>)}
-          </div></>}
+          </div></div>}
           <dl>
           {([['이럴 때 써요',item.use,Check],['좋은 점',item.pro,CirclePlus],['아쉬운 점',item.con,CircleMinus],['주의할 점',item.warning,CircleAlert],['접근성',item.access,Keyboard]] as const).map(([name,definition,I])=>
             name==='주의할 점'&&item.warning===item.con?null:<div key={name}><dt><I size={16}/>{name}</dt><dd>{definition}</dd></div>)}
@@ -124,6 +145,10 @@ function Details({item,options,change,onClose,onApply,saved,toggle,project,reaso
         </div>
       </div>
       <footer><span>{replacing?.label || project.name || '새 프로젝트'}</span>
+        <button className="btn lib-detail-compare" onClick={compare} disabled={full&&!selected} aria-pressed={selected}
+          aria-label={selected?'비교에서 빼기':'비교에 추가'} title={full&&!selected?'최대 4개까지 선택할 수 있어요.':selected?'비교에서 빼기':'비교에 추가'}>
+          {selected?<Check size={16}/>:<Columns2 size={16}/>}비교
+        </button>
         <button className="btn primary" onClick={onApply}>{replacing?<><ArrowLeftRight size={16}/>이 디자인으로 교체</>:<><Plus size={16}/> 내 프로젝트에 적용</>}</button>
       </footer>
     </div>
@@ -159,13 +184,25 @@ type BoardProps={
 }
 function Board({project,chosen,close,name,save,apply,applyAll,replacing}:BoardProps){
   const dialog=useRef<HTMLDialogElement>(null)
+  const rail=useRef<HTMLDivElement>(null)
+  const [edges,setEdges]=useState({left:false,right:false})
   const [title,setTitle]=useState(name||'')
-  const [feedback,setFeedback]=useState('')
+  const [feedback,setFeedback]=useState<'saved'|'error'|''>('')
   useEffect(()=>{
     const el=dialog.current!
     el.showModal()
-    return ()=>el.close()
+    const row=rail.current!
+    const update=()=>setEdges({left:row.scrollLeft>1,right:row.scrollWidth-row.clientWidth-row.scrollLeft>1})
+    const resize=new ResizeObserver(update)
+    resize.observe(row)
+    row.addEventListener('scroll',update,{passive:true})
+    return ()=>{resize.disconnect();row.removeEventListener('scroll',update);el.close()}
   },[])
+  const move=(direction:number)=>{
+    const row=rail.current!
+    const stride=row.children[1].getBoundingClientRect().left-row.children[0].getBoundingClientRect().left
+    row.scrollBy({left:direction*stride})
+  }
   const names=chosen.map(c=>findItem(c.id)!.name)
   const defaultTitle=names.slice(0,2).join(' + ')+(chosen.length>2?' 외 '+(chosen.length-2)+'개':'')
   return <dialog ref={dialog} className="lib-board" aria-label="선택한 UI 비교" onCancel={close}
@@ -174,11 +211,14 @@ function Board({project,chosen,close,name,save,apply,applyAll,replacing}:BoardPr
       <header>
         <div><h2>{name||'선택한 UI 비교'} <span>{chosen.length}개</span></h2>
           <p>직접 눌러 보고 어떤 디자인이 더 잘 맞는지 비교해 보세요.</p>
-          <small className="lib-swipe-hint"><ArrowLeftRight size={13}/>옆으로 밀어 다른 디자인 보기</small>
         </div>
+        {(edges.left||edges.right)&&<nav className="lib-compare-step" aria-label="비교할 디자인 넘기기">
+          <button className="icon-btn" onClick={()=>move(-1)} disabled={!edges.left} aria-label="이전 디자인"><ChevronLeft size={18}/></button>
+          <button className="icon-btn" onClick={()=>move(1)} disabled={!edges.right} aria-label="다음 디자인"><ChevronRight size={18}/></button>
+        </nav>}
         <button className="icon-btn" onClick={close} aria-label="비교 닫기"><X size={20}/></button>
       </header>
-      <div className="lib-columns-scroll" role="group" aria-label="비교할 디자인" tabIndex={0}>
+      <div className="lib-columns-scroll" ref={rail} role="group" aria-label="비교할 디자인" tabIndex={0}>
         {chosen.map(c=>{
           const item=findItem(c.id)!
           const variant=isExtra(item)?project.design.shape:c.options.variant
@@ -200,13 +240,15 @@ function Board({project,chosen,close,name,save,apply,applyAll,replacing}:BoardPr
       <footer>
         {name?<span>저장한 디자인 설정으로 적용해요.</span>:<form onSubmit={e=>{
           e.preventDefault()
-          setFeedback(save(title.trim()||defaultTitle)?'저장한 조합에서 다시 사용할 수 있어요.':'브라우저에 저장할 수 없어요. 저장 공간을 확인해 주세요.')
+          setFeedback(save(title.trim()||defaultTitle)?'saved':'error')
         }}>
           <input aria-label="조합 이름" className="u-field" value={title} onChange={e=>{setTitle(e.target.value);setFeedback('')}} placeholder={defaultTitle}/>
-          <button className="btn lib-combo-save" type="submit"><FolderHeart size={16}/>조합 저장</button>
+          <button className="btn lib-combo-save" type="submit" data-saved={feedback==='saved'}>
+            {feedback==='saved'?<><Check size={16}/><span role="status">저장 완료</span></>:<><FolderHeart size={16}/>조합 저장</>}
+          </button>
         </form>}
         {applyAll&&<button className="btn primary lib-combo-apply" onClick={applyAll}><Plus size={16}/>조합 적용</button>}
-        {feedback&&<span role="status">{feedback}</span>}
+        {feedback==='error'&&<span role="alert">브라우저에 저장할 수 없어요. 저장 공간을 확인해 주세요.</span>}
       </footer>
     </div>
   </dialog>
@@ -232,7 +274,9 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
   const [query,setQuery]=useState(previous?.query??'')
   const [mode,setMode]=useState(previous?.mode??0)
   const [audience,setAudience]=useState<Audience>(previous?.audience??'')
-  const [detail,setDetail]=useState<Pattern|null>(null)
+  const [details,setDetails]=useState<Pattern[]>([])
+  const detail=details.at(-1)
+  const setDetail=(item:Pattern|null)=>setDetails(item?[item]:[])
   const [choices,choose]=useState<Record<string,Options>>(previous?.choices??{})
   const [recent]=useState(()=>readList<string>(recentKey,id=>!!findItem(id)))
   const [combos,setCombos]=useState(()=>readList<Combo>(comboKey,validCombo))
@@ -243,6 +287,12 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
   const update=(item:Pattern,options:Options)=>choose(prev=>({...prev,[item.id]:options}))
   const cycle=(item:Pattern)=>update(item,{...config(item),variant:variants[(variants.indexOf(config(item).variant)+1)%variants.length]})
   const search=useRef<HTMLInputElement>(null)
+  const heading=useRef<HTMLElement>(null)
+  const [scrolled,setScrolled]=useState(false)
+  function showResults(){
+    const bottom=heading.current?.getBoundingClientRect().bottom
+    if(bottom!==undefined&&bottom<0)window.scrollTo({top:window.scrollY+bottom,behavior:'instant'})
+  }
   const context={project:current,surface,device,screen} as const
   const all=useMemo(()=>searchCatalog(catalog,{...context,query:'',dedupe:false}).results,[current,surface,device,screen])
   const supported=new Map(all.map(result=>[result.item.id,result]))
@@ -275,9 +325,11 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
     const restore=views.get(key)?.scroll||0
     if(restore>0)window.scrollTo({top:restore,behavior:'instant'})
     const scroll=()=>{
+      setScrolled(window.scrollY>220)
       const view=views.get(key)
       if(view)view.scroll=window.scrollY
     }
+    scroll()
     window.addEventListener('scroll',scroll,{passive:true})
     return ()=>window.removeEventListener('scroll',scroll)
   },[key])
@@ -310,6 +362,7 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
     onApplyMany(entries.map(element))
   }:undefined
   function reset(nextMode=0) {
+    showResults()
     setMode(nextMode);setCategory(-1);setQuery('');setFeature('');setAudience('');setDeleting('')
   }
   function pickFeature(next:string){setFeature(next);setCategory(-1)}
@@ -330,7 +383,7 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
   const total=mode===4?matching.length:results.length
 
   return <div className="lib-shell" data-surface={surface} data-tray={tray.length>0}>
-    <header className="lib-top">
+    <header className="lib-top" ref={heading}>
       <div><h1>디자인 모음 <span>{web?<Monitor size={14}/>:<Smartphone size={14}/>}{web?'웹 · ':''}{target}</span></h1>
         <p>디자인 {counts.registered}개 · 스타일 {variants.length}종</p>
       </div>
@@ -343,10 +396,11 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
         return <button key={name} aria-pressed={mode===i} onClick={()=>reset(i)}><I size={16}/>{name}{count>0&&<small>{count}</small>}</button>
       })}</div>
       <label className="lib-search"><Search size={18}/>
-        <input ref={search} value={query} type="search" aria-label="UI 검색" onChange={e=>{setQuery(e.target.value);setCategory(-1)}}
+        <input ref={search} value={query} type="search" aria-label="UI 검색" onChange={e=>{showResults();setQuery(e.target.value);setCategory(-1)}}
           placeholder={mode===4?'조합 이름이나 포함된 UI 검색':'이름이나 동작 검색 · 아래에서 올라오는 창'}/>
-        {!query?<kbd>/</kbd>:<button onClick={()=>{setQuery('');search.current?.focus()}} aria-label="검색 지우기"><X size={16}/></button>}
+        {!query?<kbd>/</kbd>:<button onClick={()=>{showResults();setQuery('');search.current?.focus()}} aria-label="검색 지우기"><X size={16}/></button>}
       </label>
+      {scrolled&&<button className="icon-btn lib-return" aria-label="맨 위로" title="맨 위로" onClick={()=>window.scrollTo(0,0)}><ArrowUp size={18}/></button>}
     </div>
     {replacing&&<p className="lib-relevant"><ArrowLeftRight size={16}/>‘{replacing.label}’ 대신 사용할 디자인을 골라 주세요.</p>}
     {mode===4?<div className="lib-combos">
@@ -412,7 +466,7 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
             {(recommended||searching)&&<p className="lib-card-reason">{reason}</p>}
             <footer>
               <button onClick={()=>setDetail(item)}>{isExtra(item)?'자세히 보기':'디자인 보기'} <ChevronRight size={14}/></button>
-              {!isExtra(item)&&<button className="lib-cycle" title={'다음 디자인 · 현재 '+config(item).variant} aria-label={item.name+' 다음 디자인'} onClick={()=>cycle(item)}><RotateCcw size={14}/></button>}
+              {!isExtra(item)&&<button className="lib-cycle" title={'다음 스타일 · 현재 '+(styles.find(s=>s.name===config(item).variant)?.ko||config(item).variant)} aria-label={item.name+' 다음 디자인'} onClick={()=>cycle(item)}><Palette size={15}/></button>}
               <button className="lib-choose" disabled={!picked&&tray.length>=4} title={picked?'비교에서 빼기':'비교할 UI는 4개까지 선택할 수 있어요.'}
                 aria-label={item.name+' 비교 선택'} aria-pressed={picked} onClick={()=>toggle(item.id)}>{picked?<Check size={14}/>:<Columns2 size={14}/>}비교</button>
               <button onClick={()=>apply({id:item.id,options:config(item)})} aria-label={item.name+' '+applyTitle}>
@@ -437,6 +491,8 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
       onClose={()=>setDetail(null)} onApply={()=>apply({id:detail.id,options:config(detail)})} project={current} replacing={replacing}
       related={all.filter(hit=>hit.item!==detail&&(hit.structure===supported.get(detail.id)?.structure||
         describePattern(detail.id)?.alternatives.includes(hit.item.id))).map(hit=>hit.item)}
-      explore={setDetail} reason={ids.get(detail.id)?.reason??supported.get(detail.id)?.reason}/>}
+      selected={tray.includes(detail.id)} full={tray.length===4} compare={()=>toggle(detail.id)}
+      back={details.length>1?()=>setDetails(history=>history.slice(0,-1)):undefined}
+      explore={item=>setDetails(history=>[...history,item])} reason={ids.get(detail.id)?.reason??supported.get(detail.id)?.reason}/>}
   </div>
 }

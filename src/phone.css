@@ -15,6 +15,8 @@
 .ph-edit .ph-el{cursor:grab;border-radius:6px;outline-offset:3px}
 .ph-edit .ph-el:hover{outline:1px dashed var(--blue)}
 .ph-edit .ph-el[data-selected=true]{outline:2px solid #285aff}
+.ph-edit .ph-el:has(.ph-lock){cursor:pointer;touch-action:pan-y}
+.ph-lock{position:absolute;top:-5px;left:-5px;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;color:white;background:#354466;box-shadow:0 1px 3px #17295d25;pointer-events:none}
 .ph-edit .ph-el[data-selected=true]:before,.ph-edit .ph-el[data-selected=true]:after{content:'';position:absolute;width:6px;height:6px;background:white;border:1.5px solid #2155ff;top:-7px;left:-7px}
 .ph-edit .ph-el[data-selected=true]:after{top:auto;left:auto;bottom:-7px;right:-7px}
 .ph-el.ph-drop{box-shadow:0 -5px 0 #285aff}

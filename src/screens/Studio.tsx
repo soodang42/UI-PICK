@@ -2,7 +2,7 @@ import {useState,useEffect,useMemo,useRef,useLayoutEffect} from 'react'
 import {ArrowLeft,ArrowRight,Check,Plus,Layers,Play,ChevronRight,Sparkles,RefreshCcw} from 'lucide-react'
 import {Board} from './Board'
 import {ordered,insertPage,blankPage,changeOrder,generateFlow} from './flow'
-import {Search,ChevronLeft} from 'lucide-react'
+import {Search,ChevronLeft,ArrowUp,X} from 'lucide-react'
 import type {Project,Screen,Commit} from '../types'
 import {scenes,getScene,suggestScene,variantOf} from './spec'
 import {screenFor,kit} from './blocks'
@@ -10,8 +10,8 @@ import {Phone} from '../Phone'
 import {Dialog} from '../Home'
 import {initial} from '../sim/engine'
 import './studio.css'
-type Props={update:Commit;mode?:string;undo:()=>void;redo:()=>void;canUndo:boolean;canRedo:boolean;p:Project;back:()=>void;use:(project:Project,all:boolean)=>void;edit:(id:string)=>void}
-export default function Studio({p,back,use:apply,edit,update,mode,...history}:Props){
+type Props={update:Commit;mode?:string;undo:()=>void;redo:()=>void;canUndo:boolean;canRedo:boolean;p:Project;back:()=>void;use:(project:Project,all:boolean)=>void;edit:(id:string)=>void;notify:(message:string)=>void;hidden:boolean}
+export default function Studio({p,back,use:apply,edit,update,mode,notify,hidden,...history}:Props){
  const [board,showBoard]=useState(mode!=='pick'&&!!p.journey)
  const [position,at]=useState(-1),[query,search]=useState(''),[category,group]=useState('전체')
  const [blank,make]=useState(false),[name,write]=useState('')
@@ -25,6 +25,10 @@ export default function Studio({p,back,use:apply,edit,update,mode,...history}:Pr
  const [preview,setPreview]=useState(''),[cursor,move]=useState(''),[device,session]=useState(()=>initial(p))
  const pane=useRef<HTMLDivElement>(null)
  const boardScroll=useRef(0)
+ const galleryScroll=useRef(0)
+ const [reveal,showChange]=useState<{id:string}>()
+ const [scrolled,setScrolled]=useState(false)
+ const findInput=useRef<HTMLInputElement>(null)
  const cameFromBoard=useRef(false)
  const variants=useRef<HTMLDivElement>(null)
  useLayoutEffect(()=>{
@@ -50,12 +54,22 @@ export default function Studio({p,back,use:apply,edit,update,mode,...history}:Pr
   return ()=>strip.removeEventListener('scrollend',sync)
  },[key,board])
  useLayoutEffect(()=>{
-  if(pane.current)pane.current.scrollTop=board?boardScroll.current:0
+  if(pane.current)pane.current.scrollTop=board?boardScroll.current:key?0:galleryScroll.current
  },[board,key])
+ useLayoutEffect(()=>{
+  if(!reveal||!board)return
+  const card=document.getElementById('flow-'+reveal.id)
+  card?.scrollIntoView({block:'nearest',inline:'nearest'})
+  const timer=setTimeout(()=>showChange(undefined),2400)
+  return ()=>clearTimeout(timer)
+ },[board,reveal])
  const set=(k:string)=>{
   if(board)boardScroll.current=pane.current?.scrollTop??0
-  showBoard(false);const old=p.screens.find(s=>s.id==='app-'+k);setV(old?variantOf(old):suggestScene(p,k));choose(k);pane.current?.scrollTo(0,0)}
- const options=useMemo(()=>scene?[0,1,2].map(n=>screenFor(p,key,n)):scenes.map(t=>p.screens.find(s=>s.id==='app-'+t.key)||screenFor(p,t.key,suggestScene(p,t.key))),[p,key])
+  else if(!scene)galleryScroll.current=pane.current?.scrollTop??0
+  showChange(undefined)
+  showBoard(false);const old=p.screens.find(s=>s.id==='app-'+k);setV(old?variantOf(old):suggestScene(p,k));choose(k)
+ }
+ const options=useMemo(()=>scene?[0,1,2].map(n=>existing?kit(p,key,n,false).screens.find(s=>s.id===existing.id)!:screenFor(p,key,n)):scenes.map(t=>p.screens.find(s=>s.id==='app-'+t.key)||screenFor(p,t.key,suggestScene(p,t.key))),[p,key])
  const [tryP,setTry]=useState(p)
  const visit=(id:string)=>{
   if(!tryP.screens.some(s=>s.id===id)){
@@ -65,7 +79,7 @@ export default function Studio({p,back,use:apply,edit,update,mode,...history}:Pr
   }
   move(id)
  }
- const insert=(index:number)=>{cameFromBoard.current=false;at(index);set('');search('');group('전체')}
+ const insert=(index:number)=>{cameFromBoard.current=false;galleryScroll.current=0;at(index);set('');search('');group('전체')}
  const goBoard=()=>{choose('');at(-1);showBoard(true);cameFromBoard.current=false}
  const goBack=()=>{
   if(scene&&!cameFromBoard.current){set('');return}
@@ -73,7 +87,16 @@ export default function Studio({p,back,use:apply,edit,update,mode,...history}:Pr
   if(!board&&(p.journey||position>=0))goBoard()
   else back()
  }
- const savedPage=(s:Screen)=>{update(insertPage(p,s,position<0?list.length:position),s.name+' 화면을 흐름에 추가');goBoard()}
+ const savedPage=(s:Screen)=>{
+  const old=list.findIndex(a=>a.id===s.id)
+  // The insertion point refers to the original list, before moving a card.
+  const slot=position<0?list.length:position
+  const index=slot-Number(old>=0&&old<slot)
+  const action=old<0?'추가':old===index?'적용':'이동'
+  if(old!==index||s!==list[old])update(insertPage(p,s,index),s.name+' 화면 '+action)
+  goBoard();showChange({id:s.id})
+  notify(old===index&&s===list[old]?'이미 이 위치에 있어요':s.name+' · '+(index+1)+'번째 화면에 '+action+'했어요')
+ }
  const runTour=(id:string)=>{setTry({...p,id:'preview-'+p.id});setTour(true);setPreview('tour');move(id);session(initial(p))}
  const tryNow=(k:string,n:number)=>{
   setTour(false)
@@ -104,12 +127,18 @@ export default function Studio({p,back,use:apply,edit,update,mode,...history}:Pr
  })
  const same=!!existing&&variantOf(existing)===v
  useEffect(()=>{
-  const esc=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!preview&&!document.querySelector('dialog[open]'))goBack()}
+  const esc=(e:KeyboardEvent)=>{
+   if(hidden||preview||document.querySelector('dialog[open]'))return
+   if(e.key==='Escape')goBack()
+   if(board&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!(e.target as HTMLElement)?.closest?.('input,textarea,[contenteditable]')){
+    e.preventDefault();if(e.shiftKey)history.redo();else history.undo()
+   }
+  }
   addEventListener('keydown',esc);return()=>removeEventListener('keydown',esc)
- },[preview,key,position,board])
- return <main className="sk-studio sk-focus" data-view={board?'overview':scene?'designs':'add'}>
-  <div className="sk-body" ref={pane}>
-   {board?<Board p={p} watch={runTour} pick={k=>{cameFromBoard.current=true;set(k)}} insert={insert} edit={edit} update={update} {...history}/>:<>
+ },[hidden,preview,key,position,board,history.undo,history.redo])
+ return <main className="sk-studio sk-focus" hidden={hidden} data-view={board?'overview':scene?'designs':'add'}>
+  <div className="sk-body" ref={pane} onScroll={e=>setScrolled(e.currentTarget.scrollTop>e.currentTarget.clientHeight*.8)}>
+   {board?<Board p={p} highlight={reveal?.id} reveal={id=>showChange({id})} watch={runTour} pick={k=>{cameFromBoard.current=true;set(k)}} insert={insert} edit={edit} update={update} {...history}/>:<>
    <div className="sk-board">
     <button className="sk-back" onClick={goBack}><ArrowLeft size={15}/>{scene&&!cameFromBoard.current?'화면 목록':mode==='pick'?'편집기로':p.journey||position>=0?'내 앱 화면':'돌아가기'}</button>
     <header className="sk-head">
@@ -121,10 +150,12 @@ export default function Studio({p,back,use:apply,edit,update,mode,...history}:Pr
      </div>
     </header>
     {position>=0&&<div className="sk-add-hint"><Plus size={15}/>{list[position-1]?.name?'‘'+list[position-1].name+'’ 다음에 놓을 화면을 골라요.':'첫 화면을 골라요.'}<button onClick={goBoard}>취소</button></div>}
-    {!scene&&<div className="sk-group-tabs"><label className="sk-find"><Search size={16}/><input placeholder="채팅, 지도, 달력…" aria-label="화면 검색" value={query} onChange={e=>search(e.target.value)}/></label>
+    {!scene&&<div className="sk-group-tabs"><div className="sk-find"><Search size={16}/><input ref={findInput} placeholder="채팅, 지도, 달력…" aria-label="화면 검색" value={query} onChange={e=>search(e.target.value)}/>
+      {query&&<button aria-label="화면 검색어 지우기" onClick={()=>{search('');findInput.current?.focus()}}><X size={16}/></button>}
+     </div>
       {groups.map(t=><button key={t} className={category===t?'active':''} onClick={()=>group(t)}>{t}</button>)}</div>}
     {!scene&&p.screens.some(s=>!list.includes(s)&&!getScene(s.id))&&<div className="sk-group-tabs"><b>내 화면</b>{p.screens.filter(s=>!list.includes(s)&&!getScene(s.id)).map(s=><button key={s.id} onClick={()=>savedPage(s)}>+ {s.name}</button>)}</div>}
-    {!scene&&!visible.length&&<div className="sk-add-hint">일치하는 화면이 없어요.<button onClick={()=>{write(query);make(true)}}>직접 만들기 +</button></div>}
+    {!scene&&!visible.length&&<div className="sk-add-hint">일치하는 화면이 없어요.{category!=='전체'&&<button onClick={()=>group('전체')}>전체에서 찾기</button>}<button onClick={()=>{write(query);make(true)}}>직접 만들기 +</button></div>}
     {!scene?<div className="sk-grid">
      {visible.map((s,i)=>{
       const spec=getScene(s.id)!,exists=list.some(x=>x.id===s.id)
@@ -149,11 +180,23 @@ export default function Studio({p,back,use:apply,edit,update,mode,...history}:Pr
    </div>
    {scene&&<footer className="sk-foot">
     <div><b>{scene.label} · {scene.variants[v]}</b><small>{existing?'직접 수정한 문구와 추가 요소는 유지해요.':'전체 추가 시 연결된 화면도 함께 만들어요.'}</small></div>
-    {position<0&&<button className="btn sk-addall" onClick={()=>{if(!p.journey)all();else if(!list.includes(existing!))savedPage(options[v]);else{const n=kit(p,key,v,false);update(n,'화면 디자인 교체');goBoard()}}}><Layers size={16}/>{!p.journey?'추천 앱 함께 구성':list.includes(existing!)?(same?'목록으로':'적용하고 목록으로'):'내 앱에 추가'}</button>}
+    {position<0&&<button className="btn sk-addall" onClick={()=>{if(!p.journey)all();else if(!list.includes(existing!))savedPage(options[v]);else{if(!same){update(kit(p,key,v,false),'화면 디자인 교체');showChange({id:existing!.id});notify(scene.variants[v]+' 적용 완료')}goBoard()}}}><Layers size={16}/>{!p.journey?'추천 앱 함께 구성':list.includes(existing!)?(same?'목록으로':'적용하고 목록으로'):'내 앱에 추가'}</button>}
     <button className="btn primary sk-apply" onClick={()=>same&&!isAdding?edit(existing!.id):single()}>{!existing?<Plus size={16}/>:same?<ArrowRight size={16}/>:<RefreshCcw size={15}/>}{isAdding?(list.includes(existing!)?'이 위치로 이동':'여기에 추가'):!existing?'이 화면만 추가':same?'화면 편집':'적용하고 편집'}</button>
    </footer>}</>}
   </div>
-  {blank&&<Dialog title="직접 화면 만들기" close={()=>make(false)}><p className="u-sub">제목과 다음 버튼이 있는 화면을 만들어요. 편집기에서 원하는 요소를 추가하세요.</p><form className="u-flex" style={{marginTop:16}} onSubmit={e=>{e.preventDefault();if(!name.trim())return;update(blankPage(p,name.trim(),position<0?list.length:position),'직접 만든 화면 추가');make(false);goBoard()}}><input className="u-field" autoFocus aria-label="새 화면 이름" value={name} maxLength={23} placeholder="예) 우리 강아지 수첩" onChange={e=>write(e.target.value)}/><button className="btn primary" disabled={!name.trim()}>흐름에 추가</button></form></Dialog>}
+  {scrolled&&!scene&&<div className="sk-quick">
+    <button aria-label={board?'화면 목록 맨 위로':'화면 검색으로'} onClick={()=>{pane.current?.scrollTo({top:0});if(!board)findInput.current?.focus({preventScroll:true})}}>
+     {board?<><ArrowUp size={16}/>맨 위로</>:<><Search size={16}/>화면 검색</>}
+    </button>
+    <button onClick={()=>{if(board)insert(list.length);else{write(query);make(true)}}}><Plus size={16}/>{board?'맨 끝에 추가':'새 화면 만들기'}</button>
+  </div>}
+  {blank&&<Dialog title="직접 화면 만들기" close={()=>make(false)}><p className="u-sub">제목과 다음 버튼이 있는 화면을 만들어요. 편집기에서 원하는 요소를 추가하세요.</p><form className="u-flex" style={{marginTop:16}} onSubmit={e=>{
+   e.preventDefault()
+   if(!name.trim())return
+   const next=blankPage(p,name.trim(),position<0?list.length:position)
+   update(next,'직접 만든 화면 추가');make(false);goBoard()
+   showChange({id:next.selectedScreen});notify(name.trim()+' 화면을 추가했어요')
+  }}><input className="u-field" autoFocus aria-label="새 화면 이름" value={name} maxLength={23} placeholder="예) 우리 강아지 수첩" onChange={e=>write(e.target.value)}/><button className="btn primary" disabled={!name.trim()}>흐름에 추가</button></form></Dialog>}
   {preview&&current&&<Dialog title={'앱 체험 · '+current.name} close={()=>setPreview('')} width={448}>
    <div className="sk-preview">
     <div className="sk-live"><Phone p={tryP} screen={current} mode="run" session={device} setSession={session} onPage={visit} onBook={booking=>setTry({...tryP,booking})}/></div>

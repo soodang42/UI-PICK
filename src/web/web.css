@@ -37,6 +37,15 @@
 .wb-left .wb-group{padding-inline:12px}
 .wb-left .wb-row{margin:0 3px 10px 9px}
 .wb-pages{max-height:21dvh;overflow:auto;scrollbar-width:thin}
+.wb-page-row{display:flex;align-items:center;gap:3px}
+.wb-page-row .wb-page-remove{padding:0;width:34px;height:34px;justify-content:center;flex:none}
+.wb-page-row .wb-page-remove:hover{color:var(--danger)}
+.wb-conflict,.wb-delete-page [role=alert]{color:var(--danger)}
+.wb-delete-page{display:grid;gap:12px;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+.wb-delete-page p{margin:0}
+.wb-delete-page ul{list-style:none;margin:0;padding:10px 14px;max-height:20dvh;overflow:auto;background:var(--bg);border-radius:10px}
+.wb-delete-page select{display:block;margin-top:6px;width:100%;min-width:0}
+.wb-delete-page label,.wb-form .u-field{min-width:0}
 .wb-pages button,.wb-layer,.wb-types button{width:100%;border-radius:9px;padding:10px;gap:10px;color:var(--muted);text-align:left}
 .wb-pages button span,.wb-types button span,.wb-layer span{flex:1;min-width:0}
 .wb-pages button span{font-weight:580;font-size:14px}
@@ -80,6 +89,9 @@
 .wb-content .wb-grid{margin-top:4px}
 .wb-content .wb-grid button:last-child{color:var(--danger)}
 .wb-actions{margin-top:22px;justify-content:flex-end}
+.wb-actions .btn.primary{background:#c33232;border-color:#c33232}
+.wb-actions .btn.primary:hover:not(:disabled){background:#a32424;border-color:#a32424}
+.wb-editor :is(.wb-toolbar,.wb-page-row,.wb-row,.wb-layer) button{-webkit-tap-highlight-color:transparent}
 .wb-types button{color:var(--text);padding:16px 12px;gap:16px}
 .wb-types button svg:first-child{color:var(--blue)}
 .wb-types button svg:last-child{color:var(--muted)}

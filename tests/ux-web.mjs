@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict'
+import {pathToFileURL} from 'node:url'
+import {chromium} from 'playwright'
+
+const url=pathToFileURL(process.argv[2]||'dist/index.html').href
+const browser=await chromium.launch({channel:'chrome'})
+try{
+ for(const width of [1280,320]){
+  const mobile=width<940
+  const page=await browser.newPage({viewport:{width,height:750},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',offline:true})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.setDefaultTimeout(6500)
+  const q=s=>page.locator(s)
+  const btn=(name,parent=page)=>parent.getByRole('button',{name,exact:true})
+  const hit=locator=>mobile?locator.tap():locator.click()
+  const click=(name,parent)=>hit(btn(name,parent))
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0])
+  const config=async()=>{if(mobile&&!await q('.wb-left').isVisible())await click('페이지와 섹션')}
+  const settings=async()=>{if(mobile&&!await q('.wb-right').isVisible())await click('디자인 속성')}
+  const close=async()=>{if(mobile&&await q('.wb-right').isVisible())await click('속성 닫기')}
+  const shot=async name=>page.screenshot({path:'.local/qa/ux-web-'+width+'-'+name+'.png',animations:'disabled'})
+  const footerInView=()=>page.waitForFunction(()=>{
+   const bounds=document.querySelector('.wb-canvas').getBoundingClientRect()
+   const footer=document.querySelector('.wb-site [data-type=footer]').getBoundingClientRect()
+   return footer.bottom<=bounds.bottom+1&&footer.top>=bounds.top-1
+  })
+  try {
+   await page.goto(url)
+   await hit(q('[data-surface=web]'))
+   await q('.ip-write textarea').fill('프로젝트 이름: 모아\n유용한 글을 모으고 주제별로 분류합니다.\n- 저장\n- 검색\n- 메모\n- 관심 목록')
+   await click('디자인 시작')
+   await q('.wb-editor').waitFor()
+   await click('모바일')
+   await hit(q('.wb-site [data-type=footer] h2'))
+   await page.waitForFunction(()=>document.activeElement?.getAttribute('data-edit')==='title')
+   await page.getByLabel('섹션 제목').fill('함께 만든 사람들')
+   await page.getByLabel('본문',{exact:true}).fill('새 문장')
+   await q('[data-type=footer] p').getByText('새 문장',{exact:true}).waitFor()
+   await close()
+   await click('실행 취소',q('.wb-editor'))
+   assert.equal(await q('[data-type=footer] h2').textContent(),'함께 만든 사람들','Undo of body text must keep the title')
+   assert.equal(await q('[data-type=footer] p').count(),0)
+   const before=await saved()
+   await click('미리보기',q('.wb-toolbar'))
+   await footerInView()
+   await click('PC')
+   await hit(q('.wb-zoom'))
+   await click('상세',q('.wb-site nav'))
+   await q('.wb-heading b').getByText('상세',{exact:true}).waitFor()
+   await click('편집으로')
+   await footerInView()
+   assert.equal(await q('.wb-site').getAttribute('data-viewport'),'mobile')
+   assert.equal(await q('.wb-zoom').getAttribute('aria-pressed'),'true')
+   assert.deepEqual(await saved(),before,'Preview must leave the project, selected page and viewport unchanged')
+   await shot('return')
+
+   await config()
+   await click('페이지 추가')
+   const name=page.getByLabel('페이지 이름',{exact:true})
+   await name.fill(' 상세 ')
+   assert.ok(await btn('추가',q('dialog')).isDisabled())
+   assert.ok(await q('dialog [role=alert]').isVisible())
+   await name.fill('자료실')
+   await click('추가',q('dialog'))
+   const added=(await saved()).web
+   const [home,detail,files]=added.pages
+   assert.equal(files.name,'자료실')
+   await config()
+   await click('홈',q('.wb-pages'))
+   await settings()
+   await click('섹션 잠금')
+   await close()
+   await config()
+   await click('상세',q('.wb-pages'))
+   await config()
+   await click('페이지 삭제')
+   assert.ok(await btn('삭제',q('dialog')).isDisabled(),'A locked incoming link must be protected')
+   await click('취소',q('dialog'))
+   await click('홈',q('.wb-pages'))
+   await settings()
+   await click('섹션 잠금 해제')
+   await close()
+   await config()
+   await click('상세',q('.wb-pages'))
+   await config()
+   const original=(await saved()).web
+   await click('페이지 삭제')
+   assert.equal(await q('.wb-delete-page li').count(),2)
+   assert.equal(await page.getByLabel('대신 연결할 페이지').inputValue(),files.id)
+   await page.getByLabel('대신 연결할 페이지').selectOption(home.id)
+   await q('.wb-delete-page').getByText(/맨 위로 이동/).waitFor()
+   await page.getByLabel('대신 연결할 페이지').selectOption(files.id)
+   await shot('delete')
+   await click('삭제',q('dialog'))
+   const after=(await saved()).web
+   assert.deepEqual(after.pages.map(x=>x.id),[home.id,files.id])
+   assert.equal(after.pages[0].sections.filter(s=>s.target===files.id).length,2)
+   assert.equal(after.pages.flatMap(x=>x.sections).filter(s=>s.target===detail.id).length,0)
+   await click('실행 취소',q('.wb-editor'))
+   assert.deepEqual((await saved()).web,original)
+   if(mobile)await click('다시 실행',q('.wb-editor'))
+   else await page.keyboard.press('Control+Shift+z')
+   assert.deepEqual((await saved()).web,after)
+   await page.reload()
+   await q('.wb-site').waitFor()
+   assert.deepEqual((await saved()).web,after)
+   await config()
+   await click('홈',q('.wb-pages'))
+   await click('미리보기',q('.wb-toolbar'))
+   await hit(q('.wb-site-cta').first())
+   await q('.wb-heading b').getByText('자료실',{exact:true}).waitFor()
+   await click('편집으로')
+   await hit(q('.wb-site [data-type=footer] h2'))
+   await hit(q('.wb-more summary'))
+   await click('복제',q('.wb-right'))
+   assert.equal(await q('[data-type=footer]').count(),2)
+   if(mobile)assert.ok(!await q('.wb-right').isVisible())
+   await settings()
+   await click('삭제',q('.wb-right'))
+   await click('삭제',q('dialog'))
+   assert.equal(await q('[data-type=footer]').count(),1)
+   await footerInView()
+   assert.deepEqual(errors,[])
+   console.log('PASS web UX',width,'preview, return to selection, naming, lock, page deletion, redirect, undo, redo, reload and section editing')
+  } catch(e){
+   await shot('failure')
+   throw e
+  } finally {await page.close()}
+ }
+}finally{await browser.close()}

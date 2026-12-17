@@ -21,6 +21,11 @@ try {
     async function pick(id,replace=false){
       await button(replace?'다른 UI로 교체':'디자인 모음에서 추가').click()
       await q('.lib-shell[data-surface=web]').waitFor()
+      if(replace){
+        await button('내보내기').click()
+        await button('이전 단계로').click()
+        await q('.lib-relevant').filter({hasText:'대신 사용할 디자인'}).waitFor()
+      }
       await q('.lib-item[data-pattern="'+id+'"] > footer button[aria-label$=" '+(replace?'교체':'적용')+'"]').click()
       const item=q('[data-web-section][aria-pressed=true] .wb-pattern[data-ui="'+id+'"][inert]')
       await item.waitFor()

@@ -63,6 +63,11 @@
 .home-recent-item time{margin-left:auto;display:flex;gap:6px;align-items:center;flex-shrink:0}
 .home-files{max-width:1024px;margin:auto;padding:64px 28px}
 .home-files h1{font-size:var(--title);margin-bottom:8px}
+.home-recover{display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--soft);padding:5px 12px 5px 15px;border-radius:12px;font-size:14px;margin-top:16px}
+.home-recover span{display:flex;gap:5px;white-space:nowrap;min-width:0}
+.home-recover b{overflow:hidden;text-overflow:ellipsis}
+.home-recover button{display:flex;align-items:center;flex:none;gap:5px;font-weight:650;color:var(--blue);font-size:13px;min-height:40px}
+.home-recover button:hover{text-decoration:underline}
 .home-files-list{padding:5px 20px;border-radius:20px;margin-top:24px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
 .home-files-summary{display:flex;align-items:center;justify-content:space-between;padding:15px 8px 17px;color:var(--muted);font-size:13px}
 .home-files-summary strong{font-size:15px;color:var(--text);font-weight:650}

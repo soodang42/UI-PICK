@@ -53,20 +53,26 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
  const [focus,focusPart]=useState('')
  const photo=el&&!el.locked&&!run?cardOption(el.type):undefined
  const part=photo&&cardLayers[photo.key]?.includes(focus)?focus:''
- const related=el?near(p,el):[]
+ const related=el&&!el.locked?near(p,el):[]
  const showRelated=left==='related'&&el&&related.length>0
  const index=screen.elements.findIndex(e=>e.id===sel)
  const zoom=factor||base
  const buttons=screen.elements.filter(isButton)
  
  const choose=(id:string)=>{focusPart('');select(id);setRight('style');hover(undefined);if(!id&&left==='related')setLeft('pick')}
- const inspect=(id:string)=>{choose(id);const item=screen.elements.find(e=>e.id===id);if(item&&near(p,item).length)setLeft('related');else setLeft('pick')}
+ const inspect=(id:string)=>{
+  choose(id)
+  const item=screen.elements.find(e=>e.id===id)
+  if(item?.locked)setLeft('layers')
+  else if(item&&near(p,item).length)setLeft('related')
+  else if(left==='related')setLeft('pick')
+ }
  const close=()=>{setModal('');setItem(undefined);setAsk(undefined);setLink(undefined);clearPending();hover(undefined)}
  const play=(v:boolean)=>{focusPart('');setRun(v);setPanel('canvas');hover(undefined);setTrial('기본')}
  const commitEls=(elements:El[],why:string)=>commit({...p,screens:p.screens.map(s=>s.id===screen.id?{...s,elements}:s)},why)
  const update=(e:El,why='요소 속성 · '+typeName(e))=>{
-  if(e.locked&&el?.locked&&e.id===el.id)return notify('레이어에서 잠금을 먼저 해제해 주세요.')
   const cur=screen.elements.find(a=>a.id===e.id)
+  if(cur?.locked&&e.locked)return notify('잠금을 먼저 풀어 주세요.')
   if(cur?.zone&&cur.zone!=='body'&&(cur.style?.y!==e.style?.y||cur.style?.x!==e.style?.x))e={...e,zone:'body'}
   if(cur?.target!==e.target&&cur?.tag==='journey-next')e={...e,tag:'custom-route'}
   const dx=(e.style?.x||0)-(cur?.style?.x||0),dy=(e.style?.y||0)-(cur?.style?.y||0)
@@ -100,16 +106,20 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
   update({...target,overlay:overlayFor(overlay)},target.label+' → '+overlay.label+' 연결')
   choose(target.id);play(false);close();notify('연결했어요. 실행 모드에서 버튼을 눌러 보세요.')
  }
+ const insertionIndex=(e:El)=>{
+  const smart=p.kind==='pet'&&['pro-month','pro-week','pro-wizard','pro-dates','pro-slots','pro-period','pro-wheel','pro-direct'].includes(e.type)?screen.elements.findIndex(a=>a.action==='request'):-1
+  return smart>=0?smart:index>=0?index+1:screen.elements.length
+ }
+ const popupButton=(e:El)=>({...element(e.id,'button',e.label+' 열기','notify'),overlay:overlayFor(e)})
  const add=(e:El,pos?:number,target?:string)=>{
   hover(undefined)
   if(isPopup(e.type)){
    const button=buttons.find(b=>b.id===(target||sel))
-   if(button)return attach(button,e)
-   if(!buttons.length)return insert({...element(uid(),'button',e.label+' 열기','notify'),overlay:overlayFor(e)},pos)
+   if(button&&(!button.locked||target))return attach(button,e)
+   if(!buttons.length)return insert(popupButton(e),pos)
    setItem(undefined);setModal('');setLink(e);return
   }
-  const smart=p.kind==='pet'&&['pro-month','pro-week','pro-wizard','pro-dates','pro-slots','pro-period','pro-wheel','pro-direct'].includes(e.type)?screen.elements.findIndex(a=>a.action==='request'):-1
-  insert(e,pos??(smart>=0?smart:index>=0?index+1:screen.elements.length))
+  insert(e,pos??insertionIndex(e))
  }
  const swap=(e?:El,force=false)=>{
   if(!el)return
@@ -124,13 +134,14 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
  const del=()=>{
   if(!el)return
   if(el.locked)return notify('잠긴 요소예요.')
-  commitEls(screen.elements.filter(x=>x.id!==el.id),el.label+' 삭제');choose('')
+  commitEls(screen.elements.filter(x=>x.id!==el.id),el.label+' 삭제');choose('');setPanel('canvas');notify('삭제했어요. 실행 취소로 되돌릴 수 있어요.')
  }
  const reorder=(key:string,pos:number,target?:string)=>{
   if(key.startsWith('pick:')){const it=pattern(key.slice(5));if(it)add(makeEl(p,it),pos,target);return}
   if(key.startsWith('fix:')){try{const x=JSON.parse(key.slice(4));if(typeof x.type==='string'&&x.type.startsWith('fix-')&&typeof x.label==='string')insert({...x,id:uid()},pos)}catch{}return}
   const i=screen.elements.findIndex(e=>e.id===key);if(i<0)return
   if(screen.elements[i].locked)return notify('잠긴 요소예요.')
+  if(pos===i||pos===i+1||pos<0||pos>screen.elements.length)return
   const arr=screen.elements.slice(),[old]=arr.splice(i,1)
   arr.splice(Math.max(0,pos-(pos>i?1:0)),0,old);commitEls(arr,'순서 변경');choose(key)
  }
@@ -143,10 +154,27 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
   else if(comparing.length<4)setComparing([...comparing,id])
   else notify('한 번에 네 가지까지 비교할 수 있어요')
  }
- const active=ghost&&!run&&!modal&&!item&&!link
- const hoverBase=ghost&&isPopup(ghost.type)?(el&&isButton(el)?el:buttons[0]):el
- const previewElement=active&&ghost&&hoverBase?(showRelated&&ghost.id===hoverBase.id?ghost:isPopup(ghost.type)?{...hoverBase,overlay:overlayFor(ghost)}:replacement(hoverBase,ghost)):undefined
- const shown=active&&ghost?(previewElement?screen.elements.map(e=>e.id===previewElement.id?previewElement:e):[...screen.elements,ghost]):screen.elements
+ // Adding and replacing use different targets. Show the exact insertion point
+ // before a click, including the automatic date/time slot before a booking.
+ const previewPlacement=(e:El)=>{
+  const nodes=screen.elements.slice()
+  if(showRelated&&el&&e.id===el.id){
+   nodes[index]=e
+   return {nodes,id:e.id,label:'교체 미리보기'}
+  }
+  if(isPopup(e.type)){
+   const button=el&&isButton(el)&&!el.locked?el:buttons.find(b=>!b.locked)
+   if(button){
+    nodes[nodes.indexOf(button)]={...button,overlay:overlayFor(e)}
+    return {nodes,id:button.id,label:button===el?'연결 미리보기':'버튼 연결 예시'}
+   }
+   if(buttons.length)return
+   nodes.push(popupButton(e))
+  }else nodes.splice(insertionIndex(e),0,e)
+  return {nodes,id:e.id,label:'추가 미리보기'}
+ }
+ const placement=ghost&&!run&&!modal&&!item&&!link?previewPlacement(ghost):undefined
+ const shown=placement?.nodes??screen.elements
  const pickerProps={p,favorites,toggleFav,view:preview,library:()=>go('library')}
  useEffect(()=>{
   const w=workspace.current!
@@ -154,6 +182,12 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
   ro.observe(w);return()=>ro.disconnect()
  },[])
  useEffect(()=>{setMulti([]);hover(undefined);if(left==='related')setLeft('pick')},[screen.id])
+ useEffect(()=>{
+  setMulti(ids=>{
+   const editable=ids.filter(id=>screen.elements.some(e=>e.id===id&&!e.locked))
+   return editable.length===ids.length?ids:editable
+  })
+ },[screen.elements])
  useEffect(()=>{
   if(!workspace.current)return
   const timer=setTimeout(()=>{
@@ -182,16 +216,18 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
    if(cmd&&['z','y','c','v','d'].includes(k)){
     if(k==='c'&&(!el||window.getSelection()?.toString()))return
     e.preventDefault()
-    if(k==='z'||k==='y')revert(k==='y'||e.shiftKey)
+    if(k==='z'||k==='y'){hover(undefined);revert(k==='y'||e.shiftKey)}
     if(k==='c'&&el){clip.current=el;notify('요소를 복사했어요')}
     if(k==='v')clone(clip.current)
     if(k==='d')clone(el)
    }else if(el&&(k==='delete'||k==='backspace')){e.preventDefault();del()}
    else if(el&&k.startsWith('arrow')){
     e.preventDefault()
-    if(e.altKey)return nudge(k==='arrowup'?-1:1)
+    if(e.altKey){if(k==='arrowup'||k==='arrowdown')nudge(k==='arrowup'?-1:1);return}
     const a=e.shiftKey?10:1
-    update({...el,style:{...el.style,x:(el.style?.x||0)+(k==='arrowleft'?-a:k==='arrowright'?a:0),y:(el.style?.y||0)+(k==='arrowup'?-a:k==='arrowdown'?a:0)}},'요소 위치 변경')
+    const x=Math.max(-130,Math.min(130,(el.style?.x||0)+(k==='arrowleft'?-a:k==='arrowright'?a:0)))
+    const y=Math.max(index===0?0:-300,Math.min(1200,(el.style?.y||0)+(k==='arrowup'?-a:k==='arrowdown'?a:0)))
+    if(x!==(el.style?.x||0)||y!==(el.style?.y||0))update({...el,style:{...el.style,x,y}},'요소 위치 변경')
    }
   }
   window.addEventListener('keydown',keys);return()=>window.removeEventListener('keydown',keys)
@@ -204,18 +240,30 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
   page(s);setPanel('canvas');setTrial('기본')
  }
  const layers=<div className="ed-layers">
-  <header>화면 목록<button className="icon-btn" title="화면 추가" onClick={()=>{setPageName('');setModal('screen')}}><Plus size={17}/></button></header>
-  {p.screens.map(s=><button className={'ed-page'+(s.id===screen.id?' active':'')} key={s.id} onClick={()=>screenChange(s.id)}><Smartphone size={15}/>{s.name}<small>{s.elements.length}</small></button>)}
-  <button className="btn small" onClick={()=>go('pick')}><Plus size={14}/>화면 디자인 고르기</button>
-  <header>레이어<button className="ed-plain" onClick={()=>setModal('history')}><History size={15}/>기록</button></header>
-  {screen.elements.map((a,i)=><div key={a.id} className={'ed-layer'+(a.id===sel?' active':'')} draggable={!a.locked} onDragStart={e=>e.dataTransfer.setData('text/plain',a.id)} onDragOver={e=>e.preventDefault()} onDrop={e=>reorder(e.dataTransfer.getData('text/plain'),i)}>
-   <GripVertical size={14}/><input aria-label={a.label+' 묶기 선택'} type="checkbox" checked={multi.includes(a.id)} onChange={()=>setMulti(m=>m.includes(a.id)?m.filter(k=>k!==a.id):[...m,a.id])}/>
-   <button onClick={()=>{choose(a.id);play(false)}}>{a.group?'▣ ':''}{a.label||typeName(a)}</button>
+  <details className="ed-layer-pages" key={screen.id}>
+   <summary><Smartphone size={15}/><b>{screen.name}</b>화면 목록<ChevronDown size={14}/></summary>
+   {p.screens.map(s=><button className={'ed-page'+(s.id===screen.id?' active':'')} key={s.id} onClick={()=>screenChange(s.id)}><Smartphone size={15}/>{s.name}<small>{s.elements.length}</small></button>)}
+   <button className="btn small" onClick={()=>{setPageName('');setModal('screen')}}><Plus size={14}/>화면 추가</button>
+   <button className="btn small" onClick={()=>go('pick')}><Plus size={14}/>화면 디자인 고르기</button>
+  </details>
+  <header>요소 순서<button className="ed-plain" onClick={()=>setModal('history')}><History size={15}/>기록</button></header>
+  {!screen.elements.length&&<button className="btn small" onClick={()=>setLeft('pick')}><Plus size={15}/>첫 요소 추가</button>}
+  {screen.elements.map((a,i)=><div key={a.id} className={'ed-layer ed-sort'+(a.id===sel?' active':'')} draggable={!a.locked}
+   onDragStart={e=>e.dataTransfer.setData('text/plain',a.id)}
+   onDragOver={e=>{e.preventDefault();const r=e.currentTarget.getBoundingClientRect();e.currentTarget.dataset.drop=e.clientY<r.top+r.height/2?'before':'after'}}
+   onDragLeave={e=>{delete e.currentTarget.dataset.drop}}
+   onDrop={e=>{e.preventDefault();const r=e.currentTarget.getBoundingClientRect();delete e.currentTarget.dataset.drop;reorder(e.dataTransfer.getData('text/plain'),i+(e.clientY<r.top+r.height/2?0:1))}}>
+   <GripVertical size={14}/><input aria-label={a.label+' 묶기 선택'} type="checkbox" disabled={a.locked} checked={multi.includes(a.id)} onChange={()=>setMulti(m=>m.includes(a.id)?m.filter(k=>k!==a.id):[...m,a.id])}/>
+   <button title={a.label||typeName(a)} onClick={()=>{choose(a.id);play(false)}}>{a.group?'▣ ':''}{a.label||typeName(a)}</button>
+   <button title="위로 이동" disabled={a.locked||i===0} onClick={()=>reorder(a.id,i-1)}><ArrowUp size={15}/></button>
+   <button title="아래로 이동" disabled={a.locked||i===screen.elements.length-1} onClick={()=>reorder(a.id,i+2)}><ArrowDown size={15}/></button>
    <button title={a.locked?'잠금 해제':'잠금'} onClick={()=>update({...a,locked:!a.locked},'레이어 잠금 전환')}>{a.locked?<Lock size={15}/>:<Unlock size={15}/>}</button></div>)}
+  {!!screen.elements.length&&<>
   <div className="ed-groups"><button className="btn small" disabled={multi.length<2} onClick={()=>{const group=uid();commitEls(screen.elements.map(e=>multi.includes(e.id)?{...e,group}:e),'그룹 묶기');setMulti([])}}>그룹화</button><button className="btn small" disabled={!multi.length} onClick={()=>commitEls(screen.elements.map(e=>multi.includes(e.id)?{...e,group:undefined}:e),'그룹 해제')}>해제</button>
   <button className="btn small" disabled={!multi.length} onClick={()=>commitEls(screen.elements.map(e=>multi.includes(e.id)&&!e.locked?{...e,style:{...e.style,x:0}}:e),'가운데 정렬')}>가운데 정렬</button>
   <button className="btn small" disabled={multi.length<2} onClick={()=>commitEls(screen.elements.map(e=>multi.includes(e.id)&&!e.locked?{...e,style:{...e.style,y:0}}:e),'기본 간격으로 균등 분배')}>균등 간격</button></div>
-  <p className="u-sub">방향키로 1px, Shift와 함께 10px씩 움직여요. Alt + ↑↓ 로 순서를 바꿔요.</p>
+  <p className="u-sub ed-keys">방향키로 1px, Shift와 함께 10px씩 움직여요. Alt + ↑↓ 로 순서를 바꿔요.</p>
+  </>}
  </div>
  const compareItems=comparing.map(pattern).filter((i):i is Pattern=>!!i)
  return <main className="editor" data-panel={panel} data-preview={run}>
@@ -245,7 +293,7 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
    </div>
    <div className="ed-stage" data-free={free} ref={workspace} onClick={e=>{if(e.target===e.currentTarget)choose('')}}>
     <div className="ed-phone-wrap" style={{zoom}}>
-     <Phone parts={parts} p={p} screen={{...screen,elements:shown}} free={free} onPosition={e=>update(e,e.style?.scale!==el?.style?.scale||e.style?.boxH!==el?.style?.boxH||e.style?.width!==el?.style?.width?'드래그로 크기 조절':'자유 배치 · 위치')} trial={trial} ghost={active?(previewElement?.id||ghost?.id):undefined} selected={sel} onSelect={inspect} onMove={reorder} onPage={screenChange} session={session} setSession={setSession} mode={run?'run':'edit'} onBook={b=>commit({...p,booking:b},'예약 일시 선택')}/>
+     <Phone parts={parts} p={p} screen={{...screen,elements:shown}} free={free} onPosition={e=>update(e,e.style?.scale!==el?.style?.scale||e.style?.boxH!==el?.style?.boxH||e.style?.width!==el?.style?.width?'드래그로 크기 조절':'자유 배치 · 위치')} trial={trial} ghost={placement?.id} selected={sel} onSelect={inspect} onMove={reorder} onPage={screenChange} session={session} setSession={setSession} mode={run?'run':'edit'} onBook={b=>commit({...p,booking:b},'예약 일시 선택')}/>
     </div>
    </div>
    <div className="ed-canvas-foot">
@@ -258,8 +306,8 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
     <button title={free?'드래그로 위치 이동 · 누르면 순서 변경 모드':'드래그로 순서 변경 · 누르면 자유 배치'} onClick={()=>{setFree(!free);notify(free?'순서 변경 모드 · 요소 사이로 끌어 놓으세요':'자유 배치 모드 · 원하는 위치로 끌어 놓으세요')}} className={free?'active':''}><Scan size={14}/>{free?'자유 배치':'순서 변경'}</button>
     <button aria-label="화면 도구" onClick={()=>setModal('screen-tools')}><Columns2 size={14}/>더보기</button>
    </div>
-   {warning&&<button className="ed-warning" onClick={()=>setLeft('layers')}><AlertTriangle size={15}/>{warning}</button>}
-   {active&&<div className="ed-previewing">임시 미리보기</div>}
+   {warning&&<button className="ed-warning" onClick={()=>{setLeft('layers');setPanel('left')}}><AlertTriangle size={15}/>{warning}</button>}
+   {placement&&<div className="ed-previewing">{placement.label}</div>}
   </section>
   <aside className="ed-right">
    <div className="ed-tabs"><button className={right==='style'?'active':''} onClick={()=>setRight('style')}><Paintbrush size={16}/>디자인</button><button className={right==='theme'?'active':''} onClick={()=>setRight('theme')}><Layers size={16}/>앱 스타일</button><button className={right==='check'?'active':''} onClick={()=>setRight('check')}><ShieldCheck size={16}/>출시 점검</button></div>
@@ -267,7 +315,7 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
     {right==='check'?<><GapHub compact p={p} screen={screen} commit={commit} locate={(sid,eid)=>{page(sid);select(eid);setRight('style');play(false)}} undo={()=>revert()}/><Release p={p} screen={screen} commit={commit} locate={(s,id)=>{page(s);select(id);play(false)}} notify={notify}/></>:<>
     {right==='style'&&parts&&el&&photo&&<PartPanel el={el} editor={parts} label={photo.label}/>}
     {(!part||right==='theme')&&<Inspector p={p} el={right==='theme'?undefined:el} screen={screen} commit={commit} go={go} change={update} move={nudge} remove={del} copy={()=>clone(el)} swap={swap} clear={()=>choose('')} preview={preview} hover={hover} play={()=>play(true)} saveCombo={()=>{if(el){save([el,...combos].slice(0,50));notify('보관함에 내 조합을 저장했어요')}}}/>}
-    {el&&!part&&right!=='theme'&&<details className="ed-scope ins-fold"><summary>다른 요소에도 적용<ChevronDown size={15}/></summary><div className="u-flex">{['같은 종류','프로젝트 전체'].map((t,i)=><button key={t} className="btn small" onClick={()=>{commit({...p,screens:p.screens.map(s=>({...s,elements:s.elements.map(a=>!a.locked&&!a.type.startsWith('fix-')&&(i||a.type===el.type)?{...a,style:{...a.style,bg:el.style?.bg,color:el.style?.color,font:el.style?.font,radius:el.style?.radius,weight:el.style?.weight},variant:a.type.startsWith('app-')||el.type.startsWith('app-')?a.variant:el.variant??a.variant}:a)}))},t+'에 스타일 적용');notify(t+'에 반영했어요') }}>{t}</button>)}</div></details>}
+    {el&&!el.locked&&!part&&right!=='theme'&&<details className="ed-scope ins-fold"><summary>다른 요소에도 적용<ChevronDown size={15}/></summary><div className="u-flex">{['같은 종류','프로젝트 전체'].map((t,i)=><button key={t} className="btn small" onClick={()=>{commit({...p,screens:p.screens.map(s=>({...s,elements:s.elements.map(a=>!a.locked&&!a.type.startsWith('fix-')&&(i||a.type===el.type)?{...a,style:{...a.style,bg:el.style?.bg,color:el.style?.color,font:el.style?.font,radius:el.style?.radius,weight:el.style?.weight},variant:a.type.startsWith('app-')||el.type.startsWith('app-')?a.variant:el.variant??a.variant}:a)}))},t+'에 스타일 적용');notify(t+'에 반영했어요') }}>{t}</button>)}</div></details>}
     </>}
    </div>
   </aside>
@@ -279,14 +327,14 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
     <label className="ed-drop">화면 상태 · {trial}<ChevronDown size={13}/><select aria-label="화면 상태" value={trial} onChange={e=>{setTrial(e.target.value);close()}}>{['기본','긴 한글','빈 결과','로딩','입력 오류','성공','비활성화','품절','글자 확대'].map(x=><option key={x}>{x}</option>)}</select></label>
    </div>
   </Dialog>}
-  {item&&<Tryout it={item} p={p} selected={el} close={close} apply={(e,replace)=>replace?swap(e):add(e)}/>}
+  {item&&<Tryout it={item} p={p} selected={el?.locked?undefined:el} close={close} apply={(e,replace)=>replace?swap(e):add(e)}/>}
   {!!missing&&<Dialog title={(getScene(missing)?.label||'새')+' 화면을 연결할까요?'} close={()=>setMissing('')}><p className="u-sub">아직 프로젝트에 없는 화면이에요. 지금 추가하면 이 자리에서 계속 체험할 수 있어요.</p><div className="u-flex" style={{marginTop:20,justifyContent:'end'}}><button className="btn" onClick={()=>setMissing('')}>닫기</button><button className="btn primary" onClick={()=>{const n=kit(p,missing.slice(4),variantOf(screen),false);commit(insertPage(p,n.screens.find(s=>s.id===missing)!,step+1),'앱 화면 연결 · '+getScene(missing)?.label);page(missing);setMissing('')}}>추가하고 이동</button></div></Dialog>}
   {modal==='helper'&&<Suggestions p={p} screen={screen} el={el} commit={commit} close={close} notify={notify}/>}
   {modal==='swap'&&!item&&<Dialog title="다른 UI로 교체" close={close} width={520}><div className="ed-picker ed-swap"><Picker {...pickerProps} replace add={e=>swap(e)} hover={hover}/></div></Dialog>}
   {modal==='warn'&&askSwap&&<Dialog title="버튼 형태가 바뀌어요" close={close}><p>이 UI에는 기존 버튼 문구가 표시되지 않을 수 있어요. 연결한 동작은 유지합니다.</p><button className="btn primary" style={{marginTop:16}} onClick={()=>swap(askSwap,true)}>교체하기</button></Dialog>}
   {modal==='history'&&<Dialog title="변경 기록" close={close}>{p.history.length?p.history.slice().reverse().map((v,i)=><p className="u-row" key={i}>{v}</p>):<p>아직 변경한 내용이 없어요.</p>}</Dialog>}
   {link&&<Dialog title={link.label+' 연결하기'} close={close}><p>어떤 버튼을 누르면 열릴까요? 기존 문구와 동작은 유지돼요.</p>
-   {buttons.map(a=><button className="ed-link-option" key={a.id} onClick={()=>attach(a,link)}>{a.label}<ChevronRight size={17}/></button>)}
+   {buttons.map(a=><button className="ed-link-option" key={a.id} disabled={a.locked} onClick={()=>attach(a,link)}>{a.label}{a.locked?<Lock size={17} aria-label="잠김"/>:<ChevronRight size={17}/>}</button>)}
    <button className="ed-link-option" onClick={()=>insert({...element(uid(),'button',link.label+' 열기','notify'),overlay:overlayFor(link)})}><Plus size={16}/>새 버튼을 만들어 연결</button>
   </Dialog>}
   {modal==='screen'&&<Dialog title="새 화면 추가" close={close}><form className="u-flex" onSubmit={e=>{e.preventDefault();const s={id:uid(),roles:screen.roles,name:pageName.trim(),elements:[]};commit(insertPage(p,s,sequence.length),'화면 추가');page(s.id);setPanel('canvas');close()}}><input className="u-field" placeholder="화면 이름" autoFocus value={pageName} onChange={e=>setPageName(e.target.value)} maxLength={25}/><button disabled={!pageName.trim()} className="btn primary">추가</button></form></Dialog>}

@@ -9,8 +9,8 @@ import {changeOrder,ordered,suggestFlow,generateFlow} from './flow'
 import {getScene} from './spec'
 import {Dialog} from '../Home'
 import './board.css'
-type BoardProps={p:Project;update:Commit;edit:(id:string)=>void;watch:(id:string)=>void;pick:(id:string)=>void;insert:(at:number)=>void;undo:()=>void;redo:()=>void;canUndo:boolean;canRedo:boolean}
-export function Board({p,update,edit,watch,pick,insert,undo,redo,canUndo,canRedo}:BoardProps){
+type BoardProps={p:Project;update:Commit;edit:(id:string)=>void;watch:(id:string)=>void;pick:(id:string)=>void;insert:(at:number)=>void;undo:()=>void;redo:()=>void;canUndo:boolean;canRedo:boolean;highlight?:string;reveal:(id:string)=>void}
+export function Board({p,update,edit,watch,pick,insert,undo,redo,canUndo,canRedo,highlight,reveal}:BoardProps){
  const list=ordered(p),{title,why,order}=suggestFlow(p)
  const [drag,dragging]=useState(''),[over,target]=useState(''),[pending,remove]=useState<Screen>(),[ask,restore]=useState(false)
  const [rename,name]=useState<Screen>(),[label,set]=useState('')
@@ -22,6 +22,7 @@ export function Board({p,update,edit,watch,pick,insert,undo,redo,canUndo,canRedo
   const next=ids.filter(s=>s!==id)
   next.splice(to,0,id)
   update(changeOrder(p,next),'화면 순서 변경')
+  reveal(id)
  }
  return <section className="fl-board">
   <div className="fl-head">
@@ -53,7 +54,7 @@ export function Board({p,update,edit,watch,pick,insert,undo,redo,canUndo,canRedo
   </div>
   <div className="sk-grid fl-grid">{list.map((s,i)=>{
    const spec=getScene(s.id)
-   return <article id={'flow-'+s.id} className="fl-card" key={s.id} data-page={s.id} data-over={over===s.id&&drag!==s.id} data-drag={drag===s.id} draggable
+   return <article id={'flow-'+s.id} className="fl-card" key={s.id} data-page={s.id} data-highlight={s.id===highlight} data-over={over===s.id&&drag!==s.id} data-drag={drag===s.id} draggable
     onDragStart={e=>{e.dataTransfer.setData('text/plain',s.id);dragging(s.id)}}
     onDragEnd={()=>{dragging('');target('')}} onDragOver={e=>{e.preventDefault();target(s.id)}}
     onDrop={e=>{e.preventDefault();if(drag)move(drag,i);dragging('');target('')}}>

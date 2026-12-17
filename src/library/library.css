@@ -231,9 +231,8 @@ body:has(.lib-detail[open]){overflow:hidden}
 .lib-board h2{font-size:22px}
 .lib-board h2 span{font-size:16px;color:var(--blue);padding-left:4px;white-space:nowrap}
 .lib-board>div>header p{font-size:14px;margin:4px 0 0}
-.lib-swipe-hint{display:none;color:var(--muted);font-size:12px;margin-top:5px}
 .lib-columns-scroll,.lib-combo>div{display:flex;align-items:stretch;gap:13px;scroll-snap-type:x proximity}
-.lib-columns-scroll{padding:1px 1px 14px}
+.lib-columns-scroll{padding:1px 1px 14px;scroll-padding-inline:1px}
 .lib-column,.lib-combo>div>section{min-width:min(267px,92%);flex:1 1 0;scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .lib-column .lib-stage{min-height:190px}
 .lib-column>header{padding:14px 16px}
@@ -248,7 +247,9 @@ body:has(.lib-detail[open]){overflow:hidden}
 .lib-board footer{bottom:0;border-top:1px solid var(--line);flex-wrap:wrap}
 .lib-board form{min-width:0;flex:1 1 230px}
 .lib-board footer span{font-size:13px;color:var(--muted)}
-.lib-board>div>footer>[role=status]{flex-basis:100%;color:var(--blue)}
+.lib-board>div>footer>[role=alert]{flex-basis:100%;color:var(--danger)}
+.lib-board .lib-combo-save[data-saved=true]{color:var(--blue);background:var(--soft)}
+.lib-board .lib-combo-save span{font-size:inherit;color:inherit}
 .lib-board .u-field{font-size:14px;height:40px;flex:1 1 0}
 .lib-combos{display:grid;gap:16px}
 .lib-combo{border-radius:20px;background:var(--panel);border:1px solid var(--line);padding:14px 18px}
@@ -293,7 +294,6 @@ body:has(.lib-detail[open]){overflow:hidden}
   .lib-board>div>header,.lib-board footer{padding:12px 0}
   .lib-board h2{font-size:18px}
   .lib-board>div>header p{display:none}
-  .lib-swipe-hint{display:flex;gap:4px;align-items:center}
   .lib-board form,.lib-board footer{gap:6px}
   .lib-board footer .btn{font-size:13px;padding-inline:10px}
   .lib-board .lib-combo-apply{flex-grow:1}
@@ -321,3 +321,74 @@ body:has(.lib-detail[open]){overflow:hidden}
 .lib-related{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .lib-related strong{width:100%;font-size:12px;margin-bottom:2px}
 .lib-related .btn{font-size:12px;gap:2px}
+
+/* Search and navigation remain within reach in long catalogs. */
+.lib-tools{position:sticky;top:0;background:var(--bg);z-index:14;padding-top:6px;row-gap:6px;box-shadow:7px 0 var(--bg),-7px 0 var(--bg)}
+.lib-tools .lib-return{position:absolute;right:2px;top:9px;background:var(--panel);color:var(--blue);border:1px solid var(--line)}
+.lib-tools:has(.lib-return){padding-right:45px}
+.lib-layout aside{top:86px}
+.lib-item :is(button,input,textarea,select),.lib-combo button{scroll-margin-top:100px}
+.lib-search input{min-width:0}
+.lib-search button{min-width:30px;justify-content:center}
+.lib-search:has(button){padding-right:4px}
+.lib-detail>div>header{position:sticky;top:0;z-index:12;background:var(--panel);padding:10px 0;align-items:center}
+.lib-detail>div{padding-top:2px}
+.lib-detail>div>header>div{min-width:0;overflow-wrap:anywhere}
+.lib-detail>div>footer{gap:9px}
+.lib-detail footer>span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0;margin-right:auto}
+.lib-detail-compare[aria-pressed=true]{background:var(--soft);border-color:var(--blue);color:var(--blue)}
+.lib-detail :is(.lib-columns button,.lib-columns select){scroll-margin-block:90px}
+.lib-styles h3{justify-content:flex-start;gap:8px}
+.lib-detail .lib-style-step{display:none}
+.lib-board>div>header>div{min-width:0;flex:1}
+.lib-board h2,.lib-combo h2{overflow-wrap:anywhere}
+.lib-board h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.lib-board .lib-compare-step{display:flex;align-items:center;gap:3px}
+.lib-compare-step .icon-btn{background:var(--soft);color:var(--blue)}
+.lib-combo>header>div{flex-wrap:wrap}
+@media(max-width:1070px){
+  .lib-tools:has(.lib-return){padding-right:0}
+  .lib-tools:has(.lib-return) .lib-search{width:calc(100% - 45px)}
+  .lib-layout aside{top:120px}
+  .lib-item :is(button,input,textarea,select),.lib-combo button{scroll-margin-top:125px}
+}
+@media(max-width:660px){
+  .lib-shell .lib-columns{gap:8px}
+  .lib-detail .lib-columns>div{display:contents}
+  .lib-detail .lib-stage{order:-3}
+  .lib-detail .lib-styles{order:-2;min-width:0}
+  .lib-detail .lib-config{order:-1;margin:2px 0 0}
+  .lib-detail .lib-columns{margin-top:0}
+  .lib-detail>div>header h2{font-size:17px;line-height:1.25;margin:1px 0 0}
+  .lib-detail>div>header h2 span{display:none}
+  .lib-detail>div>header small{font-size:12px}
+  .lib-detail>div>footer>span{display:none}
+  .lib-detail>div>footer .btn{font-size:13px;padding-inline:10px;gap:5px}
+  .lib-detail>div>footer .primary{flex:1}
+  .lib-styles h3{margin-top:0;font-size:13px;gap:5px}
+  .lib-styles h3>span{font-size:12px}
+  .lib-detail .lib-style-step{display:flex;align-items:center;color:var(--muted);gap:5px;margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lib-style-step button{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:var(--text);background:var(--bg)}
+  .lib-detail .lib-swatches{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;margin:2px 0 0;padding:2px;overscroll-behavior-x:contain}
+  .lib-swatches button{flex:0 0 70px;padding:4px 2px;justify-content:center}
+  .lib-swatches button>span{height:25px}
+  .lib-board>div>header{gap:4px}
+  .lib-board h2,.lib-board h2 span{font-size:15px}
+  .lib-board h2 span{padding-left:0}
+  .lib-board>div>header .icon-btn{width:34px;height:34px}
+  .lib-tray{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 9px;width:min(400px,calc(100vw - 20px));padding:6px 9px}
+  .lib-tray>div{grid-column:1/-1;grid-row:1;padding:0 0 2px;gap:4px}
+  .lib-tray>div button{padding:8px}
+  .lib-tray strong{padding-inline:6px}
+  .lib-tray .btn{justify-self:stretch;justify-content:center}
+  .lib-search kbd{display:none}
+}
+@media(max-height:525px){
+  .lib-detail>div>header,.lib-board>div>header{position:static}
+  .lib-tray>div{display:none}
+  .lib-tray{grid-template-columns:auto 1fr auto}
+}
+@media(max-height:390px){
+  .lib-tools{position:static}
+  .lib-tools .lib-return{display:none}
+}

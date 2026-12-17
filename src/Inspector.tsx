@@ -1,4 +1,5 @@
 import {isButton} from './triggers'
+import {Lock,Unlock} from 'lucide-react'
 import {OverlaySettings} from './Overlay'
 import {useState,useEffect} from 'react'
 import {ArrowDown,ArrowUp,ArrowLeftRight,Check,ChevronRight,ChevronDown,Copy,Trash2,Plus,Minus,Sparkles,MousePointerClick,Palette,SwatchBook,X,ArrowUpRight,CornerDownRight,Play,Undo2,Sun,Moon,RotateCcw,Paintbrush,PanelTop,Settings2} from 'lucide-react'
@@ -69,8 +70,19 @@ export default function Inspector({p,saveCombo,hover,el,screen,change,commit,go,
  const index=screen.elements.indexOf(el)
  const bg=s.bg||(el.type==='button'?look.accent:look.card),fg=s.color||(s.bg||el.type==='button'?contrast(bg):look.ink)
  const trigger=isButton(el)
+ const title=<div className="ins-title"><b title={typeName(el)}>{typeName(el)}</b>
+  <span className="u-spacer"/>
+  {!el.locked&&<button className="icon-btn" title="요소 잠금" onClick={()=>change({...el,locked:true},'요소 잠금')}><Lock size={16}/></button>}
+  <button className="icon-btn" title="선택 해제" onClick={clear}><X size={17}/></button>
+ </div>
+ if(el.locked)return <div className="ins-element">{title}
+  <section className="ins-locked">
+   <Lock size={24}/><b>잠긴 요소예요</b>
+   <button className="btn" title="잠금 해제" onClick={()=>change({...el,locked:false},'요소 잠금 해제')}><Unlock size={15}/>잠금 해제</button>
+  </section>
+ </div>
  return <div className="ins-element">
-  <div className="ins-title"><b title={typeName(el)}>{typeName(el)}</b><button className="icon-btn" title="선택 해제" onClick={clear}><X size={17}/></button></div>
+  {title}
   <div className="ins-tabs"><button aria-pressed={!behavior} className={!behavior?'on':''} onClick={()=>setBehavior(false)}>꾸미기</button><button aria-pressed={behavior} className={behavior?'on':''} onClick={()=>setBehavior(true)}>클릭 동작</button></div>
   {behavior?<section>
    {trigger&&<OverlaySettings el={el} change={change} play={play}/>}

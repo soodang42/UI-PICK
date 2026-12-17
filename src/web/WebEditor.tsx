@@ -25,6 +25,7 @@ type Props = {
   revert?:(forward?:boolean)=>void
 }
 type Kind = WebSection['kind']
+type Preview = {id:string; viewport:WebWidth; fit:boolean; navigated?:boolean}
 const widths = {
   desktop: {label:'PC', icon:Monitor, min:1024, max:1920},
   tablet: {label:'태블릿', icon:Tablet, min:600, max:1023},
@@ -72,25 +73,31 @@ function Metric({label,value,min,max,change}:{
 }
 
 export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRedo,revert}:Props) {
-  const web = p.web!
+  // Testing a link, device or zoom must leave the saved workspace untouched.
+  const [preview,setPreview] = useState<Preview>()
+  const web = preview?{...p.web!,viewport:preview.viewport}:p.web!
   const {layouts,viewport,pages} = web
   const layout = layouts[viewport]
   const device = widths[viewport]
-  const [preview,setPreview] = useState<string>()
   const running = preview!==undefined
-  const page = pages.find(x=>x.id===(preview??web.selectedPage))??pages[0]
+  const page = pages.find(x=>x.id===(preview?.id??web.selectedPage))??pages[0]
   const [selection,select] = useState(focusSection??'')
   const section = page.sections.find(s=>s.id===selection)??page.sections[0]
   const index = page.sections.indexOf(section)
   const [panel,showPanel] = useState<'pages'|'settings'|''>('')
-  const [dialog,setDialog] = useState<'create'|'rename'|'section'|'delete'|''>('')
+  const [dialog,setDialog] = useState<'create'|'rename'|'section'|'delete'|'delete-page'|''>('')
   const [name,setName] = useState('')
-  const [fit,setFit] = useState(true)
+  const duplicateName = (dialog==='rename'||dialog==='create')&&pages.some(x=>
+    (dialog==='create'||x.id!==page.id)&&x.name.trim()===name.trim())
+  const [redirect,setRedirect] = useState('')
+  const [editorFit,setFit] = useState(true)
+  const fit=preview?.fit??editorFit
   const [available,setAvailable] = useState(0)
   const [drag,setDrag] = useState('')
   const [over,setOver] = useState('')
   const canvas = useRef<HTMLDivElement>(null)
   const inspector = useRef<HTMLElement>(null)
+  const outline = useRef<HTMLElement>(null)
   const accent = section?.accent||p.design.accent
   const palette = ['#315eff','#8054da','#dc477d','#e56726','#0f9076','#17233d']
   const highlight = (field:string) => {
@@ -121,19 +128,20 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
     commit({...p, web:{...web,...patch}},reason)
   const editPage = (patch:Partial<WebPage>,reason:string) =>
     save({pages:pages.map(x=>x.id===page.id?{...page,...patch}:x)},reason)
-  const update = (patch:Partial<WebSection>,reason='웹 섹션 속성') => {
+  const update = (patch:Partial<WebSection>,reason='웹 섹션 수정') => {
     if(!section || (section.locked && patch.locked!==false)) return
     editPage({sections:page.sections.map(s=>s.id===section.id?{...s,...patch}:s)},reason)
   }
-  const resize = (patch:Partial<WebLayout>) =>
-    save({layouts:{...layouts,[viewport]:{...layout,...patch}}},device.label+' 레이아웃 수치')
+  const resize = (patch:Partial<WebLayout>,field:string) =>
+    save({layouts:{...layouts,[viewport]:{...layout,...patch}}},device.label+' '+field+' 수치')
   const setWidth = (target:WebWidth) => {
+    if(preview)return setPreview({...preview,viewport:target,fit:true})
     if(target!==viewport) save({viewport:target},'웹 미리보기 너비 변경')
     setFit(true)
   }
   const navigate = (id:string) => {
     if(!pages.some(x=>x.id===id))return
-    if(running) setPreview(id)
+    if(preview) setPreview({...preview,id,navigated:true})
     else {
       if(id!==page.id) save({selectedPage:id},'웹 페이지 선택')
       select('')
@@ -166,19 +174,22 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
     editPage({sections},'웹 섹션 순서 변경')
     choose(moved.id)
   }
-  const add = (value:WebSection) => {
+  const add = (value:WebSection,duplicate=false) => {
     const sections = [...page.sections]
     sections.splice(index+1,0,value)
-    editPage({sections},'웹 섹션 추가')
+    editPage({sections},duplicate?'웹 섹션 복제':'웹 섹션 추가')
     choose(value.id)
-    if(!value.pattern&&!value.locked)inspect(value.id,'title')
+    if(duplicate)notify('바로 아래에 복사했어요.')
+    else if(!value.pattern&&!value.locked)inspect(value.id,'title')
     setDialog('')
   }
   const close = ()=>setDialog('')
   const namePage = () => {
     const title = name.trim()
-    if(!title)return
-    if(dialog==='rename') editPage({name:title},'웹 페이지 이름 변경')
+    if(!title||duplicateName)return
+    if(dialog==='rename') {
+      if(page.name!==title)editPage({name:title},'웹 페이지 이름 변경')
+    }
     else {
       const next = {id:uid(),name:title,sections:[{...makeSection('hero',p),title}]}
       save({selectedPage:next.id,pages:[...pages,next]},'웹 페이지 추가')
@@ -187,31 +198,63 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
     }
     close()
   }
+  const remaining=dialog==='delete-page'?pages.filter(x=>x.id!==page.id):[]
+  const linked=remaining.flatMap(x=>x.sections.filter(s=>s.target===page.id).map(s=>({page:x,section:s})))
+  const locked=page.sections.some(s=>s.locked)||linked.some(x=>x.section.locked)
+  const askDeletePage=()=>{
+    const others=pages.filter(x=>x.id!==page.id)
+    // Avoid sending a button back to its own page if a different page exists.
+    const fallback=others.find(x=>!x.sections.some(s=>s.target===page.id))??others[0]
+    setRedirect(fallback.id)
+    setDialog('delete-page')
+  }
+  const deletePage=()=>{
+    if(locked||!remaining.length||!revert||!remaining.some(x=>x.id===redirect))return
+    const next=remaining.map(x=>({...x,sections:x.sections.map(s=>s.target===page.id?{...s,target:redirect}:s)}))
+    // Keep deletion and retargeting as one undoable design edit.
+    save({selectedPage:redirect,pages:next},'웹 페이지 삭제')
+    select('')
+    showPanel('')
+    close()
+    notify('페이지를 삭제했어요. 실행 취소로 복원할 수 있어요.')
+  }
   useLayoutEffect(()=>{
     const observer = new ResizeObserver(([entry])=>setAvailable(Math.floor(entry.contentRect.width)))
     observer.observe(canvas.current!)
     return ()=>observer.disconnect()
   },[])
   useLayoutEffect(()=>{canvas.current?.scrollTo(0,0)},[page.id,running])
-  // Hiding the inspector changes the fitted zoom on the next resize pass.
-  // Keep the chosen UI in sight after that pass, also when switching widths.
+  // Hiding the inspector changes fitted zoom on the next resize pass. Keep
+  // the current edit in sight, except after following a link in the preview.
   useLayoutEffect(()=>{
-    if(section?.pattern&&page.id===web.selectedPage)reveal(section.id)
+    if(section&&section.id===selection&&page.id===web.selectedPage&&!preview?.navigated)reveal(section.id)
   },[page.id,running,zoom,layout.width])
+  useLayoutEffect(()=>{
+    if(running)return
+    outline.current?.querySelector('.wb-pages [aria-current]')?.scrollIntoView({block:'nearest'})
+    outline.current?.querySelector('.wb-layer[aria-pressed=true]')?.scrollIntoView({block:'nearest'})
+  },[page.id,section?.id,panel,running,index])
   useEffect(()=>{
     if(!focusSection)return
     select(focusSection)
     reveal(focusSection,true)
   },[focusSection])
   useEffect(()=>{
-    function escape(e:KeyboardEvent) {
-      if(e.key!=='Escape'||dialog||e.defaultPrevented||document.querySelector('dialog[open]'))return
+    function shortcuts(e:KeyboardEvent) {
+      if(dialog||e.defaultPrevented||e.isComposing||document.querySelector('dialog[open]'))return
+      if(!running&&revert&&(e.ctrlKey||e.metaKey)&&!e.altKey&&['z','y'].includes(e.key.toLowerCase())
+        &&!(e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable]'))){
+        e.preventDefault()
+        revert(e.shiftKey||e.key.toLowerCase()==='y')
+        return
+      }
+      if(e.key!=='Escape')return
       showPanel('')
       setPreview(undefined)
     }
-    document.addEventListener('keydown',escape)
-    return ()=>document.removeEventListener('keydown',escape)
-  },[dialog])
+    document.addEventListener('keydown',shortcuts)
+    return ()=>document.removeEventListener('keydown',shortcuts)
+  },[dialog,running,revert])
 
   return <main className={'wb-editor'+(running?' wb-running':'')} data-panel={panel}>
     <header className="wb-toolbar">
@@ -227,7 +270,7 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
             key={key} onClick={()=>setWidth(key)}><Icon size={16}/><span>{label}</span></button>
         })}
       </div>
-      <button className="wb-zoom" title={fit?'원본 크기':'화면에 맞추기'} onClick={()=>setFit(!fit)} aria-pressed={fit}>
+      <button className="wb-zoom" title={fit?'원본 크기':'화면에 맞추기'} onClick={()=>preview?setPreview({...preview,fit:!fit}):setFit(!fit)} aria-pressed={fit}>
         {fit?'맞춤':'원본'} · {Math.round(zoom*100)}%
       </button>
       {!running&&revert&&<div className="wb-history">
@@ -237,24 +280,28 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
       {!running&&<button className="icon-btn wb-mobile" title="디자인 속성" aria-label="디자인 속성" onClick={()=>showPanel('settings')}><SlidersHorizontal size={17}/><span>수정</span></button>}
       <button className="btn primary small wb-play" onClick={()=>{
         showPanel('')
-        setPreview(running?undefined:page.id)
+        setPreview(running?undefined:{id:page.id,viewport,fit})
       }}>
         {running?<><Square size={13} fill="currentColor"/>편집으로</>:<><Play size={13} fill="currentColor"/>미리보기</>}
       </button>
     </header>
     {panel&&<button className="wb-scrim" aria-label="패널 닫기" onClick={()=>showPanel('')}/>}
-    {!running&&<aside className="wb-left" aria-label="사이트 구성">
+    {!running&&<aside className="wb-left" ref={outline} aria-label="사이트 구성">
       <div className="wb-group">
         <div className="wb-row"><h2>페이지 <small>{pages.length}</small></h2>
           <button className="icon-btn" title="페이지 추가" aria-label="페이지 추가" onClick={()=>{setName('');setDialog('create')}}><Plus size={17}/></button>
+          <button className="icon-btn wb-mobile" aria-label="구성 패널 닫기" onClick={()=>showPanel('')}><X size={16}/></button>
         </div>
-        <div className="wb-pages">{pages.map(item=><button key={item.id} aria-current={item.id===page.id?'page':undefined} onClick={()=>navigate(item.id)}>
-          <File size={15}/><span>{item.name}</span>{item.id===page.id&&<Check size={15}/>}
-        </button>)}</div>
+        <div className="wb-pages">{pages.map(item=><div className="wb-page-row" key={item.id}>
+          <button title={item.name} aria-current={item.id===page.id?'page':undefined} onClick={()=>navigate(item.id)}>
+            <File size={15}/><span>{item.name}</span>{item.id===page.id&&<Check size={15}/>}
+          </button>
+          {item.id===page.id&&pages.length>1&&revert&&<button className="wb-page-remove" title="페이지 삭제" aria-label="페이지 삭제"
+            onClick={askDeletePage}><Trash2 size={15}/></button>}
+        </div>)}</div>
       </div>
       <div className="wb-group">
         <div className="wb-row"><h2>페이지 구성 <small>{page.sections.length}</small></h2>
-          <button className="icon-btn wb-mobile" aria-label="구성 패널 닫기" onClick={()=>showPanel('')}><X size={15}/></button>
         </div>
         <button className="btn small wb-library" onClick={()=>go('library')}><Component size={16}/>디자인 모음에서 추가</button>
         {page.sections.map((s,i)=>{
@@ -301,22 +348,22 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
         {section.locked&&<p className="wb-tip">편집하려면 잠금을 먼저 풀어 주세요.</p>}
         <fieldset disabled={section.locked} className="wb-content">
           {section.pattern&&<PatternSettings el={section.pattern} project={p}
-            replace={()=>go('library',section.id)} change={pattern=>update({pattern},'웹 UI 수정')}/>}
-          <label>제목<input aria-label="섹션 제목" data-edit="title" className="u-field" value={section.title} onChange={e=>update({title:e.target.value})}/></label>
-          <label>{section.kind==='features'?'카드 내용':'본문'}<textarea data-edit="body" className="u-field" aria-label="본문" rows={section.kind==='features'?Math.min(7,Math.max(3,section.body.split('\n').length)):3} value={section.body} onChange={e=>update({body:e.target.value})}/></label>
+            replace={()=>go('library',section.id)} change={pattern=>update({pattern},pattern.label!==section.pattern?.label?'웹 문구 입력':'웹 UI 수정')}/>}
+          <label>제목<input aria-label="섹션 제목" data-edit="title" className="u-field" value={section.title} onChange={e=>update({title:e.target.value},'웹 제목 입력')}/></label>
+          <label>{section.kind==='features'?'카드 내용':'본문'}<textarea data-edit="body" className="u-field" aria-label="본문" rows={section.kind==='features'?Math.min(7,Math.max(3,section.body.split('\n').length)):3} value={section.body} onChange={e=>update({body:e.target.value},'웹 본문 입력')}/></label>
           {section.kind==='features'&&<button className="btn small wb-add-card" onClick={()=>{
             const rows=section.body.trimEnd()?section.body.trimEnd().split('\n'):[]
             update({body:[...rows,'새 카드'].join('\n')},'카드 추가')
             highlight('card-'+rows.length)
           }}><Plus size={14}/>카드 추가</button>}
           {!isLinkPattern(section)&&<label>{section.pattern?'추가 버튼 문구':'버튼 문구'}<input className="u-field" data-edit="button" placeholder="버튼에 넣을 글자"
-            value={buttonText(section)} onChange={e=>update({button:e.target.value,target:e.target.value?section.target:undefined})}/></label>}
+            value={buttonText(section)} onChange={e=>update({button:e.target.value,target:e.target.value?section.target:undefined},'웹 버튼 문구 입력')}/></label>}
           {(buttonText(section)||isLinkPattern(section))&&<label>버튼을 누르면<select className="u-field" aria-label="이동 페이지" value={section.target??''} onChange={e=>update({target:e.target.value||undefined},'웹 페이지 연결')}>
             <option value="">{index===page.sections.length-1?'맨 위로':'다음 내용으로'}</option>
             {pages.map(x=><option key={x.id} value={x.id}>{x.name}{x.id===page.id?' · 현재 페이지':''}</option>)}
           </select></label>}
           <label className="wb-row wb-color">강조 색상
-            <span><input type="color" aria-label="강조 색상" value={accent} onChange={e=>update({accent:e.target.value})}/>직접 선택</span>
+            <span><input type="color" aria-label="강조 색상" value={accent} onChange={e=>update({accent:e.target.value},'웹 색상 입력')}/>직접 선택</span>
           </label>
           <div className="wb-palette" role="group" aria-label="색상 선택">
             {palette.map((color,i)=><button key={color} aria-label={['파랑','보라','분홍','주황','초록','남색'][i]}
@@ -331,7 +378,7 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
               <button className="icon-btn" aria-label="가운데 정렬" aria-pressed={section.align==='center'} onClick={()=>update({align:'center'})}><AlignCenter size={17}/>가운데</button>
             </div>
             <div className="wb-grid">
-              <button className="btn small" onClick={()=>add({...section,id:uid(),...(section.pattern?{pattern:{...section.pattern,id:uid()}}:{})})}><Copy size={14}/>복제</button>
+              <button className="btn small" onClick={()=>add({...section,id:uid(),...(section.pattern?{pattern:{...section.pattern,id:uid()}}:{})},true)}><Copy size={14}/>복제</button>
               <button className="btn small" onClick={()=>setDialog('delete')}><Trash2 size={14}/>삭제</button>
             </div>
           </details>
@@ -340,19 +387,37 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
       <details className="wb-group wb-layout">
         <summary><Columns3 size={16}/>{device.label} 화면 배치<ChevronDown size={15}/></summary>
         <div className="wb-grid" key={viewport}>
-          <Metric label="화면 너비" min={device.min} max={device.max} value={layout.width} change={width=>resize({width})}/>
-          <Metric label="열 수" min={1} max={6} value={layout.columns} change={columns=>resize({columns})}/>
-          <Metric label="간격" min={0} max={64} value={layout.gap} change={gap=>resize({gap})}/>
-          <Metric label="좌우 여백" min={0} max={96} value={layout.gutter} change={gutter=>resize({gutter})}/>
+          <Metric label="화면 너비" min={device.min} max={device.max} value={layout.width} change={width=>resize({width},'화면 너비')}/>
+          <Metric label="열 수" min={1} max={6} value={layout.columns} change={columns=>resize({columns},'열 수')}/>
+          <Metric label="간격" min={0} max={64} value={layout.gap} change={gap=>resize({gap},'간격')}/>
+          <Metric label="좌우 여백" min={0} max={96} value={layout.gutter} change={gutter=>resize({gutter},'좌우 여백')}/>
         </div>
         {visibleColumns(layout)<layout.columns&&<p className="wb-tip">현재 화면에는 카드가 한 줄에 {visibleColumns(layout)}개씩 보여요.</p>}
       </details>
     </aside>}
     {(dialog==='create'||dialog==='rename')&&<Dialog title={dialog==='create'?'페이지 추가':'페이지 이름 변경'} close={close}>
       <form className="wb-form" onSubmit={e=>{e.preventDefault();namePage()}}>
-        <input autoFocus className="u-field" aria-label="페이지 이름" placeholder="페이지 이름" value={name} onChange={e=>setName(e.target.value)}/>
-        <button className="btn primary" disabled={!name.trim()}>{dialog==='create'?'추가':'변경'}</button>
+        <input autoFocus className="u-field" aria-label="페이지 이름" placeholder="페이지 이름" aria-invalid={duplicateName} value={name} onChange={e=>setName(e.target.value)}/>
+        <button className="btn primary" disabled={!name.trim()||duplicateName}>{dialog==='create'?'추가':'변경'}</button>
       </form>
+      {duplicateName&&<p className="wb-conflict" role="alert">같은 이름의 페이지가 있어요. 다른 이름을 입력해 주세요.</p>}
+    </Dialog>}
+    {dialog==='delete-page'&&<Dialog title="페이지를 삭제할까요?" close={close}>
+      <div className="wb-delete-page">
+        <p>‘{page.name}’ 페이지와 안에 있는 내용 {page.sections.length}개가 함께 삭제돼요.</p>
+        {page===pages[0]&&<p>‘{remaining[0].name}’ 페이지가 새 첫 화면이 돼요.</p>}
+        {!!linked.length&&<>
+          <p>이 페이지로 연결되는 버튼 {linked.length}개</p>
+          <ul>{linked.map(({page:x,section:s})=><li key={s.id}>{x.name} · {buttonText(s)||s.pattern?.label||s.title||'버튼'}{s.locked&&' (잠김)'}</li>)}</ul>
+          {!locked&&<label>대신 연결할 페이지<select aria-label="대신 연결할 페이지" className="u-field" value={redirect} onChange={e=>setRedirect(e.target.value)}>
+            {remaining.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
+          </select></label>}
+          {!locked&&linked.some(x=>x.page.id===redirect)&&<p>같은 페이지로 연결된 버튼은 해당 페이지의 맨 위로 이동해요.</p>}
+        </>}
+        {locked?<p role="alert">잠긴 내용이나 연결된 버튼이 있어요. 잠금을 먼저 풀어 주세요.</p>:<p>실행 취소로 페이지와 연결을 모두 복원할 수 있어요.</p>}
+      </div>
+      <div className="wb-actions"><button className="btn" onClick={close}>취소</button>
+        <button className="btn primary" disabled={locked} onClick={deletePage}>삭제</button></div>
     </Dialog>}
     {dialog==='section'&&<Dialog title="내용 추가" close={close}>
       <div className="wb-types">
@@ -370,8 +435,9 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
         <button className="btn primary" onClick={()=>{
           const sections=page.sections.filter(x=>x.id!==section.id)
           editPage({sections},'웹 섹션 삭제')
-          select((sections[index]??sections[index-1])?.id??'')
+          choose((sections[index]??sections[index-1])?.id??'')
           close()
+          notify('내용을 삭제했어요. 실행 취소로 복원할 수 있어요.')
         }}>삭제</button></div>
     </Dialog>}
   </main>
