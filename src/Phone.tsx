@@ -221,9 +221,11 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  return <div data-screen={screen.id} data-trial={trial} className={'ph-frame ph-'+mode+(scene?' ph-app':'')+(p.device==='Android'?' ph-android':'')} data-look={p.design.shape} data-night={p.design.dark}
    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion} data-plan-home={plannedHome===screen.id||undefined}
    data-concept={p.concept} data-oh={p.concept?undefined:homeLayout} data-open={open?'yes':undefined}
-   data-composed={selectedVariant(p)?.nav} style={{...style,...compositionVars(p),...(p.taste?{'--taste-gap':p.taste.spacing+'px'}:{})} as CSSProperties}>
+   data-composed={selectedVariant(p)?.nav} style={{...style,...compositionVars(p,screen.elements.map(e=>e.block)),...(p.taste?{'--taste-gap':p.taste.spacing+'px'}:{})} as CSSProperties}>
    {p.composed&&<div className="co-nav"><b><i/>{p.name}</b>
-    <nav>{p.screens.map(x=><button key={x.id} aria-current={x.id===screen.id?'page':undefined} onClick={()=>live?openPage(x.id):onPage?.(x.id)}>{x.name}</button>)}</nav>
+    <nav>{p.screens.length>4?<select aria-label="화면 이동" value={screen.id} onChange={e=>live?openPage(e.target.value):onPage?.(e.target.value)}>
+     {p.screens.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
+    </select>:p.screens.map(x=><button key={x.id} aria-current={x.id===screen.id?'page':undefined} onClick={()=>live?openPage(x.id):onPage?.(x.id)}>{x.name}</button>)}</nav>
    </div>}
    <div className="ph-stats"><b>9:41</b><i/><span><Signal size={14} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={19}/></span></div>
    {!scene&&!p.composed&&<div className="ph-nav">{(plannedHome?screen.id!==plannedHome&&!isSignIn(screen):(screen.id!=='home'||inKit)&&actor!=='admin')?<button aria-label="처음 화면" onClick={()=>onPage?.(plannedHome||(screen.id==='home'&&inKit?'app-feed':'home'))}><ChevronLeft size={19}/></button>:quest?<Sprout size={20}/>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'||quest&&screen.id===plannedHome?p.name:screen.name}</b>

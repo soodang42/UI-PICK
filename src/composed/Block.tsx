@@ -54,6 +54,12 @@ export function BuiltBlock({p,el,live,move,accent=p.design.accent}:Props){
   if(kind==='hero'||kind==='text')return <div className="co-story"><strong>{label}</strong>{items.map((s,i)=><span key={i}>{s}</span>)}</div>
   if(kind==='map'||kind==='calendar'||kind==='audio')return <div className="co-tool"><OpenTool kind={({map:'map',calendar:'schedule',audio:'play'} as const)[kind]} live={live} subject={label} sessionId={p.id} accent={color}/>{!!items.length&&<small>{items.join(' · ')}</small>}</div>
   return <div className="co-box"><strong>{label}</strong>
+   {kind==='illustration'&&items.every(line=>/^(?:(?:none|#[0-9a-fA-F]{6})\|){2}[0-8]\|M[0-9 .MLCQZ,-]+$/.test(line))&&<svg role="img" aria-label={label} viewBox="0 0 200 140" style={{width:'100%',display:'block',maxHeight:310}} strokeLinecap="round" strokeLinejoin="round">
+    {items.map((item,i)=>{
+     const [fill,stroke,width,d]=item.split('|')
+     return <path key={i} fill={fill} stroke={stroke} strokeWidth={width} d={d}/>
+    })}
+   </svg>}
    {kind==='scene'&&<div className="co-scene">{items.map((item,i)=>{
     const [x,y,w,h,bg,shape,caption]=item.split('|')
     return <button key={i} aria-label={caption||label+' '+(i+1)} aria-pressed={picked.includes(i)} onClick={()=>single(i)} style={{left:x+'%',top:y+'%',width:w+'%',height:h+'%',background:bg,color:contrast(bg),borderRadius:shape==='oval'?'50%':shape==='pill'?999:4}}>{caption}</button>

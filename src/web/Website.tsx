@@ -95,7 +95,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
     if(current)rail.scrollLeft=current.offsetLeft-(rail.clientWidth-current.offsetWidth)/2
   },[concept,page.id,layout.width])
   const style={
-    ...compositionVars(p),
+    ...compositionVars(p,page.sections.map(s=>s.pattern?.block)),
     '--accent':p.design.accent,
     '--ws-ink':concept?ink(p.design.accent,dark):undefined,
     '--gutter':layout.gutter+'px',
@@ -184,7 +184,9 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
       <button className="wb-wordmark" onClick={()=>navigate(web.pages[0].id)}>
         {Mark?<Mark size={30} strokeWidth={2.4} aria-hidden="true"/>:<i/>}<strong>{p.name}</strong>
       </button>
-      <nav ref={nav}>{web.pages.map(x=>{
+      <nav ref={nav}>{p.composed&&web.pages.length>5?<select aria-label="페이지 이동" value={page.id} onChange={e=>navigate(e.target.value)}>
+        {web.pages.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
+      </select>:web.pages.map(x=>{
         const Icon=pageIcon(x.id,x.name)
         return <button key={x.id} aria-current={page.id===x.id?'page':undefined} onClick={()=>navigate(x.id)}>
           {dark&&<Icon size={19} aria-hidden="true"/>}{x.name}

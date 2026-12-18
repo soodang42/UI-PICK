@@ -19,6 +19,16 @@ from server.tests.test_composition import sample_design, detailed_sample
 def mock(request):
     body = json.loads(request.content)
     data = json.loads(body["input"])
+    if "screens" in body["text"]["format"]["schema"]["properties"]:
+        return success(OPENAI, json.dumps(dict(name="나란서재", directions=["나란히", "심야", "일지"], bindings="am,pm",
+            screens=[dict(name=k, goal=k+" 이용하기") for k in ["집중실", "스터디 친구"]])))
+    if "requested" in data:
+        result = detailed_sample()
+        for variant in result["variants"]:
+            variant["pages"] = variant["pages"][:2]
+            for page, target in zip(variant["pages"], data["requested"]):
+                page["name"] = target["name"]
+        return success(OPENAI, json.dumps(result, ensure_ascii=False))
     if "variants" in body["text"]["format"]["schema"]["properties"]:
         sample = detailed_sample if body["max_output_tokens"] > 3600 else sample_design
         return success(OPENAI, json.dumps(sample(), ensure_ascii=False))

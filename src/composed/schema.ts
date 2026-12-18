@@ -1,4 +1,5 @@
 export const pattern={
+ illustration:'card',
  layout:'card',
  scene:'card',
  camera:'card',people:'list',timer:'time-picker',invite:'share-sheet',hero:'pro-cover',text:'card',
@@ -24,16 +25,16 @@ export function validShape(line:string){
 }
 export function validBlock(b:any):b is Block{
  return !!b&&typeof b.kind==='string'&&Object.hasOwn(pattern,b.kind)&&text(b.label,64)&&['full','half'].includes(b.span)
-  &&Array.isArray(b.items)&&(b.kind==='layout'?b.items.length>=2&&b.items.length<=44&&b.items.every((s:string)=>text(s,220)&&/^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum|date|time|switch|set|reset|calc|meter|plot|icon)\|[^|\n]*\|[^|\n]*$/.test(s)):b.items.length<=6&&b.items.every((s:unknown)=>text(s,90)))
+  &&Array.isArray(b.items)&&(b.kind==='illustration'?b.items.length>0&&b.items.length<=44&&b.items.every((s:string)=>text(s,220)&&/^(?:(?:none|#[0-9a-fA-F]{6})\|){2}[0-8]\|M[0-9 .MLCQZ,-]+$/.test(s)):b.kind==='layout'?b.items.length>=2&&b.items.length<=44&&b.items.every((s:string)=>text(s,220)&&/^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum|date|time|switch|set|reset|calc|meter|plot|icon|pad)\|[^|\n]*\|[^|\n]*$/.test(s)):b.items.length<=6&&b.items.every((s:unknown)=>text(s,90)))
   &&(b.kind!=='scene'||b.items.length>0&&b.items.every(validShape))
 }
-export function validDesign(d:any):d is Design{
+export function validDesign(d:any,routes?:string[]):d is Design{
  return !!d&&text(d.name,24)&&Array.isArray(d.variants)&&d.variants.length===3&&d.variants.every((v:Variant)=>{
   if(!v||!text(v.title,28)||!text(v.reason,120)||![v.bg,v.ink,v.accent].every(color)||!Number.isInteger(v.round)||v.round<0||v.round>36||
-   !['sans','serif','mono'].includes(v.font)||!['rail','tabs','bar'].includes(v.nav)||!Array.isArray(v.pages)||v.pages.length<2||v.pages.length>8)return false
+   !['sans','serif','mono'].includes(v.font)||!['rail','tabs','bar'].includes(v.nav)||!Array.isArray(v.pages)||!v.pages.length)return false
   const names=new Set(v.pages.map(s=>s?.name))
   return names.size===v.pages.length&&v.pages.every(s=>s&&text(s.name,28)&&(s.journey===undefined||validJourney(s.journey))&&Array.isArray(s.blocks)&&s.blocks.length>=1&&s.blocks.length<=8&&
-    s.blocks.every(b=>validBlock(b)&&(b.kind!=='button'||!b.items.length||names.has(b.items[0]))))
+    s.blocks.every(b=>validBlock(b)&&(b.kind!=='button'||!b.items.length||(routes?routes.includes(b.items[0]):names.has(b.items[0])))))
  })
 }
 export function validComposition(v:any):v is Composition{

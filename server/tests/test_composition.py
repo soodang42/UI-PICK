@@ -70,6 +70,30 @@ def detailed_sample():
 
 
 class CompositionTests(unittest.TestCase):
+    def test_dynamic_plan_and_cross_batch_target(self):
+        base = request("새 관측 기록을 비교하는 서비스").model_copy(update={"detailed": True, "phase": "plan"})
+        outline = dict(name="새별", directions=["달빛", "석양", "파도"], bindings="count",
+                       screens=[dict(name=f"관측{i}", goal="시기별 이동 비교") for i in range(31)])
+        self.assertEqual(parse(base, json.dumps(outline))["design"], outline)
+        for model in [OPENAI, GEMINI]:
+            self.assertIn("screens", json.dumps(payload(base, model)))
+        req = Compose(**{**base.model_dump(), "phase": "render", "outline": outline, "offset": 30})
+        design = detailed_sample()
+        for v in design["variants"]:
+            v["pages"] = [v["pages"][0]]
+            page = v["pages"][0]
+            page["name"] = "관측30"
+            page["blocks"] = [dict(kind="button", label="처음", items=["관측0"], span="full"),
+                              dict(kind="illustration", label="날개", span="full",
+                                   items=["#112233|none|0|M 10 60 Q 90 0 180 60 L 80 120 Z"])]
+        self.assertEqual(parse(req, json.dumps(design))["design"], design)
+        page["blocks"][1]["items"] = ["#112233|none|0|M 10 60 C 90 0 Z"]
+        with self.assertRaisesRegex(Invalid, "schema"):
+            parse(req, json.dumps(design))
+        page["name"] = "다른 화면"
+        with self.assertRaisesRegex(Invalid, "missing_flow"):
+            parse(req, json.dumps(design))
+
     def test_detailed_order_and_actions(self):
         req = request().model_copy(update={"detailed": True})
         design = detailed_sample()

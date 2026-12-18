@@ -56,3 +56,18 @@
 .free-space .free-entry button{font-size:12px}
 .free-date,.free-time{display:grid;gap:6px;font-size:13px}
 .free-calc b{font-variant-numeric:tabular-nums;font-size:1.22em}
+
+.co-plan{display:grid;gap:14px;min-width:0;overflow-wrap:anywhere}
+.co-plan ol{margin:0;padding:0 0 0 28px;max-height:36dvh;overflow:auto}
+.co-plan li{padding:10px 6px;border-bottom:1px solid var(--line);font-size:14px}
+.co-plan li::marker{color:var(--blue);font-weight:700}
+.co-plan li small{display:block;margin-top:5px;font-size:13px;line-height:1.5;color:var(--muted)}
+.co-plan summary{cursor:pointer;font-weight:650;font-size:14px}
+.co-plan details p{font-size:13px;line-height:1.5}
+
+.free-plane{position:relative;touch-action:none;cursor:crosshair;margin:12px 7px;aspect-ratio:2;border:1px solid var(--co-line);border-radius:12px;background:radial-gradient(var(--co-line) 1px,transparent 1.5px) 0 0/10px 10px,var(--co-tint)}
+.free-plane i{position:absolute;transform:translate(-50%,-50%);width:17px;height:17px;border-radius:50%;background:var(--co-accent);border:2px solid white;box-shadow:0 0 0 6px var(--co-tint),0 3px 8px #0002}
+.free-pad input{flex:1}
+.co-steps{max-height:5.6em;overflow:auto}
+.co-block[data-kind=illustration] .co-box{border:none;background:transparent;box-shadow:none;padding:0}
+.co-block[data-kind=illustration] .co-box>strong{display:none}

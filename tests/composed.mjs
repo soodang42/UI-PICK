@@ -46,9 +46,14 @@ try{
   await snap('confirm')
   assert.equal(calls.length,0)
   await btn('AI로 시안 만들기').click()
+  if(detailed){
+   await q('.co-plan').waitFor()
+   assert.equal(calls.length,1)
+   await btn('전체 화면 만들기').click()
+  }
   await q('.co-gallery .cg-grid').waitFor()
-  assert.equal(calls.length,1)
-  assert.deepEqual(calls[0],{project_id:calls[0].project_id,surface,consent:true,text:brief,...(detailed?{detailed:true}:{})})
+  assert.equal(calls.length,detailed?2:1)
+  assert.deepEqual(calls[0],{project_id:calls[0].project_id,surface,consent:true,text:brief,...(detailed?{detailed:true,phase:'plan'}:{})})
   assert.equal(await q('.cg-grid article[data-current]').count(),3)
   await snap('compare')
   if(surface==='both'){
@@ -87,7 +92,7 @@ try{
   await q('.co-privacy').waitFor()
   assert.equal(await q('.co-compose textarea').inputValue(),brief)
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects')).length),1)
-  assert.equal(calls.length,1)
+  assert.equal(calls.length,detailed?2:1)
   assert.deepEqual(errors,[])
   await page.close()
   console.log(surface,width,'ok')

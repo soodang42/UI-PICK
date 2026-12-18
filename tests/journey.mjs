@@ -13,7 +13,7 @@ const pages=[
  '0|range|마지막|key=c value=4 max=10','0|switch|일정 추가|key=extra','0|row||when=extra:1',
  '1|date|날짜|key=day','1|time|출발|key=start','0|save|훈련 저장|key=runs required=a,b fields=a,b,c',
  '0|reset|초기화|fields=a,b,c'),{kind:'button',label:'기록 확인',items:['기록장'],span:'full'}]},
- {name:'기록장',journey:{...journey,action:'기록 비교하기'},blocks:[layout('지난 훈련','0|meter|시작 거리|key=a max=10 unit=km','0|log|내 기록|key=runs','0|set|더 보기|key=more value=1','0|text|오늘도 완주|when=more:1')]}
+ {name:'기록장',journey:{...journey,action:'기록 비교하기'},blocks:[layout('지난 훈련','0|meter|시작 거리|key=a max=10 unit=km','0|log|내 기록|key=runs','0|pad|목표 지점|fields=px,py','0|text|후반|above=px:70','0|set|더 보기|key=more value=1','0|text|오늘도 완주|when=more:1')]}
 ]
 const design={name:'러닝로그',variants:['rail','tabs','bar'].map((nav,i)=>({title:'기록형 '+i,reason:'구간을 비교해요',bg:'#F6F8FA',ink:'#112033',accent:'#0D8077',round:16,font:'sans',nav,pages}))}
 const html=readFileSync('dist/index.html','utf8')
@@ -53,6 +53,9 @@ try{
   assert.match(await q('.free-meter').innerText(),/7km/)
   await q('.free-entry button').last().click()
   assert.equal(await q('.free-entry').count(),0)
+  await q('.free-plane').click({position:{x:12,y:12}})
+  await p.getByLabel('목표 지점 가로').press('End')
+  await p.getByText('후반',{exact:true}).waitFor()
   await q('.free-set').click()
   await p.getByText('오늘도 완주').waitFor()
   await q('.co-journey summary').click()

@@ -2,6 +2,7 @@ import type {CSSProperties} from 'react'
 import type {El,Project,Screen,WebPage} from '../types'
 import {briefName} from '../intake/model'
 import {newWeb,normalizeProject} from '../project/model'
+import {rhythm} from './spacing'
 import {pattern,type Block,type Composition} from './schema'
 
 function luminance(color:string){
@@ -15,11 +16,11 @@ export function contrast(bg:string,ink?:string){
 }
 export const selectedVariant=(p:Project)=>p.composed?.design.variants[p.composed.index]
 const fonts={sans:'inherit',serif:'Georgia, "Batang", serif',mono:'"SFMono-Regular", Consolas, monospace'}
-export function compositionVars(p:Project){
+export function compositionVars(p:Project,blocks?:(Block|undefined)[]){
  const v=selectedVariant(p)
  if(!v)return {}
  const bg=p.design.canvas||v.bg,ink=contrast(bg,v.ink),accent=p.design.accent
- return {'--co-bg':bg,'--co-ink':ink,'--co-muted':'color-mix(in srgb, var(--co-ink) 68%, var(--co-bg))',
+ return {...(blocks?rhythm(blocks):{}),'--co-bg':bg,'--co-ink':ink,'--co-muted':'color-mix(in srgb, var(--co-ink) 68%, var(--co-bg))',
  '--co-card':luminance(bg)<.18?'color-mix(in srgb, var(--co-bg) 93%, white)':'#ffffff',
  '--co-line':'color-mix(in srgb, var(--co-ink) 14%, var(--co-bg))','--co-accent':accent,
  '--co-on':contrast(accent),'--co-r':(p.design.radius??v.round)+'px','--co-font':p.design.font||fonts[v.font]} as CSSProperties

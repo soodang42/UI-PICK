@@ -4,11 +4,13 @@ import {Dialog} from '../Home'
 import {originalText} from '../intake/model'
 import {projectClosed,recommendationRequested} from '../ai/session'
 import type {Project} from '../types'
-import {validDesign,type Composition} from './schema'
+import {validDesign,type Composition,type Design} from './schema'
 import {localComposition} from './local'
 import {Choices} from './Choices'
 
-type Status={available:boolean;token:string;model:string;compose:boolean;compose_max_krw:number;detail_max_krw?:number;remaining_krw:number}
+type Plan={name:string;directions:string[];bindings:string;screens:{name:string;goal:string}[]}
+type Work={plan:Plan;offset:number;design?:Design;cost:number;batch:number}
+type Status={staged?:boolean;available:boolean;token:string;model:string;compose:boolean;compose_max_krw:number;detail_max_krw?:number;remaining_krw:number}
 const messages:Record<string,string>={
  missing_flow:'AI가 화면별 사용 순서를 완성하지 못했어요. 필요한 행동을 조금 더 구체적으로 적어 주세요.',
  missing_layout:'AI가 요청한 세부 구성을 완성하지 못했어요. 요청을 더 구체적으로 적어 주세요.',
@@ -29,6 +31,8 @@ export function Composer({p,close,apply,initial,planBrief}:Props){
  const [brief,edit]=useState(take(planBrief||originalText(p)))
  const [status,connect]=useState<Status|null>()
  const [working,busy]=useState(false)
+ const [job,stage]=useState<Work>()
+ const [progress,describe]=useState('')
  const [deep,setDeep]=useState(true)
  const detailed=deep&&status?.detail_max_krw!=null
  const ceiling=detailed?status!.detail_max_krw!:status?.compose_max_krw??0
@@ -64,36 +68,81 @@ export function Composer({p,close,apply,initial,planBrief}:Props){
   if(!status?.available||!excerpt||n>6000||controller.current)return
   const ctl=controller.current=new AbortController()
   busy(true);report('');count(0);recommendationRequested(p.id,status.token)
-  const timeout=setTimeout(()=>ctl.abort(),detailed?198000:59000)
+  let timeout:ReturnType<typeof setTimeout>|undefined
+  let current=job
+  let cost=job?.cost||0
+  const staged=detailed&&status.staged
   try{
-   const response=await fetch('/api/compose',{...requests,method:'POST',signal:ctl.signal,
-    headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
-    body:JSON.stringify({text:excerpt,project_id:p.id,surface,consent:true,...(detailed?{detailed:true}:{})})})
-   const data=await response.json()
-   if(ctl.signal.aborted)return
-   if(typeof data.remaining_krw==='number')connect({...status,remaining_krw:data.remaining_krw})
-   const cost=typeof data.cost_krw==='number'?'약 '+data.cost_krw.toFixed(2)+'원':''
-   if(!response.ok||data.mode!=='ai'||data.source!=='ai'||!validDesign(data.design)){
-    report(serverMessage(data.error||'schema')+(cost?' 이번 요청 '+cost:''));return
-   }
-   show({draft:{design:data.design,index:0,origin:'ai',model:status.model,prompt:excerpt},note:cost})
+   do{
+    const offset=current?.offset||0,plan=current?.plan
+    const total=plan?.screens.length||0,batch=current?.batch||3,end=Math.min(total,offset+batch)
+    describe(!staged?'시안 설계 중':plan?(offset+1)+'–'+end+' / '+total+' 화면 · 3안 제작 중':'필요한 기능과 화면 순서를 정하고 있어요')
+    timeout=setTimeout(()=>ctl.abort(),detailed?198000:59000)
+    const response=await fetch('/api/compose',{...requests,method:'POST',signal:ctl.signal,
+     headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
+     body:JSON.stringify({text:excerpt,project_id:p.id,surface,consent:true,...(detailed?{detailed:true}:{}),
+      ...(staged?plan?{phase:'render',outline:plan,offset,batch}:{phase:'plan'}:{})})})
+    const data=await response.json()
+    clearTimeout(timeout)
+    if(ctl.signal.aborted)return
+    if(typeof data.remaining_krw==='number')connect({...status,remaining_krw:data.remaining_krw})
+    cost+=Number(data.cost_krw)||0
+    const note='누적 약 '+cost.toFixed(2)+'원'
+    if(current)stage({...current,cost})
+    if(!response.ok||data.mode!=='ai'||data.source!=='ai'||!data.design){
+     if(current&&data.error==='output_limit'&&batch>1)stage({...current,cost,batch:1})
+     report(serverMessage(data.error||'schema')+' · '+note);return
+    }
+    if(staged&&!plan){
+     if(!data.design.screens?.length){report(serverMessage('schema'));return}
+     stage({plan:data.design,offset:0,batch:3,cost});return
+    }
+    const part=data.design
+    if(!validDesign(part,plan?.screens.map(s=>s.name))){report(serverMessage('schema'));return}
+    let design:Design=part
+    if(plan){
+     if(part.variants.some(v=>v.pages.length!==end-offset||v.pages.some((x,i)=>x.name!==plan.screens[offset+i].name))){report(serverMessage('missing_flow'));return}
+     const base:Design=current?.design||part
+     design={...base,name:plan.name,variants:base.variants.map((v,i)=>({...v,pages:[...(current?.design?v.pages:[]),...part.variants[i].pages]}))}
+     if(end<total){
+      current={plan,offset:end,design,cost,batch}
+      stage(current)
+      if(data.remaining_krw<ceiling){report(serverMessage('budget'));return}
+      continue
+     }
+    }
+    if(!validDesign(design)){report(serverMessage('target'));return}
+    stage(undefined)
+    show({draft:{design,index:0,origin:'ai',model:status.model,prompt:excerpt},note})
+    return
+   }while(!ctl.signal.aborted)
   }catch{report(serverMessage(ctl.signal.aborted?'timeout':'network'))}
   finally{clearTimeout(timeout);controller.current=undefined;busy(false)}
  }
  const textForLocal=brief===take(originalText(p))?p.idea:excerpt||p.idea
  if(result)return <Choices p={p} draft={result.draft} note={result.note} close={leave} revise={()=>{report('');show(undefined)}} apply={apply}/>
- const canPay=!!status?.available&&ceiling<=status.remaining_krw
+ const rounds=job?Math.ceil((job.plan.screens.length-job.offset)/job.batch):1
+ const canPay=!!status?.available&&ceiling*rounds<=status.remaining_krw
  return <Dialog title={working?'AI가 시안을 설계하고 있어요':'디자인 요청 확인'} width={605} close={leave}>
   <section className="co-compose">
    <div className="co-summary"><Icon size={17}/>{{app:'앱',web:'웹사이트',both:'앱 + 웹사이트'}[surface]}<span>{working?status?.model:'요청에 맞춰 화면과 배치를 새로 설계해요.'}</span></div>
-   {working?<div className="co-wait" role="status"><LoaderCircle size={32}/><b>AI 응답을 기다리는 중 · {elapsed}초</b>
+   {working?<div className="co-wait" role="status"><LoaderCircle size={32}/><b>{progress} · {elapsed}초</b>
      <span>{excerpt.slice(0,120)}</span><small>창을 닫아도 이미 보낸 요청에는 비용이 들 수 있어요.</small>
+    </div>:job?<div className="co-plan">
+     <strong>{job.plan.name} · 필요한 화면 {job.plan.screens.length}개</strong>
+     <ol>{job.plan.screens.map((x,i)=><li key={x.name}><b>{i<job.offset?'✓ ':''}{x.name}</b><small>{x.goal}</small></li>)}</ol>
+     <details><summary>세 가지 디자인 방향</summary>{job.plan.directions.map(d=><p key={d}>{d}</p>)}</details>
+     <div className="co-privacy"><ShieldCheck size={18}/><span><b>지금까지 약 {job.cost.toFixed(2)}원 · 추가 {rounds}회 최대 약 {(ceiling*rounds).toFixed(2)}원</b>기존 요청과 위 기획, AI가 만든 화면 간 연결 정보를 보내요. 실패하면 창을 닫기 전에 이어서 제작할 수 있어요.</span></div>
+     {issue&&<p role="alert">{issue}</p>}
+     {!canPay&&<p role="alert">{serverMessage('budget')}</p>}
+     <footer><button className="btn" onClick={()=>{stage(undefined);report('')}}>요청 다시 쓰기</button>
+      <button className="btn primary" disabled={!canPay} onClick={create}>{job.offset?'이어서 제작':'전체 화면 만들기'}<ArrowRight size={16}/></button></footer>
     </div>:<>
     <textarea aria-label="AI에 보낼 요청" value={brief} onChange={e=>edit(e.target.value)} placeholder="공개해도 되는 내용만 입력해 주세요."/>
     <div className="co-extras">{p.attachments?.map((a,i)=><button key={i} onClick={()=>edit(take([brief,a.text].filter(Boolean).join('\n\n')))}>+ {a.name} 내용 넣기</button>)}
       <small>{n.toLocaleString('ko-KR')} / 6,000자</small></div>
     {(n>6000||Array.from(planBrief||p.idea).length>6000)&&<small>원문은 프로젝트에 보존돼요. 한 번에 보낼 부분을 6,000자까지 골라 주세요.</small>}
-    {status?.detail_max_krw!=null&&<label className="co-detail"><input type="checkbox" checked={deep} onChange={e=>setDeep(e.target.checked)}/><span><b>정밀 설계</b><small>{deep?'화면 안쪽 배치와 입력·계산·기록 동작까지 설계해요. 몇 분 걸릴 수 있어요.':'짧은 요청으로 기본 요소를 조합해요.'}</small></span></label>}
+    {status?.detail_max_krw!=null&&<label className="co-detail"><input type="checkbox" checked={deep} onChange={e=>setDeep(e.target.checked)}/><span><b>정밀 설계</b><small>{deep?'기능과 화면 순서를 먼저 제안해요. 추가 비용을 확인한 뒤 전체 화면을 만들어요.':'짧은 요청으로 기본 요소를 조합해요.'}</small></span></label>}
     {status===undefined?<p role="status">AI 연결 확인 중…</p>:!canPay?<p role="alert">{status?serverMessage(status.model?'budget':'missing_key'):fromFile?'HTML 파일은 오프라인용이에요. AI를 사용하려면 UI PICK 서버에서 열어 주세요.':'AI 생성 서버가 연결되지 않았어요. UI PICK 서버에서 열어 주세요.'} 자동으로 다른 시안을 만들지 않아요.</p>:
     <div className="co-privacy"><ShieldCheck size={19}/><span><b>{status!.model} · 1회 최대 약 {ceiling}원</b>
      위 문구와 제작 대상만 AI에 보내요. 첨부 파일은 직접 넣은 부분만 포함돼요. 카메라 영상은 전송하지 않아요.</span></div>}

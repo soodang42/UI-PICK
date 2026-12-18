@@ -1,5 +1,6 @@
-import {useId,useMemo,useState,useSyncExternalStore,type CSSProperties,type ReactNode} from 'react'
+import {useId,useMemo,useState,useSyncExternalStore,type PointerEvent,type CSSProperties,type ReactNode} from 'react'
 import {Check,Plus,Minus,Bookmark,History,Heart,Star,Moon,Sun,Leaf,Book,Calendar,Clock,Home,Video,MessageCircle,MapPin,Box,Scan,Bell,ChartLine,Shield,Music,Zap,Trash2} from 'lucide-react'
+import {contrast} from './generate'
 import './free.css'
 
 // Only explicit React controls and bounded style properties. No provider markup or JS.
@@ -75,10 +76,16 @@ export function FreeLayout({library,items,label,live,session}:Props){
   const condition=g('when')
   if(condition&&read(condition.split(':')[0])!==condition.slice(condition.indexOf(':')+1))return null
   const fields=(attr='fields')=>(g(attr)||'').split(',').map(v=>v.trim()).filter(Boolean)
+  for(const op of ['above','below']){
+   const rule=g(op)
+   if(!rule)continue
+   const [key,limit]=rule.split(':'),v=read(key)
+   if(!v.trim()||!(op==='above'?+v>+limit:+v<+limit))return null
+  }
   const bg=color(g('bg')),end=color(g('end')),border=color(g('border'))
   const min=clamp(g('min'),-1e6,1e6,0),max=Math.max(min,clamp(g('max'),-1e6,1e6,100)),step=clamp(g('step'),.001,1e5,1)
   const css:CSSProperties={
-   background:bg&&end?'linear-gradient(130deg,'+bg+','+end+')':bg,color:color(g('fg')),
+   background:bg&&end?'linear-gradient(130deg,'+bg+','+end+')':bg,color:bg?contrast(bg,color(g('fg'))):color(g('fg')),
    border:border?'1px solid '+border:undefined,fontSize:g('size')?clamp(g('size'),10,52,14):undefined,
    fontWeight:g('weight')?clamp(g('weight'),400,900,600):undefined,padding:g('pad')?clamp(g('pad'),0,40,0):undefined,
    borderRadius:g('radius')?clamp(g('radius'),0,60,0):undefined,gap:g('gap')?clamp(g('gap'),0,32,8):undefined,
@@ -100,6 +107,23 @@ export function FreeLayout({library,items,label,live,session}:Props){
    report('');notice('');write(session,{...data,values})
   }}>{t}</button>
   if(a==='date'||a==='time')return <label key={id} {...props}>{t}<input aria-label={t} type={a} value={value} onChange={e=>set(k,e.target.value)}/></label>
+  if(a==='pad'){
+   const [horizontal=k+'X',vertical=k+'Y']=fields()
+   const x=clamp(read(horizontal),0,100,50),y=clamp(read(vertical),0,100,50)
+   function point(e:PointerEvent<HTMLDivElement>){
+    if(!live)return
+    const r=e.currentTarget.getBoundingClientRect()
+    const pct=(n:number)=>String(Math.round(Math.max(0,Math.min(100,n*100))))
+    write(session,{...data,values:new Map(data.values).set(horizontal,pct((e.clientX-r.left)/r.width)).set(vertical,pct((e.clientY-r.top)/r.height))})
+    notice('');report('')
+   }
+   return <div key={id} {...props}><b>{t} · {x}, {y}</b>
+    <div className="free-plane" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);point(e)}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))point(e)}}>
+     <i style={{left:x+'%',top:y+'%'}}/>
+    </div>
+    <div className="free-row">{[horizontal,vertical].map((key,i)=><input key={i} aria-label={t+(i?' 세로':' 가로')} type="range" min={0} max={100} value={i?y:x} onChange={e=>set(key,e.target.value)}/>)}</div>
+   </div>
+  }
   if(a==='meter'){
    const percent=100*Math.max(0,Math.min(1,(number(value)-min)/(max-min||1)))
    return <div key={id} {...props}><div style={{background:'conic-gradient(var(--co-accent) '+percent+'%,var(--co-line) 0)'}}><b>{value||0}{unit}</b></div>{t}</div>
