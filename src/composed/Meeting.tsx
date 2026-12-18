@@ -224,7 +224,7 @@ function Camera({label,items,layout,live,sessionId,room}:Body){
         <button type="button" key={name} className="mt-frame" data-self={!i}
           aria-label={name+' 화면 고정'} aria-pressed={i===active} onClick={()=>select(i===active?0:i)}>
           <span className="mt-camera-image">
-            <Desk index={portrait} occupied={!!i||demo}/>
+            {members.length===1&&!demo?<span className="mt-solo"><Video size={32}/></span>:<Desk index={portrait} occupied={!!i||demo}/>}
             {!i&&<video playsInline autoPlay muted ref={video} hidden={!on} aria-label="내 기기의 카메라 미리보기"/>}
           </span>
           <span className="mt-name">

@@ -10,6 +10,7 @@ import {Choices} from './Choices'
 
 type Status={available:boolean;token:string;model:string;compose:boolean;compose_max_krw:number;detail_max_krw?:number;remaining_krw:number}
 const messages:Record<string,string>={
+ missing_flow:'AI가 화면별 사용 순서를 완성하지 못했어요. 필요한 행동을 조금 더 구체적으로 적어 주세요.',
  missing_layout:'AI가 요청한 세부 구성을 완성하지 못했어요. 요청을 더 구체적으로 적어 주세요.',
  budget:'사용 가능한 예산이 부족해요.',missing_key:'서버에 AI 키가 연결되지 않았어요.',quota:'AI 사용 한도에 도달했어요.',
  auth:'AI 키 설정을 확인해 주세요.',timeout:'응답을 기다리다 시간이 초과됐어요.',network:'AI 서버와 연결할 수 없어요.',

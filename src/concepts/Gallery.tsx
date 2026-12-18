@@ -56,12 +56,22 @@ export function Preview({project,web,live=false}:{project:Project;web:boolean;li
   }
   note('');go(next)
  }
- return <div className="cg-preview" data-web={web} data-live={live}>
+ const sequence=project.composed?.design.variants[project.composed.index]?.pages
+ const pos=(web?pages:screens).findIndex(x=>x.id===id)
+ const step=sequence?.[pos]?.journey
+ return <div className="cg-preview"  data-web={web} data-live={live}>
   {live&&<div className="cg-route"><button onClick={()=>{go(first);note('')}}><RotateCcw size={14}/>홈</button>
    <select aria-label="체험할 화면" value={id} onChange={event=>onPage(event.target.value)}>
     {(web?pages:screens).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
    </select>
    {web&&<button onClick={()=>setMobile(!mobile)}>{mobile?<Monitor size={14}/>:<Smartphone size={14}/>}{mobile?'PC':'모바일'}</button>}</div>}
+  {live&&step&&<details className="co-journey">
+   <summary><b>{pos+1} / {sequence?.length}</b> {step.action}</summary>
+   <div>{step.why}</div>
+   {step.recovery&&<div><strong>막혔을 때</strong> {step.recovery}</div>}
+   {step.external&&<div><strong>출시 전 연동 필요</strong> {step.external}</div>}
+   <nav>{(web?pages:screens).map((x,n)=><button key={x.id} aria-pressed={x.id===id} onClick={()=>onPage(x.id)}>{n+1}. {x.name}</button>)}</nav>
+  </details>}
   <div ref={node} inert={!live} className="cg-window" style={p.composed&&web?{background:p.design.canvas}:undefined}>
    {web&&design&&page?<div className="wb-frame" style={{zoom,width:target,'--preview-height':target*.89+'px'} as React.CSSProperties}>
     <Website p={p} web={{...design,pages,viewport}} page={page} running navigate={onPage} insert={noop} inspect={noop}/>

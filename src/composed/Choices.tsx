@@ -70,6 +70,7 @@ export function Choices({p,draft,apply,close,revise,note}:Props){
     </div>
     <div className="cg-description">
      <div className="cg-name"><strong>{v.title}</strong><em>{v.pages.length}개 화면</em></div>
+     <div className="co-steps" aria-label="화면 순서">{v.pages.map((x,n)=><span key={x.name}>{n>0&&<i>›</i>}{x.name}</span>)}</div>
      <span>{v.reason}</span>
      <div className="cg-buttons"><button className="btn" onClick={()=>choose(i)}><Play size={14}/>직접 체험</button>{cta(i)}</div>
     </div>

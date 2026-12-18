@@ -29,8 +29,16 @@ class Block(Strict):
     span: Span
 
 
+class Journey(Strict):
+    action: str = Field(min_length=1, max_length=72)
+    why: str = Field(min_length=1, max_length=100)
+    recovery: str = Field(max_length=96)
+    external: str = Field(max_length=96)
+
+
 class Page(Strict):
     name: str = Field(min_length=1, max_length=28)
+    journey: Journey | None = None
     blocks: list[Block] = Field(min_length=1, max_length=8)
 
 
@@ -43,7 +51,7 @@ class Variant(Strict):
     round: int = Field(ge=0, le=36)
     font: Font
     nav: Nav
-    pages: list[Page] = Field(min_length=2, max_length=5)
+    pages: list[Page] = Field(min_length=2, max_length=8)
 
 
 class Design(Strict):
@@ -64,10 +72,11 @@ def spec(*, compact=False, detailed=False):
     color = text if compact else {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
     items = {"type": "array", "items": text} if compact else many(text, 0, 44 if detailed else 6)
     block = _object(kind=choice(Kind), label=text, items=items, span=choice(Span))
-    page = _object(name=text, blocks={"type": "array", "items": block} if compact else many(block, 1, 8))
+    flow = {"journey": _object(action=text, why=text, recovery=text, external=text)} if detailed else {}
+    page = _object(name=text, **flow, blocks={"type": "array", "items": block} if compact else many(block, 1, 8))
     variant = _object(title=text, reason=text, bg=color, ink=color, accent=color,
                       round={"type": "integer", "minimum": 0, "maximum": 36},
-                      font=choice(Font), nav=choice(Nav), pages=many(page, 2, 5))
+                      font=choice(Font), nav=choice(Nav), pages=many(page, 2, 8 if detailed else 5))
     return _object(name=text, variants=many(variant, 3, 3))
 
 
@@ -119,7 +128,7 @@ scene.items는 뒤에서 앞으로 쌓을 도형 1~6개다. 각 문자열은 x|y
 
 
 DETAIL = """
-정밀 설계다. 앞의 짧은 분량 제한 대신 각 안에 핵심 과업을 완수할 3~5개 페이지를 설계한다. 요청을 기능별로 나누고, 입력 → 조작 → 결과를 검토하고, 빠진 과업을 보완한 후 출력한다.
+정밀 설계다. 앞의 짧은 분량 제한 대신 각 안에 핵심 과업을 완수할 2~8개 페이지를 설계한다. 요청을 기능별로 나누고, 입력 → 조작 → 결과를 검토하고, 빠진 과업을 보완한 후 출력한다.
 세 안 모두 첫 페이지에서 layout을 반드시 사용한다. 이름만 바꾼 일반 카드로 채우지 말고 이 분야에만 어울리는 실제 작업 공간을 직접 그린다. 첫 안은 핵심 작업 중심, 다른 안의 방향은 요청한 분위기와 사용 맥락에서 독창적으로 결정한다. 안마다 서로 다른 시각적 위계, 간격, 조작 방법, 구조와 세부 데이터를 갖는다.
 layout은 지정된 템플릿이 없는 자유 구성이다. 각 layout의 items는 4~36줄로 작성하며 한 줄마다 문자열 '깊이|종류|표시문구|속성'이다. 빈 문구도 구분자 두 개를 넣는다. 첫 줄은 깊이 0, 자식은 1씩 증가, 최대 6. 같은 깊이는 형제다. 종류는 아래 영문만 쓴다.
 col 세로 묶음, row 가로 묶음, grid 격자만 자식을 가질 수 있다. 묶음 문구는 비운다. text 문구, badge 짧은 꼬리표, swatch 색상 견본, bar 진행률, range 조절 슬라이더, input 직접 입력, check 체크, pick 단일 선택, step 수량 조절, save 현재 입력 목록에 기록, log 기록 목록, read 현재 값, sum 여러 숫자의 합계.
@@ -129,21 +138,32 @@ col 세로 묶음, row 가로 묶음, grid 격자만 자식을 가질 수 있다
 세 안에서 같은 입력 양식을 반복하지 않는다. 색면, 여백, 큰 타이포그래피, 정보 시각화, 분야에 맞는 견본이나 scene을 활용한다. 시안마다 대표적인 조작을 바꾼다. 동적으로 변할 값은 고정 문구 대신 read 또는 sum으로 보인다. save로 남긴 기록은 같은 키의 log에서 다시 볼 수 있게 한다.
 """
 
-LAYOUT = re.compile(r"^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum)\|[^|\n]*\|[^|\n]*$")
+FLOW = """
+제품 설계 규칙. 앞의 페이지 수 예시보다 실제 목적을 우선한다. 업종을 분류해서 미리 정한 순서를 쓰지 마라.
+1. 짧은 한 문장도 누가 언제 어떤 결과를 얻으려는지 파악한다. 명시한 기능, 작동에 필수인 선행 조건, 자연스럽게 예상되는 후속 관리와 예외를 추론한다. 불필요한 로그인, 소개, 결제, 소셜 기능을 일괄 삽입하지 않는다.
+2. 세 안 모두 필수 기능을 보존한다. 각 안의 pages는 실제 첫 사용부터 목표 완료, 재방문까지 사용자가 수행할 순서로 2~8장. 처음 준비가 꼭 필요하면 첫 화면에 준비 동작을 놓는다. 이후 재방문자는 주요 화면으로 곧장 이동할 수 있다. 단순 선형 절차가 아니라 필요한 분기와 복귀 버튼을 포함한다. 이동 버튼의 items[0]은 목적지 페이지 이름과 정확히 일치한다. 이동하지 않는 동작은 layout의 조작 요소를 사용해 실제 상태 변화를 보여준다.
+3. 모든 페이지에 journey를 먼저 작성한다. action은 사용자의 구체적인 행동, why는 이 시점에 필요한 이유, recovery는 막힐 때 대안 또는 빈 문자열, external은 기기·서버·계정·센서·외부 API 등 실제 출시 때 추가할 연동 또는 빈 문자열. 세 시안 모두 한국어로 짧게 쓴다. 각 행동은 반드시 실제 대응하는 조작으로 구성한다. 실제 외부 전송을 가장하지 않는다.
+개인용 카메라나 관찰·촬영 기능은 camera의 items를 ["나"]로 지정한다. 다자 참여가 필요한 경우만 가상 참여자를 추가한다.
+4. 다음 기능은 layout 안에서 자유롭게 결합한다. date 날짜, time 시각, switch 켜기/끄기(1 또는 0), set 버튼을 눌러 key에 value를 저장, reset 선택 입력 초기화(fields=a,b), calc 숫자 계산(fields=a,b op=add 또는 sub,mul,div,avg), meter 원형 진행계(key와 max), plot 미니 차트(fields=a,b,c), icon 아이콘(value=heart,star,moon,sun,leaf,book,calendar,clock,home,video,chat,location,box,scan,bell,chart,shield,music,bolt 중 하나).
+5. 모든 요소나 묶음에 when=변수명:값 을 추가하면 해당 값에서만 보인다. set과 switch로 대안, 상세 정보, 완료, 취소 상태를 연결한다. save에 required=변수명,변수명 으로 필수 입력을 지정한다. log에서 저장된 값을 다시 불러오거나 지울 수 있다. 같은 시안의 모든 페이지에서 같은 key를 쓰면 값을 공유한다. 계산 입력은 직접 입력한 키를 사용한다. 같은 항목을 수정 가능하게 연결하라. 화면이 읽기 전용 자료이면 조작을 억지로 만들지 않는다.
+6. 첫 화면마다 앱 주제에 맞는 확실한 시각적 중심을 다르게 잡는다. 숫자가 중요하면 큰 수치와 그래프, 콘텐츠가 중심이면 이미지·도형과 편집적 타이포그래피, 제어가 중심이면 상태를 보여주는 도구를 쓴다. 큰 여백과 작은 보조 정보, 일관된 포인트색, 접근 가능한 대비, 한국어 줄 길이와 손가락 터치 폭을 반영한다. 제목·배너·입력 양식의 반복을 피하고 배치와 정보 위계 자체를 다르게 설계한다. 시안마다 layout 총 60줄 내외로 분량을 조절한다.
+"""
+LAYOUT = re.compile(r"^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum|date|time|switch|set|reset|calc|meter|plot|icon)\|[^|\n]*\|[^|\n]*$")
 
 
 def prompt(req, *, compact=False):
     instructions = _PROMPT
     camera = camera_policy(req.text)
     if camera == "first":
-        instructions += "\n모든 시안 첫 페이지에 직접 켜고 끄는 camera 블록을 반드시 배치한다. photo로 대신하지 않는다."
+        location = "사용 흐름에 맞는 페이지에" if req.detailed else "첫 페이지에"
+        instructions += f"\n모든 시안 {location} 직접 켜고 끄는 camera 블록을 반드시 배치한다. photo로 대신하지 않는다."
         if re.search(r"공부|스터디|열품타|학습|study|studying", req.text, re.I):
             instructions += ("\n함께 공부한다면 각 안에 집중 timer, 친구의 상태 people, 입장 invite를 활용한다. "
                              "사용자가 명시적으로 뺀 기능은 제외한다.")
     elif camera == "exclude":
         instructions += "\n사용자가 카메라를 제외했다. camera 블록은 넣지 않는다."
     data = json.dumps({"surface": req.surface, "brief": req.text}, ensure_ascii=False)
-    return instructions + (DETAIL if req.detailed else ""), data, spec(compact=compact, detailed=req.detailed)
+    return instructions + (DETAIL + FLOW if req.detailed else ""), data, spec(compact=compact, detailed=req.detailed)
 
 
 def _scene_item(item):
@@ -186,10 +206,16 @@ def parse(req, raw):
             raise Invalid("repeat")
         titles.add(title)
         layouts.add(layout)
-        if camera == "first" and not any(b.kind == "camera" for b in variant.pages[0].blocks):
+        camera_pages = variant.pages if req.detailed else variant.pages[:1]
+        if camera == "first" and not any(b.kind == "camera" for p in camera_pages for b in p.blocks):
             raise Invalid("missing_camera")
         for page in variant.pages:
             texts.append(page.name)
+            if req.detailed:
+                if not page.journey or not page.journey.action.strip() or not page.journey.why.strip():
+                    raise Invalid("missing_flow")
+            if page.journey:
+                texts.extend(page.journey.model_dump().values())
             for block in page.blocks:
                 block.items = [s for s in block.items if s]
                 if block.kind == "layout":
@@ -210,4 +236,4 @@ def parse(req, raw):
     if any(CODE.search(t) or PRIVATE.search(t) for t in texts):
         raise Invalid("unsafe")
     design.name = _project_name(req.text, design.name)
-    return {"design": design.model_dump()}
+    return {"design": design.model_dump(exclude_none=True)}

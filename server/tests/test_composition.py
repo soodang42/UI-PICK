@@ -61,6 +61,8 @@ def sample_design():
 def detailed_sample():
     design = sample_design()
     for v in design["variants"]:
+        for p in v["pages"]:
+            p["journey"] = dict(action=p["name"]+" 사용하기", why="함께 집중하기 위해", recovery="", external="")
         v["pages"][0]["blocks"].append(dict(kind="layout", span="full", label="오늘의 목표",
             items=["0|row||gap=12", "1|input|오전|key=am value=20", "1|input|오후|key=pm value=30",
                    "0|sum|총 공부 시간|key=am,pm unit=분"]))
@@ -68,6 +70,22 @@ def detailed_sample():
 
 
 class CompositionTests(unittest.TestCase):
+    def test_detailed_order_and_actions(self):
+        req = request().model_copy(update={"detailed": True})
+        design = detailed_sample()
+        pages = design["variants"][0]["pages"]
+        camera = next(b for b in pages[0]["blocks"] if b["kind"] == "camera")
+        pages[0]["blocks"].remove(camera)
+        pages[1]["blocks"].append(camera)
+        for i in range(6):
+            pages.append(dict(name=f"훈련 {i}", journey=dict(action="기록", why="비교", recovery="", external=""),
+                              blocks=[dict(kind="layout", label="훈련량", span="full",
+                                           items=["0|switch|계산|key=on", "0|calc|거리|fields=a,b op=add when=on:1"])]))
+        self.assertEqual(parse(req, json.dumps(design))["design"], design)
+        del pages[-1]["journey"]
+        with self.assertRaisesRegex(Invalid, "missing_flow"):
+            parse(req, json.dumps(design))
+
     def test_custom_layout(self):
         req = request().model_copy(update={"detailed": True})
         self.assertGreater(payload(req, OPENAI)["max_output_tokens"], COMPOSE_MAX_OUT)

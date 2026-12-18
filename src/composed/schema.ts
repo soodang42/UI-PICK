@@ -8,7 +8,11 @@ export const pattern={
 } as const
 export type Kind=keyof typeof pattern
 export type Block={kind:Kind;label:string;items:string[];span:'full'|'half'}
-export type Page={name:string;blocks:Block[]}
+export type Journey={action:string;why:string;recovery:string;external:string}
+export type Page={name:string;blocks:Block[];journey?:Journey}
+function validJourney(j:Journey){
+ return j&&text(j.action,72)&&text(j.why,100)&&[j.recovery,j.external].every(v=>typeof v==='string'&&[...v].length<=96)
+}
 export type Variant={title:string;reason:string;bg:string;ink:string;accent:string;round:number;font:'sans'|'serif'|'mono';nav:'rail'|'tabs'|'bar';pages:Page[]}
 export type Design={name:string;variants:Variant[]}
 export type Composition={design:Design;index:number;origin:'ai'|'local';model?:string;prompt?:string}
@@ -20,15 +24,15 @@ export function validShape(line:string){
 }
 export function validBlock(b:any):b is Block{
  return !!b&&typeof b.kind==='string'&&Object.hasOwn(pattern,b.kind)&&text(b.label,64)&&['full','half'].includes(b.span)
-  &&Array.isArray(b.items)&&(b.kind==='layout'?b.items.length>=2&&b.items.length<=44&&b.items.every((s:string)=>text(s,220)&&/^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum)\|[^|\n]*\|[^|\n]*$/.test(s)):b.items.length<=6&&b.items.every((s:unknown)=>text(s,90)))
+  &&Array.isArray(b.items)&&(b.kind==='layout'?b.items.length>=2&&b.items.length<=44&&b.items.every((s:string)=>text(s,220)&&/^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum|date|time|switch|set|reset|calc|meter|plot|icon)\|[^|\n]*\|[^|\n]*$/.test(s)):b.items.length<=6&&b.items.every((s:unknown)=>text(s,90)))
   &&(b.kind!=='scene'||b.items.length>0&&b.items.every(validShape))
 }
 export function validDesign(d:any):d is Design{
  return !!d&&text(d.name,24)&&Array.isArray(d.variants)&&d.variants.length===3&&d.variants.every((v:Variant)=>{
   if(!v||!text(v.title,28)||!text(v.reason,120)||![v.bg,v.ink,v.accent].every(color)||!Number.isInteger(v.round)||v.round<0||v.round>36||
-   !['sans','serif','mono'].includes(v.font)||!['rail','tabs','bar'].includes(v.nav)||!Array.isArray(v.pages)||v.pages.length<2||v.pages.length>5)return false
+   !['sans','serif','mono'].includes(v.font)||!['rail','tabs','bar'].includes(v.nav)||!Array.isArray(v.pages)||v.pages.length<2||v.pages.length>8)return false
   const names=new Set(v.pages.map(s=>s?.name))
-  return names.size===v.pages.length&&v.pages.every(s=>s&&text(s.name,28)&&Array.isArray(s.blocks)&&s.blocks.length>=1&&s.blocks.length<=8&&
+  return names.size===v.pages.length&&v.pages.every(s=>s&&text(s.name,28)&&(s.journey===undefined||validJourney(s.journey))&&Array.isArray(s.blocks)&&s.blocks.length>=1&&s.blocks.length<=8&&
     s.blocks.every(b=>validBlock(b)&&(b.kind!=='button'||!b.items.length||names.has(b.items[0]))))
  })
 }

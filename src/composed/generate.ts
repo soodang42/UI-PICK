@@ -43,8 +43,8 @@ export function buildComposition(p:Project,composed:Composition){
  }))}))
  const features=[...new Set(v.pages.flatMap(x=>x.blocks.map(b=>b.label)))]
  return normalizeProject({...p,composed,name,kind:'other',source:origin==='ai'?'AI 생성':'기기에서 조합',sample:false,
-  plan:{...p.plan,kind:'other',name,purpose:v.reason,roles:['사용자'],screens:names,flow:names,features,ui:features,
-   optional:[],exceptions:[],cautions:[],question:'',approval:false},roles:[{id:'a',name:'사용자'}],
+  plan:{...p.plan,kind:'other',name,purpose:v.reason,roles:['사용자'],screens:names,flow:v.pages.map(x=>x.journey?.action||x.name),features,ui:features,
+   optional:[],exceptions:v.pages.flatMap(x=>x.journey?.recovery?[x.journey.recovery]:[]),cautions:v.pages.flatMap(x=>x.journey?.external?[x.journey.external]:[]),question:'',approval:false},roles:[{id:'a',name:'사용자'}],
   concept:undefined,originalLook:undefined,planning:undefined,taste:undefined,routeSettings:undefined,
   design:{palette:'Minimal',shape:'Minimal',canvas:v.bg,accent:v.accent,dark:luminance(v.bg)<.18,radius:v.round},
   screens,selectedScreen:'home',journey:screens.map(s=>s.id),journeyName:v.title,mode:'composed',
