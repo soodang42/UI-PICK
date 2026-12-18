@@ -191,7 +191,7 @@ function content({topic,focus,shared,guests,text,minutes,video}:Intent){
   choice:[delivery?'수령 방법':focus?'공부 과목':quest?'반복 주기':'기간 선택',option],
   hero:[focus?'집중할 시간':video?'함께하는 시간':s+' 시작하기',[examples[0]]],
   text:[s+' 안내',[examples[0]]],
-  button:['완료'],scene:[s]
+  button:['완료'],scene:[s],layout:[s]
  }
  return (kind:Kind,span:Block['span']='full'):Block=>{
   const [label,items=[]]=labels[kind]

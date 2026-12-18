@@ -54,6 +54,15 @@ export function BlockControls({el,change,web}:Props){
  }
  return <div className="co-ctrl">
    <label>표시할 문구<Entry value={el.label} label={web?'UI 문구':'요소 문구'} max={64} update={label=>set({label},'문구 입력')}/></label>
+   {kind==='layout'&&<details open><summary>화면 안의 문구와 색상</summary>{items.map((line,i)=>{
+    const [level,type,title,attrs]=line.split('|')
+    const replace=(text:string,style:string)=>edit(i,[level,type,text.replaceAll('|',' '),style].join('|'))
+    const bg=attrs.match(/(?:^| )bg=(#[a-f0-9]{6})/i)?.[1]
+    return title||bg?<div key={i} className="co-ctrl-item">
+     {title&&<Entry value={title} max={Math.max(1,220-line.length+title.length)} label={'세부 문구 '+(i+1)} update={s=>replace(s,attrs)}/>}
+     {bg&&<input aria-label={'세부 배경색 '+(i+1)} type="color" value={bg} onChange={e=>replace(title,attrs.replace('bg='+bg,'bg='+e.target.value))}/>}
+    </div>:null
+   })}</details>}
    {canSplit&&<div className="co-ctrl-span" role="group" aria-label="배치 너비">
     <button type="button" aria-pressed={span==='full'} onClick={()=>set({span:'full'},'배치 너비 변경')}><RectangleHorizontal size={15}/>한 줄 전체</button>
     <button type="button" aria-pressed={span==='half'} onClick={()=>set({span:'half'},'배치 너비 변경')}><Columns2 size={15}/>나란히</button>

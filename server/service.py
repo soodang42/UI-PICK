@@ -13,6 +13,7 @@ from . import composition, planning
 MAX_OUT = 1400
 INTAKE_MAX_OUT = 3000
 COMPOSE_MAX_OUT = 3600
+DETAIL_MAX_OUT = 14000
 # Includes the full 6,000-character brief, JSON encoding and wrapping headroom.
 COMPOSE_MAX_IN = 36000
 URLS = {OPENAI: "https://api.openai.com/v1/responses",
@@ -40,7 +41,7 @@ def _catalog_prompt(req):
 
 def _output_limit(req):
     if isinstance(req, composition.Compose):
-        return COMPOSE_MAX_OUT
+        return DETAIL_MAX_OUT if req.detailed else COMPOSE_MAX_OUT
     return INTAKE_MAX_OUT if isinstance(req, planning.Analysis) else MAX_OUT
 
 
@@ -48,10 +49,10 @@ def _free(model):
     return model == GEMINI and os.getenv("UIPICK_GEMINI_FREE") == "1"
 
 
-def compose_max_krw(model):
+def compose_max_krw(model, detailed=False):
     if model not in VARIABLE:
         return None
-    return 0 if _free(model) else _price(model, COMPOSE_MAX_IN, COMPOSE_MAX_OUT) / UNIT
+    return 0 if _free(model) else _price(model, COMPOSE_MAX_IN, DETAIL_MAX_OUT if detailed else COMPOSE_MAX_OUT) / UNIT
 
 
 def payload(req, model):
@@ -185,7 +186,7 @@ class Service:
         try:
             read_timeout = 32 if isinstance(req, planning.Analysis) else 24
             if isinstance(req, composition.Compose):
-                read_timeout = 42
+                read_timeout = 180 if req.detailed else 42
             with httpx.Client(transport=self.transport, trust_env=False, follow_redirects=False,
                               timeout=httpx.Timeout(read_timeout, connect=5, write=4, pool=2)) as client:
                 response = client.post(URLS[model], headers=headers, json=data)

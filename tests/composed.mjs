@@ -40,12 +40,15 @@ try{
   assert.equal(await q('.ip-surfaces [aria-pressed=true]').getAttribute('data-surface'),surface)
   await btn('디자인 시작').click()
   await q('.co-privacy').waitFor()
+  const detailed=width!==320
+  assert.ok(await q('.co-detail input').isChecked())
+  if(!detailed)await q('.co-detail input').uncheck()
   await snap('confirm')
   assert.equal(calls.length,0)
   await btn('AI로 시안 만들기').click()
   await q('.co-gallery .cg-grid').waitFor()
   assert.equal(calls.length,1)
-  assert.deepEqual(calls[0],{project_id:calls[0].project_id,surface,consent:true,text:brief})
+  assert.deepEqual(calls[0],{project_id:calls[0].project_id,surface,consent:true,text:brief,...(detailed?{detailed:true}:{})})
   assert.equal(await q('.cg-grid article[data-current]').count(),3)
   await snap('compare')
   if(surface==='both'){
@@ -55,6 +58,10 @@ try{
   }
   await q('.cg-hit').first().click()
   const box=q('.cg-try')
+  if(detailed){
+   await box.getByLabel('오전',{exact:true}).fill('45')
+   assert.match(await box.locator('.free-sum').innerText(),/75분/)
+  }
   await btn('그림으로 체험',box).click()
   await btn('체험 종료',box).click()
   await btn('시작',box).click()

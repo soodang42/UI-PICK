@@ -1,4 +1,5 @@
 export const pattern={
+ layout:'card',
  scene:'card',
  camera:'card',people:'list',timer:'time-picker',invite:'share-sheet',hero:'pro-cover',text:'card',
  list:'list',cards:'grid',stats:'card',chart:'progress-bar',checklist:'checkbox',field:'text-field',
@@ -19,7 +20,7 @@ export function validShape(line:string){
 }
 export function validBlock(b:any):b is Block{
  return !!b&&typeof b.kind==='string'&&Object.hasOwn(pattern,b.kind)&&text(b.label,64)&&['full','half'].includes(b.span)
-  &&Array.isArray(b.items)&&b.items.length<=6&&b.items.every((s:unknown)=>text(s,90))
+  &&Array.isArray(b.items)&&(b.kind==='layout'?b.items.length>=2&&b.items.length<=44&&b.items.every((s:string)=>text(s,220)&&/^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum)\|[^|\n]*\|[^|\n]*$/.test(s)):b.items.length<=6&&b.items.every((s:unknown)=>text(s,90)))
   &&(b.kind!=='scene'||b.items.length>0&&b.items.every(validShape))
 }
 export function validDesign(d:any):d is Design{

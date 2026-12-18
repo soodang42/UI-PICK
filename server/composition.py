@@ -10,21 +10,22 @@ from .planning import ConsentedBrief, Hex, _normalized, _project_name
 
 Kind = Literal["camera", "people", "timer", "invite", "hero", "text", "list", "cards",
                "stats", "chart", "checklist", "field", "choice", "button", "chat", "map",
-               "calendar", "search", "counter", "photo", "audio", "vote", "progress", "scene"]
+               "calendar", "search", "counter", "photo", "audio", "vote", "progress", "scene", "layout"]
 Span = Literal["full", "half"]
 Font = Literal["sans", "serif", "mono"]
 Nav = Literal["rail", "tabs", "bar"]
-Item = Annotated[str, Field(max_length=90)]
+Item = Annotated[str, Field(max_length=220)]
 
 
 class Compose(ConsentedBrief):
     task: Literal["compose"] = "compose"
+    detailed: bool = False
 
 
 class Block(Strict):
     kind: Kind
     label: str = Field(min_length=1, max_length=64)
-    items: list[Item] = Field(max_length=6)
+    items: list[Item] = Field(max_length=44)
     span: Span
 
 
@@ -50,7 +51,7 @@ class Design(Strict):
     variants: list[Variant] = Field(min_length=3, max_length=3)
 
 
-def spec(*, compact=False):
+def spec(*, compact=False, detailed=False):
     # Avoid multiplying nested array states in Gemini's constrained decoder.
     # The same Pydantic limits and safety checks apply to both providers.
     def choice(values):
@@ -61,7 +62,7 @@ def spec(*, compact=False):
 
     text = {"type": "string"}
     color = text if compact else {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
-    items = {"type": "array", "items": text} if compact else many(text, 0, 6)
+    items = {"type": "array", "items": text} if compact else many(text, 0, 44 if detailed else 6)
     block = _object(kind=choice(Kind), label=text, items=items, span=choice(Span))
     page = _object(name=text, blocks={"type": "array", "items": block} if compact else many(block, 1, 8))
     variant = _object(title=text, reason=text, bg=color, ink=color, accent=color,
@@ -117,6 +118,20 @@ scene.items는 뒤에서 앞으로 쌓을 도형 1~6개다. 각 문자열은 x|y
 항목을 선택할 때는 choice, 여러 일을 체크할 때는 checklist, 값 입력은 field, 투표는 vote, 사진 등록은 photo를 쓴다. 실제로 지원하지 않는 기능의 완료를 주장하지 않는다."""
 
 
+DETAIL = """
+정밀 설계다. 앞의 짧은 분량 제한 대신 각 안에 핵심 과업을 완수할 3~5개 페이지를 설계한다. 요청을 기능별로 나누고, 입력 → 조작 → 결과를 검토하고, 빠진 과업을 보완한 후 출력한다.
+세 안 모두 첫 페이지에서 layout을 반드시 사용한다. 이름만 바꾼 일반 카드로 채우지 말고 이 분야에만 어울리는 실제 작업 공간을 직접 그린다. 첫 안은 핵심 작업 중심, 다른 안의 방향은 요청한 분위기와 사용 맥락에서 독창적으로 결정한다. 안마다 서로 다른 시각적 위계, 간격, 조작 방법, 구조와 세부 데이터를 갖는다.
+layout은 지정된 템플릿이 없는 자유 구성이다. 각 layout의 items는 4~36줄로 작성하며 한 줄마다 문자열 '깊이|종류|표시문구|속성'이다. 빈 문구도 구분자 두 개를 넣는다. 첫 줄은 깊이 0, 자식은 1씩 증가, 최대 6. 같은 깊이는 형제다. 종류는 아래 영문만 쓴다.
+col 세로 묶음, row 가로 묶음, grid 격자만 자식을 가질 수 있다. 묶음 문구는 비운다. text 문구, badge 짧은 꼬리표, swatch 색상 견본, bar 진행률, range 조절 슬라이더, input 직접 입력, check 체크, pick 단일 선택, step 수량 조절, save 현재 입력 목록에 기록, log 기록 목록, read 현재 값, sum 여러 숫자의 합계.
+속성은 공백으로 구분한 key=value 목록. bg=#RRGGBB end=#RRGGBB(그라데이션) fg=#RRGGBB size=10~52 weight=400~900 pad=0~40 gap=0~32 radius=0~60 cols=1~4 grow=1~5 align=center 또는 right border=#RRGGBB h=높이(20~240). 색 대비를 지키고, 좁은 앱에는 길게 나란히 놓지 않는다.
+조작 요소에는 영문 변수 key, 필요시 value=초기값 min=0 max=100 step=1 unit=% 지정. 같은 시안 안에서 페이지가 달라도 key가 같으면 연동된다. read/bar는 key의 값을 표시, sum은 key=a,b,c처럼 합산할 키를 적는다. pick은 같은 key와 다른 value로 선택지를 만든다. save와 log는 같은 기록용 key, save에는 fields=a,b,c 로 기록할 입력 변수 키를 적는다. 문구에 제어문, 코드, 수식은 쓰지 않는다. 예시 형식은 0|col||bg=#112233 fg=#FFFFFF pad=20 gap=12 와 1|range|강도|key=power value=60 max=100 unit=% 이다.
+각 페이지 기본 조작은 실제 필요한 입력과 피드백을 연동하고 페이지 이동은 별도 button 블록에 목적지 이름을 넣는다. 카메라, 타이머, 사진 등 전용 기능은 layout 밖에서 지원하는 블록을 그대로 쓴다. 단순한 제목이나 장식만 layout으로 만들지 않는다. layout은 안마다 총 70줄 이내로 한다.
+세 안에서 같은 입력 양식을 반복하지 않는다. 색면, 여백, 큰 타이포그래피, 정보 시각화, 분야에 맞는 견본이나 scene을 활용한다. 시안마다 대표적인 조작을 바꾼다. 동적으로 변할 값은 고정 문구 대신 read 또는 sum으로 보인다. save로 남긴 기록은 같은 키의 log에서 다시 볼 수 있게 한다.
+"""
+
+LAYOUT = re.compile(r"^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum)\|[^|\n]*\|[^|\n]*$")
+
+
 def prompt(req, *, compact=False):
     instructions = _PROMPT
     camera = camera_policy(req.text)
@@ -128,7 +143,7 @@ def prompt(req, *, compact=False):
     elif camera == "exclude":
         instructions += "\n사용자가 카메라를 제외했다. camera 블록은 넣지 않는다."
     data = json.dumps({"surface": req.surface, "brief": req.text}, ensure_ascii=False)
-    return instructions, data, spec(compact=compact)
+    return instructions + (DETAIL if req.detailed else ""), data, spec(compact=compact, detailed=req.detailed)
 
 
 def _scene_item(item):
@@ -161,7 +176,11 @@ def parse(req, raw):
         texts.extend([variant.title, variant.reason])
         title = _normalized(variant.title)
         # Page labels, font and palette alone cannot distinguish two proposals.
-        layout = tuple(tuple((b.kind, b.span) for b in p.blocks) for p in variant.pages)
+        layout = tuple(tuple((b.kind, b.span,
+                              tuple("|".join(s.split("|")[:2]) for s in b.items) if b.kind == "layout" else ())
+                             for b in p.blocks) for p in variant.pages)
+        if req.detailed and not any(b.kind == "layout" for b in variant.pages[0].blocks):
+            raise Invalid("missing_layout")
         pages = {p.name for p in variant.pages}
         if title in titles or layout in layouts or len(pages) != len(variant.pages):
             raise Invalid("repeat")
@@ -173,6 +192,11 @@ def parse(req, raw):
             texts.append(page.name)
             for block in page.blocks:
                 block.items = [s for s in block.items if s]
+                if block.kind == "layout":
+                    if not req.detailed or len(block.items) < 2 or not all(LAYOUT.fullmatch(s) for s in block.items):
+                        raise Invalid("schema")
+                elif len(block.items) > 6 or any(len(s) > 90 for s in block.items):
+                    raise Invalid("schema")
                 texts.extend([block.label, *block.items])
                 if block.kind == "camera" and camera == "exclude":
                     raise Invalid("excluded_camera")

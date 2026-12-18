@@ -6,6 +6,7 @@ import {type El,type Project} from '../types'
 import {generated} from './schema'
 import {selectedVariant,contrast} from './generate'
 import './blocks.css'
+import {FreeLayout} from './FreeLayout'
 import './surfaces.css'
 
 function Photo({label}:{label:string}){
@@ -43,6 +44,7 @@ export function BuiltBlock({p,el,live,move,accent=p.design.accent}:Props){
   pick(picked.includes(i)?[]:[i])
  }
  function body(){
+  if(kind==='layout')return <FreeLayout items={items} label={label} live={live} session={p.id+'-'+p.composed?.index}/>
   if(kind==='camera'||kind==='people'||kind==='timer'||kind==='invite')return <Meeting kind={kind} label={label} items={guests?[...items,...guests]:items} live={live} sessionId={p.id} layout={layout} accent={color} dark={p.design.dark}/>
   if(kind==='photo')return <Photo label={label}/>
   if(kind==='button')return <button type="button" className="co-cta" onClick={()=>move?move():finish(!done)}>

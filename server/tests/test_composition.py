@@ -58,7 +58,28 @@ def sample_design():
     ])
 
 
+def detailed_sample():
+    design = sample_design()
+    for v in design["variants"]:
+        v["pages"][0]["blocks"].append(dict(kind="layout", span="full", label="오늘의 목표",
+            items=["0|row||gap=12", "1|input|오전|key=am value=20", "1|input|오후|key=pm value=30",
+                   "0|sum|총 공부 시간|key=am,pm unit=분"]))
+    return design
+
+
 class CompositionTests(unittest.TestCase):
+    def test_custom_layout(self):
+        req = request().model_copy(update={"detailed": True})
+        self.assertGreater(payload(req, OPENAI)["max_output_tokens"], COMPOSE_MAX_OUT)
+        design = detailed_sample()
+        self.assertEqual(parse(req, json.dumps(design))["design"], design)
+        with self.assertRaises(Invalid):
+            parse(req, json.dumps(sample_design()))
+        for bad in ["0|script|bad|", "0|text|<iframe>|", "0|text|bad|bg=https://invalid.test"]:
+            design["variants"][0]["pages"][0]["blocks"][-1]["items"][0] = bad
+            with self.assertRaises(Invalid):
+                parse(req, json.dumps(design))
+
     def test_new_product_no_preset_or_catalog_in_prompt(self):
         req = request("관찰자가 해안 식생 변화를 촬영해 종별로 기록하는 현장 도감", surface="both")
         one, two = payload(req, OPENAI), payload(req, GEMINI)

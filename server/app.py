@@ -57,7 +57,7 @@ def create_app(service=None):
         ledger = service.budget.status()
         return {"available": bool(model) and ledger["remaining_krw"] > 0,
                 "token": nonce, "model": model, "compose": True,
-                "compose_max_krw": compose_max_krw(model), **ledger}
+                "compose_max_krw": compose_max_krw(model), "detail_max_krw": compose_max_krw(model, True), **ledger}
 
     @app.post("/api/recommend")
     def recommend(req: Request):

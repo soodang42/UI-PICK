@@ -13,14 +13,15 @@ from server.keys import OPENAI
 from server.service import Service
 from server.tests.test_service import success
 from server.tests.test_planning import sample
-from server.tests.test_composition import sample_design
+from server.tests.test_composition import sample_design, detailed_sample
 
 
 def mock(request):
     body = json.loads(request.content)
     data = json.loads(body["input"])
     if "variants" in body["text"]["format"]["schema"]["properties"]:
-        return success(OPENAI, json.dumps(sample_design(), ensure_ascii=False))
+        sample = detailed_sample if body["max_output_tokens"] > 3600 else sample_design
+        return success(OPENAI, json.dumps(sample(), ensure_ascii=False))
     if "brief" in data:
         # Intentionally include a mascot. The analyzer must drop it if the
         # consented brief did not ask for one, just like a real provider reply.
