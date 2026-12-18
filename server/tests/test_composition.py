@@ -41,9 +41,9 @@ def sample_design():
                       block("button", "집중실로 돌아가기", "집중실"))]),
         dict(title="심야 집중 라운지", reason="어두운 방에서 영상에 집중하고 짧은 휴식 때만 대화를 확인해요.",
              bg="#152333", ink="#ecf3f8", accent="#6cded1", round=10, font="mono", nav="tabs", pages=[
-                 page("라이브", block("camera", "심야 자습방", "파도", "하루", "밤하늘"),
+                 page("라이브", block("checklist", "오늘의 목표", "과제 제출", "오답 정리", half=True),
                       block("timer", "이번 세션", "50", "25", half=True),
-                      block("checklist", "오늘의 목표", "과제 제출", "오답 정리", half=True)),
+                      block("camera", "심야 자습방", "파도", "하루", "밤하늘")),
                  page("휴식 공간", block("chat", "쉬는 시간", "다들 한 세트 더 할까?", "좋아!"),
                       block("invite", "같이 할 친구", "바다", "오후")),
                  page("나의 기록", block("chart", "주간 집중 시간", "40", "60", "55", "70"))]),
@@ -132,6 +132,17 @@ class CompositionTests(unittest.TestCase):
         design["variants"][1] = duplicate
         with self.assertRaisesRegex(Invalid, "repeat"):
             parse(req, json.dumps(design))
+
+    def test_composition_contrast(self):
+        from server.composition import close_composition
+        from server.visual import profiles
+        a = ((), ("timer",), ("timer", "pick", "pick", "save"))
+        self.assertTrue(close_composition(a, ((), a[1], (*a[2], "button"))))
+        self.assertFalse(close_composition(a, ((("0","grid"),), a[1], a[2])))
+        self.assertFalse(close_composition(a, ((), ("plot","timer"), a[2])))
+        for text in ["집중 공부 타이머","옷 쇼핑 상품 추천","여행 일정 지도","생소한 도구"]:
+            self.assertEqual(len(set(v.split(" · ")[0] for v in profiles(text))),3)
+        self.assertNotEqual(profiles("여행 위치 지도")[0],profiles("수면 통계 관리")[0])
 
     def test_custom_layout(self):
         req = request().model_copy(update={"detailed": True})

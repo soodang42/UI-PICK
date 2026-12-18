@@ -1,6 +1,7 @@
 """Compose editable, data-only screen trees directly from the consented brief."""
 import json
 import re
+from difflib import SequenceMatcher
 from typing import Annotated, Literal, get_args
 
 from pydantic import Field, ValidationError, model_validator
@@ -168,7 +169,7 @@ scene.items는 뒤에서 앞으로 쌓을 도형 1~6개다. 각 문자열은 x|y
 
 DETAIL = """
 정밀 설계다. 앞의 짧은 분량 제한 대신 각 안에 핵심 과업을 완수할 필요한 만큼의 페이지를 설계한다. 요청을 기능별로 나누고, 입력 → 조작 → 결과를 검토하고, 빠진 과업을 보완한 후 출력한다.
-세 안 모두 첫 페이지에서 layout을 반드시 사용한다. 이름만 바꾼 일반 카드로 채우지 말고 이 분야에만 어울리는 실제 작업 공간을 직접 그린다. 첫 안은 핵심 작업 중심, 다른 안의 방향은 요청한 분위기와 사용 맥락에서 독창적으로 결정한다. 안마다 서로 다른 시각적 위계, 간격, 조작 방법, 구조와 세부 데이터를 갖는다.
+세 안 모두 첫 페이지에서 layout을 반드시 사용한다. 이름만 바꾼 일반 카드로 채우지 말고 이 분야에만 어울리는 실제 작업 공간을 직접 그린다. 모든 안의 방향은 요청한 분위기와 사용 맥락에서 결정한다. 안마다 서로 다른 시각적 위계, 간격, 조작 방법, 구조와 세부 데이터를 갖는다.
 layout은 지정된 템플릿이 없는 자유 구성이다. 각 layout의 items는 4~36줄로 작성하며 한 줄마다 문자열 '깊이|종류|표시문구|속성'이다. 빈 문구도 구분자 두 개를 넣는다. 첫 줄은 깊이 0, 자식은 1씩 증가, 최대 6. 같은 깊이는 형제다. 종류는 아래 영문만 쓴다.
 col 세로 묶음, row 가로 묶음, grid 격자만 자식을 가질 수 있다. 묶음 문구는 비운다. text 문구, badge 짧은 꼬리표, swatch 색상 견본, bar 진행률, range 조절 슬라이더, input 직접 입력, check 체크, pick 단일 선택, step 수량 조절, save 현재 입력 목록에 기록, log 기록 목록, read 현재 값, sum 여러 숫자의 합계.
 속성은 공백으로 구분한 key=value 목록. bg=#RRGGBB end=#RRGGBB(그라데이션) fg=#RRGGBB size=10~52 weight=400~900 pad=0~40 gap=0~32 radius=0~60 cols=1~4 grow=1~5 align=center 또는 right border=#RRGGBB h=높이(20~240). 색 대비를 지키고, 좁은 앱에는 길게 나란히 놓지 않는다.
@@ -197,7 +198,8 @@ screens는 실제 사용 순서대로 중복 없는 화면명 name(28자 이내)
 name은 요청한 이름 또는 새 브랜드명. directions에는 각기 다른 디자인 방향 3개를 쓴다. 각각 시안명, 배경·본문·강조 #색상, 글꼴, 탐색, 여백, 대표 시각 요소, 정보 위계를 180자 안에 명시한다. 색만 바꾸지 않는다.
 각 방향마다 서비스의 핵심 행동을 시각적 경험으로 번역한다. visual은 실제 앱 화면의 시각 통계에서 고른 참고값이다. 사용자 취향과 접근성이 우선이다.
 표나 카드로 보이기 전에 사용자가 무엇을 보고, 손으로 무엇을 바꾸며, 무엇이 시각적으로 반응할지 먼저 결정한다. 세 안의 주인공·공간 구조·조작법·nav가 모두 달라야 한다. 모두 같은 입력 폼, 원형 타이머, 카드 모음을 쓰지 않는다.
-비유가 유용한 서비스라면 한 안은 그 분야에만 어울리는 새로운 세계를 고안하고 사용자의 진척에 따라 풍경이나 사물에 변화가 생기게 한다. 다른 안은 같은 핵심 기능을 전혀 다른 구도와 상호작용으로 제공한다. 기존 브랜드·캐릭터·날개나 탑승권 같은 상투적인 장치를 복제하지 않는다. 모든 안은 sans 글꼴이다.
+세계관·비유·캐릭터는 필수 조건이 아니다. 요청에 맞는 실용적인 디자인 세 안으로도 충분하다. 모든 안은 sans 글꼴이다.
+visual의 세 제안은 출발점이다. 사용자에게 같은 기능과 동등한 정보를 제공하면서, 각 안에서 사용자가 처음 만나는 대상, 핵심 도구의 형태와 위치, 다음 정보를 여는 방식을 각각 다르게 기획한다. 같은 색이나 같은 글꼴 요청도 반드시 지킨다. 세 방향을 대조해 구조가 가까운 두 안이 있으면 출력 전에 다시 기획한다.
 bindings에는 화면 사이에 공유할 영문 변수명과 단위, 저장 키, 연결 규칙을 480자 이내로 정한다."""
 ART = """
 캐릭터·마스코트·일러스트가 요청되거나 서비스에 유용하면 illustration 블록으로 직접 그린다. 무관한 장식은 빼고 첫 관련 화면의 중심에 주제에 맞는 독창적인 그림을 놓는다.
@@ -234,6 +236,8 @@ def prompt(req, *, compact=False):
     elif camera == "exclude":
         instructions += "\n사용자가 카메라를 제외했다. camera 블록은 넣지 않는다."
     data = dict(surface=req.surface, brief=req.text)
+    if req.phase == "render":
+        data["visual"] = profiles(req.text)
     shape = spec(compact=compact, detailed=req.detailed)
     if req.detailed:
         instructions += DETAIL + FLOW + ART
@@ -244,8 +248,8 @@ def prompt(req, *, compact=False):
                     routes=[s.name for s in plan.screens], requested=[s.model_dump() for s in subset])
         instructions += """
 이번에는 전체 중 requested만 그린다. 다른 지시보다 이 범위를 우선한다. 세 안 모두 requested의 이름과 순서를 정확히 복사하고 한 장도 추가하거나 생략하지 않는다.
-각 안은 같은 번호의 directions를 따르고 bindings와 brand를 유지한다. 이동 버튼의 목적지는 다른 묶음을 포함한 routes에서만 고른다. 카메라 등 특정 기능은 관련 화면에만 넣는다.
-각 안의 전체 첫 화면에는 layout을 사용한다. 세 안의 핵심 조작을 포기하지 말고 각각 고유한 도구로 해석한다. 첫 화면에서 대표 도구 종류·위치·화면을 차지하는 면적이 겹치지 않게 한다. 모든 font는 sans로 한다. nav는 각각 다르게 한다. 첫 화면의 핵심 조작 순서와 내부 행·격자 구성을 서로 다르게 한다. 글자·아이콘·꼬리표·색·여백을 모두 지워도 첫 화면만 보고 세 안이 구분되어야 한다. directions에 비유가 있으면 illustration과 실제 조작을 연결해 그 안에서 핵심 기능을 수행하게 한다. 묶음 밖으로 넘어가는 다음 동작에는 routes의 다음 목적지를 지정한다. 기능별 조작, 내용, 이동 대상을 확인하고 장식보다 실제 사용성을 우선한다."""
+첫 화면부터 마지막 화면까지 각 안은 같은 번호의 directions와 visual을 일관되게 따르고 bindings와 brand를 유지한다. 이동 버튼의 목적지는 다른 묶음을 포함한 routes에서만 고른다. 카메라 등 특정 기능은 관련 화면에만 넣는다.
+각 안의 전체 첫 화면에는 layout을 사용한다. 세 안의 핵심 조작을 포기하지 말고 각각 고유한 도구로 해석한다. 첫 화면에서 대표 도구 종류·위치·화면을 차지하는 면적이 겹치지 않게 한다. 각 페이지를 나란히 볼 때 주인공·위계·공간 분할·조작 표현이 분명히 달라야 한다. 필수 기능을 다른 기능으로 교체하거나 생략하지 않는다. 작은 보조 요소 추가, 화면명 변경, 순서만 뒤집기는 차별화로 인정하지 않는다. 공통으로 필요한 timer, camera 등은 유지하고 주변의 정보 구조와 진입 동선을 달리한다. 모든 font는 sans로 한다. nav는 각각 다르게 한다. 첫 화면의 핵심 조작 순서와 내부 행·격자 구성을 서로 다르게 한다. 글자·아이콘·꼬리표·색·여백을 모두 지워도 첫 화면만 보고 세 안이 구분되어야 한다. directions에 비유가 있으면 illustration과 실제 조작을 연결해 그 안에서 핵심 기능을 수행하게 한다. 묶음 밖으로 넘어가는 다음 동작에는 routes의 다음 목적지를 지정한다. 기능별 조작, 내용, 이동 대상을 확인하고 장식보다 실제 사용성을 우선한다."""
         pages = shape["properties"]["variants"]["items"]["properties"]["pages"]
         pages.update(minItems=len(subset), maxItems=len(subset))
     return instructions, json.dumps(data, ensure_ascii=False), shape
@@ -301,6 +305,43 @@ def silhouette(page):
     return tuple(skeleton)
 
 
+def composition_signature(page, surface):
+    tracks = []
+    focus = []
+    for block in page.blocks:
+        if block.kind == "layout":
+            for line in block.items:
+                parts = line.split("|")
+                if len(parts) != 4:
+                    continue
+                level, kind, _, attrs = parts
+                if kind in {"grid", "row"}:
+                    tracks.append((level, kind))
+                if kind in {"meter", "plot", "sum", "pad", "bar"}:
+                    focus.append(kind)
+                if kind == "text" and re.search(r"(?:^| )size=(?:2[4-9]|[3-5][0-9])(?: |$)", attrs):
+                    focus.append("headline")
+        elif block.kind in {"camera","illustration","timer","scene","hero","map","cards","chart","stats"}:
+            focus.append(block.kind)
+        if surface != "app" and block.span == "half":
+            tracks.append(("web", block.kind))
+    return (tuple(tracks), tuple(focus), silhouette(page))
+
+
+def close_composition(a, b):
+    grid_a, focal_a, controls_a = a
+    grid_b, focal_b, controls_b = b
+    if grid_a != grid_b or focal_a != focal_b:
+        return False
+    if controls_a == controls_b:
+        return True
+    # Small changes to the tail or another instance of the same field are not a redesign.
+    if controls_a[:1] != controls_b[:1]:
+        return False
+    return (set(controls_a) == set(controls_b) or
+            SequenceMatcher(None,controls_a,controls_b,autojunk=False).ratio() >= .80)
+
+
 def parse(req, raw):
     try:
         value = json.loads(raw, object_pairs_hook=_unique)
@@ -315,15 +356,24 @@ def parse(req, raw):
     except (ValueError, TypeError, RecursionError):
         raise Invalid("invalid_json") from None
     texts = [design.name]
-    titles, layouts, openings = set(), set(), set()
+    titles, layouts, openings = set(), set(), []
+    available_nav = ["rail", "tabs", "bar"]
     camera = camera_policy(req.text)
     for variant in design.variants:
         if req.phase == "render":
             variant.font = "sans"
-            opening = silhouette(variant.pages[0])
-            if not req.offset and opening in openings:
-                raise Invalid("repeat")
-            openings.add(opening)
+            if variant.nav not in available_nav:
+                variant.nav = available_nav[0]
+            available_nav.remove(variant.nav)
+            signatures = [composition_signature(page, req.surface) for page in variant.pages]
+            # Only compare equivalent pages. Shared utility screens are allowed.
+            if not req.offset:
+                for other in openings:
+                    if close_composition(signatures[0],other[0]):
+                        raise Invalid("repeat")
+                    if len(signatures)>=3 and sum(close_composition(x,y) for x,y in zip(signatures,other)) > len(signatures)*.6:
+                        raise Invalid("repeat")
+                openings.append(signatures)
         texts.extend([variant.title, variant.reason])
         title = _normalized(variant.title)
         # Page labels, font and palette alone cannot distinguish two proposals.

@@ -309,15 +309,18 @@ function Timer({label,layout,room,items,change,live,sessionId}:Body){
   return <div className="mt-timer" data-layout={layout}>
     <div className="mt-heading"><strong>{label}</strong><span>{running?'진행 중':!seconds?'완료':clock.until||seconds!==clock.duration?'일시정지':'준비'}</span></div>
     <div className="mt-time">
-      <span className="mt-clock">
+      {layout!=='rail'&&<span className="mt-clock">
         <svg aria-hidden="true" viewBox="0 0 56 56" fill="none" strokeWidth="4">
           <circle cx="28" cy="28" r="25" stroke="var(--co-line)"/>
           <circle cx="28" cy="28" r="25" stroke="var(--co-accent)" pathLength="100"
             strokeDasharray={seconds*100/clock.duration+' 100'} strokeLinecap="round" transform="rotate(-90 28 28)"/>
         </svg>
         <Clock3 size={16}/>
-      </span>
+      </span>}
       <b role="timer">{formatTime(Math.floor(seconds/60))}:{formatTime(seconds%60)}</b>
+      {layout==='rail'&&<div className="mt-ruler" aria-hidden="true">
+        {Array.from({length:40},(_,i)=><i key={i} data-lit={i<seconds*40/clock.duration}/>)}
+      </div>}
       <div className="mt-length">{times.map(m=><button type="button" key={m} aria-pressed={m*60===clock.duration}
         disabled={running} onClick={()=>{if(live)chooseMinutes(sessionId,m)}}>{m}분</button>)}</div>
     </div>

@@ -164,3 +164,24 @@
   .mt-camera[data-layout=rail] .mt-frame[aria-pressed=true]{grid-column:1/-1;grid-row:auto;aspect-ratio:1.8}
   .mt-camera[data-layout=bar] .mt-frame[aria-pressed=false] .mt-camera-image{display:none}
 }
+
+/* Keep one shared clock and accessible controls across different compositions. */
+.mt-timer[data-layout=rail] .mt-time{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:10px}
+.mt-timer[data-layout=rail] .mt-time>b{font-size:clamp(32px,19cqw,82px);font-weight:740}
+.mt-ruler{width:100%;display:flex;gap:1%;align-items:center;height:32px}
+.mt-ruler i{flex:1;height:45%;background:var(--co-line);border-radius:5px}
+.mt-ruler i:nth-child(5n+1){height:100%}
+.mt-ruler i[data-lit=true]{background:var(--co-accent)}
+.mt-timer[data-layout=rail] .mt-length{justify-content:flex-start;flex-wrap:wrap}
+.mt-timer[data-layout=bar] .mt-time{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px}
+.mt-timer[data-layout=bar] .mt-clock{display:grid;width:min(74cqw,236px);grid-area:1/1}
+.mt-timer[data-layout=bar] .mt-clock svg:last-child{display:none}
+.mt-timer[data-layout=bar] .mt-clock svg:first-child{stroke-width:2.4}
+.mt-timer[data-layout=bar] .mt-time>b{grid-area:1/1;margin:0;z-index:1;font-size:min(15cqw,50px);font-weight:700}
+.mt-timer[data-layout=bar] .mt-length{justify-content:center;flex-wrap:wrap}
+.mt-timer[data-layout=tabs] .mt-time{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
+.mt-timer[data-layout=tabs] .mt-time>b{font-size:clamp(24px,14cqw,68px)}
+.mt-timer[data-layout=tabs] .mt-clock{display:grid;width:min(20cqw,88px)}
+.mt-timer[data-layout=tabs] .mt-length{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--mt-tint);padding:4px;border-radius:12px}
+.mt-timer[data-layout=tabs] .mt-length button[aria-pressed=true]{background:var(--co-card)}
+@container (max-width:200px){.mt-timer[data-layout=tabs] .mt-length{display:flex;flex-wrap:wrap}}

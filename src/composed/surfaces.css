@@ -217,3 +217,16 @@
   & .free-space{gap:22px}
  }
 }
+
+:is(.wb-site,.ph-frame)[data-composed=rail] .co-block:is([data-kind=list],[data-kind=stats],[data-kind=checklist]) .co-box{
+ background:none;box-shadow:none;border:0;padding-inline:0
+}
+:is(.wb-site,.ph-frame)[data-composed=rail] .co-block[data-kind=stats] .co-options{display:flex;flex-direction:column}
+:is(.wb-site,.ph-frame)[data-composed=rail] .co-block[data-kind=stats] .co-options>div{
+ display:flex;align-items:baseline;gap:12px;justify-content:space-between;padding:12px 0;background:none;border-bottom:1px solid var(--co-line);border-radius:0
+}
+:is(.wb-site,.ph-frame)[data-composed=rail] .co-block[data-kind=stats] .co-options small{font-weight:750;color:var(--co-ink);font-size:1.3em}
+:is(.wb-site,.ph-frame)[data-composed=bar] .co-block[data-kind=stats] .co-options>div:first-child{grid-column:1/-1;background:var(--co-accent);color:var(--co-on)}
+:is(.wb-site,.ph-frame)[data-composed=bar] .co-block[data-kind=stats] .co-options>div:first-child small{font-size:1.65em;color:inherit;font-weight:760}
+:is(.wb-site,.ph-frame)[data-composed=tabs] .co-block[data-kind=stats] .co-options>div{display:grid;align-content:center;gap:7px}
+:is(.wb-site,.ph-frame)[data-composed=tabs] .co-block[data-kind=stats] .co-options small{font-size:1.4em;color:var(--co-ink);font-weight:720}
