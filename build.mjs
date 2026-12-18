@@ -1,15 +1,17 @@
 import {build} from 'esbuild'
-import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {mkdirSync,readFileSync,writeFileSync,copyFileSync,renameSync} from 'node:fs'
 const result = await build({entryPoints:['src/main.tsx'],bundle:true,minify:true,write:false,outfile:'bundle.js',target:'chrome114',format:'iife',jsx:'automatic',legalComments:'inline',define:{'process.env.NODE_ENV':'"production"'},loader:{'.woff2':'dataurl','.webp':'dataurl'}})
 const css = result.outputFiles.find(file => file.path.endsWith('.css')).text
 const js = result.outputFiles.find(file => file.path.endsWith('.js')).text
 const licenses=['pretendard/dist/LICENSE.txt','react/LICENSE','react-dom/LICENSE','lucide-react/LICENSE'].map(name=>readFileSync('node_modules/'+name,'utf8')).join('\n')+'\n'+readFileSync('learning/NOTICE.txt','utf8')
 const html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2559ff"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; font-src data:; img-src data: blob:; connect-src \'none\'; media-src blob: data:"><title>UI PICK — 아이디어를 화면으로</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 32 32\'%3E%3Crect width=\'32\' height=\'32\' fill=\'%232859ff\' rx=\'9\'/%3E%3Cpath fill=\'white\' d=\'M8 6L26 16L18 18L15 26Z\'/%3E%3C/svg%3E"><style>'+css+'</style></head><body><div id="root"></div><script>'+js.replace(/<\/script/gi,'<\\/script')+'</script><!--\n'+licenses.replaceAll('--','—')+'\n--></body></html>'
 mkdirSync('dist',{recursive:true})
-writeFileSync('dist/index.html',html)
+writeFileSync('dist/.index-building.html',html)
+renameSync('dist/.index-building.html','dist/index.html')
 console.log('dist/index.html',Buffer.byteLength(html),'bytes')
 if(process.argv.includes('--demo')){
   mkdirSync('demo',{recursive:true})
-  writeFileSync('demo/UI-PICK.html',html)
+  copyFileSync('dist/index.html','demo/.UI-PICK-building.html')
+  renameSync('demo/.UI-PICK-building.html','demo/UI-PICK.html')
   console.log('demo/UI-PICK.html')
 }

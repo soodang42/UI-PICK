@@ -115,6 +115,7 @@ export function forSharing(p:Project, keepTyped:boolean, included:ReadonlySet<nu
     ...p,...source,name,roles,plan,screens,web,planning,requirements,report,graph:undefined,
     source:clean(p.source),journeyName:p.journeyName && clean(p.journeyName),
     history:[],notes:p.notes && clean(p.notes),
+    styleExceptions:p.styleExceptions&&Object.fromEntries(Object.keys(p.styleExceptions).map(id=>[id,'의도한 차이'])),
     comparisons:p.comparisons&&Object.fromEntries(Object.entries(p.comparisons).map(([id,value])=>[id,{...value,feedback:[],trials:[]}])) ,
   })
 }

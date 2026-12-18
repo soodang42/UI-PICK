@@ -115,12 +115,17 @@ export function validProject(data:any):data is Project{
  const validParts=(parts:any)=>record(parts)&&Object.entries(parts).every(([key,value])=>
   /^(poster|stack|grid|carousel|ticket|film)\.[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(key)&&validPart(value))
  const isEl=(e:any)=>strings(e,['type','label','action'])&&optional(e,['target','variant','tag','zone','placement','group'])&&
+  (e.platformStyle===undefined||record(e.platformStyle)&&Object.entries(e.platformStyle).every(([os,value]:[string,any])=>['iOS','Android'].includes(os)&&record(value)&&Object.entries(value).every(([k,v])=>['x','y','width','height','boxH','scale','pad'].includes(k)&&Number.isFinite(v)||k==='align'&&['left','center','right'].includes(v as string))))&&
+  (e.locks===undefined||record(e.locks)&&Object.entries(e.locks).every(([k,v])=>['position','size','color','font','spacing','action','motion'].includes(k)&&typeof v==='boolean'))&&
+  (e.frozen===undefined||record(e.frozen)&&look(e.frozen.design)&&typeof e.frozen.design.dark==='boolean'&&(e.frozen.taste===undefined||record(e.frozen.taste)&&['color','font','structure','motion'].every(k=>text(e.frozen.taste[k]))&&['radius','spacing'].every(k=>Number.isFinite(e.frozen.taste[k]))&&typeof e.frozen.taste.large==='boolean'))&&
   (e.parts===undefined||validParts(e.parts))&&(e.block===undefined||validBlock(e.block))&&
   ['request','approve','reject','cancel','navigate','none','demo','notify'].includes(e.action)&&
   (!e.overlay||flat(e.overlay)&&text(e.overlay.type)&&optional(e.overlay,['variant','layout','placement','easing','motion','direction']))&&
   (!e.style||flat(e.style)&&optional(e.style,['bg','color','font','align','icon','motion'])&&['bg','color'].every(k=>!e.style[k]||/^#[0-9a-f]{6}$/i.test(e.style[k])))
  return strings(data,['id','name','idea','kind','source'])&&Object.hasOwn(content,data.kind)&&Number.isFinite(data.updated)&&
  (data.comparisons===undefined||validComparisons(data.comparisons))&&
+ (data.styleExceptions===undefined||record(data.styleExceptions)&&Object.entries(data.styleExceptions).every(([k,v])=>k.length<400&&text(v)&&v.length<=160))&&
+ (data.layoutScope===undefined||['common','device'].includes(data.layoutScope))&&
  (data.targets===undefined||list(data.targets)&&data.targets.length>0&&data.targets.every((v:string)=>v==='iOS'||v==='Android')&&new Set(data.targets).size===data.targets.length)&&
  (data.attachments===undefined||Array.isArray(data.attachments)&&data.attachments.every((f:any)=>strings(f,['name','text'])))&&optional(data,['typedIdea'])&&
  (!data.journey||list(data.journey))&&optional(data,['journeyName','device','mode','notes','stage','selectedScreen'])&&(!data.launch||record(data.launch)&&Object.values(data.launch).every(text))&&

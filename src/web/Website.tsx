@@ -1,3 +1,4 @@
+import {elementProject} from '../edits/locks'
 import {useId, useLayoutEffect, useRef} from 'react'
 import '../preference/render.css'
 import type {CSSProperties, MouseEvent} from 'react'
@@ -111,7 +112,8 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
     </div>}
     {page.sections.map(s=>{
       if(running&&p.planning&&s.target&&p.planning.inactive?.includes(s.target)&&!p.routeSettings?.external.includes(s.id))return null
-      const view=s.locked?original:p
+      const base=s.locked&&s.frozen?{...p,design:s.frozen.design,taste:s.frozen.taste}:s.locked?original:p
+      const view=s.pattern?elementProject(base,s.pattern):base
       const accent=s.accent||view.design.accent
       const active=!running&&s.id===selected
       const quest=isQuestBlock(s.pattern)
@@ -133,7 +135,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
       return <article key={s.id} data-web-section={s.id} data-type={s.kind} data-align={s.align} data-open-card={ActionMark?'yes':undefined}
         data-co-span={generated(s.pattern)?.span} data-ws-kind={skin?(quest?s.pattern?.tag:s.kind):undefined}
         data-copy={copy} data-locked={!!s.locked} aria-label={s.pattern?s.title||patternName(s.pattern):undefined}
-        style={{'--accent':accent,'--button-text':contrast(accent),'--ws-ink':skin?ink(accent,dark):undefined} as CSSProperties}
+        style={{...(s.pattern?.frozen||s.frozen?compositionVars(view):{}),fontFamily:s.pattern?.frozen||s.frozen?view.design.font||'Pretendard':undefined,'--accent':accent,'--button-text':contrast(accent),'--ws-ink':skin?ink(accent,dark):undefined} as CSSProperties}
         role={running?undefined:'button'} tabIndex={running?undefined:0} aria-pressed={running?undefined:active}
         onKeyDown={e=>{
           if(!running&&(e.key==='Enter'||e.key===' ')){e.preventDefault();inspect(s.id)}
@@ -160,7 +162,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
             <span className="wb-site-cta" data-wb-field="button">{button}<ArrowUpRight size={20}/></span>)}
         </div>}
         {s.pattern&&(generated(s.pattern)?<div className="co-inline" style={{zoom:(s.pattern.style?.scale||100)/100}}>
-          <BuiltBlock el={s.pattern} p={p} live={running} accent={accent} move={s.target?()=>navigate(s.target!,s.id):undefined}/>
+          <BuiltBlock el={s.pattern} p={view} live={running} accent={accent} move={s.target?()=>navigate(s.target!,s.id):undefined}/>
         </div>:s.pattern.tag==='avatar'&&s.pattern.type==='card'&&p.avatar?<div className="av-piece"><Avatar spec={p.avatar}/></div>:
           tool?<div className="wb-quest" inert={!running}><OpenTool kind={tool} subject={s.pattern.label} sessionId={p.id} live={running} accent={s.pattern.style?.bg||accent}/></div>:
           isNicheBlock(view,s.pattern)?<div className="wb-quest" inert={!running}><Niche p={view} el={s.pattern} live={running}/></div>:

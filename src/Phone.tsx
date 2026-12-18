@@ -1,3 +1,5 @@
+import {deviceElement} from './edits/platform'
+import {elementProject,propertyLocked} from './edits/locks'
 import {BuiltBlock} from './composed/Block'
 import {generated} from './composed/schema'
 import {compositionVars,selectedVariant} from './composed/generate'
@@ -52,6 +54,7 @@ export function contrast(bg:string){
  return ratio('#ffffff',bg)>=4.5?'#ffffff':ratio('#111827',bg)>=4.5?'#111827':'#000000'
 }
 export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,mode='sample',selected,onSelect,onMove,onPage,session,setSession}:Props){
+ screen={...screen,elements:screen.elements.map(e=>deviceElement(e,p.device))}
  const look=palette(p), baseData=content[p.kind], synced=liveSelection(),d={...baseData,...synced},Logo=phoneIcons[p.kind]
  function liveSelection(){return mode==='run'?businessSelection(p):undefined}
  const edit=mode==='edit',live=mode==='run'
@@ -66,7 +69,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  const [resize,resizing]=useState<El>()
  function startResize(e:React.PointerEvent,el:El,axis:string){
   e.preventDefault();e.stopPropagation()
-  if(!edit||!e.isPrimary||el.locked)return
+  if(!edit||!e.isPrimary||propertyLocked(el,axis==='scale'?'scale':axis==='width'?'width':'boxH'))return
   const node=e.currentTarget.parentElement!,box=node.getBoundingClientRect()
   const ratio=box.width/node.offsetWidth||1, x=e.clientX,y=e.clientY
   const style=el.style||{},initialScale=style.scale??100
@@ -161,7 +164,9 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  const conceptHome=!!p.concept&&screen.id===plannedHome
  const homeLayout=open&&plannedHome===screen.id?openLayout(open):undefined
  function render(el:El){
-  if(generated(el))return <BuiltBlock p={p} el={el} live={live} move={el.target||el.overlay||el.action!=='demo'?()=>el.action==='navigate'&&el.target&&!el.overlay?openPage(el.target):act(el):undefined}/>
+  const view=elementProject(p,el)
+  const look=palette(view)
+  if(generated(el))return <BuiltBlock p={view} el={el} live={live} move={el.target||el.overlay||el.action!=='demo'?()=>el.action==='navigate'&&el.target&&!el.overlay?openPage(el.target):act(el):undefined}/>
   if(synced&&el.type==='hero'&&el.label===baseData.item)el={...el,label:synced.item}
   if(synced&&el.type==='detail'&&el.label===baseData.detail)el={...el,label:synced.detail}
   const s=el.style||{}
@@ -187,8 +192,8 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
   const subject=el.action==='approve'||el.action==='reject'?p.roles.find(r=>sessionState.members[r.id].status==='pending')?.id:undefined
   css.letterSpacing=s.tracking
   const handle=()=>{if(el.overlay||el.action!=='none'&&el.action!=='demo')act(el,subject)}
-  if(el.type.startsWith('pro-'))return <Extra p={p} el={el} onAction={handle} booking={booking} onBooking={onBook}/>
-  if(items.some(i=>i.id===el.type))return <div style={{...css,'--override-font':s.font||p.design.font,'--override-fg':s.color,'--override-radius':s.radius!=null?s.radius+'px':undefined,'--override-size':s.size?s.size+'px':undefined,'--override-weight':s.weight} as CSSProperties} className="ph-demo" onClick={e=>{e.stopPropagation();if((e.target as HTMLElement).closest('button'))handle()}}><Demo id={el.type} label={el.label} variant={el.variant||p.design.shape} motion={s.motion} speed={s.speed} position={el.placement} accent={s.bg} showcase={!live}/></div>
+  if(el.type.startsWith('pro-'))return <Extra p={view} el={el} onAction={handle} booking={booking} onBooking={onBook}/>
+  if(items.some(i=>i.id===el.type))return <div style={{...css,'--override-font':s.font||p.design.font,'--override-fg':s.color,'--override-radius':s.radius!=null?s.radius+'px':undefined,'--override-size':s.size?s.size+'px':undefined,'--override-weight':s.weight} as CSSProperties} className="ph-demo" onClick={e=>{e.stopPropagation();if((e.target as HTMLElement).closest('button'))handle()}}><Demo id={el.type} label={el.label} variant={el.variant||view.design.shape} motion={s.motion} speed={s.speed} position={el.placement} accent={s.bg} showcase={!live}/></div>
   if(el.type==='hero')return <div {...common}><div className="ph-image">{p.kind==='cafe'?<Coffee size={92} strokeWidth={1.3}/>:<img draggable={false} src={art(p.kind)} alt=""/>}<span>{d.price}</span></div>
     <strong>{icon}{el.label}</strong><small>{p.kind==='pet'||p.kind==='study'?<CalendarDays size={15}/>:<MapPin size={15}/>}{p.kind==='pet'?booking.date+' · '+booking.time:d.info}</small></div>
   if(el.type==='times')return <div {...common}><b>{el.label}</b><div>{t.map((v,i)=><button key={v} aria-pressed={booking.time===v} onClick={()=>onBook?.({...booking,time:v})}>{v}</button>)}</div></div>
@@ -230,10 +235,12 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
      if(live&&p.planning&&!canRun(p,screen,el,actor))return null
      const size=(el.style?.scale??100)/100
      const width=(el.style?.width??100)*Math.min(1,size)
-     return <div key={el.id+mode+el.type} className={'ph-el'+(hover===i?' ph-drop':hover===i+.5?' ph-drop-end':'')} style={{width:width+'%',left:drag?.id===el.id?drag.x:el.style?.x,marginTop:drag?.id===el.id?drag.y:el.zone==='top'||el.zone==='bottom'?undefined:el.style?.y,zIndex:selected===el.id?4:undefined}}
+     const view=elementProject(p,el),colors=palette(view)
+     const frozen=el.frozen?{...compositionVars(view),fontFamily:view.design.font||'Pretendard','--p-bg':colors.bg,'--p-card':colors.card,'--p-ink':colors.ink,'--p-soft':colors.soft,'--p-accent':colors.accent,'--p-contrast':contrast(colors.accent),'--p-r':colors.radius+'px','--taste-gap':view.taste?.spacing+'px'}:{}
+     return <div key={el.id+mode+el.type} className={'ph-el'+(hover===i?' ph-drop':hover===i+.5?' ph-drop-end':'')} style={{...frozen,width:width+'%',left:drag?.id===el.id?drag.x:el.style?.x,marginTop:drag?.id===el.id?drag.y:el.zone==='top'||el.zone==='bottom'?undefined:el.style?.y,zIndex:selected===el.id?4:undefined} as CSSProperties}
       data-co-span={generated(el)?.span} data-part-active={!!partEdit(el)?.active} data-app={el.type.startsWith('app-')} data-zone={drag?.id===el.id?'body':el.zone} data-ghost={ghost===el.id} data-element={el.id} data-selected={edit&&selected===el.id} data-effect={el.style?.motion}
       onPointerDown={e=>{
-       if(!edit||!free||el.locked||!e.isPrimary||e.button!==0||e.pointerType==='touch'&&selected!==el.id)return
+       if(!edit||!free||propertyLocked(el,'x')||propertyLocked(el,'y')||!e.isPrimary||e.button!==0||e.pointerType==='touch'&&selected!==el.id)return
        const b=body.current!
        const initialScroll=b.scrollTop
        e.preventDefault();onSelect?.(el.id)

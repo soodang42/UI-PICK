@@ -25,7 +25,8 @@ export function Choices({p,draft,apply,close,revise,note}:Props){
  const {design,origin,model}=draft
  const current=p.composed?.index
  const candidates=useMemo(()=>design.variants.map((v,i)=>current===i?p:buildComposition(p,{...draft,index:i})),[p,draft,current,design])
- const locked=!!p.composed&&(p.screens.some(s=>s.elements.some(e=>e.locked))||p.web?.pages.some(x=>x.sections.some(s=>s.locked)))
+ const protectedElement=(e:Project['screens'][number]['elements'][number])=>e.locked||Object.values(e.locks??{}).some(Boolean)
+ const locked=!!p.composed&&(p.screens.some(s=>s.elements.some(protectedElement))||p.web?.pages.some(x=>x.sections.some(s=>s.locked||s.pattern&&protectedElement(s.pattern))))
  function select(i:number){
   if(i===current)return close()
   if(locked)return

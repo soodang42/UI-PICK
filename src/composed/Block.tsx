@@ -36,8 +36,8 @@ export function BuiltBlock({p,el,live,move,accent=p.design.accent}:Props){
  const guests=kind==='camera'&&items.every(s=>/^(나|본인|내 화면|me)$/i.test(s))?peers?.find(t=>t?.kind==='people')?.items:undefined
  const color=style.bg||accent
  const css={'--co-accent':color,'--co-on':contrast(color),'--co-ink':style.color,
-  '--co-r':style.radius!=null?style.radius+'px':undefined,fontFamily:style.font,fontSize:style.size,
-  padding:style.pad,textAlign:style.align,fontWeight:style.weight} as CSSProperties
+  '--co-r':style.radius!=null?style.radius+'px':el.frozen?(p.taste?.radius??p.design.radius??12)+'px':undefined,fontFamily:style.font||(el.frozen?p.taste?.font||p.design.font:undefined),fontSize:style.size,
+  padding:style.pad??(el.frozen&&el.locks?.spacing?p.taste?.spacing:undefined),textAlign:style.align,fontWeight:style.weight} as CSSProperties
  const single=(i:number)=>{
   if(linkedTimer){chooseMinutes(p.id,parseInt(items[i],10));return}
   pick(picked.includes(i)?[]:[i])

@@ -62,13 +62,22 @@ class ContractTests(unittest.TestCase):
         good = dict(target_id="focus", property="size", value="18")
         self.assertEqual(validate_answer(req, answer(req, edits=[good]))["edits"], [good])
         for change, code in [({"value": "8"}, "wrong_edit"), ({"target_id": "fixed"}, "locked"),
-                             ({"target_id": "else"}, "target"), ({"property": "action"}, "schema"),
+                             ({"target_id": "else"}, "target"), ({"property": "action"}, "wrong_edit"),
                              ({"property": "bg", "value": "#FF0000"}, "wrong_edit")]:
             with self.subTest(change=change), self.assertRaisesRegex(Invalid, code):
                 validate_answer(req, answer(req, edits=[{**good, **change}]))
         self.assertEqual(req.model_dump(), before)
         req = request("edit", text="글자색만 #123A7C로 바꿔 줘.")
         validate_answer(req, answer(req, edits=[dict(target_id="focus", property="color", value="#123a7c")]))
+
+    def test_extended_edit_scope(self):
+        props = ['font','pad','radius','motion','action']
+        req = request('edit',text='글꼴 Arial, 여백 16px, 모서리 12px, 애니메이션 없음, 동작 none',allowed_properties=props)
+        edits = [dict(target_id='focus',property=prop,value=value) for prop,value in zip(props,['Arial','16','12','없음','none'])]
+        self.assertEqual(validate_answer(req,answer(req,edits=edits))['edits'],edits)
+        for prop,value in [('font','Georgia'),('pad','120'),('motion','바운스'),('action','navigate'),('color','#123abc')]:
+            with self.subTest(prop=prop),self.assertRaisesRegex(Invalid,'wrong_edit'):
+                validate_answer(req,answer(req,edits=[dict(target_id='focus',property=prop,value=value)]))
 
     def test_analysis_is_data_only(self):
         for kind in NOTES:

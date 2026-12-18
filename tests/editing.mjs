@@ -1,7 +1,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-gpu']})
 const errors=[]
 const url=pathToFileURL('dist/index.html').href
 async function exercise(touch){
@@ -62,7 +62,7 @@ async function exercise(touch){
       await ui(id).locator('.pick-compare').click()
     }
     await q('.ed-tray .primary').click()
-    assert.equal(await page.locator('.ed-candidate').count(),2)
+    assert.equal(await page.locator('.rc-card').count(),2)
     await page.keyboard.press('Escape')
     await q('[title="비교 비우기"]').click()
     await element.focus()

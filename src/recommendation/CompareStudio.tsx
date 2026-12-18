@@ -102,7 +102,8 @@ export function CompareStudio({p,screen,drafts,close,apply,web=false,scope='scre
   const next={...chosen},clauses=mixWords.split(/[,，;\n]|그리고/),missing:string[]=[]
   for(const clause of clauses){
    const n=clause.match(/(?:시안\s*)?([1-4])\s*(?:번|안)/)
-   const draft=n&&prepared[Number(n[1])-1]
+   const original=n&&drafts[Number(n[1])-1]
+   const draft=original&&prepared.find(d=>d.id===original.id)
    const targets=screen.elements.filter(e=>e.label&&clause.includes(e.label))
    if(!draft||!targets.length){missing.push(clause.trim());continue}
    for(const el of targets)if(!el.locked)next[el.id]=draft.id
@@ -125,8 +126,8 @@ export function CompareStudio({p,screen,drafts,close,apply,web=false,scope='scre
     change={o=>observe(previous=>previous.map(v=>v.id===o.id?o:v))} reject={()=>{reject(d.id);note(d.name+'의 거절 이유를 입력해 주세요.')}} apply={()=>finish(d.project,d.id,slots.map(e=>({element:e.id,candidate:d.id})))}/>
   </div>)}</div>
   {scope==='screen'&&<details className="rc-mix" onToggle={e=>showMixed(e.currentTarget.open)}><summary>여러 시안의 요소 조합 · 출처와 충돌 확인</summary>
-   <label className="rc-source">공통 스타일·순서<select aria-label="조합 기준 시안" value={theme} onChange={e=>{setTheme(e.target.value);setReused(undefined)}}>{prepared.map((d,i)=><option key={d.id} value={d.id}>{i+1}안 · {d.name}</option>)}</select></label>
-   {slots.map(el=><label className="rc-source" key={el.id}><span>{el.label}{el.locked?' · 잠김':''}</span><select aria-label={el.label+' 출처'} disabled={el.locked} value={chosen[el.id]??theme} onChange={e=>{setChosen({...chosen,[el.id]:e.target.value});setReused(undefined)}}>{prepared.map((d,i)=><option key={d.id} value={d.id}>{i+1}안 · {d.name}</option>)}</select></label>)}
+   <label className="rc-source">공통 스타일·순서<select aria-label="조합 기준 시안" value={theme} onChange={e=>{setTheme(e.target.value);setReused(undefined)}}>{prepared.map(d=><option key={d.id} value={d.id}>{drafts.findIndex(v=>v.id===d.id)+1}안 · {d.name}</option>)}</select></label>
+   {slots.map(el=><label className="rc-source" key={el.id}><span>{el.label}{el.locked?' · 잠김':''}</span><select aria-label={el.label+' 출처'} disabled={el.locked} value={chosen[el.id]??theme} onChange={e=>{setChosen({...chosen,[el.id]:e.target.value});setReused(undefined)}}>{prepared.map(d=><option key={d.id} value={d.id}>{drafts.findIndex(v=>v.id===d.id)+1}안 · {d.name}</option>)}</select></label>)}
    <p className="rc-help">간격은 기준 시안의 취향 값 또는 12px로 통일해요. 원래 문구·선택지·잠금·이동 대상은 유지해요. 기능 종류가 충돌하면 출처를 바꿔 주세요.</p>
    <div className="rc-tools"><input className="u-field" aria-label="말로 조합 지정" value={mixWords} onChange={e=>writeMix(e.target.value)} placeholder={'예: 1안 '+screen.elements[0]?.label+', 2안 '+screen.elements[1]?.label}/><button className="btn" onClick={words}>출처 지정</button></div>
    {!!conflicts.length&&<div className="rc-conflict" role="alert">{conflicts.map(c=><p key={c}>{c}</p>)}</div>}

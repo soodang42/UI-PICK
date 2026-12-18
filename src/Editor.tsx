@@ -1,3 +1,7 @@
+import {deviceElement,writeElement} from './edits/platform'
+import {duplicateSelection} from './edits/groups'
+import {guardProject} from './edits/locks'
+import {Consistency} from './edits/DesignReview'
 import {DeviceControl} from './intake/Targets'
 import {BriefButton} from './brief/Studio'
 import {CompareStudio} from './recommendation/CompareStudio'
@@ -54,7 +58,8 @@ export default function Editor({p,commit,copyProject,screen,page,sel,select,canU
  const [multi,setMulti]=useState<string[]>([]),[warning,warn]=useState('')
  const [askSwap,setAsk]=useState<El>(),[pageName,setPageName]=useState('')
  const workspace=useRef<HTMLDivElement>(null),clip=useRef<El|undefined>(undefined)
- const el=screen.elements.find(e=>e.id===sel)
+ const rawEl=screen.elements.find(e=>e.id===sel)
+ const el=rawEl&&p.layoutScope==='device'?deviceElement(rawEl,p.device):rawEl
  const [focus,focusPart]=useState('')
  const photo=el&&!el.locked&&!run?cardOption(el.type):undefined
  const part=photo&&cardLayers[photo.key]?.includes(focus)?focus:''
@@ -85,14 +90,18 @@ export default function Editor({p,commit,copyProject,screen,page,sel,select,canU
   if(p.planning&&v&&!run&&!enterRole(p.roles.find(r=>canVisit(p,screen,r.id))?.id??p.roles[0].id,true))return
   focusPart('');setRun(v);setPanel('canvas');hover(undefined);setTrial('기본')
  }
- const commitEls=(elements:El[],why:string)=>commit({...p,screens:p.screens.map(s=>s.id===screen.id?{...s,elements}:s)},why)
+ const commitEls=(elements:El[],why:string)=>{
+  if(p.layoutScope==='device')elements=elements.map(e=>{const old=screen.elements.find(x=>x.id===e.id);return old&&old!==e?writeElement(old,e,p.device,true):e})
+  commit({...p,screens:p.screens.map(s=>s.id===screen.id?{...s,elements}:s)},why)
+ }
  const update=(e:El,why='요소 속성 · '+typeName(e))=>{
-  const cur=screen.elements.find(a=>a.id===e.id)
+  const original=screen.elements.find(a=>a.id===e.id)
+  const cur=original&&p.layoutScope==='device'?deviceElement(original,p.device):original
   if(cur?.locked&&e.locked)return notify('잠금을 먼저 풀어 주세요.')
   if(cur?.zone&&cur.zone!=='body'&&(cur.style?.y!==e.style?.y||cur.style?.x!==e.style?.x))e={...e,zone:'body'}
   if(cur?.target!==e.target&&cur?.tag==='journey-next')e={...e,tag:'custom-route'}
   const dx=(e.style?.x||0)-(cur?.style?.x||0),dy=(e.style?.y||0)-(cur?.style?.y||0)
-  commitEls(screen.elements.map(a=>a.id===e.id?e:a.group&&a.group===e.group&&!a.locked&&(dx||dy)?{...a,style:{...a.style,x:(a.style?.x||0)+dx,y:(a.style?.y||0)+dy}}:a),why)
+  commitEls(screen.elements.map(a=>a.id===e.id?e:a.group&&a.group===e.group&&!a.locked&&(dx||dy)?{...a,style:{...a.style,x:((p.layoutScope==='device'?deviceElement(a,p.device):a).style?.x||0)+dx,y:((p.layoutScope==='device'?deviceElement(a,p.device):a).style?.y||0)+dy}}:a),why)
  }
  const parts:PartEditor|undefined=el&&photo?{
   active:part,
@@ -190,7 +199,7 @@ export default function Editor({p,commit,copyProject,screen,page,sel,select,canU
   return {nodes,id:e.id,label:'추가 미리보기'}
  }
  const placement=ghost&&!run&&!modal&&!item&&!link?previewPlacement(ghost):undefined
- const shown=placement?.nodes??screen.elements
+ const shown=placement?guardProject(p,{...p,screens:p.screens.map(s=>s.id===screen.id?{...s,elements:placement.nodes}:s)}).project.screens.find(s=>s.id===screen.id)!.elements:screen.elements
  const pickerProps={p,favorites,toggleFav,view:preview,library:()=>go('library')}
  useEffect(()=>{
   const w=workspace.current!
@@ -235,7 +244,7 @@ export default function Editor({p,commit,copyProject,screen,page,sel,select,canU
     if(k==='z'||k==='y'){hover(undefined);revert(k==='y'||e.shiftKey)}
     if(k==='c'&&el){clip.current=el;notify('요소를 복사했어요')}
     if(k==='v')clone(clip.current)
-    if(k==='d')clone(el)
+    if(k==='d'){if(multi.length>1)commitEls(duplicateSelection(screen.elements,multi,uid),'그룹 선택 복제');else clone(el)}
    }else if(el&&(k==='delete'||k==='backspace')){e.preventDefault();del()}
    else if(el&&k.startsWith('arrow')){
     e.preventDefault()
@@ -284,7 +293,8 @@ export default function Editor({p,commit,copyProject,screen,page,sel,select,canU
   {!!screen.elements.length&&<>
   <div className="ed-groups"><button className="btn small" disabled={multi.length<2} onClick={()=>{const group=uid();commitEls(screen.elements.map(e=>multi.includes(e.id)?{...e,group}:e),'그룹 묶기');setMulti([])}}>그룹화</button><button className="btn small" disabled={!multi.length} onClick={()=>commitEls(screen.elements.map(e=>multi.includes(e.id)?{...e,group:undefined}:e),'그룹 해제')}>해제</button>
   <button className="btn small" disabled={!multi.length} onClick={()=>commitEls(screen.elements.map(e=>multi.includes(e.id)&&!e.locked?{...e,style:{...e.style,x:0}}:e),'가운데 정렬')}>가운데 정렬</button>
-  <button className="btn small" disabled={multi.length<2} onClick={()=>commitEls(screen.elements.map(e=>multi.includes(e.id)&&!e.locked?{...e,style:{...e.style,y:0}}:e),'기본 간격으로 균등 분배')}>균등 간격</button></div>
+  <button className="btn small" disabled={multi.length<2} onClick={()=>commitEls(screen.elements.map(e=>multi.includes(e.id)&&!e.locked?{...e,style:{...e.style,y:0}}:e),'기본 간격으로 균등 분배')}>균등 간격</button>
+  <button className="btn small" disabled={!multi.length} onClick={()=>commitEls(duplicateSelection(screen.elements,multi,uid),'그룹 선택 복제')}>선택한 그룹 복제</button></div>
   <p className="u-sub ed-keys">방향키로 1px, Shift와 함께 10px씩 움직여요. Alt + ↑↓ 로 순서를 바꿔요.</p>
   </>}
  </div>
@@ -315,7 +325,7 @@ export default function Editor({p,commit,copyProject,screen,page,sel,select,canU
     {scoped&&<select className="ed-drop" aria-label="앱 실행 역할" value={actor} onChange={e=>enterRole(e.target.value as Actor)}>
       {p.roles.map(role=><option value={role.id} key={role.id}>{role.name}</option>)}
     </select>}
-    <div className="u-flex"><BriefButton p={p} screen={screen} commit={commit} finish={()=>{play(false);choose('');notify('시안을 적용했어요. 실행 취소로 돌아갈 수 있어요.')}}/><button title="선택 속성 AI 수정" aria-label="선택 속성 AI 수정" className="icon-btn" onClick={()=>setModal('ai-edit')}><WandSparkles size={17}/></button><button title="디자인 도우미" className="icon-btn ed-magic" onClick={()=>setModal('helper')}><Sparkles size={18}/></button></div>
+    <div className="u-flex"><button className="icon-btn" title="디자인 일관성 확인" aria-label="디자인 일관성 확인" onClick={()=>setModal('consistency')}><Check size={17}/></button><BriefButton p={p} screen={screen} commit={commit} finish={()=>{play(false);choose('');notify('시안을 적용했어요. 실행 취소로 돌아갈 수 있어요.')}}/><button title="선택 속성 AI 수정" aria-label="선택 속성 AI 수정" className="icon-btn" onClick={()=>setModal('ai-edit')}><WandSparkles size={17}/></button><button title="디자인 도우미" className="icon-btn ed-magic" onClick={()=>setModal('helper')}><Sparkles size={18}/></button></div>
    </div>
    <div className="ed-stage" data-free={free} ref={workspace} onClick={e=>{if(e.target===e.currentTarget)choose('')}}>
     <div className="ed-phone-wrap" style={{zoom}}>
@@ -353,6 +363,7 @@ export default function Editor({p,commit,copyProject,screen,page,sel,select,canU
     <label className="ed-drop">화면 상태 · {trial}<ChevronDown size={13}/><select aria-label="화면 상태" value={trial} onChange={e=>{setTrial(e.target.value);close()}}>{['기본','긴 한글','빈 결과','로딩','입력 오류','성공','비활성화','품절','글자 확대'].map(x=><option key={x}>{x}</option>)}</select></label>
    </div>
   </Dialog>}
+  {modal==='consistency'&&<Consistency p={p} commit={commit} close={close}/>}
   {item&&<Tryout it={item} p={p} selected={el?.locked?undefined:el} close={close} apply={(e,replace)=>replace?swap(e):add(e)}/>}
   {!!missing&&<Dialog title={(getScene(missing)?.label||'새')+' 화면을 연결할까요?'} close={()=>setMissing('')}><p className="u-sub">아직 프로젝트에 없는 화면이에요. 지금 추가하면 이 자리에서 계속 체험할 수 있어요.</p><div className="u-flex" style={{marginTop:20,justifyContent:'end'}}><button className="btn" onClick={()=>setMissing('')}>닫기</button><button className="btn primary" onClick={()=>{const n=kit(p,missing.slice(4),variantOf(screen),false);commit(insertPage(p,n.screens.find(s=>s.id===missing)!,step+1),'앱 화면 연결 · '+getScene(missing)?.label);page(missing);setMissing('')}}>추가하고 이동</button></div></Dialog>}
   {modal==='helper'&&<Suggestions p={p} screen={screen} el={el} commit={commit} close={close} notify={notify}/>}

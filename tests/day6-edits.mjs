@@ -41,7 +41,7 @@ const bundle=await build({stdin:{resolveDir:fileURLToPath(new URL('../src/',impo
  createRoot(document.getElementById('root')).render(<Fixture/> )
 `},bundle:true,write:false,outfile:'day6.js',jsx:'automatic',target:'chrome114',minify:true,define:{'process.env.NODE_ENV':'"production"'},loader:{'.woff2':'dataurl','.webp':'dataurl'}})
 const origin='http://127.0.0.1:18769'
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-gpu']})
 try{
  for(const width of [1440,390]){
   const page=await browser.newPage({viewport:{width,height:950},reducedMotion:'reduce'})
@@ -56,7 +56,7 @@ try{
    const req=route.request().postDataJSON();requests.push(req)
    if(mode==='late'){waiting=true;await new Promise(resolve=>release=resolve)}
    const edit={target_id:mode==='invalid'?'out-of-scope':req.allowed_targets?.[0],property:req.surface==='web'?'color':'size',value:req.surface==='web'?'#123a7c':'18'}
-   const edits=req.task==='edit'?[edit,...(mode==='two'?[{...edit,property:'color',value:'#123a7c'}]:[])]:[]
+   const edits=req.task!=='edit'?[]:mode==='multi'?req.allowed_targets.map(target_id=>({...edit,target_id})):mode==='extended'?[{...edit,property:'font',value:'Arial'},{...edit,property:'pad',value:'16'},{...edit,property:'motion',value:'없음'}]:[edit,...(mode==='two'?[{...edit,property:'color',value:'#123a7c'}]:[])]
    try{await route.fulfill({json:{source:'ai',model:'fixture-model',warning:false,questions:[],edits,ranking:req.candidate_ids.map(id=>({id,reason:'같은 기능을 비교하는 구조예요.'}))}})}catch{/* A stale response is allowed to be aborted. */}
   })
   await page.goto(origin+'/')
@@ -113,6 +113,34 @@ try{
   await dialog.waitFor({state:'hidden'})
   assert.equal(await page.evaluate(()=>window.state.web.pages[0].sections[0].pattern.style.color),'#123a7c')
   await page.getByRole('button',{name:'실행 취소',exact:true}).click()
+  mode='multi';await page.getByRole('button',{name:'앱 수정 열기',exact:true}).click()
+  await dialog.locator('summary').click()
+  const secondName=await page.evaluate(()=>window.state.screens[1].name)
+  await dialog.getByRole('checkbox',{name:secondName+' 수정 범위',exact:true}).check()
+  await dialog.locator('.se-targets input:not(:disabled)').last().check()
+  await consent();await request()
+  await dialog.locator('.se-change').nth(1).waitFor()
+  assert.equal(requests.at(-1).allowed_targets.length,2)
+  assert.equal(new Set(requests.at(-1).allowed_targets).size,2)
+  assert.deepEqual(requests.at(-1).allowed_properties,['size'])
+  await dialog.getByRole('button',{name:'전후 화면 비교',exact:true}).click()
+  assert.equal(await dialog.locator('.se-previews .ph-frame').count(),4)
+  await dialog.locator('.se-change').nth(1).getByRole('checkbox').uncheck()
+  await dialog.getByRole('button',{name:'선택한 변경 적용',exact:true}).click()
+  await dialog.waitFor({state:'hidden'})
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.state.screens[1])===JSON.stringify(JSON.parse(window.original).screens[1])),true)
+  await page.getByRole('button',{name:'실행 취소',exact:true}).click()
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.state)),await page.evaluate(()=>window.original))
+  mode='extended';await page.getByRole('button',{name:'앱 수정 열기',exact:true}).click()
+  await dialog.getByRole('checkbox',{name:'글자 크기',exact:true}).uncheck()
+  for(const name of ['글꼴','여백','애니메이션'])await dialog.getByRole('checkbox',{name,exact:true}).check()
+  await dialog.getByRole('textbox',{name:'AI 부분 수정 요청',exact:true}).fill('글꼴 Arial, 여백 16px, 애니메이션 없음')
+  await consent();await request();await dialog.locator('.se-change').nth(2).waitFor()
+  await dialog.getByRole('button',{name:'선택한 변경 적용',exact:true}).click();await dialog.waitFor({state:'hidden'})
+  const changed=await page.evaluate(()=>window.state.screens[0].elements.find(e=>!e.locked).style)
+  assert.equal(changed.font,'Arial');assert.equal(changed.pad,16);assert.equal(changed.motion,'없음')
+  await page.getByRole('button',{name:'실행 취소',exact:true}).click()
+  mode='valid'
   await page.getByRole('button',{name:'추천 열기',exact:true}).click()
   await page.getByRole('button',{name:'AI 추천받기',exact:true}).click()
   const review=page.getByRole('dialog',{name:'AI 추천받기',exact:true})

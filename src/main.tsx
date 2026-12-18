@@ -1,3 +1,4 @@
+import {guardProject} from './edits/locks'
 import {Monitor} from 'lucide-react'
 import WebEditor from './web/WebEditor'
 import {ConceptGallery} from './concepts/Gallery'
@@ -225,6 +226,9 @@ function App(){
   setSel('');setPending(undefined);go('editor')
  }
  const commit=(edited:Project,reason:string,ranked=false)=>{
+  const guarded=guardProject(p,edited,/^(요소 잠금|레이어 잠금|웹 섹션 잠금|속성 잠금)/.test(reason))
+  edited=guarded.project
+  if(guarded.blocked.length)notify(guarded.blocked.slice(0,3).join(' · '))
   const now=Date.now()
   const same=reason===last.current.reason&&now-last.current.at<550&&!/^(AI|비교|조합)/.test(reason)&&/색상|입력|크기|속성|글꼴|여백|위치|수치/.test(reason)
   if(!same){undo.current=[...undo.current.slice(-59),p];redo.current=[]}

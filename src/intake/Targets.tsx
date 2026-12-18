@@ -66,7 +66,7 @@ export function DeviceControl({p,screen,update,edit,board}:Props){
   {modal==='settings'&&<Dialog title="개발 대상과 미리보기" close={close} width={460}>
    <div className="ip-settings">
     <Targets value={value} change={v=>{choose(v);if(!v.some(x=>x===device))preview(v[0])}}/>
-    <p>{value.length===2?'두 플랫폼에서 화면 구성과 디자인을 공유해요. 개발 지시서에는 각 플랫폼의 구현 조건을 구분해서 담아요.':value[0]+'용으로 화면을 확인하고 개발 지시서를 만들어요.'}</p>
+    <p>{value.length===2?'문구·데이터·동작은 공유하고, 요소 속성의 배치 적용 범위에서 위치·크기·여백을 기기별로 저장할 수 있어요.':value[0]+'용으로 화면을 확인하고 개발 지시서를 만들어요.'}</p>
     <h3>편집기에 표시할 기기</h3>
     <div className="ip-preview">{value.map(os=><button key={os} aria-pressed={device===os} onClick={()=>preview(os)}>
      <i className={'ip-phone '+(os==='iOS'?'ios':'android')}/>{os}{device===os&&<Check size={15}/>}</button>)}</div>

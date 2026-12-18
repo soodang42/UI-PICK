@@ -121,7 +121,7 @@ function webSections(p:Project):Section[] {
         section.button && '버튼 ‘'+section.button+'’',
         section.target && (dest ? '이동 → '+dest.name+' ('+dest.id+')' : '연결 대상 확인 필요'),
         section.align && (section.align==='left'?'왼쪽 정렬':'가운데 정렬'),
-        section.accent && '강조색 '+section.accent, section.locked && '잠금 유지',
+        section.accent && '강조색 '+section.accent, section.locked && '잠금 유지',section.frozen&&'잠금 기준 스타일 '+JSON.stringify(section.frozen),
       ].filter(Boolean).join(' · ')
     }) : ['배치할 섹션 결정 필요'],
   }))
@@ -193,8 +193,11 @@ function elementDetail(el: El, p: Project) {
     s.icon && '아이콘 ' + s.icon,
     el.zone && '배치 영역 '+el.zone,
     el.locked && '잠금 유지',
+    Object.entries(el.locks??{}).some(([,value])=>value)&&'속성 잠금 유지 '+Object.entries(el.locks??{}).filter(([,value])=>value).map(([key])=>key).join(', '),
+    el.frozen&&'잠금 기준 스타일 '+JSON.stringify(el.frozen),
     o && '누르면 '+o.type+' 열기 · '+(o.layout||'기본')+' · '+(o.variant||p.design.shape)+' · '+(['toast','snackbar','top-banner'].includes(o.type)?'원래 동작 실행 후 결과 안내':'확인 후 원래 동작 실행'),
     o && [(o.duration??260)+'ms',o.easing||'ease-out',o.motion,o.direction,o.placement,'배경 가림 '+(o.shade??40)+'%','모서리 '+(o.radius??(o.type==='bottom-sheet'?24:20)),o.outside===false?'바깥 클릭 무시':'바깥 클릭으로 닫기',o.reverse?'확인 먼저':''].filter(Boolean).join(' · '),
+    o&&(o.exitDuration!==undefined||o.exitDirection||o.exitEasing)&&'퇴장 '+(o.exitDuration??o.duration??260)+'ms · '+(o.exitDirection||o.direction||'기본')+' · '+(o.exitEasing||o.easing||'ease-out'),
     s.speed != null && '효과 속도 '+s.speed+'배',
     s.motion && '효과 ' + s.motion,
     ...partDetails(el),
@@ -317,6 +320,10 @@ export function makePrompt(p: Project, platform: Platform, custom: string, tool:
     list:['키보드 포커스와 터치 영역을 확보하고 상태 변화를 글자로도 알리세요. 동작 줄이기 설정에서는 전환 효과를 최소화하세요.',...(webOnly?[]:plan.cautions)],
   })
   if (!webOnly) sections.push(...appSections(p,roleName))
+  if(!webOnly){
+    const overrides=p.screens.flatMap(screen=>screen.elements.flatMap(el=>Object.entries(el.platformStyle??{}).filter(([,style])=>Object.keys(style??{}).length).map(([os,style])=>screen.name+' · '+el.id+' · '+os+' · '+JSON.stringify(style))))
+    if(overrides.length)sections.push({title:'기기별 배치 예외',text:'공통 속성을 상속하고 해당 플랫폼에서만 아래 값을 덮어쓰세요. 문구·입력·동작은 공통입니다.',list:overrides})
+  }
   if (p.history.length) sections.push({title:'변경 이력', text:'현재 화면과 운영 규칙을 우선하고 과거 설정은 참고용으로만 사용하세요.', list:p.history})
   if(p.comparisons)sections.push({title:'최종 채택한 시안과 조합 출처',list:Object.values(p.comparisons).map(v=>
    (p.screens.find(s=>s.id===v.screen)?.name||p.web?.pages.find(s=>s.id===v.screen)?.name||v.screen)+' · 선택 '+v.selected+' · '+v.sources.map(s=>s.element+' ← '+s.candidate).join(', '))})

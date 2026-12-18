@@ -1,3 +1,5 @@
+import {Consistency} from '../edits/DesignReview'
+import {Locks} from '../edits/LockControls'
 import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {LayoutBar} from '../open/Presentation'
 import {ConceptPicker} from '../concepts/Gallery'
@@ -93,6 +95,7 @@ export default function WebEditor({p,commit,copyProject,go,focusSection,notify,c
   const section = page.sections.find(s=>s.id===selection)??page.sections[0]
   const index = page.sections.indexOf(section)
   const [panel,showPanel] = useState<'pages'|'settings'|''>('')
+  const [consistency,showConsistency]=useState(false)
   const [dialog,setDialog] = useState<'create'|'rename'|'section'|'delete'|'delete-page'|''>('')
   const [name,setName] = useState('')
   const duplicateName = (dialog==='rename'||dialog==='create')&&pages.some(x=>
@@ -314,6 +317,7 @@ export default function WebEditor({p,commit,copyProject,go,focusSection,notify,c
         <button className="icon-btn" disabled={!canRedo} title="다시 실행" aria-label="다시 실행" onClick={()=>revert(true)}><Redo2 size={17}/></button>
       </div>}
       {!running&&<button className="icon-btn wb-mobile" title="디자인 속성" aria-label="디자인 속성" onClick={()=>showPanel('settings')}><SlidersHorizontal size={17}/><span>수정</span></button>}
+      {!running&&<button className="icon-btn" title="디자인 일관성 확인" aria-label="디자인 일관성 확인" onClick={()=>showConsistency(true)}><Check size={17}/></button>}
       {!running&&<button className="icon-btn" title="선택 속성 AI 수정" aria-label="선택 속성 AI 수정" onClick={()=>showAIEdit(true)}><MousePointerClick size={17}/></button>}
       <button className="btn primary small wb-play" onClick={()=>{
         showPanel('')
@@ -323,6 +327,7 @@ export default function WebEditor({p,commit,copyProject,go,focusSection,notify,c
         {running?<><Square size={13} fill="currentColor"/>편집으로</>:<><Play size={13} fill="currentColor"/>미리보기</>}
       </button>
     </header>
+    {consistency&&<Consistency p={p} commit={commit} close={()=>showConsistency(false)}/>}
     {aiEdit&&<ScopedEdit p={p} surface="web" owner={page.id} selected={section?.pattern?.id} commit={commit} copy={copyProject} close={()=>showAIEdit(false)}/>}
     {panel&&<button className="wb-scrim" aria-label="패널 닫기" onClick={()=>showPanel('')}/>}
     {!running&&<aside className="wb-left" ref={outline} aria-label="사이트 구성">
@@ -387,6 +392,7 @@ export default function WebEditor({p,commit,copyProject,go,focusSection,notify,c
           </button>
         </div>
         {section.locked&&<p className="wb-tip">편집하려면 잠금을 먼저 풀어 주세요.</p>}
+        {section.pattern&&<Locks el={section.pattern} change={pattern=>update({pattern},'속성 잠금 변경')}/>}
         <fieldset disabled={section.locked} className="wb-content">
           {section.pattern&&<PatternSettings el={section.pattern} project={p}
             replace={()=>go('library',section.id)} change={pattern=>update({pattern},pattern.label!==section.pattern?.label?'웹 문구 입력':'웹 UI 수정')}/>}

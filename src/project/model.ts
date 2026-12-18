@@ -158,16 +158,21 @@ function checkWeb(web:WebDesign){
       fail('웹 페이지의 이용자 권한을 확인해 주세요.')
     if(typeof page.name!=='string'||!Array.isArray(page.sections)||page.sections.length>5000)fail('웹 페이지 구성이 올바르지 않아요.')
     for(const s of page.sections){
+      if(s?.frozen!==undefined&&(!object(s.frozen)||!object(s.frozen.design)||!/^#[0-9a-f]{6}$/i.test(s.frozen.design.accent)||typeof s.frozen.design.shape!=='string'||typeof s.frozen.design.palette!=='string'||typeof s.frozen.design.dark!=='boolean'||s.frozen.taste!==undefined&&!cleanTaste(s.frozen.taste)))fail('웹 섹션의 잠금 기준 스타일을 확인해 주세요.')
       if(!s||!['hero','features','text','cta','footer','pattern'].includes(s.kind)||typeof s.title!=='string'||typeof s.body!=='string'
         ||(s.align!==undefined&&!['left','center'].includes(s.align))||(s.accent!==undefined&&(typeof s.accent!=='string'||!/^#[0-9a-f]{6}$/i.test(s.accent)))
         ||(s.button!==undefined&&typeof s.button!=='string')||(s.locked!==undefined&&typeof s.locked!=='boolean'))
           fail('웹 섹션의 내용 또는 스타일을 확인해 주세요.')
       const el=s.pattern
+      if(el?.locks!==undefined&&(!object(el.locks)||Object.entries(el.locks).some(([k,v])=>!['position','size','color','font','spacing','action','motion'].includes(k)||typeof v!=='boolean')))fail('웹 UI의 속성 잠금이 올바르지 않아요.')
+      if(el?.frozen!==undefined&&(!object(el.frozen)||!object(el.frozen.design)||!/^#[0-9a-f]{6}$/i.test(el.frozen.design.accent)||typeof el.frozen.design.shape!=='string'||typeof el.frozen.design.palette!=='string'||typeof el.frozen.design.dark!=='boolean'||el.frozen.taste!==undefined&&!cleanTaste(el.frozen.taste)))fail('웹 UI의 잠금 기준 스타일을 확인해 주세요.')
       if(s.kind==='pattern'){
         if(!el||!describePattern(el.type)||el.action!=='demo'||typeof el.label!=='string'||(el.block!==undefined&&!validBlock(el.block))||
           (el.variant!==undefined&&!styles.some(style=>style.name===el.variant))||
           [el.placement,el.style?.motion].some(v=>v!==undefined&&typeof v!=='string')||
-          (el.style!==undefined&&(!object(el.style)||Object.keys(el.style).some(key=>!(generated(el)?['motion','speed','scale','color','bg','size']:['motion','speed','scale','color']).includes(key))))||
+          (el.style!==undefined&&(!object(el.style)||Object.keys(el.style).some(key=>!(generated(el)?['motion','speed','scale','color','bg','size','font','pad','radius']:['motion','speed','scale','color','font','pad','radius']).includes(key))))||
+          (el.style?.font!==undefined&&!['Pretendard','Arial','Georgia','monospace','Malgun Gothic','Batang','Gungsuh'].includes(el.style.font))||
+          [el.style?.pad,el.style?.radius].some(v=>v!==undefined&&(!Number.isFinite(v)||v<0||v>100))||
           (el.style?.color!==undefined&&(typeof el.style.color!=='string'||!/^#[0-9a-f]{6}$/i.test(el.style.color)))||
           (el.style?.bg!==undefined&&(typeof el.style.bg!=='string'||!/^#[0-9a-f]{6}$/i.test(el.style.bg)))||
           (el.style?.size!==undefined&&(!Number.isFinite(el.style.size)||el.style.size<8||el.style.size>120))||

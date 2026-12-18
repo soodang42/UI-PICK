@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright'
 
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-gpu']})
 try{
  for(const width of [1440,390]){
   const page=await browser.newPage({viewport:{width,height:950},offline:true,reducedMotion:'reduce'})

@@ -61,6 +61,15 @@ test('실행·거절·이전 선택은 해당 화면에서만 순위에 반영�
  assert.equal(rankPatterns(p,p.screens[0],rows)[0].id,'list')
  assert.deepEqual(rankPatterns(p,p.screens[1],rows).map(x=>x.id),rows.map(x=>x.id))
 })
+test('확정한 취향이 있어도 배치 유지 요청은 재추천의 전체 간격과 개별 여백보다 우선한다',()=>{
+ const p=base()
+ p.taste={color:p.design.accent,font:'Arial',radius:12,spacing:13,structure:'cards',motion:'없음',large:false}
+ p.screens[0].elements[1].style={pad:9}
+ const next=refine(p,p,'home',[feedback('density','정보가 복잡해서 간격 넉넉하게')],['layout'])
+ assert.equal(next.taste?.spacing,13)
+ assert.equal(next.screens[0].elements[1].style?.pad,9)
+ assert.deepEqual(next.screens[0].elements.map(e=>e.id),p.screens[0].elements.map(e=>e.id))
+})
 test('조합은 출처별 스타일을 가져오고 잠금·문구·이동과 입력 옵션을 유지한다',()=>{
  const p=base(),a=structuredClone(p),b=structuredClone(p)
  a.screens[0].elements[1].style={radius:2}

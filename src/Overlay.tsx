@@ -30,10 +30,17 @@ export function Layer({p,el,close,confirm,booking,undo,message}:LayerProps){
  const ref=useRef<HTMLButtonElement>(null)
  const panel=useRef<HTMLDivElement>(null)
  const run=useRef(false)
- const dismiss=(ok=false,selection?:string)=>{if(run.current)return;run.current=true;setLeaving(true);setTimeout(()=>{close();if(ok)confirm(picker?selection:undefined)},o.motion==='없음'?0:o.duration||260)}
+ const exitTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
+ const reduced=()=>o.motion==='없음'||window.matchMedia('(prefers-reduced-motion: reduce)').matches
+ const duration=leaving?o.exitDuration??o.duration??260:o.duration??260
+ const easing=leaving?o.exitEasing??o.easing:o.easing
+ const direction=leaving?o.exitDirection??o.direction:o.direction
+ const dismiss=(ok=false,selection?:string)=>{if(run.current)return;run.current=true;setLeaving(true);exitTimer.current=setTimeout(()=>{close();if(ok)confirm(picker?selection:undefined)},reduced()?0:o.exitDuration??o.duration??260)}
  useEffect(()=>{
+  const previous=document.activeElement as HTMLElement|null
   const start=ref.current||panel.current?.querySelector<HTMLElement>(focusable)
   start?.focus({preventScroll:true})
+  return()=>{clearTimeout(exitTimer.current);if(previous?.isConnected)previous.focus({preventScroll:true})}
  },[])
  useEffect(()=>{
   if(!toast||hovered||focused)return
@@ -64,10 +71,10 @@ export function Layer({p,el,close,confirm,booking,undo,message}:LayerProps){
    </div>
  </div>
  return <div className={'ov-cover'+(sheet?' sheet':'')+(full?' full':'')+(toast?' message':'')+(leaving?' leaving':'')} role="dialog" data-anchor={o.placement} data-motion={o.motion} aria-label="연결된 팝업" aria-modal="true"
-   style={{alignItems:type==='top-banner'?'start':undefined,paddingTop:type==='top-banner'?44:undefined,background:toast?'transparent':'rgba(8,17,38,'+(o.shade??40)/100+')','--ov-accent':color,'--ov-time':(o.motion==='없음'?0:o.duration??260)+'ms','--ov-ease':o.easing||(o.motion==='바운스'?'cubic-bezier(.25,1.55,.5,1)':'ease-out')} as React.CSSProperties}
+   style={{alignItems:type==='top-banner'?'start':undefined,paddingTop:type==='top-banner'?44:undefined,background:toast?'transparent':'rgba(8,17,38,'+(o.shade??40)/100+')','--ov-accent':color,'--ov-time':(reduced()?0:duration)+'ms','--ov-ease':easing||(o.motion==='바운스'?'cubic-bezier(.25,1.55,.5,1)':'ease-out')} as React.CSSProperties}
    onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();dismiss()}if(e.key==='Tab'){const a=e.currentTarget.querySelectorAll<HTMLElement>(focusable);if(!e.shiftKey&&e.target===a[a.length-1]){e.preventDefault();a[0].focus()}if(e.shiftKey&&e.target===a[0]){e.preventDefault();a[a.length-1].focus()}}}}
    onClick={e=>{if(e.target===e.currentTarget&&o.outside!==false)dismiss()}}>
-   <div ref={panel} className="ov-window" data-picker={picker||undefined} style={{borderRadius:full?0:sheet?(o.radius??24)+'px '+(o.radius??24)+'px 0 0':o.radius??20}} data-skin={variant} data-direction={o.direction||(o.motion==='페이드'?'페이드':sheet||o.motion==='슬라이드'?'아래':'확대')}>
+   <div ref={panel} className="ov-window" data-picker={picker||undefined} style={{borderRadius:full?0:sheet?(o.radius??24)+'px '+(o.radius??24)+'px 0 0':o.radius??20}} data-skin={variant} data-direction={direction||(o.motion==='페이드'?'페이드':sheet||o.motion==='슬라이드'?'아래':'확대')}>
     {toast?<button onClick={()=>dismiss()}><Check size={17}/> {message||el.label+' 완료'}</button>:custom?<>{!picker&&<button className="ov-close" aria-label="팝업 닫기" onClick={()=>dismiss()}><X size={16}/></button>}<Demo id={type} variant={variant} motion={o.motion} position={o.placement} showcase onResult={dismiss}/></>:<>
      {sheet&&<i/>}{full&&<button className="ov-close" onClick={()=>dismiss()} title="돌아가기"><X size={20}/></button>}
      {(l==='매장 사진'||full||variant==='Illustration')&&<img src={art(p.kind)} alt=""/>}
@@ -95,9 +102,12 @@ export function OverlaySettings({el,change,play}:{el:El;change:(e:El,why?:string
     <div className="ins-line">모서리<input type="range" aria-label="팝업 모서리" max={40} value={o.radius??20} onChange={e=>update({radius:+e.target.value})}/>{o.radius??20}px</div>
     <div className="ins-line">바깥을 눌러 닫기<Switch label="바깥을 눌러 닫기" checked={o.outside!==false} onChange={()=>update({outside:o.outside===false})}/></div>
     <div className="ins-line">확인 버튼 먼저<Switch label="확인 버튼 먼저" checked={!!o.reverse} onChange={()=>update({reverse:!o.reverse})}/></div>
-    <div className="ins-line">등장과 퇴장<select aria-label="등장과 퇴장" value={o.direction||(o.type==='bottom-sheet'?'아래':'확대')} onChange={e=>update({direction:e.target.value,motion:'기본'})}>{['확대','아래','위','왼쪽','오른쪽','페이드'].map(x=><option key={x}>{x}</option>)}</select></div>
+    <div className="ins-line">등장 방향<select aria-label="등장과 퇴장" value={o.direction||(o.type==='bottom-sheet'?'아래':'확대')} onChange={e=>update({direction:e.target.value,motion:'기본'})}>{['확대','아래','위','왼쪽','오른쪽','페이드'].map(x=><option key={x}>{x}</option>)}</select></div>
     <div className="ins-line">시간<input type="range" min={50} max={800} step={10} aria-label="지속 시간" value={o.duration??260} onChange={e=>update({duration:+e.target.value})}/>{o.duration??260}ms</div>
     <div className="ins-line">속도 변화<select aria-label="감속" value={o.easing||'ease-out'} onChange={e=>update({easing:e.target.value})}><option value="linear">일정하게</option><option value="ease-out">천천히 멈춤</option><option value="ease-in-out">부드럽게</option></select></div>
+    <div className="ins-line">퇴장 방향<select aria-label="퇴장 방향" value={o.exitDirection||o.direction||(o.type==='bottom-sheet'?'아래':'확대')} onChange={e=>update({exitDirection:e.target.value})}>{['확대','아래','위','왼쪽','오른쪽','페이드'].map(x=><option key={x}>{x}</option>)}</select></div>
+    <div className="ins-line">퇴장 시간<input type="range" min={50} max={800} step={10} aria-label="퇴장 시간" value={o.exitDuration??o.duration??260} onChange={e=>update({exitDuration:+e.target.value})}/>{o.exitDuration??o.duration??260}ms</div>
+    <div className="ins-line">퇴장 감속<select aria-label="퇴장 감속" value={o.exitEasing||o.easing||'ease-out'} onChange={e=>update({exitEasing:e.target.value})}><option value="linear">일정하게</option><option value="ease-out">천천히 멈춤</option><option value="ease-in-out">부드럽게</option></select></div>
    </details>
    <button className="ed-plain" onClick={play}>실행해서 버튼 눌러보기<ArrowRight size={14}/></button>
   </>}

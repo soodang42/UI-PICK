@@ -4,6 +4,7 @@ import {describePattern} from '../library/registry'
 import {isButton} from '../triggers'
 import type {Pattern} from '../library/catalog'
 import {pattern as generatedPattern} from '../composed/schema'
+import {guardProject} from '../edits/locks'
 
 export const categories={layout:'배치',density:'정보량',emphasis:'강조',taste:'취향',constraints:'제약'} as const
 export type Category=keyof typeof categories
@@ -66,7 +67,7 @@ export function preserve(base:Project,draft:Project,sid:string,keep:Keep[]=[]):P
   if(keep.includes('layout')){taste.structure=base.taste.structure;taste.spacing=base.taste.spacing}
   if(keep.includes('motion'))taste.motion=base.taste.motion
  }
- return {...base,design,taste,screens:base.screens.map(s=>s.id===sid?{...s,elements}:s)}
+ return guardProject(base,{...base,design,taste,screens:base.screens.map(s=>s.id===sid?{...s,elements}:s)}).project
 }
 export function refine(base:Project,draft:Project,sid:string,feedback:Feedback[],keep:Keep[]):Project{
  if(!feedback.length&&base===draft)return base
@@ -93,13 +94,12 @@ export function refine(base:Project,draft:Project,sid:string,feedback:Feedback[]
   }
   return {...s,elements}
  })
- next=preserve(base,next,sid,keep)
  if(base.taste){
   next.taste={...base.taste,...(has('density')?{spacing:/촘촘|정보.*많/.test(text)?6:22}:{}),
    ...(!keep.includes('color')&&brief.color?{color:brief.color}:{}),...(!keep.includes('radius')&&brief.radius!==undefined?{radius:brief.radius}:{}),
    ...(!keep.includes('font')&&brief.font?{font:brief.font}:{})}
  }
- return next
+ return preserve(base,next,sid,keep)
 }
 export function issues(base:Project,next:Project,sid:string):string[]{
  const screen=next.screens.find(s=>s.id===sid)

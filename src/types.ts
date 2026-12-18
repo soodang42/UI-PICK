@@ -3,7 +3,8 @@ export type Actor = 'a'|'b'|'admin'
 export type Role = {id:Actor; name:string}
 export type Action = 'request'|'approve'|'reject'|'cancel'|'navigate'|'none'|'demo'|'notify'
 export type CardPartStyle = {x?:number; y?:number; scale?:number; color?:string; text?:string}
-export type El = { block?:import('./composed/schema').Block; id:string; type:string; label:string; action:Action; parts?:Record<string,CardPartStyle>; target?:string; tag?:string; variant?:string;placement?:string;locked?:boolean;group?:string;zone?:string;overlay?:{type:string;picker?:boolean;variant?:string;layout?:string;shade?:number;outside?:boolean;reverse?:boolean;radius?:number;direction?:string;duration?:number;easing?:string;motion?:string;placement?:string}; style?:{x?:number;y?:number;speed?:number;scale?:number;boxH?:number;tracking?:number;color?:string;bg?:string;width?:number;height?:number;font?:string;size?:number;weight?:number;pad?:number;radius?:number;shadow?:boolean;icon?:string;align?:'left'|'center'|'right';motion?:string} }
+export type LockProperty = 'position'|'size'|'color'|'font'|'spacing'|'action'|'motion'
+export type El = { platformStyle?:Partial<Record<'iOS'|'Android',El['style']>>; locks?:Partial<Record<LockProperty,boolean>>; frozen?:{design:Project['design'];taste?:Taste}; block?:import('./composed/schema').Block; id:string; type:string; label:string; action:Action; parts?:Record<string,CardPartStyle>; target?:string; tag?:string; variant?:string;placement?:string;locked?:boolean;group?:string;zone?:string;overlay?:{exitDirection?:string;exitDuration?:number;exitEasing?:string;type:string;picker?:boolean;variant?:string;layout?:string;shade?:number;outside?:boolean;reverse?:boolean;radius?:number;direction?:string;duration?:number;easing?:string;motion?:string;placement?:string}; style?:{x?:number;y?:number;speed?:number;scale?:number;boxH?:number;tracking?:number;color?:string;bg?:string;width?:number;height?:number;font?:string;size?:number;weight?:number;pad?:number;radius?:number;shadow?:boolean;icon?:string;align?:'left'|'center'|'right';motion?:string} }
 export type Screen = {id:string; name:string; roles:Actor[]; elements:El[]}
 export type Plan = {name:string; kind:Kind; purpose:string; roles:string[]; features:string[]; screens:string[]; optional:string[]; flow:string[]; ui:string[]; exceptions:string[]; cautions:string[]; approval:boolean; capacity:number; question:string}
 export type Step = {actor:Actor; elementId:string; subject?:Actor; condition?:'normal'|'offline'|'missing'|'slow'|'retry'; expected:string}
@@ -12,6 +13,7 @@ export type Surface = 'app'|'web'|'both'
 export type WebWidth = 'desktop'|'tablet'|'mobile'
 export type WebLayout = {width:number; columns:number; gap:number; gutter:number}
 export type WebSection = {
+ frozen?:El['frozen']
  id:string; kind:'hero'|'features'|'text'|'cta'|'footer'|'pattern'; title:string; body:string
  pattern?:El
  button?:string; target?:string; locked?:boolean; align?:'left'|'center'; accent?:string
@@ -27,6 +29,8 @@ export type DesignEvent = {
  roles:Actor[]; stateId:string; testId:string; changeId:string
 }
 export type Project = {
+ layoutScope?:'common'|'device'
+ styleExceptions?:Record<string,string>
  comparisons?:Record<string,import('./recommendation/model').Evidence>
  composed?:import('./composed/schema').Composition
  concept?:import('./learned/concepts').Concept

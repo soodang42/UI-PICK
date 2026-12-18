@@ -139,7 +139,7 @@ export default function Dual({p,screen,close,edit}:Props){
         })}
         <div role="status" className="du-msg" hidden={!message}>{message}</div>
       </div>
-      <div className="du-caption"><Info size={15}/><span>한 화면을 편집하면 두 기기에 함께 반영돼요. 웹 미리보기이며 실제 네이티브 빌드는 포함하지 않아요.</span></div>
+      <div className="du-caption"><Info size={15}/><span>문구·데이터·동작은 공유하고 저장한 기기별 배치는 따로 표시해요. 웹 미리보기이며 실제 네이티브 빌드는 포함하지 않아요.</span></div>
     </div>
   </Dialog>
 }

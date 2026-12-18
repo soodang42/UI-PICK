@@ -1,3 +1,4 @@
+import {Locks} from './edits/LockControls'
 import {isButton} from './triggers'
 import {generated} from './composed/schema'
 import {BlockControls} from './composed/BlockControls'
@@ -88,6 +89,9 @@ export default function Inspector({p,saveCombo,hover,el,screen,change,commit,go,
  </div>
  return <div className="ins-element">
   {title}
+  <label className="se-owner">배치 적용 범위<select aria-label="배치 적용 범위" value={p.layoutScope||'common'} onChange={e=>commit({...p,layoutScope:e.target.value as 'common'|'device'},'기기별 배치 편집 범위')}><option value="common">공통 배치</option><option value="device">{p.device||'iOS'} 배치만</option></select></label>
+  <p className="u-sub">위치·크기·여백을 기기별로 저장할 수 있어요. 문구·색상·글꼴·동작은 공통이에요.</p>
+  <Locks el={el} change={next=>change(next,'속성 잠금 변경')}/>
   <div className="ins-tabs"><button aria-pressed={!behavior} className={!behavior?'on':''} onClick={()=>setBehavior(false)}>꾸미기</button><button aria-pressed={behavior} className={behavior?'on':''} onClick={()=>setBehavior(true)}>클릭 동작</button></div>
   {behavior?<section>
    {trigger&&<OverlaySettings el={el} change={change} play={play}/>}

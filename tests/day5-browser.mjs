@@ -47,22 +47,23 @@ const bundle=await build({stdin:{resolveDir:fileURLToPath(new URL('../src/',impo
   return pixels(canvas)
  })
  function Fixture(){
-  const [p,save]=useState(source),[open,show]=useState(true),[image,showImage]=useState(false),[count,setCount]=useState(3),[history,setHistory]=useState([]),[generated,showGenerated]=useState(false)
+  const [p,save]=useState(source),[open,show]=useState(true),[image,showImage]=useState(false),[count,setCount]=useState(3),[history,setHistory]=useState([]),[generated,showGenerated]=useState(false),[duplicate,setDuplicate]=useState(false)
   window.state=p;window.commits=history.length;window.prompt=serializePrompt(makePrompt(p,'React','','Codex'),true)
   const drafts=useMemo(()=>Array.from({length:count},(_,i)=>{
    const project=structuredClone(p);project.design.radius=i*9
    const locked=project.screens[0].elements.shift()
-   if(i===1)project.screens[0].elements.reverse()
+   if(i===1&&!duplicate)project.screens[0].elements.reverse()
    if(i===2)project.screens[0].elements.push(project.screens[0].elements.shift())
    if(i===3){const e=project.screens[0].elements;project.screens[0].elements=e.length>=4?[e[2],e[0],e[3],e[1],...e.slice(4)]:e.slice().reverse()}
    project.screens[0].elements.unshift(locked)
    project.screens[0].elements.forEach(e=>{if(!e.locked)e.style={...e.style,radius:i*9}})
    return {id:'draft-'+i,name:'구조 '+(i+1),reason:'같은 과제의 다른 배치',project}
-  }),[p,count])
+  }),[p,count,duplicate])
   return <>
    <button onClick={()=>show(true)}>비교 열기</button>
    <button onClick={()=>showImage(true)}>이미지 열기</button>
    <button onClick={()=>showGenerated(true)}>생성 시안 열기</button>
+   <button onClick={()=>{setCount(3);setDuplicate(true);show(true)}}>중복 시안 검증</button>
    <button disabled={!history.length} onClick={()=>{save(history.at(-1));setHistory(history.slice(0,-1))}}>실행 취소</button>
    <select aria-label="비교 개수" value={count} onChange={e=>{setCount(+e.target.value);show(true)}}>{[2,3,4].map(n=><option key={n}>{n}</option>)}</select>
    <Phone p={p} screen={p.screens[0]}/>
@@ -73,7 +74,7 @@ const bundle=await build({stdin:{resolveDir:fileURLToPath(new URL('../src/',impo
  }
  createRoot(document.getElementById('root')).render(<Fixture/> )
 `},bundle:true,write:false,outfile:'day5.js',jsx:'automatic',target:'chrome114',minify:true,define:{'process.env.NODE_ENV':'"production"'},loader:{'.woff2':'dataurl','.webp':'dataurl'}})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-gpu']})
 try{
  for(const width of [1440,390]){
   const page=await browser.newPage({viewport:{width,height:950},offline:true,reducedMotion:'reduce'})
@@ -134,9 +135,18 @@ try{
    await dialog.waitFor()
    assert.equal(await dialog.locator('.rc-card').count(),count)
    assert.ok(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1),'Dialog overflows viewport')
-   await page.screenshot({path:fileURLToPath(new URL('day5-'+width+'-'+count+'.png',destination)),animations:'disabled'})
+   await page.screenshot({path:fileURLToPath(new URL('day5-'+width+'-'+count+'.png',destination)),animations:'disabled',timeout:30000})
    await dialog.getByRole('button',{name:'닫기',exact:true}).click()
   }
+  await page.getByRole('button',{name:'중복 시안 검증',exact:true}).click()
+  await dialog.waitFor()
+  assert.equal(await dialog.locator('.rc-grid .rc-card').count(),2)
+  await dialog.locator('summary').click()
+  assert.match(await dialog.getByLabel('두께 메모 출처',{exact:true}).locator('option').last().textContent(),/^3안/)
+  await dialog.getByRole('textbox',{name:'말로 조합 지정',exact:true}).fill('3안 두께 메모')
+  await dialog.getByRole('button',{name:'출처 지정',exact:true}).click()
+  assert.equal(await dialog.getByLabel('두께 메모 출처',{exact:true}).inputValue(),'draft-2')
+  await dialog.getByRole('button',{name:'닫기',exact:true}).click()
   const crop=await page.evaluate(()=>window.cropCheck())
   const shapes=await page.evaluate(()=>window.patternCheck())
   assert.deepEqual(shapes.map(s=>s.ui),['주요 버튼','가운데 뜨는 창','아래에서 올라오는 창'])
@@ -178,10 +188,11 @@ try{
   await page.close()
  }
 }catch(error){
+ console.error(error)
  const page=browser.contexts().at(-1)?.pages().at(-1)
  if(page){
-  await page.screenshot({path:fileURLToPath(new URL('day5-failure.png',destination))})
-  console.log(await page.locator('.rc-card').evaluateAll(cards=>cards.map(c=>({id:c.dataset.candidate,rect:c.getBoundingClientRect().toJSON(),input:(()=>{const e=c.querySelector('input');return e&&{rect:e.getBoundingClientRect().toJSON(),display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility,inert:!!e.closest('[inert]')}})()}))))
+  console.log(await page.locator('dialog').evaluateAll(nodes=>nodes.map(node=>({title:node.getAttribute('aria-label'),rect:node.getBoundingClientRect().toJSON(),scroll:node.scrollHeight,body:document.body.scrollHeight}))))
+  await page.screenshot({path:fileURLToPath(new URL('day5-failure.png',destination)),timeout:5000}).catch(()=>{})
  }
  throw error
 }finally{await browser.close()}

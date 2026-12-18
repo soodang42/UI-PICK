@@ -1,0 +1,9 @@
+import {useState} from 'react'
+import {Dialog} from '../Home'
+import type {Commit,Project} from '../types'
+import {consistency,fixConsistency} from './consistency'
+const names={color:'글자색',bg:'배경색',font:'글꼴',radius:'모서리',pad:'여백'}
+export function Consistency({p,commit,close}:{p:Project;commit:Commit;close:()=>void}){
+ const rows=consistency(p),[selected,choose]=useState<string[]>([]),[reason,write]=useState('')
+ return <Dialog title="디자인 일관성 확인" close={close} width={780}><div className="se-editor"><p>역할·UI 종류·클릭 동작이 같은 요소끼리 비교하고, 과반수가 사용하는 값이 있을 때만 제안해요. 경고나 의도한 차이는 예외 이유를 남겨 유지할 수 있어요.</p>{!rows.length&&<p>비교 기준이 확실한 차이가 없어요. 문구의 의미나 사용성은 직접 실행해 확인해 주세요.</p>}{rows.map(row=><label className="se-change" key={row.id}><input type="checkbox" disabled={row.blocked||!!row.exception} checked={selected.includes(row.id)} onChange={e=>choose(e.target.checked?[...selected,row.id]:selected.filter(id=>id!==row.id))}/><b>{row.name} · {names[row.property]}</b><span>{row.current} → {row.expected}{row.blocked?' · 잠김':row.exception?' · 예외: '+row.exception:''}</span></label>)}<div className="se-buttons"><button className="btn" onClick={()=>choose(rows.filter(r=>!r.blocked&&!r.exception).map(r=>r.id))}>가능한 항목 전체 선택</button><button className="btn primary" disabled={!selected.length} onClick={()=>{commit(fixConsistency(p,selected),'디자인 일관성 선택 수정');close()}}>선택한 차이 수정</button></div><label>차이를 유지할 이유<input className="u-field" aria-label="일관성 예외 이유" value={reason} maxLength={160} onChange={e=>write(e.target.value)}/></label><button className="btn" disabled={!selected.length||!reason.trim()} onClick={()=>{commit({...p,styleExceptions:{...p.styleExceptions,...Object.fromEntries(selected.map(id=>[id,reason.trim()]))}},'디자인 의도적 예외 기록');close()}}>선택 항목을 의도한 차이로 보존</button><p>잠김 {rows.filter(r=>r.blocked).length}개 · 예외 {rows.filter(r=>r.exception).length}개 · 수정은 한 번의 실행 취소로 복원해요.</p></div></Dialog>
+}
