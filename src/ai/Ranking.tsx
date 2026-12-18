@@ -93,9 +93,7 @@ function Review({context,initial,question,onClose,onApprove}:{
       <p className="pick-ai-note"><ShieldCheck size={17}/>위 요청과 이용자·기기 조건, 후보 정보만 모델에 보내요. 기획서와 첨부 파일은 보내지 않아요. 개인정보는 빼 주세요.</p>
       <div role="status" className="pick-ai-state">
         {error?<>{error}<button onClick={()=>check(n=>n+1)}><RotateCcw size={13}/>연결 다시 확인</button></>
-          :status?<>{status.model} 사용 예정 · 요청 후 취소해도 비용이 발생할 수 있어요.
-            {/gemini|google/i.test(status.model||'')&&<strong>Google 무료 모델에는 공개해도 되는 내용만 입력해 주세요.</strong>}
-            {status.warning&&<strong>남은 예산 {Math.floor(status.remaining_krw).toLocaleString('ko-KR')}원</strong>}</>
+          :status?<>{status.model} 사용 예정</>
           :'연결을 확인하고 있어요…'}
       </div>
       <footer>
@@ -165,7 +163,6 @@ export function useRanking(scope:string){
         </div>
         {current?.message&&<p>{current.message}</p>}
         {question&&<p>{question}</p>}
-        {resultData?.warning&&<p>팀의 AI 사용 예산이 얼마 남지 않았어요.</p>}
         {local&&!enough&&<p>같은 동작을 지원하는 후보가 3개 이상이면 AI 추천을 받을 수 있어요.</p>}
       </div>
       {local&&enough&&<div className="pick-ai-actions">

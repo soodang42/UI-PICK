@@ -131,6 +131,7 @@ function App(){
  const [modal,setModal]=useState(shared?'compose':''),[menu,setMenu]=useState(false)
  const [dismissed,dismiss]=useState('')
  const [draft,setDraft]=useState<Project|undefined>(shared?.project)
+ const [autoPlan,setAutoPlan]=useState(false)
  const [planBrief,setPlanBrief]=useState('')
  const [dark,setDark]=useState(!!load('dark',false)),[motion,setMotion]=useState(!!load('motion',true))
  const [fav,setFav]=useState<string[]>(()=>{const a=load('favorites',[]);return Array.isArray(a)?a:[]})
@@ -207,7 +208,7 @@ function App(){
   if(!compare&&location.protocol!=='file:'||compare==='local'){
    const fields=sourceFields(idea,files)
    const base=newDesign(withTargets({...makeProject(fields.idea),...fields},targets),surface)
-   setDraft(base);setPlanBrief('');setModal(compare==='local'?'local':'compose')
+   setAutoPlan(!files.length&&Array.from(idea).length<=6000);setDraft(base);setPlanBrief('');setModal(compare==='local'?'local':'compose')
    return
   }
   const base=prepare()
@@ -346,7 +347,7 @@ function App(){
  const designAgain=()=>{
   const fields=sourceFields(originalText(p),p.attachments||[])
   const base=newDesign(withTargets({...makeProject(fields.idea),...fields},platforms(p)),p.surface||'app')
-  setMenu(false);setPlanBrief(p.composed?.prompt||'');setDraft({...base,activeSurface:p.activeSurface});setModal('compose')
+  setMenu(false);setAutoPlan(false);setPlanBrief(p.composed?.prompt||'');setDraft({...base,activeSurface:p.activeSurface});setModal('compose')
  }
  const redoDraft=()=>{
   const plan=localPlan(p)
@@ -419,7 +420,7 @@ function App(){
    {view==='export'&&<Export project={p} onBack={()=>go(exportFrom)}/>}
   </div>
   {toast&&<div role="status" className="u-toast"><CheckCircle2 size={18}/>{toast}</div>}
-  {modal==='compose'&&draft&&<Composer p={draft} planBrief={planBrief} initial={shared?.project===draft?shared.composition:undefined} close={()=>{setModal('');setDraft(undefined)}} apply={next=>{
+  {modal==='compose'&&draft&&<Composer auto={autoPlan} p={draft} planBrief={planBrief} initial={shared?.project===draft?shared.composition:undefined} close={()=>{setModal('');setDraft(undefined)}} apply={next=>{
     setDraft(undefined);open(next);resetBrief()
   }}/>}
   {modal==='local'&&draft&&<Choices p={draft} draft={{design:localComposition(draft.idea,draft.surface),index:0,origin:'local'}} close={()=>{setModal('');setDraft(undefined)}} apply={next=>{
@@ -429,7 +430,7 @@ function App(){
     if(draft&&generate){
       const confirmed=plan.items.filter(it=>it.status==='confirmed'&&it.source!=='file').map(it=>it.text)
       const brief=[originalText(draft),...(!draft.attachments?.length?confirmed:[]),taste?'스타일 '+[taste.color,taste.font,taste.structure,'모서리 '+taste.radius,'간격 '+taste.spacing,taste.motion].join(', '):''].filter(Boolean)
-      setPlanBrief([...new Set(brief)].join('\n'));setModal('compose');return
+      setAutoPlan(false);setPlanBrief([...new Set(brief)].join('\n'));setModal('compose');return
     }
     if(draft&&prefersComposition(draft.idea)){setModal('local');return}
     const built=draft?newPlan(draft,plan):replan(p,plan)

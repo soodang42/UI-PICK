@@ -80,6 +80,7 @@ class CompositionTests(unittest.TestCase):
         req = Compose(**{**base.model_dump(), "phase": "render", "outline": outline, "offset": 30})
         design = detailed_sample()
         for v in design["variants"]:
+            v["font"] = "sans"
             v["pages"] = [v["pages"][0]]
             page = v["pages"][0]
             page["name"] = "관측30"
@@ -108,6 +109,28 @@ class CompositionTests(unittest.TestCase):
         self.assertEqual(parse(req, json.dumps(design))["design"], design)
         del pages[-1]["journey"]
         with self.assertRaisesRegex(Invalid, "missing_flow"):
+            parse(req, json.dumps(design))
+
+    def test_style_model_and_duplicate_opening(self):
+        from server.visual import MODEL, profiles
+        self.assertEqual(len(MODEL["apps"]), 100)
+        for name, votes in MODEL["apps"]:
+            self.assertAlmostEqual(sum(votes), 1, places=2)
+        self.assertNotEqual(profiles("여행 지도"), profiles("집중 습관 공부"))
+        plan = request("여행 지도").model_copy(update={"phase":"plan","detailed":True})
+        self.assertEqual(json.loads(payload(plan, OPENAI)["input"])["visual"], profiles("여행 지도"))
+        design = detailed_sample()
+        v = design["variants"][0]
+        v["pages"][0]["blocks"].append(dict(kind="illustration", label="경로", span="full",
+            items=["motion|timer|100|travel", "#112233|none|0|M 10 20 L 20 40 L 30 10 Z"]))
+        req = Compose(**{**request().model_dump(), "detailed":True, "phase":"render",
+            "outline":dict(name="집중", directions=["정원","항해","무대"],bindings="",
+            screens=[dict(name=p["name"],goal="친구와 공부") for p in v["pages"]])})
+        duplicate = json.loads(json.dumps(v))
+        duplicate["title"] = "다른 제목"
+        duplicate["pages"][0]["blocks"][-2]["items"].append("0|badge|새 문구|bg=#137EB2")
+        design["variants"][1] = duplicate
+        with self.assertRaisesRegex(Invalid, "repeat"):
             parse(req, json.dumps(design))
 
     def test_custom_layout(self):

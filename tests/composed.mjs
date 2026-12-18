@@ -39,18 +39,12 @@ try{
   await q('.ip-write textarea').fill(brief)
   assert.equal(await q('.ip-surfaces [aria-pressed=true]').getAttribute('data-surface'),surface)
   await btn('디자인 시작').click()
-  await q('.co-privacy').waitFor()
-  const detailed=width!==320
-  assert.ok(await q('.co-detail input').isChecked())
-  if(!detailed)await q('.co-detail input').uncheck()
+  const detailed=true
+  await q('.co-plan').waitFor()
   await snap('confirm')
-  assert.equal(calls.length,0)
-  await btn('AI로 시안 만들기').click()
-  if(detailed){
-   await q('.co-plan').waitFor()
-   assert.equal(calls.length,1)
-   await btn('전체 화면 만들기').click()
-  }
+  assert.equal(calls.length,1)
+  assert.doesNotMatch(await q('.co-plan').innerText(),/비용|예산|약 [0-9.]+원/)
+  await btn('전체 화면 만들기').click()
   await q('.co-gallery .cg-grid').waitFor()
   assert.equal(calls.length,detailed?2:1)
   assert.deepEqual(calls[0],{project_id:calls[0].project_id,surface,consent:true,text:brief,...(detailed?{detailed:true,phase:'plan'}:{})})
@@ -108,7 +102,7 @@ try{
  await failure.goto(origin)
  await failure.locator('.ip-write textarea').fill('친구랑 카메라 켜고 공부')
  await failure.getByRole('button',{name:'디자인 시작',exact:true}).click()
- await failure.getByRole('button',{name:'AI로 시안 만들기',exact:true}).click()
+
  await failure.getByText(/카메라가 빠졌어요/).waitFor({timeout:5000})
  assert.equal(await failure.locator('.cg-grid').count(),0)
  await failure.getByRole('button',{name:'기기에서만 조합'}).click()

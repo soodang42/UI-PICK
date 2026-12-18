@@ -1,12 +1,12 @@
 import {useState,useEffect,type CSSProperties} from 'react'
 import {ArrowRight,Check,Plus,Minus,Send,ImagePlus,Search,ChevronRight} from 'lucide-react'
 import {OpenTool} from '../open/Tools'
-import {Meeting,chooseMinutes,useSelectedMinutes} from './Meeting'
+import {Meeting,useElapsed,chooseMinutes,useSelectedMinutes} from './Meeting'
 import {type El,type Project} from '../types'
-import {generated} from './schema'
+import {generated,validArt} from './schema'
 import {selectedVariant,contrast} from './generate'
 import './blocks.css'
-import {FreeLayout} from './FreeLayout'
+import {FreeLayout,useMotionValue} from './FreeLayout'
 import './surfaces.css'
 
 function Photo({label}:{label:string}){
@@ -54,12 +54,7 @@ export function BuiltBlock({p,el,live,move,accent=p.design.accent}:Props){
   if(kind==='hero'||kind==='text')return <div className="co-story"><strong>{label}</strong>{items.map((s,i)=><span key={i}>{s}</span>)}</div>
   if(kind==='map'||kind==='calendar'||kind==='audio')return <div className="co-tool"><OpenTool kind={({map:'map',calendar:'schedule',audio:'play'} as const)[kind]} live={live} subject={label} sessionId={p.id} accent={color}/>{!!items.length&&<small>{items.join(' · ')}</small>}</div>
   return <div className="co-box"><strong>{label}</strong>
-   {kind==='illustration'&&items.every(line=>/^(?:(?:none|#[0-9a-fA-F]{6})\|){2}[0-8]\|M[0-9 .MLCQZ,-]+$/.test(line))&&<svg role="img" aria-label={label} viewBox="0 0 200 140" style={{width:'100%',display:'block',maxHeight:310}} strokeLinecap="round" strokeLinejoin="round">
-    {items.map((item,i)=>{
-     const [fill,stroke,width,d]=item.split('|')
-     return <path key={i} fill={fill} stroke={stroke} strokeWidth={width} d={d}/>
-    })}
-   </svg>}
+   {kind==='illustration'&&validArt(items)&&<Artwork items={items} label={label} p={p} live={live}/>}
    {kind==='scene'&&<div className="co-scene">{items.map((item,i)=>{
     const [x,y,w,h,bg,shape,caption]=item.split('|')
     return <button key={i} aria-label={caption||label+' '+(i+1)} aria-pressed={picked.includes(i)} onClick={()=>single(i)} style={{left:x+'%',top:y+'%',width:w+'%',height:h+'%',background:bg,color:contrast(bg),borderRadius:shape==='oval'?'50%':shape==='pill'?999:4}}>{caption}</button>
@@ -89,4 +84,21 @@ export function BuiltBlock({p,el,live,move,accent=p.design.accent}:Props){
   </div>
  }
  return <div className="co-block" data-kind={kind} inert={!live} style={css} onClick={e=>{if(live)e.stopPropagation()}}>{body()}</div>
+}
+
+function Artwork({items,label,p,live}:{items:string[];label:string;p:Project;live:boolean}){
+ const [,key,max,effect]=items[0].startsWith('motion|')?items[0].split('|'):[]
+ const value=useMotionValue(p.id+'-'+p.composed?.index,key,live&&!!key)
+ const elapsed=useElapsed(p.id,live&&key==='timer')
+ const initial=key&&selectedVariant(p)?.pages.flatMap(x=>x.blocks).filter(b=>b.kind==='layout')
+   .flatMap(b=>b.items).find(s=>s.split('|')[3]?.split(' ').includes('key='+key))?.match(/(?:[ |])value=([\d.]+)/)?.[1]
+ const fraction=key==='timer'?elapsed:Math.min(1,Math.max(0,Number(value??initial??0)/Number(max)||0))
+ const transform=effect==='travel'?'translateX('+124*fraction+'px)':effect==='rise'?'translateY('+(-74*fraction)+'px)':effect==='grow'?'scale('+(.55+.45*fraction)+')':undefined
+ return <svg role="img" aria-label={label} viewBox="0 0 200 140" style={{width:'100%',display:'block',maxHeight:310}} strokeLinecap="round" strokeLinejoin="round">
+  {items.map((item,i)=>{
+   if(key&&!i)return null
+   const [fill,stroke,width,d]=item.split('|')
+   return <path key={i} fill={fill} stroke={stroke} strokeWidth={width} d={d} style={i===items.length-1?{transform,transformBox:'fill-box',transformOrigin:'center'}:undefined}/>
+  })}
+ </svg>
 }

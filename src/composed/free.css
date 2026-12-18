@@ -71,3 +71,6 @@
 .co-steps{max-height:5.6em;overflow:auto}
 .co-block[data-kind=illustration] .co-box{border:none;background:transparent;box-shadow:none;padding:0}
 .co-block[data-kind=illustration] .co-box>strong{display:none}
+
+@media(prefers-reduced-motion:no-preference){.co-block[data-kind=illustration] path:last-child{transition:transform .45s cubic-bezier(.22,.83,.28,1)}}
+.co-wait progress{accent-color:var(--blue);width:min(290px,90%)}

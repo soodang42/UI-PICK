@@ -275,6 +275,18 @@ function Roster({label,kind,items,room,change}:Body){
 }
 const formatTime=(n:number)=>String(n).padStart(2,'0')
 const timeLeft=(c:Clock)=>c.until?Math.max(0,Math.ceil((c.until-Date.now())/1000)):c.remaining
+export function useElapsed(id:string,live:boolean){
+ const [room]=useRoom(id,live)
+ const c=room.clock
+ const [,pulse]=useState(0)
+ const active=!!c?.until&&timeLeft(c)>0
+ useEffect(()=>{
+  if(!active)return
+  const timer=window.setInterval(()=>pulse(n=>n+1),500)
+  return ()=>clearInterval(timer)
+ },[active])
+ return c?1-timeLeft(c)/c.duration:0
+}
 function Timer({label,layout,room,items,change,live,sessionId}:Body){
   const initial=items.map(s=>Number.parseInt(s,10)).filter(n=>n>=1&&n<=180)
   const times=[...new Set(initial.length?initial:[25,50,15])].slice(0,3)

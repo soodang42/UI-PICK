@@ -43,7 +43,7 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
   const app=/앱|어플|\bapp\b/i.test(value)
   if(web||app)setSurface(web&&app?'both':web?'web':'app')
  }
- const hint='예) 친구와 여행 일정을 짜는 '+targetNames[surface]
+ const hint='누가 쓰는지, 꼭 필요한 기능과 원하는 분위기를 자세히 적을수록 더 잘 맞는 디자인이 나와요.'
  const canSuggest=!idea.trim()||[photoIdea,diaryIdea,cafeIdea].some(t=>idea===adaptIdea(t,surface))
  const switchSurface=(target:Surface)=>{
   manual.current=true
@@ -59,14 +59,14 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
    <div className="home-inner">
     <img className="home-cursor" alt="" src={art('other')}/>
     <h1>무엇을 만들고 싶으세요?</h1>
-    <p>{offline?<>오프라인 버전 · 기기에서만 조합해요. <a href="http://127.0.0.1:8765/" target="_blank" rel="noreferrer">AI 서버 열기 ↗</a></>:'아이디어를 적으면 AI가 화면과 사용 흐름을 설계해요.'}</p>
+    <p>{offline?<>오프라인 버전 · 기기에서만 조합해요. <a href="http://127.0.0.1:8765/" target="_blank" rel="noreferrer">AI 서버 열기 ↗</a></>:'Enter로 시작 · Shift + Enter로 줄바꿈 · 작성한 설명과 제작 대상을 AI에 보내요.'}</p>
     <div {...intake.drop} className={'home-compose'+(error?' invalid':'')}>
      <ProjectTargets surface={surface} setSurface={switchSurface} targets={targets} setTargets={setTargets}/>
-     <div className="ip-write"><textarea ref={input} value={idea} onChange={e=>update(e.target.value)} aria-label="서비스 아이디어" placeholder={files.length?'첨부한 기획서만으로도 시작할 수 있어요. 추가 요청이 있다면 적어 주세요.':hint} onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.nativeEvent.isComposing){e.preventDefault();submit()}}}/>
+     <div className="ip-write"><textarea ref={input} value={idea} onChange={e=>update(e.target.value)} aria-label="서비스 아이디어" placeholder={files.length?'첨부한 기획서만으로도 시작할 수 있어요. 추가 요청이 있다면 적어 주세요.':hint} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229&&!e.repeat){e.preventDefault();submit()}}}/>
       <button type="button" className="ip-enlarge" aria-label="아이디어 크게 입력" title="넓은 창에서 작성" onClick={()=>expand(true)}><Maximize2 size={16}/></button>
      </div>
      {expanded&&<Dialog title="아이디어 작성" width={760} close={()=>expand(false)}>
-      <div className="ip-expanded"><textarea value={idea} aria-label="아이디어 전체 내용" placeholder={hint} onChange={e=>update(e.target.value)} autoFocus/>
+      <div className="ip-expanded"><textarea value={idea} aria-label="아이디어 전체 내용" placeholder={hint} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229&&!e.repeat){e.preventDefault();expand(false);submit()}}} onChange={e=>update(e.target.value)} autoFocus/>
        <div><span>{idea.length.toLocaleString('ko-KR')}자{files.length?' · 첨부 '+files.length+'개':''}</span><button type="button" className="btn primary" onClick={()=>expand(false)}>작성 완료</button></div>
       </div></Dialog>}
      {intake.list}
@@ -80,7 +80,7 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
           {[6,10,14].map(cx=><circle key={cx} cx={cx} cy="9.5" r="1.15" fill="var(--panel)"/>)}
         </svg>
         {location.protocol==='file:'?'기획 다듬기':'AI와 기획하기'}</button>
-      <button className="btn primary large" disabled={intake.busy} title="디자인 시작 (Ctrl + Enter)" onClick={submit}>디자인 시작<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
+      <button className="btn primary large" disabled={intake.busy} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={submit}>디자인 시작<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
      </div>
     </div>
     {!!(idea.trim()||files.length)&&<div className="co-links">

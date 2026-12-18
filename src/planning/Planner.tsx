@@ -20,7 +20,7 @@ const views=['기획 확인','질문에 답하기','디자인 취향']
 type Props={p:Project;existing:boolean;close:()=>void;save:(plan:Planning,taste:Taste|undefined,measured:boolean,generate?:boolean)=>void}
 const messages:Record<string,string>={
   invalid_input:'전화번호, 이메일 주소, 코드 등을 지우고 다시 시도해 주세요.',
-  quota:'이 모델의 이용 한도에 도달했어요.',budget:'이 PC에서 정한 예산을 모두 사용했어요.',
+  quota:'이 모델의 이용 한도에 도달했어요.',budget:'지금은 AI를 이용할 수 없어요.',
   auth:'모델 이용 권한을 확인해 주세요.',rate_limit:'요청이 많아요. 잠시 후 다시 시도해 주세요.',
   timeout:'응답이 늦어 요청을 중단했어요.',schema:'답변 형식이 맞지 않아 원래 기획을 유지했어요.'
 }
@@ -38,7 +38,7 @@ function Consent({p,taste,exit,done,begin}:{p:Project;taste?:Taste;exit:()=>void
     const controller=new AbortController()
     const timer=setTimeout(()=>controller.abort(),6000)
     fetch('/api/status',{mode:'same-origin',redirect:'error',cache:'no-store',signal:controller.signal})
-      .then(r=>r.json()).then(v=>{if(v.available)setStatus(v);else issue('키 설정과 남은 예산을 확인해 주세요.')})
+      .then(r=>r.json()).then(v=>{if(v.available)setStatus(v);else issue('AI 연결을 확인해 주세요.')})
       .catch(()=>issue('AI 서버에 연결할 수 없어요. 기획은 그대로 이어갈 수 있어요.')).finally(()=>clearTimeout(timer))
     return ()=>{clearTimeout(timer);controller.abort();active.current?.abort();active.current=null}
   },[])
@@ -78,8 +78,8 @@ function Consent({p,taste,exit,done,begin}:{p:Project;taste?:Taste;exit:()=>void
       <small>{targets[p.surface||'app']} · {excerpt.length.toLocaleString('ko-KR')}자
         {excerpt.length>6000&&' · 원문은 유지돼요. 한 번에 보낼 부분을 6,000자 이내로 골라 주세요.'}</small>
       {excerpt.length>6000&&<button className="btn small" onClick={()=>write(excerpt.slice(0,6000))}>앞 6,000자만 선택</button>}
-      <div className="pl-safe"><ShieldCheck size={18}/><span>{status?status.model+' 사용 예정':'연결 확인 중'} · 제작 대상과 위 문구만 전송해요. 파일 이름과 원문 전체는 자동 전송하지 않아요. 전송 후 취소해도 비용이 발생할 수 있어요.
-      {status?.model.startsWith('gemini')&&' 공개 가능한 내용만 입력하세요.'}{status?.warning&&' 예산이 얼마 남지 않았어요.'}</span></div>
+      <div className="pl-safe"><ShieldCheck size={18}/><span>{status?status.model+' 사용 예정':'연결 확인 중'} · 제작 대상과 위 문구만 전송해요. 파일 이름과 원문 전체는 자동 전송하지 않아요.
+      {status?.model.startsWith('gemini')&&' 공개 가능한 내용만 입력하세요.'}</span></div>
       {error&&<p role="alert">{error}</p>}
       <div className="pl-bottom"><button className="btn" onClick={exit}>{waiting?'요청 취소':'돌아가기'}</button>
         <button className="btn primary" onClick={send} disabled={!status||waiting||!excerpt.trim()||excerpt.length>6000}>

@@ -82,10 +82,10 @@ export function ScopedEdit({p,surface,owner,selected,commit,copy,close}:Props){
    <div className="se-targets">{list.map(t=><label key={key(t)}><input type="checkbox" checked={chosen.includes(key(t))} disabled={t.locked||working||!related.find(r=>r.id===t.owner)?.permitted} onChange={()=>{choose(chosen.includes(key(t))?chosen.filter(id=>id!==key(t)):[...chosen,key(t)]);reset()}}/>{t.name}{owners.length>1?' · '+related.find(r=>r.id===t.owner)?.name:''}{t.locked?' · 잠김':''}{t.allowed.length<5?' · 허용: '+t.allowed.map(k=>properties[k]).join('·'):''}</label>)}</div>
    <div className="se-properties">{(Object.keys(properties) as Property[]).map(k=><label key={k}><input type="checkbox" checked={allowed.includes(k)} disabled={working||!selectedTargets.length||!selectedTargets.every(t=>t.allowed.includes(k))} onChange={()=>{setAllowed(allowed.includes(k)?allowed.filter(v=>v!==k):[...allowed,k]);reset()}}/>{properties[k]}</label>)}</div>
    <textarea className="u-field" aria-label="AI 부분 수정 요청" maxLength={1800} value={query} disabled={working} onChange={e=>{write(e.target.value);reset()}} placeholder="예: 글자 크기 18px, 글자색 #123a7c, 가로 위치 12px"/>
-   <p className="se-note">전송 내용: 위 요청문, 선택한 요소의 임시 번호·UI 종류와 허용 속성. 프로젝트 문구·첨부·입력값·화면 이름은 전송하지 않아요. 예: 글꼴 Arial, 여백 16px, 애니메이션 없음, 동작 none. 위치는 −130~130px로 제한해요. 요청 후 취소해도 이미 처리한 요청에는 비용이 들 수 있어요.</p>
+   <p className="se-note">전송 내용: 위 요청문, 선택한 요소의 임시 번호·UI 종류와 허용 속성. 프로젝트 문구·첨부·입력값·화면 이름은 전송하지 않아요. 예: 글꼴 Arial, 여백 16px, 애니메이션 없음, 동작 none. 위치는 −130~130px로 제한해요.</p>
    <label><input type="checkbox" checked={consent} disabled={working} onChange={e=>agree(e.target.checked)}/> 전송할 요청과 범위를 확인했고 AI 요청에 동의해요.</label>
    <div className="se-buttons"><button className="btn primary" disabled={!status||!consent||working||!selectedTargets.length||selectedTargets.length>10||!allowed.length||!query.trim()} onClick={request}>{working?'응답 대기 중…':'변경안 요청'}</button>
-    {working&&<button className="btn" onClick={()=>{running.current?.abort();running.current=undefined;busy(false);note('요청을 취소했어요. 이미 보낸 요청에는 비용이 들 수 있어요.')}}>요청 취소</button>}
+    {working&&<button className="btn" onClick={()=>{running.current?.abort();running.current=undefined;busy(false);note('요청을 취소했어요.')}}>요청 취소</button>}
     <span>{status?.model} {selectedTargets.length}/10개 선택</span></div>
    {message&&<p role="status">{message}</p>}
    {response&&<><p>AI 제안 · {response.model} · 선택한 변경만 한 번에 적용해요.</p>

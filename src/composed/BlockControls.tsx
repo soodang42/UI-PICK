@@ -55,7 +55,7 @@ export function BlockControls({el,change,web}:Props){
  return <div className="co-ctrl">
    <label>표시할 문구<Entry value={el.label} label={web?'UI 문구':'요소 문구'} max={64} update={label=>set({label},'문구 입력')}/></label>
    {kind==='illustration'&&<details open><summary>일러스트 색상</summary>
-    {items.map((line,i)=>line.split('|').slice(0,2).map((c,j)=>c==='none'?null:<input key={i+'-'+j} type="color" aria-label={(i+1)+'번 '+(j?'선':'채움')} value={c} onChange={e=>{
+    {items.map((line,i)=>line.split('|').slice(0,2).map((c,j)=>!c.startsWith('#')?null:<input key={i+'-'+j} type="color" aria-label={(i+1)+'번 '+(j?'선':'채움')} value={c} onChange={e=>{
      const parts=line.split('|');parts[j]=e.target.value;edit(i,parts.join('|'))
     }}/>))}
    </details>}

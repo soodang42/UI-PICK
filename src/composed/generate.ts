@@ -15,7 +15,7 @@ export function contrast(bg:string,ink?:string){
  return y>.179?'#08090A':'#FFFFFF'
 }
 export const selectedVariant=(p:Project)=>p.composed?.design.variants[p.composed.index]
-const fonts={sans:'inherit',serif:'Georgia, "Batang", serif',mono:'"SFMono-Regular", Consolas, monospace'}
+const defaultFont='Pretendard, -apple-system, sans-serif'
 export function compositionVars(p:Project,blocks?:(Block|undefined)[]){
  const v=selectedVariant(p)
  if(!v)return {}
@@ -23,7 +23,7 @@ export function compositionVars(p:Project,blocks?:(Block|undefined)[]){
  return {...(blocks?rhythm(blocks):{}),'--co-bg':bg,'--co-ink':ink,'--co-muted':'color-mix(in srgb, var(--co-ink) 68%, var(--co-bg))',
  '--co-card':luminance(bg)<.18?'color-mix(in srgb, var(--co-bg) 93%, white)':'#ffffff',
  '--co-line':'color-mix(in srgb, var(--co-ink) 14%, var(--co-bg))','--co-accent':accent,
- '--co-on':contrast(accent),'--co-r':(p.design.radius??v.round)+'px','--co-font':p.design.font||fonts[v.font]} as CSSProperties
+ '--co-on':contrast(accent),'--co-r':(p.design.radius??v.round)+'px','--co-font':p.design.font||defaultFont} as CSSProperties
 }
 export function buildComposition(p:Project,composed:Composition){
  const {design,index,origin}=composed

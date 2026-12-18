@@ -23,9 +23,13 @@ export function validShape(line:string){
  const fields=line.split('|'),[x,y,w,h]=fields.slice(0,4).map(Number)
  return fields.length===7&&fields.slice(0,4).every(s=>/^\d{1,3}$/.test(s))&&w>=5&&h>=5&&x+w<=100&&y+h<=100&&color(fields[4])&&['rect','oval','pill'].includes(fields[5])
 }
+export function validArt(items:string[]){
+ const layers=items[0]&&typeof items[0]==='string'&&/^motion\|[a-zA-Z][a-zA-Z0-9_]*\|[1-9][0-9]{0,5}\|(travel|rise|grow)$/.test(items[0])?items.slice(1):items
+ return layers.length>0&&items.length<=44&&layers.every(s=>text(s,220)&&/^(?:(?:none|#[0-9a-fA-F]{6})\|){2}[0-8]\|M[0-9 .MLCQZ,-]+$/.test(s))
+}
 export function validBlock(b:any):b is Block{
  return !!b&&typeof b.kind==='string'&&Object.hasOwn(pattern,b.kind)&&text(b.label,64)&&['full','half'].includes(b.span)
-  &&Array.isArray(b.items)&&(b.kind==='illustration'?b.items.length>0&&b.items.length<=44&&b.items.every((s:string)=>text(s,220)&&/^(?:(?:none|#[0-9a-fA-F]{6})\|){2}[0-8]\|M[0-9 .MLCQZ,-]+$/.test(s)):b.kind==='layout'?b.items.length>=2&&b.items.length<=44&&b.items.every((s:string)=>text(s,220)&&/^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum|date|time|switch|set|reset|calc|meter|plot|icon|pad)\|[^|\n]*\|[^|\n]*$/.test(s)):b.items.length<=6&&b.items.every((s:unknown)=>text(s,90)))
+  &&Array.isArray(b.items)&&(b.kind==='illustration'?validArt(b.items):b.kind==='layout'?b.items.length>=2&&b.items.length<=44&&b.items.every((s:string)=>text(s,220)&&/^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum|date|time|switch|set|reset|calc|meter|plot|icon|pad)\|[^|\n]*\|[^|\n]*$/.test(s)):b.items.length<=6&&b.items.every((s:unknown)=>text(s,90)))
   &&(b.kind!=='scene'||b.items.length>0&&b.items.every(validShape))
 }
 export function validDesign(d:any,routes?:string[]):d is Design{
