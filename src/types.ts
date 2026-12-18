@@ -27,6 +27,7 @@ export type DesignEvent = {
  roles:Actor[]; stateId:string; testId:string; changeId:string
 }
 export type Project = {
+ comparisons?:Record<string,import('./recommendation/model').Evidence>
  composed?:import('./composed/schema').Composition
  concept?:import('./learned/concepts').Concept
  originalLook?:Project['design']

@@ -7,6 +7,7 @@ import {Dialog} from '../Home'
 import {buildComposition} from './generate'
 import type {Composition} from './schema'
 import './composer.css'
+import {CompareStudio} from '../recommendation/CompareStudio'
 
 export const Regenerate=createContext<(()=>void)|undefined>(undefined)
 export function NewDraft({close}:{close:()=>void}){
@@ -18,6 +19,7 @@ export function NewDraft({close}:{close:()=>void}){
 type Props={p:Project;draft:Composition;apply:(next:Project)=>void;close:()=>void;revise?:()=>void;note?:string}
 export function Choices({p,draft,apply,close,revise,note}:Props){
  const [active,choose]=useState<number>()
+ const [comparing,compare]=useState(false)
  const [web,setWeb]=useState(p.activeSurface==='web'||p.surface==='web')
  const sample=useRef('preview-'+p.id+'-'+Date.now())
  const {design,origin,model}=draft
@@ -38,6 +40,7 @@ export function Choices({p,draft,apply,close,revise,note}:Props){
  const preview=(i:number,live=false)=><Preview key={i+'-'+web+'-'+live} project={{...candidates[i],id:sample.current+'-'+i+'-'+live}} web={web} live={live}/>
  const variant=active!=null?design.variants[active]:null
  const theme=(i:number)=>({'--mat':'color-mix(in srgb, '+design.variants[i].accent+' 14%, #edf0f6)'} as CSSProperties)
+ const comparative=useMemo(()=>candidates.map((project,i)=>({id:'composition-'+i,name:design.variants[i].title,reason:design.variants[i].reason,project})),[candidates,design])
  return createPortal(<Dialog title={variant?'직접 체험':origin==='ai'?'AI가 설계한 시안':'기기에서 조합한 시안'} width={1200} close={variant?()=>choose(undefined):close}>
   <div className="cg co-gallery" data-web={web} data-large={!!variant}>
    <div className="cg-intro">
@@ -48,6 +51,7 @@ export function Choices({p,draft,apply,close,revise,note}:Props){
      <button aria-pressed={web} onClick={()=>setWeb(true)}><Monitor size={15}/>웹</button>
     </div>}
    </div>
+   {!variant&&<button className="btn" onClick={()=>compare(true)}>3안 동시에 실행·비교·재추천</button>}
    {active!=null&&variant?<div className="cg-try" style={theme(active)}>
     {preview(active,true)}
     <div className="cg-aside">
@@ -72,6 +76,12 @@ export function Choices({p,draft,apply,close,revise,note}:Props){
    <div className="cg-notes"><span>{locked?'잠근 요소를 풀면 전체 시안을 교체할 수 있어요.':current!=null?'저장된 시안이에요. 변경하면 전체 화면 구성이 교체돼요.':'각 시안을 눌러 기능과 화면 이동을 확인하세요.'}</span>
     {current!=null&&!variant&&<NewDraft close={close}/>}
     {revise&&!variant&&(note==='저장된 결과'?<a href="http://127.0.0.1:8765/" target="_blank" rel="noreferrer">내 PC에서 새 AI 디자인 시작 ↗</a>:<button onClick={revise}><PenLine size={15}/>요청 수정</button>)}</div>
+   {comparing&&<CompareStudio p={p} screen={candidates[0].screens[0]} drafts={comparative} web={web} source={origin} scope="project" close={()=>compare(false)} apply={next=>{
+    if(locked){compare(false);return}
+    if(current!=null&&p.history.length&&!confirm('현재 편집한 화면을 이 시안으로 교체할까요? 실행 취소로 돌아올 수 있어요.'))return
+    const name=current!=null?p.name:next.name
+    apply({...next,name,plan:{...next.plan,name},activeSurface:web?'web':'app'})
+   }}/>}
   </div>
  </Dialog>,document.body)
 }

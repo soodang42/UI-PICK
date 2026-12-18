@@ -97,6 +97,15 @@ export function makeOptions(p:Project,screen:Screen,query:string,round:number){
    if(!spec&&b.density)style.pad=b.density==='compact'?6:15
    return {...e,style}
   })}
+  // Generic screens also need distinct hierarchy, rather than three palettes.
+  // Keep every input/action and its ID so comparisons share the same task.
+  if(!spec&&!photo){
+   const movable=draft.elements.filter(e=>!e.locked)
+   if(i===1)movable.sort((a,b)=>Number(isButton(b))-Number(isButton(a)))
+   if(i===2)movable.reverse()
+   let position=0
+   draft.elements=draft.elements.map(e=>e.locked?e:movable[position++]).map(e=>e.locked||!e.block?e:{...e,block:{...e.block,span:i===2?'half':'full'}})
+  }
   const display=cardOption('app-cards-'+layout)?.label
   const key=theme.ko+' · '+(display||variant)
   const reason=layout==='poster'?['사진에 시선이 먼저 가도록 제목과 여백을 정리했어요.','짧은 제목과 각진 프레임으로 잡지 표지처럼 구성했어요.','둥근 프레임 안에 사진을 넉넉하게 담았어요.'][n]:cardOption('app-cards-'+layout)?.reason||theme.desc

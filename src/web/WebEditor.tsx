@@ -1,6 +1,7 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {LayoutBar} from '../open/Presentation'
 import {ConceptPicker} from '../concepts/Gallery'
+import {ScopedEdit} from '../edits/ScopedEdit'
 import type {CSSProperties} from 'react'
 import {
   AlignCenter, AlignLeft, ArrowDown, ArrowRight, ArrowUp, Check, ChevronDown,
@@ -21,6 +22,7 @@ import './web.css'
 type Props = {
   p:Project
   commit:Commit
+  copyProject?:(p:Project)=>void
   go:(view:'library',sectionId?:string)=>void
   focusSection?:string
   notify:(message:string)=>void
@@ -76,9 +78,10 @@ function Metric({label,value,min,max,change}:{
   </label>
 }
 
-export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRedo,revert}:Props) {
+export default function WebEditor({p,commit,copyProject,go,focusSection,notify,canUndo,canRedo,revert}:Props) {
   // Testing a link, device or zoom must leave the saved workspace untouched.
   const [preview,setPreview] = useState<Preview>()
+  const [aiEdit,showAIEdit]=useState(false)
   const [simulation,simulate]=useState<State>()
   const web = preview?{...p.web!,viewport:preview.viewport}:p.web!
   const {layouts,viewport,pages} = web
@@ -311,6 +314,7 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
         <button className="icon-btn" disabled={!canRedo} title="다시 실행" aria-label="다시 실행" onClick={()=>revert(true)}><Redo2 size={17}/></button>
       </div>}
       {!running&&<button className="icon-btn wb-mobile" title="디자인 속성" aria-label="디자인 속성" onClick={()=>showPanel('settings')}><SlidersHorizontal size={17}/><span>수정</span></button>}
+      {!running&&<button className="icon-btn" title="선택 속성 AI 수정" aria-label="선택 속성 AI 수정" onClick={()=>showAIEdit(true)}><MousePointerClick size={17}/></button>}
       <button className="btn primary small wb-play" onClick={()=>{
         showPanel('')
         if(running)setPreview(undefined)
@@ -319,6 +323,7 @@ export default function WebEditor({p,commit,go,focusSection,notify,canUndo,canRe
         {running?<><Square size={13} fill="currentColor"/>편집으로</>:<><Play size={13} fill="currentColor"/>미리보기</>}
       </button>
     </header>
+    {aiEdit&&<ScopedEdit p={p} surface="web" owner={page.id} selected={section?.pattern?.id} commit={commit} copy={copyProject} close={()=>showAIEdit(false)}/>}
     {panel&&<button className="wb-scrim" aria-label="패널 닫기" onClick={()=>showPanel('')}/>}
     {!running&&<aside className="wb-left" ref={outline} aria-label="사이트 구성">
       <div className="wb-group">

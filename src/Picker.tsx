@@ -12,6 +12,8 @@ import type {El,Project,Screen} from './types'
 import {uid,content} from './data'
 import {styles} from './visual'
 import {suited} from './Styles'
+import {Screenshot,type ImageFeatures} from './recommendation/Screenshot'
+import {rankPatterns} from './recommendation/model'
 const locations=['버튼에 연결하거나 안내 영역','본문 또는 고정 영역','상단 또는 하단','스크롤 본문','입력 영역','상태 표시 영역','상호작용 대상']
 export const catalog:Pattern[]=[...items,...extras].map(it=>({...it,location:locations[it.category],state:'기본 · 체험',purpose:it.use,behavior:it.description,implemented:true}))
 export const pattern=(id:string)=>catalog.find(it=>it.id===id)
@@ -54,14 +56,14 @@ export function ranked(p:Project,scope?:Screen,priorityMode=''){
  const activeFocus=(p.kind==='pet'&&!portfolio&&!context?priorityModes:byIntent)[focus]||''
  if(portfolio&&!scope?.id.startsWith("app-")){
   const hint:Record<string,string>={'한 손으로':'pro-thumbnails','큰 글자로':'pro-zoom','정보를 많이':'pro-magazine','더 차분하게':'pro-cover','움직임 줄이기':'pro-gallery'}
-  return [...new Set(((hint[focus]||'')+' '+forGallery).split(' ').map(pattern).filter((x):x is Pattern=>!!x))]
+  return rankPatterns(p,scope,[...new Set(((hint[focus]||'')+' '+forGallery).split(' ').map(pattern).filter((x):x is Pattern=>!!x))])
  }
 
  const mood=p.design.shape!=='Minimal'?p.design.shape:suited(p)
  const top:Record<string,string>={'Modern Dark':'pro-dock pro-invoice','Glassmorphism':'pro-aurora pro-studio','Neumorphism':'pro-daynight pro-segment','Retro Pixel':'pro-candy pro-cover','Illustration':'pro-postcard pro-map','Bento Grid':'pro-cover pro-checkout'}
  const related=p.kind==='pet'&&!context?'pro-dates pro-postcard pro-slots pro-go modal bottom-sheet pro-week pro-month':''
  const priority=(activeFocus+' '+extra+' '+(top[mood]||'')+' '+(targeted.startsWith('pro-dates')?related+' '+targeted:targeted+' '+related)+' '+lists[p.kind]+' '+device).split(' ').map(pattern).filter((x):x is Pattern=>!!x)
- return [...new Set([...priority,...catalog.filter(it=>!it.id.startsWith("pro-")&&relevant(it,p))])].filter(it=>!context||context.includes(it.id)||it.category===5).map((it,i)=>({it,order:i+(existing.includes(it.id)?5:0)-(p.device==='Android'&&it.id==='bottom-sheet'?3:0)})).sort((a,b)=>a.order-b.order).map(x=>x.it)
+ return rankPatterns(p,scope,[...new Set([...priority,...catalog.filter(it=>!it.id.startsWith("pro-")&&relevant(it,p))])].filter(it=>!context||context.includes(it.id)||it.category===5).map((it,i)=>({it,order:i+(existing.includes(it.id)?5:0)-(p.device==='Android'&&it.id==='bottom-sheet'?3:0)})).sort((a,b)=>a.order-b.order).map(x=>x.it))
 }
 export function reason(p:Project,it:Pattern){
  const override:Record<string,string>={
@@ -89,6 +91,8 @@ export function Picker({p,screen,hover,compare,comparing,onDates,favorites,toggl
  const [tab,setTab]=useState(replace?1:0),[query,setQuery]=useState(''),[saved,setSaved]=useState(false)
  const [scope,setScope]=useState(true),[focus,setFocus]=useState('')
  const [more,setMore]=useState(false)
+ const [image,showImage]=useState(false)
+ const [imageFeatures,setImageFeatures]=useState<ImageFeatures>()
  const list=ranked(p,scope?screen:undefined,focus)
  const rec=tab===0&&!query&&!saved
  const time=useRef(0)
@@ -98,7 +102,7 @@ export function Picker({p,screen,hover,compare,comparing,onDates,favorites,toggl
  const dateSet=rec&&list.some(x=>x.id==='pro-month')
 
  const candidates=saved?catalog.filter(it=>favorites.includes(it.id)):rec?list:catalog
- const search=searchCatalog(candidates,{query,project:p,surface:'app',category:saved?-1:tab-2,
+ const search=searchCatalog(candidates,{query,project:p,screen,surface:'app',category:saved?-1:tab-2,visualDensity:imageFeatures?.density,
   preferred:rec?list.map(item=>item.id):undefined,dedupe:rec||!!query.trim()})
  const [learned,tryLearned]=useState(false)
  const standard=search.results.map(result=>result.item)
@@ -109,6 +113,9 @@ export function Picker({p,screen,hover,compare,comparing,onDates,favorites,toggl
  const pool=decision?.applied?decision.ids.map(id=>standard.find(x=>x.id===id)!):standard
  return <>
   <div className="pick-tools">
+   <button className="btn small" onClick={()=>showImage(true)}>스크린샷으로 UI 찾기</button>
+   {image&&<Screenshot close={()=>showImage(false)} search={(value,features)=>{setQuery(value);setImageFeatures(features);setTab(1);setSaved(false)}}/>}
+   {imageFeatures&&<p className="rc-help">이미지 검색 · {imageFeatures.density==='compact'?'정보 중심 우선':'간결한 구성 우선'} · 모서리 {imageFeatures.radius==='unknown'?'확인 필요':imageFeatures.radius==='round'?'둥글게':'각지게'} · 현재 프로젝트 색 사용 <button onClick={()=>setImageFeatures(undefined)}>특징 해제</button></p>}
    <div className="u-flex"><label className="pick-search"><Search size={17}/><input placeholder="예) 아래에서 올라오는 창" aria-label="UI 요소 검색" value={query} onChange={e=>{setQuery(e.target.value);setTab(1);setSaved(false)}}/>{query&&<button aria-label="검색 초기화" onClick={()=>setQuery('')}><X size={15}/></button>}</label>
     <button className={'icon-btn pick-saved'+(saved?' active':'')} title="즐겨찾기 모아보기" aria-pressed={saved} onClick={()=>setSaved(!saved)}><Bookmark size={17} fill={saved?'currentColor':'none'}/></button>
    </div>

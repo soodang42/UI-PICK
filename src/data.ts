@@ -1,4 +1,5 @@
 import {validBlock,validComposition} from './composed/schema'
+import {validComparisons} from './recommendation/schema'
 import {briefName,introduction} from './intake/model'
 import {nameIdeas} from './intake/names'
 import type { Kind,Actor,Role,Project,El,Screen,Action,Plan } from './types'
@@ -119,6 +120,7 @@ export function validProject(data:any):data is Project{
   (!e.overlay||flat(e.overlay)&&text(e.overlay.type)&&optional(e.overlay,['variant','layout','placement','easing','motion','direction']))&&
   (!e.style||flat(e.style)&&optional(e.style,['bg','color','font','align','icon','motion'])&&['bg','color'].every(k=>!e.style[k]||/^#[0-9a-f]{6}$/i.test(e.style[k])))
  return strings(data,['id','name','idea','kind','source'])&&Object.hasOwn(content,data.kind)&&Number.isFinite(data.updated)&&
+ (data.comparisons===undefined||validComparisons(data.comparisons))&&
  (data.targets===undefined||list(data.targets)&&data.targets.length>0&&data.targets.every((v:string)=>v==='iOS'||v==='Android')&&new Set(data.targets).size===data.targets.length)&&
  (data.attachments===undefined||Array.isArray(data.attachments)&&data.attachments.every((f:any)=>strings(f,['name','text'])))&&optional(data,['typedIdea'])&&
  (!data.journey||list(data.journey))&&optional(data,['journeyName','device','mode','notes','stage','selectedScreen'])&&(!data.launch||record(data.launch)&&Object.values(data.launch).every(text))&&

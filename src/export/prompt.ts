@@ -318,6 +318,8 @@ export function makePrompt(p: Project, platform: Platform, custom: string, tool:
   })
   if (!webOnly) sections.push(...appSections(p,roleName))
   if (p.history.length) sections.push({title:'변경 이력', text:'현재 화면과 운영 규칙을 우선하고 과거 설정은 참고용으로만 사용하세요.', list:p.history})
+  if(p.comparisons)sections.push({title:'최종 채택한 시안과 조합 출처',list:Object.values(p.comparisons).map(v=>
+   (p.screens.find(s=>s.id===v.screen)?.name||p.web?.pages.find(s=>s.id===v.screen)?.name||v.screen)+' · 선택 '+v.selected+' · '+v.sources.map(s=>s.element+' ← '+s.candidate).join(', '))})
   sections.push({title:'구현 순서와 검증', list:[
     '1. ' + tools[tool],
     '2. ' + (mixed?'앱 · ':'') + platforms[platform].start,

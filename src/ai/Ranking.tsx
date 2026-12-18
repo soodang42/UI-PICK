@@ -8,7 +8,7 @@ type Candidate={id:string;name:string}
 type Role='customer'|'admin'
 type Context={
   projectId:string;surface:'app'|'web';role:Role
-  options:Candidate[];description:string;target:string;goal:string
+  options:Candidate[];description:string;target:string;goal:string;feedback?:string
   goals:{name:string;count:number}[];selectGoal:(goal:string)=>void
 }
 type Status={available:boolean;token:string;model:string|null;warning:boolean;remaining_krw:number}
@@ -156,7 +156,7 @@ export function useRanking(scope:string){
     const enough=context.options.length>=3
     const question=resultData?.questions[0]
     const role=context.role==='admin'?'관리자':'고객'
-    const initial=input.current||[context.target,role+'용 화면',context.goal].filter(Boolean).join(' · ')+'에 어울리는 디자인을 추천해 줘.'
+    const initial=input.current||([context.target,role+'용 화면',context.goal].filter(Boolean).join(' · ')+'에 어울리는 디자인을 추천해 줘.\n'+(context.feedback||'')).slice(0,1800)
     return <section className="pick-ai" aria-label="추천 방식" data-source={source}>
       <div className="pick-ai-summary" aria-live="polite">
         <div>

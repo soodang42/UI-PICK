@@ -13,6 +13,7 @@ import type {Model} from './compose'
 import './brief.css'
 import {Avatar} from '../character/Avatar'
 import {wantsAvatar,parseAvatar,placeAvatar} from '../character/model'
+import {CompareStudio} from '../recommendation/CompareStudio'
 
 type Props={p:Project;screen?:Screen;commit:Commit;finish:(s:string)=>void}
 function Option({model,active,index,select,run,apply}:{model:Model;active:boolean;index:number;select:()=>void;run:(p:Project)=>void;apply:(p:Project)=>void}){
@@ -56,6 +57,7 @@ function Studio({p,screen,commit,finish,close}:Props&{close:()=>void}){
  const [files,setFiles]=useState(p.attachments||[])
  const intake=useAttachments(files,setFiles)
  const [text,edit]=useState(originalText(p)),[query,submit]=useState(p.idea.trim()),[round,set]=useState(0),[selected,select]=useState(0),[preview,test]=useState<Project>()
+ const [comparing,showCompare]=useState(false)
  const examples=photo?photos:normal
  const {options,brief}=useMemo(()=>makeOptions(p,source,query,round),[p,source,query,round])
  const ref=useRef<HTMLDivElement>(null)
@@ -87,10 +89,12 @@ function Studio({p,screen,commit,finish,close}:Props&{close:()=>void}){
     <button className="bf-more" onClick={()=>send(merged)} disabled={intake.busy||!merged}><RefreshCcw size={13}/>다른 조합</button>
    </div>
    {!photo&&Object.keys(brief.parts).length>0&&<p className="bf-warning">부분 배치는 포토카드 탐색 화면에서 적용할 수 있어요.</p>}
+   <button className="btn" disabled={pending} onClick={()=>showCompare(true)}>동시에 비교·재추천·조합</button>
    <div className="bf-options" inert={pending} data-pending={pending} ref={ref}>{options.map((model,i)=><Option key={sid+'-'+round+'-'+i+'-'+query.length} index={i} model={model} select={()=>select(i)} active={i===selected} run={test} apply={apply}/>)}</div>
    <p className="bf-help"><b>로컬 데모</b> 문장에서 인식한 조건으로 시안을 조합해요. 적용하면 앱 공통 스타일과 선택한 화면의 구성이 바뀌며 실행 취소할 수 있어요.</p>
   </div>
   {preview&&<TestDrive p={preview} close={()=>test(undefined)} save={()=>apply(preview)}/>}
+  {comparing&&<CompareStudio p={p} screen={source} drafts={options.map((model,i)=>({id:'brief-'+i,name:model.key,reason:model.reason,project:ref.current?.querySelectorAll<HTMLElement>('.bf-preview')[i]?resolve(model,ref.current.querySelectorAll<HTMLElement>('.bf-preview')[i]):model.project}))} close={()=>showCompare(false)} apply={apply}/>}
  </Dialog>
 }
 export function BriefButton(props:Props){

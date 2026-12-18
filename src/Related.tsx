@@ -11,6 +11,7 @@ import {Dialog} from './Home'
 import type {Project,El,Screen} from './types'
 import {initial} from './sim/engine'
 import './related.css'
+import {CompareStudio} from './recommendation/CompareStudio'
 
 type Pick={el:El;name:string;summary:string;more?:string;con?:string}
 function choiceKey(e:El){
@@ -36,9 +37,10 @@ export function near(p:Project,el:El):Pick[]{
    return {el:{...candidate,id:el.id,label:el.label,style:el.style,action:el.action==='none'?candidate.action:el.action,overlay:el.overlay,group:el.group,zone:el.zone,target:el.target,tag:el.tag},name:it?.name||title||id,summary:why,more:it?.pro,con:it?.con}
  })
 }
-type Props={p:Project;screen:Screen;el:El;options:Pick[];apply:(e:El,name:string)=>void;preview?:El;hover:(e?:El)=>void;exit:()=>void}
-export default function Related({p,screen,el,options,apply,preview,hover,exit}:Props){
+type Props={p:Project;screen:Screen;el:El;options:Pick[];apply:(e:El,name:string)=>void;applyProject?:(p:Project)=>void;preview?:El;hover:(e?:El)=>void;exit:()=>void}
+export default function Related({p,screen,el,options,apply,applyProject,preview,hover,exit}:Props){
  const [trial,tryIt]=useState<Pick>(),[state,set]=useState(()=>initial(p))
+ const [compare,showCompare]=useState(false)
  const look=palette(p)
  const style={'--p-bg':look.bg,'--p-card':look.card,'--p-ink':look.ink,'--p-soft':look.soft,'--p-accent':look.accent,'--p-contrast':contrast(look.accent),'--p-r':look.radius+'px'} as React.CSSProperties
  const isCard=!!cardOption(el.type)
@@ -75,6 +77,8 @@ export default function Related({p,screen,el,options,apply,preview,hover,exit}:P
      <button className="sub-test" onClick={()=>{tryIt(option);hover()}}><Play size={12}/>직접 체험</button>
     </article>})}</div>
    <button className="btn small sub-new" onClick={exit}><Plus size={15}/>다른 요소 추가</button>
+   {options.length>=2&&<button className="btn small" onClick={()=>showCompare(true)}>같은 기능 나란히 비교·재추천</button>}
+   {compare&&<CompareStudio p={p} screen={screen} drafts={options.slice(0,4).map((option,i)=>({id:'related-'+option.el.type+'-'+(option.el.variant||i),name:option.name,reason:option.summary,project:{...p,screens:p.screens.map(s=>s.id===screen.id?{...s,elements:s.elements.map(e=>e.id===el.id?option.el:e)}:s)}}))} close={()=>showCompare(false)} apply={next=>{if(applyProject)applyProject(next);else{const value=next.screens.find(s=>s.id===screen.id)!.elements.find(e=>e.id===el.id)!;apply(value,'비교한 시안')}showCompare(false)}}/>}
    {trial&&<Dialog title={trial.name} width={640} close={()=>tryIt(undefined)}>
     <div className="sub-dialog"><div className="sub-preview"><Phone p={p} screen={{...screen,elements:[{...trial.el,style:{...trial.el.style,x:0,y:0},action:'demo',overlay:undefined}]}} mode="run" session={state} setSession={set} onPage={()=>tryIt(undefined)}/></div>
     <div><h3>{trial.summary}</h3><p>{trial.more}</p>{trial.con&&<p>참고할 점 · {trial.con}</p>}<button className="btn primary" onClick={()=>{select(trial);tryIt(undefined)}}><Check size={16}/>{choiceKey(trial.el)===current?'돌아가기':'이 디자인 적용'}</button></div></div>

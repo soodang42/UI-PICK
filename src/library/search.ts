@@ -10,6 +10,7 @@ export type SearchInput={
  query:string;project?:Project;screen?:Screen;surface?:'app'|'web';device?:Device
  role?:'admin'|'customer';category?:number;feature?:string;requiredActions?:string[]
  preferred?:string[];limit?:number;dedupe?:boolean
+ visualDensity?:'airy'|'compact'
 }
 type Hit={item:Pattern;reason:string;feature:string;structure:string}
 const normalize=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')
@@ -141,6 +142,8 @@ export function searchCatalog(catalog:Pattern[],input:SearchInput){
   if(device==='desktop'&&['sidebar','pro-rail','pro-compare-table','grid'].includes(id)){score+=6;reasons.push('넓은 PC 화면')}
   if(device!=='desktop'&&['bottom-sheet','bottom-navigation','pro-dock','pro-dates'].includes(id)){score+=5;reasons.push('터치로 조작하는 작은 화면')}
   if(meta.core)score+=1
+  if(input.visualDensity==='compact'&&meta.styles.some(s=>s==='정보 중심'||s==='촘촘한')){score+=12;reasons.push('선택 영역의 높은 정보 밀도')}
+  if(input.visualDensity==='airy'&&meta.styles.some(s=>s==='간결한'||s==='큰 글자 중심')){score+=12;reasons.push('선택 영역의 넉넉한 여백')}
   // Preserve the editor's curated order for a specific screen or design brief.
   if(!q&&preferred>=0)score=1000-preferred
   const reason=reasons.length?reasons[0]+'에 적합해요. '+item.pro:item.use+' · '+item.pro

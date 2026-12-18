@@ -7,6 +7,8 @@ import {categories,items,specs,type Pattern} from './catalog'
 import {easyName} from './directory'
 import {describePattern,searchCatalog} from './search'
 import {useRanking} from '../ai/Ranking'
+import {rankPatterns,recommendationContext} from '../recommendation/model'
+import {Screenshot,type ImageFeatures} from '../recommendation/Screenshot'
 import {Demo,variants,positions,motions} from './Demo'
 import {styles} from '../visual'
 import {catalog,labelFor} from '../Picker'
@@ -284,6 +286,7 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
   const [board,setBoard]=useState<Combo|'tray'|null>(null)
   const [deleting,setDeleting]=useState('')
   const [storageError,setStorageError]=useState(false)
+  const [imageSearch,showImageSearch]=useState(false),[imageFeatures,setImageFeatures]=useState<ImageFeatures>()
   const config=(item:Pattern)=>choices[item.id]||suggested(item)
   const update=(item:Pattern,options:Options)=>choose(prev=>({...prev,[item.id]:options}))
   const cycle=(item:Pattern)=>update(item,{...config(item),variant:variants[(variants.indexOf(config(item).variant)+1)%variants.length]})
@@ -304,15 +307,17 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
   const recommended=mode===1
   const searching=!!query.trim()
   const response=useMemo(()=>searchCatalog(catalog,{
-    ...context,query,feature:feature||undefined,role:audience||undefined,dedupe:mode===1||(mode===0&&searching)
-  }),[current,surface,device,screen,query,feature,audience,mode])
+    ...context,query,feature:feature||undefined,role:audience||undefined,dedupe:mode===1||(mode===0&&searching),visualDensity:imageFeatures?.density
+  }),[current,surface,device,screen,query,feature,audience,mode,imageFeatures])
   const ids=new Map(response.results.map(r=>[r.item.id,r]))
   // Keep the original catalog order outside ranked recommendations and text search.
   const source=recommended||searching?response.results:catalog.flatMap(item=>ids.get(item.id)??[])
   const filtered=source.filter(({item})=>supported.has(item.id)&&
     (mode!==2||favorites.includes(item.id))&&(mode!==3||recent.includes(item.id)))
   if(mode===3&&!searching)filtered.sort((a,b)=>recent.indexOf(a.item.id)-recent.indexOf(b.item.id))
-  const narrowed=filtered.filter(r=>category<0||r.item.category===category)
+  const eligible=filtered.filter(r=>category<0||r.item.category===category)
+  const feedbackOwner=screen??(web&&current.web?.selectedPage?{id:current.web.selectedPage}:undefined)
+  const narrowed=recommended&&!searching?rankPatterns(current,feedbackOwner,eligible.map(r=>r.item)).map(item=>eligible.find(r=>r.item.id===item.id)!):eligible
   const defaults=recommended&&!searching?narrowed.slice(0,12):narrowed
   // Keep one action and distinct structures. Preserve the local order of
   // compatible designs when picking the first group that can be compared.
@@ -385,7 +390,7 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
   }:undefined
   function reset(nextMode=0) {
     showResults()
-    setMode(nextMode);setCategory(-1);setQuery('');setFeature('');setAudience('');setDeleting('')
+    setMode(nextMode);setCategory(-1);setQuery('');setFeature('');setAudience('');setDeleting('');setImageFeatures(undefined)
   }
   function pickFeature(next:string){setFeature(next);setCategory(-1)}
   function ask(next:string){setQuery(next);pickFeature('')}
@@ -422,8 +427,11 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
           placeholder={mode===4?'조합 이름이나 포함된 UI 검색':'이름이나 동작 검색 · 아래에서 올라오는 창'}/>
         {!query?<kbd>/</kbd>:<button onClick={()=>{showResults();setQuery('');search.current?.focus()}} aria-label="검색 지우기"><X size={16}/></button>}
       </label>
+      <button className="btn small" onClick={()=>showImageSearch(true)}>스크린샷으로 UI 찾기</button>
       {scrolled&&<button className="icon-btn lib-return" aria-label="맨 위로" title="맨 위로" onClick={()=>window.scrollTo(0,0)}><ArrowUp size={18}/></button>}
     </div>
+    {imageSearch&&<Screenshot close={()=>showImageSearch(false)} search={(text,features)=>{reset();ask(text);setImageFeatures(features)}}/>}
+    {imageFeatures&&<p className="rc-help">이미지 검색 · {imageFeatures.density==='compact'?'정보 중심 우선':'간결한 구성 우선'} · 현재 프로젝트 문구·색 사용 <button onClick={()=>setImageFeatures(undefined)}>특징 해제</button></p>}
     {replacing&&<p className="lib-relevant"><ArrowLeftRight size={16}/>‘{replacing.label}’ 대신 사용할 디자인을 골라 주세요.</p>}
     {mode===4?<div className="lib-combos">
       {storageError&&<p role="alert">브라우저 저장 공간을 확인한 뒤 다시 시도해 주세요.</p>}
@@ -468,6 +476,7 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
           {(feature||audience||category!==-1||searching)&&<button className="lib-filter-reset" onClick={()=>reset(mode)}><RotateCcw size={14}/>초기화</button>}
         </div>
         {recommended&&panel({projectId:current.id,surface,role,options,goal,target:web?'웹 · '+target:target||'앱',
+          feedback:recommendationContext(current,feedbackOwner?.id),
           goals:goals.map(([name,items])=>({name,count:items.length})),selectGoal,
           description:[current.name,screenName].filter(Boolean).join(' · ')})}
         {searching&&response.clarify.length>0&&<div className="lib-clarify"><strong>어떤 동작을 찾으세요?</strong>{response.clarify.map(s=>

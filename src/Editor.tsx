@@ -1,5 +1,7 @@
 import {DeviceControl} from './intake/Targets'
 import {BriefButton} from './brief/Studio'
+import {CompareStudio} from './recommendation/CompareStudio'
+import {ScopedEdit} from './edits/ScopedEdit'
 import {GapHub} from './gaps/GapHub'
 import {isButton} from './triggers'
 import {partNames,cardLayers,designKey,readPart} from './screens/cards/partNames'
@@ -14,9 +16,7 @@ import {uid,element,content} from './data'
 import {Dialog} from './Home'
 import {Phone} from './Phone'
 import {pattern,Picker,Tryout,makeEl,ranked,reason,Tile} from './Picker'
-import {Demo} from './library/Demo'
 import {rememberUsed} from './library/Library'
-import {Extra} from './visuals'
 import {isPopup,overlayFor} from './Overlay'
 import type {Pattern} from './library/catalog'
 import Inspector,{typeName} from './Inspector'
@@ -29,14 +29,14 @@ import {getScene,startPage,variantOf} from './screens/spec'
 import {ordered,insertPage} from './screens/flow'
 import {kit,cardOption} from './screens/blocks'
 import Related,{near} from './Related'
-type Props={p:Project;commit:Commit;screen:Screen;page:(s:string)=>void;sel:string;select:(s:string)=>void;canUndo:boolean;canRedo:boolean;revert:(forward?:boolean)=>void;favorites:string[];toggleFav:(s:string)=>void;notify:(s:string)=>void;go:Go;pending?:El;clearPending:()=>void}
+type Props={p:Project;commit:Commit;copyProject?:(p:Project)=>void;screen:Screen;page:(s:string)=>void;sel:string;select:(s:string)=>void;canUndo:boolean;canRedo:boolean;revert:(forward?:boolean)=>void;favorites:string[];toggleFav:(s:string)=>void;notify:(s:string)=>void;go:Go;pending?:El;clearPending:()=>void}
 const dates=['pro-month','pro-dates','pro-week','pro-wizard']
 const readCombos=():El[]=>{try{return JSON.parse(localStorage.getItem('uipick.combos')||'[]')}catch{return []}}
 function replacement(old:El,next:El):El{
  const same=isButton(old)&&isButton(next)||old.type===next.type||old.type==='hero'&&next.type.startsWith('pro-')||pattern(old.type)?.category===pattern(next.type)?.category
  return {...next,id:old.id,label:same?old.label:next.label,style:{...old.style,...next.style},zone:old.zone,overlay:old.overlay,tag:old.tag,group:old.group,action:old.action==='none'?next.action:old.action,target:old.target}
 }
-export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,revert,favorites,toggleFav,notify,go,pending,clearPending}:Props){
+export default function Editor({p,commit,copyProject,screen,page,sel,select,canUndo,canRedo,revert,favorites,toggleFav,notify,go,pending,clearPending}:Props){
  const hasKit=p.screens.some(s=>getScene(s.id))
  const [missing,setMissing]=useState('')
  const [panel,setPanel]=useState('canvas'),[left,setLeft]=useState('pick'),[right,setRight]=useState('style')
@@ -292,7 +292,7 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
  return <main className="editor" data-panel={panel} data-preview={run}>
   <aside className="ed-left">
    <div className="ed-tabs">{[['pick','요소 추가',LayoutGrid],['layers','배치 순서',Layers],['saved','보관함',Bookmark]].map(([key,title,I]:any)=><button key={key} className={left===key||key==='pick'&&left==='related'?'active':''} onClick={()=>{setLeft(key);hover(undefined)}}><I size={16}/>{title}</button>)}</div>
-   {showRelated&&el&&<Related key={el.id} screen={screen} p={p} el={el} options={related} preview={ghost} apply={(e,name)=>{
+   {showRelated&&el&&<Related key={el.id} screen={screen} p={p} el={el} options={related} preview={ghost} applyProject={next=>{commit(next,'비교한 디자인 적용 · '+screen.name);play(false);notify('최종 선택을 적용했어요. 실행 취소 한 번으로 돌아갈 수 있어요.')}} apply={(e,name)=>{
     if(el.locked)return notify('잠금을 먼저 풀어 주세요.')
     update(e,'같은 기능의 디자인 교체');play(false);setRight('style');notify(name+' 적용 완료')
    }} hover={hover} exit={()=>{setLeft('pick');hover(undefined)}}/>}
@@ -315,7 +315,7 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
     {scoped&&<select className="ed-drop" aria-label="앱 실행 역할" value={actor} onChange={e=>enterRole(e.target.value as Actor)}>
       {p.roles.map(role=><option value={role.id} key={role.id}>{role.name}</option>)}
     </select>}
-    <div className="u-flex"><BriefButton p={p} screen={screen} commit={commit} finish={()=>{play(false);choose('');notify('시안을 적용했어요. 실행 취소로 돌아갈 수 있어요.')}}/><button title="디자인 도우미" className="icon-btn ed-magic" onClick={()=>setModal('helper')}><Sparkles size={18}/></button></div>
+    <div className="u-flex"><BriefButton p={p} screen={screen} commit={commit} finish={()=>{play(false);choose('');notify('시안을 적용했어요. 실행 취소로 돌아갈 수 있어요.')}}/><button title="선택 속성 AI 수정" aria-label="선택 속성 AI 수정" className="icon-btn" onClick={()=>setModal('ai-edit')}><WandSparkles size={17}/></button><button title="디자인 도우미" className="icon-btn ed-magic" onClick={()=>setModal('helper')}><Sparkles size={18}/></button></div>
    </div>
    <div className="ed-stage" data-free={free} ref={workspace} onClick={e=>{if(e.target===e.currentTarget)choose('')}}>
     <div className="ed-phone-wrap" style={{zoom}}>
@@ -356,6 +356,7 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
   {item&&<Tryout it={item} p={p} selected={el?.locked?undefined:el} close={close} apply={(e,replace)=>replace?swap(e):add(e)}/>}
   {!!missing&&<Dialog title={(getScene(missing)?.label||'새')+' 화면을 연결할까요?'} close={()=>setMissing('')}><p className="u-sub">아직 프로젝트에 없는 화면이에요. 지금 추가하면 이 자리에서 계속 체험할 수 있어요.</p><div className="u-flex" style={{marginTop:20,justifyContent:'end'}}><button className="btn" onClick={()=>setMissing('')}>닫기</button><button className="btn primary" onClick={()=>{const n=kit(p,missing.slice(4),variantOf(screen),false);commit(insertPage(p,n.screens.find(s=>s.id===missing)!,step+1),'앱 화면 연결 · '+getScene(missing)?.label);page(missing);setMissing('')}}>추가하고 이동</button></div></Dialog>}
   {modal==='helper'&&<Suggestions p={p} screen={screen} el={el} commit={commit} close={close} notify={notify}/>}
+  {modal==='ai-edit'&&<ScopedEdit p={p} surface="app" owner={screen.id} selected={sel} commit={commit} copy={copyProject} close={close}/>}
   {modal==='swap'&&!item&&<Dialog title="다른 UI로 교체" close={close} width={520}><div className="ed-picker ed-swap"><Picker {...pickerProps} replace add={e=>swap(e)} hover={hover}/></div></Dialog>}
   {modal==='warn'&&askSwap&&<Dialog title="버튼 형태가 바뀌어요" close={close}><p>이 UI에는 기존 버튼 문구가 표시되지 않을 수 있어요. 연결한 동작은 유지합니다.</p><button className="btn primary" style={{marginTop:16}} onClick={()=>swap(askSwap,true)}>교체하기</button></Dialog>}
   {modal==='history'&&<Dialog title="변경 기록" close={close}>{p.history.length?p.history.slice().reverse().map((v,i)=><p className="u-row" key={i}>{v}</p>):<p>아직 변경한 내용이 없어요.</p>}</Dialog>}
@@ -365,16 +366,15 @@ export default function Editor({p,commit,screen,page,sel,select,canUndo,canRedo,
   </Dialog>}
   {modal==='screen'&&<Dialog title="새 화면 추가" close={close}><form className="u-flex" onSubmit={e=>{e.preventDefault();const s={id:uid(),roles:screen.roles,name:pageName.trim(),elements:[]};commit(insertPage(p,s,sequence.length),'화면 추가');page(s.id);setPanel('canvas');close()}}><input className="u-field" placeholder="화면 이름" autoFocus value={pageName} onChange={e=>setPageName(e.target.value)} maxLength={25}/><button disabled={!pageName.trim()} className="btn primary">추가</button></form></Dialog>}
   {modal==='pages'&&<Dialog title="화면 비교" close={close} width={1100}><div className="ed-multiple">{p.screens.map(s=><div key={s.id}><div inert><Phone p={p} screen={s}/></div><button className="btn" onClick={()=>{screenChange(s.id);close()}}>{s.name} 편집</button></div>)}</div></Dialog>}
-  {modal==='compare'&&<Dialog title={comparing.join()===dates.join()?'날짜 선택 방식 비교':'UI 나란히 비교'} close={close} width={Math.min(1350,compareItems.length*310+70)}><p>{p.name} · 같은 조건에서 각 방식을 직접 눌러 보세요.</p><div className="ed-candidates">{compareItems.map(it=><Candidate key={it.id} it={it} p={p} put={(e,b)=>{close();if(dates.includes(e.type)){const next=screen.elements.slice();const pos=next.findIndex(x=>x.action==='request');next.splice(pos<0?next.length:pos,0,e);commit({...p,booking:b,screens:p.screens.map(s=>s.id===screen.id?{...s,elements:next}:s)},e.label+' 배치');choose(e.id);play(false);notify('비교한 일정과 함께 추가했어요')}else add(e)}}/>)}</div></Dialog>}
+  {modal==='compare'&&<CompareStudio p={p} screen={screen} close={close} drafts={compareItems.map(it=>{
+   const candidate={...makeEl(p,it),id:'comparison-slot'}
+   const elements=screen.elements.slice(),pos=elements.findIndex(e=>e.action==='request')
+   if(isPopup(it.id)){
+    const trigger=buttons.find(e=>!e.locked)
+    if(trigger)elements[elements.indexOf(trigger)]={...trigger,overlay:overlayFor(candidate)}
+    else elements.push({...popupButton(candidate),id:'comparison-slot'})
+   }else elements.splice(pos<0?elements.length:pos,0,candidate)
+   return {id:it.id,name:it.name,reason:reason(p,it)+' 참고 · '+it.con,project:{...p,screens:p.screens.map(s=>s.id===screen.id?{...s,elements}:s)}}
+  })} apply={next=>{commit(next,'비교한 UI 최종 선택 · '+screen.name);play(false);choose('');close();notify('최종 선택을 적용했어요.')}}/>}
  </main>
-}
-function Candidate({p,it,put}:{p:Project,it:Pattern,put:(e:El,b:{date:string;time:string})=>void}){
- const el=makeEl(p,it)
- const [booking,setBooking]=useState(p.booking||{date:'12월 18일',time:'14:00'})
- const [round,setRound]=useState(0)
- return <section><header><b>{it.name}</b><button className="icon-btn" title="조건 초기화" onClick={()=>{setBooking(p.booking||{date:'12월 18일',time:'14:00'});setRound(round+1)}}><History size={16}/></button></header>
-  <div className="ed-candidate" key={round}>{it.id.startsWith('pro-')?<Extra p={p} el={el} booking={booking} onBooking={setBooking}/>:<Demo id={it.id} variant={p.design.shape} showcase/>}</div>
-  {dates.includes(it.id)&&<b>{p.name} · {booking.date} · {booking.time}</b>}
-  <p>{reason(p,it)}</p><small>참고 · {it.con}</small><button className="btn primary" onClick={()=>put(el,booking)}><Plus size={16}/>여기에 넣기</button>
- </section>
 }

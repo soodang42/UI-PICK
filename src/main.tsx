@@ -226,7 +226,7 @@ function App(){
  }
  const commit=(edited:Project,reason:string,ranked=false)=>{
   const now=Date.now()
-  const same=reason===last.current.reason&&now-last.current.at<550&&/색상|입력|크기|속성|글꼴|여백|위치|수치/.test(reason)
+  const same=reason===last.current.reason&&now-last.current.at<550&&!/^(AI|비교|조합)/.test(reason)&&/색상|입력|크기|속성|글꼴|여백|위치|수치/.test(reason)
   if(!same){undo.current=[...undo.current.slice(-59),p];redo.current=[]}
   last.current={reason,at:now}
   const changed=JSON.stringify([edited.rules,edited.screens,edited.roles,edited.web])!==JSON.stringify([p.rules,p.screens,p.roles,p.web])
@@ -409,8 +409,8 @@ function App(){
    }}/>}
    {view==='library'&&<Library project={p} replacing={replacing?.pattern} onApply={place} onApplyMany={placeMany} onCompare={()=>go('compare')} favorites={fav} onFavorite={toggleFav}/>}
    {view==='compare'&&<Compare project={p} onBack={()=>go('library')} onApply={applyCancel}/>}
-   {view==='editor'&&webActive&&<WebEditor p={p} commit={commit} go={go} focusSection={focusSection} notify={notify} canUndo={canUndo} canRedo={canRedo} revert={revert}/>}
-   {view==='editor'&&!webActive&&<Editor pending={pending?.el} clearPending={()=>setPending(undefined)} p={p} commit={pending?.ranked?(next,reason)=>commit(next,reason,true):commit} screen={current} page={page} sel={sel} select={setSel} canUndo={canUndo} canRedo={canRedo} revert={revert} favorites={fav} toggleFav={toggleFav} notify={notify} go={go}/>}
+   {view==='editor'&&webActive&&<WebEditor p={p} commit={commit} copyProject={next=>open(next)} go={go} focusSection={focusSection} notify={notify} canUndo={canUndo} canRedo={canRedo} revert={revert}/>}
+   {view==='editor'&&!webActive&&<Editor pending={pending?.el} clearPending={()=>setPending(undefined)} p={p} copyProject={next=>open(next)} commit={pending?.ranked?(next,reason)=>commit(next,reason,true):commit} screen={current} page={page} sel={sel} select={setSel} canUndo={canUndo} canRedo={canRedo} revert={revert} favorites={fav} toggleFav={toggleFav} notify={notify} go={go}/>}
    {view==='simulation'&&<Simulation project={p} commit={commit} onLocate={(sid,eid)=>{page(sid);setSel(eid);back()}} onSample={()=>sample('pet',true)}/>}
    {view==='export'&&<Export project={p} onBack={()=>go(exportFrom)}/>}
   </div>
