@@ -1,0 +1,2147 @@
+{
+  "labels": "AI-provisional",
+  "sklearn": "1.10.0",
+  "pairs": 225,
+  "counts": {
+    "1": 88,
+    "0": 91,
+    "2": 46
+  },
+  "summary": {
+    "lexical": {
+      "total": 45,
+      "top1": 27,
+      "top3": 40,
+      "ndcg3": 0.73777
+    },
+    "target_first": {
+      "total": 45,
+      "top1": 33,
+      "top3": 43,
+      "ndcg3": 0.80345
+    },
+    "logistic": {
+      "total": 45,
+      "top1": 35,
+      "top3": 42,
+      "ndcg3": 0.81398
+    }
+  },
+  "projects": [
+    {
+      "fold": 1,
+      "project": "train-15-pool",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "pro-wizard",
+          "date-picker",
+          "pro-dates",
+          "pro-month",
+          "pro-week"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.6291344046077069
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "pro-wizard",
+          "date-picker",
+          "pro-dates",
+          "pro-month",
+          "pro-week"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.6291344046077069
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "date-picker",
+          "pro-wizard",
+          "pro-dates",
+          "pro-month",
+          "pro-week"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7660098612910087
+        ]
+      }
+    },
+    {
+      "fold": 1,
+      "project": "train-17-ceramics",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "pro-magazine",
+          "pro-gallery",
+          "pro-thumbnails",
+          "grid",
+          "list"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "pro-magazine",
+          "pro-gallery",
+          "pro-thumbnails",
+          "grid",
+          "list"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-magazine",
+          "pro-thumbnails",
+          "pro-gallery",
+          "grid",
+          "list"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      }
+    },
+    {
+      "fold": 1,
+      "project": "train-19-furniture",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "progress-bar",
+          "skeleton",
+          "spinner",
+          "waiting-queue",
+          "pro-steps"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "progress-bar",
+          "skeleton",
+          "spinner",
+          "waiting-queue",
+          "pro-steps"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "progress-bar",
+          "pro-steps",
+          "skeleton",
+          "spinner",
+          "waiting-queue"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      }
+    },
+    {
+      "fold": 1,
+      "project": "train-25-fitness",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "speed-dial",
+          "loading-button",
+          "floating-action-button",
+          "primary-button",
+          "split-button"
+        ],
+        "metrics": [
+          0,
+          0,
+          0.15273311123869335
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "primary-button",
+          "speed-dial",
+          "loading-button",
+          "floating-action-button",
+          "split-button"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "primary-button",
+          "speed-dial",
+          "split-button",
+          "floating-action-button",
+          "loading-button"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      }
+    },
+    {
+      "fold": 1,
+      "project": "train-28-postcard",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "flip-card",
+          "accordion",
+          "card",
+          "pro-postcard",
+          "pro-profile"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "flip-card",
+          "accordion",
+          "card",
+          "pro-postcard",
+          "pro-profile"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "flip-card",
+          "card",
+          "pro-postcard",
+          "accordion",
+          "pro-profile"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      }
+    },
+    {
+      "fold": 1,
+      "project": "train-30-astronomy",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "pro-bridge",
+          "sidebar",
+          "bottom-navigation",
+          "drawer",
+          "pro-dock"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "pro-bridge",
+          "sidebar",
+          "bottom-navigation",
+          "drawer",
+          "pro-dock"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-bridge",
+          "sidebar",
+          "drawer",
+          "bottom-navigation",
+          "pro-dock"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7262287617954056
+        ]
+      }
+    },
+    {
+      "fold": 1,
+      "project": "trial-04-contest",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "split-button",
+          "primary-button",
+          "speed-dial",
+          "loading-button",
+          "floating-action-button"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.52129602861432
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "primary-button",
+          "split-button",
+          "speed-dial",
+          "loading-button",
+          "floating-action-button"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8262346571285599
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "primary-button",
+          "split-button",
+          "speed-dial",
+          "floating-action-button",
+          "loading-button"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8262346571285599
+        ]
+      }
+    },
+    {
+      "fold": 1,
+      "project": "trial-12-clouds",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "grid",
+          "pro-gallery",
+          "pro-thumbnails",
+          "pro-magazine",
+          "list"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.8213137146137828
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "grid",
+          "pro-gallery",
+          "pro-thumbnails",
+          "pro-magazine",
+          "list"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.8213137146137828
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-gallery",
+          "pro-thumbnails",
+          "grid",
+          "pro-magazine",
+          "list"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      }
+    },
+    {
+      "fold": 1,
+      "project": "trial-14-aquarium",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "speed-dial",
+          "floating-action-button",
+          "split-button",
+          "primary-button",
+          "loading-button"
+        ],
+        "metrics": [
+          0,
+          0,
+          0.15273311123869335
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "primary-button",
+          "speed-dial",
+          "floating-action-button",
+          "split-button",
+          "loading-button"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "primary-button",
+          "speed-dial",
+          "split-button",
+          "floating-action-button",
+          "loading-button"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7262287617954056
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "project": "train-06-orchard",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "toast",
+          "inline-notice",
+          "success-state",
+          "snackbar",
+          "top-banner"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.878961873034099
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "toast",
+          "inline-notice",
+          "success-state",
+          "snackbar",
+          "top-banner"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.878961873034099
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "toast",
+          "inline-notice",
+          "success-state",
+          "snackbar",
+          "top-banner"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.878961873034099
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "project": "train-10-library",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "snackbar",
+          "top-banner",
+          "inline-notice",
+          "success-state",
+          "toast"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.9639404333166532
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "snackbar",
+          "top-banner",
+          "inline-notice",
+          "success-state",
+          "toast"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.9639404333166532
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "snackbar",
+          "toast",
+          "inline-notice",
+          "top-banner",
+          "success-state"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.9639404333166532
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "project": "train-12-recycling",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "accordion",
+          "pro-postcard",
+          "pro-profile",
+          "flip-card",
+          "card"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7262287617954056
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "accordion",
+          "pro-postcard",
+          "pro-profile",
+          "flip-card",
+          "card"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7262287617954056
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-postcard",
+          "accordion",
+          "pro-profile",
+          "flip-card",
+          "card"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.45819933371607996
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "project": "train-16-appliance",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "bottom-navigation",
+          "sidebar",
+          "drawer",
+          "pro-bridge",
+          "pro-dock"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7262287617954056
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "bottom-navigation",
+          "sidebar",
+          "drawer",
+          "pro-bridge",
+          "pro-dock"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7262287617954056
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "bottom-navigation",
+          "sidebar",
+          "drawer",
+          "pro-bridge",
+          "pro-dock"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7262287617954056
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "project": "trial-02-lunch",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "spinner",
+          "pro-steps",
+          "waiting-queue",
+          "progress-bar",
+          "skeleton"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.5792374606819809
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "spinner",
+          "pro-steps",
+          "waiting-queue",
+          "progress-bar",
+          "skeleton"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.5792374606819809
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "spinner",
+          "progress-bar",
+          "pro-steps",
+          "waiting-queue",
+          "skeleton"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.5158474921363962
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "project": "trial-07-science",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "pro-ticket",
+          "pro-postcard",
+          "accordion",
+          "card",
+          "flip-card"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8262346571285599
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "pro-ticket",
+          "pro-postcard",
+          "accordion",
+          "card",
+          "flip-card"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8262346571285599
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-ticket",
+          "flip-card",
+          "card",
+          "pro-postcard",
+          "accordion"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.9639404333166532
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "project": "trial-08-translator",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "action-sheet",
+          "bottom-sheet",
+          "expanding-sheet",
+          "searchable-sheet",
+          "multi-select-sheet"
+        ],
+        "metrics": [
+          0,
+          0,
+          0.27377123820459426
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "action-sheet",
+          "bottom-sheet",
+          "expanding-sheet",
+          "searchable-sheet",
+          "multi-select-sheet"
+        ],
+        "metrics": [
+          0,
+          0,
+          0.27377123820459426
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "action-sheet",
+          "bottom-sheet",
+          "expanding-sheet",
+          "multi-select-sheet",
+          "searchable-sheet"
+        ],
+        "metrics": [
+          0,
+          0,
+          0.27377123820459426
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "project": "trial-11-tailor",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "sidebar",
+          "bottom-navigation",
+          "pro-bridge",
+          "drawer",
+          "pro-dock"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.5792374606819809
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "bottom-navigation",
+          "sidebar",
+          "pro-bridge",
+          "drawer",
+          "pro-dock"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "bottom-navigation",
+          "sidebar",
+          "drawer",
+          "pro-bridge",
+          "pro-dock"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7262287617954056
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "project": "trial-13-scores",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "success-state",
+          "snackbar",
+          "toast",
+          "inline-notice",
+          "top-banner"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.5158474921363962
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "success-state",
+          "snackbar",
+          "toast",
+          "inline-notice",
+          "top-banner"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.5158474921363962
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "success-state",
+          "snackbar",
+          "toast",
+          "inline-notice",
+          "top-banner"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.5158474921363962
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "project": "train-02-parcel",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "bottom-sheet",
+          "expanding-sheet",
+          "action-sheet",
+          "searchable-sheet",
+          "multi-select-sheet"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "bottom-sheet",
+          "expanding-sheet",
+          "action-sheet",
+          "searchable-sheet",
+          "multi-select-sheet"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "bottom-sheet",
+          "expanding-sheet",
+          "action-sheet",
+          "searchable-sheet",
+          "multi-select-sheet"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "project": "train-08-water",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "progress-bar",
+          "pro-steps",
+          "skeleton",
+          "waiting-queue",
+          "spinner"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "progress-bar",
+          "pro-steps",
+          "skeleton",
+          "waiting-queue",
+          "spinner"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-steps",
+          "progress-bar",
+          "spinner",
+          "skeleton",
+          "waiting-queue"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.7967075809905066
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "project": "train-09-hotel",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "pro-month",
+          "date-picker",
+          "pro-week",
+          "pro-dates",
+          "pro-wizard"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "pro-month",
+          "date-picker",
+          "pro-week",
+          "pro-dates",
+          "pro-wizard"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-month",
+          "date-picker",
+          "pro-wizard",
+          "pro-dates",
+          "pro-week"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "project": "train-11-plant",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "spinner",
+          "pro-steps",
+          "progress-bar",
+          "skeleton",
+          "waiting-queue"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "spinner",
+          "pro-steps",
+          "progress-bar",
+          "skeleton",
+          "waiting-queue"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "spinner",
+          "progress-bar",
+          "pro-steps",
+          "skeleton",
+          "waiting-queue"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "project": "train-18-parking",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "pro-ticket",
+          "card",
+          "pro-postcard",
+          "flip-card",
+          "accordion"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "pro-ticket",
+          "card",
+          "pro-postcard",
+          "flip-card",
+          "accordion"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-ticket",
+          "card",
+          "pro-postcard",
+          "flip-card",
+          "accordion"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "project": "train-26-farm",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "spinner",
+          "pro-steps",
+          "waiting-queue",
+          "progress-bar",
+          "skeleton"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.5792374606819809
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "spinner",
+          "pro-steps",
+          "waiting-queue",
+          "progress-bar",
+          "skeleton"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.5792374606819809
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-steps",
+          "spinner",
+          "waiting-queue",
+          "progress-bar",
+          "skeleton"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "project": "trial-03-trails",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "pro-map-list",
+          "grid",
+          "pro-gallery",
+          "list",
+          "pro-thumbnails"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7262287617954056
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "pro-map-list",
+          "grid",
+          "pro-gallery",
+          "list",
+          "pro-thumbnails"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7262287617954056
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-map-list",
+          "list",
+          "grid",
+          "pro-gallery",
+          "pro-thumbnails"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.878961873034099
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "project": "trial-06-shops",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "drawer",
+          "bottom-navigation",
+          "sidebar",
+          "pro-bridge",
+          "pro-dock"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.6885288809404666
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "drawer",
+          "bottom-navigation",
+          "sidebar",
+          "pro-bridge",
+          "pro-dock"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.6885288809404666
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "sidebar",
+          "bottom-navigation",
+          "drawer",
+          "pro-bridge",
+          "pro-dock"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.9639404333166532
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "project": "trial-15-school",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "pro-postcard",
+          "accordion",
+          "card",
+          "pro-profile",
+          "flip-card"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.52129602861432
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "pro-postcard",
+          "accordion",
+          "card",
+          "pro-profile",
+          "flip-card"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.52129602861432
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-postcard",
+          "card",
+          "pro-profile",
+          "accordion",
+          "flip-card"
+        ],
+        "metrics": [
+          0,
+          0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "project": "train-01-bakery",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "date-picker",
+          "pro-dates",
+          "pro-wizard",
+          "pro-month",
+          "pro-week"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.7002755876478819
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "date-picker",
+          "pro-dates",
+          "pro-wizard",
+          "pro-month",
+          "pro-week"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.7002755876478819
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "date-picker",
+          "pro-dates",
+          "pro-month",
+          "pro-wizard",
+          "pro-week"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.8213137146137828
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "project": "train-05-lecture",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "split-button",
+          "loading-button",
+          "floating-action-button",
+          "primary-button",
+          "speed-dial"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.52129602861432
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "loading-button",
+          "split-button",
+          "floating-action-button",
+          "primary-button",
+          "speed-dial"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8262346571285599
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "loading-button",
+          "split-button",
+          "primary-button",
+          "floating-action-button",
+          "speed-dial"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.9639404333166532
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "project": "train-14-recipe",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "multi-select-sheet",
+          "expanding-sheet",
+          "action-sheet",
+          "searchable-sheet",
+          "bottom-sheet"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.878961873034099
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "multi-select-sheet",
+          "expanding-sheet",
+          "action-sheet",
+          "searchable-sheet",
+          "bottom-sheet"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.878961873034099
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "multi-select-sheet",
+          "action-sheet",
+          "expanding-sheet",
+          "searchable-sheet",
+          "bottom-sheet"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "project": "train-20-customs",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "expanding-sheet",
+          "multi-select-sheet",
+          "searchable-sheet",
+          "action-sheet",
+          "bottom-sheet"
+        ],
+        "metrics": [
+          0,
+          0,
+          0.3631143808977028
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "expanding-sheet",
+          "multi-select-sheet",
+          "searchable-sheet",
+          "action-sheet",
+          "bottom-sheet"
+        ],
+        "metrics": [
+          0,
+          0,
+          0.3631143808977028
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "multi-select-sheet",
+          "expanding-sheet",
+          "searchable-sheet",
+          "action-sheet",
+          "bottom-sheet"
+        ],
+        "metrics": [
+          0,
+          0,
+          0.27377123820459426
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "project": "train-21-quiz",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "primary-button",
+          "split-button",
+          "floating-action-button",
+          "loading-button",
+          "speed-dial"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "primary-button",
+          "split-button",
+          "floating-action-button",
+          "loading-button",
+          "speed-dial"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "primary-button",
+          "split-button",
+          "floating-action-button",
+          "speed-dial",
+          "loading-button"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "project": "train-24-podcast",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "drawer",
+          "sidebar",
+          "pro-bridge",
+          "pro-dock",
+          "bottom-navigation"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "drawer",
+          "sidebar",
+          "pro-bridge",
+          "pro-dock",
+          "bottom-navigation"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "drawer",
+          "sidebar",
+          "pro-bridge",
+          "pro-dock",
+          "bottom-navigation"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "project": "train-27-textile",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "grid",
+          "pro-thumbnails",
+          "pro-gallery",
+          "list",
+          "pro-magazine"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "grid",
+          "pro-thumbnails",
+          "pro-gallery",
+          "list",
+          "pro-magazine"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "grid",
+          "pro-thumbnails",
+          "pro-magazine",
+          "pro-gallery",
+          "list"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.878961873034099
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "project": "trial-01-workshop",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "date-picker",
+          "pro-month",
+          "pro-dates",
+          "pro-wizard",
+          "pro-week"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.7579237460681981
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "date-picker",
+          "pro-month",
+          "pro-dates",
+          "pro-wizard",
+          "pro-week"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.7579237460681981
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "date-picker",
+          "pro-month",
+          "pro-dates",
+          "pro-wizard",
+          "pro-week"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.7579237460681981
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "project": "trial-05-repair",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "success-state",
+          "toast",
+          "top-banner",
+          "snackbar",
+          "inline-notice"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8262346571285599
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "success-state",
+          "toast",
+          "top-banner",
+          "snackbar",
+          "inline-notice"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8262346571285599
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "success-state",
+          "toast",
+          "top-banner",
+          "snackbar",
+          "inline-notice"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8262346571285599
+        ]
+      }
+    },
+    {
+      "fold": 5,
+      "project": "train-03-gallery",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "pro-products",
+          "list",
+          "pro-gallery",
+          "pro-thumbnails",
+          "grid"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "pro-products",
+          "list",
+          "pro-gallery",
+          "pro-thumbnails",
+          "grid"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-products",
+          "pro-gallery",
+          "list",
+          "grid",
+          "pro-thumbnails"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      }
+    },
+    {
+      "fold": 5,
+      "project": "train-04-fleet",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "sidebar",
+          "drawer",
+          "bottom-navigation",
+          "pro-bridge",
+          "pro-dock"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7262287617954056
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "sidebar",
+          "drawer",
+          "bottom-navigation",
+          "pro-bridge",
+          "pro-dock"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7262287617954056
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "sidebar",
+          "drawer",
+          "bottom-navigation",
+          "pro-bridge",
+          "pro-dock"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.7262287617954056
+        ]
+      }
+    },
+    {
+      "fold": 5,
+      "project": "train-07-theatre",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "pro-profile",
+          "pro-ticket",
+          "card",
+          "flip-card",
+          "accordion"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "pro-profile",
+          "pro-ticket",
+          "card",
+          "flip-card",
+          "accordion"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-profile",
+          "card",
+          "accordion",
+          "flip-card",
+          "pro-ticket"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      }
+    },
+    {
+      "fold": 5,
+      "project": "train-13-volunteer",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "split-button",
+          "primary-button",
+          "loading-button",
+          "floating-action-button",
+          "speed-dial"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.878961873034099
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "split-button",
+          "primary-button",
+          "loading-button",
+          "floating-action-button",
+          "speed-dial"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.878961873034099
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "split-button",
+          "primary-button",
+          "loading-button",
+          "speed-dial",
+          "floating-action-button"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.878961873034099
+        ]
+      }
+    },
+    {
+      "fold": 5,
+      "project": "train-22-laundry",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "list",
+          "pro-gallery",
+          "grid",
+          "pro-thumbnails",
+          "pro-magazine"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8262346571285599
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "list",
+          "pro-gallery",
+          "grid",
+          "pro-thumbnails",
+          "pro-magazine"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8262346571285599
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "list",
+          "grid",
+          "pro-gallery",
+          "pro-magazine",
+          "pro-thumbnails"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8262346571285599
+        ]
+      }
+    },
+    {
+      "fold": 5,
+      "project": "train-23-flower",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "toast",
+          "success-state",
+          "snackbar",
+          "inline-notice",
+          "top-banner"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "toast",
+          "success-state",
+          "snackbar",
+          "inline-notice",
+          "top-banner"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8472668887613066
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "toast",
+          "inline-notice",
+          "success-state",
+          "top-banner",
+          "snackbar"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.878961873034099
+        ]
+      }
+    },
+    {
+      "fold": 5,
+      "project": "train-29-concert",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "snackbar",
+          "toast",
+          "inline-notice",
+          "success-state",
+          "top-banner"
+        ],
+        "metrics": [
+          0,
+          0,
+          0.13770577618809332
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "top-banner",
+          "snackbar",
+          "toast",
+          "inline-notice",
+          "success-state"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.8262346571285599
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "top-banner",
+          "inline-notice",
+          "toast",
+          "success-state",
+          "snackbar"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      }
+    },
+    {
+      "fold": 5,
+      "project": "trial-09-cinema",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "pro-month",
+          "date-picker",
+          "pro-dates",
+          "pro-wizard",
+          "pro-week"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.878961873034099
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "pro-month",
+          "date-picker",
+          "pro-dates",
+          "pro-wizard",
+          "pro-week"
+        ],
+        "metrics": [
+          1,
+          1,
+          0.878961873034099
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "pro-month",
+          "date-picker",
+          "pro-week",
+          "pro-dates",
+          "pro-wizard"
+        ],
+        "metrics": [
+          1,
+          1,
+          1.0
+        ]
+      }
+    },
+    {
+      "fold": 5,
+      "project": "trial-10-journal",
+      "eligible": true,
+      "lexical": {
+        "ranking": [
+          "split-button",
+          "floating-action-button",
+          "primary-button",
+          "loading-button",
+          "speed-dial"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.6051906348295047
+        ]
+      },
+      "target_first": {
+        "ranking": [
+          "split-button",
+          "floating-action-button",
+          "primary-button",
+          "loading-button",
+          "speed-dial"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.6051906348295047
+        ]
+      },
+      "logistic": {
+        "ranking": [
+          "split-button",
+          "primary-button",
+          "speed-dial",
+          "floating-action-button",
+          "loading-button"
+        ],
+        "metrics": [
+          0,
+          1,
+          0.7002755876478819
+        ]
+      }
+    }
+  ]
+}
