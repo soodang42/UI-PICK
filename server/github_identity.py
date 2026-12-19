@@ -1,4 +1,4 @@
-"""Verify a team login issued by the designated GitHub Actions workflow only."""
+"""Separate GitHub identities for interactive login and scheduled model updates."""
 from http.client import HTTPSConnection
 import json
 import re
@@ -76,7 +76,14 @@ def _key(kid):
 
 
 def verify(token: str, audience: str) -> str | None:
-    """Return an authorized actor ID. The caller supplies the expected audience."""
+    return _check(token, audience, learning=False)
+
+
+def training_run(token: str, audience: str) -> int | None:
+    return _check(token, audience, learning=True)
+
+
+def _check(token, audience, *, learning):
     try:
         if (not isinstance(audience, str) or not audience.strip()
                 or not isinstance(token, str) or len(token) > 16384
@@ -99,16 +106,27 @@ def verify(token: str, audience: str) -> str | None:
             options={"strict_aud": True, "require": ["iss", "sub", "aud", "exp", "nbf", "iat"],
                      "verify_exp": True, "verify_nbf": True, "verify_iat": True},
         )
+        expected = _REQUIRED
+        if learning:
+            if claims.get("event_name") not in ("workflow_dispatch", "schedule"):
+                return None
+            expected = dict(_REQUIRED, event_name=claims["event_name"],
+                            workflow_ref=f"{_REPO}/.github/workflows/design-learning.yml@{_REF}")
         if (claims["iss"] != _ISSUER or claims["aud"] != audience or claims["sub"] not in _SUBJECTS
                 or any(type(claims[k]) is not int for k in ("iat", "nbf", "exp"))
-                or any(claims.get(k) != v for k, v in _REQUIRED.items())
+                or any(claims.get(k) != v for k, v in expected.items())
                 or str(claims.get("repository_id")) != "1500436699"
                 or str(claims.get("repository_owner_id")) != "221828961"
                 or claims.get("repository_owner", "soodang42") != "soodang42"
-                or claims.get("job_workflow_ref", _WORKFLOW) != _WORKFLOW):
+                or claims.get("job_workflow_ref", expected["workflow_ref"]) != expected["workflow_ref"]):
             return None
         actor = str(claims.get("actor_id"))
-        return actor if actor in _ACTORS else None
+        if actor not in _ACTORS:
+            return None
+        if learning:
+            run = str(claims.get("run_id", ""))
+            return int(run) if re.fullmatch("[1-9][0-9]{0,17}", run) else None
+        return actor
     except Exception:
         # Invalid assertions, missing optional dependencies and provider failures deny login.
         return None

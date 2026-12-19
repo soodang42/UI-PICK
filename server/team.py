@@ -20,6 +20,8 @@ from starlette.concurrency import run_in_threadpool
 from .api import build_api
 from .team_access import Bindings, Pairing
 from .keys import OPENAI
+from .design_learning import CURRENT
+from .learning_store import HostedLearning, PostgresHistory, STATE, PUBLISH
 from .service import Service
 from .team_budget import TeamBudget, initialize
 
@@ -64,7 +66,7 @@ async def _code(request):
         return b""
 
 
-def team_app(host, envelopes, session_secret, ledger, *, transport=None, bindings=None):
+def team_app(host, envelopes, session_secret, ledger, *, transport=None, bindings=None, learning=None):
     if (not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", host)
             or len(session_secret) < 32 or not isinstance(envelopes, list)
             or not 1 <= len(envelopes) <= 3 or not all(
@@ -108,6 +110,8 @@ def team_app(host, envelopes, session_secret, ledger, *, transport=None, binding
         method = request.method
         if method == "GET" and path == "/healthz":
             return Response("ok", media_type="text/plain")
+        if learning and method == "POST" and path in (STATE, PUBLISH):
+            return await learning.handle(request, origin)
         if pair and method == "GET" and path == "/team/github/status":
             return pair.status(request, issue)
         if pair and method == "POST" and path == "/team/github/approve":
@@ -147,9 +151,11 @@ def team_app(host, envelopes, session_secret, ledger, *, transport=None, binding
         if not provider:
             return form() if path == "/" else JSONResponse({"error": "login"}, 401)
         token = current.set(provider)
+        version = CURRENT.set(learning.current if learning else None)
         try:
             return await call_next(request)
         finally:
+            CURRENT.reset(version)
             current.reset(token)
 
     @app.middleware("http")
@@ -179,4 +185,5 @@ def create_team():
         raise RuntimeError("Invalid team settings") from None
     return team_app(config["RENDER_EXTERNAL_HOSTNAME"], sealed,
                     config["UIPICK_SESSION_SECRET"], ledger,
-                    bindings=Bindings(dsn) if dsn and len(sealed) == 3 else None)
+                    bindings=Bindings(dsn) if dsn and len(sealed) == 3 else None,
+                    learning=HostedLearning(PostgresHistory(dsn)) if dsn else None)

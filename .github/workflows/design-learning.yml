@@ -1,0 +1,76 @@
+name: UI PICK 디자인 자동 학습
+on:
+  schedule:
+    - cron: '0 1 * * *' # 10:00 Asia/Seoul
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: ui-pick-design-learning
+  cancel-in-progress: false
+jobs:
+  learn:
+    if: >-
+      github.repository == 'soodang42/UI-PICK' &&
+      github.ref == 'refs/heads/main' &&
+      (github.actor_id == '221828961' || github.actor_id == '250484973' || github.actor_id == '244237103')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: 학습과 검증 규칙 테스트
+        id: checks
+        run: >-
+          python3 -B -m unittest server.tests.test_open_layout server.tests.test_open_palette
+          server.tests.test_discover_designs server.tests.test_daily_design
+      - name: 공개 구성과 배색 학습 및 팀 작업실 반영 확인
+        run: |
+          python3 -B training/daily_design.py --output "$RUNNER_TEMP/results"
+      - name: 이전 자료 목록 불러오기
+        if: always() && steps.checks.outcome == 'success' && !cancelled()
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .local/discovery/manifest.json
+          key: ui-pick-sources-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ui-pick-sources-v1-
+      - name: 새 디자인 자료 검색
+        if: always() && steps.checks.outcome == 'success' && !cancelled()
+        run: |
+          mkdir -p "$RUNNER_TEMP/results"
+          manifest=.local/discovery/manifest.json
+          status=0
+          timeout 80s python3 -B training/discover_designs.py --previous "$manifest" \
+            --manifest "$RUNNER_TEMP/results/manifest.json" \
+            --summary "$RUNNER_TEMP/results/discovery.md" || status=$?
+          if [[ -f "$RUNNER_TEMP/results/manifest.json" ]]; then
+            mkdir -p .local/discovery
+            cp "$RUNNER_TEMP/results/manifest.json" "$manifest"
+          fi
+          exit "$status"
+      - name: 실행 요약
+        if: always()
+        run: |
+          for report in training discovery; do
+            file="$RUNNER_TEMP/results/$report.md"
+            if [[ -f "$file" ]]; then
+              cat "$file" >> "$GITHUB_STEP_SUMMARY"
+              echo >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+      - name: 수치 모델과 출처 목록 보관
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: design-study-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/results/models.json
+            ${{ runner.temp }}/results/manifest.json
+            ${{ runner.temp }}/results/training.md
+            ${{ runner.temp }}/results/discovery.md

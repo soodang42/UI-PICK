@@ -68,6 +68,20 @@ class IdentityTests(unittest.TestCase):
         self.connection.return_value.request.assert_called_once_with(
             "GET", "/.well-known/jwks", headers={"Accept": "application/json"})
 
+    def test_training_cannot_log_in_and_login_cannot_deploy(self):
+        learning = "soodang42/UI-PICK/.github/workflows/design-learning.yml@refs/heads/main"
+        self.assertIsNone(identity.training_run(self.make(run_id="123"), self.audience))
+        for event in ("schedule", "workflow_dispatch"):
+            token = self.make(workflow_ref=learning, run_id="123", event_name=event)
+            self.assertIsNone(identity.verify(token, self.audience))
+            self.assertEqual(identity.training_run(token, self.audience), 123)
+            self.assertIsNone(identity.training_run(token, "other-model"))
+        for change in (dict(event_name="push"), dict(event_name="pull_request"),
+                       dict(actor_id="3"), dict(ref="refs/heads/lookalike"), dict(run_id="0")):
+            claims = dict(workflow_ref=learning, run_id="123")
+            claims.update(change)
+            self.assertIsNone(identity.training_run(self.make(**claims), self.audience))
+
     def test_missing_claims(self):
         for name in set(self.claims)-{"repository_owner"}:
             with self.subTest(name=name):

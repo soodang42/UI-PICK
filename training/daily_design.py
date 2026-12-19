@@ -1,0 +1,134 @@
+"""Refresh numerical models on GitHub. Never pass runner credentials to dataset readers."""
+import argparse
+from http.client import HTTPSConnection
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from urllib.parse import urlencode, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from server.design_learning import SOURCES, bundled, changes, digest, encode, valid
+
+ORIGIN = "https://ui-pick-team-xx56.onrender.com"
+STATE = "/team/learning/state"
+PUBLISH = "/team/learning/publish"
+
+
+def request(url, bearer, payload=None):
+    target = urlsplit(url)
+    if target.scheme != "https" or not target.hostname or target.username or target.fragment:
+        raise ValueError("HTTPS required")
+    client = HTTPSConnection(target.hostname, target.port, timeout=74 if payload == b"{}" else 15)
+    try:
+        headers = {"Authorization": "Bearer " + bearer, "Accept": "application/json"}
+        if payload is not None:
+            headers["Content-Type"] = "application/json"
+        client.request("GET" if payload is None else "POST",
+                       target.path + ("?" + target.query if target.query else ""), body=payload, headers=headers)
+        with client.getresponse() as response:
+            if response.status != 200:
+                # Do not echo the response body, credentials or URL to the runner.
+                print("GitHub identity" if payload is None else "Team service", "HTTP", response.status)
+                raise RuntimeError("Request failed")
+            body = response.read(65537)
+            if len(body) > 65536:
+                raise ValueError("Excessive packet")
+            return json.loads(body)
+    finally:
+        client.close()
+
+
+def exchange(path, packet):
+    if path not in (STATE, PUBLISH):
+        raise ValueError("Unknown destination")
+    raw = encode(packet)
+    url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+    audience = ORIGIN + path + "/" + digest(packet)
+    token = request(url + ("&" if "?" in url else "?") + urlencode({"audience": audience}),
+                    os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])["value"]
+    return request(ORIGIN + path, token, raw)
+
+
+def refresh(name, previous):
+    # Fresh working files per source. No code or packages from the data providers are run.
+    with TemporaryDirectory() as tmp:
+        old = Path(tmp) / "old.json"
+        old.write_bytes(encode(previous))
+        out = Path(tmp) / "next.json"
+        env = {key: os.environ[key] for key in ("PATH","SYSTEMROOT","TMPDIR","TMP","TEMP","LANG")
+               if key in os.environ}
+        subprocess.run([sys.executable, "-B", "-X", "utf8", str(ROOT / f"training/open_{name}.py"),
+                        "--latest", "--previous", str(old), "--output", str(out)], cwd=ROOT,
+                       check=True, timeout=42, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL)
+        return json.loads(out.read_bytes())
+
+
+def state():
+    snapshot = exchange(STATE, {})
+    models = snapshot["models"]
+    if not valid(models) or snapshot["revision"] != digest(models):
+        raise ValueError("Invalid server state")
+    return models
+
+
+def run(output):
+    output.mkdir(parents=True, exist_ok=True)
+    lines = ["## UI PICK 디자인 학습", ""]
+    failed = False
+    try:
+        previous = state()
+        connected = True
+    except Exception as exc:
+        previous = bundled()
+        failed = True
+        connected = False
+        lines.append("작업실 상태를 읽지 못해 저장소의 기본 모델로만 검증했어요. 서버 반영은 건너뛰었어요.")
+        print("Read state failed", type(exc).__name__)
+    proposed = dict(previous)
+    for name in SOURCES:
+        label = {"layout": "화면 구성", "palette": "배색"}[name]
+        try:
+            candidate = refresh(name, previous[name])
+            changes(previous, {**previous, name: candidate})
+            proposed[name] = candidate
+            action = "개선 확인" if previous[name] != candidate else "새로 확인된 개선 없음"
+        except Exception as exc:
+            action = "확인 실패, 기존 모델 유지"
+            print(name, "source check failed", type(exc).__name__)
+            failed = True
+        lines.append(f"- {label} · {action}")
+    updated = changes(previous, proposed)
+    if connected:
+        try:
+            result = exchange(PUBLISH, {"previous":digest(previous), "models":proposed})
+            if (result.get("updated") != updated or result.get("revision") != digest(proposed)
+                    or state() != proposed):
+                raise ValueError("Readback mismatch")
+            names = {"layout":"화면 구성","palette":"배색"}
+            action = "자동 반영 · " + ", ".join(names[x] for x in updated) if updated else "기존 모델 유지"
+            lines.append(f"- 팀 작업실 저장 및 재조회 성공 · {action}")
+        except Exception as exc:
+            print("Publish verification failed", type(exc).__name__)
+            lines.append("- 작업실 반영 확인 실패. 아래 결과는 이번에 검증한 후보 기준이에요.")
+            failed = True
+    layout, colors = proposed["layout"], proposed["palette"]["metrics"]
+    lines += ["", f'구성 예제 {layout["samples"]}개 · 개선된 범주 {layout["evaluation"]["wins"]}개',
+              f'배색 테마 {colors["themes"]}개 · 평가용 {colors["heldout"]}개 · 예측 오차 {colors["rmse"]:.5f}',
+              "", "검증 결과 식별자 " + digest(proposed)[:12],
+              "", "이 수치는 구성 요소와 배색의 예측 결과예요. 사람의 만족도는 별도 평가가 필요해요.", ""]
+    (output / "models.json").write_bytes(encode(proposed))
+    report = "\n".join(lines)
+    (output / "training.md").write_text(report, encoding="utf8")
+    print(report)
+    return int(failed)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    sys.exit(run(parser.parse_args().output))
