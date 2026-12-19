@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {existsSync,readFileSync} from 'node:fs'
 import {test} from 'node:test'
-import {visualFeatures,webAppeal} from '../src/composed/webAppeal'
+import {visualFeatures,webAppeal,webDetails} from '../src/composed/webAppeal'
+import {emptyPreference,nomination} from '../src/composed/taste'
 import model from '../src/composed/web-appeal.json' with {type:'json'}
 
 function frame(width:number,height:number,rgb:(i:number)=>number) {
@@ -39,10 +40,42 @@ test('empty and transparent thumbnails do not get a preference score',()=>{
   assert.equal(webAppeal(blank),null)
 })
 
+test('web composition descriptors match Python without changing the mobile vector',()=>{
+  const img=frame(160,100,i=>(i*73+((i*31)>>7))%256)
+  const detail=webDetails(img)
+  assert.equal(detail.length,107)
+  // Match Python floor(v*1e7+.50001) at exact half units despite accumulation order.
+  assert.equal(createHash('sha256').update(detail.map(v=>Math.floor(v*1e7+.50001)).join(',')).digest('hex'),
+    'adbe47f9a709bd2fc3143b55f324078898e39ba6bbd9bd68cc60dfbc01912a3a')
+  const mobile=frame(96,160,i=>i%255)
+  assert.equal(visualFeatures(mobile).length,68)
+  assert.equal(webAppeal(mobile),null)
+})
+
+test('first visit can use web ranking before any hearts, without forced tie breaks',()=>{
+  const samples=[3,11,29,67].map(step=>{
+    const img=frame(160,100,i=>(i*step)%255)
+    return {base:webAppeal(img),features:visualFeatures(img)}
+  })
+  const profile=emptyPreference()
+  const byScore=samples.sort((a,b)=>b.base!-a.base!)
+  const high=byScore[0],low=byScore.at(-1)!
+  assert.equal(nomination([high,high],profile),null)
+  assert.deepEqual(nomination([low,high],profile),{index:1,personal:false})
+  assert.equal(profile.count,0)
+})
+
 test('trained model clears the acceptance rule on both unseen partitions',()=>{
   const {train,valid,test,total}=model.report
   assert.equal(train+valid.n+test.n,total)
   assert.equal(model.accepted,[valid,test].every(m=>m.spearman>=.2 && m.rmse<m.baseline))
+  assert.equal(model.schema,'web-appeal-v2')
+  assert.equal(model.weights.length,175)
+  for (const split of ['valid','test'] as const){
+    const a=model.report[split],b=model.report.previous[split]
+    assert.equal(a.n,b.n)
+    assert.ok(a.spearman>b.spearman&&a.rmse<b.rmse)
+  }
 })
 
 // The trainer writes only local parity fixtures; no screenshot is packaged with this test.
@@ -54,7 +87,9 @@ if (existsSync(new URL('parity.json',local))) {
     assert.equal(z.length,24)
     for(let n=0;n<z.length;n++){
       const img=frame(160,100,i=>raw[n*48000+i])
-      assert.ok(visualFeatures(img).every((v,i)=>Math.abs(v-features[n][i])<1e-9))
+      const all=[...visualFeatures(img),...webDetails(img)]
+      assert.equal(all.length,features[n].length)
+      assert.ok(all.every((v,i)=>Math.abs(v-features[n][i])<1e-9))
       const pred=webAppeal(img)
       assert.ok(pred!==null && Math.abs(pred-z[n])<1e-9)
     }

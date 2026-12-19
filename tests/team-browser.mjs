@@ -75,7 +75,7 @@ try{
   const session=async()=> (await context.cookies(origin)).filter(c=>c.name==='__Host-uipick')
   async function status(authenticated){
     if(!authenticated){
-      // The script-free login page forbids all fetch calls, even same-origin.
+      // Check denial directly without relying on the login page script.
       const result=local?await proxy.get('/api/status',{headers:{host:'ui-pick-test.local'},maxRedirects:0}):
         await context.request.get(origin+'/api/status',{maxRedirects:0})
       check([401,403].includes(result.status()))
@@ -91,6 +91,8 @@ try{
     check(result===200)
   }
   async function anonymous(){
+    const fallback=page.locator('details#fallback:not([open]) summary')
+    if(await fallback.isVisible())await fallback.click()
     await input.waitFor({state:'visible'})
     check(page.url()===origin+'/'||page.url()===origin+'/team/login')
     check(await form.evaluate(f=>f.method==='post'&&f.enctype==='application/x-www-form-urlencoded'))

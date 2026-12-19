@@ -2,7 +2,8 @@ import model from './mobile-appeal.json'
 
 const classes=['button','image','row','field','text','icon'] as const
 type Kind=typeof classes[number]
-type Box=[Kind,number,number,number,number]
+export type MobileBox=[Kind,number,number,number,number]
+type Box=MobileBox
 const sum=(values:number[])=>values.reduce((a,b)=>a+b,0)
 
 // Exact counterpart of features() in training/mobile_appeal.py, in model.names order.
@@ -35,9 +36,9 @@ function vector(boxes:Box[]){
 }
 
 /** Only geometry enters the vector. No strings, screenshots or SVG paths are read. */
-export function mobileFeatures(node:HTMLElement):number[]{
+export function mobileBoxes(node:HTMLElement):MobileBox[]{
  const frame=node.getBoundingClientRect()
- if(!(frame.width>0&&frame.height>0))return vector([])
+ if(!(frame.width>0&&frame.height>0))return []
  const scroll=node.querySelector('.ph-scroll')
  const clip=scroll?.getBoundingClientRect()
  const boxes=new Map<string,Box>()
@@ -70,7 +71,11 @@ export function mobileFeatures(node:HTMLElement):number[]{
    add('text',range.getBoundingClientRect())
   }
  }
- return vector([...boxes.values()].filter(([kind,...pos])=>kind!=='image'||!boxes.has(['icon',...pos].join(','))))
+ return [...boxes.values()].filter(([kind,...pos])=>kind!=='image'||!boxes.has(['icon',...pos].join(',')))
+}
+
+export function mobileFeatures(node:HTMLElement):number[]{
+ return vector(mobileBoxes(node))
 }
 
 export function mobileAppeal(node:HTMLElement):number|null{

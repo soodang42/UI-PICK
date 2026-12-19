@@ -7,6 +7,7 @@ import {Dialog} from '../Home'
 import {buildComposition} from './generate'
 import type {Composition,Variant} from './schema'
 import {useAppeal} from './Appeal'
+import {MobileReview} from '../preference/mobileReviewPanel'
 import {hasServer,localLink,teamServer} from '../ai/connection'
 import {Explore} from './Explore'
 import './composer.css'
@@ -84,6 +85,7 @@ export function Choices({p,draft:base,apply,close,revise,note,initialExtra,parti
       <i style={{background:v.accent}}/>{design.variants.length>3?(i+1)+' · ':''}{v.title}{i===active&&<Check size={15}/>}</button>)}</div>
      <span className="cg-tip" style={homePick?{display:'block'}:undefined}>{homePick?'지금은 홈 화면만 체험할 수 있어요. 다른 화면으로 이동하는 버튼은 전체 제작 후에 작동해요.':'화면을 직접 눌러 보세요. 체험 기록은 저장되지 않아요.'}</span>
      {cta(active)}
+     {!web&&<MobileReview key={active}/>}
     </div>
    </div>:<div ref={appeal.grid} className="cg-grid" style={design.variants.length<3?{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,320px),1fr))'}:undefined}>{design.variants.map((v,i)=><article className="cg-option" key={i} style={theme(i)} data-current={i===current} data-appeal={!!appeal.badge(i)}>
     <div className="cg-scene">

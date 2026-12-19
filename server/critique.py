@@ -34,7 +34,20 @@ TASTE = {
     "graphic":"그림 중심","words":"활자 중심","round":"둥근 모서리","square":"각진 윤곽",
     "balanced":"좌우의 시각적 균형","asymmetric":"비대칭 구도",
     "spot":"한곳에 모은 색","wash":"넓게 펼친 색",
-    "top":"위쪽에 모인 디테일","bottom":"아래쪽에 모인 디테일"
+    "top":"위쪽에 모인 디테일","bottom":"아래쪽에 모인 디테일",
+    "columns":"나란히 배치","stacked":"세로로 배치",
+    "wide":"넓은 영역","compact":"작게 나눈 영역",
+    "display":"큰 제목","modest":"작은 제목",
+    "heavy":"두꺼운 글자","fine":"가는 글자",
+    "scale":"크기 차이가 큰 글자","steady":"고른 글자 크기",
+    "center":"가운데 정렬","start":"왼쪽 정렬",
+    "stretch":"넓은 버튼","fit":"작은 버튼",
+    "pill":"둥근 버튼","boxy":"각진 버튼",
+    "filled":"채운 버튼","outline":"가벼운 버튼",
+    "thick":"굵은 아이콘","slim":"가는 아이콘",
+    "solid":"면 아이콘","line":"선 아이콘",
+    "caption":"글자가 있는 메뉴","symbol":"아이콘 메뉴",
+    "float":"떠 있는 메뉴","flush":"화면에 붙은 메뉴"
 }
 
 

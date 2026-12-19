@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-github="__TEAM_GITHUB__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -37,6 +37,45 @@
  button:hover svg{transform:translateX(3px)}
  button:active{background:#103bd5}
  button:focus-visible{outline:3px solid #162c77;outline-offset:4px}
+ [hidden],html:not([data-github="1"]) .github,[data-github="1"] .code-intro{display:none}
+ details:not([open]) form{display:none}
+ html:not([data-github="1"]) summary{display:none}
+ .github>p{margin:11px 0 26px;text-wrap:balance}
+ .github button svg{width:20px}
+ button:disabled{opacity:.7;pointer-events:none}
+ summary{display:flex;align-items:center;justify-content:center;gap:7px;padding:13px 2px;color:#425574;font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+ summary::-webkit-details-marker{display:none}
+ summary svg{width:15px}
+ details[open] summary svg{transform:rotate(180deg)}
+ summary:hover{color:#204ddb}
+ summary:focus-visible,.github a:focus-visible{outline:3px solid #204ddb;outline-offset:3px;border-radius:10px}
+ [data-github="1"] details{margin-top:8px}
+ [data-github="1"] details form{margin:6px 0 22px}
+ [data-github="1"] .privacy{margin-top:10px;padding-top:17px}
+ #pair{margin-top:18px}
+ .number-card{padding:15px 17px;background:#f2f6ff;border:1px solid #e2eaff;border-radius:15px}
+ .number-card b,.digits{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+ .number-card b{font-size:13px;color:#34518b}
+ .digits{margin-top:6px}
+ .digits button{margin:0;width:auto;min-height:38px;padding:4px 12px;border-radius:10px;gap:5px;font-size:13px;background:white;color:#204cc9;box-shadow:0 1px 5px #23478d1a}
+ .digits button:hover{background:#e3edff}
+ .digits button svg{width:15px}
+ #challenge{font:700 clamp(17px,2.9vw,23px)/1.4 ui-monospace,Consolas,monospace;letter-spacing:.045em;user-select:all;cursor:text}
+ #remaining{font-variant-numeric:tabular-nums}
+ .protect,#manual:not(:empty){font-size:13px;margin:10px 2px 0}
+ #manual{font-weight:650;color:#143fbd}
+ .github ol{counter-reset:stage;margin:16px 0;padding:0;list-style:none}
+ .github li{position:relative;font-size:14px;line-height:1.6;margin:9px 0;padding-left:30px;color:#465571}
+ .github li:before{counter-increment:stage;content:counter(stage);position:absolute;left:0;top:1px;font:700 12px/21px sans-serif;text-align:center;width:21px;background:#eff4ff;border-radius:50%;color:#2454e6}
+ .github strong{color:#15233f}
+ .github a{display:flex;justify-content:center;align-items:center;gap:8px;background:#17213a;color:white;text-decoration:none;border-radius:13px;font-weight:700;font-size:15px;min-height:50px}
+ .github a:hover{background:#2d3b5b}
+ .github a svg{width:17px}
+ #state:not(:empty){font-size:13px;margin:12px 0 0;text-align:center;color:#2b519d}
+ #state[data-error="1"]{color:#ad2540;text-align:left}
+ [data-mode="pairing"] section{padding-block:clamp(30px,4vw,50px)}
+ [data-mode="pairing"] h1{font-size:clamp(25px,3vw,30px)}
+ [data-mode="pairing"] .intro{display:none}
  .privacy{border-top:1px solid #e8edf6;margin-top:32px;padding-top:22px;font-size:13px;display:flex;align-items:flex-start;gap:9px}
  .privacy svg{width:18px;color:#64738d;flex:none;margin-top:1px}
  @media(max-width:740px){
@@ -48,6 +87,12 @@
   section{padding:clamp(28px,7vw,40px) clamp(21px,6vw,32px)}
   h1{font-size:27px}
   h1+p{margin:9px 0 25px;font-size:14px}
+  .github>p{font-size:14px;margin-bottom:22px}
+  [data-mode="pairing"] aside{height:70px}
+  [data-mode="pairing"] .art{width:37%;right:8px}
+  [data-mode="pairing"] section{padding-block:22px}
+  #challenge{font-size:clamp(17px,5vw,22px)}
+  .number-card{padding:12px}
   .privacy{margin-top:25px;padding-top:17px}
  }
  @media(max-width:360px){body{padding:10px}.art{right:-7px}input::placeholder{font-size:13px}}
@@ -107,7 +152,39 @@
  </aside>
  <section aria-labelledby="headline">
   <h1 id="headline">팀 작업실에 들어가기</h1>
-  <p>팀에서 받은 접속 코드를 붙여 넣어 주세요.</p>
+  <p class="code-intro">팀에서 받은 접속 코드를 붙여 넣어 주세요.</p>
+  <div class="github" hidden>
+   <p class="intro">UI PICK 저장소에 초대받은 GitHub 계정으로 이 기기를 인증해 주세요.</p>
+   <button id="begin" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M6 8v8m12-8q0 7-9 7H6"/></svg>
+    <span>GitHub로 들어가기</span>
+   </button>
+   <div id="pair" hidden>
+    <div class="number-card">
+     <b>작업실 인증 번호 <span id="remaining" role="timer"></span></b>
+     <div class="digits">
+      <code id="challenge" tabindex="0"></code>
+      <button type="button" id="copy" aria-label="작업실 인증 번호 복사">
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></svg>
+       <span>복사</span>
+      </button>
+     </div>
+     <p id="manual" role="status"></p>
+    </div>
+    <p class="protect">이 창에 표시된 번호만 사용하세요. 다른 사람이 보낸 번호는 입력하지 말고, 내 번호도 공유하지 마세요.</p>
+    <ol>
+     <li>번호를 복사하고 아래 버튼으로 GitHub를 열어 <strong>Run workflow</strong>를 눌러요.</li>
+     <li>브랜치는 <strong>main</strong>으로 두고 <strong>작업실 인증 번호</strong>에 붙여 넣은 뒤 <strong>Run workflow</strong>를 눌러요.</li>
+     <li>이 탭을 열어 두세요. 인증되면 여기에서 작업실이 자동으로 열려요.</li>
+    </ol>
+    <a href="https://github.com/soodang42/UI-PICK/actions/workflows/team-login.yml" target="_blank" rel="noopener noreferrer">GitHub에서 인증하기
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+    </a>
+   </div>
+   <div id="state" role="status"></div>
+  </div>
+  <details id="fallback" <!--OPEN_CODE-->>
+  <summary>접속 코드로 들어가기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary>
   <form action="/team/login" method="post">
    <label for="code">내 접속 코드</label>
    <div class="field">
@@ -117,11 +194,134 @@
    <p id="error" class="error" aria-live="polite"><!--LOGIN_ERROR--></p>
    <button type="submit">작업실 열기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
   </form>
+  </details>
   <p class="privacy">
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C9 4 6 5 3.5 5.5V11c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5.5C18 5 15 4 12 2Z"/><path d="M8 12L11 15L16 9"/></svg>
    프로젝트는 이 브라우저에 저장돼요. 공용 기기에서는 개인 브라우저 프로필을 사용해 주세요.
   </p>
  </section>
 </main>
+<script nonce="__TEAM_NONCE__">
+(()=>{
+ const byId=id=>document.getElementById(id)
+ const fallback=byId('fallback')
+ if(document.documentElement.dataset.github!=='1'){
+  fallback.open=true
+  return
+ }
+ document.querySelector('.github').hidden=false
+ const begin=byId('begin'), pair=byId('pair'), digits=byId('challenge')
+ const copy=byId('copy'), manual=byId('manual'), state=byId('state')
+ let until=0, clock=0, timer=0, pending=null
+ function message(text,error=false){
+  state.textContent=text
+  state.dataset.error=error?'1':'0'
+ }
+ function clear(){
+  clearInterval(clock)
+  clearTimeout(timer)
+  until=0
+  if(pending)pending.abort()
+  pending=null
+  pair.hidden=true
+  digits.textContent=''
+  manual.textContent=''
+  delete document.documentElement.dataset.mode
+ }
+ function retry(text){
+  clear()
+  message(text,true)
+  begin.hidden=false
+  begin.disabled=false
+  begin.querySelector('span').textContent='다시 시도'
+ }
+ function tick(){
+  const seconds=Math.ceil((until-Date.now())/1000)
+  if(seconds<=0){
+   retry('인증 시간이 끝났어요. 새 번호로 다시 시도해 주세요.')
+   return false
+  }
+  byId('remaining').textContent=Math.floor(seconds/60)+'분 '+String(seconds%60).padStart(2,'0')+'초 남음'
+  return true
+ }
+ async function request(start){
+  const controller=new AbortController()
+  pending=controller
+  const timeout=setTimeout(()=>controller.abort(),15000)
+  try{
+   const result=await fetch(start?'/team/github/start':'/team/github/status',{
+    method:start?'POST':'GET',credentials:'same-origin',mode:'same-origin',cache:'no-store',
+    redirect:'error',signal:controller.signal
+   })
+   if(!result.ok)throw Error()
+   return await result.json()
+  }finally{
+   clearTimeout(timeout)
+   if(pending===controller)pending=null
+  }
+ }
+ async function poll(){
+  if(!until||!tick())return
+  const session=until
+  try{
+   const {status}=await request(false)
+   if(session!==until)return
+   if(status==='approved'){
+    clear()
+    message('인증됐어요. 작업실을 열고 있어요.')
+    location.replace('/')
+   }else if(status==='expired'){
+    retry('인증 번호가 만료됐어요. 새 번호를 받아 주세요.')
+   }else if(status==='pending'){
+    timer=setTimeout(poll,3000)
+   }else throw Error()
+  }catch{
+   if(session===until)retry('인증 상태를 확인하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.')
+  }
+ }
+ begin.addEventListener('click',async()=>{
+  if(begin.disabled)return
+  begin.disabled=true
+  fallback.open=false
+  message('이 창에서 쓸 번호를 준비하고 있어요.')
+  try{
+   const {challenge,expires}=await request(true)
+   if(typeof challenge!=='string'||!/^[0-9A-Z]{12}$/.test(challenge)||
+      !Number.isInteger(expires)||expires<1||expires>300)throw Error()
+   digits.textContent=challenge
+   until=Date.now()+expires*1000
+   tick()
+   clock=setInterval(tick,1000)
+   document.documentElement.dataset.mode='pairing'
+   pair.hidden=false
+   begin.hidden=true
+   message('GitHub 인증을 기다리고 있어요.')
+   copy.focus()
+   timer=setTimeout(poll,3000)
+  }catch{
+   retry('인증 번호를 받지 못했어요. 연결을 확인한 뒤 잠시 후 다시 시도해 주세요.')
+  }
+ })
+ copy.addEventListener('click',async()=>{
+  if(!until||!tick())return
+  const session=until
+  try{
+   await navigator.clipboard.writeText(digits.textContent)
+   if(session===until)manual.textContent='복사했어요. GitHub에서 인증해 주세요.'
+  }catch{
+   if(session!==until)return
+   manual.textContent='자동 복사가 안 돼요. 선택한 번호를 직접 복사해 주세요.'
+   digits.focus()
+   const range=document.createRange()
+   range.selectNodeContents(digits)
+   const selection=window.getSelection()
+   selection.removeAllRanges()
+   selection.addRange(range)
+  }
+ })
+ window.addEventListener('pagehide',clear)
+ window.addEventListener('pageshow',event=>{if(event.persisted)location.replace('/')})
+})()
+</script>
 </body>
 </html>

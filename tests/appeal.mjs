@@ -23,14 +23,27 @@ const words={
   '풍부한 정보':'rich','여유로운 화면':'quiet','그림 중심':'graphic','활자 중심':'words',
   '둥근 모서리':'round','각진 윤곽':'square',
   '좌우 균형':'balanced','비대칭 구도':'asymmetric','한곳에 모은 색':'spot','넓게 펼친 색':'wash',
-  '위쪽에 모인 디테일':'top','아래쪽에 모인 디테일':'bottom'
+  '위쪽에 모인 디테일':'top','아래쪽에 모인 디테일':'bottom',
+  '나란히 배치':'columns','세로로 배치':'stacked',
+  '넓은 영역':'wide','작게 나눈 영역':'compact',
+  '큰 제목':'display','작은 제목':'modest',
+  '두꺼운 글자':'heavy','가는 글자':'fine',
+  '크기 차이가 큰 글자':'scale','고른 글자 크기':'steady',
+  '가운데 정렬':'center','왼쪽 정렬':'start',
+  '넓은 버튼':'stretch','작은 버튼':'fit',
+  '둥근 버튼':'pill','각진 버튼':'boxy',
+  '채운 버튼':'filled','가벼운 버튼':'outline',
+  '굵은 아이콘':'thick','가는 아이콘':'slim',
+  '면 아이콘':'solid','선 아이콘':'line',
+  '글자가 있는 메뉴':'caption','아이콘 메뉴':'symbol',
+  '떠 있는 메뉴':'float','화면에 붙은 메뉴':'flush'
 }
 
 function makeDesign(plan,{direction,offset,batch}){
   const {items,...style}=designs[direction]
   const pages=plan.screens.slice(offset,offset+batch).map(({name})=>({name,blocks:[{
     kind:'layout',span:'full',label:style.title+' '+name,
-    items:['0|text|'+name+'|size=23',...items,'0|button|이동|target='+(name==='홈'?'녹음':'홈')]
+    items:['0|text|'+name+'|size='+(direction===1?31:20),...items,'0|button|이동|target='+(name==='홈'?'녹음':'홈')]
   }]}))
   return {name:plan.name,variants:[{...style,font:'sans',reason:style.title+'에서 시작',pages}]}
 }
@@ -135,6 +148,21 @@ async function run(browser,width,surface){
     const changed=await vote(1)
     assert.notDeepEqual(first.weights,changed.weights)
     assert.equal(changed.share,false)
+    const chips=options.locator('.ap-why button')
+    assert.deepEqual(await chips.allTextContents(),['전체','구성','글자','버튼','아이콘/메뉴','색감'])
+    await click(chips.nth(2))
+    const type=await stored()
+    assert.equal(type.count,1)
+    assert.equal(type.weights.length,web?91:162)
+    assert.ok(type.weights.some(v=>v!==0))
+    assert.ok(type.weights.every((v,i)=>!v||i>=12&&i<=15))
+    await click(chips.nth(5))
+    const focused=await stored()
+    assert.equal(focused.count,1)
+    assert.ok(focused.weights.some(v=>v!==0))
+    assert.ok(focused.weights.every((v,i)=>!v||[0,1,2,3,8].includes(i)))
+    await click(chips.nth(0))
+    assert.deepEqual(await stored(),changed)
     await click(hearts.nth(1))
     assert.equal(await stored(),null)
     assert.equal(await hearts.nth(1).getAttribute('aria-pressed'),'false')

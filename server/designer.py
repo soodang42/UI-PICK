@@ -6,6 +6,7 @@ import re
 
 HCB = json.loads(Path(__file__).with_suffix(".json").read_text(encoding="utf8"))
 FDB = json.loads(Path(__file__).with_name("brief_rank.json").read_text(encoding="utf8"))
+ELEMENTS = json.loads(Path(__file__).with_name("designer_elements.json").read_text(encoding="utf8"))
 # Purely editorial wording. Evidence determines the priorities and treatment statistics.
 REVIEW = {
     "layout_and_composition": "정보의 크기와 위치만 봐도 읽을 순서가 드러나게 한다.",
@@ -69,6 +70,28 @@ def index(req):
     return max(len(req.avoid),3) if req.explore else (req.direction or 0)
 
 
+def element_hints(v):
+    """Translate supported service-level contrasts only. Never copy desktop sizes."""
+    domain=next((name for name,shape in POOL if shape is v),None)
+    profiles=ELEMENTS["profiles"]
+    if domain not in profiles or len(profiles)!=2:
+        return []
+    here=profiles[domain]
+    other=next(p for key,p in profiles.items() if key!=domain)
+    def supported(group):
+        return (ELEMENTS["evaluation"][group]["accepted"] and group in here and group in other)
+    hints=[]
+    if supported("layout"):
+        hints.append("반복 항목의 이름과 수치, 조작부가 같은 기준선에서 읽히도록 정렬"
+                     if here["layout"]["aligned"]>other["layout"]["aligned"] else
+                     "제목과 설명은 한 묶음으로, 대표 소재와 보조 문구는 각기 다른 축으로 구성")
+    if supported("surfaces"):
+        hints.append("관련 조작부를 기능별로 묶고 떠야 하는 면에만 깊이 부여"
+                     if here["surfaces"]["panels"]>other["surfaces"]["panels"] else
+                     "카드로 잘게 나누지 말고 큰 면 위에 소재와 문구를 연결해 평면적으로 구성")
+    return hints
+
+
 def describe(v):
     # No colors, source identity, raw judgments or copied examples.
     emphasis=("그림의 실루엣이 화면을 이끌고 제목은 그림의 빈 면에 호응" if v["artArea"]>.4
@@ -78,7 +101,8 @@ def describe(v):
     return " · ".join([emphasis,
            "시각 중심을 한쪽으로 치우치게" if v["asymmetry"]>.03 else "균형 잡힌 시각 중심",
            "형태의 윤곽을 또렷하게" if v["radius"]<7 else "모서리와 면을 부드럽게",
-           "과감한 명암 분할" if v["contrast"]>.12 else "차분한 바탕에 작은 강조점"])
+           "과감한 명암 분할" if v["contrast"]>.12 else "차분한 바탕에 작은 강조점",
+           *element_hints(v)])
 
 
 def advise(data,req):

@@ -1,0 +1,90 @@
+{
+  "selected": 49,
+  "products": 13,
+  "evaluation": {
+    "heading": {
+      "products": 13,
+      "accepted": false,
+      "pooled": 0.025894,
+      "conditioned": 0.02186,
+      "wins": 9,
+      "lower": -0.002725
+    },
+    "type": {
+      "products": 13,
+      "accepted": false,
+      "pooled": 0.01553,
+      "conditioned": 0.015139,
+      "wins": 8,
+      "lower": -0.002643
+    },
+    "layout": {
+      "products": 13,
+      "accepted": true,
+      "pooled": 0.033272,
+      "conditioned": 0.020557,
+      "wins": 8,
+      "lower": 0.004916
+    },
+    "controls": {
+      "products": 13,
+      "accepted": false,
+      "pooled": 0.077597,
+      "conditioned": 0.084426,
+      "wins": 5,
+      "lower": -0.014102
+    },
+    "symbols": {
+      "products": 3,
+      "accepted": false
+    },
+    "surfaces": {
+      "products": 13,
+      "accepted": true,
+      "pooled": 0.03386,
+      "conditioned": 0.027356,
+      "wins": 10,
+      "lower": 0.00117
+    }
+  },
+  "profiles": {
+    "Desktop App": {
+      "layout": {
+        "centered": 0.2575,
+        "aligned": 0.5792
+      },
+      "surfaces": {
+        "panels": 6.8429,
+        "panelRound": 8.0762,
+        "elevated": 0.3006
+      }
+    },
+    "Landing Pages": {
+      "layout": {
+        "centered": 0.3006,
+        "aligned": 0.2522
+      },
+      "surfaces": {
+        "panels": 3.05,
+        "panelRound": 5.2667,
+        "elevated": 0.0389
+      }
+    }
+  },
+  "baseline": {
+    "accuracy": 0.51657,
+    "service_mean": 0.51099,
+    "log_loss": 0.70831,
+    "services_above_chance": 8,
+    "accepted": false,
+    "n": 543
+  },
+  "extended": {
+    "accuracy": 0.57182,
+    "service_mean": 0.57103,
+    "log_loss": 0.71876,
+    "services_above_chance": 10,
+    "accepted": false,
+    "n": 543
+  }
+}

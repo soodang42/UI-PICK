@@ -94,11 +94,142 @@ export function visualFeatures(img: ImageData): number[] {
   ]
 }
 
+/** 107 extra features measured only on canonical 160 × 100 web previews.
+ * Leave visualFeatures() unchanged so existing mobile and taste profiles match.
+ */
+export function webDetails(img: ImageData): number[] {
+  const {data,width:w,height:h}=img, n=w*h
+  if(w!==160 || h!==100 || data.length!==4*n)return []
+  const l=new Int32Array(n), c=new Int32Array(n), edge=new Int32Array(n)
+  const dx=new Int32Array(n), dy=new Int32Array(n), flip=new Int32Array(n)
+  let total=0
+  for(let i=0;i<n;i++){
+    const a=data[4*i+3]
+    const r=255-Math.round((255-data[4*i])*a/255)
+    const g=255-Math.round((255-data[4*i+1])*a/255)
+    const b=255-Math.round((255-data[4*i+2])*a/255)
+    l[i]=3*r+6*g+b
+    c[i]=Math.max(r,g,b)-Math.min(r,g,b)
+    dx[i]=i%w ? l[i]-l[i-1] : 0
+    dy[i]=i>=w ? l[i]-l[i-w] : 0
+    edge[i]=Math.max(Math.abs(dx[i]), Math.abs(dy[i]))
+    flip[i]=Math.max(-dx[i]*(dx[i-1]||0), -dy[i]*(dy[i-w]||0))
+    total+=Math.abs(dx[i])+Math.abs(dy[i])
+  }
+
+  const features:number[]=[]
+  for(const threshold of [30,100,225]){
+    let joint=0, clean=0, reversals=0
+    for(let i=0;i<n;i++){
+      const minor=Math.min(Math.abs(dx[i]),Math.abs(dy[i]))
+      if(minor>threshold)joint++
+      if(edge[i]>threshold && minor<=8)clean++
+      if(flip[i]>threshold**2)reversals++
+    }
+    features.push(joint/n,clean/n,reversals/n)
+  }
+  for(const size of [2,4,10]){
+    const rows=h/size, cols=w/size, blocks=new Float64Array(cols*rows)
+    for(let i=0;i<n;i++)blocks[Math.floor(i/(size*w))*cols+Math.floor(i%w/size)]+=l[i]
+    let hor=0,ver=0
+    for(let i=0;i<blocks.length;i++){
+      blocks[i]/=size*size
+      if(i%cols)hor+=Math.abs(blocks[i]-blocks[i-1])
+      if(i>=cols)ver+=Math.abs(blocks[i]-blocks[i-cols])
+    }
+    hor/=rows*(cols-1)
+    ver/=cols*(rows-1)
+    features.push(hor/2550,ver/2550,profile(blocks).std/2550,(hor+ver)/(1+total/n))
+  }
+
+  // Compare the inner and outer columns, and the top, middle and lower bands.
+  const spread:number[]=[]
+  for(let plane=0;plane<5;plane++){
+    const blocks=new Float64Array(160), sq=new Float64Array(160)
+    const rows=new Float64Array(10), cols=new Float64Array(16)
+    const local=new Float64Array(160),rowStd=new Float64Array(10),colStd=new Float64Array(16)
+    for(let i=0;i<n;i++){
+      const k=Math.floor(i/(10*w))*16+Math.floor(i%w/10)
+      const v=plane===0?l[i]/2550:plane===1?c[i]/255:plane===2?edge[i]/2550:
+        plane===3?Number(edge[i]>=20&&edge[i]<140):Number(flip[i]>10000)
+      blocks[k]+=v
+      sq[k]+=v*v
+    }
+    let mid=0, margins=0, top=0, body=0, bottom=0, localSum=0, flat=0
+    for(let i=0;i<blocks.length;i++){
+      const x=i%16,y=Math.floor(i/16)
+      const estimate=deviation(blocks[i],sq[i],100)
+      const d=estimate<1e-7?0:estimate
+      const v=blocks[i]/100
+      local[i]=d;localSum+=d
+      if(d<.01-1e-10)flat++
+      rowStd[y]+=d/16;colStd[x]+=d/10
+      blocks[i]=v;rows[y]+=v/16;cols[x]+=v/10
+      if(x>=3&&x<13)mid+=v
+      if(x<2||x>=14)margins+=v
+      if(y<2)top+=v
+      else if(y<6)body+=v
+      else bottom+=v
+    }
+    const stats=profile(blocks)
+    features.push(stats.std,stats.max,profile(rows).std,profile(cols).std,
+      mid/100-margins/40,top/32,body/64,bottom/64)
+    if(plane<3){
+      const widths=profile(local)
+      spread.push(localSum/160,widths.std,widths.max,flat/160,profile(colStd).std,profile(rowStd).std)
+    }
+  }
+  // Vertical and horizontal repetition vs uninterrupted contours.
+  for(const vertical of [true,false]){
+    const height=vertical?h:w,width=vertical?w:h
+    const at=(y:number,x:number)=>l[vertical?y*w+x:x*w+y]
+    let sum=0, continuous=0, quiet=0
+    for(let x=0;x<width;x++){
+      let strong=0
+      for(let y=1;y<height;y++){
+        const d=Math.abs(at(y,x)-at(y-1,x))
+        sum+=d
+        if(d>160)strong++
+        if(y%5===0){
+          if(strong===5)continuous++
+          if(strong===0)quiet++
+          strong=0
+        }
+      }
+    }
+    for(const k of [2,4,8]){
+      let dist=0, sharp=0, still=0
+      for(let y=k;y<height;y++)for(let x=0;x<width;x++){
+        const d=Math.abs(at(y,x)-at(y-k,x))
+        dist+=d
+        if(d>180)sharp++
+        if(d<8)still++
+      }
+      const count=(height-k)*width
+      features.push(dist/count/(1+sum/((height-1)*width)),sharp/count,still/count)
+    }
+    const lines=Math.floor((height-1)/5)*width
+    features.push(continuous/lines,quiet/lines)
+  }
+  features.push(...spread)
+  for(const threshold of [5,20,100]){
+    let colored=0, vivid=0
+    for(let i=0;i<n;i++)if(edge[i]<threshold){
+      if(c[i]>20)colored++
+      if(c[i]>100)vivid++
+    }
+    features.push(colored/n,vivid/n)
+  }
+  return features
+}
+
 /** Use 160×100 web thumbnails. Result is in standard deviations of the training scores. */
 export function webAppeal(img: ImageData): number|null {
   if (!model.accepted || !model.scale) return null
   const x=visualFeatures(img)
-  if (x.length!==model.weights.length || x[1]<1e-6) return null
+  if (!x.length || x[1]<1e-6) return null
+  if (model.schema==='web-appeal-v2') x.push(...webDetails(img))
+  if (x.length!==model.weights.length) return null
   let score=model.bias
   for (let i=0; i<x.length; i++) score+=model.weights[i]*x[i]
   for (const tree of model.trees) {

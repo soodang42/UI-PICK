@@ -36,6 +36,32 @@ class DesignerTest(unittest.TestCase):
         with patch.object(designer,"POOL",[]):
             self.assertNotIn("craft",json.loads(prompt(brief())[1]))
 
+    def test_first_use_element_guidance(self):
+        learned=designer.ELEMENTS
+        self.assertFalse(learned["extended"]["accepted"])
+        self.assertEqual(learned["baseline"]["n"],learned["extended"]["n"])
+        phrases={}
+        for domain,v in designer.POOL:
+            group=learned["profiles"][domain]
+            self.assertEqual(set(group),{"layout","surfaces"})
+            for family in group:
+                evidence=learned["evaluation"][family]
+                self.assertTrue(evidence["accepted"])
+                self.assertLess(evidence["conditioned"],.9*evidence["pooled"])
+                self.assertGreater(evidence["wins"],evidence["products"]/2)
+                self.assertGreater(evidence["lower"],0)
+            phrases[domain]=tuple(designer.element_hints(v))
+        self.assertEqual(len(set(phrases.values())),2)
+        req=brief()
+        rendered=json.loads(prompt(req)[1])["craft"]["inspiration"]
+        shape=designer.treatments(req)[designer.index(req)]
+        for hint in designer.element_hints(shape):
+            self.assertIn(hint,rendered)
+        with patch.dict(learned["evaluation"]["layout"],accepted=False):
+            self.assertEqual(len(designer.element_hints(shape)),1)
+            with patch.dict(learned["evaluation"]["surfaces"],accepted=False):
+                self.assertEqual(designer.element_hints(shape),[])
+
     def test_icons_stay_editable_and_automatic(self):
         data,blocks=home()
         blocks[1]["detail"]="撮影하고 저장"

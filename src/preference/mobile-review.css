@@ -1,0 +1,11 @@
+.mobile-review{margin-top:12px;color:var(--text);font-size:13px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.mobile-review summary{display:flex;align-items:center;gap:7px;list-style:none;font-weight:650;cursor:pointer;min-height:40px}
+.mobile-review summary::-webkit-details-marker{display:none}
+.mobile-review summary svg:first-child{color:var(--blue)}
+.mobile-review summary svg:last-child{margin-left:auto}
+.mobile-review[open] summary svg:last-child{transform:rotate(180deg)}
+.mobile-review>div{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.mobile-review small{display:block;font-size:12px;color:var(--muted)}
+.mr-check{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.mr-check svg{flex:none;fill:currentColor;border-radius:6px;padding:3px;border:1px solid var(--line);background:var(--panel)}
+.mr-check strong{display:block;margin-bottom:3px}

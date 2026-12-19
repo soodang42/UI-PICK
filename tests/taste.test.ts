@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {compositionAxes,emptyPreference,learn,nomination,tastes} from '../src/composed/taste'
+import {compositionAxes,emptyPreference,learn,learnChoice,migrate,nomination,tastes} from '../src/composed/taste'
 
 const bright=[.9,.2,.1,.4,.3,.2,.1]
 const dark=[.1,.7,.4,.9,.8,.7,.6]
@@ -42,4 +42,32 @@ test('distinguishes a focal accent, mirrored balance and vertical detail indepen
  x.fill(.1,59);x[32]=.16;x[34]=.65
  const [offset,wash,bottom]=compositionAxes(x)
  assert.ok(balance>offset && spot>wash && top>bottom)
+})
+
+test('focused choices learn only supported visible differences and preserve other weights',()=>{
+ const old={count:3,share:true,weights:Array(23).fill(.08)}
+ const group=[0,1].map(v=>({features:Array(23).fill(v),support:Array(23).fill(true),base:null}))
+ const next=learnChoice(old,group,1,'control')
+ assert.equal(next.count,4)
+ assert.equal(next.share,true)
+ assert.deepEqual(next.weights.map((v,i)=>v!==old.weights[i]?i:-1).filter(i=>i>=0),[16,17,18])
+ assert.equal(tastes(next)[0].key,'stretch')
+ assert.deepEqual(learnChoice(old,group,1,'control'),next)
+ group[0].support.fill(false,16,19)
+ assert.equal(learnChoice(old,group,1,'control'),old)
+ assert.equal(learnChoice(old,group,0,'control'),old)
+ assert.equal(learnChoice(old,group,1,'type').count,4)
+ const symbols=learnChoice(emptyPreference(),group,1,'symbol')
+ assert.deepEqual(nomination(group,symbols),{personal:true,index:1})
+ group[1].support.fill(false,19,23)
+ assert.equal(nomination(group,symbols),null)
+})
+
+test('v1 profiles retain votes, sharing decision, pixel and mobile weights across migration',()=>{
+ for(const web of [true,false])for(const oldLength of [7,10]){
+  const old={count:5,share:web,weights:Array.from({length:oldLength+68+(web?0:71)},(_,i)=>i/100)}
+  const next=migrate(old,web)
+  assert.deepEqual(next,{...old,weights:[...old.weights.slice(0,oldLength),...Array(23-oldLength).fill(0),...old.weights.slice(oldLength)]})
+  assert.equal(migrate(next,web),next)
+ }
 })

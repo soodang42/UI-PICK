@@ -2,6 +2,7 @@
 import base64
 import json
 import os
+import secrets
 import re
 from contextvars import ContextVar
 from pathlib import Path
@@ -14,7 +15,10 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from starlette.concurrency import run_in_threadpool
+
 from .api import build_api
+from .team_access import Bindings, Pairing
 from .keys import OPENAI
 from .service import Service
 from .team_budget import TeamBudget, initialize
@@ -60,7 +64,7 @@ async def _code(request):
         return b""
 
 
-def team_app(host, envelopes, session_secret, ledger, *, transport=None):
+def team_app(host, envelopes, session_secret, ledger, *, transport=None, bindings=None):
     if (not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", host)
             or len(session_secret) < 32 or not isinstance(envelopes, list)
             or not 1 <= len(envelopes) <= 3 or not all(
@@ -72,6 +76,15 @@ def team_app(host, envelopes, session_secret, ledger, *, transport=None):
         return base64.urlsafe_b64encode(HKDF(algorithm=hashes.SHA256(), length=32,
             salt=None, info=purpose + origin.encode()).derive(session_secret.encode()))
     sessions = Fernet(derive(b"ui-pick/session/"))
+    def valid(slot, code):
+        return slot < len(envelopes) and bool(_unlock(code, [envelopes[slot]]))
+
+    pair = Pairing(origin, bindings, derive, valid) if bindings is not None else None
+
+    def issue(response, code):
+        response.set_cookie(COOKIE, sessions.encrypt(code).decode(), max_age=SESSION_SECONDS,
+                            httponly=True, secure=True, samesite="lax", path="/")
+
     current = ContextVar("provider", default=None)
     service = Service(budget=ledger, transport=transport,
                       key_reader=lambda model: current.get() if model == OPENAI else None)
@@ -80,8 +93,14 @@ def team_app(host, envelopes, session_secret, ledger, *, transport=None):
 
     def form(error=False):
         message = "접속 코드를 다시 확인해 주세요." if error else ""
-        return HTMLResponse(login.replace("<!--LOGIN_ERROR-->", message), 401 if error else 200,
+        nonce = secrets.token_urlsafe(24)
+        page = (login.replace("<!--LOGIN_ERROR-->", message)
+                .replace("__TEAM_GITHUB__", "1" if pair else "0")
+                .replace("__TEAM_NONCE__", nonce)
+                .replace("<!--OPEN_CODE-->", "open" if error or not pair else ""))
+        return HTMLResponse(page, 401 if error else 200,
                             headers={"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; "
+                                     f"script-src 'nonce-{nonce}'; connect-src 'self'; "
                                      "img-src data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"})
 
     async def dispatch(request, call_next):
@@ -89,10 +108,16 @@ def team_app(host, envelopes, session_secret, ledger, *, transport=None):
         method = request.method
         if method == "GET" and path == "/healthz":
             return Response("ok", media_type="text/plain")
+        if pair and method == "GET" and path == "/team/github/status":
+            return pair.status(request, issue)
+        if pair and method == "POST" and path == "/team/github/approve":
+            return await pair.approve(request)
         if method == "POST":
             if (headers.getlist("origin") != [origin]
                     or headers.get("sec-fetch-site", "same-origin") != "same-origin"):
                 return JSONResponse({"error": "origin"}, 403)
+            if pair and path == "/team/github/start":
+                return pair.start(request)
             if path in ("/team/login", "/team/logout"):
                 if headers.get("content-type", "").split(";")[0] != "application/x-www-form-urlencoded":
                     return Response(status_code=415)
@@ -103,8 +128,14 @@ def team_app(host, envelopes, session_secret, ledger, *, transport=None):
                     code = await _code(request)
                     if not _unlock(code, envelopes):
                         return form(error=True)
-                    result.set_cookie(COOKIE, sessions.encrypt(code).decode(), max_age=SESSION_SECONDS,
-                                      httponly=True, secure=True, samesite="lax", path="/")
+                    # A server operator can enroll an existing code into its own
+                    # pinned slot. The browser does not submit this header.
+                    if pair and headers.get("x-ui-pick-enroll") == "github":
+                        if not await run_in_threadpool(pair.enroll, code):
+                            return Response(status_code=503)
+                    issue(result, code)
+                if pair:
+                    pair.cancel(request, result)
                 return result
         if (method, path) not in PROTECTED:
             return Response(status_code=404)
@@ -147,4 +178,5 @@ def create_team():
     except ValueError:
         raise RuntimeError("Invalid team settings") from None
     return team_app(config["RENDER_EXTERNAL_HOSTNAME"], sealed,
-                    config["UIPICK_SESSION_SECRET"], ledger)
+                    config["UIPICK_SESSION_SECRET"], ledger,
+                    bindings=Bindings(dsn) if dsn and len(sealed) == 3 else None)
