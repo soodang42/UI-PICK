@@ -253,7 +253,10 @@ function variant(intent:Intent,surface:Surface,i:number):Variant{
  const room=focus?(shared?'같이 공부':'집중실'):video?'라이브룸':topical==='배달'?'오늘의 메뉴':topical==='미션'?'오늘의 도전':topical+' 홈'
  const blocks=layout.map((kind,j)=>{
   const wide=!desktop||nav==='tabs'&&(kind==='camera'||j===0)||j===layout.length-1&&layout.length%2===1
-  return block(kind,wide?'full':'half')
+  const item=block(kind,wide?'full':'half')
+  if(kind==='timer'&&!video)item.look=nav==='bar'?'horizon':nav==='rail'?'orbit':'print'
+  if(kind==='hero')item.look=nav==='tabs'?'bloom':nav==='rail'?'contour':'print'
+  return item
  })
  const pages=groupPages(remaining,intent,i)
  const first:Page={name:room,blocks}
@@ -278,7 +281,7 @@ function variant(intent:Intent,surface:Surface,i:number):Variant{
   tabs:(shared?'참여자 화면을 같은 크기로 배치해요.':'카메라 화면을 넓게 배치해요.')+' '+(timer?'집중 시간도 같은 곳에서 조절해요.':partner+'도 같은 곳에 있어요.'),
   bar:(shared?'친구들과 함께하는 활동':'내 카메라')+' 옆에 '+partner+' 기능을 두어 화면 이동을 줄였어요.'
  }[nav]:leadLabel+'부터 시작해 '+partner+'까지 한 화면에서 이용해요.'
- return {title:title.slice(0,28),reason:reason.slice(0,120),nav,pages:all,...style(text,topic,i)}
+ return {title:title.slice(0,28),reason,nav,pages:all,...style(text,topic,i)}
 }
 export function localComposition(input:string,surface:Surface='app'):Design{
  const intent=parse(input)

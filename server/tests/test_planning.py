@@ -164,7 +164,7 @@ class PlanningTests(unittest.TestCase):
                 ({"pattern": "not-in-catalog"}, "schema"), ({"pattern": "swipe"}, "schema"),
                 ({"role": "root"}, "schema"), ({"title": "관리자 홈"}, "schema"),
                 ({"title": "로그인 화면"}, "schema"), ({"title": "운동  한 날!"}, "repeat"),
-                ({"action": "안"*23}, "schema"), ({"description": "넓"*121}, "schema"),
+                ({"action": "안"*23}, "schema"), ({"description": ""}, "schema"),
                 ({"target": "hidden"}, "schema"), ({"description": "https://example.org"}, "unsafe"),
                 ({"action": "javascript:run()"}, "unsafe"), ({"title": "010-1234-5678"}, "unsafe")]:
             data = sample()
@@ -201,7 +201,7 @@ class PlanningTests(unittest.TestCase):
                 self.assertNotIn(req["text"], json.dumps(budget.report(), ensure_ascii=False))
 
     def test_private(self):
-        for obj in [{"consent": False}, {"text": "010-1234-5678"}, {"text": "가"*6001}, {"file": "anything"}]:
+        for obj in [{"consent": False}, {"text": "가"*6001 + " 010-1234-5678"}, {"text": "   "}, {"file": "anything"}]:
             with self.assertRaises(ValidationError):
                 brief(**obj)
 

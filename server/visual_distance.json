@@ -1,0 +1,67 @@
+{
+  "apps": 199,
+  "previews": 1121,
+  "folds": [
+    {
+      "apps": 40,
+      "previews": 225,
+      "same": 626,
+      "different": 24574,
+      "baseline": 0.711203,
+      "learned": 0.771558
+    },
+    {
+      "apps": 39,
+      "previews": 224,
+      "same": 622,
+      "different": 24354,
+      "baseline": 0.718369,
+      "learned": 0.741973
+    },
+    {
+      "apps": 40,
+      "previews": 224,
+      "same": 620,
+      "different": 24356,
+      "baseline": 0.685714,
+      "learned": 0.747037
+    },
+    {
+      "apps": 40,
+      "previews": 224,
+      "same": 618,
+      "different": 24358,
+      "baseline": 0.742298,
+      "learned": 0.74955
+    },
+    {
+      "apps": 40,
+      "previews": 224,
+      "same": 617,
+      "different": 24359,
+      "baseline": 0.734628,
+      "learned": 0.780419
+    }
+  ],
+  "metric": "ROC AUC",
+  "baseline": 0.718442,
+  "learned": 0.758107,
+  "weights": [
+    0.0,
+    0.25070116,
+    0.0,
+    0.0,
+    0.02684765,
+    0.03479713,
+    0.0,
+    0.35579748,
+    0.08296219,
+    0.08341672,
+    0.04911308,
+    0.02253146,
+    0.03497899,
+    0.05885414,
+    0.0,
+    0.0
+  ]
+}

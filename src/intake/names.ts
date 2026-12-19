@@ -32,8 +32,7 @@ const themes:[RegExp,string[]][]=[
 export function isPhrase(name:string){
  return /같[은이]|처럼|비슷|유사|참고|스타일로|만들|싶|하는|되는|인데|해서|했으면|하는데|해줘|해\s*줘|합니다|해요|습니다|주세요|위한|할 수|하고|이런|하듯|(?:을|를|에서|으로|이랑|와|은|는|과|한테|에게|거나|거든|할|하는|해서)$/.test(name)
 }
-export function nameIdeas(idea:string,aiName?:string){
- const text=idea.slice(0,12000)
+export function nameIdeas(text:string,aiName?:string){
  const choices=themes.find(([re])=>re.test(text))?.[1]??['모아온','한뼘','담아봄']
  const ai=aiName?.trim()
  const usable=ai&&!isPhrase(ai)&&ai.length<=24&&!text.replace(/\s/g,'').includes(ai.replace(/\s/g,''))

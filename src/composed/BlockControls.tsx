@@ -1,7 +1,9 @@
+import {tree} from './FreeLayout'
+import {surface} from './Relief'
 import {useState} from 'react'
 import {Columns2,Plus,RectangleHorizontal,X} from 'lucide-react'
 import type {El} from '../types'
-import {generated,type Block,type Kind} from './schema'
+import {generated,looks,buttons,buttonLooks,type Look,type Block,type Kind} from './schema'
 import './BlockControls.css'
 
 const itemNames:Partial<Record<Kind,string>>={
@@ -54,6 +56,12 @@ export function BlockControls({el,change,web}:Props){
  }
  return <div className="co-ctrl">
    <label>표시할 문구<Entry value={el.label} label={web?'UI 문구':'요소 문구'} max={64} update={label=>set({label},'문구 입력')}/></label>
+   {kind==='button'&&<label>버튼 모양<select value={block.look||''} onChange={e=>set({look:e.target.value as Look||undefined},'버튼 모양 변경')}>
+    <option value="">자동</option>{Object.entries(buttonLooks).map(([key,name])=><option key={key} value={key}>{buttons[name]}</option>)}
+   </select></label>}
+   {['timer','hero','cards'].includes(kind)&&<label>그래픽 스타일<select value={block.look||''} onChange={e=>set({look:e.target.value as Look||undefined},'그래픽 변경')}>
+    <option value="">자동</option>{Object.entries(looks).map(([key,name])=><option key={key} value={key}>{name}</option>)}
+   </select></label>}
    {kind==='illustration'&&<details open><summary>일러스트 색상</summary>
     {items.map((line,i)=>line.split('|').slice(0,2).map((c,j)=>!c.startsWith('#')?null:<input key={i+'-'+j} type="color" aria-label={(i+1)+'번 '+(j?'선':'채움')} value={c} onChange={e=>{
      const parts=line.split('|');parts[j]=e.target.value;edit(i,parts.join('|'))
@@ -62,10 +70,25 @@ export function BlockControls({el,change,web}:Props){
    {kind==='layout'&&<details open><summary>화면 안의 문구와 색상</summary>{items.map((line,i)=>{
     const [level,type,title,attrs]=line.split('|')
     const replace=(text:string,style:string)=>edit(i,[level,type,text.replaceAll('|',' '),style].join('|'))
-    const bg=attrs.match(/(?:^| )bg=(#[a-f0-9]{6})/i)?.[1]
-    return title||bg?<div key={i} className="co-ctrl-item">
+    const swatches=Array.from(attrs.matchAll(/(?:^| )(bg|fg|fill|end|stroke|active)=(#[a-f0-9]{6})/gi))
+    const scene=type==='stage'?tree(items.slice(i).map(s=>String(Math.max(0,+s[0]-Number(level)))+s.slice(1)))[0]:undefined
+    const canProject=scene&&surface(scene.children,scene.attrs.get('bg')||'#ffffff')
+    return title||swatches.length||canProject?<div key={i} className="co-ctrl-item">
      {title&&<Entry value={title} max={Math.max(1,220-line.length+title.length)} label={'세부 문구 '+(i+1)} update={s=>replace(s,attrs)}/>}
-     {bg&&<input aria-label={'세부 배경색 '+(i+1)} type="color" value={bg} onChange={e=>replace(title,attrs.replace('bg='+bg,'bg='+e.target.value))}/>}
+     {['save','set','reset'].includes(type)&&<select aria-label={'버튼 모양 '+(i+1)} value={attrs.match(/(?:^| )form=(\w+)/)?.[1]||''} onChange={e=>{
+      const next=(attrs.replace(/(?:^|\s)form=\S+/g,'')+(e.target.value?' form='+e.target.value:'')).trim()
+      if(next.length+line.length-attrs.length<=220)replace(title,next)
+     }}>
+      <option value="">자동</option>{Object.entries(buttons).filter(([k])=>k!=='arrow').map(([k,s])=><option key={k} value={k}>{s}</option>)}
+     </select>}
+     {canProject&&<select aria-label={'그래픽 표현 '+(i+1)} value={scene.attrs.get('finish')||''} onChange={e=>{
+      const next=attrs.replace(/(?:^|\s)finish=\S+/g,'').trim()+(e.target.value?' finish='+e.target.value:'')
+      if(next.length+line.length-attrs.length<=220)replace(title,next)
+     }}>
+      <option value="">자동 표현</option><option value="relief">곡면</option><option value="flat">원본 선</option>
+      <option value="polar">원형 등고선</option><option value="depth">입체 레이어</option><option value="disc">원형 프레임</option>
+     </select>}
+     {swatches.map(([,field,hex],j)=><input key={j} aria-label={({'bg':'세부 배경색','fg':'글자색','fill':'채움색','end':'끝 색','stroke':'선 색','active':'선택 색'}[field]||field)+' '+(i+1)} type="color" value={hex} onChange={e=>replace(title,attrs.replace(field+'='+hex,field+'='+e.target.value))}/>)}
     </div>:null
    })}</details>}
    {canSplit&&<div className="co-ctrl-span" role="group" aria-label="배치 너비">

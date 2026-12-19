@@ -141,7 +141,7 @@ export function recommendationContext(p:Project,sid:string|undefined){
  return [...constraints,'이 화면의 이전 선택: '+previous.selected,
   '유지: '+previous.keep.map(k=>keepNames[k]).join('·'),
   ...previous.feedback.map(f=>categories[f.category]+': '+f.text),
-  ...previous.trials.filter(t=>t.events.length).map(t=>'체험 '+t.id+': 조작 '+t.events.length+'회')].join('\n').slice(0,1000)
+  ...previous.trials.filter(t=>t.events.length).map(t=>'체험 '+t.id+': 조작 '+t.events.length+'회')].join('\n')
 }
 export function mix(base:Project,sid:string,drafts:Draft[],chosen:Record<string,string>,theme:string):Project{
  const primary=drafts.find(d=>d.id===theme)?.project??base

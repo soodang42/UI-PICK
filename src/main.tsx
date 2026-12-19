@@ -9,7 +9,7 @@ import {validComposition} from './composed/schema'
 import {useAttachments} from './intake/Attachments'
 import {normalizeProject,readBackup,storedProject,startDesign,linkWarnings} from './project/model'
 import type {Surface} from './types'
-import {both,combine,withTargets,sourceFields,originalText,platforms,type OS,type BriefFile} from './intake/model'
+import {both,combine,withTargets,sourceFields,originalText,designBrief,platforms,type OS,type BriefFile} from './intake/model'
 import {useEffect,useMemo,useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {CloudCheck,ChevronDown,Moon,Sun,FolderOpen,Settings2,Layers,CheckCircle2,Plus,PanelsTopLeft,LayoutGrid,Play,FileCode2,ClipboardList,Check,Palette,Undo2,Redo2,ArrowLeft,Smartphone,ChevronRight} from 'lucide-react'
@@ -208,7 +208,7 @@ function App(){
   if(!compare&&location.protocol!=='file:'||compare==='local'){
    const fields=sourceFields(idea,files)
    const base=newDesign(withTargets({...makeProject(fields.idea),...fields},targets),surface)
-   setAutoPlan(!files.length&&Array.from(idea).length<=6000);setDraft(base);setPlanBrief('');setModal(compare==='local'?'local':'compose')
+   setAutoPlan(!files.length);setDraft(base);setPlanBrief('');setModal(compare==='local'?'local':'compose')
    return
   }
   const base=prepare()
@@ -428,9 +428,8 @@ function App(){
   }}/>}
   {modal==='planning'&&<Planner p={draft||p} existing={!draft} close={()=>{setModal('');setDraft(undefined)}} save={(plan,taste,measured,generate)=>{
     if(draft&&generate){
-      const confirmed=plan.items.filter(it=>it.status==='confirmed'&&it.source!=='file').map(it=>it.text)
-      const brief=[originalText(draft),...(!draft.attachments?.length?confirmed:[]),taste?'스타일 '+[taste.color,taste.font,taste.structure,'모서리 '+taste.radius,'간격 '+taste.spacing,taste.motion].join(', '):''].filter(Boolean)
-      setAutoPlan(false);setPlanBrief([...new Set(brief)].join('\n'));setModal('compose');return
+      const style=taste?'스타일 '+[taste.color,taste.font,taste.structure,'모서리 '+taste.radius,'간격 '+taste.spacing,taste.motion].join(', '):''
+      setAutoPlan(false);setPlanBrief(designBrief(draft,plan.items,style));setModal('compose');return
     }
     if(draft&&prefersComposition(draft.idea)){setModal('local');return}
     const built=draft?newPlan(draft,plan):replan(p,plan)

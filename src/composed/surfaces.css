@@ -9,15 +9,11 @@
 :is(.ph-frame,.wb-site)[data-composed] :is(.co-nav,.wb-wordmark){
   color:var(--co-ink);font-weight:800;letter-spacing:-.05em;
 }
-:is(.ph-frame,.wb-site)[data-composed] :is(.co-nav>b,.wb-wordmark)>i{
-  flex:none;display:block;position:relative;width:1.06em;height:1.06em;
-  background:var(--co-accent);border-radius:40% 40% 40% 12%;transform:none;
+.wb-site[data-composed]>header>.wb-wordmark>i{
+  flex:none;display:block;position:relative;width:1.17em;height:1.17em;
+  color:color-mix(in srgb,var(--co-accent) 82%,var(--co-ink));background:none;transform:none;
 }
-:is(.ph-frame,.wb-site)[data-composed] :is(.co-nav>b,.wb-wordmark)>i::after{
-  content:'';position:absolute;inset:21%;border:solid currentColor;
-  color:var(--co-on);border-width:0 0 .13em .13em;transform:rotate(-45deg);
-  width:56%;height:32%;top:23%;border-bottom-left-radius:20%;
-}
+.wb-site[data-composed]>header>.wb-wordmark>i svg{display:block;width:100%;height:100%}
 :is(.ph-frame,.wb-site)[data-composed] > :where(header,.co-nav) > nav{
   min-width:0;display:flex;gap:4px;align-items:center;max-width:100%;
   scrollbar-width:thin;scrollbar-color:var(--co-line) transparent;
@@ -31,7 +27,7 @@
   color:var(--co-ink);background:var(--co-wash);
 }
 :is(.ph-frame,.wb-site)[data-composed] > :where(header,.co-nav) > nav button[aria-current]{
-  font-weight:740;background:var(--co-accent);color:var(--co-on);
+  font-weight:750;background:color-mix(in srgb,var(--co-accent) 15%,var(--co-card));color:var(--co-ink);
 }
 :is(.ph-frame,.wb-site)[data-composed] > :is(header,.co-nav) > nav button:focus-visible{
   outline:2px solid currentColor;outline-offset:-3px;
@@ -40,41 +36,32 @@
   background:var(--co-card);border-radius:calc(var(--co-nav-r) + 4px);
   padding:4px;box-shadow:inset 0 0 0 1px var(--co-line);
 }
-:is(.ph-frame,.wb-site)[data-composed=tabs] :is(.co-nav>b,.wb-wordmark)>i{border-radius:50%}
-:is(.ph-frame,.wb-site)[data-composed=tabs] :is(.co-nav>b,.wb-wordmark)>i::after{
-  border-radius:50%;border:.12em solid var(--co-on);transform:none;box-sizing:border-box;
-  height:56%;inset:22%;
-}
-
-/* The status bar, title and home indicator never overlap the scroll area. */
+/* The status bar, navigation and home indicator never overlap the scroll area. */
 .ph-frame[data-composed]>.ph-stats{order:-2;flex:none}
 .ph-frame[data-composed]>.ph-line{order:2;background:var(--co-ink)}
 .ph-frame[data-composed]>.co-nav{display:contents}
-.ph-frame[data-composed]>.co-nav>b{
-  order:-1;display:flex;align-items:center;gap:7px;flex:none;
-  margin:7px 15px 10px;line-height:1.2;font-size:19px;font-weight:800;
-}
 .ph-frame[data-composed]>.co-nav>nav{
-  order:-1;flex:none;font-size:12px;margin:0 12px;align-items:stretch;
+  order:-1;flex:none;font-size:12px;margin:7px var(--co-inset,12px) 0;align-items:stretch;
   gap:2px;
 }
 .ph-frame[data-composed]>.co-nav>nav button{
-  flex:1 1 0;padding:7px 3px;min-height:32px;
+  flex:1 1 0;padding:7px 3px;min-height:36px;
 }
-.ph-frame[data-composed=tabs]>.co-nav>b{justify-content:center}
 .ph-frame[data-composed=rail]>.co-nav>nav{border-bottom:1px solid var(--co-line)}
 .ph-frame[data-composed=rail]>.co-nav>nav button{
   border-radius:6px 6px 0 0;position:relative;
 }
 .ph-frame[data-composed=rail]>.co-nav>nav button[aria-current]{
-  color:var(--co-ink);background:none;box-shadow:inset 0 -3px var(--co-accent);
+  color:var(--co-ink);background:none;box-shadow:inset 0 -2px var(--co-accent);
 }
 .ph-frame[data-composed=bar]>.co-nav>nav{
-  order:1;background:var(--co-card);padding:5px;margin:0 10px;
-  border:1px solid var(--co-line);border-radius:calc(var(--co-nav-r) + 5px);
-  box-shadow:0 -6px 18px color-mix(in srgb,var(--co-ink) 4%,transparent);
+  order:1;margin-top:0;padding-top:4px;border-top:1px solid var(--co-line);
 }
-.ph-frame[data-composed=bar]>.co-nav>b{margin-bottom:1px}
+.ph-frame[data-composed=bar]>.co-nav>nav button[aria-current]{
+  color:var(--co-ink);background:none;
+  text-decoration:underline;text-decoration-color:var(--co-accent);
+  text-decoration-thickness:2px;text-underline-offset:5px;
+}
 .ph-frame[data-composed]>.ph-scroll{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;
   padding:11px var(--co-inset,12px) 20px;gap:var(--co-gap,10px);min-height:0;
@@ -118,8 +105,7 @@
 }
 .wb-site[data-composed=bar]>header>.wb-wordmark,
 .wb-site[data-composed=bar]>header>nav button{color:var(--co-on)}
-.wb-site[data-composed=bar]>header>.wb-wordmark>i{background:var(--co-on);border-radius:25%}
-.wb-site[data-composed=bar]>header>.wb-wordmark>i::after{color:var(--co-accent)}
+.wb-site[data-composed=bar]>header>.wb-wordmark>i{color:inherit}
 .wb-site[data-composed=bar]>header>nav button:hover{background:color-mix(in srgb,var(--co-on) 12%,transparent)}
 .wb-site[data-composed=bar]>header>nav button[aria-current]{color:var(--co-accent);background:var(--co-on)}
 .wb-site[data-composed]>.co-page{
@@ -182,7 +168,7 @@
     border-radius:50%;box-shadow:0 0 0 1.5px currentColor;flex:none;
   }
   .wb-site[data-composed=rail]>header>nav button[aria-current]::before{background:currentColor}
-  .wb-site[data-composed=rail]>.co-page{grid-area:1/2/2/3}
+  .wb-site[data-composed=rail]>header+.co-page{grid-area:1/2/2/3}
 }
 @container co-site (max-width:649px){
   .wb-site[data-composed]>header{gap:12px}

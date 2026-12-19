@@ -86,7 +86,7 @@ export function CompareStudio({p,screen,drafts,close,apply,web=false,scope='scre
   const kinds=category==='auto'?interpret(text):[category]
   if(!kinds.length){note('뜻을 한 가지로 정하기 어려워요. 배치·정보량·강조·취향·제약 중 해당 항목을 골라 주세요.');return}
   setKeep([...new Set([...keep,...requestedKeep(text)])])
-  setFeedback([...feedback,...kinds.map(c=>({id:crypto.randomUUID(),category:c,text:text.trim().slice(0,500),candidate:rejected||undefined}))]);edit('');reject('');note('거절 사유를 반영했어요. 유지 조건과 충돌하면 유지 조건이 우선해요.');setReused(undefined)
+  setFeedback([...feedback,...kinds.map(c=>({id:crypto.randomUUID(),category:c,text:text.trim(),candidate:rejected||undefined}))]);edit('');reject('');note('거절 사유를 반영했어요. 유지 조건과 충돌하면 유지 조건이 우선해요.');setReused(undefined)
  }
  function finish(project:Project,selected:string,sources:Evidence['sources']){
   const base=scope==='project'?{...project,design:p.design,taste:p.taste}:p
@@ -116,7 +116,7 @@ export function CompareStudio({p,screen,drafts,close,apply,web=false,scope='scre
   {prepared.length<drafts.length&&<p role="status">유지 조건을 적용하니 같은 구조가 {drafts.length-prepared.length}개 중복되어 제외했어요. 서로 다른 구조는 {prepared.length}개예요. 더 비교하려면 유지할 배치 조건을 확인해 주세요.</p>}
   <div className="rc-keep"><b>유지할 속성</b>{(Object.keys(keepNames) as Keep[]).map(k=><label key={k}><input type="checkbox" checked={keep.includes(k)} onChange={()=>{setKeep(keep.includes(k)?keep.filter(v=>v!==k):[...keep,k]);setReused(undefined)}}/>{keepNames[k]}</label>)}</div>
   <div className="rc-tools"><select aria-label="거절 이유 분류" value={category} onChange={e=>setCategory(e.target.value as Category|'auto')}><option value="auto">문장에서 분류</option>{Object.entries(categories).map(([k,name])=><option key={k} value={k}>{name}</option>)}</select>
-   <textarea aria-label="거절 이유" value={text} maxLength={500} onChange={e=>edit(e.target.value)} placeholder={rejected?'선택한 안에서 바꿀 부분을 적어 주세요.':'예: 정보가 빽빽해서 여백을 넉넉하게. 색은 유지해 주세요.'}/>
+   <textarea aria-label="거절 이유" value={text} onChange={e=>edit(e.target.value)} placeholder={rejected?'선택한 안에서 바꿀 부분을 적어 주세요.':'예: 정보가 빽빽해서 여백을 넉넉하게. 색은 유지해 주세요.'}/>
    <button className="btn" onClick={send}>이유 반영·다시 추천</button><button className="btn" onClick={()=>{setFeedback([]);setReused(undefined);note('이 화면의 피드백을 초기화했어요.')}}>피드백 초기화</button>
   </div>
   <div className="rc-feedback">{feedback.map(f=><span key={f.id}>{categories[f.category]} · {f.text}<button aria-label={f.text+' 피드백 삭제'} onClick={()=>{setFeedback(feedback.filter(x=>x.id!==f.id));setReused(undefined)}}>삭제</button></span>)}</div>

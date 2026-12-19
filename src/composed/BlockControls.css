@@ -1,6 +1,8 @@
 .co-ctrl,.co-ctrl label,.co-ctrl-items{display:grid;min-width:0;gap:8px}
 .co-ctrl{font-size:13px;color:var(--muted);font-weight:550;gap:12px}
 .co-ctrl input{background:var(--bg);border:var(--rule);border-radius:8px;width:100%;min-width:0;min-height:34px;padding:7px 9px;font:inherit;color:var(--text);font-weight:480}
+.co-ctrl-item:has(select){flex-wrap:wrap}
+.co-ctrl-item select{flex:1;min-height:34px;padding:5px 7px;font:inherit;border:var(--rule);border-radius:8px;color:var(--text);background:var(--panel)}
 .co-ctrl input:focus{outline:2px solid var(--blue);outline-offset:-1px}
 .ins-element .co-ctrl input{background:var(--panel);border:var(--edge)}
 .co-ctrl-span,.co-ctrl-top,.co-ctrl-item,.co-ctrl button{display:flex;align-items:center;gap:5px}

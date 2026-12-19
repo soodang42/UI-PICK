@@ -1,0 +1,7 @@
+.free-space .artboard{display:block;width:100%;height:auto;user-select:none;overflow:hidden;isolation:isolate;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.artboard g[role=button]{cursor:pointer}
+.artboard g[role=button]:focus-visible{outline:2px solid var(--co-accent)}
+@media (prefers-reduced-motion:no-preference){
+ .artboard g[role=button]{transition:opacity .18s ease,fill .18s ease}
+ .artboard g[role=button]:hover{filter:brightness(1.1)}
+}

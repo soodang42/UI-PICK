@@ -108,7 +108,7 @@ export function Picker({p,screen,hover,compare,comparing,onDates,favorites,toggl
  const standard=search.results.map(result=>result.item)
  const ids=standard.map(x=>x.id).join(' ')
  const decision=useMemo(()=>learned&&rec?learnedDecision(
-   [p.idea.slice(0,3500),focus,scope?screen?.name:''].filter(Boolean).join(' '),ids.split(' ')):undefined,
+   [p.idea,focus,scope?screen?.name:''].filter(Boolean).join(' '),ids.split(' ')):undefined,
    [ids,p.idea,focus,scope,screen?.name,learned,rec])
  const pool=decision?.applied?decision.ids.map(id=>standard.find(x=>x.id===id)!):standard
  return <>

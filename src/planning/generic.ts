@@ -177,7 +177,7 @@ export function supportedBlueprint(value:unknown):Blueprint|undefined{
   if(b.accent!==undefined&&(typeof b.accent!=='string'||!/^#[0-9a-f]{6}$/i.test(b.accent)))return
   if(b.avatar!=null&&!isAvatar(b.avatar))return
   for(const s of b.screens){
-    if(!s||!short(s.title,28)||!short(s.description,120)||!short(s.action,22)||
+    if(!s||!short(s.title,28)||typeof s.description!=='string'||!s.description.trim()||!short(s.action,22)||
        !['customer','admin','both'].includes(s.role)||!validPattern(s.pattern))return
     if(s.components===undefined)continue
     if(!Array.isArray(s.components)||s.components.length>2)return

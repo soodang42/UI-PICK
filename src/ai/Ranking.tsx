@@ -1,5 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {ArrowRight,Check,Layers,LoaderCircle,RotateCcw,ShieldCheck,Sparkles} from 'lucide-react'
+import {requestSizeMessage} from '../intake/model'
 import {Dialog} from '../Home'
 import {recommendationRequested} from './session'
 import './ranking.css'
@@ -17,6 +18,7 @@ type Result={scope:string;value?:Ranking;message?:string}
 const local=typeof location!=='undefined'&&location.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(location.hostname)
 const sourceNames={rules:'기본 추천(규칙)',ai:'AI 추천',hybrid:'AI + 자체 모델 추천'}
 const fallback:Record<string,string>={
+  size:requestSizeMessage,
   invalid_input:'이메일, 전화번호, 키 또는 코드를 지우고 요청을 확인해 주세요.',
   auth:'모델을 사용할 권한이 없어요. 이 PC의 키 설정을 확인해 주세요.',
   schema:'AI가 보낸 추천 형식이 맞지 않아 기본 순서를 유지했어요.',
@@ -84,7 +86,7 @@ function Review({context,initial,question,onClose,onApprove}:{
   return <Dialog title="AI 추천받기" width={508} close={onClose}>
     <div className="pick-ai-review">
       <p>{question||'어떤 디자인이 필요한가요?'}</p>
-      <textarea className="u-field" aria-label="AI에 보낼 요청" maxLength={1800} value={text} onChange={e=>setText(e.target.value)}
+      <textarea className="u-field" aria-label="AI에 보낼 요청" value={text} onChange={e=>setText(e.target.value)}
         placeholder="누가 어떤 일을 할 때 쓰는 화면인지 적어 주세요."/>
       <div className="pick-ai-context">
         <strong>{context.target} · {context.role==='admin'?'관리자용':'고객용'} · 비교할 디자인 {context.options.length}개</strong>
@@ -141,7 +143,7 @@ export function useRanking(scope:string){
       const data=await reply.json().catch(()=>null)
       if(running.current!==controller)return
       if(reply.ok&&isRanking(data,context.options))setResult({scope,value:data})
-      else setResult({scope,message:message(data?.fallback_reason||(reply.ok?'invalid_response':'unavailable'))})
+      else setResult({scope,message:message(reply.status===413?'size':data?.fallback_reason||data?.error||(reply.ok?'invalid_response':'unavailable'))})
     }catch{
       if(running.current===controller)setResult({scope,message:controller.signal.aborted?fallback.timeout:fallback.unavailable})
     }finally{
@@ -154,7 +156,7 @@ export function useRanking(scope:string){
     const enough=context.options.length>=3
     const question=resultData?.questions[0]
     const role=context.role==='admin'?'관리자':'고객'
-    const initial=input.current||([context.target,role+'용 화면',context.goal].filter(Boolean).join(' · ')+'에 어울리는 디자인을 추천해 줘.\n'+(context.feedback||'')).slice(0,1800)
+    const initial=input.current||[context.target,role+'용 화면',context.goal].filter(Boolean).join(' · ')+'에 어울리는 디자인을 추천해 줘.\n'+(context.feedback||'')
     return <section className="pick-ai" aria-label="추천 방식" data-source={source}>
       <div className="pick-ai-summary" aria-live="polite">
         <div>

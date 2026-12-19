@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
+import {requestSizeMessage} from '../intake/model'
 import {Dialog} from '../Home'
 import {Phone} from '../Phone'
 import Website from '../web/Website'
@@ -56,8 +57,9 @@ export function ScopedEdit({p,surface,owner,selected,commit,copy,close}:Props){
     body:JSON.stringify({project_id:p.id,task:'edit',surface,role:(surface==='app'?p.screens.find(s=>s.id===owner)?.roles:p.web?.pages.find(s=>s.id===owner)?.roles)?.every(r=>r==='admin')?'admin':'customer',text,
      candidate_ids:['modal','alert-dialog','typed-confirmation'],consent:true,
      elements:scope.map(t=>({id:t.alias,kind:t.kind,locked:false})),allowed_targets:scope.map(t=>t.alias),allowed_properties:permitted})})
-   const data=await result.json()
+   const data=result.status===413?{error:'size'}:await result.json()
    if(!active.current||running.current!==ctl||stamp(current.current)!==snapshot)return
+   if(data.error==='size'||data.fallback_reason==='size'){note(requestSizeMessage);return}
    if(!result.ok||data.source!=='ai'||!validEdits(data.edits,scope,permitted,text)){
     note('허용하지 않은 대상·속성이 있거나 요청과 값이 달라 응답을 적용하지 않았어요.');return
    }
@@ -81,7 +83,7 @@ export function ScopedEdit({p,surface,owner,selected,commit,copy,close}:Props){
    {!list.length&&<p>이 페이지에는 수정 가능한 UI 요소가 없어요. 웹 제목·본문은 오른쪽 속성에서 직접 편집해 주세요.</p>}
    <div className="se-targets">{list.map(t=><label key={key(t)}><input type="checkbox" checked={chosen.includes(key(t))} disabled={t.locked||working||!related.find(r=>r.id===t.owner)?.permitted} onChange={()=>{choose(chosen.includes(key(t))?chosen.filter(id=>id!==key(t)):[...chosen,key(t)]);reset()}}/>{t.name}{owners.length>1?' · '+related.find(r=>r.id===t.owner)?.name:''}{t.locked?' · 잠김':''}{t.allowed.length<5?' · 허용: '+t.allowed.map(k=>properties[k]).join('·'):''}</label>)}</div>
    <div className="se-properties">{(Object.keys(properties) as Property[]).map(k=><label key={k}><input type="checkbox" checked={allowed.includes(k)} disabled={working||!selectedTargets.length||!selectedTargets.every(t=>t.allowed.includes(k))} onChange={()=>{setAllowed(allowed.includes(k)?allowed.filter(v=>v!==k):[...allowed,k]);reset()}}/>{properties[k]}</label>)}</div>
-   <textarea className="u-field" aria-label="AI 부분 수정 요청" maxLength={1800} value={query} disabled={working} onChange={e=>{write(e.target.value);reset()}} placeholder="예: 글자 크기 18px, 글자색 #123a7c, 가로 위치 12px"/>
+   <textarea className="u-field" aria-label="AI 부분 수정 요청" value={query} disabled={working} onChange={e=>{write(e.target.value);reset()}} placeholder="예: 글자 크기 18px, 글자색 #123a7c, 가로 위치 12px"/>
    <p className="se-note">전송 내용: 위 요청문, 선택한 요소의 임시 번호·UI 종류와 허용 속성. 프로젝트 문구·첨부·입력값·화면 이름은 전송하지 않아요. 예: 글꼴 Arial, 여백 16px, 애니메이션 없음, 동작 none. 위치는 −130~130px로 제한해요.</p>
    <label><input type="checkbox" checked={consent} disabled={working} onChange={e=>agree(e.target.checked)}/> 전송할 요청과 범위를 확인했고 AI 요청에 동의해요.</label>
    <div className="se-buttons"><button className="btn primary" disabled={!status||!consent||working||!selectedTargets.length||selectedTargets.length>10||!allowed.length||!query.trim()} onClick={request}>{working?'응답 대기 중…':'변경안 요청'}</button>

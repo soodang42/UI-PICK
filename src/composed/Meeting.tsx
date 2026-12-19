@@ -1,8 +1,11 @@
 import {useEffect,useId,useLayoutEffect,useRef,useState,useSyncExternalStore,type CSSProperties} from 'react'
-import {Check,Clock3,LockKeyhole,MicOff,Pause,Pin,Play,Plus,RotateCcw,UserRoundPlus,UsersRound,Video,VideoOff,X} from 'lucide-react'
+import {Check,LockKeyhole,MicOff,Pause,Pin,Play,Plus,RotateCcw,UserRoundPlus,UsersRound,Video,VideoOff,X} from 'lucide-react'
 import './Meeting.css'
+import {ArtSurface} from './Artwork'
+import type {Look} from './schema'
 
 type Props={
+  look?:Look
   kind:'camera'|'people'|'timer'|'invite'
   label:string;items:string[];live:boolean;sessionId:string
   layout:'rail'|'tabs'|'bar';accent:string;dark:boolean
@@ -287,7 +290,7 @@ export function useElapsed(id:string,live:boolean){
  },[active])
  return c?1-timeLeft(c)/c.duration:0
 }
-function Timer({label,layout,room,items,change,live,sessionId}:Body){
+function Timer({label,layout,room,items,change,live,sessionId,look}:Body){
   const initial=items.map(s=>Number.parseInt(s,10)).filter(n=>n>=1&&n<=180)
   const times=[...new Set(initial.length?initial:[25,50,15])].slice(0,3)
   const duration=times[0]*60
@@ -306,29 +309,26 @@ function Timer({label,layout,room,items,change,live,sessionId}:Body){
     const remaining=timeLeft(clock)||clock.duration
     change({clock:{...clock,remaining,until:running?0:Date.now()+remaining*1000}})
   }
-  return <div className="mt-timer" data-layout={layout}>
-    <div className="mt-heading"><strong>{label}</strong><span>{running?'진행 중':!seconds?'완료':clock.until||seconds!==clock.duration?'일시정지':'준비'}</span></div>
-    <div className="mt-time">
-      {layout!=='rail'&&<span className="mt-clock">
-        <svg aria-hidden="true" viewBox="0 0 56 56" fill="none" strokeWidth="4">
-          <circle cx="28" cy="28" r="25" stroke="var(--co-line)"/>
-          <circle cx="28" cy="28" r="25" stroke="var(--co-accent)" pathLength="100"
-            strokeDasharray={seconds*100/clock.duration+' 100'} strokeLinecap="round" transform="rotate(-90 28 28)"/>
-        </svg>
-        <Clock3 size={16}/>
-      </span>}
-      <b role="timer">{formatTime(Math.floor(seconds/60))}:{formatTime(seconds%60)}</b>
-      {layout==='rail'&&<div className="mt-ruler" aria-hidden="true">
-        {Array.from({length:40},(_,i)=><i key={i} data-lit={i<seconds*40/clock.duration}/>)}
-      </div>}
-      <div className="mt-length">{times.map(m=><button type="button" key={m} aria-pressed={m*60===clock.duration}
-        disabled={running} onClick={()=>{if(live)chooseMinutes(sessionId,m)}}>{m}분</button>)}</div>
+  const visual=look||'plain'
+  const state=running?'진행 중':!seconds?'완료':seconds===clock.duration?'':'일시정지'
+  const action=running?'일시정지':!seconds?'다시 시작':seconds===clock.duration?'시작':'계속하기'
+  return <div className="mt-timer" data-layout={layout} data-look={visual} data-long={seconds>=6000} style={{'--passed':1-seconds/clock.duration} as CSSProperties}>
+    <div className="mt-face">
+     {visual!=='plain'&&<ArtSurface look={visual}/>}
+     <strong title={label}>{label}</strong>
+     <b role="timer">{formatTime(Math.floor(seconds/60))}:{formatTime(seconds%60)}</b>
+     {state&&<span aria-live="polite">{state}</span>}
+     {visual==='plain'&&<progress max={clock.duration} value={seconds}/>}
     </div>
-    <div className="mt-line mt-actions">
-      <button type="button" className="mt-action" onClick={toggle}>
-        {running?<Pause size={15}/>:<Play size={15}/>}{running?'일시정지':!seconds?'다시 시작':seconds===clock.duration?'시작':'계속하기'}
+    <div className="mt-controls">
+     <div className="mt-length">{times.map(m=><button type="button" key={m} aria-pressed={m*60===clock.duration}
+       disabled={running} onClick={()=>{if(live)chooseMinutes(sessionId,m)}}>{m}분</button>)}</div>
+     <div className="mt-buttons">
+      <button type="button" className="mt-play" onClick={toggle}>
+        {running?<Pause size={15} fill="currentColor"/>:<Play size={15} fill="currentColor"/>}{action}
       </button>
-      <button type="button" className="mt-outline" aria-label="타이머 초기화" onClick={()=>choose(clock.duration)}><RotateCcw size={15}/>초기화</button>
+      <button type="button" className="mt-restart" aria-label="타이머 초기화" title="초기화" onClick={()=>choose(clock.duration)}><RotateCcw size={18}/></button>
+     </div>
     </div>
   </div>
 }

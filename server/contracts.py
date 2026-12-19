@@ -9,8 +9,12 @@ from .keys import ROOT
 
 CATALOG = {p["id"]: p for p in json.loads((ROOT / "data/ui-catalog.json").read_text("utf-8"))["items"]}
 ID = Annotated[str, Field(pattern=r"^[a-zA-Z0-9_:.~-]{1,100}$")]
+# The HTTP body and service reservation bound user input by bytes and cost.
+# Keep the short AI response fields separate from full user descriptions.
+BriefText = Annotated[str, Field(min_length=1)]
 Line = Annotated[str, Field(min_length=1, max_length=280)]
-PRIVATE = re.compile(r"(?:sk-|AIza|ghp_)[\w-]{12,}|bearer\s+\S+|\S+@\S+\.\w+|01[016789][ -]?\d{3,4}[ -]?\d{4}", re.I)
+# Try each whitespace-delimited email candidate once, even in unspaced briefs.
+PRIVATE = re.compile(r"(?:sk-|AIza|ghp_)[\w-]{12,}|bearer\s+\S+|(?<!\S)\S[^\s@]*@\S+\.\w+|01[016789][ -]?\d{3,4}[ -]?\d{4}", re.I)
 CODE = re.compile(r"<[/!]?[A-Za-z]|https?://|javascript:|data:|[{}" + chr(96) + r"]|\b(?:eval|exec|fetch|alert)\s*\(|[\x00-\x08\x0b-\x1f]", re.I)
 NOTES = {
     "requirements": "목적, 주 이용자, 반드시 필요한 기능과 아직 정하지 않은 조건을 구분한다.",
@@ -43,10 +47,10 @@ class Request(Strict):
                   "exceptions", "diagnosis", "spec"]
     surface: Literal["app", "web", "both"]
     role: Literal["customer", "admin"]
-    text: str = Field(min_length=1, max_length=1800)
+    text: BriefText
     candidate_ids: list[ID] = Field(min_length=3, max_length=5)
     consent: bool
-    answered: list[Line] = Field(default_factory=list, max_length=8)
+    answered: list[BriefText] = Field(default_factory=list, max_length=8)
     elements: list[Element] = Field(default_factory=list, max_length=20)
     allowed_targets: list[ID] = Field(default_factory=list, max_length=10)
     allowed_properties: list[Literal['size','color','bg','x','y','font','pad','radius','motion','action']] = Field(default_factory=lambda: ['size','color','bg','x','y'], max_length=10)

@@ -2,7 +2,7 @@ import {useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowRight,Check,ChevronRight,CircleCheck,ClipboardList,FileText,HelpCircle,Layers,LoaderCircle,Palette,Plus,RotateCcw,ShieldCheck,Sparkles,Trash2} from 'lucide-react'
 import type {Project,Taste} from '../types'
 import {Dialog} from '../Home'
-import {originalText} from '../intake/model'
+import {originalText,requestSizeMessage} from '../intake/model'
 import {recommendationRequested,projectClosed} from '../ai/session'
 import {Tournament} from '../preference/Tournament'
 import {describeTaste} from '../preference/model'
@@ -19,6 +19,7 @@ const sources={typed:'내 설명',answer:'직접 결정',file:'첨부 문서',ru
 const views=['기획 확인','질문에 답하기','디자인 취향']
 type Props={p:Project;existing:boolean;close:()=>void;save:(plan:Planning,taste:Taste|undefined,measured:boolean,generate?:boolean)=>void}
 const messages:Record<string,string>={
+  size:requestSizeMessage,
   invalid_input:'전화번호, 이메일 주소, 코드 등을 지우고 다시 시도해 주세요.',
   quota:'이 모델의 이용 한도에 도달했어요.',budget:'지금은 AI를 이용할 수 없어요.',
   auth:'모델 이용 권한을 확인해 주세요.',rate_limit:'요청이 많아요. 잠시 후 다시 시도해 주세요.',
@@ -52,7 +53,7 @@ function Consent({p,taste,exit,done,begin}:{p:Project;taste?:Taste;exit:()=>void
       const r=await fetch('/api/analyze',{method:'POST',mode:'same-origin',redirect:'error',cache:'no-store',
         headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},signal:ctl.signal,
         body:JSON.stringify({text:excerpt.trim(),project_id:p.id,surface:p.surface||'app',consent:true})})
-      const data=await r.json()
+      const data=r.status===413?{error:'size'}:await r.json()
       if(ctl!==active.current)return
       if(!r.ok||data.source!=='ai'||!Array.isArray(data.findings)||!Array.isArray(data.questions)){
         issue(messages[data.error]||'AI 분석을 마치지 못했어요. 기존 기획은 그대로예요.');return
@@ -75,14 +76,12 @@ function Consent({p,taste,exit,done,begin}:{p:Project;taste?:Taste;exit:()=>void
         }}/>{name}
       </label>)}</div>
       <textarea className="u-field" aria-label="AI 분석에 보낼 내용" value={excerpt} disabled={waiting} onChange={e=>write(e.target.value)}/>
-      <small>{targets[p.surface||'app']} · {excerpt.length.toLocaleString('ko-KR')}자
-        {excerpt.length>6000&&' · 원문은 유지돼요. 한 번에 보낼 부분을 6,000자 이내로 골라 주세요.'}</small>
-      {excerpt.length>6000&&<button className="btn small" onClick={()=>write(excerpt.slice(0,6000))}>앞 6,000자만 선택</button>}
+      <small>{targets[p.surface||'app']} · {excerpt.length.toLocaleString('ko-KR')}자</small>
       <div className="pl-safe"><ShieldCheck size={18}/><span>{status?status.model+' 사용 예정':'연결 확인 중'} · 제작 대상과 위 문구만 전송해요. 파일 이름과 원문 전체는 자동 전송하지 않아요.
       {status?.model.startsWith('gemini')&&' 공개 가능한 내용만 입력하세요.'}</span></div>
       {error&&<p role="alert">{error}</p>}
       <div className="pl-bottom"><button className="btn" onClick={exit}>{waiting?'요청 취소':'돌아가기'}</button>
-        <button className="btn primary" onClick={send} disabled={!status||waiting||!excerpt.trim()||excerpt.length>6000}>
+        <button className="btn primary" onClick={send} disabled={!status||waiting||!excerpt.trim()}>
           {waiting?<><LoaderCircle size={16} className="pl-spinner"/>분석하고 있어요</>:<><Sparkles size={16}/>동의하고 분석하기</>}
         </button></div>
     </div>

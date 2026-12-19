@@ -30,7 +30,7 @@ function color(text:string){
  return text.match(/#[a-f0-9]{6}/i)?.[0]||palette.find(([re])=>re.test(text))?.[1]
 }
 export function parseAvatar(raw:string,base:AvatarSpec=initial):AvatarSpec{
- const text=raw.trim().slice(0,6000)
+ const text=raw.trim()
  const kind=(Object.keys(kindsRE) as AvatarSpec['kind'][]).find(key=>kindsRE[key].test(text))||base.kind
  const gear=text.match(/마법사|마녀|고깔|왕관|티아라|리본|나비넥타이|목도리|스카프|안경|헤드폰|헤드셋|모자|꽃|별핀|새싹핀/)
  const part=gear?.[0]||''

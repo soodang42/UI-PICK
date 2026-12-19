@@ -1,4 +1,5 @@
 import type {Project} from '../types'
+import type {PlanItem} from '../planning/types'
 
 export type OS='iOS'|'Android'
 export type BriefFile={name:string;text:string}
@@ -18,6 +19,15 @@ export const sourceFields=(text:string,files:BriefFile[])=>({
  idea:combine(text,files), typedIdea:files.length?text:undefined,attachments:files.length?files:undefined
 })
 export const originalText=(p:Project)=>p.typedIdea??p.idea
+export const requestSizeMessage='한 번에 처리할 수 있는 데이터 용량을 넘었어요. 원문은 유지돼요. 보낼 내용만 줄여 다시 시도해 주세요.'
+// File text stays local until selected in the send dialog. Avoid appending a
+// second copy of the user's entire description after splitting it into items.
+export function designBrief(p:Project,items:PlanItem[],style=''){
+ const source=originalText(p)
+ const extras=items.filter(it=>it.status==='confirmed'&&it.source!=='file'&&it.source!=='typed'
+  &&(!p.attachments?.length||it.source==='answer'&&!it.history.length)).map(it=>it.text)
+ return [...new Set([source,...extras,style].filter(Boolean))].join('\n')
+}
 export function briefName(idea:string){
  const explicit=idea.match(/^[ \t#>*-]*(?:앱|웹사이트|사이트|웹|서비스|프로젝트)[ \t]*(?:이름|명)[ \t*]*[:：=][ \t*]*([^\n\r]{1,45})[ \t]*$/m)
  const heading=idea.match(/^#[ \t]+([^\n\r]{1,42}?)[ \t]+(?:앱[ \t]+|서비스[ \t]+|프로젝트[ \t]+)?(?:기획서|요구사항[ \t]*정의서|PRD)(?:[ \t]+v?[\d.]+)?[ \t]*$/mi)

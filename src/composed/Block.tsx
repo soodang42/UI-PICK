@@ -3,11 +3,13 @@ import {ArrowRight,Check,Plus,Minus,Send,ImagePlus,Search,ChevronRight} from 'lu
 import {OpenTool} from '../open/Tools'
 import {Meeting,useElapsed,chooseMinutes,useSelectedMinutes} from './Meeting'
 import {type El,type Project} from '../types'
-import {generated,validArt} from './schema'
+import {buttonLooks,generated,validArt} from './schema'
 import {selectedVariant,contrast} from './generate'
 import './blocks.css'
 import {FreeLayout,useMotionValue} from './FreeLayout'
 import './surfaces.css'
+import {ArtSurface} from './Artwork'
+import './finish.css'
 
 function Photo({label}:{label:string}){
  const [url,set]=useState('')
@@ -19,7 +21,7 @@ function Photo({label}:{label:string}){
 }
 type Props={p:Project;el:El;live:boolean;move?:()=>void;accent?:string}
 export function BuiltBlock({p,el,live,move,accent=p.design.accent}:Props){
- const {kind,items}=generated(el)!
+ const {kind,items,look}=generated(el)!
  const {label,style={}}=el
  const layout=selectedVariant(p)?.nav||'tabs'
  const [picked,pick]=useState<number[]>([])
@@ -29,7 +31,7 @@ export function BuiltBlock({p,el,live,move,accent=p.design.accent}:Props){
  useEffect(()=>{if(!live)setCount(parseInt(items[0],10)||0)},[live,items[0]])
  const [done,finish]=useState(false)
  const minutes=useSelectedMinutes(p.id)
- const peers=kind==='choice'||kind==='camera'?(
+ const peers=kind==='choice'||kind==='camera'||kind==='button'?(
    el.id.startsWith('co-w-')?p.web?.pages.find(s=>s.sections.some(t=>t.pattern?.id===el.id))?.sections.map(t=>generated(t.pattern)):
    p.screens.find(s=>s.elements.some(t=>t.id===el.id))?.elements.map(t=>generated(t))
  ):undefined
@@ -47,11 +49,15 @@ export function BuiltBlock({p,el,live,move,accent=p.design.accent}:Props){
   if(kind==='layout')return <FreeLayout library={(el.id.startsWith('co-w-')
     ?p.web?.pages.flatMap(page=>page.sections.map(s=>generated(s.pattern)))
     :p.screens.flatMap(page=>page.elements.map(e=>generated(e))))?.flatMap(b=>b?.kind==='layout'?b.items:[])} items={items} label={label} live={live} session={p.id+'-'+p.composed?.index}/>
-  if(kind==='camera'||kind==='people'||kind==='timer'||kind==='invite')return <Meeting kind={kind} label={label} items={guests?[...items,...guests]:items} live={live} sessionId={p.id} layout={layout} accent={color} dark={p.design.dark}/>
+  if(kind==='camera'||kind==='people'||kind==='timer'||kind==='invite')return <Meeting look={look??(layout==='rail'?'orbit':layout==='tabs'?'print':'plain')} kind={kind} label={label} items={guests?[...items,...guests]:items} live={live} sessionId={p.id} layout={layout} accent={color} dark={p.design.dark}/>
   if(kind==='photo')return <Photo label={label}/>
-  if(kind==='button')return <button type="button" className="co-cta" onClick={()=>move?move():finish(!done)}>
-   {done?<><Check size={17}/>완료 · {label}</>:<>{label}<ArrowRight size={17}/></>}</button>
-  if(kind==='hero'||kind==='text')return <div className="co-story"><strong>{label}</strong>{items.map((s,i)=><span key={i}>{s}</span>)}</div>
+  if(kind==='button'){
+   const treatment=look?buttonLooks[look]:!move?'fill':peers?.some(b=>b?.kind==='layout')?'link':peers?.some(b=>b?.kind==='hero')?'arrow':layout==='rail'?'split':layout==='bar'?'pill':'outline'
+   return <button type="button" className="co-cta" aria-label={done?undefined:label} data-form={treatment} onClick={()=>move?move():finish(!done)}>
+   {done?<><Check size={17}/>완료 · {label}</>:<>{label}{move&&<ArrowRight size={17}/>}</>}</button>
+  }
+  if(kind==='hero'||kind==='text')return <div className="co-story" data-cover={kind==='hero'?look||'plain':undefined}>
+   {kind==='hero'&&look&&look!=='plain'&&<ArtSurface look={look}/>}<strong>{label}</strong>{items.map((s,i)=><span key={i}>{s}</span>)}</div>
   if(kind==='map'||kind==='calendar'||kind==='audio')return <div className="co-tool"><OpenTool kind={({map:'map',calendar:'schedule',audio:'play'} as const)[kind]} live={live} subject={label} sessionId={p.id} accent={color}/>{!!items.length&&<small>{items.join(' · ')}</small>}</div>
   return <div className="co-box"><strong>{label}</strong>
    {kind==='illustration'&&validArt(items)&&<Artwork items={items} label={label} p={p} live={live}/>}
@@ -75,6 +81,7 @@ export function BuiltBlock({p,el,live,move,accent=p.design.accent}:Props){
       if(kind==='chart'||kind==='progress')return <div key={i}><span>{title}</span> {detail}<div className="co-bar"><i style={{width:n+'%'}}/></div></div>
       if(kind==='stats')return <div key={i}><b>{title}</b>{detail&&<small>{detail}</small>}</div>
       return <button key={i} aria-pressed={active} onClick={()=>kind==='checklist'?pick(active?picked.filter(k=>k!==id):[...picked,id]):single(id)}>
+       {kind==='cards'&&look&&look!=='plain'&&<i className="co-poster"><ArtSurface look={look} variant={i}/></i>}
        {kind==='checklist'&&<i>{active&&<Check size={12}/>}</i>}
        <span>{title}{detail&&<small>{detail}</small>}</span>
        {active&&kind!=='checklist'?<Check size={15}/>:kind==='list'?<ChevronRight size={14}/>:null}</button>

@@ -296,7 +296,7 @@ class CompositionTests(unittest.TestCase):
                     headers = {"X-UI-Pick": status["token"]}
                     req = request().model_dump(exclude={"task"})
                     self.assertEqual(browser.post("/api/compose", json=req).status_code, 403)
-                    for changes in ({"text": "person@example.org"}, {"text": "x"*6001}, {"consent": False},
+                    for changes in ({"text": "person@example.org"}, {"text": "x"*6001+"<script>"}, {"consent": False},
                                     {"model": model}, {"surface": "unknown"}, {"task": "recommend"}):
                         out = browser.post("/api/compose", headers=headers, json={**req, **changes})
                         self.assertEqual(out.status_code, 422)

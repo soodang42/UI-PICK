@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {ArrowRight,LoaderCircle,Monitor,MonitorSmartphone,ShieldCheck,Smartphone} from 'lucide-react'
 import {Dialog} from '../Home'
-import {originalText} from '../intake/model'
+import {originalText,requestSizeMessage} from '../intake/model'
 import {projectClosed,recommendationRequested} from '../ai/session'
 import type {Project} from '../types'
 import {validDesign,type Composition,type Design} from './schema'
@@ -12,6 +12,7 @@ type Plan={name:string;directions:string[];bindings:string;screens:{name:string;
 type Work={plan:Plan;offset:number;design?:Design;cost:number;batch:number}
 type Status={staged?:boolean;available:boolean;token:string;model:string;compose:boolean;compose_max_krw:number;detail_max_krw?:number;remaining_krw:number}
 const messages:Record<string,string>={
+ size:requestSizeMessage,
  missing_flow:'AI가 화면별 사용 순서를 완성하지 못했어요. 필요한 행동을 조금 더 구체적으로 적어 주세요.',
  missing_layout:'AI가 요청한 세부 구성을 완성하지 못했어요. 요청을 더 구체적으로 적어 주세요.',
  budget:'지금은 AI 제작을 이용할 수 없어요. 잠시 후 다시 시도해 주세요.',missing_key:'서버에 AI 키가 연결되지 않았어요.',quota:'AI 사용 한도에 도달했어요.',
@@ -25,10 +26,9 @@ const messages:Record<string,string>={
 }
 function serverMessage(code:string){return messages[code]||'완성된 시안을 받지 못했어요. 다시 시도해 주세요.'}
 const requests={mode:'same-origin',redirect:'error',cache:'no-store'} as const
-const take=(text:string)=>Array.from(text).slice(0,6000).join('')
 type Props={auto?:boolean;p:Project;close:()=>void;apply:(next:Project)=>void;initial?:Composition;planBrief?:string}
 export function Composer({auto,p,close,apply,initial,planBrief}:Props){
- const [brief,edit]=useState(take(planBrief||originalText(p)))
+ const [brief,edit]=useState(planBrief||originalText(p))
  const [status,connect]=useState<Status|null>()
  const started=useRef(false)
  const [working,busy]=useState(false)
@@ -43,7 +43,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
  const controller=useRef<AbortController|undefined>(undefined)
  const surface=p.surface||'app'
  const Icon=surface==='web'?Monitor:surface==='both'?MonitorSmartphone:Smartphone
- const n=Array.from(brief).length
+ const n=brief.length
  const excerpt=brief.trim()
  const fromFile=location.protocol==='file:'
  useEffect(()=>{
@@ -71,7 +71,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
   close()
  }
  async function create(){
-  if(!status?.available||!excerpt||n>6000||controller.current)return
+  if(!status?.available||!excerpt||controller.current)return
   const ctl=controller.current=new AbortController()
   busy(true);report('');count(0);recommendationRequested(p.id,status.token)
   let timeout:ReturnType<typeof setTimeout>|undefined
@@ -88,7 +88,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
      headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
      body:JSON.stringify({text:excerpt,project_id:p.id,surface,consent:true,...(detailed?{detailed:true}:{}),
       ...(staged?plan?{phase:'render',outline:plan,offset,batch}:{phase:'plan'}:{})})})
-    const data=await response.json()
+    const data=response.status===413?{error:'size'}:await response.json()
     clearTimeout(timeout)
     if(ctl.signal.aborted)return
     if(typeof data.remaining_krw==='number')connect({...status,remaining_krw:data.remaining_krw})
@@ -124,7 +124,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
   }catch{report(serverMessage(ctl.signal.aborted?'timeout':'network'))}
   finally{clearTimeout(timeout);controller.current=undefined;busy(false)}
  }
- const textForLocal=brief===take(originalText(p))?p.idea:excerpt||p.idea
+ const textForLocal=brief===originalText(p)?p.idea:excerpt||p.idea
  if(result)return <Choices p={p} draft={result.draft} note={result.note} close={leave} revise={()=>{report('');show(undefined)}} apply={apply}/>
  const rounds=job?Math.ceil((job.plan.screens.length-job.offset)/job.batch):1
  const canPay=!!status?.available&&ceiling*rounds<=status.remaining_krw
@@ -145,9 +145,8 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
       <button className="btn primary" disabled={!canPay} onClick={create}>{job.offset?'이어서 제작':'전체 화면 만들기'}<ArrowRight size={16}/></button></footer>
     </div>:<>
     <textarea aria-label="AI에 보낼 요청" value={brief} onChange={e=>edit(e.target.value)} placeholder="공개해도 되는 내용만 입력해 주세요."/>
-    <div className="co-extras">{p.attachments?.map((a,i)=><button key={i} onClick={()=>edit(take([brief,a.text].filter(Boolean).join('\n\n')))}>+ {a.name} 내용 넣기</button>)}
-      <small>{n.toLocaleString('ko-KR')} / 6,000자</small></div>
-    {(n>6000||Array.from(planBrief||p.idea).length>6000)&&<small>원문은 프로젝트에 보존돼요. 한 번에 보낼 부분을 6,000자까지 골라 주세요.</small>}
+    <div className="co-extras">{p.attachments?.map((a,i)=><button key={i} onClick={()=>edit([brief,a.text].filter(Boolean).join('\n\n'))}>+ {a.name} 내용 넣기</button>)}
+      <small>{n.toLocaleString('ko-KR')}자</small></div>
     {status?.detail_max_krw!=null&&<label className="co-detail"><input type="checkbox" checked={deep} onChange={e=>setDeep(e.target.checked)}/><span><b>정밀 설계</b><small>{deep?'화면 목록을 먼저 확인한 다음 세 가지 시안을 만들어요.':'짧은 요청으로 기본 요소를 조합해요.'}</small></span></label>}
     {status===undefined?<p role="status">AI 연결 확인 중…</p>:!canPay?<p role="alert">{status?serverMessage(status.model?'budget':'missing_key'):fromFile?'HTML 파일은 오프라인용이에요. AI를 사용하려면 UI PICK 서버에서 열어 주세요.':'AI 생성 서버가 연결되지 않았어요. UI PICK 서버에서 열어 주세요.'} 자동으로 다른 시안을 만들지 않아요.</p>:
     <div className="co-privacy"><ShieldCheck size={19}/><span><b>{status!.model}</b>
@@ -156,7 +155,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
     {issue&&<p role="alert">{issue}</p>}
     <footer>
      <button className="btn" onClick={()=>{projectClosed(p.id);show({draft:{design:localComposition(textForLocal,surface),origin:'local',index:0}})}}>기기에서만 조합</button>
-     <button className="btn primary" disabled={!canPay||!excerpt||n>6000} onClick={create}>AI로 시안 만들기<ArrowRight size={17}/></button>
+     <button className="btn primary" disabled={!canPay||!excerpt} onClick={create}>AI로 시안 만들기<ArrowRight size={17}/></button>
     </footer>
    </>}
   </section>

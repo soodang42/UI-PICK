@@ -14,7 +14,10 @@ MAX_OUT = 1400
 INTAKE_MAX_OUT = 3000
 COMPOSE_MAX_OUT = 3600
 DETAIL_MAX_OUT = 14000
-# Includes the full 6,000-character brief, JSON encoding and wrapping headroom.
+# Retain at least three quarters of detailed output capacity for the three
+# variants. Long briefs can borrow the remaining quarter at the model's rate.
+DETAIL_MIN_OUT = DETAIL_MAX_OUT * 3 // 4
+# Baseline input allowance includes the complete brief, schema, plan and wrapping.
 COMPOSE_MAX_IN = 36000
 URLS = {OPENAI: "https://api.openai.com/v1/responses",
         GEMINI: "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI + ":generateContent"}
@@ -174,10 +177,22 @@ class Service:
         data = payload(req, model)
         # UTF-8 bytes plus headroom for server-side wrapping and schema instructions.
         upper = len(json.dumps(data, ensure_ascii=False).encode()) + 2048
+        limit = _output_limit(req)
         if isinstance(req, composition.Compose) and upper > COMPOSE_MAX_IN:
-            return self._result(req, model, error="budget")
+            # A plan must still fit the larger render prompt on later calls.
+            # Keep its original allowance and only rebalance detailed rendering.
+            if not req.detailed or req.phase == "plan":
+                return self._result(req, model, error="size")
+            headroom = _price(model, COMPOSE_MAX_IN, limit) - _price(model, upper, 0)
+            limit = headroom // _price(model, 0, 1)
+            if limit < DETAIL_MIN_OUT:
+                return self._result(req, model, error="size")
+            if model == OPENAI:
+                data["max_output_tokens"] = limit
+            else:
+                data["generationConfig"]["maxOutputTokens"] = limit
         try:
-            reservation = self.budget.reserve(req.project_id, model, req.task, upper, _output_limit(req), retry=retry,
+            reservation = self.budget.reserve(req.project_id, model, req.task, upper, limit, retry=retry,
                                              free=_free(model))
         except BudgetExceeded:
             return self._result(req, model, error="budget")

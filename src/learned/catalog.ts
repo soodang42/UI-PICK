@@ -27,7 +27,7 @@ function lookupName(name:string){
 
 export function lookupCatalog(text:string):({name:string}&Topic)|undefined {
   // Do not turn incidental words such as "clock" in a long instruction into a reference.
-  const input=text.slice(0,640).normalize('NFKC').trim()
+  const input=text.normalize('NFKC').trim().replace(/\s+/g,' ')
   const cues=/(?:과|와|이랑|랑|하고|을|를)?\s*(?:같은|같이|처럼|같고|같아|비슷|스타일|느낌|모티브|참고)|\s+(?:inspired|style|clone)\b/i
   const cue=input.match(cues)
   let prefix=cue?input.slice(0,cue.index):input
@@ -114,7 +114,7 @@ const phrases:[RegExp,string][]=[
 ]
 
 export function inferCatalog(text:string):(Topic&{confidence:number})|undefined {
-  const brief=text.slice(0,8192).normalize('NFKC').toLowerCase()
+  const brief=text.normalize('NFKC').toLowerCase()
   const tokens=new Set(brief.match(/[a-z]{3,}/g)??[])
   for(const [regex,terms] of phrases)if(regex.test(brief))for(const w of terms.split(' '))tokens.add(w)
   const sums=new Float64Array(topics.length)

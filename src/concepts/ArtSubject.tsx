@@ -81,7 +81,7 @@ export function subjectFor(p:ArtInput):Subject{
   const plan=p.planning
   if(plan?.manualIntent==='quest'||p.screens.some(s=>s.id==='plan-app-a-quest-create'))return 'quest'
   const name=plan?.composition?.topic||plan?.customTopic||''
-  const text=(p.typedIdea||p.idea).slice(0,1200)
+  const text=p.typedIdea||p.idea
   for(const s of [name,text,p.name]){
     const match=themes.find(([,re])=>re.test(s))
     if(match)return match[0]

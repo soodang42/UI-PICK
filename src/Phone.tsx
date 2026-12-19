@@ -222,8 +222,8 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion} data-plan-home={plannedHome===screen.id||undefined}
    data-concept={p.concept} data-oh={p.concept?undefined:homeLayout} data-open={open?'yes':undefined}
    data-composed={selectedVariant(p)?.nav} style={{...style,...compositionVars(p,screen.elements.map(e=>e.block)),...(p.taste?{'--taste-gap':p.taste.spacing+'px'}:{})} as CSSProperties}>
-   {p.composed&&<div className="co-nav"><b><i/>{p.name}</b>
-    <nav>{p.screens.length>4?<select aria-label="화면 이동" value={screen.id} onChange={e=>live?openPage(e.target.value):onPage?.(e.target.value)}>
+   {p.composed&&p.screens.length>1&&<div className="co-nav">
+    <nav aria-label="앱 화면">{p.screens.length>4?<select aria-label="화면 이동" value={screen.id} onChange={e=>live?openPage(e.target.value):onPage?.(e.target.value)}>
      {p.screens.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
     </select>:p.screens.map(x=><button key={x.id} aria-current={x.id===screen.id?'page':undefined} onClick={()=>live?openPage(x.id):onPage?.(x.id)}>{x.name}</button>)}</nav>
    </div>}

@@ -39,7 +39,7 @@ export const domains=Object.entries(profiles).map(([id,entry])=>({id,label:entry
 export const niche=new Set(['observation','craft','collection','practice','maintenance','care','inventory','reading'])
 export function classify(plan:Planning){
  if(plan.manualIntent&&profile(plan.manualIntent))return {plan:{...plan,intent:plan.manualIntent},selected:plan.manualIntent,learned:false}
- const input=plan.items.filter(i=>i.status==='confirmed'&&['purpose','screen','feature'].includes(i.kind)).map(i=>i.text).join(' ').slice(0,6000)
+ const input=plan.items.filter(i=>i.status==='confirmed'&&['purpose','screen','feature'].includes(i.kind)).map(i=>i.text).join(' ')
  // A short reference can be drowned out by the common endings in a request.
  const reference=input.match(/^(.{2,40}?)(?:\s*(?:와|과|이랑|랑|하고)?\s*(?:같은|같이|처럼|비슷한|스타일의))\s*(?:앱|웹|어플|서비스|플랫폼|사이트)/)?.[1]
  const prediction=predictIntent(reference||input)

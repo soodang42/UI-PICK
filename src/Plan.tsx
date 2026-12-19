@@ -282,7 +282,7 @@ function EditPlan({p,field,close,save}: EditProps) {
           field==='features'?'기능 목록은 개발 지시서에 반영돼요. 실제 버튼과 동작은 편집기에서 설정하세요.':
           field==='optional'?'선택하기 전까지 미결정 기능으로 기록돼요.':'항목을 수정하거나 원하는 내용을 추가하세요.'}</p>
         {list.map((item,i)=><div className="u-flex" key={i}>
-          <input aria-label={fields[field]+' '+(i+1)} className="u-field" value={item} maxLength={100}
+          <input aria-label={fields[field]+' '+(i+1)} className="u-field" value={item}
             placeholder="내용을 입력하세요" onChange={e=>setList(list.map((v,j)=>i===j?e.target.value:v))}/>
           {field==='flow' && <>
             <button className="icon-btn" aria-label={(i+1)+'번째 단계 위로'} disabled={i===0} onClick={()=>move(i,-1)}><ArrowUp size={15}/></button>

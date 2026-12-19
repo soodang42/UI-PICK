@@ -34,7 +34,7 @@ const companions:Record<ActionId,ActionId[]>={
 }
 const unique=<T,>(input:T[])=>Array.from(new Set(input))
 const matches=(text:string)=>actionIds.map(id=>({id,at:text.search(verb[id])})).filter(x=>x.at>=0).sort((a,b)=>a.at-b.at).map(x=>x.id)
-const clean=(s:string)=>s.normalize('NFKC').replace(/\s+/g,' ').trim().slice(0,8192)
+const clean=(s:string)=>s.normalize('NFKC').replace(/\s+/g,' ').trim()
 const focus=(s:string)=>s.length<3?s:s.replace(/(이랑|에서|에게|까지|마다|으로|별로|별|용|끼리|부터|을|를|의|와|과|에|은|는)$/,'')
 function subject(text:string){
  const main=text.replace(/^.{0,45}(?:처럼|같은 앱|비슷한 앱|위한 )/,' ').replace(/(?:^| )(?:(?:나는|내가|저는|저희|우리|나만의|여러|쉽게|간단한|새로운|작은|직접|매일|같이|처음|온라인|실시간|다양한|개인|좋은|개인용|스마트|유용한|깔끔한|예쁜|한눈에|하루|오늘|혼자|영어로|한글로|함께|서로|쓰는|보는|사용하는|모든|필요한|전용|모바일|맞춤형|관리하는|관리할|만드는|사람들이|누구나|내|이런|앱에서|할|수|있는|하고|하는|an?|i|want|like|the|build|me|for|to|my|and|that|with|custom|make|app|website|where|people|users) +)+/gi,' ')

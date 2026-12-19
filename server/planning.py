@@ -6,7 +6,7 @@ from typing import Annotated, Literal, get_args
 
 from pydantic import Field, ValidationError, model_validator
 
-from .contracts import CATALOG, CODE, ID, PRIVATE, Invalid, Line, Strict, _object, _unique
+from .contracts import CATALOG, CODE, ID, PRIVATE, BriefText, Invalid, Line, Strict, _object, _unique
 
 Kind = Literal["purpose", "audience", "role", "device", "environment", "feature",
                "preference", "exclude", "exception", "screen"]
@@ -43,11 +43,11 @@ def _normalized(value):
 _MASCOT = r"(?:캐릭터|케릭터|마스코트|아바타|\b(?:mascot|avatar|character)s?\b)"
 _VISUAL = rf"(?:{_MASCOT}|그림|일러스트)"
 _NO_MASCOT = re.compile(
-    _VISUAL + r"(?:\s*(?:그림|이미지|사용|추가|삽입|제작|디자인|일러스트))?\s*(?:[은는을를도만이가]|만은)?[ \t:：]*"
+    _VISUAL + r"(?:\s*(?:그림|이미지|사용|추가|삽입|제작|디자인|일러스트))?\s*(?:(?:[은는을를도만이가:：]|만은)[ \t:：]*)?"
     r"(?:(?:절대|굳이|전혀|이번엔|이번에는|따로|일단|아예|꼭|최대한|좀)\s*){0,3}"
     r"(?:없|빼|제외|생략|삭제|제거|불필요|금지|싫|[xX]\b|필요[가는]?\s*없|안\s*(?:넣|써|쓰|그|해|만들|할)|"
     r"(?:넣|쓰|그리|만들|추가하|원하|사용하|넣어주|보이|그려주|표시하)(?:고\s*싶)?지\s*(?:마|말|않))"
-    r"|(?:제외|금지|생략|빼기|불필요|no|without|exclude|remove|do not include)\s*[:：-]?\s*(?:a\s+)?" + _VISUAL,
+    r"|(?:제외|금지|생략|빼기|불필요|no|without|exclude|remove|do not include)(?:\s*[:：-])?\s*(?:a\s+)?" + _VISUAL,
     re.I,
 )
 _DRAWN_SUBJECT = re.compile(
@@ -69,7 +69,7 @@ _EXPLICIT_NAME = re.compile(
     r"(?=(?:으?로\s*(?:해|하|정|지|할)|이?라고\s*(?:해|하|할|부)|(?:입니다|이에요|예요|이야|야)?(?:[,.!?]|$)))",
     re.MULTILINE,
 )
-_REFERENCE = re.compile(r"([\w-]{2,24}?)[’”'\"]?\s*(?:와|과)?\s*(?:같은|비슷한|처럼|스타일|참고)")
+_REFERENCE = re.compile(r"([\w-]{2,24}?)[’”'\"]?(?:\s*[와과])?\s*(?:같은|비슷한|처럼|스타일|참고)")
 
 
 def _project_name(brief, proposed):
@@ -101,7 +101,7 @@ def _project_name(brief, proposed):
 class ConsentedBrief(Strict):
     project_id: ID
     surface: Literal["app", "web", "both"]
-    text: str = Field(min_length=1, max_length=6000)
+    text: BriefText
     consent: bool
 
     @model_validator(mode="after")
@@ -144,7 +144,7 @@ class Component(Strict):
 
 class TaskScreen(Strict):
     title: str = Field(min_length=1, max_length=28)
-    description: str = Field(min_length=1, max_length=120)
+    description: str = Field(min_length=1)
     action: str = Field(min_length=1, max_length=22)
     pattern: Pattern
     role: Role

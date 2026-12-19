@@ -1,10 +1,18 @@
 """Visual references are aggregate tendencies, not templates or copied artwork."""
 import json
-import math
 import re
 from pathlib import Path
 
 MODEL=json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf8'))
+
+
+DISTANCE = json.loads(Path(__file__).with_name('visual_distance.json').read_text(encoding='utf8'))
+
+
+def apart(a, b):
+    # Assign relevance before diversity. This only changes the distance used
+    # to separate the second and third proposals from already chosen profiles.
+    return sum(w*abs(x-y) for x,y,w in zip(a,b,DISTANCE['weights'],strict=True))
 
 
 def profiles(text):
@@ -12,8 +20,6 @@ def profiles(text):
     weights=[(sum(token in text for token in tags.split()),scores)
              for tags,scores in MODEL['weights'].items()]
     scores=[sum((.05+n)*row[i] for n,row in weights) for i in range(len(centers))]
-    def apart(a,b):
-        return math.dist(a,b)
     for name,votes in MODEL['apps']:
         short=re.split(r'[:(, -]',name)[0].strip()
         if len(short)>=3 and short.casefold() in text.casefold():

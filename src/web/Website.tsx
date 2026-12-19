@@ -7,6 +7,7 @@ import {
   House, Layers, Lock, MapPin, Package, Pencil, Plus, ReceiptText, ShoppingCart, Sparkles
 } from 'lucide-react'
 import type {Project, WebDesign, WebLayout, WebPage} from '../types'
+import {Signature} from '../composed/Signature'
 import {BuiltBlock} from '../composed/Block'
 import {generated} from '../composed/schema'
 import {compositionVars,selectedVariant} from '../composed/generate'
@@ -177,14 +178,15 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
       </article>
     })}
   </>
+  const layoutNav=selectedVariant(p)?.nav
+  const showNavigation=!p.composed||web.pages.length>1
+  const brand=<>{p.composed?<Signature name={p.name} composition={p.composed}/>:Mark?<Mark size={30} strokeWidth={2.4} aria-hidden="true"/>:<i/>}<strong>{p.name}</strong></>
   return <div className="wb-site" data-viewport={web.viewport} style={style} data-ow={!concept&&page.id==='plan-web-a-home'?openLayout(open):undefined}
-    data-composed={selectedVariant(p)?.nav} data-ws={concept} data-ws-wide={concept&&layout.width>=1024||undefined}
+    data-composed={layoutNav} data-ws={concept} data-ws-wide={concept&&layout.width>=1024||undefined}
     data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion}>
-    <header>
-      <button className="wb-wordmark" onClick={()=>navigate(web.pages[0].id)}>
-        {Mark?<Mark size={30} strokeWidth={2.4} aria-hidden="true"/>:<i/>}<strong>{p.name}</strong>
-      </button>
-      <nav ref={nav}>{p.composed&&web.pages.length>5?<select aria-label="페이지 이동" value={page.id} onChange={e=>navigate(e.target.value)}>
+    {showNavigation&&<header>
+      {layoutNav!=='tabs'&&<button className="wb-wordmark" onClick={()=>navigate(web.pages[0].id)}>{brand}</button>}
+      <nav ref={nav} aria-label="사이트 페이지">{p.composed&&web.pages.length>5?<select aria-label="페이지 이동" value={page.id} onChange={e=>navigate(e.target.value)}>
         {web.pages.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
       </select>:web.pages.map(x=>{
         const Icon=pageIcon(x.id,x.name)
@@ -192,7 +194,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
           {dark&&<Icon size={19} aria-hidden="true"/>}{x.name}
         </button>
       })}</nav>
-    </header>
+    </header>}
     {p.composed?<div className="co-page" key={page.id}>{content}</div>:concept?<div className="ws-page">{content}</div>:content}
   </div>
 }
