@@ -1,4 +1,5 @@
 import {generationHints} from './taste'
+import {apiFetch,hasServer} from '../ai/connection'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowDown,Layers,LoaderCircle,Plus,Minus} from 'lucide-react'
 import type {Project} from '../types'
@@ -10,7 +11,6 @@ import './explore.css'
 type Status={taste?:boolean;adaptive?:boolean;available:boolean;token:string;detail_max_krw:number;remaining_krw:number;explore:boolean;model:string}
 type Pending={until:number;partial?:Variant;batch:number;first:number;skip:string[]}
 type Props={initialExtra?:number;draft:Composition;project:Project;append:(v:Variant)=>void;hide:boolean;homeOnly?:boolean;stopSignal?:AbortSignal}
-const local={mode:'same-origin',cache:'no-store',redirect:'error'} as const
 const errors:Record<string,string>={
  budget:'남은 사용량이 부족해요. 완성된 시안은 계속 둘러볼 수 있어요.',
  session:'연결이 바뀌었어요. 다시 시도해 주세요.',
@@ -33,13 +33,13 @@ export function Explore({initialExtra=0,draft,project,append,hide,homeOnly=false
  const [jump,mark]=useState<number>()
  const [job,stage]=useState<Pending>()
  const ctrl=useRef<AbortController|undefined>(undefined)
- const available=location.protocol!=='file:'&&draft.origin==='ai'&&!!draft.prompt&&!!plan
+ const available=hasServer&&draft.origin==='ai'&&!!draft.prompt&&!!plan
  useEffect(()=>{
   if(!available||stopSignal?.aborted)return
   const ctl=new AbortController()
   const cancel=()=>{ctl.abort();ctrl.current?.abort()}
   stopSignal?.addEventListener('abort',cancel)
-  fetch('/api/status',{...local,signal:ctl.signal}).then(r=>r.ok?r.json():undefined).then(s=>{
+  apiFetch('/api/status',{signal:ctl.signal}).then(r=>r.ok?r.json():undefined).then(s=>{
    if(s?.explore&&s.token&&s.detail_max_krw>0)connect(s)
   }).catch(()=>{})
   return ()=>{stopSignal?.removeEventListener('abort',cancel);cancel()}
@@ -68,7 +68,7 @@ export function Explore({initialExtra=0,draft,project,append,hide,homeOnly=false
   working(true);report('');stage(task)
   try{
    // The same-origin server checks its own ceiling for every batch.
-   const connection=await fetch('/api/status',{...local,signal:ctl.signal})
+   const connection=await apiFetch('/api/status',{signal:ctl.signal})
    if(!connection.ok)throw Error('session')
    const state:Status=await connection.json()
    if(!state.explore||!state.token||state.model!==draft.model||!state.detail_max_krw)throw Error('session')
@@ -82,7 +82,7 @@ export function Explore({initialExtra=0,draft,project,append,hide,homeOnly=false
     progress(recoveryLabel(attempt)+(all.length+1)+(homeOnly?'번째 홈 시안 제작 중':'번째 시안 · '+(offset+1)+(end>offset+1?'–'+end:'')+' / '+total+' 화면'))
     if(remaining<state.detail_max_krw)throw Error('budget')
     timeout=setTimeout(()=>ctl.abort(),198000)
-    const response=await fetch('/api/compose',{...local,method:'POST',signal:ctl.signal,
+    const response=await apiFetch('/api/compose',{method:'POST',signal:ctl.signal,
      headers:{'X-UI-Pick':state.token,'Content-Type':'application/json'},
      body:JSON.stringify({...generationHints(project.surface==='web',state.taste),project_id:project.id,text:draft.prompt,consent:true,surface:project.surface||'app',
       phase:'render',detailed:true,outline:plan,direction:all.length%3,offset:start+offset,batch:task.batch,

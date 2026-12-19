@@ -7,6 +7,7 @@ import {Dialog} from '../Home'
 import {buildComposition} from './generate'
 import type {Composition,Variant} from './schema'
 import {useAppeal} from './Appeal'
+import {hasServer,localLink,teamServer} from '../ai/connection'
 import {Explore} from './Explore'
 import './composer.css'
 import {CompareStudio} from '../recommendation/CompareStudio'
@@ -99,7 +100,7 @@ export function Choices({p,draft:base,apply,close,revise,note,initialExtra,parti
    <div className="cg-notes">{planned?<div className="co-steps" aria-label="제작할 화면 순서"><b>전체 {planned.length}개 화면</b>{planned.map((s,i)=><span key={s.name}>{i>0&&<i>›</i>}{s.name}</span>)}</div>:
     <span>{partial?'지금 시작하면 완성된 시안만 저장돼요. 나머지도 만들려면 제작 화면으로 돌아가세요.':locked?'잠근 요소를 풀면 전체 시안을 교체할 수 있어요.':current!=null?'저장된 시안이에요. 변경하면 전체 화면 구성이 교체돼요.':'각 시안을 눌러 기능과 화면 이동을 확인하세요.'}</span>}
     {current!=null&&!variant&&<NewDraft close={close}/>}
-    {revise&&!variant&&(note==='저장된 결과'?<a href="http://127.0.0.1:8765/" target="_blank" rel="noreferrer">내 PC에서 새 AI 디자인 시작 ↗</a>:<button onClick={revise}><PenLine size={15}/>{homePick?'기획으로 돌아가기':'요청 수정'}</button>)}</div>
+    {revise&&!variant&&(note==='저장된 결과'?(hasServer||localLink)&&<a href={localLink||'/'} target="_blank" rel="noreferrer">{teamServer?'새 AI 디자인 시작 ↗':'내 PC에서 새 AI 디자인 시작 ↗'}</a>:<button onClick={revise}><PenLine size={15}/>{homePick?'기획으로 돌아가기':'요청 수정'}</button>)}</div>
    {!homePick&&comparing&&<CompareStudio p={p} screen={candidates[0].screens[0]} drafts={comparative} web={web} source={origin} scope="project" close={()=>compare(false)} apply={next=>{
     if(locked){compare(false);return}
     if(current!=null&&p.history.length&&!confirm('현재 편집한 화면을 이 시안으로 교체할까요? 실행 취소로 돌아올 수 있어요.'))return

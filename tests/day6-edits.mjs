@@ -40,19 +40,21 @@ const bundle=await build({stdin:{resolveDir:fileURLToPath(new URL('../src/',impo
  }
  createRoot(document.getElementById('root')).render(<Fixture/> )
 `},bundle:true,write:false,outfile:'day6.js',jsx:'automatic',target:'chrome114',minify:true,define:{'process.env.NODE_ENV':'"production"'},loader:{'.woff2':'dataurl','.webp':'dataurl'}})
-const origin='http://127.0.0.1:18769'
+const local='http://127.0.0.1:18769'
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-gpu']})
 try{
- for(const width of [1440,390]){
+ for(const [width,origin] of [[1440,local],[390,local],[1280,'https://uipick.invalid']]){
   const page=await browser.newPage({viewport:{width,height:950},reducedMotion:'reduce'})
   const errors=[],requests=[]
   let mode='valid',release,waiting
   page.on('pageerror',e=>errors.push(e.message))
-  await page.route(origin+'/**',async route=>{
+  await page.route('**/*',async route=>{
    const url=new URL(route.request().url())
+   if(url.origin!==origin){errors.push('external request');return route.abort()}
    if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="ko"><body><div id="root"></div></body></html>'})
    if(url.pathname==='/api/status')return route.fulfill({json:{available:true,token:'fixture-token',model:'fixture-model',remaining_krw:1000}})
    if(url.pathname!=='/api/recommend')return route.fulfill({json:{}})
+   if(route.request().headers()['x-ui-pick']!=='fixture-token')errors.push('wrong session token')
    const req=route.request().postDataJSON();requests.push(req)
    if(mode==='late'){waiting=true;await new Promise(resolve=>release=resolve)}
    const edit={target_id:mode==='invalid'?'out-of-scope':req.allowed_targets?.[0],property:req.surface==='web'?'color':'size',value:req.surface==='web'?'#123a7c':'18'}

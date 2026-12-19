@@ -3,6 +3,7 @@ import {ArrowRight,Check,Layers,LoaderCircle,RotateCcw,ShieldCheck,Sparkles} fro
 import {requestSizeMessage} from '../intake/model'
 import {Dialog} from '../Home'
 import {recommendationRequested} from './session'
+import {apiFetch,hasServer,teamConnectionError,teamNotice,teamServer} from './connection'
 import './ranking.css'
 
 type Candidate={id:string;name:string}
@@ -15,12 +16,11 @@ type Context={
 type Status={available:boolean;token:string;model:string|null;warning:boolean;remaining_krw:number}
 type Ranking={source:'ai'|'hybrid';ranking:{id:string;reason:string}[];questions:string[];model:string|null;warning:boolean}
 type Result={scope:string;value?:Ranking;message?:string}
-const local=typeof location!=='undefined'&&location.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(location.hostname)
 const sourceNames={rules:'기본 추천(규칙)',ai:'AI 추천',hybrid:'AI + 자체 모델 추천'}
 const fallback:Record<string,string>={
   size:requestSizeMessage,
   invalid_input:'이메일, 전화번호, 키 또는 코드를 지우고 요청을 확인해 주세요.',
-  auth:'모델을 사용할 권한이 없어요. 이 PC의 키 설정을 확인해 주세요.',
+  auth:teamServer?'팀의 AI 연결 설정을 확인해 주세요.':'모델을 사용할 권한이 없어요. 이 PC의 키 설정을 확인해 주세요.',
   schema:'AI가 보낸 추천 형식이 맞지 않아 기본 순서를 유지했어요.',
   rate_limit:'잠시 요청이 몰렸어요. 조금 뒤 다시 시도해 주세요.',
   quota:'모델의 사용 한도에 도달해 기본 추천으로 돌아왔어요.',
@@ -69,7 +69,7 @@ function Review({context,initial,question,onClose,onApprove}:{
     setError('');setStatus(undefined)
     async function load(){
       try{
-        const response=await fetch('/api/status',{mode:'same-origin',cache:'no-store',redirect:'error',signal:controller.signal})
+        const response=await apiFetch('/api/status',{signal:controller.signal})
         if(!response.ok)throw Error()
         const data:Status=await response.json()
         if(!mounted)return
@@ -77,7 +77,7 @@ function Review({context,initial,question,onClose,onApprove}:{
           setError(data.remaining_krw<=0?fallback.budget:'AI 연결이 아직 준비되지 않았어요. 서버 설정을 확인해 주세요.')
         }else setStatus(data)
       }catch{
-        if(mounted)setError('AI 서버에 연결할 수 없어요. 기본 추천은 계속 사용할 수 있어요.')
+        if(mounted)setError(teamServer?teamConnectionError:'AI 서버에 연결할 수 없어요. 기본 추천은 계속 사용할 수 있어요.')
       }finally{clearTimeout(timer)}
     }
     void load()
@@ -92,7 +92,7 @@ function Review({context,initial,question,onClose,onApprove}:{
         <strong>{context.target} · {context.role==='admin'?'관리자용':'고객용'} · 비교할 디자인 {context.options.length}개</strong>
         <span>{context.options.map(c=>c.name).join(' · ')}</span>
       </div>
-      <p className="pick-ai-note"><ShieldCheck size={17}/>위 요청과 이용자·기기 조건, 후보 정보만 모델에 보내요. 기획서와 첨부 파일은 보내지 않아요. 개인정보는 빼 주세요.</p>
+      <p className="pick-ai-note"><ShieldCheck size={17}/>위 요청과 이용자·기기 조건, 후보 정보를 모델에 보내요. 기획서와 첨부 파일은 보내지 않아요. {teamServer?teamNotice:'개인정보는 빼 주세요.'}</p>
       <div role="status" className="pick-ai-state">
         {error?<>{error}<button onClick={()=>check(n=>n+1)}><RotateCcw size={13}/>연결 다시 확인</button></>
           :status?<>{status.model} 사용 예정</>
@@ -132,8 +132,8 @@ export function useRanking(scope:string){
     open(false);setPending(true);setResult(undefined);input.current=text
     const timer=setTimeout(()=>controller.abort(),35000)
     try{
-      const requestPromise=fetch('/api/recommend',{
-        method:'POST',mode:'same-origin',cache:'no-store',redirect:'error',signal:controller.signal,
+      const requestPromise=apiFetch('/api/recommend',{
+        method:'POST',signal:controller.signal,
         headers:{'Content-Type':'application/json','X-UI-Pick':token},
         body:JSON.stringify({project_id:context.projectId,task:'recommend',surface:context.surface,role:context.role,
           text,candidate_ids:context.options.map(o=>o.id),consent:true})
@@ -165,9 +165,9 @@ export function useRanking(scope:string){
         </div>
         {current?.message&&<p>{current.message}</p>}
         {question&&<p>{question}</p>}
-        {local&&!enough&&<p>같은 동작을 지원하는 후보가 3개 이상이면 AI 추천을 받을 수 있어요.</p>}
+        {hasServer&&!enough&&<p>같은 동작을 지원하는 후보가 3개 이상이면 AI 추천을 받을 수 있어요.</p>}
       </div>
-      {local&&enough&&<div className="pick-ai-actions">
+      {hasServer&&enough&&<div className="pick-ai-actions">
         {!pending&&!resultData&&(context.goals.length>1
           ?<select aria-label="AI로 비교할 동작" value={context.goal} onChange={e=>context.selectGoal(e.target.value)}>
             {context.goals.map(({name,count})=><option key={name} value={name}>{name} {count}개 비교</option>)}
@@ -178,7 +178,7 @@ export function useRanking(scope:string){
           <button className="btn small primary" onClick={()=>open(true)}><Sparkles size={15}/>{question?'답변하기':resultData?'다시 추천':current?.message?'다시 시도':'AI 추천받기'}</button>
         </>}
       </div>}
-      {local&&review&&enough&&<Review context={context} question={question} initial={initial}
+      {hasServer&&review&&enough&&<Review context={context} question={question} initial={initial}
         onClose={()=>open(false)} onApprove={(text,token)=>request(context,text,token)}/>}
     </section>
   }

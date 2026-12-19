@@ -1,4 +1,5 @@
 import {useAttachments} from './intake/Attachments'
+import {hasServer,localLink,teamServer} from './ai/connection'
 import {ProjectTargets} from './intake/Targets'
 import {QuickBrief,quickQuestions} from './intake/QuickBrief'
 import {platforms,type OS,type BriefFile} from './intake/model'
@@ -36,7 +37,7 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
  const total=files.reduce((n,f)=>n+f.text.length,idea.length)
  const input=useRef<HTMLTextAreaElement>(null)
  const manual=useRef(surface!=='app')
- const offline=location.protocol==='file:'
+ const offline=!hasServer
  const update=(value:string)=>{
   setIdea(value);setError(false)
   if(manual.current)return
@@ -80,7 +81,7 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
    <div className="home-inner">
     <img className="home-cursor" alt="" src={art('other')}/>
     <h1>무엇을 만들고 싶으세요?</h1>
-    <p>{offline?<>오프라인 버전 · 기기에서만 조합해요. <a href="http://127.0.0.1:8765/" target="_blank" rel="noreferrer">AI 서버 열기 ↗</a></>:'Enter로 시작 · Shift + Enter로 줄바꿈 · 작성한 설명과 제작 대상을 AI에 보내요.'}</p>
+    <p>{offline?<>오프라인 버전 · 기기에서만 조합해요. {localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'AI는 HTTPS 팀 주소에서 사용할 수 있어요.'}</>:teamServer?'Enter로 시작 · Shift + Enter로 줄바꿈 · 설명과 제작 대상은 팀 서버를 거쳐 AI에 보내요.':'Enter로 시작 · Shift + Enter로 줄바꿈 · 작성한 설명과 제작 대상을 AI에 보내요.'}</p>
     <div {...intake.drop} className={'home-compose'+(error?' invalid':'')}>
      <ProjectTargets surface={surface} setSurface={switchSurface} targets={targets} setTargets={setTargets}/>
      <div className="ip-write"><textarea ref={input} value={idea} onChange={e=>update(e.target.value)} aria-label="서비스 아이디어" placeholder={files.length?'첨부한 기획서만으로도 시작할 수 있어요. 추가 요청이 있다면 적어 주세요.':hint} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229&&!e.repeat){e.preventDefault();submit()}}}/>
@@ -100,7 +101,7 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
           <path d="M10 1.5c5 0 9 3.45 9 7.9s-4 7.9-9 7.9c-1.22 0-2.39-.2-3.46-.59l-3.6 1.73a.65.65 0 0 1-.91-.78l.96-3.32A7.25 7.25 0 0 1 1 9.4c0-4.45 4-7.9 9-7.9Z"/>
           {[6,10,14].map(cx=><circle key={cx} cx={cx} cy="9.5" r="1.15" fill="var(--panel)"/>)}
         </svg>
-        {location.protocol==='file:'?'기획 다듬기':'AI와 기획하기'}</button>
+        {offline?'기획 다듬기':'AI와 기획하기'}</button>
       <button className="btn primary large" disabled={intake.busy} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={submit}>디자인 시작<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
      </div>
     </div>

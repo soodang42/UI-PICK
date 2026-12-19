@@ -1,4 +1,5 @@
 import type {Project} from '../types'
+import {apiFetch} from './connection'
 
 // This tab has one active project. Keep the token and the identity of the
 // exact edit awaiting autosave in memory, outside the serializable document.
@@ -9,8 +10,8 @@ function finish(completed:boolean){
   const {projectId,token}=session
   session=undefined
   window.removeEventListener('pagehide',interrupt)
-  void fetch('/api/session/finish',{
-    method:'POST',mode:'same-origin',redirect:'error',cache:'no-store',keepalive:true,
+  void apiFetch('/api/session/finish',{
+    method:'POST',keepalive:true,
     headers:{'Content-Type':'application/json','X-UI-Pick':token},
     body:JSON.stringify({project_id:projectId,completed})
   }).catch(()=>{/* Reporting must not block saving or leaving the page. */})

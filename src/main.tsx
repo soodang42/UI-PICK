@@ -1,5 +1,5 @@
 import {guardProject} from './edits/locks'
-import {Monitor} from 'lucide-react'
+import {LogOut,Monitor} from 'lucide-react'
 import WebEditor from './web/WebEditor'
 import {ConceptGallery} from './concepts/Gallery'
 import {Composer} from './composed/Composer'
@@ -21,6 +21,7 @@ import {Dialog,Home,Projects,Switch} from './Home'
 import Plan from './Plan'
 import Library from './library/Library'
 import {projectClosed,projectSaved,recommendationApplied} from './ai/session'
+import {hasServer,teamServer} from './ai/connection'
 import {labelFor,pattern} from './Picker'
 import {describePattern} from './library/registry'
 import Compare from './library/Compare'
@@ -83,7 +84,8 @@ function boot(){
  const active=projects.find(p=>p.id===load('active',''))||projects[0]
  return {projects,active,blocked:!!message,message:message||(rejected.length?'열 수 없는 프로젝트를 브라우저 복구용 보관함에 따로 보존했어요.':'')}
 }
-const init=boot()
+const insecureSite=!hasServer&&location.protocol==='http:'
+const init=insecureSite?{projects:[],active:undefined,blocked:true,message:''}:boot()
 function embedded(){
  const text=document.getElementById('uipick-draft')?.textContent
  if(!text)return
@@ -93,7 +95,7 @@ function embedded(){
    return {project:newDesign(makeProject(data.idea),data.surface),composition:data.composition}
  }catch{/* An invalid embedded draft must not block unrelated projects. */}
 }
-const shared=embedded()
+const shared=insecureSite?undefined:embedded()
 function newDesign(base:Project,surface:Surface){
  const project=startDesign(base,surface)
  if(project.web&&window.matchMedia('(max-width: 540px)').matches)project.web.viewport='mobile'
@@ -205,7 +207,7 @@ function App(){
   return newDesign(surface==='web'?base:summarize(generateFlow(base,suited(base))),surface)
  }
  const design=(compare:boolean|'quick'|'local'=false)=>{
-  if(!compare&&location.protocol!=='file:'||compare==='local'){
+  if(!compare&&hasServer||compare==='local'){
    const fields=sourceFields(idea,files)
    const base=newDesign(withTargets({...makeProject(fields.idea),...fields},targets),surface)
    setAutoPlan(!files.length);setDraft(base);setPlanBrief('');setModal(compare==='local'?'local':'compose')
@@ -355,14 +357,14 @@ function App(){
   open(fresh,webActive?'editor':'screens')
   notify('새 프로젝트에 만들었어요. 원본은 내 프로젝트에 남아 있어요.')
  }
- return <Regenerate.Provider value={location.protocol==='file:'||shared?undefined:designAgain}>
+ return <Regenerate.Provider value={!hasServer||shared?undefined:designAgain}>
   <header className={'u-bar'+(!isHome?' working':'')}>
    <button onClick={()=>go('home')} aria-label="UI PICK 홈"><Brand/></button>
    {!isHome&&<><span className="u-line"/><div className="u-menu-wrap">
     <button className="u-current" title={p.name+' · 프로젝트 메뉴'} onClick={()=>setMenu(!menu)} aria-expanded={menu}><span className="u-top-name">{p.name}</span><ChevronDown size={15}/></button>
     {menu&&<div className="u-menu">
      <button onClick={()=>go('home')}><Plus/>새 프로젝트</button><button onClick={()=>go('projects')}><FolderOpen/>내 프로젝트</button>
-     {location.protocol!=='file:'&&!shared&&<button onClick={designAgain}><PanelsTopLeft/>AI로 새 시안 만들기</button>}
+     {hasServer&&!shared&&<button onClick={designAgain}><PanelsTopLeft/>AI로 새 시안 만들기</button>}
      <button onClick={()=>{setMenu(false);setModal('naming')}}><PenLine/>이름 추천</button>
      <button onClick={()=>{setMenu(false);setModal('character')}}><Smile/>캐릭터 만들기</button>
      {upgrade&&<button onClick={redoDraft}><PanelsTopLeft/>새 화면 구성 만들기</button>}
@@ -458,7 +460,8 @@ function App(){
   }}/>}
   {modal==='web-brief'&&<WebBrief p={p} close={()=>setModal('')} save={next=>{commit(next,'기획 자료 변경');setModal('');notify('기획 자료를 저장했어요')}}/>}
   {modal==='settings'&&<Dialog title="환경 설정" close={()=>setModal('')}>
-    <p>{location.protocol==='file:'?'오프라인 시연판에서는 기기 안의 규칙과 샘플만 사용해요.':'시안 생성과 기획, 추천에서 직접 전송을 승인한 내용만 AI가 처리해요. 카메라 미리보기는 기기 안에서만 작동해요.'}</p>
+    <p>{!hasServer?'오프라인 시연판에서는 기기 안의 규칙과 샘플만 사용해요.':'시안 생성과 기획, 추천에서 직접 전송을 승인한 내용만 AI가 처리해요. 카메라 미리보기는 기기 안에서만 작동해요.'}</p>
+    {teamServer&&<p>AI 요청은 팀 서버를 거쳐 처리돼요. 프로젝트와 개인 취향은 이 브라우저에 저장돼요. 같은 브라우저 프로필을 쓰는 사람도 열 수 있으니 각자 개인 프로필을 사용해 주세요.</p>}
     <div className="u-row"><strong>다크 모드</strong><Switch label="다크 모드" checked={dark} onChange={()=>setDark(!dark)}/></div>
     <div className="u-row"><strong>화면 애니메이션</strong><Switch label="화면 애니메이션" checked={motion} onChange={()=>setMotion(!motion)}/></div>
     <div className="u-row"><div><strong>{saved?'브라우저에 자동 저장 중':'현재 창에서만 작업 중'}</strong><p>다른 기기에서 이어서 작업하려면 ‘내보내기’에서 ‘다시 편집할 파일 저장’을 선택하세요.</p></div></div>
@@ -466,7 +469,17 @@ function App(){
      {linkWarnings(p).map((x,i)=><p key={i}>{x}</p>)}<p>요구사항 {p.requirements?.length}개 · 연결 동작 {p.graph?.length}개</p>
     </details>}
     <button className="btn" onClick={()=>go('projects')}><FolderOpen size={16}/>내 프로젝트 관리</button>
+    {teamServer&&<form className="u-row" action="/team/logout" method="post">
+     <div><strong>팀 접속</strong><p>로그아웃해도 이 브라우저에 저장한 프로젝트와 취향은 남아요.</p></div>
+     <button type="submit" className="btn" style={{flexShrink:0}}><LogOut size={16} aria-hidden/>로그아웃</button>
+    </form>}
   </Dialog>}
  </Regenerate.Provider>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+// Non-local HTTP cannot protect a brief or provide the secure-context APIs
+// used by the editor. Do not mount any project or credential entry on it.
+createRoot(document.getElementById('root')!).render(insecureSite?
+ <main className="home"><section className="home-hero"><div className="home-inner">
+  <Brand/><h1>HTTPS 팀 주소로 열어 주세요</h1>
+  <p>팀에서 받은 https:// 주소를 확인해 주세요. 이 페이지에서는 아이디어와 로그인 정보를 입력하지 마세요.</p>
+ </div></section></main>:<App/>)

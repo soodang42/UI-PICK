@@ -1,0 +1,31 @@
+# One manually deployed team site. No PR previews or public database access.
+databases:
+  - name: ui-pick-ledger
+    plan: free
+    region: singapore
+    ipAllowList: []
+
+services:
+  - type: web
+    name: ui-pick-team
+    runtime: python
+    region: singapore
+    plan: free
+    branch: main
+    autoDeployTrigger: 'off'
+    buildCommand: python -m pip install -r server/requirements-team.txt
+    startCommand: python -m uvicorn server.team:create_team --factory --host 0.0.0.0 --port $PORT --no-access-log --no-proxy-headers
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ui-pick-ledger
+          property: connectionString
+      - key: UIPICK_SESSION_SECRET
+        generateValue: true
+      - key: UIPICK_SEALED_KEYS
+        sync: false
+      - key: UIPICK_ALLOWANCE_KRW
+        sync: false
+      - key: UIPICK_BOOTSTRAP
+        sync: false

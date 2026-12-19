@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {requestSizeMessage} from '../intake/model'
 import {Dialog} from '../Home'
+import {apiFetch,filePage,hasServer,teamConnectionError,teamNotice,teamServer} from '../ai/connection'
 import {Phone} from '../Phone'
 import Website from '../web/Website'
 import {properties,scopedTargets,relatedOwners,stamp,validEdits,applyEdits,copyEdited,type Property,type Edit} from './model'
@@ -9,8 +10,6 @@ import './edits.css'
 
 type Props={p:Project;surface:'app'|'web';owner:string;selected?:string;commit:Commit;copy?:(p:Project)=>void;close:()=>void}
 type Status={available:boolean;token:string;model:string;remaining_krw:number}
-const local=()=>location.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)
-const options={mode:'same-origin',cache:'no-store',redirect:'error'} as const
 export function ScopedEdit({p,surface,owner,selected,commit,copy,close}:Props){
  const current=useRef(p);current.current=p
  const [status,setStatus]=useState<Status>(),[message,note]=useState(''),[query,write]=useState(surface==='app'?'글자 크기를 18px로 바꿔 줘.':'글자색을 #123a7c로 바꿔 줘.')
@@ -31,13 +30,13 @@ export function ScopedEdit({p,surface,owner,selected,commit,copy,close}:Props){
  useEffect(()=>{setAllowed(rows=>rows.filter(k=>selectedTargets.every(t=>t.allowed.includes(k))))},[JSON.stringify(selectedTargets.map(t=>[key(t),t.allowed]))])
  useEffect(()=>{
   active.current=true
-  if(!local()){note('다운로드한 HTML에서는 외부 AI를 호출할 수 없어요. 로컬 디자인 도우미나 직접 속성 편집을 사용할 수 있어요.');return()=>{active.current=false}}
+  if(!hasServer){note(filePage?'다운로드한 HTML에서는 외부 AI를 호출할 수 없어요. 로컬 디자인 도우미나 직접 속성 편집을 사용할 수 있어요.':'AI 편집은 HTTPS 팀 주소에서 사용할 수 있어요.');return()=>{active.current=false}}
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6000)
-  fetch('/api/status',{...options,signal:ctl.signal}).then(r=>r.ok?r.json():null).then(s=>{
+  apiFetch('/api/status',{signal:ctl.signal}).then(r=>r.ok?r.json():null).then(s=>{
    if(!active.current)return
    if(s?.available&&typeof s.token==='string'&&typeof s.model==='string')setStatus(s)
-   else note('AI 서버가 준비되지 않았어요. 원본은 유지됩니다.')
-  }).catch(()=>{if(active.current)note('AI 서버에 연결할 수 없어요. 원본은 유지됩니다.')}).finally(()=>clearTimeout(timer))
+   else note(!s&&teamServer?teamConnectionError:'AI 서버가 준비되지 않았어요. 원본은 유지됩니다.')
+  }).catch(()=>{if(active.current)note(teamServer?teamConnectionError:'AI 서버에 연결할 수 없어요. 원본은 유지됩니다.')}).finally(()=>clearTimeout(timer))
   return()=>{active.current=false;ctl.abort();clearTimeout(timer);running.current?.abort()}
  },[])
  useEffect(()=>{
@@ -53,7 +52,7 @@ export function ScopedEdit({p,surface,owner,selected,commit,copy,close}:Props){
   const ctl=running.current=new AbortController(),timer=setTimeout(()=>ctl.abort(),35000)
   setResponse(undefined);busy(true);note('')
   try{
-   const result=await fetch('/api/recommend',{...options,method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','X-UI-Pick':status.token},
+   const result=await apiFetch('/api/recommend',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','X-UI-Pick':status.token},
     body:JSON.stringify({project_id:p.id,task:'edit',surface,role:(surface==='app'?p.screens.find(s=>s.id===owner)?.roles:p.web?.pages.find(s=>s.id===owner)?.roles)?.every(r=>r==='admin')?'admin':'customer',text,
      candidate_ids:['modal','alert-dialog','typed-confirmation'],consent:true,
      elements:scope.map(t=>({id:t.alias,kind:t.kind,locked:false})),allowed_targets:scope.map(t=>t.alias),allowed_properties:permitted})})
@@ -85,6 +84,7 @@ export function ScopedEdit({p,surface,owner,selected,commit,copy,close}:Props){
    <div className="se-properties">{(Object.keys(properties) as Property[]).map(k=><label key={k}><input type="checkbox" checked={allowed.includes(k)} disabled={working||!selectedTargets.length||!selectedTargets.every(t=>t.allowed.includes(k))} onChange={()=>{setAllowed(allowed.includes(k)?allowed.filter(v=>v!==k):[...allowed,k]);reset()}}/>{properties[k]}</label>)}</div>
    <textarea className="u-field" aria-label="AI 부분 수정 요청" value={query} disabled={working} onChange={e=>{write(e.target.value);reset()}} placeholder="예: 글자 크기 18px, 글자색 #123a7c, 가로 위치 12px"/>
    <p className="se-note">전송 내용: 위 요청문, 선택한 요소의 임시 번호·UI 종류와 허용 속성. 프로젝트 문구·첨부·입력값·화면 이름은 전송하지 않아요. 예: 글꼴 Arial, 여백 16px, 애니메이션 없음, 동작 none. 위치는 −130~130px로 제한해요.</p>
+   {teamServer&&<p className="se-note">{teamNotice}</p>}
    <label><input type="checkbox" checked={consent} disabled={working} onChange={e=>agree(e.target.checked)}/> 전송할 요청과 범위를 확인했고 AI 요청에 동의해요.</label>
    <div className="se-buttons"><button className="btn primary" disabled={!status||!consent||working||!selectedTargets.length||selectedTargets.length>10||!allowed.length||!query.trim()} onClick={request}>{working?'응답 대기 중…':'변경안 요청'}</button>
     {working&&<button className="btn" onClick={()=>{running.current?.abort();running.current=undefined;busy(false);note('요청을 취소했어요.')}}>요청 취소</button>}

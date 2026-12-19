@@ -4,6 +4,7 @@ import type {Project,Taste} from '../types'
 import {Dialog} from '../Home'
 import {originalText,requestSizeMessage} from '../intake/model'
 import {recommendationRequested,projectClosed} from '../ai/session'
+import {apiFetch,hasServer,teamConnectionError,teamNotice,teamServer} from '../ai/connection'
 import {Tournament} from '../preference/Tournament'
 import {describeTaste} from '../preference/model'
 import {Links} from './Links'
@@ -14,7 +15,7 @@ import {newPlan} from './creation'
 import {domains,profile} from './profiles'
 import {Customize} from '../open/Presentation'
 
-export const hasServer=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)
+export {hasServer}
 const sources={typed:'내 설명',answer:'직접 결정',file:'첨부 문서',rule:'기본 제안',ai:'AI 제안'}
 const views=['기획 확인','질문에 답하기','디자인 취향']
 type Props={p:Project;existing:boolean;close:()=>void;save:(plan:Planning,taste:Taste|undefined,measured:boolean,generate?:boolean)=>void}
@@ -38,9 +39,9 @@ function Consent({p,taste,exit,done,begin}:{p:Project;taste?:Taste;exit:()=>void
   useEffect(()=>{
     const controller=new AbortController()
     const timer=setTimeout(()=>controller.abort(),6000)
-    fetch('/api/status',{mode:'same-origin',redirect:'error',cache:'no-store',signal:controller.signal})
-      .then(r=>r.json()).then(v=>{if(v.available)setStatus(v);else issue('AI 연결을 확인해 주세요.')})
-      .catch(()=>issue('AI 서버에 연결할 수 없어요. 기획은 그대로 이어갈 수 있어요.')).finally(()=>clearTimeout(timer))
+    apiFetch('/api/status',{signal:controller.signal})
+      .then(r=>{if(!r.ok)throw Error();return r.json()}).then(v=>{if(v.available&&v.token)setStatus(v);else issue('AI 연결을 확인해 주세요.')})
+      .catch(()=>issue(teamServer?teamConnectionError:'AI 서버에 연결할 수 없어요. 기획은 그대로 이어갈 수 있어요.')).finally(()=>clearTimeout(timer))
     return ()=>{clearTimeout(timer);controller.abort();active.current?.abort();active.current=null}
   },[])
   const send=async()=>{
@@ -50,7 +51,7 @@ function Consent({p,taste,exit,done,begin}:{p:Project;taste?:Taste;exit:()=>void
     const timer=setTimeout(()=>ctl.abort(),42000)
     wait(true);issue('');begin(status.token)
     try{
-      const r=await fetch('/api/analyze',{method:'POST',mode:'same-origin',redirect:'error',cache:'no-store',
+      const r=await apiFetch('/api/analyze',{method:'POST',
         headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},signal:ctl.signal,
         body:JSON.stringify({text:excerpt.trim(),project_id:p.id,surface:p.surface||'app',consent:true})})
       const data=r.status===413?{error:'size'}:await r.json()
@@ -65,7 +66,7 @@ function Consent({p,taste,exit,done,begin}:{p:Project;taste?:Taste;exit:()=>void
   }
   return <Dialog title="AI에 보낼 내용 확인" width={580} close={exit}>
     <div className="pl-consent">
-      <p>선택한 자료를 아래에 모아 드려요. 민감한 내용은 지우고 필요한 부분만 남겨 주세요.</p>
+      <p>{teamServer?teamNotice:'선택한 자료를 아래에 모아 드려요. 민감한 내용은 지우고 필요한 부분만 남겨 주세요.'}</p>
       <div className="pl-docs">{docs.map(({name},i)=><label key={i}>
         <input type="checkbox" checked={checked[i]} disabled={waiting} onChange={()=>{
           const next=checked.map((v,j)=>j===i?!v:v)

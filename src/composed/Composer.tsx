@@ -4,6 +4,7 @@ import {ArrowRight,LoaderCircle,Monitor,MonitorSmartphone,ShieldCheck,Smartphone
 import {Dialog} from '../Home'
 import {originalText,requestSizeMessage} from '../intake/model'
 import {projectClosed,recommendationRequested} from '../ai/session'
+import {apiFetch,hasServer,localLink,teamConnectionError,teamNotice,teamServer} from '../ai/connection'
 import type {Project} from '../types'
 import {validComposition,validDesign,type Composition,type Design,type Plan} from './schema'
 import {localComposition} from './local'
@@ -36,7 +37,6 @@ const messages:Record<string,string>={
  schema:'AI가 보낸 화면 구성을 안전하게 열 수 없어요.'
 }
 function serverMessage(code:string){return messages[code]||'완성된 시안을 받지 못했어요. 다시 시도해 주세요.'}
-const requests={mode:'same-origin',redirect:'error',cache:'no-store'} as const
 type Props={auto?:boolean;p:Project;close:()=>void;apply:(next:Project)=>void;initial?:Composition;planBrief?:string}
 export function Composer({auto,p,close,apply,initial,planBrief}:Props){
  const [brief,edit]=useState(planBrief||originalText(p))
@@ -60,12 +60,11 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
  const Icon=surface==='web'?Monitor:surface==='both'?MonitorSmartphone:Smartphone
  const n=brief.length
  const excerpt=brief.trim()
- const fromFile=location.protocol==='file:'
  useEffect(()=>{
-  if(fromFile||initial){connect(null);return}
+  if(!hasServer||initial){connect(null);return}
   const ctl=new AbortController()
   const timeout=setTimeout(()=>ctl.abort(),5000)
-  fetch('/api/status',{...requests,signal:ctl.signal}).then(r=>r.ok?r.json():null)
+  apiFetch('/api/status',{signal:ctl.signal}).then(r=>r.ok?r.json():null)
    .then(s=>connect(s?.compose&&s?.token?s:null)).catch(()=>connect(null)).finally(()=>clearTimeout(timeout))
   return ()=>{clearTimeout(timeout);ctl.abort();controller.current?.abort()}
  },[])
@@ -112,7 +111,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
     const total=plan?.screens.length||0,batch=current?.batch||3,end=Math.min(total,offset+batch)
     describe(!staged?'시안 설계 중':plan?recoveryLabel(attempt)+(offset+1)+'–'+end+' / '+total+' 화면 · '+label+' 제작 중':'필요한 기능과 화면 순서를 정하고 있어요')
     timeout=setTimeout(()=>ctl.abort(),detailed?198000:59000)
-    const response=await fetch('/api/compose',{...requests,method:'POST',signal:ctl.signal,
+    const response=await apiFetch('/api/compose',{method:'POST',signal:ctl.signal,
      headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
      body:JSON.stringify({...generationHints(surface==='web',status.taste),text:excerpt,project_id:p.id,surface,consent:true,...(detailed?{detailed:true}:{}),
       ...(staged?plan?{phase:'render',outline:plan,offset,batch,direction,...(status.adaptive?{adaptive:true}:{}),
@@ -216,10 +215,10 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
     <div className="co-extras">{p.attachments?.map((a,i)=><button key={i} onClick={()=>edit([brief,a.text].filter(Boolean).join('\n\n'))}>+ {a.name} 내용 넣기</button>)}
       <small>{n.toLocaleString('ko-KR')}자</small></div>
     {status?.detail_max_krw!=null&&<label className="co-detail"><input type="checkbox" checked={deep} onChange={e=>setDeep(e.target.checked)}/><span><b>정밀 설계</b><small>{deep?'화면 목록을 먼저 확인한 다음 세 가지 시안을 만들어요.':'짧은 요청으로 기본 요소를 조합해요.'}</small></span></label>}
-    {status===undefined?<p role="status">AI 연결 확인 중…</p>:!canPay?<p role="alert">{status?serverMessage(status.model?'budget':'missing_key'):fromFile?'HTML 파일은 오프라인용이에요. AI를 사용하려면 UI PICK 서버에서 열어 주세요.':'AI 생성 서버가 연결되지 않았어요. UI PICK 서버에서 열어 주세요.'} 자동으로 다른 시안을 만들지 않아요.</p>:
+    {status===undefined?<p role="status">AI 연결 확인 중…</p>:!canPay?<p role="alert">{status?serverMessage(status.model?'budget':'missing_key'):!hasServer?'HTML 파일은 오프라인용이에요. AI를 사용하려면 UI PICK 서버에서 열어 주세요.':teamServer?teamConnectionError:'AI 생성 서버가 연결되지 않았어요. UI PICK 서버에서 열어 주세요.'} 자동으로 다른 시안을 만들지 않아요.</p>:
     <div className="co-privacy"><ShieldCheck size={19}/><span><b>{status!.model}</b>
-     위 문구와 제작 대상만 AI에 보내요. 첨부 파일은 직접 넣은 부분만 포함돼요. 카메라 영상은 전송하지 않아요.</span></div>}
-    {status===null&&location.origin!=='http://127.0.0.1:8765'&&<a href="http://127.0.0.1:8765/" target="_blank" rel="noreferrer">이 PC의 AI 서버에서 열기 ↗</a>}
+     {teamServer?teamNotice:'위 문구와 제작 대상만 AI에 보내요.'} 첨부 파일은 직접 넣은 부분만 포함돼요. 카메라 영상은 전송하지 않아요.</span></div>}
+    {status===null&&localLink&&<a href={localLink} target="_blank" rel="noreferrer">이 PC의 AI 서버에서 열기 ↗</a>}
     {issue&&<p role="alert">{issue}</p>}
     <footer>
      <button className="btn" onClick={()=>{projectClosed(p.id);show({draft:{design:localComposition(textForLocal,surface),origin:'local',index:0}})}}>기기에서만 조합</button>

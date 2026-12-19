@@ -1,4 +1,5 @@
 import {generationHints} from './taste'
+import {apiFetch} from '../ai/connection'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowRight,Check,LoaderCircle,Monitor,Smartphone} from 'lucide-react'
 import {Dialog} from '../Home'
@@ -80,7 +81,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
     const timer=setTimeout(()=>ctl.abort(),198000)
     let data,ok=false
     try{
-     const response=await fetch('/api/compose',{method:'POST',mode:'same-origin',cache:'no-store',redirect:'error',signal:ctl.signal,
+     const response=await apiFetch('/api/compose',{method:'POST',signal:ctl.signal,
       headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
       body:JSON.stringify({...generationHints(project.surface==='web',status.taste),text:brief,project_id:project.id,surface:project.surface||'app',consent:true,
        detailed:true,phase:'render',homeFirst:true,adaptive:true,outline:plan,offset,batch,direction,

@@ -8,7 +8,7 @@ const app=await build({entryPoints:['src/main.tsx'],bundle:true,minify:true,writ
 const bundle=suffix=>app.outputFiles.find(f=>f.path.endsWith(suffix)).text
 const html='<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
  '<style>'+bundle('.css')+'</style><body><div id="root"></div><script>'+bundle('.js').replace(/<\/script/gi,'<\\/script')+'</script></body>'
-const origin='http://127.0.0.1:19191'
+const local='http://127.0.0.1:19191'
 const directions=['분리수거 달력','재질별 도감','촬영 도우미']
 const titles=['배출 일정판','소재 탐험실','스캔 스튜디오']
 const tools=[
@@ -28,7 +28,8 @@ function render(plan,{offset,direction:i,batch}){
 }
 const browser=await chromium.launch({channel:'chrome'})
 try{
- for(const scenario of ['app','output_limit','partial','web']){
+ for(const scenario of ['app','output_limit','partial','web','team']){
+  const team=scenario==='team',origin=team?'https://uipick.invalid':local
   const web=scenario==='web',surface=web?'web':'app',home=web?0:1
   const names=['시작 화면','홈','촬영','배출 안내','보관함'].slice(web?1:0)
   const plan={name:'다시쓰기',directions,bindings:'지역, 물건, 재질, 배출일',
@@ -41,10 +42,14 @@ try{
   page.on('pageerror',e=>errors.push(e.message))
   const reply=design=>({json:{mode:'ai',source:'ai',design,remaining_krw:1000}})
   const fail=error=>({status:503,json:{error,remaining_krw:1000}})
-  await page.route('**/*',route=>{
+  await page.route('**/*',async route=>{
    const req=route.request(),url=new URL(req.url())
-   if(url.origin!==origin)return route.abort()
+   if(url.origin!==origin){errors.push('external request');return route.abort()}
    if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:html})
+   if(team&&url.pathname.startsWith('/api/')){
+    if((await req.headerValue('cookie'))!=='site_session=mock')errors.push('missing browser cookie')
+    if(req.method()==='POST'&&req.headers()['x-ui-pick']!=='fake')errors.push('missing session header')
+   }
    if(url.pathname==='/api/status')return route.fulfill({json:{
     available:true,staged:true,independent:true,adaptive:true,explore:true,homeFirst:true,
     token:'fake',model:'mock',compose:true,compose_max_krw:1,detail_max_krw:10,remaining_krw:1000}})
@@ -74,9 +79,15 @@ try{
   const calls=()=>requests.map(({direction,offset,batch})=>[direction,offset,batch])
   const homes=[0,1,2].map(i=>[i,home,1])
   try{
+   if(team)await page.context().addCookies([{url:origin,name:'site_session',value:'mock',httpOnly:true,secure:true}])
    await page.goto(origin)
    await page.locator('.ip-write textarea').fill('물건을 촬영해서 재질을 분류하고, 동네마다 다른 재활용 배출 방법을 찾아 보관함에 저장하는 '+(web?'웹사이트를':'앱을')+' 만들어 줘. 흰 배경에 또렷한 남색 글씨가 좋겠어.')
-   await button('디자인 시작').click()
+   assert.equal(plans.length,0)
+   if(team){
+    await page.getByText(/팀 서버를 거쳐/).first().waitFor()
+    assert.equal(await page.locator('a[href^="http://127."]').count(),0)
+    await page.locator('.ip-write textarea').press('Enter')
+   }else await button('디자인 시작').click()
    await button('홈 시안 만들기').waitFor()
    assert.equal(plans.length,1)
    assert.equal(plans[0].surface,surface)
