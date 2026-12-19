@@ -1,0 +1,1436 @@
+{
+  "schema": "ui-pick-design-v1",
+  "sources": [
+    {
+      "name": "Screen Annotation",
+      "revision": "053a4a1c4737969def99fd36084d7adf3715798f",
+      "url": "https://github.com/google-research-datasets/screen_annotation"
+    },
+    {
+      "name": "HuggingFaceM4/WebSight v0.1",
+      "revision": "b11f8172f89c992b56ac702319e02c428cca4a4e",
+      "url": "https://huggingface.co/datasets/HuggingFaceM4/WebSight",
+      "file": "data/train-00000-of-00071-eb722b04b83e13b7.parquet"
+    }
+  ],
+  "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "UI PICK trained placement and tone profiles on Screen Annotation and WebSight v0.1. See learning/NOTICE.txt for authors and modifications.",
+  "kinds": {
+    "BUTTON": {
+      "screens": 10345,
+      "boxes": 30882,
+      "modes": [
+        [
+          0.37979,
+          0.75673,
+          0.31918,
+          0.0628
+        ],
+        [
+          0.81948,
+          0.16998,
+          0.24928,
+          0.05981
+        ],
+        [
+          0.49961,
+          0.40149,
+          0.85359,
+          0.06924
+        ],
+        [
+          0.76915,
+          0.78676,
+          0.25131,
+          0.0617
+        ],
+        [
+          0.30105,
+          0.21103,
+          0.29734,
+          0.06228
+        ],
+        [
+          0.49939,
+          0.80849,
+          0.87834,
+          0.06805
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 2282,
+          "mode": 0
+        },
+        "grid": {
+          "screens": 777,
+          "mode": 1
+        },
+        "panel": {
+          "screens": 1688,
+          "mode": 3
+        },
+        "pulse": {
+          "screens": 3479,
+          "mode": 0
+        },
+        "story": {
+          "screens": 2119,
+          "mode": 1
+        }
+      },
+      "mean": [
+        0.55039,
+        0.54312,
+        0.4337,
+        0.06347
+      ]
+    },
+    "CHECKBOX": {
+      "screens": 1119,
+      "boxes": 3309,
+      "modes": [
+        [
+          0.41683,
+          0.50179,
+          0.05748,
+          0.03142
+        ],
+        [
+          0.90594,
+          0.22453,
+          0.07957,
+          0.04474
+        ],
+        [
+          0.89697,
+          0.75246,
+          0.07795,
+          0.04359
+        ],
+        [
+          0.0883,
+          0.35309,
+          0.0625,
+          0.03496
+        ],
+        [
+          0.12247,
+          0.71449,
+          0.06091,
+          0.03296
+        ],
+        [
+          0.90209,
+          0.46988,
+          0.07874,
+          0.04456
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 59,
+          "mode": 4
+        },
+        "grid": {
+          "screens": 30,
+          "mode": 3
+        },
+        "pulse": {
+          "screens": 780,
+          "mode": 1
+        },
+        "story": {
+          "screens": 250,
+          "mode": 1
+        }
+      },
+      "mean": [
+        0.6151,
+        0.46331,
+        0.07227,
+        0.04038
+      ]
+    },
+    "IMAGE": {
+      "screens": 5795,
+      "boxes": 15794,
+      "modes": [
+        [
+          0.49637,
+          0.46645,
+          0.93274,
+          0.69974
+        ],
+        [
+          0.2004,
+          0.69376,
+          0.25583,
+          0.12864
+        ],
+        [
+          0.6366,
+          0.4401,
+          0.35292,
+          0.19967
+        ],
+        [
+          0.49653,
+          0.29439,
+          0.91242,
+          0.29325
+        ],
+        [
+          0.49535,
+          0.72269,
+          0.90748,
+          0.22028
+        ],
+        [
+          0.15258,
+          0.20492,
+          0.18671,
+          0.10079
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 2947,
+          "mode": 3
+        },
+        "grid": {
+          "screens": 681,
+          "mode": 2
+        },
+        "panel": {
+          "screens": 658,
+          "mode": 2
+        },
+        "pulse": {
+          "screens": 644,
+          "mode": 2
+        },
+        "story": {
+          "screens": 865,
+          "mode": 5
+        }
+      },
+      "mean": [
+        0.42503,
+        0.42496,
+        0.55139,
+        0.25783
+      ]
+    },
+    "KEYBOARD": {
+      "screens": 63,
+      "boxes": 63,
+      "modes": [
+        [
+          0.49717,
+          0.64679,
+          0.94113,
+          0.40044
+        ]
+      ],
+      "families": {
+        "grid": {
+          "screens": 3,
+          "mode": 0
+        },
+        "panel": {
+          "screens": 5,
+          "mode": 0
+        },
+        "pulse": {
+          "screens": 54,
+          "mode": 0
+        },
+        "story": {
+          "screens": 1,
+          "mode": 0
+        }
+      },
+      "mean": [
+        0.49717,
+        0.64679,
+        0.94113,
+        0.40044
+      ]
+    },
+    "LABEL": {
+      "screens": 3637,
+      "boxes": 11843,
+      "modes": [
+        [
+          0.44093,
+          0.67518,
+          0.64826,
+          0.05345
+        ],
+        [
+          0.18815,
+          0.27038,
+          0.19765,
+          0.031
+        ],
+        [
+          0.45338,
+          0.29177,
+          0.76774,
+          0.07004
+        ],
+        [
+          0.23514,
+          0.65025,
+          0.24588,
+          0.03113
+        ],
+        [
+          0.62687,
+          0.41572,
+          0.19866,
+          0.02985
+        ],
+        [
+          0.33559,
+          0.21733,
+          0.416,
+          0.03286
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 324,
+          "mode": 5
+        },
+        "grid": {
+          "screens": 123,
+          "mode": 5
+        },
+        "panel": {
+          "screens": 12,
+          "mode": 5
+        },
+        "pulse": {
+          "screens": 2350,
+          "mode": 1
+        },
+        "story": {
+          "screens": 828,
+          "mode": 1
+        }
+      },
+      "mean": [
+        0.30581,
+        0.38739,
+        0.35283,
+        0.03765
+      ]
+    },
+    "LIST_ITEM": {
+      "screens": 8579,
+      "boxes": 47367,
+      "modes": [
+        [
+          0.4971,
+          0.76995,
+          0.9652,
+          0.11109
+        ],
+        [
+          0.49784,
+          0.25151,
+          0.95261,
+          0.09575
+        ],
+        [
+          0.30251,
+          0.33506,
+          0.3938,
+          0.15109
+        ],
+        [
+          0.26874,
+          0.74496,
+          0.30431,
+          0.15048
+        ],
+        [
+          0.49615,
+          0.49111,
+          0.93183,
+          0.10494
+        ],
+        [
+          0.73832,
+          0.54748,
+          0.35199,
+          0.16679
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 1325,
+          "mode": 0
+        },
+        "grid": {
+          "screens": 1030,
+          "mode": 5
+        },
+        "panel": {
+          "screens": 630,
+          "mode": 1
+        },
+        "pulse": {
+          "screens": 1978,
+          "mode": 1
+        },
+        "story": {
+          "screens": 3616,
+          "mode": 1
+        }
+      },
+      "mean": [
+        0.49084,
+        0.49227,
+        0.7976,
+        0.11667
+      ]
+    },
+    "MAP": {
+      "screens": 386,
+      "boxes": 397,
+      "modes": [
+        [
+          0.49777,
+          0.51341,
+          0.99529,
+          0.80453
+        ],
+        [
+          0.49358,
+          0.3085,
+          0.95974,
+          0.30362
+        ],
+        [
+          0.49667,
+          0.73513,
+          0.96256,
+          0.28917
+        ],
+        [
+          0.82884,
+          0.40666,
+          0.33077,
+          0.50105
+        ],
+        [
+          0.49751,
+          0.49477,
+          0.99432,
+          0.6156
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 376,
+          "mode": 0
+        },
+        "pulse": {
+          "screens": 3,
+          "mode": 1
+        },
+        "story": {
+          "screens": 7,
+          "mode": 1
+        }
+      },
+      "mean": [
+        0.50638,
+        0.49144,
+        0.96773,
+        0.63381
+      ]
+    },
+    "NAVIGATION_BAR": {
+      "screens": 9580,
+      "boxes": 13168,
+      "modes": [
+        [
+          0.49746,
+          0.49365,
+          0.92414,
+          0.57449
+        ],
+        [
+          0.49891,
+          0.94832,
+          0.99712,
+          0.0666
+        ],
+        [
+          0.49868,
+          0.1379,
+          0.98776,
+          0.06898
+        ],
+        [
+          0.50275,
+          0.56493,
+          0.53303,
+          0.14093
+        ],
+        [
+          0.49807,
+          0.48016,
+          0.93307,
+          0.12719
+        ],
+        [
+          0.49807,
+          0.77678,
+          0.88552,
+          0.1099
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 2398,
+          "mode": 1
+        },
+        "grid": {
+          "screens": 1088,
+          "mode": 1
+        },
+        "panel": {
+          "screens": 1603,
+          "mode": 1
+        },
+        "pulse": {
+          "screens": 2503,
+          "mode": 1
+        },
+        "story": {
+          "screens": 1988,
+          "mode": 1
+        }
+      },
+      "mean": [
+        0.49888,
+        0.71106,
+        0.95617,
+        0.08567
+      ]
+    },
+    "PAGER_INDICATOR": {
+      "screens": 708,
+      "boxes": 731,
+      "modes": [
+        [
+          0.49481,
+          0.87453,
+          0.18,
+          0.03103
+        ],
+        [
+          0.49737,
+          0.38468,
+          0.18939,
+          0.02601
+        ],
+        [
+          0.49526,
+          0.0992,
+          0.16816,
+          0.02746
+        ],
+        [
+          0.49192,
+          0.82423,
+          0.46937,
+          0.03136
+        ],
+        [
+          0.49485,
+          0.69951,
+          0.17118,
+          0.02769
+        ],
+        [
+          0.36113,
+          0.09798,
+          0.46559,
+          0.02863
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 396,
+          "mode": 0
+        },
+        "grid": {
+          "screens": 28,
+          "mode": 0
+        },
+        "panel": {
+          "screens": 117,
+          "mode": 0
+        },
+        "pulse": {
+          "screens": 130,
+          "mode": 0
+        },
+        "story": {
+          "screens": 37,
+          "mode": 2
+        }
+      },
+      "mean": [
+        0.491,
+        0.71246,
+        0.20623,
+        0.02952
+      ]
+    },
+    "PICTOGRAM": {
+      "screens": 14421,
+      "boxes": 88811,
+      "modes": [
+        [
+          0.08334,
+          0.09778,
+          0.10888,
+          0.06162
+        ],
+        [
+          0.81288,
+          0.85212,
+          0.09072,
+          0.04734
+        ],
+        [
+          0.88804,
+          0.13973,
+          0.10213,
+          0.05617
+        ],
+        [
+          0.5028,
+          0.29176,
+          0.24396,
+          0.10678
+        ],
+        [
+          0.31967,
+          0.92497,
+          0.08779,
+          0.04391
+        ],
+        [
+          0.14716,
+          0.53099,
+          0.09038,
+          0.05027
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 3142,
+          "mode": 4
+        },
+        "grid": {
+          "screens": 1174,
+          "mode": 4
+        },
+        "panel": {
+          "screens": 2639,
+          "mode": 0
+        },
+        "pulse": {
+          "screens": 3810,
+          "mode": 0
+        },
+        "story": {
+          "screens": 3656,
+          "mode": 0
+        }
+      },
+      "mean": [
+        0.42902,
+        0.43604,
+        0.11384,
+        0.05896
+      ]
+    },
+    "RADIO_BUTTON": {
+      "screens": 482,
+      "boxes": 2685,
+      "modes": [
+        [
+          0.11478,
+          0.26147,
+          0.06248,
+          0.03503
+        ],
+        [
+          0.86052,
+          0.30642,
+          0.07146,
+          0.04045
+        ],
+        [
+          0.14491,
+          0.76091,
+          0.06116,
+          0.03414
+        ],
+        [
+          0.82806,
+          0.69105,
+          0.07277,
+          0.04095
+        ],
+        [
+          0.13967,
+          0.49773,
+          0.06088,
+          0.03441
+        ],
+        [
+          0.50404,
+          0.31882,
+          0.05969,
+          0.0336
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 33,
+          "mode": 2
+        },
+        "grid": {
+          "screens": 13,
+          "mode": 5
+        },
+        "pulse": {
+          "screens": 412,
+          "mode": 1
+        },
+        "story": {
+          "screens": 24,
+          "mode": 4
+        }
+      },
+      "mean": [
+        0.44642,
+        0.46757,
+        0.06552,
+        0.03689
+      ]
+    },
+    "SWITCH": {
+      "screens": 478,
+      "boxes": 993,
+      "modes": [
+        [
+          0.87752,
+          0.16541,
+          0.13625,
+          0.03963
+        ],
+        [
+          0.87023,
+          0.75794,
+          0.13655,
+          0.04035
+        ],
+        [
+          0.88646,
+          0.53557,
+          0.12462,
+          0.03971
+        ],
+        [
+          0.33197,
+          0.6398,
+          0.1302,
+          0.03837
+        ],
+        [
+          0.29986,
+          0.24594,
+          0.12412,
+          0.03868
+        ],
+        [
+          0.85843,
+          0.33248,
+          0.14433,
+          0.0397
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 25,
+          "mode": 0
+        },
+        "grid": {
+          "screens": 17,
+          "mode": 0
+        },
+        "pulse": {
+          "screens": 293,
+          "mode": 5
+        },
+        "story": {
+          "screens": 143,
+          "mode": 0
+        }
+      },
+      "mean": [
+        0.82651,
+        0.40946,
+        0.13493,
+        0.03969
+      ]
+    },
+    "TEXT": {
+      "screens": 15298,
+      "boxes": 125510,
+      "modes": [
+        [
+          0.4875,
+          0.62601,
+          0.77051,
+          0.07077
+        ],
+        [
+          0.22742,
+          0.16952,
+          0.24197,
+          0.03208
+        ],
+        [
+          0.48279,
+          0.22339,
+          0.7765,
+          0.05786
+        ],
+        [
+          0.22433,
+          0.6726,
+          0.21514,
+          0.0307
+        ],
+        [
+          0.58869,
+          0.24214,
+          0.26005,
+          0.03817
+        ],
+        [
+          0.66173,
+          0.71172,
+          0.18874,
+          0.03203
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 3289,
+          "mode": 1
+        },
+        "grid": {
+          "screens": 1167,
+          "mode": 3
+        },
+        "panel": {
+          "screens": 2809,
+          "mode": 1
+        },
+        "pulse": {
+          "screens": 4210,
+          "mode": 1
+        },
+        "story": {
+          "screens": 3823,
+          "mode": 1
+        }
+      },
+      "mean": [
+        0.4027,
+        0.39431,
+        0.39278,
+        0.04228
+      ]
+    },
+    "TEXT_INPUT": {
+      "screens": 2960,
+      "boxes": 5691,
+      "modes": [
+        [
+          0.50119,
+          0.45612,
+          0.84792,
+          0.08196
+        ],
+        [
+          0.49001,
+          0.80085,
+          0.77265,
+          0.06475
+        ],
+        [
+          0.48207,
+          0.1321,
+          0.66397,
+          0.05813
+        ],
+        [
+          0.26557,
+          0.34861,
+          0.31424,
+          0.05757
+        ],
+        [
+          0.49881,
+          0.21023,
+          0.89962,
+          0.06211
+        ],
+        [
+          0.64848,
+          0.38193,
+          0.36512,
+          0.0574
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 374,
+          "mode": 2
+        },
+        "grid": {
+          "screens": 146,
+          "mode": 2
+        },
+        "pulse": {
+          "screens": 1835,
+          "mode": 4
+        },
+        "story": {
+          "screens": 605,
+          "mode": 4
+        }
+      },
+      "mean": [
+        0.49528,
+        0.32306,
+        0.76427,
+        0.06616
+      ]
+    },
+    "TOOLBAR": {
+      "screens": 9840,
+      "boxes": 10032,
+      "modes": [
+        [
+          0.49939,
+          0.06958,
+          0.99866,
+          0.07637
+        ],
+        [
+          0.05844,
+          0.06611,
+          0.11689,
+          0.07033
+        ],
+        [
+          0.25493,
+          0.06673,
+          0.50936,
+          0.07391
+        ],
+        [
+          0.4952,
+          0.10426,
+          0.86677,
+          0.08448
+        ],
+        [
+          0.49921,
+          0.04408,
+          0.99827,
+          0.06438
+        ],
+        [
+          0.79521,
+          0.06763,
+          0.40525,
+          0.07458
+        ]
+      ],
+      "families": {
+        "folio": {
+          "screens": 1940,
+          "mode": 0
+        },
+        "grid": {
+          "screens": 875,
+          "mode": 0
+        },
+        "panel": {
+          "screens": 1920,
+          "mode": 0
+        },
+        "pulse": {
+          "screens": 2377,
+          "mode": 0
+        },
+        "story": {
+          "screens": 2728,
+          "mode": 0
+        }
+      },
+      "mean": [
+        0.49481,
+        0.06877,
+        0.98762,
+        0.07587
+      ]
+    }
+  },
+  "structures": {
+    "folio": {
+      "screens": 3340,
+      "spacing_samples": 2746,
+      "inset": 0.0405,
+      "gap": 0.0185
+    },
+    "grid": {
+      "screens": 1176,
+      "spacing_samples": 1124,
+      "inset": 0.039,
+      "gap": 0.0155
+    },
+    "panel": {
+      "screens": 2836,
+      "spacing_samples": 1725,
+      "inset": 0.0435,
+      "gap": 0.02
+    },
+    "pulse": {
+      "screens": 4306,
+      "spacing_samples": 3579,
+      "inset": 0.044,
+      "gap": 0.021
+    },
+    "story": {
+      "screens": 3849,
+      "spacing_samples": 3685,
+      "inset": 0.037,
+      "gap": 0.019
+    }
+  },
+  "tones": [
+    {
+      "count": 2708,
+      "luminance": 0.95945,
+      "contrast": 0.0762,
+      "color_range": 0.00983,
+      "color_coverage": 0.01453,
+      "bright": 0.88576,
+      "dark": 0.00103,
+      "asymmetry": 0.02407,
+      "top_edges": 0.10321,
+      "middle_edges": 0.05404,
+      "bottom_edges": 0.0302,
+      "top_light": 0.93941,
+      "middle_light": 0.96256,
+      "bottom_light": 0.97645,
+      "top_color": 0.0155,
+      "middle_color": 0.00887,
+      "bottom_color": 0.0051,
+      "hue_counts": [
+        91,
+        68,
+        5,
+        0,
+        42,
+        8,
+        30,
+        28,
+        44,
+        2,
+        3,
+        6
+      ]
+    },
+    {
+      "count": 525,
+      "luminance": 0.81974,
+      "contrast": 0.2334,
+      "color_range": 0.04401,
+      "color_coverage": 0.0678,
+      "bright": 0.62924,
+      "dark": 0.02492,
+      "asymmetry": 0.03656,
+      "top_edges": 0.2105,
+      "middle_edges": 0.27984,
+      "bottom_edges": 0.05877,
+      "top_light": 0.75022,
+      "middle_light": 0.76323,
+      "bottom_light": 0.94652,
+      "top_color": 0.05963,
+      "middle_color": 0.0631,
+      "bottom_color": 0.00913,
+      "hue_counts": [
+        51,
+        22,
+        1,
+        1,
+        20,
+        5,
+        27,
+        14,
+        31,
+        5,
+        0,
+        4
+      ]
+    },
+    {
+      "count": 107,
+      "luminance": 0.27017,
+      "contrast": 0.26667,
+      "color_range": 0.6073,
+      "color_coverage": 0.79227,
+      "bright": 0.10369,
+      "dark": 0.6421,
+      "asymmetry": 0.05376,
+      "top_edges": 0.14273,
+      "middle_edges": 0.1577,
+      "bottom_edges": 0.17588,
+      "top_light": 0.21734,
+      "middle_light": 0.24139,
+      "bottom_light": 0.35271,
+      "top_color": 0.67811,
+      "middle_color": 0.65521,
+      "bottom_color": 0.4871,
+      "hue_counts": [
+        10,
+        5,
+        0,
+        0,
+        2,
+        0,
+        7,
+        0,
+        73,
+        9,
+        1,
+        0
+      ]
+    },
+    {
+      "count": 296,
+      "luminance": 0.47751,
+      "contrast": 0.26816,
+      "color_range": 0.02127,
+      "color_coverage": 0.03017,
+      "bright": 0.20901,
+      "dark": 0.10457,
+      "asymmetry": 0.02035,
+      "top_edges": 0.12859,
+      "middle_edges": 0.14707,
+      "bottom_edges": 0.14727,
+      "top_light": 0.36644,
+      "middle_light": 0.45596,
+      "bottom_light": 0.612,
+      "top_color": 0.02944,
+      "middle_color": 0.0178,
+      "bottom_color": 0.01646,
+      "hue_counts": [
+        12,
+        2,
+        1,
+        1,
+        6,
+        3,
+        4,
+        8,
+        9,
+        1,
+        0,
+        3
+      ]
+    },
+    {
+      "count": 210,
+      "luminance": 0.729,
+      "contrast": 0.31776,
+      "color_range": 0.12499,
+      "color_coverage": 0.16537,
+      "bright": 0.58137,
+      "dark": 0.10535,
+      "asymmetry": 0.31744,
+      "top_edges": 0.19042,
+      "middle_edges": 0.13638,
+      "bottom_edges": 0.10473,
+      "top_light": 0.6822,
+      "middle_light": 0.72923,
+      "bottom_light": 0.77618,
+      "top_color": 0.14216,
+      "middle_color": 0.13428,
+      "bottom_color": 0.09841,
+      "hue_counts": [
+        44,
+        13,
+        0,
+        0,
+        10,
+        2,
+        6,
+        5,
+        36,
+        6,
+        1,
+        0
+      ]
+    },
+    {
+      "count": 385,
+      "luminance": 0.70591,
+      "contrast": 0.17672,
+      "color_range": 0.35179,
+      "color_coverage": 0.68793,
+      "bright": 0.25041,
+      "dark": 0.02103,
+      "asymmetry": 0.03328,
+      "top_edges": 0.16126,
+      "middle_edges": 0.13613,
+      "bottom_edges": 0.14409,
+      "top_light": 0.69501,
+      "middle_light": 0.70999,
+      "bottom_light": 0.71279,
+      "top_color": 0.35144,
+      "middle_color": 0.37175,
+      "bottom_color": 0.33221,
+      "hue_counts": [
+        62,
+        87,
+        14,
+        2,
+        64,
+        17,
+        62,
+        18,
+        25,
+        5,
+        11,
+        18
+      ]
+    },
+    {
+      "count": 141,
+      "luminance": 0.16995,
+      "contrast": 0.23627,
+      "color_range": 0.04911,
+      "color_coverage": 0.07149,
+      "bright": 0.08383,
+      "dark": 0.75386,
+      "asymmetry": 0.05188,
+      "top_edges": 0.13821,
+      "middle_edges": 0.12737,
+      "bottom_edges": 0.11717,
+      "top_light": 0.13728,
+      "middle_light": 0.13734,
+      "bottom_light": 0.23619,
+      "top_color": 0.04977,
+      "middle_color": 0.05074,
+      "bottom_color": 0.04681,
+      "hue_counts": [
+        11,
+        5,
+        0,
+        0,
+        6,
+        0,
+        6,
+        5,
+        6,
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "count": 920,
+      "luminance": 0.8653,
+      "contrast": 0.09624,
+      "color_range": 0.0237,
+      "color_coverage": 0.0609,
+      "bright": 0.37271,
+      "dark": 0.00107,
+      "asymmetry": 0.02193,
+      "top_edges": 0.0803,
+      "middle_edges": 0.07408,
+      "bottom_edges": 0.0723,
+      "top_light": 0.84254,
+      "middle_light": 0.86099,
+      "bottom_light": 0.89271,
+      "top_color": 0.03231,
+      "middle_color": 0.02328,
+      "bottom_color": 0.01543,
+      "hue_counts": [
+        20,
+        17,
+        3,
+        2,
+        31,
+        3,
+        83,
+        11,
+        9,
+        5,
+        0,
+        13
+      ]
+    },
+    {
+      "count": 568,
+      "luminance": 0.78725,
+      "contrast": 0.25277,
+      "color_range": 0.03002,
+      "color_coverage": 0.04366,
+      "bright": 0.54698,
+      "dark": 0.03588,
+      "asymmetry": 0.02634,
+      "top_edges": 0.20351,
+      "middle_edges": 0.12882,
+      "bottom_edges": 0.26649,
+      "top_light": 0.77057,
+      "middle_light": 0.84345,
+      "bottom_light": 0.74767,
+      "top_color": 0.03754,
+      "middle_color": 0.02118,
+      "bottom_color": 0.03137,
+      "hue_counts": [
+        29,
+        5,
+        0,
+        1,
+        17,
+        7,
+        26,
+        26,
+        29,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "count": 251,
+      "luminance": 0.44487,
+      "contrast": 0.19536,
+      "color_range": 0.76643,
+      "color_coverage": 0.91054,
+      "bright": 0.10749,
+      "dark": 0.10939,
+      "asymmetry": 0.05215,
+      "top_edges": 0.12032,
+      "middle_edges": 0.09306,
+      "bottom_edges": 0.1042,
+      "top_light": 0.41126,
+      "middle_light": 0.46053,
+      "bottom_light": 0.46305,
+      "top_color": 0.75426,
+      "middle_color": 0.7747,
+      "bottom_color": 0.7709,
+      "hue_counts": [
+        112,
+        54,
+        1,
+        0,
+        23,
+        6,
+        19,
+        5,
+        26,
+        2,
+        1,
+        2
+      ]
+    },
+    {
+      "count": 1083,
+      "luminance": 0.87855,
+      "contrast": 0.20774,
+      "color_range": 0.04475,
+      "color_coverage": 0.0661,
+      "bright": 0.75132,
+      "dark": 0.02172,
+      "asymmetry": 0.03923,
+      "top_edges": 0.28228,
+      "middle_edges": 0.07545,
+      "bottom_edges": 0.03563,
+      "top_light": 0.73549,
+      "middle_light": 0.93669,
+      "bottom_light": 0.96431,
+      "top_color": 0.10495,
+      "middle_color": 0.02029,
+      "bottom_color": 0.00862,
+      "hue_counts": [
+        137,
+        48,
+        3,
+        2,
+        41,
+        11,
+        55,
+        45,
+        77,
+        12,
+        3,
+        10
+      ]
+    },
+    {
+      "count": 348,
+      "luminance": 0.67798,
+      "contrast": 0.31311,
+      "color_range": 0.37978,
+      "color_coverage": 0.46361,
+      "bright": 0.48386,
+      "dark": 0.08831,
+      "asymmetry": 0.0418,
+      "top_edges": 0.16194,
+      "middle_edges": 0.19971,
+      "bottom_edges": 0.09674,
+      "top_light": 0.43158,
+      "middle_light": 0.68466,
+      "bottom_light": 0.92022,
+      "top_color": 0.71815,
+      "middle_color": 0.37083,
+      "bottom_color": 0.04676,
+      "hue_counts": [
+        145,
+        56,
+        1,
+        0,
+        21,
+        8,
+        19,
+        21,
+        66,
+        6,
+        2,
+        3
+      ]
+    }
+  ]
+}

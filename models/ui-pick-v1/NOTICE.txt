@@ -1,0 +1,42 @@
+UI PICK · 정밀 설계용 학습 결과 v1
+
+이 폴더는 서버에 연결되지 않은 보관용 사본입니다. 기준 버전 d901d2e의
+server/visual.json과 파일 형식이 다릅니다. 기존 파일 위에 덮어쓰지 마세요.
+두 JSON을 함께 읽는 실험 버전의 서버 코드에서 사용할 수 있습니다.
+
+visual.json
+  화면 구성 유형과 미감 점수 추정값을 담고 있습니다.
+  형식은 screen-annotation-uicrit-v1입니다.
+design_reference.json
+  요소별 위치·크기·간격과 색감 유형을 담고 있습니다.
+  형식은 ui-pick-design-v1입니다.
+
+두 모델을 배포하거나 서비스에 사용할 때 아래 출처와 가공 내역을 유지해 주세요.
+JSON의 learning/NOTICE.txt 참조에 해당하는 모델별 내용을 여기에 함께 기록합니다.
+
+Screen Annotation Dataset · Google Research
+https://github.com/google-research-datasets/screen_annotation
+Gilles Baechler et al., ScreenAI: A Vision-Language Model for UI and
+Infographics Understanding, 2024. https://arxiv.org/abs/2402.04615
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+UI PICK은 주석의 요소 종류와 좌표로 화면 배치, 요소별 위치·크기와 간격을
+학습했습니다. 원본 화면과 화면 문구는 이 파일들에 포함되지 않습니다.
+
+UICrit Dataset · Google Research
+https://github.com/google-research-datasets/uicrit
+Peitong Duan, Chin-yi Chen, Gang Li, Bjoern Hartmann and Yang Li,
+UICrit: Enhancing Automated Design Evaluation with a UICritique Dataset,
+UIST 2024. https://arxiv.org/abs/2407.08850
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+UI PICK은 화면별 미감 점수를 평균 내고 Screen Annotation의 배치 특징과
+연결해 회귀 모델을 학습했습니다. 개별 평가와 비평 원문은 포함하지 않습니다.
+
+WebSight v0.1 · HuggingFaceM4
+https://huggingface.co/datasets/HuggingFaceM4/WebSight
+Hugo Laurençon, Léo Tronchon and Victor Sanh, Unlocking the conversion of
+Web Screenshots into HTML Code with the WebSight Dataset, 2024.
+https://arxiv.org/abs/2403.09029
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+UI PICK은 WebSight v0.1 첫 파일의 합성 화면에서 외부 리소스 참조와 중복을
+거른 후 밝기·대비·색 분포 등으로 색감 유형을 학습했습니다. HTML과 화면
+이미지는 포함하지 않습니다.
