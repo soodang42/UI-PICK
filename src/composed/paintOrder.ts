@@ -3,6 +3,32 @@
 type Point = [number,number]
 type Cell = Point[]
 
+// Transparent objects often get their silhouette repeated at the very end,
+// with a dark fill in the stroke slot's place. Keep the line while revealing
+// the original colours. Never infer a contour from a bounding box alone.
+export function clearOutline(art:string[]):number{
+ if(art.length<6||art.length>16)return -1
+ const layers=art.map(line=>line.split('|'))
+ const outline=(path:string)=>path?.match(/^M[^MZ]+Z/)?.[0].replace(/\s+/g,' ').trim()
+ for(let i=layers.length-1;i>=Math.max(5,layers.length-4);i--){
+  const [ink,stroke,,d]=layers[i]
+  if(!/^#[\da-f]{6}$/i.test(ink)||stroke!=='none'&&stroke!==ink||
+    Math.max(...[1,3,5].map(k=>parseInt(ink.slice(k,k+2),16)))>120)continue
+  const edge=outline(d)
+  if(!edge)continue
+  const base=layers.slice(0,2).findIndex(([fill,,,p])=>fill!=='none'&&fill!==ink&&outline(p)===edge)
+  if(base<0)continue
+  const xy=edge.match(/-?[\d.]+/g)?.map(Number)
+  if(!xy||xy.length%2||!xy.every(Number.isFinite))continue
+  const box=bounds(Array.from({length:xy.length/2},(_,j)=>[xy[2*j],xy[2*j+1]]))
+  if(box.w*box.h<2500)continue
+  const colors=new Set(layers.slice(base+1,i).filter(([fill,,,p])=>
+   fill!=='none'&&fill!==ink&&p?.includes('Z')&&outline(p)!==edge).map(([fill])=>fill.toLowerCase()))
+  if(colors.size>=3)return i
+ }
+ return -1
+}
+
 function pale(color:string){
  if(!/^#[\da-f]{6}$/i.test(color))return false
  const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16))

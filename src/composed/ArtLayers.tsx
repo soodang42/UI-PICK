@@ -1,5 +1,5 @@
 import {useId, useMemo, type CSSProperties} from 'react'
-import {hiddenFacets} from './paintOrder'
+import {clearOutline,hiddenFacets} from './paintOrder'
 import {glassLight} from './glassLight'
 import {shadeColor} from './pigment'
 import {lighting} from './vectorLighting'
@@ -45,12 +45,15 @@ export function prepareArt(art:string[],material:Material,fit=false,moving=false
  const layers=art.map(layer)
  const hidden=moving||material==='flat'?new Set<number>():hiddenFacets(art)
  const clear=material==='clear'
+ const border=clear&&!moving?clearOutline(art):-1
  const first=layers[0]?.box
  const mat=!moving&&material!=='flat'&&first?.width===200&&first.height===140&&layers.length>1
  const flat=!moving&&material!=='flat'&&layers.filter(l=>l.box).length>=Math.max(3,layers.length*.5)
  const bounds=moving?undefined:fittedView(layers,fit,clear)
  const view=bounds?.view||'0 0 200 140'
  const painted=layers.map((l,i)=>{
+  if(i===border)return {...l,fill:'none',stroke:l.fill,width:String(Math.min(2,Number(l.width)||1.2)),
+                          mat:false,hidden:true,prob:0}
   const prob=material==='flat'||!l.d?.includes('Z')||l.fill==='none'?0:
    lighting({width:Math.min(1,l.w/200),height:Math.min(1,l.h/140),order:i/Math.max(1,layers.length-1)})
   return {...l,mat:!!mat&&i===0,hidden:hidden.has(i),prob}

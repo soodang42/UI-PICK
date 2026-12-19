@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {hiddenFacets} from '../src/composed/paintOrder'
+import {clearOutline,hiddenFacets} from '../src/composed/paintOrder'
 
 const rect=(x:number,y:number,w:number,h:number)=>'M'+x+' '+y+' L'+(x+w)+' '+y+' L'+(x+w)+' '+(y+h)+' L'+x+' '+(y+h)+' Z'
 const tiles=['#79B8AC','#A7D3C8','#72B8AE','#B87743'].map((c,i)=>c+'|none|0|'+rect(23+i%2*40,23+Math.floor(i/2)*40,34,34))
@@ -37,4 +37,15 @@ test('malformed or oversized art cannot activate the guard',()=>{
  for(const art of [[],[...tiles,'#fff'],[...tiles,mosaic.repeat(8)],Array(20).fill(mosaic)]){
   assert.equal(hiddenFacets(art).size,0)
  }
+})
+
+test('clear material detects a late dark repeat of its outer edge without guessing from size',()=>{
+ const frame=rect(20,20,80,80)
+ const art=['#CFE0D2|none|0|'+frame,...tiles,'#171F24|none|0|'+frame+' M60 20 L60 100']
+ assert.equal(clearOutline(art),5)
+ for(const other of ['#171F24|none|0|'+rect(20,22,80,80),'#171F24|none|0|M20 20 L100 20 L20 100 Z',
+   '#171F24|#FFFF33|3|'+frame,'#DCDDDF|none|2|'+frame]){
+   assert.equal(clearOutline([...art.slice(0,5),other]),-1)
+ }
+ assert.equal(clearOutline([art[0],...tiles.map(t=>t.replace(/^#.{6}/,'#00ff22')),art[5]]),-1)
 })
