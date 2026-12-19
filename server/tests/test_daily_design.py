@@ -74,6 +74,32 @@ class DailyTest(unittest.TestCase):
         self.assertEqual(self.run_job(improved),0)
         self.assertEqual(self.current, self.sent[0])
 
+    @patch.object(daily.time, "sleep")
+    def test_retry_only_read_during_startup(self,sleep):
+        attempts=[]
+        def startup(path, packet):
+            attempts.append(path)
+            if len(attempts)<3:
+                raise daily.ServiceStarting()
+            return self.exchange(path,packet)
+        self.assertEqual(self.run_job(lambda k,v:v,startup),0)
+        self.assertEqual(attempts,[daily.STATE]*3+[daily.PUBLISH,daily.STATE])
+        self.assertEqual(sleep.call_count,2)
+        sleep.reset_mock()
+        self.assertEqual(self.run_job(lambda k,v:v,RuntimeError),1)
+        sleep.assert_not_called()
+
+    @patch.object(daily.time, "sleep")
+    def test_no_repeated_publish_or_unbounded_retry(self,sleep):
+        def gateway(path,packet):
+            if path==daily.PUBLISH:
+                raise daily.ServiceStarting()
+            return self.exchange(path,packet)
+        self.assertEqual(self.run_job(lambda k,v:v,gateway),1)
+        sleep.assert_not_called()
+        self.assertEqual(self.run_job(lambda k,v:v,daily.ServiceStarting),1)
+        self.assertEqual(sleep.call_count,3)
+
     def test_proof_covers_exact_bytes(self):
         from urllib.parse import parse_qs, urlsplit
         with (patch.dict("os.environ", {"ACTIONS_ID_TOKEN_REQUEST_URL":"https://example.org/id?k=a",

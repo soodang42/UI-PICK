@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 from tempfile import TemporaryDirectory
 from urllib.parse import urlencode, urlsplit
 
@@ -16,6 +17,10 @@ from server.design_learning import SOURCES, bundled, changes, digest, encode, va
 ORIGIN = "https://ui-pick-team-xx56.onrender.com"
 STATE = "/team/learning/state"
 PUBLISH = "/team/learning/publish"
+
+
+class ServiceStarting(RuntimeError):
+    """A temporary gateway error during an idempotent state read."""
 
 
 def request(url, bearer, payload=None):
@@ -33,6 +38,8 @@ def request(url, bearer, payload=None):
             if response.status != 200:
                 # Do not echo the response body, credentials or URL to the runner.
                 print("GitHub identity" if payload is None else "Team service", "HTTP", response.status)
+                if payload == b"{}" and response.status in {502, 503, 504}:
+                    raise ServiceStarting()
                 raise RuntimeError("Request failed")
             body = response.read(65537)
             if len(body) > 65536:
@@ -76,12 +83,26 @@ def state():
     return models
 
 
+def initial_state():
+    # A free instance can be starting up when the runner connects. Limit this
+    # grace period to fast gateway failures. Never retry a write or rejected proof.
+    start = time.monotonic()
+    for delay in (6, 14, 24, None):
+        try:
+            return state()
+        except ServiceStarting:
+            if delay is None or time.monotonic() - start + delay > 55:
+                raise
+            print("작업실이 준비 중이라 상태 조회를 다시 시도해요.")
+            time.sleep(delay)
+
+
 def run(output):
     output.mkdir(parents=True, exist_ok=True)
     lines = ["## UI PICK 디자인 학습", ""]
     failed = False
     try:
-        previous = state()
+        previous = initial_state()
         connected = True
     except Exception as exc:
         previous = bundled()
