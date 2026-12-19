@@ -1,0 +1,208 @@
+import type {CSSProperties} from 'react'
+import type {El} from '../types'
+import {drawingOrigin,type Plane} from './CanvasModel'
+
+// Keep the original editable data and stacking order intact.
+type Row={p:Plane;id:string;target?:string;left:number;right:number;cy:number;space:number;custom:boolean}
+const rowFor=(e:El):Row[]=>{
+ const p=e.block?.plane
+ if(!p)return []
+ const text=Array.from(e.label).reduce((sum,c)=>sum+(/\s/.test(c)?.25:/[A-Za-z0-9]/.test(c)?.59:/[\x00-\x7f]/.test(c)?.35:.94),0)
+ const w=Math.min(p.w,(text+(p.icon?1.6:0))*p.size)
+ const left=p.x+(p.w-w)*(p.align==='l'?0:p.align==='r'?1:.5)
+ return [{p,id:e.id,target:e.block?.items[0],left,right:left+w,cy:p.y+p.h/2,space:Math.max(0,(p.h-1.16*p.size)/2),
+  custom:!!(e.style?.x||e.style?.y||e.style?.boxH||e.style?.scale||e.style?.width||e.style?.size||e.style?.pad)}]
+}
+
+type Rect={l:number;r:number;t:number;b:number}
+const rect=(p:Plane):Rect=>({l:p.x,r:p.x+p.w,t:p.y,b:p.y+p.h})
+const overlap=(a:Rect,b:Rect,pad=0)=>Math.min(a.r,b.r)-Math.max(a.l,b.l)>-pad&&Math.min(a.b,b.b)-Math.max(a.t,b.t)>-pad
+const textRect=(row:Row):Rect=>({l:row.left,r:row.right,t:row.cy-row.p.size*.54,b:row.cy+row.p.size*.54})
+const bounds=(row:Row)=>row.p.fill==='none'?textRect(row):rect(row.p)
+
+// Move a short label only when a later opaque layer covers its actual glyphs.
+// Seek the closest clear edge without obstructing the other controls. The hit
+// target and the text travel together and the source design stays editable.
+function clearLabel(rows:Row[],i:number){
+ const row=rows[i],{p}=row
+ if(p.w>260||p.h>92||p.paths.length||p.size>25)return
+ const glyph=textRect(row),start=bounds(row)
+ const walls:Rect[]=[]
+ let covered=false
+ rows.forEach((other,j)=>{
+  if(i===j)return
+  const q=other.p
+  if(j>i&&q.fill!=='none'){
+   const area=rect(q)
+   walls.push(area)
+   if(overlap(glyph,area,-Math.min(4,p.size*.25)))covered=true
+  }else if(q.size)walls.push(bounds(other))
+  else if(other.target&&q.w<130&&q.h<100)walls.push(rect(q))
+ })
+ if(!covered)return
+ const horizontal=new Set([0]),vertical=new Set([0])
+ for(const w of walls){
+  for(const d of [w.l-start.r-6,w.r-start.l+6])if(Math.abs(d)<=210)horizontal.add(Math.round(d))
+  for(const d of [w.t-start.b-5,w.b-start.t+5])if(Math.abs(d)<=140)vertical.add(Math.round(d))
+ }
+ let choice:{dx:number;dy:number;cost:number}|undefined
+ for(const dx of horizontal)for(const dy of vertical){
+  if(!dx&&!dy||dx+p.x<0||dx+p.x+p.w>360||dy+p.y<0)continue
+  const candidate={l:start.l+dx,r:start.r+dx,t:start.t+dy,b:start.b+dy}
+  if(candidate.l<4||candidate.r>356||candidate.t<3||candidate.b>1800)continue
+  if(walls.some(w=>overlap(candidate,w,3)))continue
+  const cost=Math.hypot(dx,dy*1.3)+(dx&&dy?9:0)
+  if(!choice||choice.cost>cost)choice={dx,dy,cost}
+ }
+ if(!choice)return
+ const {dx,dy}=choice
+ row.p={...p,x:p.x+dx,y:p.y+dy}
+ row.left+=dx;row.right+=dx;row.cy+=dy
+ return {'--layer-move-x':dx/3.6+'cqw','--layer-move-y':dy/3.6+'cqw'}
+}
+
+// Keep a glyph on the same button clear of its text. Use only spare inline
+// room and never compress type to fit a decoration.
+function clearArt(rows:Row[],i:number){
+ const row=rows[i],{p}=row
+ if(p.fill!=='none'||p.icon||!row.target||p.align==='c')return
+ for(let j=i-1;j>=0;j--){
+  const other=rows[j],q=other.p
+  if(other.target!==row.target||!q.paths.length||q.size||q.h>128||q.h>2*p.h||
+     p.x<q.x||p.x+p.w>q.x+q.w||p.y<q.y||p.y+p.h>q.y+q.h)continue
+  const side=p.align==='l'?1:-1
+  const x0=(side===1?row.left:row.right)-q.x
+  const painted=(d:number)=>[0,-p.size*.35,p.size*.35].some(y=>{
+   const tone=sample(q,x0+d*side,row.cy+y-q.y)
+   return tone&&tone!==q.fill
+  })
+  if(!painted(0)&&!painted(2))continue
+  const room=p.w-(row.right-row.left)
+  let amount=2
+  while(amount+4<=room&&(painted(amount)||painted(amount+2)))amount+=2
+  if(amount+4>room||amount>p.w*.44)return
+  amount+=4
+  row.left+=side*amount;row.right+=side*amount
+  return {[side===1?'--layer-before':'--layer-after']:amount/3.6+'cqw'}
+ }
+}
+
+function nudge(rows:Row[],i:number){
+ const row=rows[i]
+ const {p,cy,left,right,space}=row
+ if(!space||row.custom)return 0
+ let top=-Infinity,bottom=Infinity
+ for(let j=0;j<rows.length;j++){
+  if(i===j||rows[j].custom)continue
+  const {p:q,left:a,right:b,cy:y,space:room}=rows[j]
+  if(q.x>=right||q.x+q.w<=left)continue
+  if(j<i&&q.fill!=='none'&&q.h<=3&&p.fill==='none'&&Math.abs(y-cy)<p.size*.52){
+   if(y<=cy)top=Math.max(top,q.y+q.h+p.size*.53+2)
+   else bottom=Math.min(bottom,q.y-p.size*.53-2)
+  }
+  // Later opaque objects sometimes cover the last few pixels of a label.
+  if(j>i&&q.fill!=='none'){
+   if(q.y>cy)bottom=Math.min(bottom,q.y-p.size*.55-3)
+   else if(q.y+q.h<cy)top=Math.max(top,q.y+q.h+p.size*.55+3)
+  }
+  if(!q.size||a>=right||b<=left||cy===y)continue
+  const needed=.53*(p.size+q.size)+4-Math.abs(y-cy)
+  if(needed>0){
+   const shift=needed*space/(space+room)
+   if(y<cy)top=Math.max(top,cy+shift)
+   else bottom=Math.min(bottom,cy-shift)
+  }
+ }
+ if(top>bottom)return 0
+ return Math.max(-space,Math.min(space,Math.max(top,Math.min(bottom,cy))-cy))
+}
+
+const paths=new WeakMap<Plane,{path:Path2D;fill:string;stroke:string;width:number}[]>()
+let ctx:CanvasRenderingContext2D|null|undefined
+function sample(p:Plane,x:number,y:number){
+ if(typeof Path2D==='undefined'||!p.paths.length)return
+ if(ctx===undefined)ctx=document.createElement('canvas').getContext('2d')
+ if(!ctx)return
+ let shapes=paths.get(p)
+ if(!shapes){
+  shapes=p.paths.map(line=>{
+   const [fill,stroke,width,d]=line.split('|')
+   return {path:new Path2D(d),fill,stroke,width:+width}
+  }).reverse()
+  paths.set(p,shapes)
+ }
+ const origin=drawingOrigin(p)
+ x+=origin.x
+ y+=origin.y
+ for(const shape of shapes){
+  if(shape.stroke!=='none'&&shape.width>0){
+   ctx.lineWidth=Math.max(2.5,shape.width)
+   if(ctx.isPointInStroke(shape.path,x,y))return shape.stroke
+  }
+  if(shape.fill!=='none'&&ctx.isPointInPath(shape.path,x,y))return shape.fill
+ }
+}
+
+const rgb=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
+const mix=(a:number[],b:number[],k:number)=>a.map((c,i)=>c*(1-k)+b[i]*k)
+const hex=(a:number[])=>'#'+a.map(c=>Math.round(c*255).toString(16).padStart(2,'0')).join('')
+const light=(a:number[])=>a.reduce((s,c,i)=>s+(.04045>=c?c/12.92:((c+.055)/1.055)**2.4)*[.2126,.7152,.0722][i],0)
+function behind(rows:Row[],i:number,x:number,y:number,paper:string){
+ for(let j=i;j>=0;j--){
+  const q=rows[j].p
+  const u=x-q.x,v=y-q.y
+  if(u<0||v<0||u>q.w||v>q.h)continue
+  const paint=sample(q,u,v)
+  const [first,last]=paint?paint.split(':'):[q.fill,q.end]
+  if(first==='none')continue
+  return last&&last!=='none'?light(mix(rgb(first),rgb(last),.35*u/q.w+.65*v/q.h)):light(rgb(first))
+ }
+ return light(rgb(paper))
+}
+
+// The center of the backdrop can have a very different value from its edge.
+// Probe the actual path fills under the type instead of trusting the page color.
+function ink(rows:Row[],i:number,dy:number,paper:string){
+ const {p,left,right,cy}=rows[i]
+ const values=Array.from({length:11},(_,k)=>behind(rows,i,left+(right-left)*(.02+.096*k),cy+dy,paper))
+ const score=(a:number[])=>{
+  const y=light(a)
+  const ratios=values.map(v=>(Math.max(v,y)+.05)/(Math.min(v,y)+.05)).sort((a,b)=>a-b)
+  return ratios[0]
+ }
+ const original=rgb(p.color),min=p.size>=22?3:4.5
+ if(score(original)>=min)return {}
+ const dark=[.02,.025,.035],pale=[1,1,1]
+ const target=values.slice().sort((a,b)=>a-b)[5]>.2?dark:pale
+ for(let j=1;j<=10;j++){
+  const candidate=mix(original,target,j/10)
+  if(score(candidate)>=min&&Math.abs(light(candidate)-light(original))<.28)return {'--layer-ink':hex(candidate)}
+ }
+ // Multi-tone artwork. Give fine type a quiet opposing halo only where neither
+ // black nor white works over all of the sampled area.
+ const darkText=target===dark
+ if(p.fill==='none'&&!p.paths.length&&p.size<=18&&p.h<=44&&p.w<=220&&
+    Math.max(...values)-Math.min(...values)>.38&&rows[i].target){
+  return {'--layer-ink':darkText?'#08121c':'#ffffff','--layer-plate':darkText?'#fffffff5':'#132333ed','--layer-round':'999px'}
+ }
+ const glow=darkText?'#ffffffdc':'#000000b8'
+ return {'--layer-ink':hex(darkText?dark:pale),'--layer-halo':'0 0 1px '+glow+',0 0 2px '+glow+',0 0 4px '+glow}
+}
+
+export function legibility(elements:(El|undefined)[],paper:string){
+ const rows=elements.flatMap(el=>el?rowFor(el):[])
+ const hints=new Map<string,CSSProperties>()
+ const placements=rows.map(({p},i)=>p.size?clearLabel(rows,i):undefined)
+ rows.forEach(({id,p,custom},i)=>{
+  if(!p.size)return
+  if(custom){
+   if(placements[i])hints.set(id,placements[i] as CSSProperties)
+   return
+  }
+  const art=clearArt(rows,i)
+  const dy=nudge(rows,i)
+  const vars:Record<string,string>=dy?{[dy<0?'--layer-below':'--layer-above']:Math.abs(dy*2)/3.6+'cqw'}:{}
+  hints.set(id,{...placements[i],...art,...vars,...ink(rows,i,dy,paper)} as CSSProperties)
+ })
+ return hints
+}

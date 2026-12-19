@@ -3,3 +3,4 @@
 *.woff2 binary
 *.cmd text eol=crlf
 demo/UI-PICK.html -text -diff
+demo/UI-PICK-18.html -text -diff

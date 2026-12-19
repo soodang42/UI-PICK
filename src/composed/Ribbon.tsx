@@ -39,6 +39,12 @@ export function RibbonNav({recipe:r,tabs,current,mode,open,tabIcons,paper='#ffff
   return Object.hasOwn(iconNames,name)?name:'grid'
  })
  const symbols=menu.map((_,i)=>drawings[i]||names[i])
+ // A different display mode on almost every destination is difficult to
+ // scan. Preserve the emphasis and use the prevailing mode on peer tabs.
+ const modes=menu.map((_,i)=>!r.icons[i]?0:!r.labels[i]?1:r.inline[i]?3:2)
+ const rank=(v:number)=>modes.reduce<number>((s,m,i)=>s+(m===v?1+(r.widths[i]||0)/720:0),0)
+ const incoherent=new Set(modes).size>2
+ const baseMode=[...new Set(modes)].sort((a,b)=>rank(b)-rank(a))[0]
  const base=r.fill==='none'?paper:r.fill
  const active=r.active==='none'?base:r.active
  const ink=contrast(base,r.ink),selected=contrast(active,r.selected)
@@ -57,15 +63,17 @@ export function RibbonNav({recipe:r,tabs,current,mode,open,tabIcons,paper='#ffff
   {slots.map(({index:i,width:w,left},order)=>{
    const tab=menu[i]
    const isActive=tab.target===current
-   const showIcon=r.icons[i]!==false||!!overrides[i]
+   const custom=isActive||!!r.lifts[i]||!!overrides[i]
+   const display=incoherent&&!custom?baseMode:modes[i]
+   const showIcon=display!==0||!!overrides[i]
    // Do not leave two destinations with the same unlabelled glyph, including
    // when the user replaces an icon after generation.
-   const showText=!showIcon||r.labels[i]!==false||symbols[i]==='grid'||symbols.indexOf(symbols[i])!==symbols.lastIndexOf(symbols[i])
+   const showText=!showIcon||display!==1||symbols[i]==='grid'||symbols.indexOf(symbols[i])!==symbols.lastIndexOf(symbols[i])
    const advance=Array.from(tab.label,c=>c===' '?.28:c.charCodeAt(0)<128?.63:.93).reduce((a,b)=>a+b,0)
-   const size=Math.max(10,Math.min(px(r.size), (w-5)/Math.max(1,advance)))
+   const size=Math.max(10,Math.min(px(showIcon?r.size:Math.max(13,r.size)), (w-5)/Math.max(1,advance)))
    const gap=showIcon&&showText?px(r.gap):0
    const preferred=Math.max(15,px(r.icon))
-   const inline=r.inline[i]&&(!showText||!showIcon||preferred+gap+advance*size<=w-6)
+   const inline=display===3&&(!showText||!showIcon||preferred+gap+advance*size<=w-6)
    const icon=Math.max(13,Math.min(w-7,preferred,height-7-(showText&&!inline?size*1.18+gap:0)))
    const lift=px(r.lifts[i]??0)
    const radius=px(r.corners[i]??r.radius)

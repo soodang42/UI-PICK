@@ -3,6 +3,7 @@ import {elementProject,propertyLocked} from './edits/locks'
 import {AppNavigation} from './composed/AppNavigation'
 import {RibbonNav} from './composed/Ribbon'
 import {layerStyle,units} from './composed/Canvas'
+import {legibility} from './composed/CanvasFit'
 import {BuiltBlock} from './composed/Block'
 import {generated} from './composed/schema'
 import {compositionVars,selectedVariant,visualCraft} from './composed/generate'
@@ -231,6 +232,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  const plannedTabs=blueprint?.tabs?.filter(t=>previewHome||p.screens.some(s=>s.name===t.target))||[]
  const tabbed=plannedTabs.length>1
  const canvas=screen.elements.some(e=>generated(e)?.plane)?variant?.canvas:undefined
+ const hints=canvas?legibility(screen.elements,p.design.canvas||variant!.bg):undefined
  const openTab=(name:string)=>{
   const dest=p.screens.find(s=>s.name===name)
   if(dest)return live?openPage(dest.id):onPage?.(dest.id)
@@ -266,7 +268,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
      const frozen=el.frozen?{...compositionVars(view),fontFamily:view.design.font||'Pretendard','--p-bg':colors.bg,'--p-card':colors.card,'--p-ink':colors.ink,'--p-soft':colors.soft,'--p-accent':colors.accent,'--p-contrast':contrast(colors.accent),'--p-r':colors.radius+'px','--taste-gap':view.taste?.spacing+'px'}:{}
      const plane=canvas&&generated(el)?.plane
      const pass=live&&el.block?.kind==='text'&&!el.overlay&&['none','demo'].includes(el.action)
-     return <div data-plane={plane?(pass?'pass':'active'):undefined} key={el.id+mode+el.type} className={'ph-el'+(hover===i?' ph-drop':hover===i+.5?' ph-drop-end':'')} style={{...frozen,...(plane?layerStyle(plane,el.style,drag?.id===el.id?drag:undefined):{width:width+'%',left:drag?.id===el.id?drag.x:el.style?.x,marginTop:drag?.id===el.id?drag.y:el.zone==='top'||el.zone==='bottom'?undefined:el.style?.y}),zIndex:selected===el.id?4:undefined} as CSSProperties}
+     return <div data-plane={plane?(pass?'pass':'active'):undefined} key={el.id+mode+el.type} className={'ph-el'+(hover===i?' ph-drop':hover===i+.5?' ph-drop-end':'')} style={{...frozen,...hints?.get(el.id),...(plane?layerStyle(plane,el.style,drag?.id===el.id?drag:undefined):{width:width+'%',left:drag?.id===el.id?drag.x:el.style?.x,marginTop:drag?.id===el.id?drag.y:el.zone==='top'||el.zone==='bottom'?undefined:el.style?.y}),zIndex:selected===el.id?4:undefined} as CSSProperties}
       data-co-span={generated(el)?.span} data-part-active={!!partEdit(el)?.active} data-app={el.type.startsWith('app-')} data-zone={drag?.id===el.id?'body':el.zone} data-ghost={ghost===el.id} data-element={el.id} data-selected={edit&&selected===el.id} data-effect={el.style?.motion}
       onPointerDown={e=>{
        if(!edit||!free||propertyLocked(el,'x')||propertyLocked(el,'y')||!e.isPrimary||e.button!==0||e.pointerType==='touch'&&selected!==el.id)return

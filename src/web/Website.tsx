@@ -10,6 +10,7 @@ import type {Project, WebDesign, WebLayout, WebPage} from '../types'
 import {Signature} from '../composed/Signature'
 import {BuiltBlock} from '../composed/Block'
 import {layerStyle,units} from '../composed/Canvas'
+import {legibility} from '../composed/CanvasFit'
 import {generated} from '../composed/schema'
 import {CraftGlyph} from '../composed/CraftGlyph'
 import {compositionVars,selectedVariant,visualCraft} from '../composed/generate'
@@ -109,6 +110,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
   const open=p.planning?.composition
   const original=concept?{...p,concept:undefined,design:p.originalLook??p.design}:p
   const canvas=page.sections.some(s=>generated(s.pattern)?.plane)?selectedVariant(p)?.canvas:undefined
+  const hints=canvas?legibility(page.sections.map(s=>s.pattern),p.design.canvas||selectedVariant(p)!.bg):undefined
   const content=<>
     {canvas&&<div aria-hidden style={{height:units(canvas.height)}}/>}
     {status&&page.sections.some(s=>webAction(s.pattern))&&<p role="status" className="wb-action-result">{status}</p>}
@@ -141,7 +143,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
       return <article key={s.id} data-plane={plane?(running&&!s.target&&s.pattern?.block?.kind==='text'?'pass':'active'):undefined} data-web-section={s.id} data-type={s.kind} data-align={s.align} data-open-card={ActionMark?'yes':undefined}
         data-co-span={generated(s.pattern)?.span} data-ws-kind={skin?(quest?s.pattern?.tag:s.kind):undefined}
         data-copy={copy} data-locked={!!s.locked} aria-label={s.pattern?s.title||patternName(s.pattern):undefined}
-        style={{...(s.pattern?.frozen||s.frozen?compositionVars(view):{}),fontFamily:s.pattern?.frozen||s.frozen?view.design.font||'Pretendard':undefined,'--accent':accent,'--button-text':contrast(accent),'--ws-ink':skin?ink(accent,dark):undefined,...(plane?layerStyle(plane,s.pattern?.style):{})} as CSSProperties}
+        style={{...(s.pattern?.frozen||s.frozen?compositionVars(view):{}),fontFamily:s.pattern?.frozen||s.frozen?view.design.font||'Pretendard':undefined,'--accent':accent,'--button-text':contrast(accent),'--ws-ink':skin?ink(accent,dark):undefined,...(s.pattern?hints?.get(s.pattern.id):{}),...(plane?layerStyle(plane,s.pattern?.style):{})} as CSSProperties}
         role={running?undefined:'button'} tabIndex={running?undefined:0} aria-pressed={running?undefined:active}
         onKeyDown={e=>{
           if(!running&&(e.key==='Enter'||e.key===' ')){e.preventDefault();inspect(s.id)}
