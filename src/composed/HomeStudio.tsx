@@ -84,7 +84,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
      const response=await apiFetch('/api/compose',{method:'POST',signal:ctl.signal,
       headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
       body:JSON.stringify({...generationHints(project.surface==='web',status.taste),text:brief,project_id:project.id,surface:project.surface||'app',consent:true,
-       detailed:true,phase:'render',homeFirst:true,adaptive:true,outline:plan,offset,batch,direction,
+       detailed:true,phase:'render',homeFirst:true,adaptive:true,outline:plan,offset,batch,direction,galleryIndex:state?undefined:list.length,
        avoid:state?[]:[...avoid(list),...skip].slice(-12),continuity:state?outlineStyle(state.home):'',
        ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{})})})
      ok=response.ok

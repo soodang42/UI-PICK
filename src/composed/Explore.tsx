@@ -86,7 +86,7 @@ export function Explore({initialExtra=0,draft,project,append,hide,homeOnly=false
      headers:{'X-UI-Pick':state.token,'Content-Type':'application/json'},
      body:JSON.stringify({...generationHints(project.surface==='web',state.taste),project_id:project.id,text:draft.prompt,consent:true,surface:project.surface||'app',
       phase:'render',detailed:true,outline:plan,direction:all.length%3,offset:start+offset,batch:task.batch,
-      ...(homeOnly?{homeFirst:true}:{}),
+      ...(homeOnly?{homeFirst:true,galleryIndex:all.length}:{}),
       ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{}),
       ...(homeOnly||state.adaptive?{adaptive:true}:{}),explore:true,avoid:[...avoid(all),...task.skip].slice(-12),continuity:outlineStyle(task.partial)})})
     const data=response.status===413?{error:'size'}:await response.json()

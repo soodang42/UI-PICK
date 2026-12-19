@@ -8,7 +8,7 @@ import './dock-picker.css'
 
 const options:Record<Dock,string>={
  classic:'아이콘과 글자',focus:'선택 메뉴 강조',split:'가운데 버튼',island:'떠 있는 메뉴',
- underline:'글자 밑줄',ribbon:'첫 메뉴 분리',stack:'말풍선',segment:'둥근 사각형'
+ underline:'글자 밑줄',ribbon:'첫 메뉴 분리',stack:'말풍선',segment:'둥근 사각형',orbit:'원형 아이콘'
 }
 
 // These are non-interactive thumbnails. The actual app remains usable in the canvas.
@@ -32,8 +32,14 @@ function Thumbnail({dock}:{dock:Dock}){
   </>}
   {[House,Search,Heart,UserRound].map((Icon,i)=>{
    const x=spaced?[12,50,72,94][i]:dock==='split'?[9,29,77,97][i]:14+26*i
-   const y=dock==='classic'?13:dock==='stack'?24:dock==='split'?19:17
+   const y=dock==='classic'||dock==='orbit'?13:dock==='stack'?24:dock==='split'?19:17
    const ink=i===0?'var(--blue)':'var(--muted)'
+   if(dock==='orbit')return <g key={i}>
+    {!i&&<circle cx={x} cy={y} r={11} stroke={ink} fill="none"/>}
+    <circle cx={x} cy={y} r={9} fill={i?'var(--line)':ink}/>
+    <Icon x={x-5.5} y={y-5.5} size={11} color={i?ink:'var(--panel)'}/>
+    <rect x={x-5} y={27} width={10} height={2.5} rx={1.25} fill={ink}/>
+   </g>
    if(dock==='underline')return <g key={i} fill={ink}>
     <text textAnchor="middle" x={x} y={19} fontSize={8} fontWeight={i===0?760:550}>{['홈','검색','저장','내 정보'][i]}</text>
     {i===0&&<rect x={4} y={24} width={20} height={2} rx={1}/>}

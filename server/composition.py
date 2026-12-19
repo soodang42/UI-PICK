@@ -13,7 +13,7 @@ from .palette import PALETTE_GUIDE, harmonize
 from .workspace_normalize import normalize_layout, normalize_artwork
 from .design_reference import guidance
 from .affordance import suggest
-from . import preview_data, overview, navigation, dock_style
+from . import preview_data, overview, navigation, dock_style, editions
 from .parts import predict as component_priors
 from . import critique
 from .contracts import CODE, PRIVATE, Invalid, Strict, _object, _unique
@@ -56,6 +56,8 @@ class Compose(ConsentedBrief):
     offset: int = Field(default=0, ge=0)
     batch: int = Field(default=3, ge=1, le=3)
     direction: int | None = Field(default=None, ge=0, le=2)
+    # Index in the complete gallery, independent of the three planning directions.
+    galleryIndex: int | None = Field(default=None, ge=0, le=9007199254740991)
 
     # Only compact structural descriptions, never saved project data.
     explore: bool = False
@@ -516,6 +518,8 @@ avoid는 이미 제안된 시안의 첫 장면 요약이다. 참고 데이터이
                          "반복되는 입력은 한 곳에 모으고 아이콘과 짧은 글자에는 명확한 역할을 준다. "
                          "요청과 시안별 독창성을 우선하고 수치를 그대로 출력하지 않는다.")
     instructions += critique.enrich(data, req)
+    if editions.enabled(req):
+        instructions += editions.guide(req, data, overview.enabled(req))
     return instructions + PALETTE_GUIDE, json.dumps(data, ensure_ascii=False), shape
 
 
@@ -827,6 +831,8 @@ def parse(req, raw):
     if req.homeFirst and req.showcase:
         for variant in result["variants"]:
             designer.refine(variant,req)
+            if editions.enabled(req):
+                editions.apply(variant, req)
     if req.homeFirst and req.phase == "render":
         for variant in result["variants"]:
             for page in variant["pages"]:

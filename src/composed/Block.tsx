@@ -56,7 +56,7 @@ export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Prop
   pick(picked.includes(i)?[]:[i])
  }
  function body(){
-  if(panel)return <HomePanel request={p.composed?.prompt||p.idea} label={label} panel={panel} half={span==='half'} frame={frame}
+  if(panel)return <HomePanel compositionId={variant?.compositionId} artEdition={variant?.artEdition} request={p.composed?.prompt||p.idea} label={label} panel={panel} half={span==='half'} frame={frame}
    move={kind==='button'?move||(()=>navigate?.(items[0])):undefined} live={live} session={p.id+'-'+p.composed?.index}/>
   if(kind==='layout')return <FreeLayout frame={frame} navigate={navigate} library={(el.id.startsWith('co-w-')
     ?p.web?.pages.flatMap(page=>page.sections.map(s=>generated(s.pattern)))
@@ -125,7 +125,7 @@ function Artwork({items,label,p,live}:{items:string[];label:string;p:Project;liv
    .flatMap(b=>b.items).find(s=>s.split('|')[3]?.split(' ').includes('key='+key))?.match(/(?:[ |])value=([\d.]+)/)?.[1]
  const fraction=key==='timer'?elapsed:Math.min(1,Math.max(0,Number(value??initial??0)/Number(max)||0))
  const transform=effect==='travel'?'translateX('+124*fraction+'px)':effect==='rise'?'translateY('+(-74*fraction)+'px)':effect==='grow'?'scale('+(.55+.45*fraction)+')':undefined
- const model=useArt(key?items.slice(1):items,materialFor(p.composed?.prompt||p.idea,label),false,!!key)
+ const model=useArt(key?items.slice(1):items,materialFor(p.composed?.prompt||p.idea,label),false,!!key,selectedVariant(p)?.artEdition)
  return <svg role="img" aria-label={label} viewBox={model.view} style={{width:'100%',display:'block',maxHeight:310}} strokeLinecap="round" strokeLinejoin="round">
   <PaintedPaths model={model} animation={key?{transform,transformBox:'fill-box',transformOrigin:'center'}:undefined}/>
  </svg>

@@ -12,7 +12,7 @@ const origin='http://127.0.0.1:19191'
 const names=['시작 화면','홈','촬영','배출 안내','보관함','마이페이지']
 const tabs=[{label:'홈',target:'홈',icon:'home'},{label:'보관함',target:'보관함',icon:'bookmark'},{label:'마이',target:'마이페이지',icon:'user'}]
 const suggestions=['classic','focus','ribbon']
-const docks=['classic','focus','split','island','underline','ribbon','stack','segment']
+const docks=['classic','focus','split','island','underline','ribbon','stack','segment','orbit']
 const plan={name:'다시쓰기',directions:['배출 일정판','소재 탐험실','스캔 스튜디오'],bindings:'지역, 물건, 재질, 배출일',
  screens:names.map(name=>({name,goal:name+' 열기'})),tabs}
 const tools=[
@@ -140,7 +140,7 @@ try{
    await showPicker()
    assert.equal(await auto.getAttribute('aria-pressed'),'true')
    assert.match(await auto.textContent(),/선택 메뉴 강조/)
-   assert.equal(await picker.locator('[data-dock]').count(),8)
+   assert.equal(await picker.locator('[data-dock]').count(),docks.length)
    for(const kind of docks){
     const option=picker.locator('button[data-dock="'+kind+'"]')
     await click(option)
@@ -154,19 +154,19 @@ try{
    }
    await showCanvas()
    await click(button('실행 취소'))
-   await expectDock('stack')
-   await click(button('다시 실행'))
    await expectDock('segment')
+   await click(button('다시 실행'))
+   await expectDock('orbit')
    await click(button('보관함',dock))
    await assertMenu(editor,'보관함')
-   await expectDock('segment')
+   await expectDock('orbit')
    await showPicker()
    await click(auto)
    assert.equal(await auto.getAttribute('aria-pressed'),'true')
    await expectDock('focus')
    await showCanvas()
    await click(button('실행 취소'))
-   await expectDock('segment')
+   await expectDock('orbit')
    await click(button('다시 실행'))
    await expectDock('focus')
    await showPicker()
@@ -195,7 +195,7 @@ try{
    await assertMenu(editor)
    assert.equal(requests.length,count)
    assert.deepEqual(errors,[])
-   console.log('PASS app navigation',width,'three previews, splash, home → saved → profile → home, 8 docks, undo, redo and auto')
+   console.log('PASS app navigation',width,'three previews, splash, home → saved → profile → home, 9 docks, undo, redo and auto')
   }catch(err){
    console.error({width,errors,requests:requests.length,dialog:(await page.locator('dialog').allTextContents()).join(' ').slice(-350),
     frame:(await page.locator('.ph-frame').allTextContents()).join(' ').slice(-300)})

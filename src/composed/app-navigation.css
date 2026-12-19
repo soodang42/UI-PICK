@@ -111,7 +111,10 @@
  flex-grow:2.25;gap:6px;background:var(--dock-ink);color:var(--dock-paper);
 }
 .ph-frame>.uip-dock[data-dock=focus] span{font-size:13px;font-weight:730;letter-spacing:-.035em;transition:opacity .2s}
-.ph-frame>.uip-dock[data-dock=focus]>button:not([aria-current]) span{width:0;opacity:0}
+.ph-frame>.uip-dock[data-dock=focus]:not([data-labels])>button:not([aria-current]) span{width:0;opacity:0}
+.ph-frame>.uip-dock[data-dock=focus][data-labels]>button{flex-direction:column;gap:3px;min-height:52px}
+.ph-frame>.uip-dock[data-dock=focus][data-labels]>button[aria-current]{flex-grow:1.4}
+.ph-frame>.uip-dock[data-dock=focus][data-labels] span{font-size:11px}
 
 /* The main tool is lifted above the dock, with its own circular touch point. */
 .ph-frame>.uip-dock[data-dock=split]{
@@ -120,8 +123,11 @@
 }
 .ph-frame>.uip-dock[data-dock=split]>button{gap:4px}
 .ph-frame>.uip-dock[data-dock=split]>button[data-primary]{justify-content:flex-end;padding-bottom:5px;gap:3px}
+.ph-frame>.uip-dock[data-dock=split]>button[data-primary]::before{
+ content:"";position:absolute;inset:-17px 0 0;
+}
 .ph-frame>.uip-dock[data-dock=split]>button[data-primary] svg{
- box-sizing:border-box;position:absolute;top:-15px;width:48px;height:48px;
+ box-sizing:border-box;position:absolute;top:-17px;width:46px;height:46px;
  padding:12px;border-radius:50%;background:var(--dock-color);color:var(--dock-on);
  box-shadow:0 0 0 5px var(--dock-paper),0 7px 13px color-mix(in srgb,var(--dock-color) 18%,transparent);
 }
@@ -150,8 +156,11 @@
 .ph-frame>.uip-dock[data-dock=island] button{border-radius:50%;color:var(--dock-muted)}
 .ph-frame>.uip-dock[data-dock=island] button:not([aria-current]):hover{color:var(--dock-paper)}
 .ph-frame>.uip-dock[data-dock=island] button[aria-current]{color:var(--dock-ink)}
-.ph-frame>.uip-dock[data-dock=island] button span{display:none}
+.ph-frame>.uip-dock[data-dock=island]:not([data-labels]) button span{display:none}
 .ph-frame>.uip-dock[data-dock=island] button svg{width:22px;height:22px}
+.ph-frame>.uip-dock[data-dock=island][data-labels]{--dock-h:55px;border-radius:27px;width:min(calc(100% - 16px),calc(74px * var(--dock-count)))}
+.ph-frame>.uip-dock[data-dock=island][data-labels]::before{background:var(--dock-paper);border-radius:22px}
+.ph-frame>.uip-dock[data-dock=island][data-labels] button{border-radius:22px}
 
 /* Type-led navigation for editorial and reading surfaces. */
 .ph-frame>.uip-dock[data-dock=underline]{
@@ -170,29 +179,39 @@
 
 /* A named leading destination independent of the quick-access toolbar. */
 .ph-frame>.uip-dock[data-dock=ribbon]{
- margin:6px 11px 3px;--dock-h:47px;display:flex;isolation:isolate;
+ margin:6px 11px 3px;--dock-h:47px;--leading-width:30%;display:flex;isolation:isolate;
 }
+.ph-frame>.uip-dock[data-dock=ribbon][data-size="2"]{--leading-width:43%}
 .ph-frame>.uip-dock[data-dock=ribbon]::after{
- content:"";position:absolute;z-index:-1;inset:0 0 0 calc(30% + 7px);
+ content:"";position:absolute;z-index:-1;inset:0 0 0 calc(var(--leading-width) + 7px);
  background:color-mix(in srgb,var(--dock-ink) 6%,var(--dock-paper));border-radius:16px;
 }
 .ph-frame>.uip-dock[data-dock=ribbon]>button{flex:1 1 0;flex-direction:row}
 .ph-frame>.uip-dock[data-dock=ribbon]>button[data-primary]{
- flex:0 0 30%;margin-right:7px;border-radius:16px;gap:7px;background:var(--dock-soft);
+ flex:0 0 var(--leading-width);margin-right:7px;border-radius:16px;gap:7px;background:var(--dock-soft);
  font-size:14px;font-weight:760;
 }
 .ph-frame>.uip-dock[data-dock=ribbon]>button[data-primary][aria-current]{background:var(--dock-color);color:var(--dock-on)}
-.ph-frame>.uip-dock[data-dock=ribbon]>button:not([data-primary]) span{display:none}
+.ph-frame>.uip-dock[data-dock=ribbon]:not([data-labels])>button:not([data-primary]) span{display:none}
+.ph-frame>.uip-dock[data-dock=ribbon][data-labels]>button:not([data-primary]){
+ flex-direction:column;gap:3px;min-height:55px;padding-bottom:7px;
+}
+.ph-frame>.uip-dock[data-dock=ribbon][data-labels][data-size="5"]{--leading-width:23%}
+.ph-frame>.uip-dock[data-dock=ribbon][data-labels][data-size="5"]>button[data-primary]{
+ font-size:11px;flex-direction:column;gap:3px
+}
 .ph-frame>.uip-dock[data-dock=ribbon]>button:not([data-primary])[aria-current]::after{
  content:"";position:absolute;bottom:4px;height:4px;width:4px;background:currentColor;border-radius:4px;
 }
 
 /* Selected label rides above the icon instead of reserving a line per tab. */
 .ph-frame>.uip-dock[data-dock=stack]{margin:23px 9px 0;--dock-h:44px;background:var(--dock-soft);border-radius:18px}
-.ph-frame>.uip-dock[data-dock=stack]>button span{display:none}
+.ph-frame>.uip-dock[data-dock=stack]>button span{
+ display:none;position:absolute;top:-18px;min-width:30px;padding:5px 4px;border-radius:8px;font-size:11px;line-height:1.2;
+}
+.ph-frame>.uip-dock[data-dock=stack][data-labels]>button span{display:block}
 .ph-frame>.uip-dock[data-dock=stack]>button[aria-current] span{
- display:block;position:absolute;top:-18px;padding:5px 7px;border-radius:8px;background:var(--dock-ink);
- color:var(--dock-paper);font-size:11px;line-height:1.2;max-width:100%;animation:uip-float .22s ease-out;
+ display:block;background:var(--dock-ink);color:var(--dock-paper);animation:uip-float .22s ease-out;
 }
 .ph-frame>.uip-dock[data-dock=stack]>button[aria-current]::before{
  content:"";position:absolute;top:0;width:8px;height:8px;transform:rotate(45deg);background:var(--dock-ink)
@@ -208,6 +227,31 @@
 .ph-frame>.uip-dock[data-dock=segment]>button{gap:3px;font-size:11px}
 .ph-frame>.uip-dock[data-dock=segment]>button[aria-current]{color:var(--dock-on)}
 .ph-frame>.uip-dock[data-dock=segment]>button svg{width:18px;height:18px}
+
+/* Individual medallions with a fine selection ring. Keep the whole column
+   tappable even when there are five destinations on a narrow phone. */
+.ph-frame>.uip-dock[data-dock=orbit]{
+ --dock-h:61px;margin:4px 6px 1px;
+}
+.ph-frame>.uip-dock[data-dock=orbit]>button{
+ gap:8px;padding:5px 1px 2px;font-size:11px;
+}
+.ph-frame>.uip-dock[data-dock=orbit]>button>svg{
+ --tile:color-mix(in srgb,var(--dock-ink) 7%,var(--dock-paper));
+ box-sizing:border-box;width:34px;height:34px;padding:7px;border-radius:50%;
+ background:var(--tile);transform:none;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dock-ink) 5%,transparent);
+}
+.ph-frame>.uip-dock[data-dock=orbit]>button[aria-current]>svg{
+ --tile:var(--dock-color);color:var(--dock-on);
+ box-shadow:0 0 0 2px var(--dock-paper),0 0 0 3.5px var(--dock-color),
+   0 4px 10px color-mix(in srgb,var(--dock-color) 20%,transparent);
+}
+@media(prefers-reduced-motion:no-preference){
+ .ph-frame>.uip-dock[data-dock=orbit]>button>svg{
+  transition:transform .22s ease,box-shadow .24s ease,background-color .2s,color .2s;
+ }
+}
 @media(prefers-reduced-motion:reduce){
  .ph-frame>.uip-dock[data-dock] button,.ph-frame>.uip-dock[data-dock] button span,
  .ph-frame>.uip-dock[data-dock] button span::after{animation:none!important;transition:none!important}

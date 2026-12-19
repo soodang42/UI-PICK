@@ -234,7 +234,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  return <div data-launch={launch||undefined} data-screen={screen.id} data-trial={trial} className={'ph-frame ph-'+mode+(scene?' ph-app':'')+(p.device==='Android'?' ph-android':'')} data-look={p.design.shape} data-night={p.design.dark}
    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion} data-plan-home={plannedHome===screen.id||undefined}
    data-concept={p.concept} data-oh={p.concept?undefined:homeLayout} data-open={open?'yes':undefined}
-   data-composed={variant?.nav} data-craft={visualCraft(variant)} style={{...style,...compositionVars(p,screen.elements.map(e=>e.block)),...(p.taste?{'--taste-gap':p.taste.spacing+'px'}:{})} as CSSProperties}>
+   data-home-layout={screen.elements.some(e=>e.block?.panel?.zone)?variant?.compositionId:undefined} data-composed={variant?.nav} data-craft={visualCraft(variant)} style={{...style,...compositionVars(p,screen.elements.map(e=>e.block)),...(p.taste?{'--taste-gap':p.taste.spacing+'px'}:{})} as CSSProperties}>
    {tabbed&&!launch&&<AppNavigation tabs={plannedTabs} tabIcons={variant?.tabIcons} current={screen.name} mode={mode} nav={variant?.nav||'bar'} dock={variant?.dock??variant?.suggestedDock} open={name=>{
     const dest=p.screens.find(s=>s.name===name)
     if(dest)return live?openPage(dest.id):onPage?.(dest.id)

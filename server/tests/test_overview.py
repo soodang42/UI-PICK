@@ -105,7 +105,7 @@ class OverviewTests(unittest.TestCase):
         sequence = []
         req = brief()
         req.outline.tabs[1].icon = "camera"
-        for i in range(8):
+        for i in range(len(STYLES)):
             req.avoid = ["dock="+key for key in sequence]
             choices = options(req)
             self.assertNotIn(choices[0], sequence)

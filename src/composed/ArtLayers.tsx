@@ -3,6 +3,7 @@ import {clearOutline,hiddenFacets} from './paintOrder'
 import {glassLight} from './glassLight'
 import {shadeColor} from './pigment'
 import {lighting} from './vectorLighting'
+import {editionFor,IllustrationStyles} from './IllustrationStyles'
 
 type Material='clear'|'satin'|'metal'|'flat'
 export function materialFor(request:string,subject:string):Material{
@@ -26,6 +27,22 @@ function layer(line:string){
          box:rect?{x,y,width:right-x,height:bottom-y}:null}
 }
 
+// A glass drawing sometimes repeats a coloured silhouette as an outline
+// but gives the duplicate path an opaque paper fill. Restrict this correction
+// to pale, explicitly stroked contours with a matching earlier path.
+function tracedOutline(layers:ReturnType<typeof layer>[],index:number){
+ const {d,stroke,width,fill,w,h}=layers[index]
+ if(index<3||w<20||stroke==='none'||+width<=0||fill==='none'||stroke===fill||
+    ![1,3,5].every(i=>parseInt(fill.slice(i,i+2),16)>=232))return false
+ const path=d.replace(/[\s,]+/g,' ').trim()
+ return layers.slice(0,index-1).some(other=>{
+  if(other.fill==='none'||other.fill===fill)return false
+  const prior=other.d.replace(/[\s,]+/g,' ').trim()
+  if(path.endsWith('Z'))return h>=16&&prior===path
+  return path.length>24&&prior.startsWith(path+' ')
+ })
+}
+
 // Preserve all Bézier control points, including a modest overshoot of the artboard.
 function fittedView(layers:ReturnType<typeof layer>[],fit:boolean,light:boolean){
  const points=layers.flatMap(l=>l.points)
@@ -41,7 +58,7 @@ function fittedView(layers:ReturnType<typeof layer>[],fit:boolean,light:boolean)
  return {view:[x+(w-W)/2,y+(h-H)/2,W,H].join(' '),portrait:fit&&h>w*1.08}
 }
 
-export function prepareArt(art:string[],material:Material,fit=false,moving=false){
+export function prepareArt(art:string[],material:Material,fit=false,moving=false,edition?:number){
  const layers=art.map(layer)
  const hidden=moving||material==='flat'?new Set<number>():hiddenFacets(art)
  const clear=material==='clear'
@@ -54,18 +71,20 @@ export function prepareArt(art:string[],material:Material,fit=false,moving=false
  const painted=layers.map((l,i)=>{
   if(i===border)return {...l,fill:'none',stroke:l.fill,width:String(Math.min(2,Number(l.width)||1.2)),
                           mat:false,hidden:true,prob:0}
+  if(clear&&!moving&&tracedOutline(layers,i))return {...l,fill:'none',mat:false,hidden:true,prob:0}
   const prob=material==='flat'||!l.d?.includes('Z')||l.fill==='none'?0:
    lighting({width:Math.min(1,l.w/200),height:Math.min(1,l.h/140),order:i/Math.max(1,layers.length-1)})
   return {...l,mat:!!mat&&i===0,hidden:hidden.has(i),prob}
  })
- const optical=clear&&!moving?glassLight(painted,view):''
- return {layers:painted,mat,flat,view,portrait:bounds?.portrait,material,optical}
+ const finish=editionFor(edition,material,moving,painted)
+ const optical=clear&&!moving&&!finish?glassLight(painted,view):''
+ return {layers:painted,mat,flat,view,portrait:bounds?.portrait,material,optical,edition:finish}
 }
 
-export function useArt(art:string[],material:Material,fit=false,moving=false){
+export function useArt(art:string[],material:Material,fit=false,moving=false,edition?:number){
  // Editors can replace a string in a reused array. Its value is the stable key.
  const fingerprint=art.join('\n')
- return useMemo(()=>prepareArt(art,material,fit,moving),[fingerprint,material,fit,moving])
+ return useMemo(()=>prepareArt(art,material,fit,moving,edition),[fingerprint,material,fit,moving,edition])
 }
 
 function tint(hex:string,to:number,amount:number){
@@ -76,6 +95,7 @@ function tint(hex:string,to:number,amount:number){
 export function PaintedPaths({model,animation}:{model:ReturnType<typeof prepareArt>;animation?:CSSProperties}){
  const id='upArt'+useId().replace(/[^a-z0-9_-]/gi,'')
  const {layers,flat,material,optical,view}=model
+ if(model.edition)return <IllustrationStyles layers={layers} edition={model.edition} id={id} clear={material==='clear'}/>
  const [x,y,w,h]=view.split(' ').map(Number)
  return <>
   {layers.map(({box,fill,stroke,width,d,hidden,mat,prob,w:lw,h:lh},i)=>{

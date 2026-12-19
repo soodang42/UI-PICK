@@ -3,7 +3,7 @@ import re
 from .dock import predict
 
 # The styles are implemented by the renderer. These profiles describe visible
-# properties, not eight classes annotated by the screen dataset.
+# properties, not classes annotated by the screen dataset.
 # (label coverage, density, span, family, visible behavior)
 STYLES = {
     "classic":  (1., .75, .78, "stacked", "아이콘과 메뉴 이름을 함께 표시"),
@@ -13,6 +13,7 @@ STYLES = {
     "underline":(1., .55, .74, "type", "아이콘 없이 글자와 밑줄로 이동"),
     "ribbon":   (.25, .50, .73, "leading", "첫 메뉴를 분리하고 나머지는 도구로 묶기"),
     "stack":    (.25, .38, .73, "icons", "선택한 아이콘 위에만 이름 띄우기"),
+    "orbit":    (1., .38, .70, "separate", "각 메뉴를 별도 원형 아이콘과 이름으로 표시"),
     "split":    (.90, .66, .78, "stacked", "주요 도구를 들어 올린 원형 버튼으로 강조"),
 }
 EXPLICIT = (
@@ -39,9 +40,9 @@ def options(req):
     ambiguous = len(set(icons)) < len(icons) or "grid" in icons
     prominent = bool(set(icons) & {"camera","play","edit","plus","search","map"})
     names = list(STYLES)
-    if labeled or ambiguous:
+    if labeled or (ambiguous and req.galleryIndex is None):
         names = [name for name in names if STYLES[name][0] >= .9]
-    if len(tabs)<3 or not prominent:
+    if len(tabs)<3 or (not prominent and req.galleryIndex is None):
         names.remove("split")
 
     def score(key):

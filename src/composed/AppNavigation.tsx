@@ -1,5 +1,5 @@
 import type {CSSProperties,KeyboardEvent} from 'react'
-import {CraftGlyph} from './CraftGlyph'
+import {CraftGlyph,iconNames,semanticIcon} from './CraftGlyph'
 import type {Dock} from './schema'
 import './app-navigation.css'
 
@@ -36,14 +36,22 @@ export function AppNavigation({tabs,current,open,compact,mode,nav,dock,tabIcons}
   menu.splice(menu.indexOf(featured),1)
   menu.splice(Math.floor((menu.length+1)/2),0,featured)
  }
+ // A custom icon or an inferred glyph can collide with another destination.
+ // Keep the selected design, but put the names back in icon-only menus.
+ const overrides=menu.map(tab=>tabIcons&&Object.hasOwn(tabIcons,tab.target)?tabIcons[tab.target]:undefined)
+ const icons=menu.map((tab,i)=>{
+  const name=overrides[i]||semanticIcon(tab.icon,tab.label)
+  return Object.hasOwn(iconNames,name)?name:'grid'
+ })
+ const showLabels=menu.length===2||menu.some(tab=>tab.icon==='grid')||icons.includes('grid')||new Set(icons).size<icons.length
  const active=menu.findIndex(tab=>tab.target===current)
  const style={'--dock-count':menu.length,'--dock-index':Math.max(0,active)} as CSSProperties
  return <nav aria-label="하단 메뉴" className="uip-dock" data-dock={dock} data-size={menu.length} data-shape={dock?undefined:nav} data-compact={compact||undefined}
-  data-selected={active>=0} style={style}>
+  data-selected={active>=0} data-labels={showLabels||undefined} style={style}>
   {menu.map((tab,index)=><button type="button" key={tab.target} title={tab.label} aria-label={tab.label} data-primary={tab===special||undefined}
     disabled={mode==='sample'} aria-current={tab.target===current?'page':undefined}
     onKeyDown={event=>moveFocus(event,index,menu.length)} onClick={()=>open(tab.target)}>
-   <TabContent tab={tab} override={tabIcons&&Object.hasOwn(tabIcons,tab.target)?tabIcons[tab.target]:undefined} active={tab.target===current}/>
+   <TabContent tab={tab} override={overrides[index]} active={tab.target===current}/>
   </button>)}
  </nav>
 }
