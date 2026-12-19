@@ -4,6 +4,8 @@ from math import sqrt
 from pathlib import Path
 import re
 
+from . import brand_light, mobile_art, studio_jury, web_art
+
 HCB = json.loads(Path(__file__).with_suffix(".json").read_text(encoding="utf8"))
 FDB = json.loads(Path(__file__).with_name("brief_rank.json").read_text(encoding="utf8"))
 ELEMENTS = json.loads(Path(__file__).with_name("designer_elements.json").read_text(encoding="utf8"))
@@ -116,6 +118,22 @@ def advise(data,req):
     data["craft"]={"check":priorities(req.surface in ("web","both")),
                    "inspiration":[describe(v) for v in views[:3]] if req.phase=="plan"
                    else describe(views[index(req)%len(views)])}
+    # Choose a small number of relevant checks. Do not stack overlapping
+    # recommendations, rank by a weak effect, or change an already selected home.
+    if not req.continuity:
+        checks=data["craft"]["check"]
+        jury=studio_jury.guidance(req)
+        visual=web_art.guidance(req) if req.surface=="web" else mobile_art.guidance(req)
+        if jury:
+            checks[:]=[k for k in checks if k!=REVIEW["hierarchy"]]
+            checks.insert(0,jury)
+        if visual:
+            checks.insert(0,visual)
+        if req.phase=="render" and req.direction is not None:
+            light=brand_light.guidance(req,views,index(req)%len(views))
+            if light:
+                checks.insert(0,"그림이 필요할 때만 적용 · "+light)
+        del checks[6:]
     return ("\ncraft는 디자이너 선호 자료로부터 얻은 참고 방향이다. 요청과 지정된 스타일, 기능이 우선이다. "
             "기획 시 각 안의 첫 시선, 정보의 묶음과 대표 소재를 다르게 잡는다. 제작 시 이 화면에 맞게 해석하고 "
             "check로 완성도를 확인한다. 각 안의 아이콘, 제목, 버튼과 목록을 같은 시각 언어로 설계하고 표면마다 강조점을 분명히 한다. 참고 문구를 화면에 쓰지 않는다.")
@@ -155,6 +173,7 @@ def refine(variant,req):
                     r"위치 고정|배치 유지|그대로|align|on the (?:left|right)|centered",req.text,re.I)
     if fixed:
         return
+    brand_light.separate(variant,req,v)
     for block in variant["pages"][0]["blocks"]:
         frame=block.get("frame")
         if not frame:

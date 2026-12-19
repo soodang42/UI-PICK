@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "train": 955,
+  "valid": 238,
+  "trainGroups": 951,
+  "validGroups": 238,
+  "features": [
+    "light",
+    "contrast",
+    "chroma",
+    "colorContrast",
+    "edgeMean",
+    "edgeStd",
+    "shapedEdges",
+    "valueAndColor",
+    "smoothColor",
+    "matchedColor"
+  ],
+  "base": {
+    "cv": {
+      "rmse": 0.824405,
+      "spearman": 0.464254
+    },
+    "validation": {
+      "rmse": 0.809993,
+      "spearman": 0.429221
+    }
+  },
+  "model": {
+    "cv": {
+      "rmse": 0.792575,
+      "spearman": 0.517881
+    },
+    "validation": {
+      "rmse": 0.786818,
+      "spearman": 0.496808
+    }
+  },
+  "rmseDifference95": [
+    -0.051991,
+    0.004091
+  ],
+  "weights": [
+    -0.1187148,
+    0.1281536,
+    0.1081204,
+    -0.1295345,
+    0.1530269,
+    -0.0406115,
+    0.2153555,
+    0.1078936,
+    0.1027958,
+    -0.0600328
+  ],
+  "intercept": 4.0496657,
+  "mean": [
+    0.6902025,
+    0.2609707,
+    0.1021686,
+    0.137035,
+    0.0846836,
+    0.1258341,
+    0.3072096,
+    -0.4934873,
+    0.7632449,
+    0.5251315
+  ],
+  "scale": [
+    0.1769747,
+    0.0702353,
+    0.0706749,
+    0.0599503,
+    0.0269216,
+    0.0253817,
+    0.0625442,
+    0.3819767,
+    0.1068408,
+    0.1445618
+  ],
+  "stable": {
+    "shapedEdges": {
+      "sign": 1,
+      "min": 0.186214,
+      "signedRange": [
+        0.154198,
+        0.27514
+      ]
+    },
+    "valueAndColor": {
+      "sign": 1,
+      "min": 0.097881,
+      "signedRange": [
+        0.047074,
+        0.173166
+      ]
+    },
+    "smoothColor": {
+      "sign": 1,
+      "min": 0.084709,
+      "signedRange": [
+        0.039205,
+        0.162131
+      ]
+    },
+    "matchedColor": {
+      "sign": -1,
+      "min": 0.051784,
+      "signedRange": [
+        0.000593,
+        0.118723
+      ]
+    }
+  }
+}

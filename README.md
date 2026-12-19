@@ -11,7 +11,7 @@
 
 **본인이 연 창의 번호만 승인하세요.** 다른 사람이 보낸 번호를 승인하면 그 사람의 창이 열려요. 5분이 지나면 새 번호를 받으세요. 실행 버튼이 안 보이면 이 저장소에 초대받은 계정으로 로그인했는지 확인하세요. 기존 개인 코드로도 들어갈 수 있어요.
 
-**디자인 자동 학습** · 매일 한국 시간 오전 10시에 GitHub에서 화면 구성과 배색 자료를 확인해요. [실행 기록](https://github.com/soodang42/UI-PICK/actions/workflows/design-learning.yml) · [학습 방식과 적용 기준](training/daily_design.md)
+**디자인 자동 학습** · 매일 한국 시간 오전 10시에 GitHub에서 화면 구성과 배색 자료를 확인해요. [실행 기록](https://github.com/soodang42/UI-PICK/actions/workflows/design-learning.yml) · [학습 방식과 적용 기준](training/daily_design.md) · [첫 시안에 쓰는 디자이너 평가와 작업물](training/brand_light.md)
 
 ### 처음 시안 만들기
 

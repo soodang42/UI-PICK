@@ -27,6 +27,8 @@ jobs:
         run: >-
           python3 -B -m unittest server.tests.test_open_layout server.tests.test_open_palette
           server.tests.test_discover_designs server.tests.test_daily_design
+          server.tests.test_mobile_art server.tests.test_studio_jury server.tests.test_web_art
+          server.tests.test_brand_light.BundledArtTest
       - name: 공개 구성과 배색 학습 및 팀 작업실 반영 확인
         run: |
           python3 -B training/daily_design.py --output "$RUNNER_TEMP/results"

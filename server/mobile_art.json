@@ -1,0 +1,205 @@
+{
+  "counts": {
+    "human": 8230,
+    "matched": 6148
+  },
+  "enabled": true,
+  "evaluation": {
+    "cv": {
+      "baseline": 0.1253092,
+      "brier": 0.1051257,
+      "screens": 740
+    },
+    "test": {
+      "baseline": 0.1264177,
+      "brier": 0.1017363,
+      "screens": 260
+    }
+  },
+  "geometry": {
+    "enabled": false,
+    "evaluation": {
+      "cv": {
+        "baseline": 0.2436652,
+        "brier": 0.2244553,
+        "screens": 160
+      },
+      "test": {
+        "baseline": 0.2389027,
+        "brier": 0.2429892,
+        "screens": 33
+      },
+      "valid": {
+        "baseline": 0.2306641,
+        "brier": 0.2010534,
+        "screens": 20
+      }
+    },
+    "folds": [
+      {
+        "baseline": 0.2437606,
+        "brier": 0.2213141,
+        "screens": 31
+      },
+      {
+        "baseline": 0.2601417,
+        "brier": 0.2351899,
+        "screens": 35
+      },
+      {
+        "baseline": 0.2251235,
+        "brier": 0.2202501,
+        "screens": 29
+      },
+      {
+        "baseline": 0.2447746,
+        "brier": 0.2110597,
+        "screens": 33
+      },
+      {
+        "baseline": 0.2412109,
+        "brier": 0.2333824,
+        "screens": 32
+      }
+    ],
+    "hashes": {
+      "ratings": "148646535e0dc5c89a6bac44e050a60e209a258f638e90f4578724f77882d8ce",
+      "test": "db247ac02ce875c49c3429ae0bdfef0039cacc663598c61b7541f24342537f98",
+      "train": "b72f4e217eefb4be19a7df3843faface942978d037b6505cd4a9a93d4aac1690",
+      "valid": "a1f5928168d2dc71e70f41f8dcd7cc8f855d76bde709ddfd4b58e4660aa18457"
+    },
+    "n": {
+      "action": 40,
+      "choice": 26,
+      "form": 37,
+      "rows": 57
+    },
+    "prior": 0.40625,
+    "profiles": {
+      "action": 0.34125,
+      "choice": 0.1961806,
+      "form": 0.5332447,
+      "rows": 0.4785448
+    },
+    "schema": 1,
+    "shrinkage": 10,
+    "trait": "rail"
+  },
+  "n": {
+    "button": 588,
+    "entry": 104,
+    "icon": 471,
+    "navigation": 297,
+    "picture": 189,
+    "rows": 43,
+    "type": 699
+  },
+  "prior": {
+    "caption": 0.03554997908824759,
+    "consistent": 0.13090757005437056,
+    "contrast": 0.3245503973232957,
+    "lift": 0.3642827268925136,
+    "quiet": 0.030112923462986198,
+    "recognition": 0.12839815976578836,
+    "sharpen": 0.017147636971978252,
+    "tint": 0.3672103722291928
+  },
+  "profiles": {
+    "button": {
+      "caption": 0.014466012251826702,
+      "consistent": 0.09010095045964851,
+      "contrast": 0.23658367571202465,
+      "lift": 0.33944899582585025,
+      "quiet": 0.017520768240378546,
+      "recognition": 0.08019862064441,
+      "sharpen": 0.0023064432799468596,
+      "tint": 0.29871413224428206
+    },
+    "entry": {
+      "caption": 0.061353121079046426,
+      "consistent": 0.05579516938519448,
+      "contrast": 0.21710319949811796,
+      "lift": 0.1542405112923463,
+      "quiet": 0.0056461731493099125,
+      "recognition": 0.039699654956085316,
+      "sharpen": 0.003215181932245922,
+      "tint": 0.15478944479297363
+    },
+    "icon": {
+      "caption": 0.05424888787498574,
+      "consistent": 0.12149854885112099,
+      "contrast": 0.2278569889611295,
+      "lift": 0.14493492009175823,
+      "quiet": 0.017621636693154887,
+      "recognition": 0.3254172845138968,
+      "sharpen": 0.02103342078247975,
+      "tint": 0.2763899978454558
+    },
+    "navigation": {
+      "caption": 0.015119001551769292,
+      "consistent": 0.09701489620344203,
+      "contrast": 0.13953024777495046,
+      "lift": 0.16742300761813186,
+      "quiet": 0.014712492719974048,
+      "recognition": 0.2619363110105262,
+      "sharpen": 0.010627860708185291,
+      "tint": 0.18010295617912966
+    },
+    "picture": {
+      "caption": 0.013395302808065458,
+      "consistent": 0.12273136939579761,
+      "contrast": 0.196193471998869,
+      "lift": 0.22414453260760717,
+      "quiet": 0.026867183864374033,
+      "recognition": 0.033246741006473804,
+      "sharpen": 0.1052185130860445,
+      "tint": 0.22916924381925177
+    },
+    "rows": {
+      "caption": 0.027659694001760333,
+      "consistent": 0.07674301016872975,
+      "contrast": 0.20580909754864324,
+      "lift": 0.2200415738122437,
+      "quiet": 0.025712091986741327,
+      "recognition": 0.07584411693102866,
+      "sharpen": 0.021067810258619073,
+      "tint": 0.16138879005224815
+    },
+    "type": {
+      "caption": 0.05235573927817143,
+      "consistent": 0.20766498157856833,
+      "contrast": 0.6151994599388092,
+      "lift": 0.7147203118193918,
+      "quiet": 0.06185713715506455,
+      "recognition": 0.023625941679638895,
+      "sharpen": 0.006101719622859583,
+      "tint": 0.6677912156756578
+    }
+  },
+  "schema": 1,
+  "stability": {
+    "button": {},
+    "entry": {
+      "caption": 2
+    },
+    "icon": {
+      "recognition": 5
+    },
+    "navigation": {
+      "recognition": 5
+    },
+    "picture": {
+      "sharpen": 5
+    },
+    "rows": {},
+    "type": {
+      "consistent": 5,
+      "contrast": 5,
+      "lift": 5,
+      "quiet": 5,
+      "tint": 5
+    }
+  },
+  "test_pairs": 853,
+  "train_pairs": 2391
+}

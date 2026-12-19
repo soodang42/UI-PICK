@@ -12,14 +12,15 @@ HOST = "huggingface.co"
 QUERIES = ("ui-design", "web-design", "mobile-ui", "ui-ux", "ui-layout", "ui-kit",
            "ui-preference", "webdev-preference", "web-preference", "design-preference",
            "design-bench", "humancreativity", "ui-aesthetic", "web-aesthetic", "uicrit",
-           "design-arena", "landing-page-arena")
+           "design-arena", "landing-page-arena", "creative-ad-design", "graphic-design-preference")
 LICENSES = {"cc0-1.0", "cc-by-4.0", "apache-2.0", "mit", "bsd-2-clause", "bsd-3-clause", "isc"}
-EXISTING = {"contralabs/humancreativitybenchmark", "contralabs/frontier-design-benchmark"}
+EXISTING = {"contralabs/humancreativitybenchmark", "contralabs/frontier-design-benchmark",
+            "contralabs/creative-ad-design-dataset"}
 ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}/[a-zA-Z0-9](?:[a-zA-Z0-9._-]{0,94}[a-zA-Z0-9])?")
 RELEVANT = re.compile(
     r"(?:^|-)(?:ui-?(?:design|layout|kit|crit|preference|aesthetic|ux-?(?:user-?)?flow)"
     r"|(?:mobile|android|ios)-?ui|web-?(?:design|aesthetic|(?:dev-?)?(?:arena-?)?preference)"
-    r"|design-?(?:creativity-?bench|preference|arena)|landing-?page-?arena)")
+    r"|creative-ad-design|design-?(?:creativity-?bench|preference|arena)|landing-?page-?arena)")
 UNRELATED = re.compile(r"(?:^|-)(?:seo|agency|action|automation|robot|block-transfer|sft|basics)(?:-|$)")
 LIMIT, MAX_BYTES = 50, 256 * 1024
 FIELDS = ("private", "gated", "disabled", "lastModified", "tags")

@@ -4,7 +4,7 @@
 
 ## 확인하는 범위
 
-[Hugging Face Hub API](https://huggingface.co/docs/hub/en/api)의 [데이터셋 검색](https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.HfApi.list_datasets)에서 앱 UI, 웹 디자인, 선호 비교, 평가 자료에 관한 고정 검색어 17개를 사용한다. [Vibe Design Arena](https://huggingface.co/datasets/datapointai/vibe-design-arena)와 [Vibe Landing Page Arena](https://huggingface.co/datasets/datapointai/vibe-landing-page-arena)처럼 디자인을 비교해 사람이 고른 결과를 공개한 저장소도 검색한다. 각 검색에서 마지막 변경일 순으로 최대 50개 저장소의 ID와 공개 상태, 접근 제한, 비활성화 여부, 수정일, 태그만 확인한다. 모든 이름이나 과거 자료를 빠짐없이 검색하지는 않는다.
+[Hugging Face Hub API](https://huggingface.co/docs/hub/en/api)의 [데이터셋 검색](https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.HfApi.list_datasets)에서 앱 UI, 웹 디자인, 선호 비교, 평가 자료와 브랜드 그래픽에 관한 고정 검색어 19개를 사용한다. [Vibe Design Arena](https://huggingface.co/datasets/datapointai/vibe-design-arena)와 [Vibe Landing Page Arena](https://huggingface.co/datasets/datapointai/vibe-landing-page-arena)처럼 디자인을 비교해 사람이 고른 결과를 공개한 저장소도 검색한다. 각 검색에서 마지막 변경일 순으로 최대 50개 저장소의 ID와 공개 상태, 접근 제한, 비활성화 여부, 수정일, 태그만 확인한다. 모든 이름이나 과거 자료를 빠짐없이 검색하지는 않는다.
 
 - 공개이고 접근 신청이 필요 없으며 활성 상태인 저장소 중 이름이 디자인 주제와 관련된 후보만 남긴다. 이름이 비슷한 로봇 조작·자동화 등의 자료는 일부 제외한다. 주제 일치와 실제 자료 품질은 별도 확인이 필요하다.
 - 2026년 12월 19일 확인한 위 두 Datapoint 저장소는 라이선스가 CC BY 4.0으로 표시돼 있지만 접근 신청을 자동 승인하는 형태(gated=auto)였다. [Hugging Face의 접근 제한 안내](https://huggingface.co/docs/hub/en/datasets-gated)에 따라 이런 자료는 후보에서 제외한다. 접근 신청을 대신하거나 인증을 시도하지 않는다.
