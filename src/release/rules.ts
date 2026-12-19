@@ -1,4 +1,5 @@
 import type { El, Project, Screen } from '../types'
+import {layoutLinks} from '../composed/routes'
 
 export const reviewed = '2026-12-16'
 const law = 'https://www.law.go.kr/'
@@ -170,6 +171,11 @@ export function reachable(p:Project) {
         ?['app-feed','app-cards','app-collection','app-inbox','app-my']
         :['app-feed','app-search','app-saved','app-inbox','app-my']
       if(tabs.includes(s.id))open.push(...screens.filter(next=>tabs.includes(next.id)&&!seen.has(next.id)))
+      if(p.composed){
+        const linked=new Set(layoutLinks(s))
+        if(s.name!=='시작 화면')for(const t of p.composed.outline?.tabs||[])linked.add(t.target)
+        open.push(...screens.filter(n=>linked.has(n.name)&&!seen.has(n.id)))
+      }
       for(const e of s.elements) {
         const next=e.action==='navigate' && screens.find(n=>n.id===e.target)
         if(next) open.push(next)

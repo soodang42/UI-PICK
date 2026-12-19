@@ -1,5 +1,6 @@
 import {deviceElement} from './edits/platform'
 import {elementProject,propertyLocked} from './edits/locks'
+import {AppNavigation} from './composed/AppNavigation'
 import {BuiltBlock} from './composed/Block'
 import {generated} from './composed/schema'
 import {compositionVars,selectedVariant} from './composed/generate'
@@ -169,7 +170,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
   if(generated(el))return <BuiltBlock p={view} el={el} live={live} navigate={name=>{
    const dest=p.screens.find(s=>s.name===name)
    if(dest)openPage(dest.id)
-   else setInfo('이동할 화면의 이름이 바뀌었거나 삭제됐어요.')
+   else setInfo(p.screens.length===1&&p.composed?.outline?.screens.some(s=>s.name===name)?name+' 화면은 이 홈을 선택하면 함께 만들어요.':'이동할 화면의 이름이 바뀌었거나 삭제됐어요.')
   }} move={el.target||el.overlay||el.action!=='demo'?()=>el.action==='navigate'&&el.target&&!el.overlay?openPage(el.target):act(el):undefined}/>
   if(synced&&el.type==='hero'&&el.label===baseData.item)el={...el,label:synced.item}
   if(synced&&el.type==='detail'&&el.label===baseData.detail)el={...el,label:synced.detail}
@@ -222,6 +223,11 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
   }
   return <div {...common}>{icon}{el.label}</div>
  }
+ const variant=selectedVariant(p)
+ const blueprint=p.composed?.outline
+ const previewHome=p.screens.length===1&&screen.name==='홈'&&(blueprint?.screens.length??0)>1
+ const plannedTabs=blueprint?.tabs?.filter(t=>previewHome||p.screens.some(s=>s.name===t.target))||[]
+ const tabbed=plannedTabs.length>1
  const launch=p.composed&&p.screens.some(s=>s.name==='홈')&&screen.name==='시작 화면'
  const launchLinked=launch&&screen.elements.some(e=>e.action==='navigate'||e.block?.kind==='layout'&&e.block.items.some(line=>line.includes('|button|')&&line.includes('target=홈')))
  const menu=p.composed&&!launch&&p.screens.some(s=>s.name==='홈')?p.screens.filter(s=>s.name!=='시작 화면'):p.screens
@@ -229,7 +235,12 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion} data-plan-home={plannedHome===screen.id||undefined}
    data-concept={p.concept} data-oh={p.concept?undefined:homeLayout} data-open={open?'yes':undefined}
    data-composed={selectedVariant(p)?.nav} style={{...style,...compositionVars(p,screen.elements.map(e=>e.block)),...(p.taste?{'--taste-gap':p.taste.spacing+'px'}:{})} as CSSProperties}>
-   {p.composed&&menu.length>1&&!launchLinked&&<div className="co-nav">
+   {tabbed&&!launch&&<AppNavigation tabs={plannedTabs} current={screen.name} mode={mode} nav={variant?.nav||'bar'} dock={variant?.dock??variant?.suggestedDock} open={name=>{
+    const dest=p.screens.find(s=>s.name===name)
+    if(dest)return live?openPage(dest.id):onPage?.(dest.id)
+    if(live&&previewHome)setInfo(name+' 화면은 이 홈을 선택하면 함께 만들어요.')
+   }}/>}
+   {!tabbed&&p.composed&&menu.length>1&&!launchLinked&&<div className="co-nav">
     <nav aria-label="앱 화면">{menu.length>4?<select aria-label="화면 이동" value={screen.id} onChange={e=>live?openPage(e.target.value):onPage?.(e.target.value)}>
      {menu.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
     </select>:menu.map(x=><button key={x.id} aria-current={x.id===screen.id?'page':undefined} onClick={()=>live?openPage(x.id):onPage?.(x.id)}>{x.name}</button>)}</nav>

@@ -3,6 +3,7 @@ import {isButton} from './triggers'
 import {generated} from './composed/schema'
 import {BlockControls} from './composed/BlockControls'
 import {ConceptPicker} from './concepts/Gallery'
+import {DockPicker} from './DockPicker'
 import {Lock,Unlock} from 'lucide-react'
 import {OverlaySettings} from './Overlay'
 import {useState,useEffect} from 'react'
@@ -45,6 +46,7 @@ export default function Inspector({p,saveCombo,hover,el,screen,change,commit,go,
  }
  if(!el)return <div className="ins-global">
   <ConceptPicker p={p} commit={commit}/>
+  <DockPicker p={p} commit={commit}/>
   <div className="ins-title"><b>전체 스타일</b><button className="ed-plain" onClick={()=>go('styles')}>스타일 비교<ChevronRight size={15}/></button></div>
   <section>
    <div className="ins-sets" role="group" aria-label="스타일 모음">{['기본','테마'].map((v,i)=><button key={v} aria-pressed={page===i} onClick={()=>setPage(i)}>{v} <span>12</span>{i!==page&&i===currentPage&&<i title="적용한 스타일"/>}</button>)}</div>

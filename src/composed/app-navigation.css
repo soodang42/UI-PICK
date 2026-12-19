@@ -1,0 +1,227 @@
+/* The dock occupies its own flex row between the page and the home indicator. */
+.ph-frame>.uip-dock{
+ --dock-ink:var(--co-ink,var(--p-ink));
+ --dock-paper:var(--co-bg,var(--p-bg));
+ --dock-color:var(--co-accent,var(--p-accent));
+ --dock-muted:color-mix(in srgb,var(--dock-ink) 68%,var(--dock-paper));
+ --dock-focus:color-mix(in srgb,var(--dock-color) 36%,var(--dock-ink));
+ --dock-h:50px;
+ order:1;flex:none;display:grid;grid-template-columns:repeat(var(--dock-count),minmax(0,1fr));
+ position:relative;isolation:isolate;align-items:stretch;
+ font-family:var(--co-font,inherit);color:var(--dock-ink);
+}
+.ph-frame>.uip-dock~.ph-line{order:2}
+.ph-frame>.uip-dock[data-compact]{--dock-h:44px}
+.ph-frame>.uip-dock::before{
+ content:"";position:absolute;pointer-events:none;inset-block:0;left:0;width:calc(100% / var(--dock-count));
+ transform:translateX(calc(100% * var(--dock-index)));transition:transform .32s cubic-bezier(.2,.83,.28,1),opacity .18s ease;
+}
+.ph-frame>.uip-dock[data-selected=false]::before{opacity:0}
+.ph-frame>.uip-dock>button,.uip-tab-summary>div{
+ position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ min-width:0;gap:3px;line-height:1.18;letter-spacing:-.025em;font-size:11px;font-weight:550;
+}
+.ph-frame>.uip-dock>button{
+ min-height:var(--dock-h);padding:3px 2px;color:var(--dock-muted);border-radius:14px;
+ touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.ph-frame>.uip-dock>button:disabled{cursor:default;opacity:1}
+.ph-frame>.uip-dock>button:focus-visible{outline:2px solid var(--dock-ink);outline-offset:-2px}
+.ph-frame>.uip-dock>button[aria-current]{color:var(--dock-focus);font-weight:740}
+.ph-frame>.uip-dock>button>span,.uip-tab-summary>div>span{
+ max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.ph-frame>.uip-dock>button>svg{
+ width:21px;height:21px;transition:transform .25s cubic-bezier(.18,.9,.3,1.28),fill .2s;
+}
+.ph-frame>.uip-dock[data-compact] button>svg{width:18px;height:18px}
+.ph-frame>.uip-dock>button[aria-current]>svg{transform:translateY(-1px) scale(1.05)}
+.ph-frame>.uip-dock>button:active:not(:disabled)>svg{transform:scale(.86)}
+@media (hover:hover){
+ .ph-frame>.uip-dock>button:hover:not([aria-current],:disabled){color:var(--dock-ink)}
+}
+
+/* Full-width, hairline-separated icon bar. */
+.ph-frame>.uip-dock[data-shape=bar]{
+ border-top:1px solid color-mix(in srgb,var(--dock-ink) 12%,transparent);
+ padding-top:3px;
+}
+.ph-frame>.uip-dock[data-shape=bar]::before{
+ inset-block:-1px auto;height:3px;
+ background:linear-gradient(var(--dock-focus) 0 0) center/23px 100% no-repeat;
+}
+.ph-frame>.uip-dock[data-shape=bar]>button[aria-current]>svg{
+ fill:color-mix(in srgb,var(--dock-color) 24%,transparent);
+}
+
+/* Inset capsule with a sliding tinted selection. */
+.ph-frame>.uip-dock[data-shape=tabs]{
+ margin:3px 9px 1px;border-radius:32px;
+ background:var(--co-card,var(--p-card));border:4px solid transparent;
+ box-shadow:0 0 0 1px color-mix(in srgb,var(--dock-ink) 8%,transparent),0 3px 12px #0813320e;
+}
+.ph-frame>.uip-dock[data-shape=tabs]::before{
+ border-radius:28px;background:color-mix(in srgb,var(--dock-color) 14%,var(--co-card,var(--p-card)));
+}
+.ph-frame>.uip-dock[data-shape=tabs]>button{border-radius:28px}
+
+/* Inverted toolbar with a small moving signal under the current item. */
+.ph-frame>.uip-dock[data-shape=rail]{
+ --dock-muted:color-mix(in srgb,var(--dock-paper) 74%,var(--dock-ink));
+ --dock-focus:var(--dock-paper);
+ margin:2px 11px 0;border-radius:18px;background:var(--dock-ink);
+ padding:3px 0 7px;
+}
+.ph-frame>.uip-dock[data-shape=rail]::before{
+ inset-block:auto 5px;height:4px;
+ background:radial-gradient(circle 2px at center,color-mix(in srgb,var(--dock-color) 48%,var(--dock-paper)) 85%,transparent);
+}
+.ph-frame>.uip-dock[data-shape=rail]>button:focus-visible{outline-color:var(--dock-paper)}
+.ph-frame>.uip-dock[data-shape=rail]>button:hover:not(:disabled){color:var(--dock-paper)}
+
+/* A layout changes the information hierarchy, not the set of routes. */
+.ph-frame>.uip-dock[data-dock]{
+ --dock-on:var(--co-on,white);--dock-soft:color-mix(in srgb,var(--dock-color) 12%,var(--dock-paper));
+ min-width:0;--dock-h:53px;
+}
+.ph-frame>.uip-dock[data-dock] button{isolation:isolate;min-width:0}
+.ph-frame>.uip-dock[data-dock] button[aria-current]{color:var(--dock-focus)}
+.ph-frame>.uip-dock[data-dock] button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.ph-frame>.uip-dock[data-dock] button svg{flex:none}
+.ph-frame>.uip-dock[data-dock] button[aria-current] svg{stroke-width:2.35}
+.ph-frame>.uip-dock[data-dock] button:active:not(:disabled) svg{transform:scale(.86)}
+.ph-frame>.uip-dock[data-dock=classic]{
+ border-top:1px solid color-mix(in srgb,var(--dock-ink) 10%,transparent);
+ padding:3px 4px 0;
+}
+.ph-frame>.uip-dock[data-dock=classic] button{gap:5px;font-size:11.5px}
+.ph-frame>.uip-dock[data-dock=classic] button[aria-current] svg{
+ fill:color-mix(in srgb,var(--dock-color) 23%,transparent);transform:translateY(-1px)
+}
+
+/* Active tab grows sideways, leaving the other icons within thumb reach. */
+.ph-frame>.uip-dock[data-dock=focus]{
+ display:flex;align-items:center;margin:6px 9px 3px;--dock-h:45px;
+}
+.ph-frame>.uip-dock[data-dock=focus]>button{
+ flex:1 1 0;flex-direction:row;gap:0;overflow:hidden;border-radius:28px;
+ transition:flex-grow .28s ease,background-color .22s,color .18s;
+}
+.ph-frame>.uip-dock[data-dock=focus]>button[aria-current]{
+ flex-grow:2.25;gap:6px;background:var(--dock-ink);color:var(--dock-paper);
+}
+.ph-frame>.uip-dock[data-dock=focus] span{font-size:13px;font-weight:730;letter-spacing:-.035em;transition:opacity .2s}
+.ph-frame>.uip-dock[data-dock=focus]>button:not([aria-current]) span{width:0;opacity:0}
+
+/* The main tool is lifted above the dock, with its own circular touch point. */
+.ph-frame>.uip-dock[data-dock=split]{
+ --dock-h:54px;border-top:1px solid color-mix(in srgb,var(--dock-ink) 10%,transparent);
+ margin:17px 0 1px;padding-inline:5px;
+}
+.ph-frame>.uip-dock[data-dock=split]>button{gap:4px}
+.ph-frame>.uip-dock[data-dock=split]>button[data-primary]{justify-content:flex-end;padding-bottom:5px;gap:3px}
+.ph-frame>.uip-dock[data-dock=split]>button[data-primary] svg{
+ box-sizing:border-box;position:absolute;top:-15px;width:48px;height:48px;
+ padding:12px;border-radius:50%;background:var(--dock-color);color:var(--dock-on);
+ box-shadow:0 0 0 5px var(--dock-paper),0 7px 13px color-mix(in srgb,var(--dock-color) 18%,transparent);
+}
+.ph-frame>.uip-dock[data-dock=split]>button[data-primary][aria-current] svg{transform:translateY(-2px) scale(1.08)}
+.ph-frame>.uip-dock[data-dock=split]>button:not([data-primary])[aria-current] svg{fill:var(--dock-soft)}
+
+/* At four destinations the last item becomes an inline label. This keeps
+   the action on the physical centerline without inventing a fifth route. */
+.ph-frame>.uip-dock[data-dock=split][data-size="4"]{
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr) 56px minmax(0,2fr)
+}
+.ph-frame>.uip-dock[data-dock=split][data-size="4"] button:last-child{flex-direction:row;gap:5px}
+.ph-frame>.uip-dock[data-dock=split][data-size="4"] button:last-child svg{width:18px}
+.ph-frame>.uip-dock[data-dock=split][data-size="4"] button:last-child span{flex:0 1 auto;min-width:0}
+
+/* Compact icon-only island with a moving disc and no text baseline. */
+.ph-frame>.uip-dock[data-dock=island]{
+ --dock-h:44px;--dock-muted:color-mix(in srgb,var(--dock-paper) 68%,var(--dock-ink));
+ background:var(--dock-ink);align-self:center;box-sizing:border-box;width:min(calc(100% - 32px),calc(64px * var(--dock-count)));
+ margin:6px auto 4px;border:5px solid var(--dock-ink);border-radius:44px;
+ box-shadow:0 5px 16px #0a162315;
+}
+.ph-frame>.uip-dock[data-dock=island]::before{
+ background:radial-gradient(circle 21px at center,var(--dock-paper) 98%,transparent 100%);
+}
+.ph-frame>.uip-dock[data-dock=island] button{border-radius:50%;color:var(--dock-muted)}
+.ph-frame>.uip-dock[data-dock=island] button:not([aria-current]):hover{color:var(--dock-paper)}
+.ph-frame>.uip-dock[data-dock=island] button[aria-current]{color:var(--dock-ink)}
+.ph-frame>.uip-dock[data-dock=island] button span{display:none}
+.ph-frame>.uip-dock[data-dock=island] button svg{width:22px;height:22px}
+
+/* Type-led navigation for editorial and reading surfaces. */
+.ph-frame>.uip-dock[data-dock=underline]{
+ --dock-h:49px;display:flex;margin:1px 12px 3px;
+ border-top:1px solid color-mix(in srgb,var(--dock-ink) 14%,transparent);
+}
+.ph-frame>.uip-dock[data-dock=underline] button{flex:1 1 auto;margin:0;gap:0;font-size:13px;font-weight:590}
+.ph-frame>.uip-dock[data-dock=underline] button svg{display:none}
+.ph-frame>.uip-dock[data-dock=underline] button[aria-current]{font-weight:830;color:var(--dock-ink)}
+.ph-frame>.uip-dock[data-dock=underline] button span{padding-block:8px;position:relative}
+.ph-frame>.uip-dock[data-dock=underline] button[aria-current] span:after{
+ content:"";position:absolute;inset:auto 0 1px;height:3px;background:var(--dock-color);border-radius:8px;
+ animation:uip-stroke .25s ease-out;
+}
+@keyframes uip-stroke{from{transform:scaleX(.25)}to{transform:scaleX(1)}}
+
+/* A named leading destination independent of the quick-access toolbar. */
+.ph-frame>.uip-dock[data-dock=ribbon]{
+ margin:6px 11px 3px;--dock-h:47px;display:flex;isolation:isolate;
+}
+.ph-frame>.uip-dock[data-dock=ribbon]::after{
+ content:"";position:absolute;z-index:-1;inset:0 0 0 calc(30% + 7px);
+ background:color-mix(in srgb,var(--dock-ink) 6%,var(--dock-paper));border-radius:16px;
+}
+.ph-frame>.uip-dock[data-dock=ribbon]>button{flex:1 1 0;flex-direction:row}
+.ph-frame>.uip-dock[data-dock=ribbon]>button[data-primary]{
+ flex:0 0 30%;margin-right:7px;border-radius:16px;gap:7px;background:var(--dock-soft);
+ font-size:14px;font-weight:760;
+}
+.ph-frame>.uip-dock[data-dock=ribbon]>button[data-primary][aria-current]{background:var(--dock-color);color:var(--dock-on)}
+.ph-frame>.uip-dock[data-dock=ribbon]>button:not([data-primary]) span{display:none}
+.ph-frame>.uip-dock[data-dock=ribbon]>button:not([data-primary])[aria-current]::after{
+ content:"";position:absolute;bottom:4px;height:4px;width:4px;background:currentColor;border-radius:4px;
+}
+
+/* Selected label rides above the icon instead of reserving a line per tab. */
+.ph-frame>.uip-dock[data-dock=stack]{margin:23px 9px 0;--dock-h:44px;background:var(--dock-soft);border-radius:18px}
+.ph-frame>.uip-dock[data-dock=stack]>button span{display:none}
+.ph-frame>.uip-dock[data-dock=stack]>button[aria-current] span{
+ display:block;position:absolute;top:-18px;padding:5px 7px;border-radius:8px;background:var(--dock-ink);
+ color:var(--dock-paper);font-size:11px;line-height:1.2;max-width:100%;animation:uip-float .22s ease-out;
+}
+.ph-frame>.uip-dock[data-dock=stack]>button[aria-current]::before{
+ content:"";position:absolute;top:0;width:8px;height:8px;transform:rotate(45deg);background:var(--dock-ink)
+}
+@keyframes uip-float{from{transform:translateY(5px);opacity:.25}to{transform:translateY(0);opacity:1}}
+
+/* A segmented instrument strip with a solid moving track. */
+.ph-frame>.uip-dock[data-dock=segment]{
+ --dock-h:50px;border:4px solid transparent;margin:5px 10px 1px;border-radius:14px;
+ background:color-mix(in srgb,var(--dock-ink) 7%,var(--dock-paper));
+}
+.ph-frame>.uip-dock[data-dock=segment]::before{background:var(--dock-color);border-radius:10px}
+.ph-frame>.uip-dock[data-dock=segment]>button{gap:3px;font-size:11px}
+.ph-frame>.uip-dock[data-dock=segment]>button[aria-current]{color:var(--dock-on)}
+.ph-frame>.uip-dock[data-dock=segment]>button svg{width:18px;height:18px}
+@media(prefers-reduced-motion:reduce){
+ .ph-frame>.uip-dock[data-dock] button,.ph-frame>.uip-dock[data-dock] button span,
+ .ph-frame>.uip-dock[data-dock] button span::after{animation:none!important;transition:none!important}
+}
+
+.uip-tab-summary{
+ display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;min-width:0;
+ gap:4px;border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:10px 5px;
+}
+.uip-tab-summary>div{color:var(--text);gap:5px;font-weight:620}
+.uip-tab-summary>div>svg{width:18px;height:18px;color:var(--blue)}
+@media (prefers-reduced-motion:reduce){
+ .ph-frame>.uip-dock::before,.ph-frame>.uip-dock>button,.ph-frame>.uip-dock>button>svg{transition:none}
+}
+@media (forced-colors:active){
+ .ph-frame>.uip-dock>button[aria-current]{outline:1px solid Highlight;outline-offset:-3px}
+}

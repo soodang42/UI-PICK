@@ -2,6 +2,7 @@ import type {CSSProperties} from 'react'
 import type {El,Project,Screen,WebPage} from '../types'
 import {briefName} from '../intake/model'
 import {newWeb,normalizeProject} from '../project/model'
+import {connectPages} from './routes'
 import {rhythm} from './spacing'
 import {pattern,type Block,type Composition} from './schema'
 
@@ -27,7 +28,9 @@ export function compositionVars(p:Project,blocks?:(Block|undefined)[]){
 }
 export function buildComposition(p:Project,composed:Composition){
  const {design,index,origin}=composed
- const v=design.variants[index],name=briefName(composed.prompt||p.idea)||design.name
+ const selected=design.variants[index]
+ const v={...selected,pages:connectPages(selected.pages,composed.outline?.tabs)}
+ const name=briefName(composed.prompt||p.idea)||design.name
  const names=v.pages.map(s=>s.name)
  const dest=(b:Block)=>b.kind==='button'&&b.items[0]?names.indexOf(b.items[0]):-1
  const home=Math.max(0,names.indexOf('홈'))

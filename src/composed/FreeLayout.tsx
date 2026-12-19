@@ -58,6 +58,10 @@ const empty:Data={values:new Map(),logs:new Map()}
 const sessions=new Map<string,Data>()
 const listeners=new Set<()=>void>()
 function subscribe(cb:()=>void){listeners.add(cb);return ()=>{listeners.delete(cb)}}
+export function useLastSaved(session:string,live:boolean){
+ const data=useSyncExternalStore(subscribe,()=>live?sessions.get(session):undefined)
+ return data?.logs.values().next().value?.[0]?.text
+}
 export function useMotionValue(session:string,key:string,live:boolean){
  return useSyncExternalStore(subscribe,()=>live?sessions.get(session)?.values.get(key):undefined)
 }

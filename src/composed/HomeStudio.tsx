@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {ArrowRight,Check,LoaderCircle,Monitor,Smartphone} from 'lucide-react'
 import {Dialog} from '../Home'
 import type {Project} from '../types'
+import {TabSummary} from './AppNavigation'
 import {Choices} from './Choices'
 import {buildComposition} from './generate'
 import {validDesign,validComposition,type Composition,type Page,type Plan,type Variant} from './schema'
@@ -139,6 +140,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
     <button className="btn" onClick={stop}>여기서 멈추기</button>
    </div>:<div className="co-plan">
     <strong>{choice?choice.home.title:anchor+'을 먼저 고르고, 나머지는 한 번에 만들어요.'}</strong>
+    {!!plan.tabs?.length&&<TabSummary tabs={plan.tabs}/>}
     <ol>{plan.screens.map(({name,goal},i)=><li key={name} data-feature={at===i||undefined}>
      <b>{name}{choice?.pages.has(i)?<Check size={15}/>:at===i&&<em>먼저 디자인</em>}</b><small>{goal}</small>
     </li>)}</ol>

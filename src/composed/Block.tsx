@@ -11,10 +11,11 @@ import './surfaces.css'
 import {ArtSurface} from './Artwork'
 import './finish.css'
 
+import {HomePanel} from './HomePanel'
 import {Photo} from './Photo'
 type Props={p:Project;el:El;live:boolean;move?:()=>void;navigate?:(name:string)=>void;accent?:string}
 export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Props){
- const {kind,items,look,frame}=generated(el)!
+ const {kind,items,look,frame,panel,span}=generated(el)!
  const {label,style={}}=el
  const layout=selectedVariant(p)?.nav||'tabs'
  const [picked,pick]=useState<number[]>([])
@@ -39,6 +40,8 @@ export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Prop
   pick(picked.includes(i)?[]:[i])
  }
  function body(){
+  if(panel)return <HomePanel label={label} panel={panel} half={span==='half'} frame={frame}
+   move={kind==='button'?move||(()=>navigate?.(items[0])):undefined} live={live} session={p.id+'-'+p.composed?.index}/>
   if(kind==='layout')return <FreeLayout frame={frame} navigate={navigate} library={(el.id.startsWith('co-w-')
     ?p.web?.pages.flatMap(page=>page.sections.map(s=>generated(s.pattern)))
     :p.screens.flatMap(page=>page.elements.map(e=>generated(e))))?.flatMap(b=>b?.kind==='layout'?b.items:[])} items={items} label={label} live={live} session={p.id+'-'+p.composed?.index}/>

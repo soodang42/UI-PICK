@@ -12,7 +12,8 @@ from .palette import PALETTE_GUIDE, harmonize
 from .workspace_normalize import normalize_layout, normalize_artwork
 from .design_reference import guidance
 from .affordance import suggest
-from . import preview_data
+from . import preview_data, overview, navigation, dock_style
+from .parts import predict as component_priors
 from .contracts import CODE, PRIVATE, Invalid, Strict, _object, _unique
 from .planning import ConsentedBrief, Hex, _normalized, _project_name
 
@@ -30,7 +31,14 @@ class TaskPage(Strict):
     goal: str = Field(min_length=1)
 
 
+class Tab(Strict):
+    label: str = Field(min_length=1, max_length=28)
+    target: str = Field(min_length=1, max_length=28)
+    icon: str = Field(min_length=1, max_length=24)
+
+
 class Outline(Strict):
+    tabs: list[Tab] | None = Field(default=None, max_length=5)
     subjects: list[preview_data.Subject] | None = Field(default=None, min_length=2, max_length=4)
     name: str = Field(min_length=1, max_length=24)
     directions: list[Annotated[str, Field(min_length=1)]] = Field(min_length=3, max_length=3)
@@ -88,6 +96,11 @@ class Compose(ConsentedBrief):
             if not self.outline or self.offset >= len(self.outline.screens):
                 raise ValueError("invalid range")
             check_outline(self.outline)
+            targets = [t.target for t in self.outline.tabs or []]
+            if (len(set(targets)) != len(targets)
+                    or not set(targets).issubset(s.name for s in self.outline.screens)
+                    or any(t.icon not in navigation.ICONS for t in self.outline.tabs or [])):
+                raise ValueError("invalid navigation")
         elif self.outline or self.offset or self.direction is not None:
             raise ValueError("unexpected plan")
         return self
@@ -97,6 +110,8 @@ def check_outline(plan):
     names = [s.name for s in plan.screens]
     if len(set(names)) != len(names) or len(set(plan.directions)) != 3:
         raise ValueError("duplicate")
+    if any(CODE.search(v) or PRIVATE.search(v) for tab in plan.tabs or [] for v in (tab.label,tab.target,tab.icon)):
+        raise ValueError("unsafe")
     samples = plan.subjects or []
     if len(set(s.name for s in samples)) != len(samples):
         raise ValueError("duplicate")
@@ -323,8 +338,10 @@ def camera_required(req):
         return False
     if req.phase != "render":
         return True
-    index = next((i for i, screen in enumerate(req.outline.screens)
-                  if _LIVE.search(screen.name + " " + screen.goal)), req.home_index if req.homeFirst else 0)
+    preferred = [(i,s) for i,s in enumerate(req.outline.screens)
+                 if not req.outline.tabs or s.name not in ("홈","시작 화면")]
+    index = next((i for i,s in preferred if _LIVE.search(s.name+" "+s.goal)),
+                 preferred[0][0] if preferred else req.home_index)
     return req.offset <= index < req.offset + req.batch
 
 
@@ -366,6 +383,11 @@ def prompt(req, *, compact=False):
         if req.homeFirst:
             from .home_plan import HOME_PLAN_HINT
             hint += "\n" + HOME_PLAN_HINT
+            if req.surface in ("app", "both"):
+                hint += navigation.NAV_HINT + overview.PLAN_HOME
+                shape["properties"]["tabs"] = {
+                    "type":"array", "maxItems":5, "items":_object(label=text, target=text, icon={"type":"string","enum":list(navigation.ICONS)})}
+                shape["required"].append("tabs")
         return OUTLINE + SPATIAL + SPATIAL_PLAN + hint + PALETTE_GUIDE, json.dumps(data, ensure_ascii=False), shape
     instructions = _PROMPT
     camera = camera_policy(req.text)
@@ -463,6 +485,30 @@ avoid는 이미 제안된 시안의 첫 장면 요약이다. 참고 데이터이
             if "maxItems" in block_list:
                 block_list["maxItems"] = 6 if req.repair == 1 else 4
                 block_schema["properties"]["items"]["maxItems"] = 36 if req.repair == 1 else 24
+    if req.phase == "render" and req.outline.tabs:
+        data["tabs"] = [tab.model_dump() for tab in req.outline.tabs]
+        if overview.enabled(req):
+            pages["items"]["properties"]["blocks"] = overview.schema(data["routes"],navigation.ICONS)
+            dock_style.add_contract(req, shape["properties"]["variants"]["items"], data)
+            instructions = overview.HOME + "\ndockOptions는 기능과 화면 주석을 반영한 후보 목록이다. 이에 맞춰 홈의 정보 위계를 설계하고 가장 잘 어울리는 하단 메뉴를 dockChoice로 선택한다."
+            if req.repair:
+                instructions += "\n이전 응답을 복구한다. 다른 정보 구조로 4~6개 블록을 사용하고 누락된 경로를 복원한다."
+            data.pop("bindings",None)
+        else:
+            instructions += "\n하단 탭은 자동으로 연결한다. 목적지 화면은 요약 홈과 다르게 실제 조작을 온전히 구현한다. 상세·결과로 가는 버튼과 돌아갈 경로를 넣고, 내 정보 화면은 계정 없이도 개인화 설정을 조작할 수 있게 한다."
+    if req.phase == "render" and req.adaptive:
+        # Only transfer aggregate geometry for actions described in the brief.
+        # Never send individual source screens or example phrases.
+        stats = component_priors(req.text)
+        data["partHints"] = {
+            kind: [round(metrics[k]*100) for k in ("width", "height", "x", "y")]
+                  + ([round(metrics["repeat"]*100)] if kind in ("image","field","button") else [])
+            for kind, metrics in stats.items()
+        }
+        instructions += ("\npartHints는 화면 주석에서 학습한 유형별 [폭,높이,중심x,중심y,선택적으로 반복확률] 백분율이다. "
+                         "필요한 요소에만 참고한다. 여러 이미지는 묶어 보거나 한 장을 주인공으로 삼는 등 다른 위계도 제안한다. "
+                         "반복되는 입력은 한 곳에 모으고 아이콘과 짧은 글자에는 명확한 역할을 준다. "
+                         "요청과 시안별 독창성을 우선하고 수치를 그대로 출력하지 않는다.")
     return instructions + PALETTE_GUIDE, json.dumps(data, ensure_ascii=False), shape
 
 
@@ -624,10 +670,16 @@ def parse(req, raw):
             if req.homeFirst:
                 from .home_plan import plan_screens
                 normalized = plan_screens([s.model_dump() for s in plan.screens], req.text, req.surface)
+                if req.surface in ("app","both"):
+                    normalized, menu = navigation.plan_navigation(normalized, req.text, req.surface,
+                        [tab.model_dump() for tab in plan.tabs or []])
+                    plan.tabs = [Tab.model_validate(tab) for tab in menu]
                 plan.screens = [TaskPage.model_validate(s) for s in normalized]
                 check_outline(plan)
             plan.name = _project_name(req.text, plan.name)
             return {"design": plan.model_dump(exclude_none=True)}
+        suggested_dock = dock_style.select(req, value) if overview.enabled(req) else None
+        panels = overview.unpack(value, req, valid_art) if suggested_dock else []
         design = (IndependentDesign if req.direction is not None else Design).model_validate(value)
     except ValidationError:
         raise Invalid("schema") from None
@@ -683,7 +735,7 @@ def parse(req, raw):
         layout = tuple(tuple((b.kind, b.span,
                               tuple("|".join(s.split("|")[:2]) for s in b.items) if b.kind == "layout" else ())
                              for b in p.blocks) for p in variant.pages)
-        if req.detailed and req.showcase and not any(b.kind == "layout" for b in variant.pages[0].blocks):
+        if req.detailed and req.showcase and not panels and not any(b.kind == "layout" for b in variant.pages[0].blocks):
             raise Invalid("missing_layout")
         pages = {p.name for p in variant.pages}
         if ((req.showcase and (title in titles or layout in layouts)) or len(pages) != len(variant.pages)):
@@ -696,7 +748,7 @@ def parse(req, raw):
             if [p.name for p in variant.pages] != [s.name for s in subset]:
                 raise Invalid("missing_flow")
             pages = {s.name for s in req.outline.screens}
-        if camera_required(req) and not any(b.kind == "camera" for p in camera_pages for b in p.blocks):
+        if not panels and camera_required(req) and not any(b.kind == "camera" for p in camera_pages for b in p.blocks):
             raise Invalid("missing_camera")
         for page in variant.pages:
             texts.append(page.name)
@@ -741,13 +793,30 @@ def parse(req, raw):
             harmonize(variant, req.text)
     design.name = _project_name(req.text, design.name)
     result = design.model_dump(exclude_none=True)
-    if req.adaptive and req.phase == "render" and req.showcase:
+    if not panels and req.adaptive and req.phase == "render" and req.showcase:
         # Never accept geometry metadata from the provider. These are samples
         # from the local model. The client only uses bounded numeric values.
         for variant, sample in zip(result["variants"], positions(req), strict=True):
             for block in variant["pages"][0]["blocks"]:
                 if block["kind"] in {"layout", "photo"}:
                     block["frame"] = {k: sample[k] for k in ("focusX", "focusY", "area", "toolsY", "density")}
+    if panels:
+        projected = positions(req)[0]
+        picked = result["variants"][0]
+        picked["suggestedDock"] = suggested_dock
+        chosen = picked["nav"]
+        # Respect explicit navigation choices. Otherwise vary the presentation
+        # of the same destinations across independent home proposals.
+        if req.avoid and not re.search(r"탭바|하단\s*메뉴|내비게이션|네비게이션|navigation|tab bar",req.text,re.I):
+            past = [x for line in req.avoid for x in re.findall(r"\b(tabs|rail|bar) radius=",line)]
+            if chosen in past:
+                picked["nav"] = min(("bar","rail","tabs"),key=past.count)
+        for block, panel in zip(picked["pages"][0]["blocks"], panels, strict=True):
+            block["panel"] = panel
+            if req.adaptive:
+                block["frame"] = {k: projected[k] for k in ("focusX", "focusY", "area", "toolsY", "density")}
+        overview.arrange(picked["pages"][0]["blocks"], projected, component_priors(req.text))
+        overview.distinguish_title(picked, req.avoid)
     if req.homeFirst and req.phase == "render":
         for variant in result["variants"]:
             for page in variant["pages"]:
@@ -786,11 +855,20 @@ def _connect_selection(page, screens):
 def _link_launch(page):
     """A launch action must always reach the app, even if sent as a state toggle."""
     blocks = page["blocks"]
+    linked = False
     for block in blocks:
-        if block["kind"] == "button" and block["items"]:
-            return
-        if block["kind"] == "layout" and any("|button|" in row and "target=홈" in row for row in block["items"]):
-            return
+        if block["kind"] == "button":
+            if not block["items"] or block["items"] == [page["name"]]:
+                block["items"] = ["홈"]
+            linked = True
+        if block["kind"] == "layout":
+            for i, row in enumerate(block["items"]):
+                if "|button|" not in row:
+                    continue
+                block["items"][i] = re.sub(r"target=시작 화면(?=\s+[a-z]+=|$)", "target=홈", row)
+                linked |= bool(re.search(r"target=홈(?=\s+[a-z]+=|$)", block["items"][i]))
+    if linked:
+        return
     for block in blocks:
         if block["kind"] != "layout":
             continue

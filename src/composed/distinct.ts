@@ -90,6 +90,7 @@ function profile(v:Variant):Profile{
   if(m)motifs.push(m)
  }
  for(const b of v.pages[0].blocks){
+  if(b.panel){layout.push(b.span+'-'+b.panel.role);continue}
   if(b.kind!=='layout'){
    if(b.kind==='illustration')for(const row of b.items){
     const d=row.split('|')[3]
@@ -160,13 +161,14 @@ export function opening(v:Variant){
 export function outlineStyle(v?:Variant){
  if(!v)return ''
  const outline=v.pages[0].blocks.map(b=>{
+  if(b.panel)return b.panel.role+'-'+b.span
   if(b.kind!=='layout')return b.kind
   return b.items.flatMap(line=>{
    const [depth,kind]=line.split('|')
    return ['badge','mark','derive','icon','swatch'].includes(kind)?[]:[depth+kind]
   }).join(' ')
  }).join(' / ')
- return [v.title,v.bg,v.ink,v.accent,v.nav,'radius='+v.round,outline.slice(0,155),v.reason.slice(0,64)].join(' ').slice(0,375)
+ return [v.title,v.bg,v.ink,v.accent,v.nav,'radius='+v.round,...(v.suggestedDock?['dock='+v.suggestedDock]:[]),outline.slice(0,155),v.reason.slice(0,64)].join(' ').slice(0,375)
 }
 export function avoid(variants:Variant[],except=-1){
  return variants.filter((v,i)=>v&&i!==except).slice(-12).map(v=>outlineStyle(v).slice(0,275))

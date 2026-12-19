@@ -56,7 +56,14 @@ export function BlockControls({el,change,web}:Props){
  }
  return <div className="co-ctrl">
    <label>표시할 문구<Entry value={el.label} label={web?'UI 문구':'요소 문구'} max={64} update={label=>set({label},'문구 입력')}/></label>
-   {kind==='button'&&<label>버튼 모양<select value={block.look||''} onChange={e=>set({look:e.target.value as Look||undefined},'버튼 모양 변경')}>
+   {block.panel&&<>
+    {(['eyebrow','detail','action'] as const).map(k=><label key={k}>{{eyebrow:'분류 문구',detail:'설명',action:'동작 문구'}[k]}
+     <input value={block.panel![k]} maxLength={k==='detail'?100:40} onChange={e=>set({panel:{...block.panel!,[k]:e.target.value}})}/></label>)}
+    <label>카드 배경<select value={block.panel.tone} onChange={e=>set({panel:{...block.panel!,tone:e.target.value}})}>
+     {Object.entries({paper:'기본',tint:'연한 강조색',solid:'강조색',ink:'진한 글자색',clean:'투명'}).map(([key,t])=><option value={key} key={key}>{t}</option>)}
+    </select></label>
+   </>}
+   {kind==='button'&&!block.panel&&<label>버튼 모양<select value={block.look||''} onChange={e=>set({look:e.target.value as Look||undefined},'버튼 모양 변경')}>
     <option value="">자동</option>{Object.entries(buttonLooks).map(([key,name])=><option key={key} value={key}>{buttons[name]}</option>)}
    </select></label>}
    {['timer','hero','cards'].includes(kind)&&<label>그래픽 스타일<select value={block.look||''} onChange={e=>set({look:e.target.value as Look||undefined},'그래픽 변경')}>
