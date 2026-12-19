@@ -1,3 +1,4 @@
+import {generationHints} from './taste'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowDown,Layers,LoaderCircle,Plus,Minus} from 'lucide-react'
 import type {Project} from '../types'
@@ -6,7 +7,7 @@ import {recovery,recoveryLabel,type Attempt} from './recovery'
 import {avoid,overlap,outlineStyle} from './distinct'
 import './explore.css'
 
-type Status={adaptive?:boolean;available:boolean;token:string;detail_max_krw:number;remaining_krw:number;explore:boolean;model:string}
+type Status={taste?:boolean;adaptive?:boolean;available:boolean;token:string;detail_max_krw:number;remaining_krw:number;explore:boolean;model:string}
 type Pending={until:number;partial?:Variant;batch:number;first:number;skip:string[]}
 type Props={initialExtra?:number;draft:Composition;project:Project;append:(v:Variant)=>void;hide:boolean;homeOnly?:boolean;stopSignal?:AbortSignal}
 const local={mode:'same-origin',cache:'no-store',redirect:'error'} as const
@@ -83,7 +84,7 @@ export function Explore({initialExtra=0,draft,project,append,hide,homeOnly=false
     timeout=setTimeout(()=>ctl.abort(),198000)
     const response=await fetch('/api/compose',{...local,method:'POST',signal:ctl.signal,
      headers:{'X-UI-Pick':state.token,'Content-Type':'application/json'},
-     body:JSON.stringify({project_id:project.id,text:draft.prompt,consent:true,surface:project.surface||'app',
+     body:JSON.stringify({...generationHints(project.surface==='web',state.taste),project_id:project.id,text:draft.prompt,consent:true,surface:project.surface||'app',
       phase:'render',detailed:true,outline:plan,direction:all.length%3,offset:start+offset,batch:task.batch,
       ...(homeOnly?{homeFirst:true}:{}),
       ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{}),

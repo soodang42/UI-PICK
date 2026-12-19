@@ -6,6 +6,7 @@ import {Preview} from '../concepts/Gallery'
 import {Dialog} from '../Home'
 import {buildComposition} from './generate'
 import type {Composition,Variant} from './schema'
+import {useAppeal} from './Appeal'
 import {Explore} from './Explore'
 import './composer.css'
 import {CompareStudio} from '../recommendation/CompareStudio'
@@ -27,6 +28,7 @@ export function Choices({p,draft:base,apply,close,revise,note,initialExtra,parti
  const [web,setWeb]=useState(p.activeSurface==='web'||p.surface==='web')
  const sample=useRef('preview-'+p.id+'-'+Date.now())
  const {design,origin,model}=draft
+ const appeal=useAppeal(design.variants,web,active==null)
  const [homeRequests]=useState(()=>new AbortController())
  const planned=homePick&&draft.outline?.screens
  const current=homePick?undefined:p.composed?.index
@@ -71,6 +73,7 @@ export function Choices({p,draft:base,apply,close,revise,note,initialExtra,parti
      <Explore initialExtra={initialExtra} draft={draft} project={p} append={v=>add(previous=>[...previous,v])} hide={!!variant}
       homeOnly={!!homePick} stopSignal={homePick?homeRequests.signal:undefined}/>}
    </div>
+   {appeal.controls}
    {active!=null&&variant?<div className="cg-try" style={theme(active)}>
     {preview(active,true)}
     <div className="cg-aside">
@@ -81,13 +84,13 @@ export function Choices({p,draft:base,apply,close,revise,note,initialExtra,parti
      <span className="cg-tip" style={homePick?{display:'block'}:undefined}>{homePick?'지금은 홈 화면만 체험할 수 있어요. 다른 화면으로 이동하는 버튼은 전체 제작 후에 작동해요.':'화면을 직접 눌러 보세요. 체험 기록은 저장되지 않아요.'}</span>
      {cta(active)}
     </div>
-   </div>:<div className="cg-grid" style={design.variants.length<3?{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,320px),1fr))'}:undefined}>{design.variants.map((v,i)=><article className="cg-option" key={i} style={theme(i)} data-current={i===current}>
+   </div>:<div ref={appeal.grid} className="cg-grid" style={design.variants.length<3?{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,320px),1fr))'}:undefined}>{design.variants.map((v,i)=><article className="cg-option" key={i} style={theme(i)} data-current={i===current} data-appeal={!!appeal.badge(i)}>
     <div className="cg-scene">
-     {preview(i)}
+     {preview(i)}{appeal.heart(i)}
      <button className="cg-hit" aria-label={v.title+' 크게 보기'} onClick={()=>choose(i)}><span><Play size={15}/>직접 체험</span></button>
     </div>
     <div className="cg-description">
-     <div className="cg-name"><strong data-order={design.variants.length>3?String(i+1).padStart(2,'0'):undefined}>{v.title}</strong><em>{homePick?'홈 시안':v.pages.length+'개 화면'}</em></div>
+     <div className="cg-name"><strong data-order={design.variants.length>3?String(i+1).padStart(2,'0'):undefined}>{v.title}</strong><em>{appeal.badge(i)??(homePick?'홈 시안':v.pages.length+'개 화면')}</em></div>
      {v.pages.length>1&&<div className="co-steps" aria-label="화면 순서">{v.pages.map((x,n)=><span key={x.name}>{n>0&&<i>›</i>}{x.name}</span>)}</div>}
      <span>{v.reason}</span>
      <div className="cg-buttons"><button className="btn" onClick={()=>choose(i)}><Play size={14}/>직접 체험</button>{cta(i)}</div>

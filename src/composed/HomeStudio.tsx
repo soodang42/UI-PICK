@@ -1,3 +1,4 @@
+import {generationHints} from './taste'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowRight,Check,LoaderCircle,Monitor,Smartphone} from 'lucide-react'
 import {Dialog} from '../Home'
@@ -11,7 +12,7 @@ import {recovery,recoveryLabel,type Attempt} from './recovery'
 import './home-studio.css'
 
 type Props={project:Project;brief:string;plan:Plan;apply:(p:Project)=>void;revise:()=>void;close:()=>void
- status:{token:string;model:string;remaining_krw:number;detail_max_krw?:number;adaptive?:boolean};message:(code:string)=>string}
+ status:{token:string;model:string;remaining_krw:number;detail_max_krw?:number;taste?:boolean;adaptive?:boolean};message:(code:string)=>string}
 type Choice={home:Variant;direction:number;web:boolean;pages:Map<number,Page>}
 
 // The anchor can be in the middle. Never request it again, including on retry.
@@ -81,7 +82,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
     try{
      const response=await fetch('/api/compose',{method:'POST',mode:'same-origin',cache:'no-store',redirect:'error',signal:ctl.signal,
       headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
-      body:JSON.stringify({text:brief,project_id:project.id,surface:project.surface||'app',consent:true,
+      body:JSON.stringify({...generationHints(project.surface==='web',status.taste),text:brief,project_id:project.id,surface:project.surface||'app',consent:true,
        detailed:true,phase:'render',homeFirst:true,adaptive:true,outline:plan,offset,batch,direction,
        avoid:state?[]:[...avoid(list),...skip].slice(-12),continuity:state?outlineStyle(state.home):'',
        ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{})})})

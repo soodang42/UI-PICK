@@ -1,0 +1,27 @@
+.ap-control{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:12px 0 14px}
+.ap-control summary,.ap-control button,.ap-control>span{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:650}
+.ap-control summary{list-style:none;cursor:pointer;color:var(--text);padding:8px 11px;border:1px solid var(--line);border-radius:12px;min-height:36px;background:var(--panel)}
+.ap-control summary:hover,.ap-control details[open] summary{background:var(--bg)}
+.ap-control summary>span{color:var(--blue);font-size:12px}
+.ap-control summary>svg:first-child{color:#d13b62}
+.ap-control summary::-webkit-details-marker{display:none}
+.ap-control details[open]{width:100%}
+.ap-control details[open] summary>svg:last-child{transform:rotate(180deg)}
+.ap-control>span{color:var(--muted);font-weight:510;font-size:12px}
+.ap-control details[open]+span{display:none}
+.ap-control .ap-body{font-size:13px;line-height:1.55;border:1px solid var(--line);background:var(--bg);padding:13px 16px;border-radius:14px;margin-top:8px}
+.ap-body p{margin:5px 0;color:var(--muted)}
+.ap-tags,.ap-body label{display:flex;align-items:center;gap:6px;margin:10px 0;flex-wrap:wrap}
+.ap-tags span{border:1px solid var(--line);background:var(--panel);padding:3px 10px;border-radius:18px;font-size:12px;font-weight:640}
+.ap-body label{cursor:pointer}
+.ap-body label input{accent-color:var(--blue);margin:0}
+.ap-control button{color:var(--blue);min-height:28px}
+.cg-scene .ap-heart{display:grid;place-items:center;position:absolute;z-index:3;top:10px;right:10px;width:35px;height:35px;border-radius:50%;background:#ffffffed;color:#465163;box-shadow:0 2px 12px #14243f17,0 0 0 1px #14243f0a;transition:transform .2s ease}
+.ap-heart[aria-pressed=true]{color:#d32852;background:#fff3f6}
+.ap-heart:disabled{opacity:.52}
+.ap-heart:hover:not(:disabled){transform:scale(1.07);color:#d32852}
+.ap-heart:focus-visible{outline:2px solid var(--blue)}
+.cg-grid .cg-option[data-appeal=true]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.cg-grid .cg-option[data-appeal=true] .cg-name em{color:#fff;background:var(--blue)}
+@media(max-width:760px){.cg-scene .ap-heart{width:40px;height:40px}.ap-control{gap:5px 10px}}
+@media(prefers-reduced-motion:reduce){.cg-scene .ap-heart{transition:none}}

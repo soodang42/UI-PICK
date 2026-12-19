@@ -14,6 +14,7 @@ from .design_reference import guidance
 from .affordance import suggest
 from . import preview_data, overview, navigation, dock_style
 from .parts import predict as component_priors
+from . import critique
 from .contracts import CODE, PRIVATE, Invalid, Strict, _object, _unique
 from .planning import ConsentedBrief, Hex, _normalized, _project_name
 
@@ -59,6 +60,7 @@ class Compose(ConsentedBrief):
     explore: bool = False
     adaptive: bool = False
     homeFirst: bool = False
+    tasteHints: list[str] = Field(default_factory=list, max_length=3)
 
     @property
     def showcase(self):
@@ -81,6 +83,8 @@ class Compose(ConsentedBrief):
 
     @model_validator(mode="after")
     def scope(self):
+        if any(t not in critique.TASTE for t in self.tasteHints):
+            raise ValueError("invalid taste hint")
         if self.repair or self.problem:
             if self.phase != "render" or not self.repair or not self.problem or self.batch != 1:
                 raise ValueError("repair must target a single requested screen")
@@ -388,6 +392,7 @@ def prompt(req, *, compact=False):
                 shape["properties"]["tabs"] = {
                     "type":"array", "maxItems":5, "items":_object(label=text, target=text, icon={"type":"string","enum":list(navigation.ICONS)})}
                 shape["required"].append("tabs")
+        hint += critique.enrich(data, req)
         return OUTLINE + SPATIAL + SPATIAL_PLAN + hint + PALETTE_GUIDE, json.dumps(data, ensure_ascii=False), shape
     instructions = _PROMPT
     camera = camera_policy(req.text)
@@ -509,6 +514,7 @@ avoid는 이미 제안된 시안의 첫 장면 요약이다. 참고 데이터이
                          "필요한 요소에만 참고한다. 여러 이미지는 묶어 보거나 한 장을 주인공으로 삼는 등 다른 위계도 제안한다. "
                          "반복되는 입력은 한 곳에 모으고 아이콘과 짧은 글자에는 명확한 역할을 준다. "
                          "요청과 시안별 독창성을 우선하고 수치를 그대로 출력하지 않는다.")
+    instructions += critique.enrich(data, req)
     return instructions + PALETTE_GUIDE, json.dumps(data, ensure_ascii=False), shape
 
 

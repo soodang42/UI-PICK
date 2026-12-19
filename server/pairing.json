@@ -1,0 +1,31 @@
+{
+ "schema": "pairing-v1",
+ "accepted": false,
+ "sha256": "555f11c32eb8133078fd470dd7d5320533aaa8b636f12fa06a8dd3d0ee2703b4",
+ "metrics": {
+  "train": {
+   "plates": 222,
+   "colors": 151,
+   "real": 693,
+   "synthetic": 693,
+   "auc": 0.55915,
+   "accuracy": 0.55339
+  },
+  "valid": {
+   "plates": 57,
+   "colors": 90,
+   "real": 151,
+   "synthetic": 151,
+   "auc": 0.50827,
+   "accuracy": 0.51325
+  },
+  "test": {
+   "plates": 69,
+   "colors": 99,
+   "real": 201,
+   "synthetic": 201,
+   "auc": 0.55561,
+   "accuracy": 0.52488
+  }
+ }
+}

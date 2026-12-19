@@ -1,3 +1,4 @@
+import {generationHints} from './taste'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowRight,LoaderCircle,Monitor,MonitorSmartphone,ShieldCheck,Smartphone} from 'lucide-react'
 import {Dialog} from '../Home'
@@ -12,7 +13,7 @@ import {HomeStudio} from './HomeStudio'
 import {recovery,recoveryLabel,type Attempt} from './recovery'
 import {overlap,avoid,outlineStyle} from './distinct'
 type Work={plan:Plan;offset:number;design?:Design;cost:number;batch:number;independent?:boolean}
-type Status={homeFirst?:boolean;adaptive?:boolean;explore?:boolean;staged?:boolean;independent?:boolean;available:boolean;token:string;model:string;compose:boolean;compose_max_krw:number;detail_max_krw?:number;remaining_krw:number}
+type Status={homeFirst?:boolean;taste?:boolean;adaptive?:boolean;explore?:boolean;staged?:boolean;independent?:boolean;available:boolean;token:string;model:string;compose:boolean;compose_max_krw:number;detail_max_krw?:number;remaining_krw:number}
 // A direction may require smaller batches after a provider output limit. Keep
 // all successful pages and resume the first direction with the fewest pages.
 function progressFor(work:Work){
@@ -113,7 +114,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
     timeout=setTimeout(()=>ctl.abort(),detailed?198000:59000)
     const response=await fetch('/api/compose',{...requests,method:'POST',signal:ctl.signal,
      headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
-     body:JSON.stringify({text:excerpt,project_id:p.id,surface,consent:true,...(detailed?{detailed:true}:{}),
+     body:JSON.stringify({...generationHints(surface==='web',status.taste),text:excerpt,project_id:p.id,surface,consent:true,...(detailed?{detailed:true}:{}),
       ...(staged?plan?{phase:'render',outline:plan,offset,batch,direction,...(status.adaptive?{adaptive:true}:{}),
        ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{}),
        ...(status.explore&&direction!==undefined&&current?.design?{
