@@ -1,3 +1,4 @@
+import {IconPicker} from './IconPicker'
 import {tree} from './FreeLayout'
 import {surface} from './Relief'
 import {useState} from 'react'
@@ -59,6 +60,9 @@ export function BlockControls({el,change,web}:Props){
    {block.panel&&<>
     {(['eyebrow','detail','action'] as const).map(k=><label key={k}>{{eyebrow:'분류 문구',detail:'설명',action:'동작 문구'}[k]}
      <input value={block.panel![k]} maxLength={k==='detail'?100:40} onChange={e=>set({panel:{...block.panel!,[k]:e.target.value}})}/></label>)}
+    {!block.panel.art.length&&!['stat','headline','section'].includes(block.panel.role)&&
+      <IconPicker label="요소 아이콘" hint={el.label} base={block.panel.role==='search'?'search':block.panel.icon}
+       value={block.panel.customIcon} choose={customIcon=>set({panel:{...block.panel!,customIcon}},'요소 아이콘 변경')}/>}
     <label>카드 배경<select value={block.panel.tone} onChange={e=>set({panel:{...block.panel!,tone:e.target.value}})}>
      {Object.entries({paper:'기본',tint:'연한 강조색',solid:'강조색',ink:'진한 글자색',clean:'투명'}).map(([key,t])=><option value={key} key={key}>{t}</option>)}
     </select></label>
@@ -80,7 +84,11 @@ export function BlockControls({el,change,web}:Props){
     const swatches=Array.from(attrs.matchAll(/(?:^| )(bg|fg|fill|end|stroke|active)=(#[a-f0-9]{6})/gi))
     const scene=type==='stage'?tree(items.slice(i).map(s=>String(Math.max(0,+s[0]-Number(level)))+s.slice(1)))[0]:undefined
     const canProject=scene&&surface(scene.children,scene.attrs.get('bg')||'#ffffff')
-    return title||swatches.length||canProject?<div key={i} className="co-ctrl-item">
+    const symbol=type==='icon'&&line.replace(/(?:^| )glyph=\w+/g,'').length<=202
+    return title||swatches.length||canProject||symbol?<div key={i} className="co-ctrl-item">
+     {symbol&&<IconPicker label={'화면 아이콘 '+(i+1)} base={attrs.match(/(?:^| )value=(\w+)/)?.[1]||'star'}
+      hint={title} value={attrs.match(/(?:^| )glyph=(\w+)/)?.[1]}
+      choose={choice=>replace(title,(attrs.replace(/(?:^| )glyph=\w+/g,'')+(choice?' glyph='+choice:'')).trim())}/>}
      {title&&<Entry value={title} max={Math.max(1,(type==='mark'?600:220)-line.length+title.length)} label={'세부 문구 '+(i+1)} update={s=>replace(s,attrs)}/>}
      {['save','set','reset'].includes(type)&&<select aria-label={'버튼 모양 '+(i+1)} value={attrs.match(/(?:^| )form=(\w+)/)?.[1]||''} onChange={e=>{
       const next=(attrs.replace(/(?:^|\s)form=\S+/g,'')+(e.target.value?' form='+e.target.value:'')).trim()

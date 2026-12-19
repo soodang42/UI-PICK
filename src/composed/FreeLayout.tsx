@@ -1,5 +1,6 @@
 import {useId,useMemo,useState,useSyncExternalStore,type PointerEvent,type CSSProperties,type ReactNode} from 'react'
-import {Check,Plus,Minus,Bookmark,Heart,Star,Moon,Sun,Leaf,Book,Calendar,Clock,Home,Video,MessageCircle,MapPin,Box,Scan,Bell,ChartLine,Shield,Music,Zap} from 'lucide-react'
+import {Check,Plus,Minus,Bookmark,Heart,Star,Moon,Sun,Leaf,Book,Calendar,Clock,Home,Video,MessageCircle,MapPin,Box,Scan,Bell,ChartLine,Shield,Music,Zap,RotateCcw,ArrowRight} from 'lucide-react'
+import {CraftGlyph} from './CraftGlyph'
 import {contrast} from './generate'
 import './free.css'
 import './instruments.css'
@@ -13,6 +14,7 @@ import type {Frame} from './schema'
 import {arrange} from './arrange'
 import {Stage} from './Stage'
 import {surface,Relief} from './Relief'
+import './free-controls.css'
 
 // Only explicit React controls and bounded style properties. No provider markup or JS.
 type Node={type:string;title:string;attrs:Map<string,string>;children:Node[];id:number}
@@ -268,7 +270,12 @@ export function FreeLayout({frame,library,items,label,live,session,navigate}:Pro
   const control=['save','set','reset','button'].includes(a)
   const standalone=art&&siblings.some(n=>n.type==='stage')&&siblings.filter(n=>n.type==='save').length===1
   const form=control?(g('form')||(!bg&&a==='save'?(compact(siblings)?'pill':standalone?'dial':siblings.some(n=>n.type==='set')?'link':undefined):undefined)):undefined
-  const props={className:'free-node free-'+a,'data-split':id===-2||undefined,style:css,'data-form':form,'data-metric':metric||undefined,'data-panel':a==='col'&&!!bg&&o.has('pad')||undefined}
+  // Keep a group of alternatives distinct from independent actions or checkboxes.
+  const choices=a==='row'&&n.children.length>=2&&n.children.length<=4&&n.children.every(c=>
+   c.type==='pick'&&c.attrs.has('key')&&c.attrs.get('key')===n.children[0].attrs.get('key')&&
+   !['bg','fg','radius','border'].some(prop=>c.attrs.has(prop)))
+  const props={className:'free-node free-'+a,'data-split':id===-2||undefined,style:css,'data-form':form,'data-metric':metric||undefined,'data-panel':a==='col'&&!!bg&&o.has('pad')||undefined,
+   'data-choices':choices||undefined,'data-painted':bg||g('fg')?true:undefined}
   if(a==='col'&&g('align')==='right')css.alignItems='flex-end'
   if(a==='derive'||a==='mark')return null
   // Ranges already display their live value. Merge repeated numeric callouts
@@ -298,7 +305,7 @@ export function FreeLayout({frame,library,items,label,live,session,navigate}:Pro
   }}/>
   if(a==='icon'){
    const Icon=icons.get(g('value')||'')||Star
-   return <div key={id} {...props}><Icon size={css.fontSize||22}/>{t}</div>
+   return <div key={id} {...props}><CraftGlyph name={g('glyph')||g('value')||''} fixed={!!g('glyph')} label={t} size={css.fontSize||22} fallback={Icon}/>{t}</div>
   }
   if(a==='button'){
    if(!bg&&g('form')==='fill'){css.background='var(--co-accent)';css.color='var(--co-on)';css.minHeight=46}
@@ -308,7 +315,7 @@ export function FreeLayout({frame,library,items,label,live,session,navigate}:Pro
      if(!live||!target)return
      if(pair&&paired)write(session,{...data,loaded:new Map(data.loaded).set(pair.log,paired),values:new Map([...data.values,...paired.restore])})
      navigate?.(target)
-    }}>{t||target}</button>
+    }}>{t||target}{target&&(!form||form==='arrow')&&<ArrowRight className="fc-end" size={16} aria-hidden/>}</button>
   }
   if(a==='switch')return <button key={id} {...props} role="switch" aria-checked={value==='1'} onClick={()=>set(k,value==='1'?'0':'1')}>{t}<i/></button>
   if(a==='photo'||a==='set'&&/^(camera|album|gallery)$/i.test(g('value')||'')&&/촬영|찍기|카메라|앨범|사진|camera|gallery/i.test(t))
@@ -321,7 +328,7 @@ export function FreeLayout({frame,library,items,label,live,session,navigate}:Pro
    const values=new Map(data.values)
    if(fields().length)fields().forEach(key=>values.delete(key));else values.clear()
    report('');notice('');write(session,{...data,values,loaded:undefined})
-  }}>{t}</button>
+  }}><RotateCcw className="fc-end" size={15} aria-hidden/>{t}</button>
   if((a==='input'||a==='pick'&&bindings.choices.get(k)?.size===1)&&color(value)&&
     (/color|colour|tint|pigment|hue/i.test(k)||/색/.test(t))){
    const swatches=fields('choices').filter(s=>color(s.slice(-7)))
@@ -390,9 +397,18 @@ export function FreeLayout({frame,library,items,label,live,session,navigate}:Pro
    <span><input aria-label={t} type="range" value={value} min={min} max={max} step={step} onChange={e=>set(k,e.target.value)}/></span></label>
   if(a==='pick'||a==='check'){
    const chosen=g('value')||t,active=a==='check'?read(k)==='1':read(k)===chosen
-   return <button key={id} {...props} aria-pressed={active} onClick={()=>set(k,a==='check'?active?'0':'1':chosen)}>{active&&<Check size={15}/>}{a==='pick'?bindings.pickText(n,k,chosen):t}</button>
+   return <button key={id} {...props} aria-pressed={active} onClick={()=>set(k,a==='check'?active?'0':'1':chosen)}>
+    {(active||a==='check')&&<Check aria-hidden className={active?'fc-tick':'fc-empty'} size={15}/>}{a==='pick'?bindings.pickText(n,k,chosen):t}
+   </button>
   }
-  if(a==='step')return <div key={id} {...props}>{t}{[-1,1].map(d=><span key={d}>{d===1&&<b>{value||0}{unit}</b>}<button aria-label={t+(d===1?' 증가':' 감소')} onClick={()=>set(k,String(+Math.min(max,Math.max(min,number(value)+step*d)).toFixed(4)))}>{d===1?<Plus size={16}/>:<Minus size={16}/>}</button></span>)}</div>
+  if(a==='step'){
+   const adjust=(d:number)=><button type="button" aria-label={t+(d===1?' 증가':' 감소')}
+    disabled={live&&(d===1?number(value)>=max:number(value)<=min)}
+    onClick={()=>set(k,String(+Math.min(max,Math.max(min,number(value)+step*d)).toFixed(4)))}>
+    {d===1?<Plus size={16}/>:<Minus size={16}/>}
+   </button>
+   return <div key={id} {...props}>{t}<span className="fc-stepper">{adjust(-1)}<b>{value||0}{unit}</b>{adjust(1)}</span></div>
+  }
   if(a==='save'){
    const selected=data.loaded?.get(k),edit=g('mode')==='update',action=k+'-'+id
    function commit(updating?:Entry){
@@ -484,7 +500,7 @@ export function FreeLayout({frame,library,items,label,live,session,navigate}:Pro
   if(a==='read')return <div key={id} {...props}>{t}<b>{value||'—'}{unit||units.get(k)}</b></div>
   return <div key={id} {...props}>{t}{n.children.map(draw)}</div>
  }
- return <section className="free-space" data-spatial={frame?'learned':undefined}
+ return <section className="free-space" data-interactive={live||undefined} data-spatial={frame?'learned':undefined}
   style={frame?{'--sp-gap':Math.round(21-11*frame.density)+'px','--sp-width':(43+32*Math.sqrt(frame.area))+'%',
     '--sp-side':frame.focusX<.4?'start':frame.focusX>.6?'end':'center'} as CSSProperties:undefined} data-art={art||undefined} data-records={collections.size>0||undefined} aria-label={label}>{nodes.map(draw)}{error&&<small role="status">{error}</small>}</section>
 }

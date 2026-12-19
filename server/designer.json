@@ -1,0 +1,198 @@
+{
+  "source": "Contra Labs HCB, 2026 (CC BY 4.0)",
+  "hashes": {
+    "model_outputs": "ba84a421c31c390bf1874668b129cbd966dd12d9131571c071500855bb1ce15a",
+    "pairwise_comparisons": "f13dd7e292c110ce3d0c6042ecf3f4cef97e3457ce0e496a09e07fbee1155259",
+    "qualitative_feedback": "1e96f6894ade0a9f13396f936c5922c6576d1474c5d6a610ec6bbcf5f8fb71c7",
+    "scalar_feedback": "47172f6c2bcf23720a9acd5ecd6c147b0ecfbae5148720c61e2379397fc221af"
+  },
+  "counts": {
+    "raw": 750,
+    "roles": {
+      "Framer Designer": 234,
+      "Product Designer": 252,
+      "Brand Designer": 120,
+      "Art Director": 144
+    },
+    "reviewers": 8,
+    "labels": 598,
+    "pairs": 232,
+    "conflicting": 30,
+    "scalar": 500
+  },
+  "review": {
+    "accuracy": 0.56338,
+    "service_mean": 0.56322,
+    "log_loss": 0.68979,
+    "services_above_chance": 11,
+    "equal_themes": {
+      "accuracy": 0.57394,
+      "service_mean": 0.57745,
+      "log_loss": 1.02166
+    },
+    "groups": 13,
+    "n": 568,
+    "priority_supported": true,
+    "rank_accepted": false,
+    "agreement_with_independent_visual_rating": 0.56338,
+    "priority": [
+      {
+        "topic": "layout_and_composition",
+        "importance": 0.3011,
+        "appeal_correlation": 0.184
+      },
+      {
+        "topic": "interaction_design",
+        "importance": 0.1524,
+        "appeal_correlation": 0.034
+      },
+      {
+        "topic": "brand_identity",
+        "importance": 0.1081,
+        "appeal_correlation": 0.1555
+      },
+      {
+        "topic": "component_design",
+        "importance": 0.0708,
+        "appeal_correlation": 0.0533
+      },
+      {
+        "topic": "whitespace_and_spacing",
+        "importance": 0.0678,
+        "appeal_correlation": 0.159
+      },
+      {
+        "topic": "color_and_theme",
+        "importance": 0.0622,
+        "appeal_correlation": 0.034
+      },
+      {
+        "topic": "typography",
+        "importance": 0.0572,
+        "appeal_correlation": 0.0637
+      }
+    ]
+  },
+  "direct": {
+    "accuracy": 0.51657,
+    "service_mean": 0.51099,
+    "log_loss": 0.70831,
+    "services_above_chance": 8,
+    "accepted": false,
+    "n": 543
+  },
+  "directions": {
+    "Desktop App": {
+      "measured": 81,
+      "selected": 24,
+      "modes": [
+        {
+          "n": 6,
+          "services": 2,
+          "shape": {
+            "light": 0.7997,
+            "contrast": 0.0615,
+            "chroma": 0.0523,
+            "entropy": 0.0321,
+            "edges": 0.0098,
+            "asymmetry": 0.0059,
+            "focusX": 0.4879,
+            "focusY": 0.6106,
+            "typeRatio": 1.5566,
+            "weightSteps": 2.25,
+            "surfaceCount": 6.75,
+            "artArea": 0.0,
+            "radius": 11.0,
+            "textMass": 0.051
+          }
+        },
+        {
+          "n": 12,
+          "services": 5,
+          "shape": {
+            "light": 0.1716,
+            "contrast": 0.0562,
+            "chroma": 0.0132,
+            "entropy": 0.023,
+            "edges": 0.0095,
+            "asymmetry": 0.0167,
+            "focusX": 0.4316,
+            "focusY": 0.354,
+            "typeRatio": 2.3568,
+            "weightSteps": 3.0,
+            "surfaceCount": 8.1429,
+            "artArea": 0.0,
+            "radius": 8.0,
+            "textMass": 0.0975
+          }
+        }
+      ]
+    },
+    "Landing Pages": {
+      "measured": 71,
+      "selected": 25,
+      "modes": [
+        {
+          "n": 12,
+          "services": 4,
+          "shape": {
+            "light": 0.1865,
+            "contrast": 0.2084,
+            "chroma": 0.0806,
+            "entropy": 0.1975,
+            "edges": 0.0529,
+            "asymmetry": 0.0618,
+            "focusX": 0.4281,
+            "focusY": 0.4415,
+            "typeRatio": 5.6176,
+            "weightSteps": 4.0,
+            "surfaceCount": 6.0,
+            "artArea": 0.0001,
+            "radius": 2.2857,
+            "textMass": 0.249
+          }
+        },
+        {
+          "n": 5,
+          "services": 2,
+          "shape": {
+            "light": 0.4919,
+            "contrast": 0.1535,
+            "chroma": 0.0388,
+            "entropy": 0.1859,
+            "edges": 0.0405,
+            "asymmetry": 0.0289,
+            "focusX": 0.5307,
+            "focusY": 0.351,
+            "typeRatio": 4.9231,
+            "weightSteps": 2.5714,
+            "surfaceCount": 6.0,
+            "artArea": 0.611,
+            "radius": 2.5714,
+            "textMass": 0.2687
+          }
+        },
+        {
+          "n": 5,
+          "services": 2,
+          "shape": {
+            "light": 0.1382,
+            "contrast": 0.1274,
+            "chroma": 0.0511,
+            "entropy": 0.1218,
+            "edges": 0.0419,
+            "asymmetry": 0.0307,
+            "focusX": 0.4963,
+            "focusY": 0.4345,
+            "typeRatio": 4.6719,
+            "weightSteps": 4.0,
+            "surfaceCount": 6.0,
+            "artArea": 0.6074,
+            "radius": 24.0,
+            "textMass": 0.2423
+          }
+        }
+      ]
+    }
+  }
+}

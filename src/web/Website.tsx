@@ -10,7 +10,8 @@ import type {Project, WebDesign, WebLayout, WebPage} from '../types'
 import {Signature} from '../composed/Signature'
 import {BuiltBlock} from '../composed/Block'
 import {generated} from '../composed/schema'
-import {compositionVars,selectedVariant} from '../composed/generate'
+import {CraftGlyph} from '../composed/CraftGlyph'
+import {compositionVars,selectedVariant,visualCraft} from '../composed/generate'
 import {buttonText, patternName, WebPattern} from './WebPattern'
 import {webAction} from '../planning/access'
 import {isQuestBlock} from '../quest/generate'
@@ -185,7 +186,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
   const showNavigation=!p.composed||web.pages.length>1
   const brand=<>{p.composed?<Signature name={p.name} composition={p.composed}/>:Mark?<Mark size={30} strokeWidth={2.4} aria-hidden="true"/>:<i/>}<strong>{p.name}</strong></>
   return <div className="wb-site" data-viewport={web.viewport} style={style} data-ow={!concept&&page.id==='plan-web-a-home'?openLayout(open):undefined}
-    data-composed={layoutNav} data-ws={concept} data-ws-wide={concept&&layout.width>=1024||undefined}
+    data-composed={layoutNav} data-craft={visualCraft(selectedVariant(p))} data-ws={concept} data-ws-wide={concept&&layout.width>=1024||undefined}
     data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion}>
     {showNavigation&&<header>
       {layoutNav!=='tabs'&&<button className="wb-wordmark" onClick={()=>navigate((p.composed&&web.pages.find(x=>x.name==='홈')||web.pages[0]).id)}>{brand}</button>}
@@ -194,7 +195,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
       </select>:web.pages.map(x=>{
         const Icon=pageIcon(x.id,x.name)
         return <button key={x.id} aria-current={page.id===x.id?'page':undefined} onClick={()=>navigate(x.id)}>
-          {dark&&<Icon size={19} aria-hidden="true"/>}{x.name}
+          {dark&&(p.composed?<CraftGlyph name="" label={x.name} fallback={Icon} active={page.id===x.id} size={19}/>:<Icon size={19} aria-hidden="true"/>)}{x.name}
         </button>
       })}</nav>
     </header>}

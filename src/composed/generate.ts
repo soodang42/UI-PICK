@@ -17,6 +17,14 @@ export function contrast(bg:string,ink?:string){
 }
 export const selectedVariant=(p:Project)=>p.composed?.design.variants[p.composed.index]
 const defaultFont='Pretendard, -apple-system, sans-serif'
+export function visualCraft(v?:import('./schema').Variant){
+ if(!v)return undefined
+ if(v.craft||v.suggestedCraft)return v.craft||v.suggestedCraft
+ if(v.round<=6||v.font==='mono'||v.nav==='rail')return 'cut'
+ if(v.suggestedDock==='focus'||v.suggestedDock==='island'||v.round>=23)return 'solid'
+ return v.nav==='tabs'||v.suggestedDock==='split'?'duo':'line'
+}
+
 export function compositionVars(p:Project,blocks?:(Block|undefined)[]){
  const v=selectedVariant(p)
  if(!v)return {}

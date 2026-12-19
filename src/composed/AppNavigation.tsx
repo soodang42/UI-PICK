@@ -1,28 +1,16 @@
 import type {CSSProperties,KeyboardEvent} from 'react'
-import {
- Activity,Bell,BookOpen,Bookmark,CalendarDays,Camera,ChartNoAxesColumn,Clock3,
- Compass,Heart,House,LayoutGrid,List,Map,MessageCircle,Music2,Play,Plus,
- Search,Settings2,ShoppingBag,SquarePen,UserRound,Wallet,type LucideIcon
-} from 'lucide-react'
+import {CraftGlyph} from './CraftGlyph'
 import type {Dock} from './schema'
 import './app-navigation.css'
 
 type Tab={label:string;target:string;icon:string}
 type Props={
  tabs:Tab[];current:string;open:(name:string)=>void;compact?:boolean
- dock?:Dock
+ dock?:Dock;tabIcons?:Record<string,string>
  mode:'run'|'sample'|'edit';nav:'tabs'|'rail'|'bar'
 }
-export const symbols:Record<string,LucideIcon>={
- home:House,search:Search,compass:Compass,camera:Camera,bookmark:Bookmark,
- user:UserRound,chat:MessageCircle,map:Map,calendar:CalendarDays,chart:ChartNoAxesColumn,
- bag:ShoppingBag,heart:Heart,bell:Bell,edit:SquarePen,play:Play,clock:Clock3,
- grid:LayoutGrid,book:BookOpen,settings:Settings2,music:Music2,activity:Activity,
- list:List,wallet:Wallet,plus:Plus
-}
-function TabContent({tab,active=false}:{tab:Tab;active?:boolean}){
- const Icon=Object.hasOwn(symbols,tab.icon)?symbols[tab.icon]:LayoutGrid
- return <><Icon aria-hidden="true" strokeWidth={active?2.25:1.8}/><span>{tab.label}</span></>
+function TabContent({tab,active=false,override}:{tab:Tab;active?:boolean;override?:string}){
+ return <><CraftGlyph name={override||tab.icon} fixed={!!override} label={tab.label} active={active}/><span>{tab.label}</span></>
 }
 
 function moveFocus(event:KeyboardEvent<HTMLButtonElement>,index:number,count:number){
@@ -35,7 +23,7 @@ function moveFocus(event:KeyboardEvent<HTMLButtonElement>,index:number,count:num
  currentTarget.parentElement?.querySelectorAll('button')[next]?.focus({preventScroll:true})
 }
 
-export function AppNavigation({tabs,current,open,compact,mode,nav,dock}:Props){
+export function AppNavigation({tabs,current,open,compact,mode,nav,dock,tabIcons}:Props){
  const menu=tabs.slice(0,5)
  if(menu.length<2)return null
  // Keep the primary entry fixed when switching screens, including task pages
@@ -55,7 +43,7 @@ export function AppNavigation({tabs,current,open,compact,mode,nav,dock}:Props){
   {menu.map((tab,index)=><button type="button" key={tab.target} title={tab.label} aria-label={tab.label} data-primary={tab===special||undefined}
     disabled={mode==='sample'} aria-current={tab.target===current?'page':undefined}
     onKeyDown={event=>moveFocus(event,index,menu.length)} onClick={()=>open(tab.target)}>
-   <TabContent tab={tab} active={tab.target===current}/>
+   <TabContent tab={tab} override={tabIcons&&Object.hasOwn(tabIcons,tab.target)?tabIcons[tab.target]:undefined} active={tab.target===current}/>
   </button>)}
  </nav>
 }

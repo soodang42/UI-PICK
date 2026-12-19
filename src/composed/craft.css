@@ -1,0 +1,28 @@
+[data-craft=line]{--craft-stroke:1.65}
+[data-craft=solid]{--craft-stroke:2.05}
+[data-craft=duo]{--craft-stroke:1.85}
+[data-craft=cut]{--craft-stroke:1.75}
+.ui-glyph{flex:none;stroke-width:var(--craft-stroke,1.75);vertical-align:middle}
+.ui-glyph .glyph-cut,[data-craft=cut] .ui-glyph .glyph-soft{display:none}
+[data-craft=cut] .ui-glyph .glyph-cut{display:inline}
+[data-craft=cut] .ui-glyph{stroke-linejoin:miter;stroke-miterlimit:2.2;stroke-linecap:square}
+.ui-glyph .glyph-shape{fill:currentColor;fill-opacity:0}
+[data-craft=duo] .ui-glyph .glyph-shape{fill-opacity:.19}
+[data-craft=duo] .ui-glyph .glyph-etch{stroke-width:2.16}
+[data-craft] .ui-glyph[data-lit]{stroke-width:2.18}
+[data-craft] .ui-glyph[data-lit] .glyph-shape{fill-opacity:.18}
+[data-craft=duo] .ui-glyph[data-lit] .glyph-shape{fill-opacity:.32}
+[data-craft=solid] .ui-glyph .glyph-shape{fill-opacity:1}
+[data-craft=solid] .ui-glyph .glyph-etch{stroke:var(--tile,var(--co-bg,#fff));stroke-width:1.8}
+@supports(color:contrast-color(black)){
+ [data-craft=solid] .ui-glyph .glyph-etch{stroke:contrast-color(currentColor)}
+}
+[data-craft=solid] :is(.ui-glyph[data-glyph=scan],.ui-glyph[data-glyph=music]) .glyph-etch{stroke:currentColor}
+[data-craft=cut] .ui-glyph[data-lit] .glyph-shape{fill-opacity:.13}
+.ui-glyph:is([data-glyph=activity],[data-glyph=check],[data-glyph=plus],[data-glyph=scan]) .glyph-shape{fill:none}
+[data-craft] .uip-dock .ui-glyph .glyph-shape{transition:fill-opacity .18s}
+@media(prefers-reduced-motion:no-preference){
+ [data-craft] .uip-dock button:active>.ui-glyph{scale:.88}
+ [data-craft] .uip-dock button:not(:disabled)>.ui-glyph[data-lit]{animation:uip-symbol-in .28s ease-out}
+ @keyframes uip-symbol-in{0%{scale:.87}65%{scale:1.07}100%{scale:1}}
+}

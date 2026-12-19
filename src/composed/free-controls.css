@@ -1,0 +1,205 @@
+/* Only generated controls opt in. Keep bespoke colors, radii and named action forms. */
+.free-space .fc-end,.free-space .fc-empty{display:none}
+[data-craft] .free-space{
+ --fc-rule:color-mix(in srgb,currentColor 24%,transparent);
+ --fc-wash:color-mix(in srgb,currentColor 5%,transparent);
+ --fc-edge:inset 0 0 0 1px var(--fc-rule);
+ --fc-corner:clamp(5px,var(--co-r,12px),12px);
+ --fc-choice:var(--fc-corner);
+ --fc-weight:1.75;
+ --fc-ring:color-mix(in srgb,var(--co-accent) 42%,currentColor);
+ --fc-selected:color-mix(in srgb,var(--co-accent) 9%,transparent);
+ --fc-mark:color-mix(in srgb,var(--co-accent) 58%,currentColor);
+ --fc-field:transparent;
+ --fc-field-edge:var(--fc-edge);
+ --fc-shadow:none;
+}
+[data-craft=solid] .free-space{
+ --fc-corner:clamp(9px,calc(var(--co-r,12px) + 4px),21px);
+ --fc-choice:40px;--fc-weight:2.35;
+ --fc-field:color-mix(in srgb,currentColor 7%,transparent);
+ --fc-field-edge:none;--fc-selected:var(--co-accent);
+ --fc-shadow:0 3px 8px -4px color-mix(in srgb,var(--co-accent) 46%,transparent);
+}
+[data-craft=duo] .free-space{
+ --fc-corner:clamp(8px,var(--co-r,14px),17px);
+ --fc-choice:clamp(9px,var(--co-r,15px),24px);--fc-weight:1.95;
+ --fc-field:linear-gradient(135deg,color-mix(in srgb,var(--co-accent) 8%,transparent),var(--fc-wash));
+ --fc-field-edge:inset 0 0 0 1px color-mix(in srgb,var(--co-accent) 16%,transparent),
+                   inset 0 1px 0 #ffffff25,0 3px 5px -4px #0d102220;
+ --fc-selected:color-mix(in srgb,var(--co-accent) 15%,transparent);
+ --fc-shadow:inset 0 1px 0 #ffffff35,inset 0 -2px 0 #0001,0 3px 7px -5px #10132045;
+}
+[data-craft=cut] .free-space{
+ --fc-corner:min(var(--co-r,3px),3px);--fc-weight:1.85;
+ --fc-field-edge:inset 0 -1px var(--fc-ring);
+ --fc-selected:transparent;
+}
+[data-craft] .free-space :is(.free-icon,.free-switch,.free-step,button.free-node,.free-log)>.lucide,
+[data-craft] .free-space :is(.ff-editor,.ff-temporal-box,.fc-stepper,.fl-search,.free-entry) .lucide{
+ stroke-width:var(--fc-weight);flex:none
+}
+[data-craft] .free-space .free-icon{font-weight:660;gap:9px;letter-spacing:-.03em}
+[data-craft] .free-space .free-icon>.ui-glyph{flex:none;max-width:100%}
+[data-craft] .free-space .fc-end{display:block}
+[data-craft] .free-space button.free-node{font-weight:630;line-height:1.38}
+[data-craft] .free-space button.free-node:not([data-form]){border-radius:var(--fc-corner)}
+[data-craft] .free-space :is(.free-save:not([data-form]),button[data-form=fill]):not([data-painted]){
+ font-weight:720;min-height:45px;box-shadow:var(--fc-shadow)
+}
+[data-craft=solid] .free-space button.free-save:not([data-form]){border-radius:32px}
+[data-craft=solid] .free-space .free-save .lucide-bookmark{fill:currentColor}
+[data-craft=duo] .free-space .free-save .lucide-bookmark{fill:color-mix(in srgb,currentColor 27%,transparent)}
+[data-craft] .free-space .free-reset:not([data-form],[data-painted]){background:none;font-size:13px}
+[data-craft] .free-space .free-button:not([data-form],[data-painted]).free-node{
+ background:var(--fc-field);box-shadow:var(--fc-field-edge);min-height:43px
+}
+[data-craft=cut] .free-space .free-button.free-node:not([data-form]),[data-craft] .free-space button.free-button[data-form=arrow]{
+ padding-inline:0;justify-content:space-between;text-align:start
+}
+[data-craft] .free-space button.free-button[data-form=arrow]:not([data-painted]){background:none}
+[data-craft] .free-space .free-button[data-form=arrow]>.fc-end{transform:rotate(-35deg)}
+
+/* Search, plain fields and calendar controls share their leading edge and focus state. */
+[data-craft] .free-space .ff-caption{font-weight:640;opacity:1}
+[data-craft] .free-space :is(.ff-plain,.ff-temporal,.ff-search,.ff-memo)>:is(.ff-editor,.ff-temporal-box,textarea),
+[data-craft] .free-space .free-log .fl-search{
+ background:var(--fc-field);border:1px solid transparent;box-shadow:var(--fc-field-edge);
+ border-radius:var(--fc-corner);min-height:43px
+}
+[data-craft=solid] .free-space .ff-search .ff-editor,[data-craft=solid] .free-space .free-log .fl-search{
+ border-radius:40px;padding-inline:15px
+}
+[data-craft=cut] .free-space .ff-field :is(.ff-editor,.ff-temporal-box,textarea),
+[data-craft=cut] .free-space .free-log .fl-search{padding-inline:1px;border-radius:0}
+[data-craft] .free-space .ff-field :is(.ff-editor,.ff-temporal-box,textarea):focus-within,
+[data-craft] .free-space .free-log .fl-search:focus-within{
+ box-shadow:inset 0 0 0 1.5px var(--fc-ring),0 0 0 3px color-mix(in srgb,var(--co-accent) 14%,transparent)
+}
+[data-craft=cut] .free-space .ff-field :is(.ff-editor,.ff-temporal-box,textarea):focus-within,
+[data-craft] .free-space :is(.ff-title,.ff-byline) .ff-editor:focus-within,
+[data-craft=cut] .free-space .free-log .fl-search:focus-within{
+ border-color:transparent;box-shadow:inset 0 -2px var(--fc-ring)
+}
+[data-craft] .free-space .ff-field :is(input,textarea)::placeholder{color:inherit;opacity:.7}
+[data-craft] .free-space .ff-field :is(input,textarea){caret-color:var(--fc-ring)}
+[data-craft] .free-space .free-log .fl-search input:focus-visible{outline:none}
+[data-craft] .free-space :is(.ff-editor,.ff-temporal-box,.fl-search)>svg:first-child{color:var(--fc-ring);opacity:1}
+[data-craft=duo] .free-space :is(.ff-editor,.ff-temporal-box,.fl-search)>svg:first-child{
+ background:color-mix(in srgb,var(--co-accent) 14%,transparent);border-radius:7px;
+ width:25px;height:25px;padding:5px
+}
+[data-craft] .free-space .ff-stars svg:last-child{color:var(--fc-mark)}
+
+/* Checkboxes keep a reserved glyph. Only a row of related picks becomes a tab strip. */
+[data-craft] .free-space button:is(.free-check,.free-pick,.free-set):not([data-form]){
+ min-height:39px;font-size:13px;padding:8px 10px;border-radius:var(--fc-choice)
+}
+[data-craft] .free-space button:is(.free-check,.free-pick,.free-set):not([data-form],[data-painted]){
+ background:var(--fc-field);box-shadow:var(--fc-field-edge)
+}
+[data-craft] .free-space button:is(.free-check,.free-pick,.free-set)[aria-pressed=true]:not([data-form],[data-painted]){
+ background:var(--fc-selected);box-shadow:inset 0 0 0 1.5px var(--fc-mark);outline:0;font-weight:730
+}
+[data-craft=solid] .free-space button:is(.free-check,.free-pick,.free-set)[aria-pressed=true]:not([data-form],[data-painted]){
+ color:var(--co-on);box-shadow:var(--fc-shadow)
+}
+[data-craft] .free-space .free-check .lucide{
+ display:block;width:17px;height:17px;border-radius:5px;padding:2px;stroke-width:3px
+}
+[data-craft] .free-space .free-check .fc-empty{stroke:none;box-shadow:inset 0 0 0 1.5px var(--fc-ring)}
+[data-craft] .free-space .free-check .fc-tick{background:var(--co-accent);color:var(--co-on)}
+[data-craft=solid] .free-space .free-check .fc-tick{background:var(--co-on);color:var(--co-accent);border-radius:50%}
+[data-craft] .free-space .free-row[data-choices]>.free-pick{flex-basis:60px;padding-inline:6px}
+[data-craft=solid] .free-space .free-row[data-choices]{gap:3px;border-radius:23px;padding:4px;background:var(--fc-wash)}
+[data-craft=solid] .free-space .free-row[data-choices]>.free-pick[aria-pressed=false]{background:none}
+[data-craft=duo] .free-space .free-row[data-choices]>.free-pick[aria-pressed=true] .fc-tick{
+ background:var(--co-accent);color:var(--co-on);border-radius:50%;padding:2px;stroke-width:3px
+}
+[data-craft=cut] .free-space .free-row[data-choices]>.free-pick[aria-pressed]{
+ border-radius:0;box-shadow:inset 0 -1px var(--fc-rule)
+}
+[data-craft=cut] .free-space .free-row[data-choices]>.free-pick[aria-pressed=true]{
+ box-shadow:inset 0 -3px currentColor
+}
+[data-craft=cut] .free-space .free-row[data-choices] .fc-tick{display:none}
+
+/* A switch remains recognizable even when the accent is a light color. */
+[data-craft] .free-space .free-switch.free-node:not([data-painted]){
+ background:transparent;padding:6px 0;min-height:42px;text-align:start
+}
+[data-craft] .free-space .free-switch i{
+ width:42px;padding:3px;background:color-mix(in srgb,currentColor 18%,transparent);
+ box-shadow:var(--fc-edge)
+}
+[data-craft] .free-space .free-switch i::before{width:19px;height:19px;background:currentColor}
+[data-craft] .free-space .free-switch[aria-checked=true] i{background:var(--co-accent)}
+[data-craft] .free-space .free-switch[aria-checked=true] i::before{transform:translateX(17px);background:var(--co-on)}
+[data-craft=cut] .free-space .free-switch i,[data-craft=cut] .free-space .free-switch i::before{border-radius:3px}
+[data-craft=duo] .free-space .free-switch[aria-checked=true] i::before{
+ background:radial-gradient(circle,var(--co-accent) 0 3px,var(--co-on) 3.5px)
+}
+[data-craft] .free-space .free-step{flex-wrap:wrap;font-weight:630}
+[data-craft] .free-space .fc-stepper{
+ max-width:100%;font-variant-numeric:tabular-nums;min-width:0;gap:0;padding:2px;
+ border-radius:var(--fc-choice);background:var(--fc-field);box-shadow:var(--fc-field-edge)
+}
+[data-craft] .free-space .fc-stepper b{min-width:0;padding-inline:7px;text-align:center}
+[data-craft] .free-space .fc-stepper button{
+ width:38px;min-height:36px;padding:2px;min-width:20px;background:none;border-radius:var(--fc-choice)
+}
+[data-craft=solid] .free-space .fc-stepper button:not(:disabled),
+[data-craft=duo] .free-space .fc-stepper button:not(:disabled){background:var(--co-accent);color:var(--co-on)}
+[data-craft] .free-space:not([data-art]) .free-range{gap:2px}
+[data-craft] .free-space .free-range b{font-variant-numeric:tabular-nums}
+[data-craft] .free-space:not([data-art]) .free-range input{
+ appearance:none;height:30px;margin:0;background:none;cursor:pointer
+}
+[data-craft] .free-space:not([data-art]) .free-range input::-webkit-slider-runnable-track{
+ height:6px;border-radius:var(--fc-choice);background:linear-gradient(90deg,var(--fc-mark) var(--level),var(--fc-rule) var(--level))
+}
+[data-craft] .free-space:not([data-art]) .free-range input::-webkit-slider-thumb{
+ appearance:none;margin-top:-7px;width:20px;height:20px;border-radius:var(--fc-choice);
+ background:var(--co-accent);border:3px solid var(--co-on);box-shadow:0 0 0 1px var(--fc-rule),0 2px 6px #10172825
+}
+
+/* Saved entries and navigation controls */
+[data-craft] .free-space .free-log:not([data-album]) .free-entry{
+ gap:5px;padding:12px;border-radius:var(--fc-corner);background:var(--fc-field);box-shadow:var(--fc-field-edge)
+}
+[data-craft] .free-space .free-log:not([data-album]) p{border:none;padding:0 0 6px}
+[data-craft] .free-space .free-log:not([data-album]) .free-entry[data-loaded]{
+ border-inline-start:3px solid var(--fc-mark)
+}
+[data-craft] .free-space .free-log:not([data-album]) .free-entry button{
+ font-weight:650;min-height:36px;padding:6px 10px;border-radius:var(--fc-choice)
+}
+[data-craft] .free-space .free-log:not([data-album]) .free-entry button:last-child{
+ margin-inline-start:auto;background:none
+}
+[data-craft] .free-space .free-log .fl-mark[aria-pressed=true]{outline:none}
+[data-craft] .free-space small[role=status]{font-weight:620;line-height:1.52}
+[data-craft] .free-space button:disabled{cursor:default}
+[data-craft] .free-space :is(button.free-node,.fc-stepper button):disabled{opacity:.5}
+[data-craft] .free-space[data-interactive] button:is(:hover,:active){filter:none}
+[data-craft] .free-space[data-interactive] button:enabled:focus-visible,
+[data-craft] .free-space[data-interactive] button.free-node[aria-pressed]:enabled:focus-visible{
+ outline:2px solid var(--co-ink);outline-offset:2px
+}
+@media(hover:hover){
+ [data-craft] .free-space[data-interactive] button:enabled:hover{filter:contrast(1.08) brightness(.95)}
+ [data-craft] .free-space[data-interactive] .free-entry button:last-child:hover{background:var(--fc-wash)}
+}
+@media(prefers-reduced-motion:no-preference){
+ [data-craft] .free-space[data-interactive] button:not([data-form]){
+  transition:box-shadow .18s,background-color .18s,filter .16s,transform .16s
+ }
+ [data-craft] .free-space[data-interactive] button:enabled:not([data-form]):active{transform:scale(.975)}
+ [data-craft] .free-space[data-interactive] .free-button>.fc-end{transition:translate .18s}
+ [data-craft] .free-space[data-interactive] .free-button:enabled:hover>.fc-end{translate:2px}
+}
+@media(prefers-reduced-motion:reduce){
+ [data-craft] .free-space[data-interactive] :is(button,.free-switch i),
+ [data-craft] .free-space[data-interactive] .free-switch i::before{transition:none}
+ [data-craft] .free-space[data-interactive] button:active{transform:none}
+}

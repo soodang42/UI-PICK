@@ -1,5 +1,5 @@
 import {useState,useEffect,type CSSProperties} from 'react'
-import {ArrowRight,Check,Plus,Minus,Send,Search,ChevronRight} from 'lucide-react'
+import {ArrowRight,ArrowUpRight,Check,Plus,Minus,Send,Search,ChevronRight} from 'lucide-react'
 import {OpenTool} from '../open/Tools'
 import {Meeting,useElapsed,chooseMinutes,useSelectedMinutes} from './Meeting'
 import {type El,type Project} from '../types'
@@ -13,11 +13,14 @@ import './finish.css'
 
 import {HomePanel} from './HomePanel'
 import {Photo} from './Photo'
+import {CraftGlyph,semanticIcon} from './CraftGlyph'
+import './block-craft.css'
 type Props={p:Project;el:El;live:boolean;move?:()=>void;navigate?:(name:string)=>void;accent?:string}
 export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Props){
  const {kind,items,look,frame,panel,span}=generated(el)!
  const {label,style={}}=el
- const layout=selectedVariant(p)?.nav||'tabs'
+ const variant=selectedVariant(p)
+ const layout=variant?.nav||'tabs'
  const [picked,pick]=useState<number[]>([])
  const [value,change]=useState('')
  const [entries,save]=useState<string[]>([])
@@ -32,7 +35,19 @@ export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Prop
  const linkedTimer=kind==='choice'&&items.length>0&&items.every(s=>/^\d{1,3}\s*분$/.test(s))&&peers?.some(t=>t?.kind==='timer')
  const guests=kind==='camera'&&items.every(s=>/^(나|본인|내 화면|me)$/i.test(s))?peers?.find(t=>t?.kind==='people')?.items:undefined
  const color=style.bg||accent
+ const standard=!panel&&kind!=='layout'
+ const roleMarks=!panel&&(kind==='list'||kind==='search'||kind==='cards'&&(!look||look==='plain'))
+   ?items.map(item=>{
+     const title=item.split('|')[0]
+     const tab=p.composed?.outline?.tabs?.find(t=>t.label===title||t.target===title)
+     return tab&&variant?.tabIcons&&Object.hasOwn(variant.tabIcons,tab.target)?variant.tabIcons[tab.target]:semanticIcon(tab?.icon||'',title)
+   }):[]
+ const hasIcons=roleMarks.some(Boolean)
  const css={'--co-accent':color,'--co-on':contrast(color),'--co-ink':style.color,
+  '--row-weight':style.weight,'--row-align':style.align,'--row-ink':style.color,
+  '--row-scheme':contrast(p.design.canvas||variant?.bg||'#ffffff')==='#FFFFFF'?'dark':'light',
+  '--row-size':style.size!=null?style.size+'px':undefined,
+  '--row-radius':style.radius!=null?style.radius+'px':undefined,
   '--co-r':style.radius!=null?style.radius+'px':el.frozen?(p.taste?.radius??p.design.radius??12)+'px':undefined,fontFamily:style.font||(el.frozen?p.taste?.font||p.design.font:undefined),fontSize:style.size,
   padding:style.pad??(el.frozen&&el.locks?.spacing?p.taste?.spacing:undefined),textAlign:style.align,fontWeight:style.weight} as CSSProperties
  const single=(i:number)=>{
@@ -49,8 +64,8 @@ export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Prop
   if(kind==='photo')return <Photo small={(peers?.filter(s=>s?.kind==='photo').length??0)>1} live={live} frame={frame} label={label}/>
   if(kind==='button'){
    const treatment=look?buttonLooks[look]:!move?'fill':peers?.some(b=>b?.kind==='layout')?'link':peers?.some(b=>b?.kind==='hero')?'arrow':layout==='rail'?'split':layout==='bar'?'pill':'outline'
-   return <button type="button" className="co-cta" aria-label={done?undefined:label} data-form={treatment} onClick={()=>move?move():finish(!done)}>
-   {done?<><Check size={17}/>완료 · {label}</>:<>{label}{move&&<ArrowRight size={17}/>}</>}</button>
+   return <button type="button" className="co-cta" aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} onClick={()=>move?move():finish(!done)}>
+   {done?<><Check aria-hidden size={17}/>완료 · {label}</>:<>{label}{move&&(treatment==='arrow'?<ArrowUpRight aria-hidden size={17}/>:<ArrowRight aria-hidden size={17}/>)}</>}</button>
   }
   if(kind==='hero'||kind==='text')return <div className="co-story" data-cover={kind==='hero'?look||'plain':undefined}>
    {kind==='hero'&&look&&look!=='plain'&&<ArtSurface look={look}/>}<strong>{label}</strong>{items.map((s,i)=><span key={i}>{s}</span>)}</div>
@@ -61,32 +76,44 @@ export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Prop
     const [x,y,w,h,bg,shape,caption]=item.split('|')
     return <button key={i} aria-label={caption||label+' '+(i+1)} aria-pressed={picked.includes(i)} onClick={()=>single(i)} style={{left:x+'%',top:y+'%',width:w+'%',height:h+'%',background:bg,color:contrast(bg),borderRadius:shape==='oval'?'50%':shape==='pill'?999:4}}>{caption}</button>
    })}</div>}
-   {kind==='counter'&&<div className="co-counter"><button aria-label="줄이기" onClick={()=>setCount(count-1)}><Minus size={16}/></button><b>{count}</b><button aria-label="늘리기" onClick={()=>setCount(count+1)}><Plus size={16}/></button></div>}
+   {kind==='counter'&&<div className="co-counter"><button aria-label="줄이기" onClick={()=>setCount(count-1)}><Minus size={17}/></button><b aria-live="polite">{count}</b><button aria-label="늘리기" onClick={()=>setCount(count+1)}><Plus size={17}/></button></div>}
    {(kind==='field'||kind==='chat')&&<>
-    {kind==='chat'&&items.map((s,i)=><span className="co-msg" key={i}>{s.replace('|',' · ')}</span>)}
+    {kind==='chat'&&items.map((s,i)=>{
+     const split=s.indexOf('|')
+     return <span className="co-msg" key={i}>{split>0?<><small>{s.slice(0,split)}</small>{s.slice(split+1)}</>:s}</span>
+    })}
     {entries.map((s,i)=><span className="co-msg co-mine" key={i}>{s}</span>)}
     <form className="co-input" onSubmit={e=>{e.preventDefault();if(value.trim()){save([...entries,value.trim()]);change('')}}}>
      <input aria-label={label} value={value} onChange={e=>change(e.target.value)} placeholder={kind==='chat'?'메시지 입력':items[0]||label}/>
-     <button aria-label={kind==='chat'?'보내기':'추가'} disabled={!value.trim()}>{kind==='chat'?<Send size={15}/>:<Plus size={17}/>}</button>
+     <button aria-label={kind==='chat'?'보내기':'추가'} disabled={!value.trim()}>{kind==='chat'?<Send size={17}/>:<CraftGlyph name="plus" size={18} fallback={Plus}/>}</button>
     </form></>}
-   {kind==='search'&&<div className="co-input"><Search size={16}/><input type="search" aria-label={label} value={value} placeholder={label} onChange={e=>change(e.target.value)}/></div>}
+   {kind==='search'&&<div className="co-input"><CraftGlyph name="search" size={19} fallback={Search}/><input type="search" aria-label={label} value={value} placeholder={label} onChange={e=>change(e.target.value)}/></div>}
    {['stats','list','checklist','vote','choice','search','cards','chart','progress'].includes(kind)&&<div className="co-options">
-    {items.filter(s=>kind!=='search'||s.toLowerCase().includes(value.toLowerCase())).map((s,i)=>{
-      const [title,detail]=s.split('|'),id=items.indexOf(s),active=linkedTimer?minutes===parseInt(s,10):picked.includes(id)
-      const n=Math.max(0,Math.min(100,Number(s.match(/(\d+)\s*%/)?.[1]??s.match(/\d+/)?.[0]??(i+2)*16)))
-      if(kind==='chart'||kind==='progress')return <div key={i}><span>{title}</span> {detail}<div className="co-bar"><i style={{width:n+'%'}}/></div></div>
+    {items.map((s,i)=>{
+      if(kind==='search'&&!s.toLowerCase().includes(value.toLowerCase()))return null
+      const [title,detail]=s.split('|'),active=linkedTimer?minutes===parseInt(s,10):picked.includes(i)
+      if(kind==='chart'||kind==='progress'){
+       const reading=s.match(/(-?\d+(?:\.\d+)?)\s*%/)?.[1]??detail?.match(/^-?\d+(?:\.\d+)?$/)?.[0]
+       const n=Math.max(0,Math.min(100,Number(reading)))
+       return <div key={i}><div className="co-measure"><span>{title}</span>{detail&&<b>{detail}</b>}</div>
+        {reading!=null&&<div className="co-bar" aria-hidden><i style={{width:n+'%'}}/></div>}</div>
+      }
       if(kind==='stats')return <div key={i}><b>{title}</b>{detail&&<small>{detail}</small>}</div>
-      return <button key={i} aria-pressed={active} onClick={()=>kind==='checklist'?pick(active?picked.filter(k=>k!==id):[...picked,id]):single(id)}>
+      return <button type="button" key={i} aria-pressed={active} onClick={()=>kind==='checklist'?pick(active?picked.filter(k=>k!==i):[...picked,i]):single(i)}>
        {kind==='cards'&&look&&look!=='plain'&&<i className="co-poster"><ArtSurface look={look} variant={i}/></i>}
-       {kind==='checklist'&&<i>{active&&<Check size={12}/>}</i>}
+       {hasIcons&&<i className="co-row-mark" aria-hidden><CraftGlyph name={roleMarks[i]||(kind==='cards'?'grid':'list')} size={18} active={active}/></i>}
+       {kind==='checklist'&&<i>{active&&<Check size={13}/>}</i>}
+       {kind==='vote'&&<i className="co-radio" aria-hidden/>}
        <span>{title}{detail&&<small>{detail}</small>}</span>
-       {active&&kind!=='checklist'?<Check size={15}/>:kind==='list'?<ChevronRight size={14}/>:null}</button>
+       {kind==='choice'?<Check size={14} className="co-choice-check" aria-hidden/>:
+        active&&kind!=='checklist'&&kind!=='vote'?<Check size={16}/>:kind==='list'?<ChevronRight size={16}/>:null}</button>
     })}
     {kind==='search'&&value&&!items.some(s=>s.toLowerCase().includes(value.toLowerCase()))&&<small>검색 결과가 없어요.</small>}
    </div>}
   </div>
  }
- return <div className="co-block" data-kind={kind} inert={!live} style={css} onClick={e=>{if(live)e.stopPropagation()}}>{body()}</div>
+ return <div className="co-block" data-kind={kind} data-standard={standard||undefined}
+   data-no-shadow={style.shadow===false||undefined} inert={!live} style={css} onClick={e=>{if(live)e.stopPropagation()}}>{body()}</div>
 }
 
 function Artwork({items,label,p,live}:{items:string[];label:string;p:Project;live:boolean}){

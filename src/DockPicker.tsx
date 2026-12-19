@@ -1,6 +1,9 @@
 import {ChevronDown,Heart,House,Plus,Search,UserRound} from 'lucide-react'
 import type {Project,Commit} from './types'
-import {dockStyles,type Dock} from './composed/schema'
+import {IconPicker} from './composed/IconPicker'
+import {CraftGlyph} from './composed/CraftGlyph'
+import {visualCraft} from './composed/generate'
+import {crafts,type Craft,dockStyles,type Dock} from './composed/schema'
 import './dock-picker.css'
 
 const options:Record<Dock,string>={
@@ -43,6 +46,45 @@ function Thumbnail({dock}:{dock:Dock}){
    </g>
   })}
  </svg>
+}
+
+const familyNames:Record<Craft,string>={line:'가느다란 선',solid:'볼드',duo:'두 가지 톤',cut:'기하학'}
+export function CraftPicker({p,commit}:{p:Project;commit:Commit}){
+ const composed=p.composed
+ if(!composed)return null
+ const {design,index}=composed
+ const variant=design.variants[index],active=variant?.craft
+ if(!variant)return null
+ const suggested=visualCraft({...variant,craft:undefined})!
+ function change(next?:Craft){
+  if(active===next||!composed)return
+  const variants=design.variants.map((v,i)=>i===index?{...v,craft:next}:v)
+  commit({...p,composed:{...composed,design:{...design,variants}}},'아이콘과 요소 스타일 변경 · '+(next?familyNames[next]:'자동'))
+ }
+ const menu=composed.outline?.tabs||[]
+ const icons=menu.slice(0,3)
+ function changeIcon(target:string,name?:string){
+  if(!composed)return
+  const tabIcons={...variant.tabIcons}
+  if(name)tabIcons[target]=name
+  else delete tabIcons[target]
+  const variants=design.variants.map((v,i)=>i===index?{...v,tabIcons}:v)
+  commit({...p,composed:{...composed,design:{...design,variants}}},'메뉴 아이콘 변경 · '+target)
+ }
+ return <details className="ins-fold craft-picker">
+  <summary aria-label="아이콘과 요소">아이콘과 요소<small>{active?familyNames[active]:'자동 · '+familyNames[suggested]}</small><ChevronDown size={15}/></summary>
+  <div className="craft-picker-list" role="group" aria-label="아이콘과 요소 스타일">
+   <button type="button" className="craft-picker-auto" aria-pressed={!active} onClick={()=>change()}>자동<small>추천 스타일로 돌아가기</small></button>
+   {crafts.map(key=><button type="button" key={key} data-craft={key} aria-pressed={active===key} onClick={()=>change(key)}>
+    <span>{icons?.length?icons.map(t=><CraftGlyph key={t.target} name={variant.tabIcons?.[t.target]||t.icon} fixed={!!variant.tabIcons?.[t.target]} label={t.label} size={20}/>):['home','chat','bookmark'].map(name=><CraftGlyph key={name} name={name} size={20}/>)}</span>
+    {familyNames[key]}</button>)}
+  </div>
+  {menu.length>=2&&<div className="craft-links" data-craft={active||suggested}>
+   <p>{(variant.dock??variant.suggestedDock)==='underline'?'현재 메뉴는 글자만 보여요. 하단 메뉴 모양을 바꾸면 아이콘이 나타나요.':'메뉴별 아이콘 바꾸기'}</p>
+   {menu.map(t=><IconPicker key={t.target} label={t.label+' 아이콘'} hint={t.label} base={t.icon}
+    value={variant.tabIcons&&Object.hasOwn(variant.tabIcons,t.target)?variant.tabIcons[t.target]:undefined} choose={n=>changeIcon(t.target,n)}/>)}
+  </div>}
+ </details>
 }
 
 export function DockPicker({p,commit}:{p:Project;commit:Commit}){

@@ -168,7 +168,7 @@ export function outlineStyle(v?:Variant){
    return ['badge','mark','derive','icon','swatch'].includes(kind)?[]:[depth+kind]
   }).join(' ')
  }).join(' / ')
- return [v.title,v.bg,v.ink,v.accent,v.nav,'radius='+v.round,...(v.suggestedDock?['dock='+v.suggestedDock]:[]),outline.slice(0,155),v.reason.slice(0,64)].join(' ').slice(0,375)
+ return [v.title,v.bg,v.ink,v.accent,v.nav,'radius='+v.round,...(v.suggestedDock?['dock='+v.suggestedDock]:[]),...(v.craft||v.suggestedCraft?['craft='+(v.craft||v.suggestedCraft)]:[]),outline.slice(0,155),v.reason.slice(0,64)].join(' ').slice(0,375)
 }
 export function avoid(variants:Variant[],except=-1){
  return variants.filter((v,i)=>v&&i!==except).slice(-12).map(v=>outlineStyle(v).slice(0,275))

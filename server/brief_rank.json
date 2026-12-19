@@ -1,0 +1,158 @@
+{
+  "credit": "Contra Labs · Frontier Design Benchmark · CC BY 4.0",
+  "origin": "https://huggingface.co/datasets/contralabs/Frontier-Design-Benchmark",
+  "counts": {
+    "source_votes": 360,
+    "source_reviewers": 27,
+    "available_briefs": 12,
+    "votes": 120,
+    "sites": 80,
+    "sets": 20,
+    "briefs": 11,
+    "reviewers": 16
+  },
+  "accepted": false,
+  "metrics": {
+    "mean_by_brief": {
+      "ranker": 0.704545,
+      "equal": 0.733586,
+      "overall": 0.739899,
+      "train_majority": 0.625
+    },
+    "ranker_interval": [
+      0.588384,
+      0.80303
+    ],
+    "gain_intervals": {
+      "equal": [
+        -0.099747,
+        0.041667
+      ],
+      "overall": [
+        -0.107323,
+        0.04798
+      ],
+      "train_majority": [
+        -0.102273,
+        0.266414
+      ]
+    }
+  },
+  "guidance": [
+    "hierarchy",
+    "action",
+    "color"
+  ],
+  "by_brief": {
+    "hierarchy": {
+      "mean_gap": 16.5703,
+      "positive_groups": 10,
+      "adjusted_p": 0.026367,
+      "min_excluding_one": 15.1044
+    },
+    "type": {
+      "mean_gap": 4.9538,
+      "positive_groups": 6,
+      "adjusted_p": 0.355469,
+      "min_excluding_one": 2.9492
+    },
+    "color": {
+      "mean_gap": 12.9104,
+      "positive_groups": 9,
+      "adjusted_p": 0.03125,
+      "min_excluding_one": 10.8681
+    },
+    "composition": {
+      "mean_gap": 8.5658,
+      "positive_groups": 8,
+      "adjusted_p": 0.203125,
+      "min_excluding_one": 6.2965
+    },
+    "consistency": {
+      "mean_gap": 13.3081,
+      "positive_groups": 9,
+      "adjusted_p": 0.070312,
+      "min_excluding_one": 11.9722
+    },
+    "imagery": {
+      "mean_gap": 9.1919,
+      "positive_groups": 8,
+      "adjusted_p": 0.117188,
+      "min_excluding_one": 7.4028
+    },
+    "action": {
+      "mean_gap": 14.9937,
+      "positive_groups": 10,
+      "adjusted_p": 0.041016,
+      "min_excluding_one": 13.4722
+    },
+    "copy": {
+      "mean_gap": 9.3499,
+      "positive_groups": 8,
+      "adjusted_p": 0.203125,
+      "min_excluding_one": 6.1165
+    },
+    "accessibility": {
+      "mean_gap": 0.8769,
+      "positive_groups": 5,
+      "adjusted_p": 0.857422,
+      "min_excluding_one": -1.1192
+    }
+  },
+  "by_reviewer": {
+    "hierarchy": {
+      "mean_gap": 18.6703,
+      "positive_groups": 15,
+      "adjusted_p": 0.001099,
+      "min_excluding_one": 17.6011
+    },
+    "type": {
+      "mean_gap": 6.062,
+      "positive_groups": 11,
+      "adjusted_p": 0.085205,
+      "min_excluding_one": 4.7994
+    },
+    "color": {
+      "mean_gap": 13.9323,
+      "positive_groups": 14,
+      "adjusted_p": 0.001099,
+      "min_excluding_one": 12.3611
+    },
+    "composition": {
+      "mean_gap": 12.5005,
+      "positive_groups": 13,
+      "adjusted_p": 0.006592,
+      "min_excluding_one": 10.6483
+    },
+    "consistency": {
+      "mean_gap": 13.1771,
+      "positive_groups": 13,
+      "adjusted_p": 0.003662,
+      "min_excluding_one": 12.2778
+    },
+    "imagery": {
+      "mean_gap": 11.9661,
+      "positive_groups": 12,
+      "adjusted_p": 0.006104,
+      "min_excluding_one": 10.5417
+    },
+    "action": {
+      "mean_gap": 18.3594,
+      "positive_groups": 15,
+      "adjusted_p": 0.001923,
+      "min_excluding_one": 16.8056
+    },
+    "copy": {
+      "mean_gap": 8.8635,
+      "positive_groups": 13,
+      "adjusted_p": 0.026917,
+      "min_excluding_one": 6.6756
+    },
+    "accessibility": {
+      "mean_gap": 2.3354,
+      "positive_groups": 8,
+      "adjusted_p": 0.587341,
+      "min_excluding_one": 0.6389
+    }
+  }
+}

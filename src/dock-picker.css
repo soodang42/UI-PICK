@@ -1,19 +1,22 @@
-.ins-global .ins-fold.dock-picker{
+.ins-global .ins-fold:is(.dock-picker,.craft-picker){
  margin:0;border-top:0;border-bottom:var(--edge);padding:0 var(--pad) 0;
 }
-.ins-global .dock-picker>summary{min-height:52px;font-size:14px}
-.ins-global .dock-picker[open]>summary{margin:0}
-.dock-picker small{margin-left:auto;color:var(--muted);font-size:12px;font-weight:520}
-.dock-picker-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-bottom:16px}
-.dock-picker-list>button{
+.ins-global :is(.dock-picker,.craft-picker)>summary{min-height:52px;font-size:14px}
+.ins-global :is(.dock-picker,.craft-picker)[open]>summary{margin:0}
+:is(.dock-picker,.craft-picker) small{margin-left:auto;color:var(--muted);font-size:12px;font-weight:520}
+:is(.dock-picker-list,.craft-picker-list){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-bottom:16px}
+:is(.dock-picker-list,.craft-picker-list)>button{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
  min-width:0;min-height:44px;padding:6px 6px 9px;font-size:12px;font-weight:600;
  background:var(--bg);color:var(--text);border-radius:12px;border:1px solid var(--line);
 }
-.dock-picker-list>.dock-picker-auto{grid-column:1/-1;flex-direction:row;padding:8px 12px;font-size:13px}
-.dock-picker-list>button:hover{border-color:var(--blue)}
-.dock-picker-list>button[aria-pressed=true]{
+:is(.dock-picker-list,.craft-picker-list)>:is(.dock-picker-auto,.craft-picker-auto){grid-column:1/-1;flex-direction:row;padding:8px 12px;font-size:13px}
+:is(.dock-picker-list,.craft-picker-list)>button:hover{border-color:var(--blue)}
+:is(.dock-picker-list,.craft-picker-list)>button[aria-pressed=true]{
  color:var(--blue);background:var(--soft);box-shadow:inset 0 0 0 .5px var(--blue);border-color:var(--blue);
 }
-.dock-picker-list>button[aria-pressed=true] small{color:inherit}
+:is(.dock-picker-list,.craft-picker-list)>button[aria-pressed=true] small{color:inherit}
 .dock-picker-sample{display:block;width:100%;max-width:112px;height:35px}
+
+.craft-picker button[data-craft]{min-height:70px;--co-bg:var(--panel)}
+.craft-picker button[data-craft]>span{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-block:4px}

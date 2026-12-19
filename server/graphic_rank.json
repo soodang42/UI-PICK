@@ -1,0 +1,89 @@
+{
+  "source": "https://huggingface.co/datasets/purvanshi/TASTE",
+  "credit": "Lica, 2026 (MIT)",
+  "sha256": "e8719b3b5d4240de0466a6ff3d889d778f65ef179c5abc66859efd2c91797428",
+  "image_snapshot": "2199d9574d9780fe73ba3bf27ac369da2400c0109227c3b41b40a8547f170145",
+  "accepted": false,
+  "counts": {
+    "designs": 324,
+    "clusters": 80,
+    "rank_rows": 8060,
+    "clean_panels": 1995,
+    "excluded_panels": 10
+  },
+  "metrics": {
+    "color_harmony": {
+      "pairs": 480,
+      "groups": 80,
+      "majority": 0.47917,
+      "votes": 0.48583,
+      "log_loss": 0.70225,
+      "bootstrap": [
+        0.43125,
+        0.52708
+      ],
+      "accepted": false
+    },
+    "mood_and_color_tone": {
+      "pairs": 480,
+      "groups": 80,
+      "majority": 0.46042,
+      "votes": 0.48125,
+      "log_loss": 0.70438,
+      "bootstrap": [
+        0.40625,
+        0.51667
+      ],
+      "accepted": false
+    },
+    "preference": {
+      "pairs": 474,
+      "groups": 79,
+      "majority": 0.51055,
+      "votes": 0.50338,
+      "log_loss": 0.69955,
+      "bootstrap": [
+        0.45781,
+        0.5654
+      ],
+      "accepted": false
+    },
+    "typography": {
+      "pairs": 480,
+      "groups": 80,
+      "majority": 0.51458,
+      "votes": 0.51,
+      "log_loss": 0.69485,
+      "bootstrap": [
+        0.46042,
+        0.56875
+      ],
+      "accepted": false
+    },
+    "visual_hierarchy": {
+      "pairs": 480,
+      "groups": 80,
+      "majority": 0.54375,
+      "votes": 0.53458,
+      "log_loss": 0.69245,
+      "bootstrap": [
+        0.48958,
+        0.59583
+      ],
+      "accepted": false
+    },
+    "overall_exploratory": {
+      "pairs": 474,
+      "groups": 79,
+      "majority": 0.48945,
+      "votes": 0.48422,
+      "log_loss": 0.69842,
+      "bootstrap": [
+        0.43882,
+        0.54008
+      ],
+      "accepted": false
+    }
+  },
+  "cues": []
+}

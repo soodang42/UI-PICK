@@ -17,7 +17,7 @@ function validFrame(f:any):f is Frame{
  return !!f&&['focusX','focusY','area','toolsY','density'].every(k=>Number.isFinite(f[k])&&f[k]>=0&&f[k]<=1)
 }
 export type MenuTab={label:string;target:string;icon:string}
-export type HomePanel={role:string;eyebrow:string;detail:string;icon:string;action:string;tone:string;art:string[]}
+export type HomePanel={customIcon?:string;role:string;eyebrow:string;detail:string;icon:string;action:string;tone:string;art:string[]}
 export type Block={panel?:HomePanel;frame?:Frame;look?:Look;kind:Kind;label:string;items:string[];span:'full'|'half'}
 export type Journey={action:string;why:string;recovery:string;external:string}
 export type Page={name:string;blocks:Block[];journey?:Journey}
@@ -26,7 +26,9 @@ function validJourney(j:Journey){
 }
 export const dockStyles=['classic','focus','split','island','underline','ribbon','stack','segment'] as const
 export type Dock=typeof dockStyles[number]
-export type Variant={dock?:Dock;suggestedDock?:Dock;title:string;reason:string;bg:string;ink:string;accent:string;round:number;font:'sans'|'serif'|'mono';nav:'rail'|'tabs'|'bar';pages:Page[]}
+export const crafts=['line','solid','duo','cut'] as const
+export type Craft=typeof crafts[number]
+export type Variant={tabIcons?:Record<string,string>;craft?:Craft;suggestedCraft?:Craft;dock?:Dock;suggestedDock?:Dock;title:string;reason:string;bg:string;ink:string;accent:string;round:number;font:'sans'|'serif'|'mono';nav:'rail'|'tabs'|'bar';pages:Page[]}
 export type Design={name:string;variants:Variant[]}
 export type Plan={tabs?:MenuTab[];subjects?:{name:string;detail:string}[];name:string;directions:string[];bindings:string;screens:{name:string;goal:string}[]}
 export type Composition={design:Design;outline?:Plan;index:number;origin:'ai'|'local';model?:string;prompt?:string}
@@ -42,7 +44,7 @@ export function validArt(items:string[]){
  return layers.length>0&&items.length<=44&&layers.every(s=>text(s,220)&&/^(?:(?:none|#[0-9a-fA-F]{6})\|){2}[0-8]\|M[0-9 .MLCQZ,-]+$/.test(s))
 }
 export function validBlock(b:any):b is Block{
- return !!b&&(b.panel===undefined||b.panel&&['role','eyebrow','detail','icon','action','tone'].every(k=>typeof b.panel[k]==='string'&&b.panel[k].length<=200)&&Array.isArray(b.panel.art)&&(!b.panel.art.length||validArt(b.panel.art)))&&(b.frame===undefined||validFrame(b.frame))&&(b.look===undefined||Object.hasOwn(looks,b.look))&&typeof b.kind==='string'&&Object.hasOwn(pattern,b.kind)&&text(b.label,64)&&['full','half'].includes(b.span)
+ return !!b&&(b.panel===undefined||b.panel&&(b.panel.customIcon===undefined||text(b.panel.customIcon,24))&&['role','eyebrow','detail','icon','action','tone'].every(k=>typeof b.panel[k]==='string'&&b.panel[k].length<=200)&&Array.isArray(b.panel.art)&&(!b.panel.art.length||validArt(b.panel.art)))&&(b.frame===undefined||validFrame(b.frame))&&(b.look===undefined||Object.hasOwn(looks,b.look))&&typeof b.kind==='string'&&Object.hasOwn(pattern,b.kind)&&text(b.label,64)&&['full','half'].includes(b.span)
   &&Array.isArray(b.items)&&(b.kind==='illustration'?validArt(b.items):b.kind==='layout'?b.items.length>=2&&b.items.length<=44&&b.items.every((s:string)=>text(s,typeof s==='string'&&/^[0-6]\|(?:mark|save|log|derive)\|/.test(s)?600:220)&&/^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum|date|time|switch|set|reset|calc|meter|plot|icon|pad|stage|mark|derive|button|photo)\|[^|\n]*\|[^|\n]*$/.test(s)):b.items.length<=6&&b.items.every((s:unknown)=>text(s,90)))
   &&(b.kind!=='scene'||b.items.length>0&&b.items.every(validShape))
 }
@@ -50,6 +52,8 @@ export function validDesign(d:any,routes?:string[],count:number=3):d is Design{
  return count>=1&&!!d&&text(d.name,24)&&Array.isArray(d.variants)&&d.variants.length===count&&d.variants.every((v:Variant)=>{
   if(!v||!text(v.title,28)||!description(v.reason)||![v.bg,v.ink,v.accent].every(color)||!Number.isInteger(v.round)||v.round<0||v.round>36||
    !['sans','serif','mono'].includes(v.font)||!['rail','tabs','bar'].includes(v.nav)||!Array.isArray(v.pages)||!v.pages.length)return false
+  if(v.tabIcons!==undefined&&(!v.tabIcons||typeof v.tabIcons!=='object'||Array.isArray(v.tabIcons)||Object.keys(v.tabIcons).length>5||Object.entries(v.tabIcons).some(([label,name])=>!text(label,28)||!text(name,24))))return false
+  if([v.craft,v.suggestedCraft].some(c=>c!==undefined&&!crafts.includes(c)))return false
   if([v.dock,v.suggestedDock].some(d=>d!==undefined&&!dockStyles.includes(d)))return false
   const names=new Set(v.pages.map(s=>s?.name))
   const linked=(name:string)=>routes?routes.includes(name):names.has(name)

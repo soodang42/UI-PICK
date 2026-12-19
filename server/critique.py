@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 import re
 
+from . import designer
+
 REVIEW = json.loads(Path(__file__).with_suffix(".json").read_text(encoding="utf8"))["review"]
 COMPONENTS = {
     "button": ("주요 동작", r"버튼|신청|주문|시작|결제|추가|저장|작성|button|order|pay"),
@@ -116,6 +118,6 @@ def enrich(data,req):
         data["webLighting"]=art_direction(req)
     if req.tasteHints:
         data["taste"]=[TASTE[t] for t in dict.fromkeys(req.tasteHints)]
-    return ("\nreview는 디자인 비평에서 학습한 요소별 점검 기준이다. 제출 전 해당하는 부분의 "
+    return designer.advise(data,req) + ("\nreview는 디자인 비평에서 학습한 요소별 점검 기준이다. 제출 전 해당하는 부분의 "
             "위계·시각 언어를 직접 개선한다. webLighting은 높은 평점을 받은 웹의 명암과 구성 참고값이다. taste는 사용자가 선택으로 알려 준 약한 취향 단서다. "
             "이번 요청과 화면의 목적이 항상 우선이다. 단서를 그대로 문구로 쓰거나 시안마다 같은 구성을 반복하지 않는다.")

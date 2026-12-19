@@ -6,6 +6,7 @@ from typing import Annotated, Literal, get_args
 
 from pydantic import Field, ValidationError, model_validator
 
+from . import designer
 from .visual import profiles
 from .direction import frame_input, positions, PLAN as SPATIAL_PLAN, SPATIAL, render_guide
 from .palette import PALETTE_GUIDE, harmonize
@@ -255,7 +256,7 @@ FLOW = """
 2. 세 안 모두 필수 기능을 보존한다. 각 안의 pages는 실제 첫 사용부터 목표 완료, 재방문까지 사용자가 수행할 순서로 필요한 만큼만 구성한다. 한 장으로 충분하면 한 장만 만든다. 처음 준비가 꼭 필요하면 첫 화면에 준비 동작을 놓는다. 이후 재방문자는 주요 화면으로 곧장 이동할 수 있다. 단순 선형 절차가 아니라 필요한 분기와 복귀 버튼을 포함한다. 이동 버튼의 items[0]은 목적지 페이지 이름과 정확히 일치한다. 이동하지 않는 동작은 layout의 조작 요소를 사용해 실제 상태 변화를 보여준다.
 3. 모든 페이지에 journey를 먼저 작성한다. action은 사용자의 구체적인 행동, why는 이 시점에 필요한 이유, recovery는 막힐 때 대안 또는 빈 문자열, external은 기기·서버·계정·센서·외부 API 등 실제 출시 때 추가할 연동 또는 빈 문자열. 세 시안 모두 한국어로 짧게 쓴다. 각 행동은 반드시 실제 대응하는 조작으로 구성한다. 실제 외부 전송을 가장하지 않는다.
 개인용 카메라나 관찰·촬영 기능은 camera의 items를 ["나"]로 지정한다. 다자 참여가 필요한 경우만 가상 참여자를 추가한다.
-4. 다음 기능은 layout 안에서 자유롭게 결합한다. date 날짜, time 시각, switch 켜기/끄기(1 또는 0), set 버튼을 눌러 key에 value를 저장, reset 선택 입력 초기화(fields=a,b), calc 숫자 계산(fields=a,b op=add 또는 sub,mul,div,avg), meter 원형 진행계(key와 max), plot 미니 차트(fields=a,b,c), icon 아이콘(value=heart,star,moon,sun,leaf,book,calendar,clock,home,video,chat,location,box,scan,bell,chart,shield,music,bolt 중 하나).
+4. 다음 기능은 layout 안에서 자유롭게 결합한다. date 날짜, time 시각, switch 켜기/끄기(1 또는 0), set 버튼을 눌러 key에 value를 저장, reset 선택 입력 초기화(fields=a,b), calc 숫자 계산(fields=a,b op=add 또는 sub,mul,div,avg), meter 원형 진행계(key와 max), plot 미니 차트(fields=a,b,c), icon 아이콘(value=heart,star,moon,sun,leaf,book,calendar,clock,home,video,chat,location,box,scan,bell,chart,shield,music,bolt,compare,image,camera,timer,search,bag,settings,play,bookmark,edit,user,send,check 중 하나).
 5. 위치 지정, 두 변수 조정, 좌표 선택에는 pad를 쓰고 fields=x,y로 0~100 범위 두 변수에 연결한다. 숫자 임계 조건은 above=키:기준 또는 below=키:기준으로 초과·미만일 때만 표시한다. 모든 요소나 묶음에 when=변수명:값 을 추가하면 해당 값에서만 보인다. set과 switch로 대안, 상세 정보, 완료, 취소 상태를 연결한다. save에 required=변수명,변수명 으로 필수 입력을 지정한다. log에서 저장된 값을 다시 불러오거나 지울 수 있다. 같은 시안의 모든 페이지에서 같은 key를 쓰면 값을 공유한다. 계산 입력은 직접 입력한 키를 사용한다. 같은 항목을 수정 가능하게 연결하라. 화면이 읽기 전용 자료이면 조작을 억지로 만들지 않는다.
 6. 첫 화면마다 앱 주제에 맞는 확실한 시각적 중심을 다르게 잡는다. 숫자가 중요하면 큰 수치와 그래프, 콘텐츠가 중심이면 이미지·도형과 편집적 타이포그래피, 제어가 중심이면 상태를 보여주는 도구를 쓴다. 큰 여백과 작은 보조 정보, 일관된 포인트색, 접근 가능한 대비, 한국어 줄 길이와 손가락 터치 폭을 반영한다. 제목·배너·입력 양식의 반복을 피하고 배치와 정보 위계 자체를 다르게 설계한다. 시안마다 layout 총 60줄 내외로 분량을 조절한다.
 """
@@ -823,6 +824,9 @@ def parse(req, raw):
                 block["frame"] = {k: projected[k] for k in ("focusX", "focusY", "area", "toolsY", "density")}
         overview.arrange(picked["pages"][0]["blocks"], projected, component_priors(req.text))
         overview.distinguish_title(picked, req.avoid)
+    if req.homeFirst and req.showcase:
+        for variant in result["variants"]:
+            designer.refine(variant,req)
     if req.homeFirst and req.phase == "render":
         for variant in result["variants"]:
             for page in variant["pages"]:

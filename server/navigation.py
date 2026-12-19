@@ -7,13 +7,14 @@ from .home_plan import _normalized, _role, _SEPARATOR, _SINGLE, _SKIP_AFTER, _SK
 ICONS = (
     "home", "search", "compass", "camera", "bookmark", "user", "chat", "map",
     "calendar", "chart", "bag", "heart", "bell", "edit", "play", "clock",
-    "grid", "book", "settings", "music", "activity", "list", "wallet", "plus",
+    "grid", "book", "settings", "music", "activity", "list", "wallet", "plus", "compare", "image", "scan", "location", "video",
+    "box", "leaf", "moon", "star", "sun", "bolt", "shield", "check", "send", "timer",
 )
 
 NAV_HINT = """
 앱 또는 앱+웹은 반복 방문할 최상위 목적지를 서비스에 맞게 골라 tabs에 {label, target, icon} 목록으로 준다.
 홈을 맨 앞에 둔다. label은 한눈에 읽히는 짧은 메뉴명(한글 2~5자 권장), target은 screens의 정확한 화면 이름,
-icon은 허용된 키 하나다. 메뉴마다 다른 목적지를 지정한다. 보통 3~5개를 고르되 목적지가 부족하면 억지로 채우지 않는다.
+icon은 목적지를 가장 잘 설명하는 허용 키 하나다. 서로 다른 목적지에 같은 기호를 반복하지 않는다. 메뉴마다 다른 목적지를 지정한다. 보통 3~5개를 고르되 목적지가 부족하면 억지로 채우지 않는다.
 시작·소개·로그인·권한·상세·결과·완료 같은 경유지는 탭에서 제외하고 관련 기능에서 연결한다.
 홈의 goal에는 핵심 작업으로 바로 진입하는 동작과 다시 왔을 때 이어 볼 실제 내용, 각 탭과의 역할 차이를 담는다.
 다시 꺼내 볼 자료가 쌓이면 보관함에 해당하는 화면을, 개인의 최근 활동·선호·설정을 관리할 필요가 있으면
@@ -35,6 +36,9 @@ _DEEP = re.compile(
     r"splash|onboarding|login|signin|signup|permission|detail|result|success|confirmation|checkout|error"
 )
 _ICONS = (
+    ("비교|대조|compare", "compare", "비교"),
+    ("앨범|갤러리|사진첩|album|gallery", "image", "앨범"),
+    ("타이머|스톱워치|timer", "timer", "타이머"),
     ("촬영|스캔|카메라|capture|camera|scan", "camera", "촬영"),
     ("검색|찾기|search", "search", "검색"),
     ("탐색|둘러보|발견|추천|explore", "compass", "탐색"),

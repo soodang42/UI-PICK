@@ -3,7 +3,7 @@ import {elementProject,propertyLocked} from './edits/locks'
 import {AppNavigation} from './composed/AppNavigation'
 import {BuiltBlock} from './composed/Block'
 import {generated} from './composed/schema'
-import {compositionVars,selectedVariant} from './composed/generate'
+import {compositionVars,selectedVariant,visualCraft} from './composed/generate'
 import {isButton} from './triggers'
 import {ConceptTitle} from './concepts/Headers'
 import {isQuestBlock} from './quest/generate'
@@ -234,8 +234,8 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  return <div data-launch={launch||undefined} data-screen={screen.id} data-trial={trial} className={'ph-frame ph-'+mode+(scene?' ph-app':'')+(p.device==='Android'?' ph-android':'')} data-look={p.design.shape} data-night={p.design.dark}
    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion} data-plan-home={plannedHome===screen.id||undefined}
    data-concept={p.concept} data-oh={p.concept?undefined:homeLayout} data-open={open?'yes':undefined}
-   data-composed={selectedVariant(p)?.nav} style={{...style,...compositionVars(p,screen.elements.map(e=>e.block)),...(p.taste?{'--taste-gap':p.taste.spacing+'px'}:{})} as CSSProperties}>
-   {tabbed&&!launch&&<AppNavigation tabs={plannedTabs} current={screen.name} mode={mode} nav={variant?.nav||'bar'} dock={variant?.dock??variant?.suggestedDock} open={name=>{
+   data-composed={variant?.nav} data-craft={visualCraft(variant)} style={{...style,...compositionVars(p,screen.elements.map(e=>e.block)),...(p.taste?{'--taste-gap':p.taste.spacing+'px'}:{})} as CSSProperties}>
+   {tabbed&&!launch&&<AppNavigation tabs={plannedTabs} tabIcons={variant?.tabIcons} current={screen.name} mode={mode} nav={variant?.nav||'bar'} dock={variant?.dock??variant?.suggestedDock} open={name=>{
     const dest=p.screens.find(s=>s.name===name)
     if(dest)return live?openPage(dest.id):onPage?.(dest.id)
     if(live&&previewHome)setInfo(name+' 화면은 이 홈을 선택하면 함께 만들어요.')
