@@ -66,6 +66,9 @@
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;
   padding:11px var(--co-inset,12px) 20px;gap:var(--co-gap,10px);min-height:0;
 }
+.ph-frame[data-composed][data-launch]>.ph-scroll{align-content:safe center}
+.ph-frame[data-composed][data-launch] .free-col>.free-button:only-of-type{background:var(--co-accent);color:var(--co-on);min-height:48px;margin-top:10px;font-weight:700}
+.ph-frame[data-composed]>.co-nav>nav:has(>button:nth-child(4))>button{padding-inline:.4em;word-break:keep-all;overflow-wrap:anywhere}
 .ph-frame[data-composed]>.ph-scroll>*{grid-column:1/-1;min-width:0}
 .ph-frame[data-composed]>.ph-scroll>.ph-el{justify-self:center;align-self:start}
 /* Split only adjacent compact actions. A timer or a camera always has

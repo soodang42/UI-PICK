@@ -8,6 +8,9 @@ import {LayoutLog,calculate,series,type Entry} from './LayoutLog'
 import {FormField,isRating} from './FormField'
 import {recordBindings,localDate} from './recordBindings'
 import './records.css'
+import {Photo} from './Photo'
+import type {Frame} from './schema'
+import {arrange} from './arrange'
 import {Stage} from './Stage'
 import {surface,Relief} from './Relief'
 
@@ -66,9 +69,9 @@ function write(id:string,data:Data){
 const clamp=(v:string|undefined,min:number,max:number,fallback:number)=>v&&Number.isFinite(+v)?Math.min(max,Math.max(min,+v)):fallback
 const color=(v?:string)=>v&&/^#[0-9a-f]{6}$/i.test(v)?v:undefined
 const number=(x:string)=>Number.isFinite(+x)?+x:0
-type Props={navigate?:(name:string)=>void;library?:string[];items:string[];label:string;live:boolean;session:string}
-export function FreeLayout({library,items,label,live,session,navigate}:Props){
- const nodes=useMemo(()=>tree(items),[items])
+type Props={frame?:Frame;navigate?:(name:string)=>void;library?:string[];items:string[];label:string;live:boolean;session:string}
+export function FreeLayout({frame,library,items,label,live,session,navigate}:Props){
+ const nodes=useMemo(()=>arrange(tree(items),frame),[items,frame])
  const shared=useMemo(()=>library?tree(library):[],[library])
  const bindings=useMemo(()=>recordBindings(shared,nodes),[shared,nodes])
  const thumbnail=useMemo(()=>savedSurface(nodes),[nodes])
@@ -233,6 +236,14 @@ export function FreeLayout({library,items,label,live,session,navigate}:Props){
   const value=pair&&a==='read'?paired?.values.find(([name])=>name===field)?.[1]||'':metric?String(bindings.count(n,siblings,k,data.logs.get(k)||[])):a==='read'&&log?data.logs.get(log)?.[0]?.values.find(([name])=>name===k)?.[1]||'':
    read(k)||(!data.values.has(k)&&!derived.has(k)&&g('value')||'')
   if(!visible(n))return null
+  // A generated caption sometimes repeats an unbound provider readout.
+  // Omit only an entirely unbound caption pair, never an editable field.
+  if(a==='row'&&n.children.length===2&&n.children.some(c=>c.type==='badge'&&c.title&&n.children.some(x=>x.type==='read'&&x.title===c.title))&&n.children.some(c=>{
+   const key=c.attrs.get('key')
+   return c.type==='read'&&key&&!read(key)&&!controls.has(key)&&!derived.has(key)&&!c.attrs.has('value')&&!c.attrs.has('log')
+  }))return null
+  if(a==='read'&&!value&&!controls.has(k)&&!derived.has(k)&&!g('log')&&siblings.some(c=>c.type==='read'&&read(c.attrs.get('key')||'')))return null
+  if(a==='log'&&g('mode')==='compare'&&siblings.some(c=>c!==n&&c.type==='log'&&c.attrs.get('key')===k&&c.attrs.get('mode')!=='compare'))return null
   const fields=(attr='fields')=>(g(attr)||'').split(',').map(v=>v.trim()).filter(Boolean)
   const bg=color(g('bg')),end=color(g('end')),border=color(g('border'))
   const min=clamp(g('min'),-1e6,1e6,0),max=Math.max(min,clamp(g('max'),-1e6,1e6,100)),step=clamp(g('step'),.001,1e5,1)
@@ -253,7 +264,7 @@ export function FreeLayout({library,items,label,live,session,navigate}:Props){
   const control=['save','set','reset','button'].includes(a)
   const standalone=art&&siblings.some(n=>n.type==='stage')&&siblings.filter(n=>n.type==='save').length===1
   const form=control?(g('form')||(!bg&&a==='save'?(compact(siblings)?'pill':standalone?'dial':siblings.some(n=>n.type==='set')?'link':undefined):undefined)):undefined
-  const props={className:'free-node free-'+a,style:css,'data-form':form,'data-metric':metric||undefined,'data-panel':a==='col'&&!!bg&&o.has('pad')||undefined}
+  const props={className:'free-node free-'+a,'data-split':id===-2||undefined,style:css,'data-form':form,'data-metric':metric||undefined,'data-panel':a==='col'&&!!bg&&o.has('pad')||undefined}
   if(a==='col'&&g('align')==='right')css.alignItems='flex-end'
   if(a==='derive'||a==='mark')return null
   // Ranges already display their live value. Merge repeated numeric callouts
@@ -286,6 +297,7 @@ export function FreeLayout({library,items,label,live,session,navigate}:Props){
    return <div key={id} {...props}><Icon size={css.fontSize||22}/>{t}</div>
   }
   if(a==='button'){
+   if(!bg&&g('form')==='fill'){css.background='var(--co-accent)';css.color='var(--co-on)';css.minHeight=46}
    const target=g('target')
    return <button key={id} type="button" {...props} disabled={live&&(!navigate||!target||!!pair&&!paired)}
     onClick={()=>{
@@ -295,6 +307,10 @@ export function FreeLayout({library,items,label,live,session,navigate}:Props){
     }}>{t||target}</button>
   }
   if(a==='switch')return <button key={id} {...props} role="switch" aria-checked={value==='1'} onClick={()=>set(k,value==='1'?'0':'1')}>{t}<i/></button>
+  if(a==='photo'||a==='set'&&/^(camera|album|gallery)$/i.test(g('value')||'')&&/촬영|찍기|카메라|앨범|사진|camera|gallery/i.test(t))
+   return <Photo key={id} label={t||'사진 선택'} live={live} mode={g('value')||g('items')||t} frame={frame}
+    small={siblings.length>1&&siblings.some(s=>s!==n&&['photo','set'].includes(s.type))}
+    onSelect={()=>{if(g('key'))set(k,g('value')||'1')}}/>
   if(a==='set')return <button key={id} {...props} aria-pressed={read(k)===(g('value')||'1')} onClick={()=>set(k,g('delta')?String(+Math.min(max,Math.max(min,number(read(k))+number(g('delta')!))).toFixed(4)):g('value')||'1')}>{t}</button>
   if(a==='reset')return <button key={id} {...props} onClick={()=>{
    if(!live)return
@@ -464,5 +480,7 @@ export function FreeLayout({library,items,label,live,session,navigate}:Props){
   if(a==='read')return <div key={id} {...props}>{t}<b>{value||'—'}{unit||units.get(k)}</b></div>
   return <div key={id} {...props}>{t}{n.children.map(draw)}</div>
  }
- return <section className="free-space" data-art={art||undefined} data-records={collections.size>0||undefined} aria-label={label}>{nodes.map(draw)}{error&&<small role="status">{error}</small>}</section>
+ return <section className="free-space" data-spatial={frame?'learned':undefined}
+  style={frame?{'--sp-gap':Math.round(21-11*frame.density)+'px','--sp-width':(43+32*Math.sqrt(frame.area))+'%',
+    '--sp-side':frame.focusX<.4?'start':frame.focusX>.6?'end':'center'} as CSSProperties:undefined} data-art={art||undefined} data-records={collections.size>0||undefined} aria-label={label}>{nodes.map(draw)}{error&&<small role="status">{error}</small>}</section>
 }

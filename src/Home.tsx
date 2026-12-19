@@ -1,5 +1,6 @@
 import {useAttachments} from './intake/Attachments'
 import {ProjectTargets} from './intake/Targets'
+import {QuickBrief,quickQuestions} from './intake/QuickBrief'
 import {platforms,type OS,type BriefFile} from './intake/model'
 import {useRef,useState,useEffect} from 'react'
 import {CalendarCheck, Coffee, ArrowRight, Maximize2, ArrowUpRight, Upload, Pencil, Copy, RotateCcw, Trash2, Plus, Check, Clock3, ChevronRight, X} from 'lucide-react'
@@ -52,8 +53,28 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
   setSurface(target)
  }
  const pickIdea=(text:string)=>{setError(false);setIdea(text);input.current?.focus()}
- const submit=()=>{if(intake.busy)return;if(idea.trim()||files.length)start();else{setError(true);input.current?.focus()}}
+ const [questions,ask]=useState<ReturnType<typeof quickQuestions>>()
+ const pending=useRef<string|undefined>(undefined)
+ useEffect(()=>{
+  if(pending.current===idea){pending.current=undefined;start()}
+ },[idea,start])
+ const submit=()=>{
+  if(intake.busy)return
+  if(!idea.trim()&&!files.length){setError(true);input.current?.focus();return}
+  const missing=!offline&&!files.length&&quickQuestions(idea)
+  if(missing)ask(missing)
+  else start()
+ }
+ const confirmBrief=(details:string)=>{
+  ask(undefined)
+  if(!details)return start()
+  pending.current=idea.trimEnd()+'\n\n'+details
+  setIdea(pending.current)
+ }
  return <main className="home">
+  {questions&&<Dialog title="디자인 방향을 정해 볼까요?" width={540} close={()=>ask(undefined)}>
+   <QuickBrief idea={idea} ask={questions} finish={confirmBrief}/>
+  </Dialog>}
   <section className="home-hero">
    <div className="home-sky"/><div className="home-dots"/>
    <div className="home-inner">

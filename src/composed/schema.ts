@@ -12,7 +12,11 @@ export const looks={plain:'타이포그래피',horizon:'노을 호수',orbit:'�
 export type Look=keyof typeof looks
 export const buttonLooks:Record<Look,string>={plain:'fill',print:'link',orbit:'arrow',bloom:'pill',contour:'outline',horizon:'split'}
 export const buttons:Record<string,string>={fill:'채우기',link:'글자 링크',arrow:'둥근 화살표',pill:'작은 캡슐',outline:'윤곽선',split:'분할 버튼',dial:'원형 셔터'}
-export type Block={look?:Look;kind:Kind;label:string;items:string[];span:'full'|'half'}
+export type Frame={focusX:number;focusY:number;area:number;toolsY:number;density:number}
+function validFrame(f:any):f is Frame{
+ return !!f&&['focusX','focusY','area','toolsY','density'].every(k=>Number.isFinite(f[k])&&f[k]>=0&&f[k]<=1)
+}
+export type Block={frame?:Frame;look?:Look;kind:Kind;label:string;items:string[];span:'full'|'half'}
 export type Journey={action:string;why:string;recovery:string;external:string}
 export type Page={name:string;blocks:Block[];journey?:Journey}
 function validJourney(j:Journey){
@@ -20,7 +24,7 @@ function validJourney(j:Journey){
 }
 export type Variant={title:string;reason:string;bg:string;ink:string;accent:string;round:number;font:'sans'|'serif'|'mono';nav:'rail'|'tabs'|'bar';pages:Page[]}
 export type Design={name:string;variants:Variant[]}
-export type Plan={name:string;directions:string[];bindings:string;screens:{name:string;goal:string}[]}
+export type Plan={subjects?:{name:string;detail:string}[];name:string;directions:string[];bindings:string;screens:{name:string;goal:string}[]}
 export type Composition={design:Design;outline?:Plan;index:number;origin:'ai'|'local';model?:string;prompt?:string}
 const description=(v:unknown)=>typeof v==='string'&&!!v.trim()
 const text=(v:unknown,n:number)=>typeof v==='string'&&!!v.trim()&&[...v].length<=n
@@ -34,8 +38,8 @@ export function validArt(items:string[]){
  return layers.length>0&&items.length<=44&&layers.every(s=>text(s,220)&&/^(?:(?:none|#[0-9a-fA-F]{6})\|){2}[0-8]\|M[0-9 .MLCQZ,-]+$/.test(s))
 }
 export function validBlock(b:any):b is Block{
- return !!b&&(b.look===undefined||Object.hasOwn(looks,b.look))&&typeof b.kind==='string'&&Object.hasOwn(pattern,b.kind)&&text(b.label,64)&&['full','half'].includes(b.span)
-  &&Array.isArray(b.items)&&(b.kind==='illustration'?validArt(b.items):b.kind==='layout'?b.items.length>=2&&b.items.length<=44&&b.items.every((s:string)=>text(s,typeof s==='string'&&/^[0-6]\|mark\|/.test(s)?600:220)&&/^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum|date|time|switch|set|reset|calc|meter|plot|icon|pad|stage|mark|derive|button)\|[^|\n]*\|[^|\n]*$/.test(s)):b.items.length<=6&&b.items.every((s:unknown)=>text(s,90)))
+ return !!b&&(b.frame===undefined||validFrame(b.frame))&&(b.look===undefined||Object.hasOwn(looks,b.look))&&typeof b.kind==='string'&&Object.hasOwn(pattern,b.kind)&&text(b.label,64)&&['full','half'].includes(b.span)
+  &&Array.isArray(b.items)&&(b.kind==='illustration'?validArt(b.items):b.kind==='layout'?b.items.length>=2&&b.items.length<=44&&b.items.every((s:string)=>text(s,typeof s==='string'&&/^[0-6]\|(?:mark|save|log|derive)\|/.test(s)?600:220)&&/^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum|date|time|switch|set|reset|calc|meter|plot|icon|pad|stage|mark|derive|button|photo)\|[^|\n]*\|[^|\n]*$/.test(s)):b.items.length<=6&&b.items.every((s:unknown)=>text(s,90)))
   &&(b.kind!=='scene'||b.items.length>0&&b.items.every(validShape))
 }
 export function validDesign(d:any,routes?:string[],count:number=3):d is Design{
@@ -59,9 +63,12 @@ function validPlan(p:Plan,name:string){
 }
 export function validComposition(v:any):v is Composition{
  const count=v?.design?.variants?.length
- return !!v&&Number.isInteger(v.index)&&v.index>=0&&v.index<count&&count>=3&&['local','ai'].includes(v.origin)&&(v.model===undefined||text(v.model,100))&&
+ return !!v&&Number.isInteger(v.index)&&v.index>=0&&v.index<count&&['local','ai'].includes(v.origin)&&(v.model===undefined||text(v.model,100))&&
   (v.prompt===undefined||description(v.prompt))&&validDesign(v.design,undefined,count)&&
-  (v.outline===undefined||validPlan(v.outline,v.design.name))
+  (v.outline===undefined||validPlan(v.outline,v.design.name))&&
+  // A stopped independent run may have fewer designs, but never fewer screens.
+  (count>=3||v.origin==='ai'&&!!v.prompt&&!!v.outline&&v.design.variants.every((variant:Variant)=>
+   variant.pages.length===v.outline.screens.length&&variant.pages.every((page,i)=>page.name===v.outline.screens[i].name)))
 }
 export function generated(el?:{block?:Block;type:string}){
  return el?.block&&el.type===pattern[el.block.kind]?el.block:undefined

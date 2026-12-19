@@ -132,6 +132,8 @@ def _columns(line):
 
 
 def _mark_declaration(kind, attrs):
+    attrs = re.sub(r"(?<!\S)shape=path=(?=\s+d=)", "shape=path", attrs)
+    attrs = re.sub(r"^shape=text\s+([^=:|\n]{1,60}?)\s+(?=[a-z]+=)", r"shape=text text=\1 ", attrs)
     # Some responses use the primitive as the row's kind instead of a shape
     # attribute. Inside a stage the meaning is unambiguous.
     # In a repeated mark, a second mapped offset may omit its axis name.
@@ -160,13 +162,50 @@ def _mark_declaration(kind, attrs):
     return attrs if len(attrs) <= _MAX_LINE else None
 
 
+def _controls(items):
+    """Expand unambiguous compound controls before the regular grammar checks."""
+    for line in items:
+        parts = line.split("|", 3)
+        if len(parts) != 4 or not _eligible(line) or not re.fullmatch("[0-6]", parts[0]):
+            yield line
+            continue
+        depth, kind, title, props = parts
+        if kind == "when" and int(depth) < 6:
+            match = re.fullmatch(r"key=([a-zA-Z]\w*) value=([^:=| ]{1,50})", props)
+            if match:
+                key, value = match.groups()
+                yield f"{depth}|col|{title}|when={key}:{value}"
+                continue
+        if kind == "list" and props.startswith("items="):
+            rows = [s.strip() for s in props[6:].split(",")]
+            if 1 <= len(rows) <= 8 and all(re.fullmatch(r"[^|=]{1,80}(?:\|[^|=]{1,80})?", s) for s in rows):
+                if title:
+                    yield f"{depth}|text|{title}|weight=700"
+                for row in rows:
+                    yield f"{depth}|text|{row.replace('|', '  ·  ')}|edge=top pad=8"
+                continue
+        if kind in ("choice", "pick", "check") and int(depth) < 6:
+            options = re.fullmatch(r"key=([a-zA-Z]\w*) items=([^|=]+)", props)
+            if options:
+                key, choices = options.groups()
+                labels = [s.strip() for s in choices.split(",")]
+                if 2 <= len(labels) <= 8 and all(0 < len(s) <= 36 for s in labels):
+                    if title:
+                        yield f"{depth}|text|{title}|weight=700"
+                    yield f"{depth}|row||gap=6"
+                    for option in labels:
+                        yield f"{int(depth)+1}|pick|{option}|key={key} value={option}"
+                    continue
+        yield line
+
+
 def normalize_layout(items: list[str]) -> list[str]:
     """A stage can own only marks. Keep nested captions as adjacent siblings."""
     result = []
     stage = None
     captions = []
     promoted = None
-    for line in items:
+    for line in _controls(items):
         parts = _columns(line) if _eligible(line) else []
         if len(parts) != 4 or not re.fullmatch("[0-6]", parts[0]):
             stage = promoted = None

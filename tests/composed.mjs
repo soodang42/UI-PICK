@@ -34,6 +34,11 @@ try{
    if(!r.url().startsWith(origin+'/'))errors.push(r.url().slice(0,60))
    if(r.url()===origin+'/api/compose')calls.push(r.postDataJSON())
   })
+  // Exercise backward compatibility with servers providing full three-way drafts.
+  await page.route(origin+'/api/status',async route=>{
+   const response=await route.fetch()
+   await route.fulfill({response,json:{...await response.json(),homeFirst:false}})
+  })
   await page.goto(origin)
   const brief='친구랑 캠을 키고 공부하는 열품타 같은 '+(surface==='web'?'웹':surface==='app'?'앱':'앱과 웹')+'을 만들고 싶어'
   await q('.ip-write textarea').fill(brief)
@@ -44,6 +49,9 @@ try{
   await snap('confirm')
   assert.equal(calls.length,1)
   assert.doesNotMatch(await q('.co-plan').innerText(),/비용|예산|약 [0-9.]+원/)
+  // This transport returns a joint three-way design. The independent transport
+  // and its recovery path have dedicated end-to-end suites.
+  await page.getByRole('checkbox',{name:'세 시안을 각각 설계'}).uncheck()
   await btn('전체 화면 만들기').click()
   await q('.co-gallery .cg-grid').waitFor()
   assert.equal(calls.length,detailed?2:1)

@@ -2,12 +2,13 @@ import {useEffect,useRef,useState} from 'react'
 import {ArrowDown,Layers,LoaderCircle,Plus,Minus} from 'lucide-react'
 import type {Project} from '../types'
 import {validDesign,type Composition,type Variant} from './schema'
-import {avoid,opening,outlineStyle} from './distinct'
+import {recovery,recoveryLabel,type Attempt} from './recovery'
+import {avoid,overlap,outlineStyle} from './distinct'
 import './explore.css'
 
-type Status={available:boolean;token:string;detail_max_krw:number;remaining_krw:number;explore:boolean;model:string}
+type Status={adaptive?:boolean;available:boolean;token:string;detail_max_krw:number;remaining_krw:number;explore:boolean;model:string}
 type Pending={until:number;partial?:Variant;batch:number;first:number;skip:string[]}
-type Props={initialExtra?:number;draft:Composition;project:Project;append:(v:Variant)=>void;hide:boolean}
+type Props={initialExtra?:number;draft:Composition;project:Project;append:(v:Variant)=>void;hide:boolean;homeOnly?:boolean;stopSignal?:AbortSignal}
 const local={mode:'same-origin',cache:'no-store',redirect:'error'} as const
 const errors:Record<string,string>={
  budget:'남은 사용량이 부족해요. 완성된 시안은 계속 둘러볼 수 있어요.',
@@ -18,7 +19,7 @@ const errors:Record<string,string>={
  schema:'새 시안의 구성을 확인할 수 없어요. 기존 시안은 그대로예요.',
  repeat:'앞선 시안과 구성이 겹쳐 추가하지 않았어요. 이어서 제작하면 다른 구성을 요청해요.'
 }
-export function Explore({initialExtra=0,draft,project,append,hide}:Props){
+export function Explore({initialExtra=0,draft,project,append,hide,homeOnly=false,stopSignal}:Props){
  const plan=draft.outline
  const variants=draft.design.variants
  const [status,connect]=useState<Status>()
@@ -33,35 +34,39 @@ export function Explore({initialExtra=0,draft,project,append,hide}:Props){
  const ctrl=useRef<AbortController|undefined>(undefined)
  const available=location.protocol!=='file:'&&draft.origin==='ai'&&!!draft.prompt&&!!plan
  useEffect(()=>{
-  if(!available)return
+  if(!available||stopSignal?.aborted)return
   const ctl=new AbortController()
+  const cancel=()=>{ctl.abort();ctrl.current?.abort()}
+  stopSignal?.addEventListener('abort',cancel)
   fetch('/api/status',{...local,signal:ctl.signal}).then(r=>r.ok?r.json():undefined).then(s=>{
    if(s?.explore&&s.token&&s.detail_max_krw>0)connect(s)
   }).catch(()=>{})
-  return ()=>{ctl.abort();ctrl.current?.abort()}
- },[available])
+  return ()=>{stopSignal?.removeEventListener('abort',cancel);cancel()}
+ },[available,stopSignal])
  useEffect(()=>{
   if(!available||!status||!initialExtra||started.current)return
   started.current=true
   void request()
  },[status,available])
  if(!available||!plan||!status)return null
- const total=plan.screens.length
+ const total=homeOnly?1:plan.screens.length
  const pending=job?job.until-variants.length:Number(count)
- const batch=job?.batch||3
+ const batch=homeOnly?1:job?.batch||3
  const calls=(pending-1)*Math.ceil(total/batch)+Math.ceil((total-(job?.partial?.pages.length||0))/batch)
  const valid=Number.isSafeInteger(pending)&&pending>0
  const possible=valid&&status.available&&status.remaining_krw>=calls*status.detail_max_krw
  async function request(){
-  if(!possible||ctrl.current||!plan||!status)return
+  if(!possible||ctrl.current||!plan||!status||stopSignal?.aborted)return
   const ctl=ctrl.current=new AbortController()
   const all=variants.slice()
   let task=job||{until:all.length+pending,batch,first:all.length,skip:[]} as Pending
   let timeout:ReturnType<typeof setTimeout>|undefined
   const names=plan.screens.map(s=>s.name)
+  // Keep the outline intact so buttons linking to future screens can be validated.
+  const start=homeOnly?Math.max(0,names.indexOf('홈')):0
   working(true);report('');stage(task)
   try{
-   // The same-origin server checks its own ceiling for every batch. No auto retry.
+   // The same-origin server checks its own ceiling for every batch.
    const connection=await fetch('/api/status',{...local,signal:ctl.signal})
    if(!connection.ok)throw Error('session')
    const state:Status=await connection.json()
@@ -69,35 +74,43 @@ export function Explore({initialExtra=0,draft,project,append,hide}:Props){
    connect(state)
    let remaining=state.remaining_krw
    if(!state.available||remaining<calls*state.detail_max_krw)throw Error('budget')
+   let attempt:Attempt|undefined
    while(all.length<task.until){
+    if(ctl.signal.aborted||stopSignal?.aborted)return
     const offset=task.partial?.pages.length||0,end=Math.min(offset+task.batch,total)
-    progress((all.length+1)+'번째 시안 · '+(offset+1)+(end>offset+1?'–'+end:'')+' / '+total+' 화면')
+    progress(recoveryLabel(attempt)+(all.length+1)+(homeOnly?'번째 홈 시안 제작 중':'번째 시안 · '+(offset+1)+(end>offset+1?'–'+end:'')+' / '+total+' 화면'))
     if(remaining<state.detail_max_krw)throw Error('budget')
     timeout=setTimeout(()=>ctl.abort(),198000)
     const response=await fetch('/api/compose',{...local,method:'POST',signal:ctl.signal,
      headers:{'X-UI-Pick':state.token,'Content-Type':'application/json'},
      body:JSON.stringify({project_id:project.id,text:draft.prompt,consent:true,surface:project.surface||'app',
-      phase:'render',detailed:true,outline:plan,direction:all.length%3,offset,batch:task.batch,
-      explore:true,avoid:[...avoid(all),...task.skip].slice(-12),continuity:outlineStyle(task.partial)})})
+      phase:'render',detailed:true,outline:plan,direction:all.length%3,offset:start+offset,batch:task.batch,
+      ...(homeOnly?{homeFirst:true}:{}),
+      ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{}),
+      ...(homeOnly||state.adaptive?{adaptive:true}:{}),explore:true,avoid:[...avoid(all),...task.skip].slice(-12),continuity:outlineStyle(task.partial)})})
     const data=response.status===413?{error:'size'}:await response.json()
     clearTimeout(timeout)
     if(ctl.signal.aborted)throw Error('timeout')
     remaining=Number.isFinite(data.remaining_krw)?data.remaining_krw:Math.max(0,remaining-state.detail_max_krw)
     connect({...state,remaining_krw:remaining})
-    if(!response.ok||data.source!=='ai'||data.mode!=='ai'){
-     if(data.error==='output_limit')stage({...task,batch:1})
-     throw Error(data.error||'schema')
+    const ok=response.ok&&data.source==='ai'&&data.mode==='ai'
+    const next:Variant|undefined=ok&&validDesign(data.design,names,1)?data.design.variants[0]:undefined
+    const failure=!ok?data.error||'schema':!next?'schema':
+     next.pages.length!==end-offset||next.pages.some((p,i)=>p.name!==names[start+i+offset])?'missing_flow':
+     !offset&&all.some(v=>overlap(v,next))?'repeat':''
+    if(failure||!next){
+     if(next&&failure==='repeat')task={...task,skip:[...task.skip,outlineStyle(next).slice(0,275)].slice(-2)}
+     const retry=recovery(homeOnly||state.adaptive,failure,attempt)
+     if(retry||failure==='output_limit')task={...task,batch:1}
+     stage(task)
+     if(!retry)throw Error(failure)
+     if(remaining<state.detail_max_krw*(total-offset+(task.until-all.length-1)*total))throw Error('budget')
+     attempt=retry;continue
     }
-    if(!validDesign(data.design,names,1))throw Error('schema')
-    const next:Variant=data.design.variants[0]
-    if(next.pages.length!==end-offset||next.pages.some((p,i)=>p.name!==names[i+offset]))throw Error('schema')
-    if(!offset&&all.some(v=>opening(v)===opening(next))){
-     stage({...task,skip:[...task.skip,outlineStyle(next).slice(0,275)].slice(-2)})
-     throw Error('repeat')
-    }
+    attempt=undefined
     const partial:Variant=task.partial?{...task.partial,pages:[...task.partial.pages,...next.pages]}:next
     if(end===total){
-     if(!validDesign({name:plan.name,variants:[partial]},undefined,1))throw Error('schema')
+     if(!validDesign({name:plan.name,variants:[partial]},homeOnly?names:undefined,1))throw Error('schema')
      all.push(partial)
      append(partial)
      mark(task.first)
@@ -107,6 +120,7 @@ export function Explore({initialExtra=0,draft,project,append,hide}:Props){
    }
    stage(undefined);expand(false)
   }catch(error){
+   if(stopSignal?.aborted)return
    const code=ctl.signal.aborted?'timeout':error instanceof Error?error.message:''
    report(errors[code]||'제작이 중단됐어요. 완성된 시안은 그대로 두고 다시 시도할 수 있어요.')
   }finally{
@@ -120,12 +134,12 @@ export function Explore({initialExtra=0,draft,project,append,hide}:Props){
   {!expanded?<div className="co-add-row">
    {jump!=null&&<button className="btn" onClick={e=>e.currentTarget.closest('.cg')?.querySelectorAll('article.cg-option')[jump]?.scrollIntoView({block:'start'})}>
     <ArrowDown size={15}/>새 시안 보기</button>}
-   <button className="btn co-add" onClick={()=>expand(true)}><Layers size={16}/>다른 시안 더 만들기</button>
+   <button className="btn co-add" onClick={()=>expand(true)}><Layers size={16}/>{homeOnly?'홈 시안 더 만들기':'다른 시안 더 만들기'}</button>
   </div>:<section className="co-more">
    {busy?<><span role="status"><LoaderCircle size={16}/>{info}</span><button className="btn" onClick={stop}>멈추기</button></>:
     <>
      <div><b>{job?'남은 시안 '+pending+'개':'몇 개 더 볼까요?'}</b>
-      <p>기존 요청과 화면 기획, 앞선 시안의 구성 요약을 AI에 보내요. 시안마다 따로 설계해요.</p></div>
+      <p>기존 요청과 화면 기획, 앞선 시안의 구성 요약을 AI에 보내요. {homeOnly?'홈 화면만 추가로 만들어요.':'시안마다 따로 설계해요.'}</p></div>
      {!job&&<div className="co-number">
       <button aria-label="시안 수 줄이기" disabled={pending<=1} onClick={()=>setCount(String(Math.max(1,pending-1)))}><Minus size={14}/></button>
       <input type="number" aria-label="추가 시안 수" min="1" step="1" value={count} onChange={e=>setCount(e.target.value)}/>

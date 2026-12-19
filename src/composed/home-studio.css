@@ -1,0 +1,7 @@
+.home-studio .co-plan ol{max-height:min(37vh,360px)}
+.home-studio .co-plan li[data-feature] b{color:var(--blue)}
+.home-studio .co-plan li b{display:flex;align-items:center;gap:8px}
+.home-studio li em{font-size:11px;font-style:normal;border-radius:7px;padding:3px 7px;background:var(--soft)}
+.home-studio .co-plan li b svg{color:var(--blue)}
+.home-studio .co-wait progress{width:min(78%,360px)}
+.home-studio .co-wait .btn{margin-top:14px}

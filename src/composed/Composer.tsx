@@ -4,13 +4,15 @@ import {Dialog} from '../Home'
 import {originalText,requestSizeMessage} from '../intake/model'
 import {projectClosed,recommendationRequested} from '../ai/session'
 import type {Project} from '../types'
-import {validDesign,type Composition,type Design,type Plan} from './schema'
+import {validComposition,validDesign,type Composition,type Design,type Plan} from './schema'
 import {localComposition} from './local'
 import {Choices} from './Choices'
+import {HomeStudio} from './HomeStudio'
 
-import {opening,avoid,outlineStyle} from './distinct'
+import {recovery,recoveryLabel,type Attempt} from './recovery'
+import {overlap,avoid,outlineStyle} from './distinct'
 type Work={plan:Plan;offset:number;design?:Design;cost:number;batch:number;independent?:boolean}
-type Status={explore?:boolean;staged?:boolean;independent?:boolean;available:boolean;token:string;model:string;compose:boolean;compose_max_krw:number;detail_max_krw?:number;remaining_krw:number}
+type Status={homeFirst?:boolean;adaptive?:boolean;explore?:boolean;staged?:boolean;independent?:boolean;available:boolean;token:string;model:string;compose:boolean;compose_max_krw:number;detail_max_krw?:number;remaining_krw:number}
 // A direction may require smaller batches after a provider output limit. Keep
 // all successful pages and resume the first direction with the fewest pages.
 function progressFor(work:Work){
@@ -21,12 +23,12 @@ function progressFor(work:Work){
 }
 const messages:Record<string,string>={
  size:requestSizeMessage,
- missing_flow:'AI가 화면별 사용 순서를 완성하지 못했어요. 필요한 행동을 조금 더 구체적으로 적어 주세요.',
- missing_layout:'AI가 요청한 세부 구성을 완성하지 못했어요. 요청을 더 구체적으로 적어 주세요.',
+ missing_flow:'AI가 화면별 사용 순서를 완성하지 못했어요. 작성한 내용은 그대로 남아 있어요.',
+ missing_layout:'AI가 요청한 세부 구성을 완성하지 못했어요. 기존 요청으로 다시 시도할 수 있어요.',
  budget:'지금은 AI 제작을 이용할 수 없어요. 잠시 후 다시 시도해 주세요.',missing_key:'서버에 AI 키가 연결되지 않았어요.',quota:'AI 사용 한도에 도달했어요.',
  auth:'AI 키 설정을 확인해 주세요.',timeout:'응답을 기다리다 시간이 초과됐어요.',network:'AI 서버와 연결할 수 없어요.',
  invalid_input:'개인정보나 코드가 포함됐는지 확인하고, 공개할 수 있는 문장만 선택해 주세요.',
- output_limit:'시안이 길어져 끝까지 받지 못했어요. 핵심 기능을 먼저 적어 다시 시도해 주세요.',
+ output_limit:'시안이 길어져 끝까지 받지 못했어요. 입력한 내용은 유지했어요. 같은 화면부터 다시 만들 수 있어요.',
  missing_camera:'생성된 시안에 요청한 카메라가 빠졌어요.',excluded_camera:'제외한 카메라가 시안에 포함됐어요.',
  target:'버튼과 화면이 올바르게 연결되지 않았어요.',repeat:'배치가 겹치는 시안이 있어요. 처음부터 다시 만들 때는 ‘세 시안을 각각 설계’를 선택해 보세요.',
  session:'서버가 다시 시작됐어요. 창을 닫고 다시 열어 주세요.',
@@ -49,6 +51,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
  const detailed=deep&&status?.detail_max_krw!=null
  const ceiling=detailed?status!.detail_max_krw!:status?.compose_max_krw??0
  const [issue,report]=useState('')
+ const [viewingFinished,viewFinished]=useState(false)
  const [elapsed,count]=useState(0)
  const [result,show]=useState<{draft:Composition;note?:string}|undefined>(initial?{draft:initial,note:'저장된 결과'}:undefined)
  const controller=useRef<AbortController|undefined>(undefined)
@@ -90,18 +93,32 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
   let current=job
   let cost=job?.cost||0,remaining=status.remaining_krw
   const staged=detailed&&status.staged
+  let attempt:Attempt|undefined
+  function repair(code:string,skip?:string){
+   if(!current)return false
+   const next=recovery(status?.adaptive,code,attempt,skip)
+   if(!next)return false
+   const narrower={...current,cost,batch:1}
+   if(remaining<ceiling*progressFor(narrower).rounds){stage(narrower);return false}
+   current=narrower;stage(current);attempt=next
+   return true
+  }
   try{
    do{
     const offset=current?.offset||0,plan=current?.plan
     const direction=current?.independent?progressFor(current).direction:undefined
     const label=direction===undefined?'3안':(direction+1)+'번째 시안'
     const total=plan?.screens.length||0,batch=current?.batch||3,end=Math.min(total,offset+batch)
-    describe(!staged?'시안 설계 중':plan?(offset+1)+'–'+end+' / '+total+' 화면 · '+label+' 제작 중':'필요한 기능과 화면 순서를 정하고 있어요')
+    describe(!staged?'시안 설계 중':plan?recoveryLabel(attempt)+(offset+1)+'–'+end+' / '+total+' 화면 · '+label+' 제작 중':'필요한 기능과 화면 순서를 정하고 있어요')
     timeout=setTimeout(()=>ctl.abort(),detailed?198000:59000)
     const response=await fetch('/api/compose',{...requests,method:'POST',signal:ctl.signal,
      headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
      body:JSON.stringify({text:excerpt,project_id:p.id,surface,consent:true,...(detailed?{detailed:true}:{}),
-      ...(staged?plan?{phase:'render',outline:plan,offset,batch,direction,...(status.explore&&direction!==undefined&&current?.design?{avoid:avoid(current.design.variants,direction),continuity:outlineStyle(current.design.variants[direction])}:{})}:{phase:'plan'}:{})})})
+      ...(staged?plan?{phase:'render',outline:plan,offset,batch,direction,...(status.adaptive?{adaptive:true}:{}),
+       ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{}),
+       ...(status.explore&&direction!==undefined&&current?.design?{
+        avoid:[...avoid(current.design.variants,direction),...(attempt?.avoid?[attempt.avoid]:[])].slice(-12),
+        continuity:outlineStyle(current.design.variants[direction])}:{})}:{phase:'plan',...(status.homeFirst?{homeFirst:true}:{})}:{})})})
     const data=response.status===413?{error:'size'}:await response.json()
     clearTimeout(timeout)
     if(ctl.signal.aborted)return
@@ -110,6 +127,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
     cost+=Number(data.cost_krw)||0
     if(current)stage({...current,cost})
     if(!response.ok||data.mode!=='ai'||data.source!=='ai'||!data.design){
+     if(repair(data.error))continue
      if(current&&data.error==='output_limit'&&batch>1)stage({...current,cost,batch:1})
      report(serverMessage(data.error||'schema'));return
     }
@@ -120,16 +138,20 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
      stage({plan:data.design,offset:0,batch:3,cost,independent});return
     }
     const part=data.design
-    if(!validDesign(part,plan?.screens.map(s=>s.name),direction===undefined?3:1)){report(serverMessage('schema'));return}
+    if(!validDesign(part,plan?.screens.map(s=>s.name),direction===undefined?3:1)){if(repair('schema'))continue;report(serverMessage('schema'));return}
     let design:Design=part
     if(plan){
-     if(part.variants.some(v=>v.pages.length!==end-offset||v.pages.some((x,i)=>x.name!==plan.screens[offset+i].name))){report(serverMessage('missing_flow'));return}
+     if(part.variants.some(v=>v.pages.length!==end-offset||v.pages.some((x,i)=>x.name!==plan.screens[offset+i].name))){if(repair('missing_flow'))continue;report(serverMessage('missing_flow'));return}
      const variants=current?.design?.variants.slice()||[]
+     const repeated=!offset&&part.variants.find((v,i)=>direction!==undefined?
+      variants.some(old=>overlap(old,v)):status.adaptive&&part.variants.slice(0,i).some(old=>overlap(old,v)))
+     if(repeated){
+      if(repair('repeat',outlineStyle(repeated)))continue
+      report((direction===undefined?'일부':(direction+1)+'번째')+' 시안의 첫 화면 구성이 앞 시안과 같아요. 이 시안부터 다시 시도해 주세요.');return
+     }
+     attempt=undefined
      for(const [i,variant] of part.variants.entries()){
       const slot=direction??i,previous=variants[slot]
-      if(direction!==undefined&&!offset&&variants.some(v=>opening(v)===opening(variant))){
-       report((direction+1)+'번째 시안의 첫 화면 구성이 앞 시안과 같아요. 이 시안부터 다시 시도해 주세요.');return
-      }
       variants[slot]=previous?{...previous,pages:[...previous.pages,...variant.pages]}:variant
      }
      design={name:plan.name,variants}
@@ -150,7 +172,16 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
   finally{clearTimeout(timeout);controller.current=undefined;busy(false)}
  }
  const textForLocal=brief===originalText(p)?p.idea:excerpt||p.idea
+ if(job&&status?.homeFirst)return <HomeStudio project={p} plan={job.plan} brief={excerpt} close={leave}
+  revise={()=>{stage(undefined);report('');amountTo(3)}} apply={apply} status={status} message={serverMessage}/>
  if(result)return <Choices p={p} draft={result.draft} initialExtra={amount-3} note={result.note} close={leave} revise={()=>{report('');show(undefined)}} apply={apply}/>
+ // Keep the checkpoint, including any unfinished pages, separate from the gallery.
+ const finished=job?.independent&&job.design&&issue&&!working?{
+  design:{...job.design,variants:job.design.variants.filter(v=>v.pages.length===job.plan.screens.length)},
+  index:0,origin:'ai' as const,model:status?.model,prompt:excerpt,outline:job.plan
+ }:undefined
+ const completed=finished&&validComposition(finished)?finished:undefined
+ if(viewingFinished&&completed)return <Choices p={p} draft={completed} partial note="완성된 시안만 표시 중" close={()=>viewFinished(false)} apply={apply}/>
  const canPay=!!status?.available&&ceiling*rounds<=status.remaining_krw
  if(auto&&!started.current&&!initial&&(status===undefined||status?.available&&status.staged&&detailed&&ceiling<=status.remaining_krw&&!!excerpt))return <Dialog title="화면 기획을 준비하고 있어요" width={500} close={leave}><div className="co-wait"><LoaderCircle size={28}/></div></Dialog>
  return <Dialog title={working?'AI가 시안을 설계하고 있어요':job?'이 화면들로 만들까요?':'디자인 요청 확인'} width={605} close={leave}>
@@ -173,8 +204,10 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
      </label>}
      {job.independent&&checkpoint?.done?<small>총 {checkpoint.max}개 중 {checkpoint.done}개 완성 · {checkpoint.direction+1}번째 시안부터 이어서 만들어요.</small>:
       <small>{amount>3?'먼저 3개를 보여주고 나머지 '+(amount-3)+'개를 하나씩 이어서 만들어요.':'먼저 3개를 만들어요. 완성된 시안을 보고 더 요청할 수 있어요.'}</small>}
+     {status?.adaptive&&<small>응답이 끊기거나 구성이 겹치면 해당 부분만 최대 두 번 다시 요청해요.</small>}
      {issue&&<p role="alert">{issue}</p>}
      {!canPay&&issue!==serverMessage('budget')&&<p role="alert">{serverMessage('budget')}</p>}
+     {completed&&<button className="btn" onClick={()=>viewFinished(true)}>완성된 {completed.design.variants.length}개 먼저 보기</button>}
      <footer><button className="btn" onClick={()=>{stage(undefined);report('');amountTo(3)}}>요청 다시 쓰기</button>
       <button className="btn primary" disabled={!canPay} onClick={create}>{checkpoint?.done?'이어서 제작':'전체 화면 만들기'}<ArrowRight size={16}/></button></footer>
     </div>:<>

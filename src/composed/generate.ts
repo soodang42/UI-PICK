@@ -30,7 +30,8 @@ export function buildComposition(p:Project,composed:Composition){
  const v=design.variants[index],name=briefName(composed.prompt||p.idea)||design.name
  const names=v.pages.map(s=>s.name)
  const dest=(b:Block)=>b.kind==='button'&&b.items[0]?names.indexOf(b.items[0]):-1
- const pageId=(n:number)=>n?'co-view-'+n:'home'
+ const home=Math.max(0,names.indexOf('홈'))
+ const pageId=(n:number)=>n===home?'home':'co-view-'+n
  const element=(block:Block,id:string,web=false):El=>{
   const target=dest(block)
   return {id,block,type:pattern[block.kind],label:block.label,action:web||target<0?'demo':'navigate',
@@ -48,8 +49,8 @@ export function buildComposition(p:Project,composed:Composition){
    optional:[],exceptions:v.pages.flatMap(x=>x.journey?.recovery?[x.journey.recovery]:[]),cautions:v.pages.flatMap(x=>x.journey?.external?[x.journey.external]:[]),question:'',approval:false},roles:[{id:'a',name:'사용자'}],
   concept:undefined,originalLook:undefined,planning:undefined,taste:undefined,routeSettings:undefined,
   design:{palette:'Minimal',shape:'Minimal',canvas:v.bg,accent:v.accent,dark:luminance(v.bg)<.18,radius:v.round},
-  screens,selectedScreen:'home',journey:screens.map(s=>s.id),journeyName:v.title,mode:'composed',
-  web:p.surface==='web'||p.surface==='both'?{...(p.web||newWeb(p)),pages,selectedPage:pages[0].id}:undefined,
+  screens,selectedScreen:screens.find(s=>s.name==='홈')?.id||'home',journey:screens.map(s=>s.id),journeyName:v.title,mode:'composed',
+  web:p.surface==='web'||p.surface==='both'?{...(p.web||newWeb(p)),pages,selectedPage:(pages.find(s=>s.name==='홈')??pages[0]).id}:undefined,
   requirements:features.map((text,i)=>({id:'co-req-'+i,text,source:origin==='ai'?'ai':'rule',
    screenIds:v.pages.flatMap((x,n)=>x.blocks.some(b=>b.label===text)?[pageId(n)]:[])})),
   updated:Date.now()})

@@ -24,7 +24,7 @@ export function Preview({project,web,live=false}:{project:Project;web:boolean;li
  const pages=design?project.planning?previewPages(project,design.pages,project.surface==='web'?(project.planning.role==='admin'?'admin':'a'):actor,true):design.pages:[]
  const [extra,addScreens]=useState<Project['screens']>([])
  const screens=project.planning?previewPages(project,project.screens,actor,true):[...project.screens,...extra]
- const first=web?(pages.find(x=>x.id.endsWith('-home'))||pages[0])?.id:home.id
+ const first=web?(pages.find(x=>x.id.endsWith('-home'))||(project.composed&&pages.find(x=>x.name==='홈'))||pages[0])?.id:home.id
  const [id,go]=useState(first)
  const [state,setState]=useState(()=>initial(project))
  const [booking,book]=useState(project.booking)

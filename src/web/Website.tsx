@@ -188,7 +188,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
     data-composed={layoutNav} data-ws={concept} data-ws-wide={concept&&layout.width>=1024||undefined}
     data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion}>
     {showNavigation&&<header>
-      {layoutNav!=='tabs'&&<button className="wb-wordmark" onClick={()=>navigate(web.pages[0].id)}>{brand}</button>}
+      {layoutNav!=='tabs'&&<button className="wb-wordmark" onClick={()=>navigate((p.composed&&web.pages.find(x=>x.name==='홈')||web.pages[0]).id)}>{brand}</button>}
       <nav ref={nav} aria-label="사이트 페이지">{p.composed&&web.pages.length>5?<select aria-label="페이지 이동" value={page.id} onChange={e=>navigate(e.target.value)}>
         {web.pages.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
       </select>:web.pages.map(x=>{

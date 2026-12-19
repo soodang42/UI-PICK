@@ -1,0 +1,159 @@
+import {useEffect,useRef,useState} from 'react'
+import {ArrowRight,Check,LoaderCircle,Monitor,Smartphone} from 'lucide-react'
+import {Dialog} from '../Home'
+import type {Project} from '../types'
+import {Choices} from './Choices'
+import {buildComposition} from './generate'
+import {validDesign,validComposition,type Composition,type Page,type Plan,type Variant} from './schema'
+import {overlap,outlineStyle,avoid} from './distinct'
+import {recovery,recoveryLabel,type Attempt} from './recovery'
+import './home-studio.css'
+
+type Props={project:Project;brief:string;plan:Plan;apply:(p:Project)=>void;revise:()=>void;close:()=>void
+ status:{token:string;model:string;remaining_krw:number;detail_max_krw?:number;adaptive?:boolean};message:(code:string)=>string}
+type Choice={home:Variant;direction:number;web:boolean;pages:Map<number,Page>}
+
+// The anchor can be in the middle. Never request it again, including on retry.
+function nextPages(count:number,pages:Map<number,Page>){
+ let offset=0
+ while(pages.has(offset))offset++
+ const batch=offset+1<count&&!pages.has(offset+1)?2:1
+ return {offset,batch}
+}
+
+export function HomeStudio({project,brief,plan,apply,close,revise,status,message}:Props){
+ const [homes,setHomes]=useState<Variant[]>([])
+ const [choice,select]=useState<Choice>()
+ const [gallery,open]=useState(false)
+ const [amount,amountTo]=useState(3)
+ const [loading,describe]=useState('')
+ const [issue,report]=useState('')
+ const [elapsed,tick]=useState(0)
+ const controller=useRef<AbortController|undefined>(undefined)
+ const money=useRef(status.remaining_krw)
+ const routes=plan.screens.map(s=>s.name),total=routes.length
+ const at=Math.max(0,routes.indexOf('홈'))
+ const anchor=routes[at]==='홈'?'홈':'대표 화면'
+ const ceiling=status.detail_max_krw||0
+ const working=!!loading
+ const draft=(variants:Variant[]):Composition=>({design:{name:plan.name,variants},index:0,origin:'ai',model:status.model,prompt:brief,outline:plan})
+ useEffect(()=>()=>controller.current?.abort(),[])
+ useEffect(()=>{
+  if(!working)return
+  const started=Date.now()
+  const interval=setInterval(()=>tick(Math.floor((Date.now()-started)/1000)),500)
+  return ()=>clearInterval(interval)
+ },[working])
+ function stop(){
+  controller.current?.abort()
+  controller.current=undefined
+  describe('')
+ }
+ function leave(){stop();close()}
+ async function run(chosen?:Choice){
+  if(controller.current)return
+  const ctl=controller.current=new AbortController()
+  report('');tick(0);open(false)
+  const list=homes.slice()
+  let state=chosen
+  let attempt:Attempt|undefined
+  let narrow=false
+  try{
+   while(!ctl.signal.aborted){
+    if(state&&state.pages.size===total){
+     const result=draft([{...state.home,pages:routes.map((_,i)=>state!.pages.get(i)!)}])
+     if(!validComposition(result)){report(message('target'));return}
+     const next=buildComposition(project,result)
+     apply({...next,activeSurface:state.web?'web':'app'})
+     return
+    }
+    if(!state&&list.length>=3){open(true);return}
+    if(money.current<ceiling){report(message('budget'));return}
+    const {offset,batch:width}=state?nextPages(total,state.pages):{offset:at,batch:1}
+    const batch=narrow?1:width
+    const direction=state?state.direction:list.length
+    const titles=routes.slice(offset,offset+batch)
+    describe(recoveryLabel(attempt)+(state?titles.join(' · ')+' 만드는 중':anchor+' 시안 '+(list.length+1)+' / 3 디자인 중'))
+    const skip=attempt?.avoid?[attempt.avoid]:[]
+    const timer=setTimeout(()=>ctl.abort(),198000)
+    let data,ok=false
+    try{
+     const response=await fetch('/api/compose',{method:'POST',mode:'same-origin',cache:'no-store',redirect:'error',signal:ctl.signal,
+      headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
+      body:JSON.stringify({text:brief,project_id:project.id,surface:project.surface||'app',consent:true,
+       detailed:true,phase:'render',homeFirst:true,adaptive:true,outline:plan,offset,batch,direction,
+       avoid:state?[]:[...avoid(list),...skip].slice(-12),continuity:state?outlineStyle(state.home):'',
+       ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{})})})
+     ok=response.ok
+     data=response.status===413?{error:'size'}:await response.json()
+    }finally{clearTimeout(timer)}
+    if(ctl.signal.aborted)return
+    money.current=typeof data.remaining_krw==='number'?data.remaining_krw:money.current-(data.cost_krw??ceiling)
+    const result=data.design
+    let failure=(!ok||data.source!=='ai'||data.mode!=='ai'||!validDesign(result,routes,1))?data.error||'schema':''
+    const variant:Variant|undefined=failure?undefined:result.variants[0]
+    if(variant){
+     if(variant.pages.length!==batch||variant.pages.some((p,i)=>p.name!==titles[i]))failure='missing_flow'
+     else if(!state&&list.some(other=>overlap(other,variant)))failure='repeat'
+    }
+    if(failure||!variant){
+     const retry=recovery(status.adaptive,failure,attempt,failure==='repeat'?outlineStyle(variant):undefined)
+     if(!retry){
+      report(failure==='repeat'?'다른 시안과 너무 비슷해요. 완성된 안을 먼저 보거나 새 구성을 요청해 보세요.':message(failure))
+      return
+     }
+     attempt=retry;narrow=true;continue
+    }
+    attempt=undefined
+    if(state){
+     const pages=new Map(state.pages)
+     variant.pages.forEach((page,i)=>pages.set(offset+i,page))
+     state={...state,pages}
+     select(state)
+    }else{
+     list.push(variant)
+     setHomes(list.slice())
+    }
+   }
+  }catch{
+   if(ctl===controller.current)report(message(ctl.signal.aborted?'timeout':'network'))
+  }finally{
+   if(ctl===controller.current){controller.current=undefined;describe('')}
+  }
+ }
+ function pick(home:Variant,i:number,web:boolean,all:Variant[]){
+  const start={home,direction:i%3,web,pages:new Map([[at,home.pages[0]]])}
+  setHomes(all);select(start);amountTo(3)
+  void run(start)
+ }
+ if(gallery&&homes.length&&!working)return <Choices p={project} draft={draft(homes)} homePick={pick} apply={apply}
+  close={leave} initialExtra={Math.max(0,amount-3)} revise={()=>{amountTo(3);open(false);report('')}}/>
+ const done=choice?choice.pages.size:homes.length
+ return <Dialog title={working?(choice?'선택한 디자인으로 만들고 있어요':anchor+'부터 디자인하고 있어요'):choice?'남은 화면 만들기':'이 화면들로 만들까요?'} width={610} close={leave}>
+  <section className="co-compose home-studio">
+   <div className="co-summary">{project.surface==='web'?<Monitor size={17}/>:<Smartphone size={17}/>}{plan.name}<span>· {total}개 화면</span></div>
+   {working?<div className="co-wait" role="status">
+    <LoaderCircle size={32}/><b>{loading} · {elapsed}초</b>
+    <progress aria-label="제작 진행률" value={done} max={choice?total:3}/>
+    <small>{choice?choice.home.title+' · '+done+'개 화면 완성':anchor+'을 고르면 나머지 화면도 같은 디자인으로 만들어요.'}</small>
+    <button className="btn" onClick={stop}>여기서 멈추기</button>
+   </div>:<div className="co-plan">
+    <strong>{choice?choice.home.title:anchor+'을 먼저 고르고, 나머지는 한 번에 만들어요.'}</strong>
+    <ol>{plan.screens.map(({name,goal},i)=><li key={name} data-feature={at===i||undefined}>
+     <b>{name}{choice?.pages.has(i)?<Check size={15}/>:at===i&&<em>먼저 디자인</em>}</b><small>{goal}</small>
+    </li>)}</ol>
+    {!choice&&!homes.length&&<>
+     <details><summary>디자인 방향 미리 보기</summary>{plan.directions.map(d=><p key={d}>{d}</p>)}</details>
+     <div className="co-amount"><strong>{anchor} 시안 수</strong>
+      <div role="group" aria-label="받아볼 시안 수">{[3,6,9].map(n=><button type="button" key={n} aria-pressed={n===amount} onClick={()=>amountTo(n)}>{n}개</button>)}</div>
+     </div>
+     <small>{amount>3?'먼저 3개를 보여주고 나머지는 차례대로 추가해요. ':''}응답이 끊기거나 구성이 겹치면 해당 부분만 최대 두 번 다시 요청해요.</small>
+    </>}
+    {issue&&<p role="alert">{issue}</p>}
+    {homes.length>0&&<button className="btn" onClick={()=>{amountTo(3);open(true)}}>{choice?'다른 홈 선택':'완성된 '+anchor+' '+homes.length+'개 보기'}</button>}
+    <footer><button className="btn" onClick={revise}>요청 다시 쓰기</button>
+     <button className="btn primary" onClick={()=>void run(choice)}>{done?'이어서 제작':anchor+' 시안 만들기'}<ArrowRight size={16}/></button></footer>
+   </div>}
+  </section>
+ </Dialog>
+}

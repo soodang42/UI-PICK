@@ -1,5 +1,5 @@
 import {useState,useEffect,type CSSProperties} from 'react'
-import {ArrowRight,Check,Plus,Minus,Send,ImagePlus,Search,ChevronRight} from 'lucide-react'
+import {ArrowRight,Check,Plus,Minus,Send,Search,ChevronRight} from 'lucide-react'
 import {OpenTool} from '../open/Tools'
 import {Meeting,useElapsed,chooseMinutes,useSelectedMinutes} from './Meeting'
 import {type El,type Project} from '../types'
@@ -11,17 +11,10 @@ import './surfaces.css'
 import {ArtSurface} from './Artwork'
 import './finish.css'
 
-function Photo({label}:{label:string}){
- const [url,set]=useState('')
- useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url])
- return <label className="co-photo">{url?<img src={url} alt={label}/>:<ImagePlus size={24}/>}{label}
-  <input aria-label={label} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{
-   const f=e.target.files?.[0];if(f&&/^image\/(png|webp|jpeg)$/.test(f.type))set(URL.createObjectURL(f))
-  }}/></label>
-}
+import {Photo} from './Photo'
 type Props={p:Project;el:El;live:boolean;move?:()=>void;navigate?:(name:string)=>void;accent?:string}
 export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Props){
- const {kind,items,look}=generated(el)!
+ const {kind,items,look,frame}=generated(el)!
  const {label,style={}}=el
  const layout=selectedVariant(p)?.nav||'tabs'
  const [picked,pick]=useState<number[]>([])
@@ -31,7 +24,7 @@ export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Prop
  useEffect(()=>{if(!live)setCount(parseInt(items[0],10)||0)},[live,items[0]])
  const [done,finish]=useState(false)
  const minutes=useSelectedMinutes(p.id)
- const peers=kind==='choice'||kind==='camera'||kind==='button'?(
+ const peers=kind==='choice'||kind==='camera'||kind==='button'||kind==='photo'?(
    el.id.startsWith('co-w-')?p.web?.pages.find(s=>s.sections.some(t=>t.pattern?.id===el.id))?.sections.map(t=>generated(t.pattern)):
    p.screens.find(s=>s.elements.some(t=>t.id===el.id))?.elements.map(t=>generated(t))
  ):undefined
@@ -46,11 +39,11 @@ export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Prop
   pick(picked.includes(i)?[]:[i])
  }
  function body(){
-  if(kind==='layout')return <FreeLayout navigate={navigate} library={(el.id.startsWith('co-w-')
+  if(kind==='layout')return <FreeLayout frame={frame} navigate={navigate} library={(el.id.startsWith('co-w-')
     ?p.web?.pages.flatMap(page=>page.sections.map(s=>generated(s.pattern)))
     :p.screens.flatMap(page=>page.elements.map(e=>generated(e))))?.flatMap(b=>b?.kind==='layout'?b.items:[])} items={items} label={label} live={live} session={p.id+'-'+p.composed?.index}/>
   if(kind==='camera'||kind==='people'||kind==='timer'||kind==='invite')return <Meeting look={look??(layout==='rail'?'orbit':layout==='tabs'?'print':'plain')} kind={kind} label={label} items={guests?[...items,...guests]:items} live={live} sessionId={p.id} layout={layout} accent={color} dark={p.design.dark}/>
-  if(kind==='photo')return <Photo label={label}/>
+  if(kind==='photo')return <Photo small={(peers?.filter(s=>s?.kind==='photo').length??0)>1} live={live} frame={frame} label={label}/>
   if(kind==='button'){
    const treatment=look?buttonLooks[look]:!move?'fill':peers?.some(b=>b?.kind==='layout')?'link':peers?.some(b=>b?.kind==='hero')?'arrow':layout==='rail'?'split':layout==='bar'?'pill':'outline'
    return <button type="button" className="co-cta" aria-label={done?undefined:label} data-form={treatment} onClick={()=>move?move():finish(!done)}>
