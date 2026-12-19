@@ -49,3 +49,11 @@ test('clear material detects a late dark repeat of its outer edge without guessi
  }
  assert.equal(clearOutline([art[0],...tiles.map(t=>t.replace(/^#.{6}/,'#00ff22')),art[5]]),-1)
 })
+
+test('chromatic rim with a repeated curved silhouette keeps the interior visible',()=>{
+ const edge='M10 10 Q12 4 110 10 L110 110 L10 110 Z'
+ const rim='#E4C882|none|0|'+edge
+ const first='#124033|none|0|'+edge
+ assert.equal(clearOutline([first,...tiles,rim]),5)
+ assert.equal(clearOutline([first,...tiles.map(t=>t.split('|')[0]+'|none|0|'+rect(5,6,6,8)),rim]),-1)
+})

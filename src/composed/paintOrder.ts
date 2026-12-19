@@ -4,7 +4,7 @@ type Point = [number,number]
 type Cell = Point[]
 
 // Transparent objects often get their silhouette repeated at the very end,
-// with a dark fill in the stroke slot's place. Keep the line while revealing
+// with an opaque fill in the stroke slot's place. Keep the line while revealing
 // the original colours. Never infer a contour from a bounding box alone.
 export function clearOutline(art:string[]):number{
  if(art.length<6||art.length>16)return -1
@@ -12,10 +12,14 @@ export function clearOutline(art:string[]):number{
  const outline=(path:string)=>path?.match(/^M[^MZ]+Z/)?.[0].replace(/\s+/g,' ').trim()
  for(let i=layers.length-1;i>=Math.max(5,layers.length-4);i--){
   const [ink,stroke,,d]=layers[i]
-  if(!/^#[\da-f]{6}$/i.test(ink)||stroke!=='none'&&stroke!==ink||
-    Math.max(...[1,3,5].map(k=>parseInt(ink.slice(k,k+2),16)))>120)continue
+  if(!/^#[\da-f]{6}$/i.test(ink)||stroke!=='none'&&stroke!==ink)continue
   const edge=outline(d)
   if(!edge)continue
+  const rgb=[1,3,5].map(k=>parseInt(ink.slice(k,k+2),16))
+  const light=Math.max(...rgb)>120
+  // A coloured rim may itself be bright. Require a repeated curved path and
+  // several different interior facets before treating a light fill as trim.
+  if(light&&(!/[CQ]/.test(edge)||Math.max(...rgb)-Math.min(...rgb)<32))continue
   const base=layers.slice(0,2).findIndex(([fill,,,p])=>fill!=='none'&&fill!==ink&&outline(p)===edge)
   if(base<0)continue
   const xy=edge.match(/-?[\d.]+/g)?.map(Number)
@@ -24,6 +28,18 @@ export function clearOutline(art:string[]):number{
   if(box.w*box.h<2500)continue
   const colors=new Set(layers.slice(base+1,i).filter(([fill,,,p])=>
    fill!=='none'&&fill!==ink&&p?.includes('Z')&&outline(p)!==edge).map(([fill])=>fill.toLowerCase()))
+  if(light){
+   let interior=0
+   for(const [fill,,,p] of layers.slice(base+1,i)){
+    if(!p?.includes('Z')||fill==='none'||outline(p)===edge)continue
+    const vals=p.match(/-?[\d.]+/g)?.map(Number)
+    if(!vals||vals.length%2||!vals.every(Number.isFinite))continue
+    const cell=bounds(Array.from({length:vals.length/2},(_,j)=>[vals[2*j],vals[2*j+1]]))
+    if(cell.w*cell.h>.04*box.w*box.h&&cell.x>=box.x&&cell.y>=box.y&&
+       cell.x+cell.w<=box.x+box.w&&cell.y+cell.h<=box.y+box.h)interior++
+   }
+   if(interior<3)continue
+  }
   if(colors.size>=3)return i
  }
  return -1

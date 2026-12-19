@@ -154,6 +154,7 @@ export function IllustrationStyles({layers,edition,id,clear}:{layers:Face[];edit
   </defs>
   {layers.map((layer,i)=>{
    const {fill,stroke,width,d,hidden,mat}=layer
+   if(mat&&edition===6)return null
    if(mat)return <rect key={i} width={200} height={140} rx={17} fill={fill} stroke={stroke} strokeWidth={width}/>
    if(hidden)return <path key={i} data-glaze="" d={d} fill={fill} fillOpacity=".075" stroke={stroke} strokeWidth={width}/>
    if(!broad(layer))return <path key={i} d={d} fill={fill} stroke={stroke} strokeWidth={width}/>

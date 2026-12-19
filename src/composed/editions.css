@@ -120,7 +120,8 @@
 .ph-frame[data-home-layout="4"] .up-home-cell[data-layout="4"][data-zone]{
  &[data-zone=lead]{
   display:flex;flex-direction:column;justify-content:center;gap:15px;padding:17px 0 14px;
-  & .up-drawing{order:0;flex:none;width:min(73%,192px);aspect-ratio:1;border-radius:50%;padding:21px;background:linear-gradient(137deg,var(--wash),var(--co-bg));border:1px solid var(--soft-line);box-shadow:0 0 0 7px var(--co-bg),0 0 0 8px var(--soft-line)}
+  & .up-drawing{order:0;flex:none;width:min(75%,198px);aspect-ratio:1;border-radius:50%;padding:10px;background:linear-gradient(137deg,var(--wash),var(--co-bg));border:1px solid var(--soft-line);box-shadow:0 0 0 7px var(--co-bg),0 0 0 8px var(--soft-line)}
+  & .up-drawing svg{max-height:158px}
   & .up-drawing:after{content:"";display:block;position:absolute;width:9px;height:9px;background:var(--co-accent);top:7%;right:16%;border-radius:50%}
   & .up-copy{flex:none;align-items:center;text-align:center}
   & strong{font-size:25px}
