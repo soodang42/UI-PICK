@@ -113,9 +113,14 @@ class CompositionTests(unittest.TestCase):
 
     def test_style_model_and_duplicate_opening(self):
         from server.visual import MODEL, profiles
-        self.assertEqual(len(MODEL["apps"]), 100)
-        for name, votes in MODEL["apps"]:
-            self.assertAlmostEqual(sum(votes), 1, places=2)
+        self.assertEqual([s["name"] for s in MODEL["sources"]], ["Screen Annotation", "UICrit"])
+        self.assertTrue(all(s["license"] == "CC BY 4.0" for s in MODEL["sources"]))
+        self.assertEqual(len(MODEL["centers"]), 20)
+        self.assertEqual(sum(c["count"] for c in MODEL["centers"]), MODEL["samples"])
+        self.assertGreater(MODEL["rated"], 0)
+        for center in MODEL["centers"]:
+            self.assertEqual(center["layout"].keys(), MODEL["scale"].keys())
+            self.assertTrue(1 <= center["rating"] <= 10)
         self.assertNotEqual(profiles("여행 지도"), profiles("집중 습관 공부"))
         plan = request("여행 지도").model_copy(update={"phase":"plan","detailed":True})
         self.assertEqual(json.loads(payload(plan, OPENAI)["input"])["visual"], profiles("여행 지도"))
@@ -132,6 +137,17 @@ class CompositionTests(unittest.TestCase):
         design["variants"][1] = duplicate
         with self.assertRaisesRegex(Invalid, "repeat"):
             parse(req, json.dumps(design))
+
+    def test_unrated_element_and_tone_suggestions(self):
+        from server.visual import placement, profiles
+        self.assertIn("입력창", placement("입력창", "direct"))
+        self.assertIn("지도", placement("여행 지도", "explore"))
+        self.assertIn("버튼", placement("타이머 버튼", "direct"))
+        self.assertIn("세로 간격", placement("주문 내역", "sequence"))
+        for line in profiles("다크 모드 #121212 공부 타이머"):
+            self.assertIn("어두운 바탕", line)
+            self.assertNotIn("강조색 후보", line)
+            self.assertNotIn("UICrit", line)
 
     def test_composition_contrast(self):
         from server.composition import close_composition

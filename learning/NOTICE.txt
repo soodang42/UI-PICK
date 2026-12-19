@@ -3,6 +3,18 @@ Screen Annotation Dataset, Google Research. https://github.com/google-research-d
 Gilles Baechler et al., ScreenAI: A Vision-Language Model for UI and Infographics Understanding, 2024. https://arxiv.org/abs/2402.04615
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Modifications: derived action indicators, three layout labels and four additional layout archetypes for prototype ordering from training annotations and fitted supervised classifiers. Only aggregate parameters are bundled. No screenshots or OCR text included.
+UI PICK server visual model: derived layout features and cluster centers from element types and boxes, joined to UICrit screen-level ratings for a regularized regression.
+UI PICK also trained an independent placement model on Screen Annotation types and coordinates, deriving element frequency, size, position and spacing by layout. No ratings used for this model.
+
+UI PICK trained its tone profiles on HuggingFaceM4/WebSight v0.1 (first synthetic HTML/CSS shard). https://huggingface.co/datasets/HuggingFaceM4/WebSight
+Hugo Laurençon, Léo Tronchon and Victor Sanh, Unlocking the conversion of Web Screenshots into HTML Code with the WebSight Dataset, 2024. https://arxiv.org/abs/2403.09029
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Modifications by UI PICK: filtered resource references and duplicates, measured spatial brightness, contrast, symmetry and color, and clustered aggregate profiles. No HTML or screenshots bundled.
+
+UICrit Dataset, Google Research. https://github.com/google-research-datasets/uicrit
+Peitong Duan, Chin-yi Chen, Gang Li, Bjoern Hartmann and Yang Li, UICrit: Enhancing Automated Design Evaluation with a UICritique Dataset, UIST 2024. https://arxiv.org/abs/2407.08850
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Modifications by UI PICK: averaged aesthetics ratings by screen and fitted a regression on Screen Annotation geometry. Only aggregate model parameters and metrics are distributed. No original screenshots, comments or individual ratings are included in the model.
 
 F-Droid metadata indexes, F-Droid contributors. https://f-droid.org/en/docs/All_our_APIs/
 https://f-droid.org/en/docs/Licenses/ · https://f-droid.org/repo/index-v2.json · https://f-droid.org/archive/index-v2.json

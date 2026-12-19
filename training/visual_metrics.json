@@ -1,0 +1,57 @@
+{
+  "sha256": {
+    "train": "b72f4e217eefb4be19a7df3843faface942978d037b6505cd4a9a93d4aac1690",
+    "valid": "a1f5928168d2dc71e70f41f8dcd7cc8f855d76bde709ddfd4b58e4660aa18457",
+    "test": "db247ac02ce875c49c3429ae0bdfef0039cacc663598c61b7541f24342537f98",
+    "uicrit": "148646535e0dc5c89a6bac44e050a60e209a258f638e90f4578724f77882d8ce"
+  },
+  "rating_rows": 2981,
+  "rated_screens": 1000,
+  "train": {
+    "rows": 15548,
+    "screens": 15479,
+    "rated": 334,
+    "duplicate_layout": 42,
+    "too_sparse": 27
+  },
+  "valid": {
+    "rows": 2311,
+    "screens": 2309,
+    "duplicate_layout": 1,
+    "rated": 41,
+    "too_sparse": 1,
+    "layout_mse": 0.3551,
+    "global_center_mse": 0.93867,
+    "mean_rating": {
+      "mae": 0.42429,
+      "pair_accuracy": 0.5
+    },
+    "regression": {
+      "mae": 0.42116,
+      "pair_accuracy": 0.53709
+    },
+    "prototype": {
+      "mae": 0.41984,
+      "pair_accuracy": 0.52522
+    }
+  },
+  "test": {
+    "rows": 4217,
+    "screens": 4217,
+    "rated": 67,
+    "layout_mse": 0.35751,
+    "global_center_mse": 0.94164,
+    "mean_rating": {
+      "mae": 0.52809,
+      "pair_accuracy": 0.5
+    },
+    "regression": {
+      "mae": 0.52535,
+      "pair_accuracy": 0.54933
+    },
+    "prototype": {
+      "mae": 0.52485,
+      "pair_accuracy": 0.54543
+    }
+  }
+}

@@ -4,7 +4,9 @@
 
 ## 디자인 방향을 고르는 방법
 
-[한국 무료 차트 100개 앱별 분석](training/kr-chart.md)과 [시각 모델 학습 방법](training/visual.md)을 참고하세요. 새 기획에 모델이 고른 세 가지 시각 방향을 전달합니다. 시안은 기본적으로 Pretendard를 사용합니다.
+서버의 정밀 설계는 세 가지 화면 구성을 제안합니다. Google Screen Annotation에서 UI 요소별 위치·크기·간격을, Hugging Face WebSight v0.1 합성 화면에서 밝기·대비·색 분포를 학습했습니다. 이 학습에는 미감 점수가 필요 없습니다. 실험적으로 도입한 UICrit 평가 점수는 화면 구성 후보 선택에 제한적으로 반영합니다.
+
+[팀 검토용 안내문](docs/visual-model-review.md)에 두 파일을 분리한 이유와 한 파일로 배포하는 대안, [학습 방법과 결과](training/visual.md)에 평가 수치와 한계를 정리했습니다. API 키 없이 추천 문구를 보려면 저장소 루트에서 `python server/visual.py "차분한 공부 타이머"`를 실행하세요. 시안은 기본적으로 Pretendard를 사용합니다.
 
 ## 아이디어로 시안 만들기
 
