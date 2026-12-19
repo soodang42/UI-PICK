@@ -80,7 +80,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
   const change=(event:PointerEvent)=>{
    const dx=event.clientX-x,dy=event.clientY-y
    const k=Math.abs(dx)>Math.abs(dy)?(2*dx/box.width):dy/box.height
-   const value=axis==='scale'?Math.max(35,Math.min(150,Math.round(initialScale*(1+k)))):axis==='width'?Math.max(20,Math.min(100,Math.round((style.width||100)*(1+2*dx/box.width)))):Math.max(24,Math.min(1200,Math.round((box.height+dy)/ratio)))
+   const value=axis==='scale'?Math.max(35,Math.min(150,Math.round(initialScale*(1+k)))):axis==='width'?Math.max(20,Math.min(generated(el)?.plane?400:100,Math.round((style.width||100)*(1+2*dx/box.width)))):Math.max(24,Math.min(1200,Math.round((box.height+dy)/ratio)))
    const height=axis==='scale'&&style.boxH?{boxH:Math.max(24,Math.min(1200,Math.round(style.boxH*value/initialScale)))}:{}
    next={...el,style:{...style,...height,[axis]:value}}
    resizing(next)
@@ -274,7 +274,8 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
        const initialScroll=b.scrollTop
        e.preventDefault();onSelect?.(el.id)
        const startX=e.clientX,startY=e.clientY,scale=e.currentTarget.getBoundingClientRect().width/e.currentTarget.offsetWidth
-       const xy=(ev:PointerEvent)=>({id:el.id,x:Math.max(-130,Math.min(130,Math.round((el.style?.x||0)+(ev.clientX-startX)/scale))),y:Math.max(i===0?0:-300,Math.min(1200,Math.round((el.style?.y||0)+(ev.clientY-startY)/scale+b.scrollTop-initialScroll)))})
+       const reach=plane?360:130,minY=plane?-Math.round(plane.y*b.clientWidth/360):i===0?0:-300
+       const xy=(ev:PointerEvent)=>({id:el.id,x:Math.max(-reach,Math.min(reach,Math.round((el.style?.x||0)+(ev.clientX-startX)/scale))),y:Math.max(minY,Math.min(1200,Math.round((el.style?.y||0)+(ev.clientY-startY)/scale+b.scrollTop-initialScroll)))})
        const pointerId=e.pointerId,threshold=e.pointerType==='touch'?6:4
        let moving=false
        const move=(ev:PointerEvent)=>{

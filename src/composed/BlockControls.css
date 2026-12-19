@@ -1,3 +1,9 @@
+.co-plane-ctrl .co-plane-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.co-plane-ctrl select{width:100%;min-width:0;border-radius:8px;border:var(--rule);background:var(--panel);padding:7px;font:inherit}
+.co-plane-ctrl .co-plane-colors{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.co-plane-ctrl .co-plane-colors label{display:flex;align-items:center}
+.co-plane-ctrl .co-plane-colors input[type=color]{width:30px;min-height:29px;padding:1px;cursor:pointer}
+.co-plane-ctrl summary{cursor:pointer;color:var(--text)}
 .co-ctrl,.co-ctrl label,.co-ctrl-items{display:grid;min-width:0;gap:8px}
 .co-ctrl{font-size:13px;color:var(--muted);font-weight:550;gap:12px}
 .co-ctrl input{background:var(--bg);border:var(--rule);border-radius:8px;width:100%;min-width:0;min-height:34px;padding:7px 9px;font:inherit;color:var(--text);font-weight:480}

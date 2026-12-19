@@ -175,7 +175,8 @@ export function outlineStyle(v?:Variant){
   const layers=v.pages[0].blocks.flatMap(b=>b.plane?[{p:b.plane,link:b.kind==='button'}]:[])
   const key=layers.sort((a,b)=>b.p.w*b.p.h-a.p.w*a.p.h).filter(({p,link})=>p.paths.length||link||p.size>=20)
    .slice(0,6).map(({p,link})=>[p.paths.length?'그림':link?'동작':'활자',p.x,p.y,p.w,p.h].join(',')).join(' ')
-  return [v.title,v.bg,v.ink,v.accent,'radius='+v.round,v.reason.slice(0,59),'메뉴',n.top?'상':'하',n.radius,n.height,n.labels.map((x,i)=>!x?'기호':!n.icons[i]?'글':n.inline[i]?'옆':'밑').join(''),key].join(' ').slice(0,370)
+  const first=layers.filter(({p})=>p.size>0).sort((a,b)=>a.p.y-b.p.y)[0]?.p
+  return [v.title,v.bg,v.ink,v.accent,'첫글',first?.x,first?.y,first?.size,'radius='+v.round,v.reason.slice(0,59),'메뉴',n.top?'상':'하',n.radius,n.height,n.labels.map((x,i)=>!x?'기호':!n.icons[i]?'글':n.inline[i]?'옆':'밑').join(''),key].join(' ').slice(0,370)
  }
  const outline=v.pages[0].blocks.map(b=>{
   if(b.panel)return b.panel.role+'-'+b.span+(b.panel.zone==='lead'?'-main':'')

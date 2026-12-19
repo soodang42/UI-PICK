@@ -77,7 +77,10 @@ export default function Inspector({p,saveCombo,hover,el,screen,change,commit,go,
  const set=(patch:El['style'])=>change({...el,style:{...s,...patch}})
  const num=(key:keyof typeof s,name:string,v:number,min=0,max=100,unit='',step=1)=><NumberBox name={name} value={Number(s[key]??v)} min={min} max={max} unit={unit} step={step} set={n=>set({[key]:n})}/>
  const index=screen.elements.indexOf(el)
- const bg=s.bg||(el.type==='button'?look.accent:look.card),fg=s.color||(s.bg||el.type==='button'?contrast(bg):look.ink)
+ const plane=custom?.plane
+ const minY=plane?-Math.min(1200,plane.y):index===0?0:-300
+ const bg=s.bg||(plane?(plane.fill==='none'?p.design.canvas||look.bg:plane.fill):el.type==='button'?look.accent:look.card)
+ const fg=s.color||(s.bg||el.type==='button'?contrast(bg):plane?.color||look.ink)
  const trigger=isButton(el)
  const title=<div className="ins-title"><b title={typeName(el)}>{typeName(el)}</b>
   <span className="u-spacer"/>
@@ -130,27 +133,27 @@ export default function Inspector({p,saveCombo,hover,el,screen,change,commit,go,
   </section>
   <section>
    <div className="ins-heading"><b>위치 조절</b><button className="ed-plain" onClick={()=>set({x:0,y:0})}>원위치<RotateCcw size={13}/></button></div>
-   <div className="ins-matrix">{num('x','X',0,-130,130,'px')}{num('y','Y',0,index===0?0:-300,1200,'px')}</div>
-   <div className="pk-pos"><button onClick={()=>set({y:Math.max(index===0?0:-300,(s.y||0)-10)})}><ArrowUp size={14}/>위로 10px</button><button onClick={()=>set({y:Math.min(1200,(s.y||0)+10)})}><ArrowDown size={14}/>아래로 10px</button></div>
-   <div className="pk-spacer"><input type="range" aria-label="위아래 위치" min={index===0?0:Math.min(-60,s.y||0)} max={Math.max(240,s.y||0)} value={s.y||0} onChange={e=>set({y:Number(e.target.value)})}/></div>
+   <div className="ins-matrix">{num('x','X',0,plane?-360:-130,plane?360:130,'px')}{num('y','Y',0,minY,1200,'px')}</div>
+   <div className="pk-pos"><button onClick={()=>set({y:Math.max(minY,(s.y||0)-10)})}><ArrowUp size={14}/>위로 10px</button><button onClick={()=>set({y:Math.min(1200,(s.y||0)+10)})}><ArrowDown size={14}/>아래로 10px</button></div>
+   <div className="pk-spacer"><input type="range" aria-label="위아래 위치" min={Math.max(minY,Math.min(-60,s.y||0))} max={Math.max(240,s.y||0)} value={s.y||0} onChange={e=>set({y:Number(e.target.value)})}/></div>
    <div className="ins-heading"><b>크기 조절</b><button className="ed-plain" onClick={()=>set({scale:undefined,width:undefined,boxH:undefined,height:undefined})}>원래 크기<RotateCcw size={13}/></button></div>
-   <div className="ins-matrix">{num('width','너비',100,20,100,'%')}{num('boxH','높이',0,0,1200,'px')}</div>
+   <div className="ins-matrix">{num('width','너비',100,20,plane?400:100,'%')}{num('boxH','높이',0,0,1200,'px')}</div>
    <div className="size-help">모서리를 끌면 비율이 바뀌어요. 높이 0은 자동이에요.</div>
   </section>
   <section>
    <details className="ins-fold"><summary>글꼴 · 아이콘 · 그림자<ChevronDown size={15}/></summary>
    <div className="ins-line"><span>글꼴</span><select value={s.font||p.design.font||'Pretendard'} aria-label="요소 글꼴" onChange={e=>set({font:e.target.value})}>{fonts.map(f=><option key={f} value={f}>{fontName(f)}</option>)}</select></div>
-   <div className="ins-matrix">{num('size','크기',15,9,52,'px')}{num('weight','굵기',600,100,900,'',50)}{num('tracking','자간',0,-3,8,'',.1)}
-   <select value={s.align||'center'} aria-label="정렬" onChange={e=>set({align:e.target.value as any})}><option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option></select></div>
-   <div className="ins-line"><span>아이콘</span><select value={s.icon||''} aria-label="아이콘" onChange={e=>set({icon:e.target.value})}><option value="">기본</option>{Object.keys(extraIcons).map(ico=><option key={ico}>{ico}</option>)}</select></div>
+   <div className="ins-matrix">{num('size','크기',plane?.size||15,9,plane?96:52,'px')}{num('weight','굵기',plane?.weight||600,100,plane?950:900,'',50)}{num('tracking','자간',0,-3,8,'',.1)}
+   <select value={s.align||(plane?({l:'left',c:'center',r:'right'} as const)[plane.align]:'center')} aria-label="정렬" onChange={e=>set({align:e.target.value as any})}><option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option></select></div>
+   {!plane&&<div className="ins-line"><span>아이콘</span><select value={s.icon||''} aria-label="아이콘" onChange={e=>set({icon:e.target.value})}><option value="">기본</option>{Object.keys(extraIcons).map(ico=><option key={ico}>{ico}</option>)}</select></div>}
    <div className="ins-line"><span>그림자</span><Switch checked={!!s.shadow} label="그림자" onChange={()=>set({shadow:!s.shadow})}/></div>
    </details>
   </section>
   <section>
    {trigger&&el.overlay&&<OverlaySettings el={el} change={change} play={play}/>}
-   <details className="ins-fold"><summary>고정 위치 · 여백 · 모서리<ChevronDown size={15}/></summary>
-   <div className="ins-line"><span>배치 영역</span><select value={el.zone||'body'} onChange={e=>change({...el,zone:e.target.value},'배치 영역 변경')}><option value="body">스크롤 본문</option><option value="top">상단 고정</option><option value="bottom">하단 고정</option></select></div>
-   <div className="ins-matrix">{num('pad','여백',0,0,60,'px')}{num('radius','모서리',look.radius,0,100,'px')}</div>
+   <details className="ins-fold"><summary>{plane?'여백 · 모서리':'고정 위치 · 여백 · 모서리'}<ChevronDown size={15}/></summary>
+   {!plane&&<div className="ins-line"><span>배치 영역</span><select value={el.zone||'body'} onChange={e=>change({...el,zone:e.target.value},'배치 영역 변경')}><option value="body">스크롤 본문</option><option value="top">상단 고정</option><option value="bottom">하단 고정</option></select></div>}
+   <div className="ins-matrix">{num('pad','여백',0,0,60,'px')}{num('radius','모서리',plane?.radius??look.radius,0,plane?180:100,'px')}</div>
    </details>
   </section>
   <section><div className="ins-line"><span>애니메이션</span><select value={s.motion||'기본'} aria-label="요소 애니메이션" onChange={e=>set({motion:e.target.value})}>{motions.map(m=><option key={m}>{m}</option>)}</select></div>

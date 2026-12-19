@@ -1,7 +1,6 @@
 """Integration at the provider boundary, no paid provider during tests."""
 import json
 import unittest
-from copy import deepcopy
 from unittest.mock import patch
 from server.composition import parse, prompt, Compose
 from server.contracts import Invalid
@@ -26,7 +25,7 @@ class TestCanvas(unittest.TestCase):
         info=brief().outline.model_dump(exclude_none=True)
         del info["directions"]
         info["studies"]=["맞춤 장면 "+str(i) for i in range(9)]
-        self.assertIn("studies",prompt(task)[2]["properties"])
+        self.assertIn("sketches",prompt(task)[2]["properties"])
         outline=parse(task,json.dumps(info))["design"]
         self.assertEqual(outline["directions"],info["studies"][:3])
         for i in range(10):
@@ -59,7 +58,7 @@ class TestCanvas(unittest.TestCase):
     def test_reject_broken_unsafe_or_colliding(self):
         req=brief(freeCanvas=True,galleryIndex=1)
         for bad in [dict(label="<img src=x>"),dict(to="운동장"),dict(paths=["<svg>"]),dict(align="var(--x)"),
-                    dict(box=[11,130,212,48]),dict(box=[]),dict(paths=["none|none|0|url(x)"]),dict(size="123"),
+                    dict(box=[11,100,346,108],size=86),dict(box=[]),dict(paths=["none|none|0|url(x)"]),dict(size="123"),
                     dict(fill="url(#el)")]:
             data=example()
             data["layers"][0].update(bad)
@@ -73,6 +72,29 @@ class TestCanvas(unittest.TestCase):
             data["layers"].reverse()
             actual=parse(req,json.dumps(data))["design"]["variants"][0]["pages"][0]["blocks"]
             self.assertEqual([b["label"] for b in actual],["지난주","측정","온도계"])
+
+    def test_joint_model_sketch_continues_to_pages_four_through_nine(self):
+        task=Compose(**dict(BRIEF,surface="app",phase="plan",homeFirst=True,freeCanvas=True))
+        info=brief().outline.model_dump(exclude_none=True)
+        del info["directions"]
+        info["sketches"]=[dict(subject="표시"+str(i),focus=[i,2,300,183],typeBox=[70,206,25],
+                               bar=[1,60,i,4,11,1,12],display=[0,1,2]) for i in range(9)]
+        outline=parse(task,json.dumps(info))["design"]
+        req=brief(outline=outline,galleryIndex=7)
+        self.assertEqual(json.loads(prompt(req)[1])["focalBounds"],[7,2,300,183])
+        nav=parse(req,json.dumps(example()))["design"]["variants"][0]["canvas"]["nav"]
+        self.assertTrue(nav["top"])
+        self.assertEqual(nav["inset"],7)
+        self.assertEqual(nav["labels"],[True,False,True])
+        self.assertEqual(nav["icons"],[False,True,True])
+        details=brief(outline=outline,galleryIndex=7,continuity="선택한 초안",offset=2)
+        self.assertEqual(json.loads(prompt(details)[1])["direction"],"표시7")
+
+    def test_local_overlap_correction(self):
+        val=example()
+        val["layers"][0]["box"][1]=119
+        layers=parse(brief(freeCanvas=True),json.dumps(val))["design"]["variants"][0]["pages"][0]["blocks"]
+        self.assertGreater(layers[1]["plane"]["y"],130)
 
     def test_secondary_pages_still_use_working_controls(self):
         req=brief(freeCanvas=True,galleryIndex=2,offset=2)

@@ -1,4 +1,6 @@
 import {IconPicker} from './IconPicker'
+import {iconNames} from './CraftGlyph'
+import {propertyLocked} from '../edits/locks'
 import {tree} from './FreeLayout'
 import {surface} from './Relief'
 import {useState} from 'react'
@@ -39,6 +41,54 @@ export function BlockControls({el,change,web}:Props){
  const {kind,items,span}=block
  const set=(patch:Partial<Block>,reason='구성 내용 수정')=>change({...el,label:patch.label??el.label,
   block:{...block,label:el.label,...patch}},reason)
+ if(block.plane){
+  const plane=block.plane,style=el.style||{}
+  const pinned=!!el.locked||Object.values(el.locks||{}).some(Boolean)
+  const put=(patch:El['style'])=>change({...el,style:{...style,...patch}},'레이어 꾸미기')
+  const pigments=plane.paths.flatMap((path,i)=>path.split('|').slice(0,2).flatMap((paint,j)=>
+   paint==='none'?[]:paint.split(':').map((value,n)=>({i,j,n,value}))))
+  const tint=(i:number,j:number,n:number,value:string)=>{
+   const paths=plane.paths.slice()
+   const parts=paths[i].split('|'),paint=parts[j].split(':')
+   paint[n]=value;parts[j]=paint.join(':');paths[i]=parts.join('|')
+   set({plane:{...plane,paths}},'그림 색상 변경')
+  }
+  const numeric=(key:'x'|'y'|'width'|'boxH'|'size'|'weight',label:string,base:number,min:number,max:number)=>
+   <label>{label}<Entry label={'레이어 '+label} value={String(style[key]??base)} minNumber={min} maxNumber={max}
+     update={raw=>put({[key]:key==='boxH'&&!+raw?undefined:+raw})}/></label>
+  const icon=style.icon??plane.icon
+  return <div className="co-ctrl co-plane-ctrl">
+   <label>{plane.size?'표시할 문구':'레이어 이름'}<Entry value={el.label} label={web?'UI 문구':'요소 문구'} max={64}
+    update={label=>pinned?change({...el,label},'문구 입력'):set({label},'문구 입력')}/></label>
+   {!propertyLocked(el,'icon')&&<label>아이콘<select aria-label="레이어 아이콘" value={icon}
+     onChange={e=>put({icon:e.target.value})}><option value="">없음</option>
+     {Object.entries(iconNames).map(([name,ko])=><option key={name} value={name}>{ko}</option>)}</select></label>}
+   {web&&<>
+    <div className="co-plane-grid">
+     {numeric('x','좌우 이동',0,-360,360)}{numeric('y','상하 이동',0,-900,1800)}
+     {numeric('width','너비 (%)',100,10,400)}{numeric('boxH','높이 (0은 자동)',0,0,1800)}
+     {!!plane.size&&<>{numeric('size','글자 크기',plane.size,9,96)}{numeric('weight','굵기',plane.weight,300,950)}</>}
+    </div>
+    <div className="co-plane-colors">
+     <label>배경색<input type="color" aria-label="레이어 배경색" value={style.bg||(plane.fill==='none'?'#ffffff':plane.fill)} onChange={e=>put({bg:e.target.value})}/></label>
+     <label>글자색<input type="color" aria-label="레이어 글자색" value={style.color||plane.color} onChange={e=>put({color:e.target.value})}/></label>
+     <button type="button" onClick={()=>put({color:undefined,bg:undefined})}>색상 초기화</button>
+    </div>
+   </>}
+   {(pigments.length>0||plane.end!=='none'||plane.stroke!=='none')&&<details>
+    <summary>그림과 테두리 색상</summary>
+    {pinned?<small>잠금을 해제하면 원본 그림을 수정할 수 있어요.</small>:
+     <div className="co-plane-colors">
+      {plane.end!=='none'&&<label>끝색<input type="color" aria-label="배경 끝색" value={plane.end} onChange={e=>set({plane:{...plane,end:e.target.value}})}/></label>}
+      {plane.stroke!=='none'&&<label>테두리<input type="color" aria-label="테두리 색상" value={plane.stroke} onChange={e=>set({plane:{...plane,stroke:e.target.value}})}/></label>}
+      {pigments.map(({i,j,n,value})=>{
+       const name=(i+1)+'번 '+(j?'선':'채움')+(n?' 끝색':'')
+       return <input key={[i,j,n].join('-')} aria-label={name} title={name} type="color" value={value} onChange={e=>tint(i,j,n,e.target.value)}/>
+      })}
+     </div>}
+   </details>}
+  </div>
+ }
  const participant=kind==='camera'||kind==='people'
  const names=participant||kind==='invite'
  const timer=kind==='timer'

@@ -14,7 +14,7 @@ export function layerStyle(layer:Plane,style:El['style']={},drag?:{x:number;y:nu
   position:'absolute',margin:0,
   top:'calc('+units(layer.y)+' + '+(drag?.y??style.y??0)+'px)',
   left:'calc('+units(layer.x+(layer.w-width)/2)+' + '+(drag?.x??style.x??0)+'px)',
-  width:units(width),height:style.boxH??units(layer.h*scale)
+  width:units(width),height:style.boxH||units(layer.h*scale)
  }
 }
 
@@ -74,19 +74,19 @@ export function CanvasLayer({el,layer,live,move}:Props){
  const align=style.align||({l:'left',c:'center',r:'right'} as const)[layer.align]
  const show=layer.size>0
  const fill=style.bg||(layer.fill==='none'?undefined:layer.fill)
- const gradient=!style.bg&&layer.end!=='none'&&layer.end!==fill
+ const gradient=layer.end!=='none'&&layer.end!==fill
  const painted=!!(fill||gradient||layer.stroke!=='none'&&layer.edge)
  const color=style.color||(fill&&!gradient&&!layer.paths.length?contrast(fill,layer.color):layer.color)
- const icon=style.icon&&Object.hasOwn(iconNames,style.icon)?style.icon:layer.icon
+ const icon=style.icon===''?'':style.icon&&Object.hasOwn(iconNames,style.icon)?style.icon:layer.icon
  const inset=painted&&show?Math.min(15,layer.w*.08,layer.h*.32):0
  const mark=show?Math.min(layer.h*.7,layer.size*1.25,layer.w*.28):Math.min(layer.w,layer.h)*(painted?.56:.94)
  const box:CSSProperties={
   background:gradient?'linear-gradient(150deg,'+(fill||'transparent')+','+layer.end+')':fill||'transparent',
-  borderRadius:style.radius??units(layer.radius*scale),color,
+  borderRadius:units((style.radius??layer.radius)*scale),color,
   boxShadow:style.shadow?'0 5px 14px #09153522':undefined,
   padding:style.pad??('0 '+units(inset)),
   textAlign:align,justifyContent:align==='left'?'flex-start':align==='right'?'flex-end':'center',
-  fontFamily:style.font,fontWeight:style.weight??layer.weight,fontSize:style.size!=null?style.size*scale:units(layer.size*scale),
+  fontFamily:style.font,fontWeight:style.weight??layer.weight,fontSize:units((style.size??layer.size)*scale),
   letterSpacing:style.tracking??(layer.size>=32?'-.045em':'-.023em'),
   gap:units(Math.min(9,layer.w*.06,mark*.34))
  }

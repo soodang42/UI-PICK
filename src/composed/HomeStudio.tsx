@@ -14,7 +14,7 @@ import './home-studio.css'
 
 type Props={project:Project;brief:string;plan:Plan;apply:(p:Project)=>void;revise:()=>void;close:()=>void
  status:{token:string;model:string;remaining_krw:number;detail_max_krw?:number;taste?:boolean;adaptive?:boolean};message:(code:string)=>string}
-type Choice={home:Variant;direction:number;web:boolean;pages:Map<number,Page>}
+type Choice={sourceIndex:number;home:Variant;direction:number;web:boolean;pages:Map<number,Page>}
 
 // The anchor can be in the middle. Never request it again, including on retry.
 function nextPages(count:number,pages:Map<number,Page>){
@@ -84,7 +84,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
      const response=await apiFetch('/api/compose',{method:'POST',signal:ctl.signal,
       headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
       body:JSON.stringify({...generationHints(project.surface==='web',status.taste),text:brief,project_id:project.id,surface:project.surface||'app',consent:true,
-       detailed:true,phase:'render',homeFirst:true,adaptive:true,outline:plan,offset,batch,direction,galleryIndex:state?undefined:list.length,
+       detailed:true,phase:'render',homeFirst:true,adaptive:true,outline:plan,offset,batch,direction,galleryIndex:state?(state.home.canvas?state.sourceIndex:undefined):list.length,
        avoid:state?[]:[...avoid(list),...skip].slice(-12),continuity:state?outlineStyle(state.home):'',
        ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{})})})
      ok=response.ok
@@ -125,7 +125,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
   }
  }
  function pick(home:Variant,i:number,web:boolean,all:Variant[]){
-  const start={home,direction:i%3,web,pages:new Map([[at,home.pages[0]]])}
+  const start={home,sourceIndex:i,direction:i%3,web,pages:new Map([[at,home.pages[0]]])}
   setHomes(all);select(start);amountTo(3)
   void run(start)
  }

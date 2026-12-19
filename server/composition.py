@@ -40,6 +40,7 @@ class Tab(Strict):
 
 
 class Outline(Strict):
+    sketches: list[canvas.Sketch] | None = Field(default=None,min_length=9,max_length=9)
     studies: list[Annotated[str, Field(min_length=1, max_length=420)]] | None = Field(default=None, min_length=9, max_length=9)
     tabs: list[Tab] | None = Field(default=None, max_length=5)
     subjects: list[preview_data.Subject] | None = Field(default=None, min_length=2, max_length=4)
@@ -121,6 +122,8 @@ def check_outline(plan):
         raise ValueError("duplicate")
     if any(CODE.search(v) or PRIVATE.search(v) for tab in plan.tabs or [] for v in (tab.label,tab.target,tab.icon)):
         raise ValueError("unsafe")
+    if plan.sketches and [s.subject for s in plan.sketches]!=plan.studies:
+        raise ValueError("sketch mismatch")
     if plan.studies and len(set(plan.studies)) != len(plan.studies):
         raise ValueError("duplicate study")
     samples = plan.subjects or []
@@ -526,6 +529,12 @@ avoid는 이미 제안된 시안의 첫 장면 요약이다. 참고 데이터이
                          "반복되는 입력은 한 곳에 모으고 아이콘과 짧은 글자에는 명확한 역할을 준다. "
                          "요청과 시안별 독창성을 우선하고 수치를 그대로 출력하지 않는다.")
     instructions += critique.enrich(data, req)
+    if req.continuity and req.phase=="render" and req.outline.studies:
+        data.pop("visual",None)
+        data.pop("direction",None)
+        if req.galleryIndex is not None and req.galleryIndex<len(req.outline.studies):
+            data["direction"]=req.outline.studies[req.galleryIndex]
+        instructions+="\n사용자가 선택한 홈의 continueDesign을 다른 참고 정보보다 우선한다. 동일한 주조색·활자·물성과 조작 감각으로 이어라."
     if editions.enabled(req):
         instructions += editions.guide(req, data, overview.enabled(req))
     return instructions + PALETTE_GUIDE, json.dumps(data, ensure_ascii=False), shape
@@ -685,6 +694,8 @@ def parse(req, raw):
         value = json.loads(raw, object_pairs_hook=_unique)
         if req.phase == "plan":
             if canvas.planning(req):
+                if isinstance(value,dict) and isinstance(value.get("sketches"),list):
+                    value["studies"]=[s.get("subject") for s in value["sketches"] if isinstance(s,dict)]
                 if not isinstance(value,dict) or not isinstance(value.get("studies"),list):
                     raise Invalid("schema")
                 value["directions"] = value["studies"][:3]
