@@ -13,7 +13,7 @@ from .palette import PALETTE_GUIDE, harmonize
 from .workspace_normalize import normalize_layout, normalize_artwork
 from .design_reference import guidance
 from .affordance import suggest
-from . import preview_data, overview, navigation, dock_style, editions
+from . import preview_data, overview, navigation, dock_style, editions, canvas
 from .parts import predict as component_priors
 from . import critique
 from .contracts import CODE, PRIVATE, Invalid, Strict, _object, _unique
@@ -40,6 +40,7 @@ class Tab(Strict):
 
 
 class Outline(Strict):
+    studies: list[Annotated[str, Field(min_length=1, max_length=420)]] | None = Field(default=None, min_length=9, max_length=9)
     tabs: list[Tab] | None = Field(default=None, max_length=5)
     subjects: list[preview_data.Subject] | None = Field(default=None, min_length=2, max_length=4)
     name: str = Field(min_length=1, max_length=24)
@@ -63,6 +64,7 @@ class Compose(ConsentedBrief):
     explore: bool = False
     adaptive: bool = False
     homeFirst: bool = False
+    freeCanvas: bool = False
     tasteHints: list[str] = Field(default_factory=list, max_length=3)
 
     @property
@@ -119,10 +121,12 @@ def check_outline(plan):
         raise ValueError("duplicate")
     if any(CODE.search(v) or PRIVATE.search(v) for tab in plan.tabs or [] for v in (tab.label,tab.target,tab.icon)):
         raise ValueError("unsafe")
+    if plan.studies and len(set(plan.studies)) != len(plan.studies):
+        raise ValueError("duplicate study")
     samples = plan.subjects or []
     if len(set(s.name for s in samples)) != len(samples):
         raise ValueError("duplicate")
-    for value in [plan.name, plan.bindings, *(v for s in samples for v in (s.name, s.detail)), *plan.directions, *names, *(s.goal for s in plan.screens)]:
+    for value in [plan.name, plan.bindings, *(plan.studies or []), *(v for s in samples for v in (s.name, s.detail)), *plan.directions, *names, *(s.goal for s in plan.screens)]:
         if CODE.search(value) or PRIVATE.search(value):
             raise ValueError("unsafe")
 
@@ -374,6 +378,10 @@ def alternate_focus(descriptions):
 
 
 def prompt(req, *, compact=False):
+    if canvas.planning(req):
+        return canvas.plan_prompt(req,preview_data.visual_lookup(req.text))
+    if canvas.drawing(req):
+        return canvas.prompt(req)
     if req.phase == "plan":
         text = {"type": "string"}
         shape = _object(name=text, directions={"type": "array", "items": text, "minItems": 3, "maxItems": 3},
@@ -676,6 +684,10 @@ def parse(req, raw):
     try:
         value = json.loads(raw, object_pairs_hook=_unique)
         if req.phase == "plan":
+            if canvas.planning(req):
+                if not isinstance(value,dict) or not isinstance(value.get("studies"),list):
+                    raise Invalid("schema")
+                value["directions"] = value["studies"][:3]
             plan = Outline.model_validate(value)
             check_outline(plan)
             if req.homeFirst:
@@ -689,6 +701,8 @@ def parse(req, raw):
                 check_outline(plan)
             plan.name = _project_name(req.text, plan.name)
             return {"design": plan.model_dump(exclude_none=True)}
+        if canvas.drawing(req):
+            return canvas.compile_scene(req,value)
         suggested_dock = dock_style.select(req, value) if overview.enabled(req) else None
         panels = overview.unpack(value, req, valid_art) if suggested_dock else []
         design = (IndependentDesign if req.direction is not None else Design).model_validate(value)

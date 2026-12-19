@@ -147,7 +147,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
      <b>{name}{choice?.pages.has(i)?<Check size={15}/>:at===i&&<em>먼저 디자인</em>}</b><small>{goal}</small>
     </li>)}</ol>
     {!choice&&!homes.length&&<>
-     <details><summary>디자인 방향 미리 보기</summary>{plan.directions.map(d=><p key={d}>{d}</p>)}</details>
+     <details><summary>디자인 방향 미리 보기</summary>{(plan.studies?.slice(0,amount)??plan.directions).map(d=><p key={d}>{d}</p>)}</details>
      <div className="co-amount"><strong>{anchor} 시안 수</strong>
       <div role="group" aria-label="받아볼 시안 수">{[3,6,9].map(n=><button type="button" key={n} aria-pressed={n===amount} onClick={()=>amountTo(n)}>{n}개</button>)}</div>
      </div>

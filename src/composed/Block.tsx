@@ -13,12 +13,13 @@ import './finish.css'
 
 import {useArt,PaintedPaths,materialFor} from './ArtLayers'
 import {HomePanel} from './HomePanel'
+import {CanvasLayer} from './Canvas'
 import {Photo} from './Photo'
 import {CraftGlyph,semanticIcon} from './CraftGlyph'
 import './block-craft.css'
 type Props={p:Project;el:El;live:boolean;move?:()=>void;navigate?:(name:string)=>void;accent?:string}
 export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Props){
- const {kind,items,look,frame,panel,span}=generated(el)!
+ const {kind,items,look,frame,panel,span,plane}=generated(el)!
  const {label,style={}}=el
  const variant=selectedVariant(p)
  const layout=variant?.nav||'tabs'
@@ -113,6 +114,7 @@ export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Prop
    </div>}
   </div>
  }
+ if(plane)return <CanvasLayer el={el} layer={plane} live={live} move={move||(kind==='button'?()=>navigate?.(items[0]):undefined)}/>
  return <div className="co-block" data-kind={kind} data-standard={standard||undefined}
    data-no-shadow={style.shadow===false||undefined} inert={!live} style={css} onClick={e=>{if(live)e.stopPropagation()}}>{body()}</div>
 }

@@ -1,0 +1,25 @@
+/* The authored plane owns the scroll surface. An in-flow spacer keeps any
+   newly inserted controls accessible below it without covering the artwork. */
+.ph-frame[data-composed]>.ph-scroll[data-canvas],
+.wb-site[data-composed]>.co-page[data-canvas]{
+  position:relative;container-type:inline-size;display:block;padding:0;isolation:isolate
+}
+.wb-site[data-composed]>.co-page[data-canvas]{max-width:580px}
+.ph-scroll[data-canvas]>.ph-el:not([data-plane]){margin:10px auto}
+.ph-scroll[data-canvas]>.ph-el[data-plane],
+.wb-site[data-composed]>.co-page[data-canvas]>article[data-plane]{
+  min-width:0;min-height:0;padding:0;background:none;border:0;box-shadow:none
+}
+:is(.ph-scroll,.co-page)[data-canvas]>[data-plane]>:is(.pn-content,.co-inline){height:100%}
+:is(.ph-scroll,.co-page)[data-canvas]>[data-plane='pass']{pointer-events:none}
+.canvas-layer{
+ display:flex;position:relative;align-items:center;isolation:isolate;overflow:hidden;
+ width:100%;height:100%;margin:0;border:none;padding:0;line-height:1.09;
+ font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere
+}
+.canvas-layer>*{pointer-events:none}
+.canvas-layer .canvas-copy{display:flex;flex-direction:column;justify-content:safe center;min-width:0;height:100%;white-space:pre-line}
+.canvas-layer .canvas-ink,.canvas-layer .canvas-edge{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+.canvas-layer .canvas-ink{z-index:-1}
+button.canvas-layer:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+@media(hover:hover){button.canvas-layer:hover{filter:brightness(.95)}}

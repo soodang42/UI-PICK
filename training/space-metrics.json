@@ -1,0 +1,56 @@
+{
+  "seed": 62073,
+  "threshold": 0.046216,
+  "train": {
+    "total": 15548,
+    "usable": 15469,
+    "distinct": 15421,
+    "sha256": "b72f4e217eefb4be19a7df3843faface942978d037b6505cd4a9a93d4aac1690"
+  },
+  "valid": {
+    "total": 2311,
+    "usable": 2310,
+    "distinct": 2309,
+    "sha256": "a1f5928168d2dc71e70f41f8dcd7cc8f855d76bde709ddfd4b58e4660aa18457",
+    "metrics": {
+      "shifted": {
+        "n": 2193,
+        "fraction": 0.949762,
+        "median": 0.025355
+      },
+      "near": {
+        "n": 52,
+        "fraction": 0.022521,
+        "median": 0.499447
+      },
+      "random": {
+        "n": 0,
+        "fraction": 0.0,
+        "median": 0.669159
+      }
+    }
+  },
+  "test": {
+    "total": 4217,
+    "usable": 4216,
+    "distinct": 4216,
+    "sha256": "db247ac02ce875c49c3429ae0bdfef0039cacc663598c61b7541f24342537f98",
+    "metrics": {
+      "shifted": {
+        "n": 3964,
+        "fraction": 0.940228,
+        "median": 0.025212
+      },
+      "near": {
+        "n": 100,
+        "fraction": 0.023719,
+        "median": 0.492924
+      },
+      "random": {
+        "n": 0,
+        "fraction": 0.0,
+        "median": 0.677438
+      }
+    }
+  }
+}

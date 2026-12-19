@@ -9,6 +9,7 @@ import {
 import type {Project, WebDesign, WebLayout, WebPage} from '../types'
 import {Signature} from '../composed/Signature'
 import {BuiltBlock} from '../composed/Block'
+import {layerStyle,units} from '../composed/Canvas'
 import {generated} from '../composed/schema'
 import {CraftGlyph} from '../composed/CraftGlyph'
 import {compositionVars,selectedVariant,visualCraft} from '../composed/generate'
@@ -107,7 +108,9 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
   } as CSSProperties
   const open=p.planning?.composition
   const original=concept?{...p,concept:undefined,design:p.originalLook??p.design}:p
+  const canvas=page.sections.some(s=>generated(s.pattern)?.plane)?selectedVariant(p)?.canvas:undefined
   const content=<>
+    {canvas&&<div aria-hidden style={{height:units(canvas.height)}}/>}
     {status&&page.sections.some(s=>webAction(s.pattern))&&<p role="status" className="wb-action-result">{status}</p>}
     {!page.sections.length&&<div className="wb-blank">
       {!running&&<button className="btn primary" onClick={insert}><Plus size={17}/>첫 섹션 추가</button>}
@@ -124,7 +127,8 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
       const ActionMark=s.kind==='text'&&s.target?(skin?pageIcon(s.target,s.title):
         open&&page.id==='plan-web-a-home'?actionIcon(s.target.split('-').at(-1)!):undefined):undefined
       const questHero=quest&&s.pattern?.tag==='quest-hero'
-      const button=quest?'':buttonText(s)
+      const plane=canvas&&generated(s.pattern)?.plane
+      const button=quest||plane?'':buttonText(s)
       const copy=!!(s.title||s.body||button)
       const follow=(event:MouseEvent)=>{
         if(s.target||p.routeSettings?.external.includes(s.id)||p.planning&&webAction(s.pattern))navigate(s.target||page.id,s.id)
@@ -134,10 +138,10 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
           next?.scrollIntoView({block:'start',inline:'nearest'})
         }
       }
-      return <article key={s.id} data-web-section={s.id} data-type={s.kind} data-align={s.align} data-open-card={ActionMark?'yes':undefined}
+      return <article key={s.id} data-plane={plane?(running&&!s.target&&s.pattern?.block?.kind==='text'?'pass':'active'):undefined} data-web-section={s.id} data-type={s.kind} data-align={s.align} data-open-card={ActionMark?'yes':undefined}
         data-co-span={generated(s.pattern)?.span} data-ws-kind={skin?(quest?s.pattern?.tag:s.kind):undefined}
         data-copy={copy} data-locked={!!s.locked} aria-label={s.pattern?s.title||patternName(s.pattern):undefined}
-        style={{...(s.pattern?.frozen||s.frozen?compositionVars(view):{}),fontFamily:s.pattern?.frozen||s.frozen?view.design.font||'Pretendard':undefined,'--accent':accent,'--button-text':contrast(accent),'--ws-ink':skin?ink(accent,dark):undefined} as CSSProperties}
+        style={{...(s.pattern?.frozen||s.frozen?compositionVars(view):{}),fontFamily:s.pattern?.frozen||s.frozen?view.design.font||'Pretendard':undefined,'--accent':accent,'--button-text':contrast(accent),'--ws-ink':skin?ink(accent,dark):undefined,...(plane?layerStyle(plane,s.pattern?.style):{})} as CSSProperties}
         role={running?undefined:'button'} tabIndex={running?undefined:0} aria-pressed={running?undefined:active}
         onKeyDown={e=>{
           if(!running&&(e.key==='Enter'||e.key===' ')){e.preventDefault();inspect(s.id)}
@@ -163,7 +167,7 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
           {button&&(running?<button className="wb-site-cta" onClick={follow}>{button}<ArrowRight size={20}/></button>:
             <span className="wb-site-cta" data-wb-field="button">{button}<ArrowUpRight size={20}/></span>)}
         </div>}
-        {s.pattern&&(generated(s.pattern)?<div className="co-inline" style={{zoom:(s.pattern.style?.scale||100)/100}}>
+        {s.pattern&&(generated(s.pattern)?<div className="co-inline" style={plane?undefined:{zoom:(s.pattern.style?.scale||100)/100}}>
           <BuiltBlock el={s.pattern} p={view} live={running} accent={accent} navigate={name=>{
            const dest=web.pages.find(p=>p.name===name)
            if(dest)navigate(dest.id,s.id)
@@ -199,6 +203,6 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
         </button>
       })}</nav>
     </header>}
-    {p.composed?<div className="co-page" key={page.id}>{content}</div>:concept?<div className="ws-page">{content}</div>:content}
+    {p.composed?<div className="co-page" key={page.id} data-canvas={canvas?.height}>{content}</div>:concept?<div className="ws-page">{content}</div>:content}
   </div>
 }

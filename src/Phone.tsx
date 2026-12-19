@@ -1,6 +1,8 @@
 import {deviceElement} from './edits/platform'
 import {elementProject,propertyLocked} from './edits/locks'
 import {AppNavigation} from './composed/AppNavigation'
+import {RibbonNav} from './composed/Ribbon'
+import {layerStyle,units} from './composed/Canvas'
 import {BuiltBlock} from './composed/Block'
 import {generated} from './composed/schema'
 import {compositionVars,selectedVariant,visualCraft} from './composed/generate'
@@ -228,6 +230,12 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  const previewHome=p.screens.length===1&&screen.name==='홈'&&(blueprint?.screens.length??0)>1
  const plannedTabs=blueprint?.tabs?.filter(t=>previewHome||p.screens.some(s=>s.name===t.target))||[]
  const tabbed=plannedTabs.length>1
+ const canvas=screen.elements.some(e=>generated(e)?.plane)?variant?.canvas:undefined
+ const openTab=(name:string)=>{
+  const dest=p.screens.find(s=>s.name===name)
+  if(dest)return live?openPage(dest.id):onPage?.(dest.id)
+  if(live&&previewHome)setInfo(name+' 화면은 이 홈을 선택하면 함께 만들어요.')
+ }
  const launch=p.composed&&p.screens.some(s=>s.name==='홈')&&screen.name==='시작 화면'
  const launchLinked=launch&&screen.elements.some(e=>e.action==='navigate'||e.block?.kind==='layout'&&e.block.items.some(line=>line.includes('|button|')&&line.includes('target=홈')))
  const menu=p.composed&&!launch&&p.screens.some(s=>s.name==='홈')?p.screens.filter(s=>s.name!=='시작 화면'):p.screens
@@ -235,11 +243,9 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion} data-plan-home={plannedHome===screen.id||undefined}
    data-concept={p.concept} data-oh={p.concept?undefined:homeLayout} data-open={open?'yes':undefined}
    data-home-layout={screen.elements.some(e=>e.block?.panel?.zone)?variant?.compositionId:undefined} data-composed={variant?.nav} data-craft={visualCraft(variant)} style={{...style,...compositionVars(p,screen.elements.map(e=>e.block)),...(p.taste?{'--taste-gap':p.taste.spacing+'px'}:{})} as CSSProperties}>
-   {tabbed&&!launch&&<AppNavigation tabs={plannedTabs} tabIcons={variant?.tabIcons} current={screen.name} mode={mode} nav={variant?.nav||'bar'} dock={variant?.dock??variant?.suggestedDock} open={name=>{
-    const dest=p.screens.find(s=>s.name===name)
-    if(dest)return live?openPage(dest.id):onPage?.(dest.id)
-    if(live&&previewHome)setInfo(name+' 화면은 이 홈을 선택하면 함께 만들어요.')
-   }}/>}
+   {tabbed&&!launch&&(variant?.canvas&&!variant.dock?
+    <RibbonNav recipe={variant.canvas.nav} paper={p.design.canvas||variant.bg} tabs={plannedTabs} tabIcons={variant.tabIcons} current={screen.name} mode={mode} nav={variant.nav} open={openTab}/>:
+    <AppNavigation tabs={plannedTabs} tabIcons={variant?.tabIcons} current={screen.name} mode={mode} nav={variant?.nav||'bar'} dock={variant?.dock??variant?.suggestedDock} open={openTab}/>)}
    {!tabbed&&p.composed&&menu.length>1&&!launchLinked&&<div className="co-nav">
     <nav aria-label="앱 화면">{menu.length>4?<select aria-label="화면 이동" value={screen.id} onChange={e=>live?openPage(e.target.value):onPage?.(e.target.value)}>
      {menu.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
@@ -248,8 +254,9 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
    <div className="ph-stats"><b>9:41</b><i/><span><Signal size={14} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={19}/></span></div>
    {!scene&&!p.composed&&<div className="ph-nav">{(plannedHome?screen.id!==plannedHome&&!isSignIn(screen):(screen.id!=='home'||inKit)&&actor!=='admin')?<button aria-label="처음 화면" onClick={()=>onPage?.(plannedHome||(screen.id==='home'&&inKit?'app-feed':'home'))}><ChevronLeft size={19}/></button>:quest?<Sprout size={20}/>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'||quest&&screen.id===plannedHome?p.name:screen.name}</b>
      {live&&screen.id==='home'?<button aria-label="관심 표시" onClick={()=>{setSaved(!saved);setInfo(saved?'관심 표시를 해제했어요.':'관심 목록에 추가했어요.')}}><Heart size={19} fill={saved?'currentColor':'none'}/></button>:quest?null:<Sparkles size={18}/>}</div>}
-   <div key={screen.id} data-live={live} ref={body} className="ph-scroll" data-dragging={!!drag} onClick={e=>{if(edit&&selected&&e.target===e.currentTarget)onSelect?.('')}} onDragOver={e=>{if(edit)e.preventDefault()}} onDrop={e=>{e.preventDefault();onMove?.(e.dataTransfer.getData('text/plain'),screen.elements.length);setHover(-1)}}>
+   <div key={screen.id} data-live={live} ref={body} className="ph-scroll" data-canvas={canvas?.height} data-dragging={!!drag} onClick={e=>{if(edit&&selected&&e.target===e.currentTarget)onSelect?.('')}} onDragOver={e=>{if(edit)e.preventDefault()}} onDrop={e=>{e.preventDefault();onMove?.(e.dataTransfer.getData('text/plain'),screen.elements.length);setHover(-1)}}>
     {trial&&trial!=='기본'&&trial!=='글자 확대'&&trial!=='긴 한글'&&<div className="ph-trial" role="status">{{'빈 결과':'표시할 항목이 없습니다.','로딩':'불러오는 중…','입력 오류':'필수 정보를 입력해 주세요.','성공':'저장했어요.','품절':'마감 · 남은 수량 0','비활성화':'지금은 신청할 수 없어요.'}[trial]}</div>}
+    {canvas&&trial!=='빈 결과'&&trial!=='로딩'&&<div aria-hidden style={{height:units(canvas.height)}}/>}
     {trial!=='빈 결과'&&trial!=='로딩'&&screen.elements.map((original,i)=>{
      const el=resize?.id===original.id?resize:original
      if(live&&p.planning&&!canRun(p,screen,el,actor))return null
@@ -257,7 +264,9 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
      const width=(el.style?.width??100)*Math.min(1,size)
      const view=elementProject(p,el),colors=palette(view)
      const frozen=el.frozen?{...compositionVars(view),fontFamily:view.design.font||'Pretendard','--p-bg':colors.bg,'--p-card':colors.card,'--p-ink':colors.ink,'--p-soft':colors.soft,'--p-accent':colors.accent,'--p-contrast':contrast(colors.accent),'--p-r':colors.radius+'px','--taste-gap':view.taste?.spacing+'px'}:{}
-     return <div key={el.id+mode+el.type} className={'ph-el'+(hover===i?' ph-drop':hover===i+.5?' ph-drop-end':'')} style={{...frozen,width:width+'%',left:drag?.id===el.id?drag.x:el.style?.x,marginTop:drag?.id===el.id?drag.y:el.zone==='top'||el.zone==='bottom'?undefined:el.style?.y,zIndex:selected===el.id?4:undefined} as CSSProperties}
+     const plane=canvas&&generated(el)?.plane
+     const pass=live&&el.block?.kind==='text'&&!el.overlay&&['none','demo'].includes(el.action)
+     return <div data-plane={plane?(pass?'pass':'active'):undefined} key={el.id+mode+el.type} className={'ph-el'+(hover===i?' ph-drop':hover===i+.5?' ph-drop-end':'')} style={{...frozen,...(plane?layerStyle(plane,el.style,drag?.id===el.id?drag:undefined):{width:width+'%',left:drag?.id===el.id?drag.x:el.style?.x,marginTop:drag?.id===el.id?drag.y:el.zone==='top'||el.zone==='bottom'?undefined:el.style?.y}),zIndex:selected===el.id?4:undefined} as CSSProperties}
       data-co-span={generated(el)?.span} data-part-active={!!partEdit(el)?.active} data-app={el.type.startsWith('app-')} data-zone={drag?.id===el.id?'body':el.zone} data-ghost={ghost===el.id} data-element={el.id} data-selected={edit&&selected===el.id} data-effect={el.style?.motion}
       onPointerDown={e=>{
        if(!edit||!free||propertyLocked(el,'x')||propertyLocked(el,'y')||!e.isPrimary||e.button!==0||e.pointerType==='touch'&&selected!==el.id)return
@@ -306,7 +315,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
       }}
       onClick={()=>{if(edit)onSelect?.(el.id);if(live&&!['link','button'].includes(el.type)&&!['none','demo'].includes(el.action))act(el)}}
       onKeyDown={e=>{if(edit&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onSelect?.(el.id)}}}>
-      <div inert={!live&&!partEdit(el)} key={el.style?.motion} className="pn-content" data-forced={!!el.style?.boxH} style={{zoom:size,height:el.style?.boxH?el.style.boxH/size:undefined}}>{render(trial==='긴 한글'?{...el,label:el.label+' · 아주 길게 적은 부가 설명입니다'}:el)}</div>{edit&&el.overlay&&<span className='ph-badge' title='팝업 연결됨'>↗</span>}
+      <div inert={!live&&!partEdit(el)} key={el.style?.motion} className="pn-content" data-forced={!!el.style?.boxH} style={plane?undefined:{zoom:size,height:el.style?.boxH?el.style.boxH/size:undefined}}>{render(trial==='긴 한글'?{...el,label:el.label+' · 아주 길게 적은 부가 설명입니다'}:el)}</div>{edit&&el.overlay&&<span className='ph-badge' title='팝업 연결됨'>↗</span>}
       {edit&&el.locked&&<span className="ph-lock" title="잠김"><Lock size={12}/></span>}
       {edit&&selected===el.id&&!el.locked&&!ghost&&!partEdit(el)?.active&&<>
        {['width','boxH','scale'].map((axis,n)=><button key={axis} type="button" tabIndex={-1} className={'pn-handle pn-'+axis} aria-label={['너비 조절','높이 조절','크기 조절'][n]} title={['너비 조절','높이 조절','비율 조절'][n]} onPointerDown={ev=>startResize(ev,el,axis)} onDragStart={ev=>{ev.stopPropagation();ev.preventDefault()}} onClick={e=>e.stopPropagation()}/>)}

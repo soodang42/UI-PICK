@@ -1,3 +1,4 @@
+import {similarSpaces} from './spaceDistance'
 import type {Variant} from './schema'
 
 type Motif={shape:string;xy:number[];mass:number}
@@ -138,6 +139,7 @@ function profile(v:Variant):Profile{
 }
 
 export function overlap(a:Variant,b:Variant):boolean{
+ if(a.canvas&&b.canvas)return similarSpaces(a,b)
  const left=profile(a),right=profile(b)
  if(artworkMatches(left.motifs,right.motifs))return true
  const x=left.layout,y=right.layout
@@ -156,6 +158,7 @@ export function overlap(a:Variant,b:Variant):boolean{
 // Ignore copy, palette and cosmetic changes. Only compare the opening screen,
 // since secondary pages often need identical forms and navigation.
 export function opening(v:Variant){
+ if(v.canvas)return JSON.stringify(v.pages[0].blocks.map(({plane:p})=>p&&[p.x,p.y,p.w,p.h,p.size,!!p.paths.length]))
  return JSON.stringify(v.pages[0].blocks.map(b=>[b.kind,b.span,b.kind==='layout'?b.items.flatMap(line=>{
   const [depth,type,,attrs]=line.split('|')
   if(['badge','icon','derive','swatch','text'].includes(type))return []
@@ -167,6 +170,13 @@ export function opening(v:Variant){
 // Describe geometry and tools, never field contents, runtime values or device data.
 export function outlineStyle(v?:Variant){
  if(!v)return ''
+ if(v.canvas){
+  const {nav:n}=v.canvas
+  const layers=v.pages[0].blocks.flatMap(b=>b.plane?[{p:b.plane,link:b.kind==='button'}]:[])
+  const key=layers.sort((a,b)=>b.p.w*b.p.h-a.p.w*a.p.h).filter(({p,link})=>p.paths.length||link||p.size>=20)
+   .slice(0,6).map(({p,link})=>[p.paths.length?'그림':link?'동작':'활자',p.x,p.y,p.w,p.h].join(',')).join(' ')
+  return [v.title,v.bg,v.ink,v.accent,'radius='+v.round,v.reason.slice(0,59),'메뉴',n.top?'상':'하',n.radius,n.height,n.labels.map((x,i)=>!x?'기호':!n.icons[i]?'글':n.inline[i]?'옆':'밑').join(''),key].join(' ').slice(0,370)
+ }
  const outline=v.pages[0].blocks.map(b=>{
   if(b.panel)return b.panel.role+'-'+b.span+(b.panel.zone==='lead'?'-main':'')
   if(b.kind!=='layout')return b.kind
