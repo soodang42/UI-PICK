@@ -166,7 +166,11 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  function render(el:El){
   const view=elementProject(p,el)
   const look=palette(view)
-  if(generated(el))return <BuiltBlock p={view} el={el} live={live} move={el.target||el.overlay||el.action!=='demo'?()=>el.action==='navigate'&&el.target&&!el.overlay?openPage(el.target):act(el):undefined}/>
+  if(generated(el))return <BuiltBlock p={view} el={el} live={live} navigate={name=>{
+   const dest=p.screens.find(s=>s.name===name)
+   if(dest)openPage(dest.id)
+   else setInfo('이동할 화면의 이름이 바뀌었거나 삭제됐어요.')
+  }} move={el.target||el.overlay||el.action!=='demo'?()=>el.action==='navigate'&&el.target&&!el.overlay?openPage(el.target):act(el):undefined}/>
   if(synced&&el.type==='hero'&&el.label===baseData.item)el={...el,label:synced.item}
   if(synced&&el.type==='detail'&&el.label===baseData.detail)el={...el,label:synced.detail}
   const s=el.style||{}

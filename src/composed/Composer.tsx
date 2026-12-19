@@ -4,13 +4,21 @@ import {Dialog} from '../Home'
 import {originalText,requestSizeMessage} from '../intake/model'
 import {projectClosed,recommendationRequested} from '../ai/session'
 import type {Project} from '../types'
-import {validDesign,type Composition,type Design} from './schema'
+import {validDesign,type Composition,type Design,type Plan} from './schema'
 import {localComposition} from './local'
 import {Choices} from './Choices'
 
-type Plan={name:string;directions:string[];bindings:string;screens:{name:string;goal:string}[]}
-type Work={plan:Plan;offset:number;design?:Design;cost:number;batch:number}
-type Status={staged?:boolean;available:boolean;token:string;model:string;compose:boolean;compose_max_krw:number;detail_max_krw?:number;remaining_krw:number}
+import {opening,avoid,outlineStyle} from './distinct'
+type Work={plan:Plan;offset:number;design?:Design;cost:number;batch:number;independent?:boolean}
+type Status={explore?:boolean;staged?:boolean;independent?:boolean;available:boolean;token:string;model:string;compose:boolean;compose_max_krw:number;detail_max_krw?:number;remaining_krw:number}
+// A direction may require smaller batches after a provider output limit. Keep
+// all successful pages and resume the first direction with the fewest pages.
+function progressFor(work:Work){
+ const total=work.plan.screens.length
+ const counts=work.independent?[0,1,2].map(i=>work.design?.variants[i]?.pages.length??0):[work.offset]
+ const rounds=counts.reduce((n,done)=>n+Math.ceil((total-done)/work.batch),0)
+ return {rounds,direction:counts.indexOf(Math.min(...counts)),done:counts.reduce((a,b)=>a+b,0),max:total*counts.length}
+}
 const messages:Record<string,string>={
  size:requestSizeMessage,
  missing_flow:'AI가 화면별 사용 순서를 완성하지 못했어요. 필요한 행동을 조금 더 구체적으로 적어 주세요.',
@@ -20,7 +28,7 @@ const messages:Record<string,string>={
  invalid_input:'개인정보나 코드가 포함됐는지 확인하고, 공개할 수 있는 문장만 선택해 주세요.',
  output_limit:'시안이 길어져 끝까지 받지 못했어요. 핵심 기능을 먼저 적어 다시 시도해 주세요.',
  missing_camera:'생성된 시안에 요청한 카메라가 빠졌어요.',excluded_camera:'제외한 카메라가 시안에 포함됐어요.',
- target:'버튼과 화면이 올바르게 연결되지 않았어요.',repeat:'배치가 중복된 시안이 있어요.',
+ target:'버튼과 화면이 올바르게 연결되지 않았어요.',repeat:'배치가 겹치는 시안이 있어요. 처음부터 다시 만들 때는 ‘세 시안을 각각 설계’를 선택해 보세요.',
  session:'서버가 다시 시작됐어요. 창을 닫고 다시 열어 주세요.',
  schema:'AI가 보낸 화면 구성을 안전하게 열 수 없어요.'
 }
@@ -33,7 +41,10 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
  const started=useRef(false)
  const [working,busy]=useState(false)
  const [job,stage]=useState<Work>()
+ const [amount,amountTo]=useState(3)
  const [progress,describe]=useState('')
+ const checkpoint=job&&progressFor(job)
+ const rounds=job&&checkpoint?checkpoint.rounds+(amount-3)*Math.ceil(job.plan.screens.length/3):1
  const [deep,setDeep]=useState(true)
  const detailed=deep&&status?.detail_max_krw!=null
  const ceiling=detailed?status!.detail_max_krw!:status?.compose_max_krw??0
@@ -72,26 +83,30 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
  }
  async function create(){
   if(!status?.available||!excerpt||controller.current)return
+  if(ceiling*rounds>status.remaining_krw){report(serverMessage('budget'));return}
   const ctl=controller.current=new AbortController()
   busy(true);report('');count(0);recommendationRequested(p.id,status.token)
   let timeout:ReturnType<typeof setTimeout>|undefined
   let current=job
-  let cost=job?.cost||0
+  let cost=job?.cost||0,remaining=status.remaining_krw
   const staged=detailed&&status.staged
   try{
    do{
     const offset=current?.offset||0,plan=current?.plan
+    const direction=current?.independent?progressFor(current).direction:undefined
+    const label=direction===undefined?'3안':(direction+1)+'번째 시안'
     const total=plan?.screens.length||0,batch=current?.batch||3,end=Math.min(total,offset+batch)
-    describe(!staged?'시안 설계 중':plan?(offset+1)+'–'+end+' / '+total+' 화면 · 3안 제작 중':'필요한 기능과 화면 순서를 정하고 있어요')
+    describe(!staged?'시안 설계 중':plan?(offset+1)+'–'+end+' / '+total+' 화면 · '+label+' 제작 중':'필요한 기능과 화면 순서를 정하고 있어요')
     timeout=setTimeout(()=>ctl.abort(),detailed?198000:59000)
     const response=await fetch('/api/compose',{...requests,method:'POST',signal:ctl.signal,
      headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
      body:JSON.stringify({text:excerpt,project_id:p.id,surface,consent:true,...(detailed?{detailed:true}:{}),
-      ...(staged?plan?{phase:'render',outline:plan,offset,batch}:{phase:'plan'}:{})})})
+      ...(staged?plan?{phase:'render',outline:plan,offset,batch,direction,...(status.explore&&direction!==undefined&&current?.design?{avoid:avoid(current.design.variants,direction),continuity:outlineStyle(current.design.variants[direction])}:{})}:{phase:'plan'}:{})})})
     const data=response.status===413?{error:'size'}:await response.json()
     clearTimeout(timeout)
     if(ctl.signal.aborted)return
-    if(typeof data.remaining_krw==='number')connect({...status,remaining_krw:data.remaining_krw})
+    remaining=typeof data.remaining_krw==='number'?data.remaining_krw:Math.max(0,remaining-(Number(data.cost_krw)||0))
+    connect({...status,remaining_krw:remaining})
     cost+=Number(data.cost_krw)||0
     if(current)stage({...current,cost})
     if(!response.ok||data.mode!=='ai'||data.source!=='ai'||!data.design){
@@ -100,49 +115,68 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
     }
     if(staged&&!plan){
      if(!data.design.screens?.length){report(serverMessage('schema'));return}
-     stage({plan:data.design,offset:0,batch:3,cost});return
+     amountTo(3)
+     const independent=!!(status.explore&&status.independent&&remaining>=3*ceiling*Math.ceil(data.design.screens.length/3))
+     stage({plan:data.design,offset:0,batch:3,cost,independent});return
     }
     const part=data.design
-    if(!validDesign(part,plan?.screens.map(s=>s.name))){report(serverMessage('schema'));return}
+    if(!validDesign(part,plan?.screens.map(s=>s.name),direction===undefined?3:1)){report(serverMessage('schema'));return}
     let design:Design=part
     if(plan){
      if(part.variants.some(v=>v.pages.length!==end-offset||v.pages.some((x,i)=>x.name!==plan.screens[offset+i].name))){report(serverMessage('missing_flow'));return}
-     const base:Design=current?.design||part
-     design={...base,name:plan.name,variants:base.variants.map((v,i)=>({...v,pages:[...(current?.design?v.pages:[]),...part.variants[i].pages]}))}
-     if(end<total){
-      current={plan,offset:end,design,cost,batch}
+     const variants=current?.design?.variants.slice()||[]
+     for(const [i,variant] of part.variants.entries()){
+      const slot=direction??i,previous=variants[slot]
+      if(direction!==undefined&&!offset&&variants.some(v=>opening(v)===opening(variant))){
+       report((direction+1)+'번째 시안의 첫 화면 구성이 앞 시안과 같아요. 이 시안부터 다시 시도해 주세요.');return
+      }
+      variants[slot]=previous?{...previous,pages:[...previous.pages,...variant.pages]}:variant
+     }
+     design={name:plan.name,variants}
+     const completed=direction===undefined?end:Math.min(...[0,1,2].map(i=>variants[i]?.pages.length??0))
+     if(completed<total){
+      current={plan,offset:completed,design,cost,batch,independent:direction!==undefined}
       stage(current)
-      if(data.remaining_krw<ceiling){report(serverMessage('budget'));return}
+      if(remaining<ceiling*progressFor(current).rounds){report(serverMessage('budget'));return}
       continue
      }
     }
     if(!validDesign(design)){report(serverMessage('target'));return}
     stage(undefined)
-    show({draft:{design,index:0,origin:'ai',model:status.model,prompt:excerpt}})
+    show({draft:{design,index:0,origin:'ai',model:status.model,prompt:excerpt,outline:plan}})
     return
    }while(!ctl.signal.aborted)
   }catch{report(serverMessage(ctl.signal.aborted?'timeout':'network'))}
   finally{clearTimeout(timeout);controller.current=undefined;busy(false)}
  }
  const textForLocal=brief===originalText(p)?p.idea:excerpt||p.idea
- if(result)return <Choices p={p} draft={result.draft} note={result.note} close={leave} revise={()=>{report('');show(undefined)}} apply={apply}/>
- const rounds=job?Math.ceil((job.plan.screens.length-job.offset)/job.batch):1
+ if(result)return <Choices p={p} draft={result.draft} initialExtra={amount-3} note={result.note} close={leave} revise={()=>{report('');show(undefined)}} apply={apply}/>
  const canPay=!!status?.available&&ceiling*rounds<=status.remaining_krw
  if(auto&&!started.current&&!initial&&(status===undefined||status?.available&&status.staged&&detailed&&ceiling<=status.remaining_krw&&!!excerpt))return <Dialog title="화면 기획을 준비하고 있어요" width={500} close={leave}><div className="co-wait"><LoaderCircle size={28}/></div></Dialog>
  return <Dialog title={working?'AI가 시안을 설계하고 있어요':job?'이 화면들로 만들까요?':'디자인 요청 확인'} width={605} close={leave}>
   <section className="co-compose">
    <div className="co-summary"><Icon size={17}/>{{app:'앱',web:'웹사이트',both:'앱 + 웹사이트'}[surface]}<span>{working?'UI PICK · AI 디자인':'요청에 맞춰 화면과 배치를 새로 설계해요.'}</span></div>
    {working?<div className="co-wait" role="status"><LoaderCircle size={32}/><b>{progress} · {elapsed}초</b>
-     {job?<progress aria-label="화면 제작 진행률" max={job.plan.screens.length} value={job.offset}/>:<span>{excerpt.slice(0,120)}</span>}<small>완료될 때까지 이 창을 열어 두세요.</small>
+     {checkpoint?<progress aria-label="화면 제작 진행률" max={checkpoint.max} value={checkpoint.done}/>:<span>{excerpt.slice(0,120)}</span>}<small>완료될 때까지 이 창을 열어 두세요.</small>
     </div>:job?<div className="co-plan">
      <strong>{job.plan.name} · 필요한 화면 {job.plan.screens.length}개</strong>
      <ol>{job.plan.screens.map((x,i)=><li key={x.name}><b>{i<job.offset?'✓ ':''}{x.name}</b><small>{x.goal}</small></li>)}</ol>
      <details><summary>세 가지 디자인 방향</summary>{job.plan.directions.map(d=><p key={d}>{d}</p>)}</details>
-     <small>한 번 확인하면 세 가지 디자인의 모든 화면을 이어서 만들어요.</small>
+     {status?.explore&&<div className="co-amount">
+      <strong>받아볼 시안</strong>
+      <div role="group" aria-label="받아볼 시안 수">{[3,6,9].map(n=><button type="button" key={n} aria-pressed={n===amount} onClick={()=>amountTo(n)}>{n}개</button>)}</div>
+     </div>}
+     {status?.independent&&<label className="co-detail co-independent">
+      <input type="checkbox" aria-label="세 시안을 각각 설계" checked={!!job.independent} disabled={!!checkpoint?.done}
+       onChange={e=>{stage({...job,independent:e.target.checked});report('')}}/>
+      <span><b>세 시안을 각각 설계</b><small>시안마다 따로 요청해요. 제작 요청이 세 배로 늘어요.</small></span>
+     </label>}
+     {job.independent&&checkpoint?.done?<small>총 {checkpoint.max}개 중 {checkpoint.done}개 완성 · {checkpoint.direction+1}번째 시안부터 이어서 만들어요.</small>:
+      <small>{amount>3?'먼저 3개를 보여주고 나머지 '+(amount-3)+'개를 하나씩 이어서 만들어요.':'먼저 3개를 만들어요. 완성된 시안을 보고 더 요청할 수 있어요.'}</small>}
      {issue&&<p role="alert">{issue}</p>}
-     {!canPay&&<p role="alert">{serverMessage('budget')}</p>}
-     <footer><button className="btn" onClick={()=>{stage(undefined);report('')}}>요청 다시 쓰기</button>
-      <button className="btn primary" disabled={!canPay} onClick={create}>{job.offset?'이어서 제작':'전체 화면 만들기'}<ArrowRight size={16}/></button></footer>
+     {!canPay&&issue!==serverMessage('budget')&&<p role="alert">{serverMessage('budget')}</p>}
+     <footer><button className="btn" onClick={()=>{stage(undefined);report('');amountTo(3)}}>요청 다시 쓰기</button>
+      <button className="btn primary" disabled={!canPay} onClick={create}>{checkpoint?.done?'이어서 제작':'전체 화면 만들기'}<ArrowRight size={16}/></button></footer>
     </div>:<>
     <textarea aria-label="AI에 보낼 요청" value={brief} onChange={e=>edit(e.target.value)} placeholder="공개해도 되는 내용만 입력해 주세요."/>
     <div className="co-extras">{p.attachments?.map((a,i)=><button key={i} onClick={()=>edit([brief,a.text].filter(Boolean).join('\n\n'))}>+ {a.name} 내용 넣기</button>)}

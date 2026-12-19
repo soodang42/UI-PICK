@@ -1,7 +1,17 @@
 .free-space .artboard{display:block;width:100%;height:auto;user-select:none;overflow:hidden;isolation:isolate;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .artboard g[role=button]{cursor:pointer}
-.artboard g[role=button]:focus-visible{outline:2px solid var(--co-accent)}
+.artboard g[role=button]:focus-visible{outline:2px solid var(--co-accent);outline-offset:3px}
+.free-space .artboard:focus-visible{outline:2px solid var(--co-accent);outline-offset:2px}
+.artboard [role=button]{touch-action:manipulation}
+@keyframes art-rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes art-follow{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes art-draw{from{stroke-dashoffset:100}}
 @media (prefers-reduced-motion:no-preference){
+ .artboard :is(.art-orbit,.art-travel){animation-timing-function:linear;animation-iteration-count:infinite;transform-box:view-box}
+ .artboard .art-orbit{animation-name:art-rotate}
+ .artboard .art-travel{animation-name:art-follow}
+ .artboard .art-trace{animation-name:art-draw;animation-timing-function:cubic-bezier(.22,.68,.31,1)}
+ .artboard [role=button]:is(:hover,:focus-visible) :is(.art-orbit,.art-travel){animation-play-state:paused}
  .artboard g[role=button]{transition:opacity .18s ease,fill .18s ease}
  .artboard g[role=button]:hover{filter:brightness(1.1)}
 }

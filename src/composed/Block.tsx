@@ -19,8 +19,8 @@ function Photo({label}:{label:string}){
    const f=e.target.files?.[0];if(f&&/^image\/(png|webp|jpeg)$/.test(f.type))set(URL.createObjectURL(f))
   }}/></label>
 }
-type Props={p:Project;el:El;live:boolean;move?:()=>void;accent?:string}
-export function BuiltBlock({p,el,live,move,accent=p.design.accent}:Props){
+type Props={p:Project;el:El;live:boolean;move?:()=>void;navigate?:(name:string)=>void;accent?:string}
+export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Props){
  const {kind,items,look}=generated(el)!
  const {label,style={}}=el
  const layout=selectedVariant(p)?.nav||'tabs'
@@ -46,7 +46,7 @@ export function BuiltBlock({p,el,live,move,accent=p.design.accent}:Props){
   pick(picked.includes(i)?[]:[i])
  }
  function body(){
-  if(kind==='layout')return <FreeLayout library={(el.id.startsWith('co-w-')
+  if(kind==='layout')return <FreeLayout navigate={navigate} library={(el.id.startsWith('co-w-')
     ?p.web?.pages.flatMap(page=>page.sections.map(s=>generated(s.pattern)))
     :p.screens.flatMap(page=>page.elements.map(e=>generated(e))))?.flatMap(b=>b?.kind==='layout'?b.items:[])} items={items} label={label} live={live} session={p.id+'-'+p.composed?.index}/>
   if(kind==='camera'||kind==='people'||kind==='timer'||kind==='invite')return <Meeting look={look??(layout==='rail'?'orbit':layout==='tabs'?'print':'plain')} kind={kind} label={label} items={guests?[...items,...guests]:items} live={live} sessionId={p.id} layout={layout} accent={color} dark={p.design.dark}/>

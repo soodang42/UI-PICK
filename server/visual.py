@@ -37,9 +37,8 @@ def profiles(text):
                     max(range(3),key=lambda j:c[13+j]+c[7+j]))
         distinct=[i for i in available if all(signature(i)!=signature(k) for k in chosen)]
         chosen.append(max(distinct or available,key=rank))
-    colors=['주홍','호박','라임','연두','초록','민트','청록','파랑','남보라','보라','자홍','장미']
     cues=composition_cues(text, [centers[i] for i in chosen])
-    return [cue+' · '+describe(centers[i])+' · 강조색 후보 '+ '/'.join(colors[h] for h in MODEL['hues'][i]) for cue,i in zip(cues,chosen)]
+    return [cue+' · '+describe(centers[i]) for cue,i in zip(cues,chosen)]
 
 
 def describe(c):

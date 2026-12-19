@@ -1,0 +1,23 @@
+.free-space .free-log:not([data-album])>b>span{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
+.free-space .free-log .fl-search{display:grid;grid-template-columns:16px 1fr;align-items:center;gap:7px;padding:0 10px;border-radius:12px;background:color-mix(in srgb,currentColor 6%,transparent)}
+.free-space .free-log .fl-search input[type=search]{font-size:13px;background:none;border:0;padding:8px 0;min-height:39px}
+.free-space .free-log .fl-search input::placeholder{color:inherit;opacity:.72}
+.free-space .free-log .fl-compare{background:color-mix(in srgb,var(--co-accent) 8%,transparent);padding:7px 10px 12px;border-radius:12px;font-size:12px}
+.free-space .free-log .fl-compare>div{display:flex;justify-content:space-between;align-items:center;gap:5px;font-weight:650}
+.free-space .free-log .fl-compare button{min-height:36px;font-size:12px;background:none;flex:none;padding:6px}
+.free-space .free-log .fl-compare .fl-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:5px 0;text-align:center}
+.free-space .free-log .fl-compare .fl-pair .artboard{min-height:0;max-height:160px;height:auto;border-radius:8px!important;margin:0 0 4px}
+.free-space .free-log .fl-compare table{width:100%;border-collapse:collapse;font:inherit;font-variant-numeric:tabular-nums;table-layout:fixed;color:inherit}
+.free-space .free-log .fl-compare :is(td,th){text-align:right;padding:8px 3px;border:0;line-height:1.45;vertical-align:top;overflow-wrap:anywhere}
+.free-space .free-log .fl-compare th:first-child{text-align:left;width:30%}
+.free-space .free-log .fl-compare tbody tr{border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.free-space .free-log .fl-compare td:last-child{font-weight:760}
+.free-space .free-log .free-entry[data-loaded]{border-inline-start:3px solid var(--co-accent);padding-inline-start:8px}
+.free-space .free-log .free-entry .fl-mark{font-size:12px;flex:none}
+.free-space .free-log .free-entry button:first-child{min-width:0}
+.free-space .free-log .free-entry button:first-child span{min-width:0;overflow-wrap:anywhere}
+.free-space .free-log .free-entry .fl-mark[aria-pressed=true]{background:var(--co-accent);color:var(--co-on)}
+@container(max-width:230px){
+ .free-space .free-log[data-album] .free-entry{flex-wrap:wrap}
+ .free-space .free-log[data-album] .free-entry button:first-child{flex-basis:100%}
+}

@@ -101,13 +101,12 @@
 .wb-site[data-composed=tabs]>header>nav{justify-content:center}
 .wb-site[data-composed=tabs]>header>nav button{padding:.7em clamp(14px,2cqw,32px)}
 .wb-site[data-composed=bar]>header{
-  color:var(--co-on);background:var(--co-accent);border-bottom:none;
+  color:var(--co-ink);background:var(--co-bg);border-bottom:1px solid var(--co-line);
 }
 .wb-site[data-composed=bar]>header>.wb-wordmark,
-.wb-site[data-composed=bar]>header>nav button{color:var(--co-on)}
-.wb-site[data-composed=bar]>header>.wb-wordmark>i{color:inherit}
-.wb-site[data-composed=bar]>header>nav button:hover{background:color-mix(in srgb,var(--co-on) 12%,transparent)}
-.wb-site[data-composed=bar]>header>nav button[aria-current]{color:var(--co-accent);background:var(--co-on)}
+.wb-site[data-composed=bar]>header>nav button{color:var(--co-ink)}
+.wb-site[data-composed=bar]>header>nav button:hover{background:var(--co-wash)}
+.wb-site[data-composed=bar]>header>nav button[aria-current]{color:var(--co-on);background:var(--co-accent)}
 .wb-site[data-composed]>.co-page{
   width:100%;max-width:1460px;margin-inline:auto;align-content:start;
   padding:clamp(var(--co-inset,14px),2.8cqw,46px);display:grid;gap:var(--co-page-gap);

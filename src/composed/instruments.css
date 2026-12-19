@@ -52,3 +52,75 @@
  .free-space[data-art]:has([data-projection=polar]) .free-row:first-child>.free-col>.free-read{grid-row:2/4;grid-column:2}
  .free-space[data-art] .free-col[style*="flex-end"] .free-read{justify-content:flex-end}
 }
+
+
+/* In an interactive drawing, grow distributes horizontal room between columns.
+   Never let it stretch a short label or a field to the height of its canvas. */
+.free-space[data-art] .free-badge{flex:0 0 auto!important;white-space:normal;align-content:center}
+.free-space[data-art] .free-row>.free-badge{align-self:center}
+.free-space[data-art] .free-row:has(>.free-input){align-items:flex-end}
+.free-space[data-art] .free-row:has(>.free-input)>.free-read{flex:0 1 auto!important;align-self:center;gap:8px}
+.free-space[data-art] .free-row:has(>.free-input)>button{min-height:42px;margin-top:0}
+.free-space[data-art] .free-row:has(>.free-input)>button[data-form=split]{padding-block:7px!important}
+.free-space[data-art] .artboard{min-width:0;flex:none}
+@container(max-width:480px){
+ .free-space[data-art]:not(:has([data-projection]))>.free-col:has(.free-input){gap:10px!important}
+ .free-space[data-art] .free-row>.free-input{gap:5px}
+ .free-space[data-art] .free-row:has(>.free-input)>.free-save:not([data-form=dial]){padding-block:9px!important;font-size:13px}
+ .free-space[data-art] .free-row>.free-input:first-child:nth-last-child(3):has(~button+button){flex-basis:100%}
+ .free-space[data-art] .free-row:has(>.free-col>.artboard) .free-col>.free-input{grid-column:1/-1}
+ .free-space[data-art] .free-row>.free-col[data-tools=paired]>.free-range:only-child{grid-column:1/-1}
+ .free-space[data-art] .free-row>.free-col[data-tools=paired]>.free-range:only-child b{font-size:23px;overflow-wrap:break-word}
+ .free-space[data-art] .free-row:has(>.free-col>.artboard)>.free-col:has(>.free-badge+.free-range+.free-badge+.free-range){
+  grid-template-columns:auto minmax(0,1fr);align-items:center;
+ }
+ .free-space[data-art] .free-row:has(>.artboard){gap:14px!important}
+}
+@container(min-width:481px){
+ .free-space[data-art] .artboard{
+  max-width:min(100%,510px);align-self:center;justify-self:center;margin-inline:auto;
+ }
+ .free-space[data-art] .free-row:has(.artboard){align-items:center}
+ .free-space[data-art] .free-col>:is(.free-range,.free-input,button,.free-text,.free-read){flex-grow:0!important}
+ .free-space[data-art] .free-row:has(>.free-input)>button:not([data-form=dial]){min-height:46px;padding-block:10px!important}
+ .free-space[data-art] .free-input input[type=text]{min-height:46px;font-size:clamp(16px,1.5cqi,18px)}
+ .free-space[data-art] :is(.free-input,.free-range,button){font-size:clamp(15px,1.65cqi,20px)}
+ .free-space[data-art] .free-badge{padding:7px 13px!important;font-size:clamp(14px,1.5cqi,16px)}
+ .free-space[data-art] .free-range input::-webkit-slider-thumb{width:24px;height:24px;margin-top:-9px}
+ .free-space[data-art] .free-range input::-webkit-slider-runnable-track{height:6px}
+ .free-space[data-art] .free-range{gap:7px}
+ .free-space[data-art] .free-range b{font-size:clamp(20px,2.15cqi,28px);line-height:1.1}
+ .free-space[data-art] .free-range input{height:32px}
+ .free-space[data-art] .free-col>.free-range+.free-badge{margin-top:12px}
+}
+@container(min-width:760px){
+ /* A stage between two tool stacks keeps its central position. */
+ .free-space[data-art] .free-row:has(>.free-col:first-child+.artboard+.free-col:last-child){
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);
+  gap:clamp(14px,2.1cqi,32px)!important;
+ }
+ .free-space[data-art] .free-row:has(>.artboard)>.free-col>.free-row:has(>.free-range){flex-direction:column;align-items:stretch}
+ .free-space[data-art] .free-row:has(>.artboard)>.free-col>.free-row>.free-range{flex-basis:auto}
+ .free-space[data-art] .free-row:has(>.artboard)>.free-col>.free-text:has(+.free-row .free-range){
+  line-height:1.5;text-wrap:balance;font-size:clamp(15px,1.4cqi,18px)!important;
+ }
+ .free-space[data-art] .free-row:has(>.artboard)>.free-col>.free-range+.free-range{
+  padding-top:16px;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)
+ }
+ /* A drawing followed by two tool rows can use the space beside the art. */
+ .free-space[data-art]>.free-col:has(>.artboard:first-child+.free-row+.free-row:last-child){
+  display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);
+  column-gap:clamp(24px,3.7cqi,64px)!important;row-gap:28px!important;
+ }
+ .free-space[data-art]>.free-col:has(>.artboard:first-child+.free-row+.free-row:last-child)>.artboard{
+  grid-row:1/3;grid-column:1;
+ }
+ .free-space[data-art]>.free-col>.artboard:first-child+.free-row:has(+.free-row:last-child){align-self:end}
+ .free-space[data-art]>.free-col>.artboard:first-child+.free-row+.free-row:last-child{align-self:start}
+ .free-space[data-art]>.free-col>.artboard:first-child~.free-row:has(>.free-save)>.free-input{flex-basis:100%}
+ .free-space[data-art] .free-row:has(>.free-col>.artboard)>.free-col:has(>.free-range){min-width:260px}
+ .free-space[data-art]>.free-col:has(>.free-row .artboard)>.free-row:has(>.free-input){
+  padding-top:20px;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent);
+ }
+ .free-space[data-art]>.free-col:has(>.free-row .artboard)>.free-row>.free-input:has(~.free-save){flex-grow:2!important}
+}

@@ -1,9 +1,13 @@
 import {useId,useMemo,useState,useSyncExternalStore,type PointerEvent,type CSSProperties,type ReactNode} from 'react'
-import {Check,Plus,Minus,Bookmark,History,Heart,Star,Moon,Sun,Leaf,Book,Calendar,Clock,Home,Video,MessageCircle,MapPin,Box,Scan,Bell,ChartLine,Shield,Music,Zap,Trash2} from 'lucide-react'
+import {Check,Plus,Minus,Bookmark,Heart,Star,Moon,Sun,Leaf,Book,Calendar,Clock,Home,Video,MessageCircle,MapPin,Box,Scan,Bell,ChartLine,Shield,Music,Zap} from 'lucide-react'
 import {contrast} from './generate'
 import './free.css'
 import './instruments.css'
 import './actions.css'
+import {LayoutLog,calculate,series,type Entry} from './LayoutLog'
+import {FormField,isRating} from './FormField'
+import {recordBindings,localDate} from './recordBindings'
+import './records.css'
 import {Stage} from './Stage'
 import {surface,Relief} from './Relief'
 
@@ -23,7 +27,6 @@ export function tree(items:string[]){
  return root.children
 }
 const icons=new Map(Object.entries({heart:Heart,star:Star,moon:Moon,sun:Sun,leaf:Leaf,book:Book,calendar:Calendar,clock:Clock,home:Home,video:Video,chat:MessageCircle,location:MapPin,box:Box,scan:Scan,bell:Bell,chart:ChartLine,shield:Shield,music:Music,bolt:Zap}))
-type Entry={text:string;values:[string,string][]}
 function savedSurface(nodes:Node[]):{field:NonNullable<ReturnType<typeof surface>>;height:number}|undefined{
  for(const node of nodes){
   if(node.type==='stage'){
@@ -35,7 +38,7 @@ function savedSurface(nodes:Node[]):{field:NonNullable<ReturnType<typeof surface
   }
  }
 }
-type Data={values:Map<string,string>;logs:Map<string,Entry[]>}
+type Data={values:Map<string,string>;logs:Map<string,Entry[]>;loaded?:Map<string,Entry>;comparison?:Map<string,Entry[]>}
 function Plot({values}:{values:number[]}){
  const uid=useId()
  const low=Math.min(...values),span=Math.max(...values)-low
@@ -63,9 +66,11 @@ function write(id:string,data:Data){
 const clamp=(v:string|undefined,min:number,max:number,fallback:number)=>v&&Number.isFinite(+v)?Math.min(max,Math.max(min,+v)):fallback
 const color=(v?:string)=>v&&/^#[0-9a-f]{6}$/i.test(v)?v:undefined
 const number=(x:string)=>Number.isFinite(+x)?+x:0
-type Props={library?:string[];items:string[];label:string;live:boolean;session:string}
-export function FreeLayout({library,items,label,live,session}:Props){
+type Props={navigate?:(name:string)=>void;library?:string[];items:string[];label:string;live:boolean;session:string}
+export function FreeLayout({library,items,label,live,session,navigate}:Props){
  const nodes=useMemo(()=>tree(items),[items])
+ const shared=useMemo(()=>library?tree(library):[],[library])
+ const bindings=useMemo(()=>recordBindings(shared,nodes),[shared,nodes])
  const thumbnail=useMemo(()=>savedSurface(nodes),[nodes])
  const thumbId=useId().replace(/[^a-z0-9]/gi,'')
  const art=nodes.some(function has(n):boolean{return n.type==='stage'||n.children.some(has)})
@@ -76,40 +81,136 @@ export function FreeLayout({library,items,label,live,session}:Props){
  const ranges=new Map<string,{min:number;max:number;step:number;unit:string}>()
  const derived=new Map<string,Node>()
  const defaults=new Map<string,string>(),titles=new Map<string,string>()
- function index(n:Node){
+ const units=new Map<string,string>(),collections=new Set<string>(),controls=new Set<string>()
+ const gates=new Map<string,Node[][]>()
+ const scenes:Node[]=[]
+ const fieldsOf=(n:Node)=>(n.attrs.get('fields')||'').split(',').map(s=>s.trim()).filter(Boolean)
+ function index(n:Node,parents:Node[]=[]){
+  const path=['when','above','below'].some(a=>n.attrs.has(a))?[...parents,n]:parents
   const k=n.attrs.get('key')
-  if(k&&(n.type==='range'||n.type==='step')){
+  if(k&&(n.type==='save'||n.type==='log'))collections.add(k)
+  if(k&&n.attrs.get('unit')&&!units.has(k))units.set(k,n.attrs.get('unit')!)
+  if(k&&['derive','input','step','range','pick','check','switch','date','time'].includes(n.type)){
+   if(!gates.has(k))gates.set(k,[])
+   gates.get(k)!.push(path)
+  }
+  if(k&&(n.type==='range'||n.type==='step'||n.type==='input'&&n.attrs.has('min')&&n.attrs.has('max'))){
    const min=clamp(n.attrs.get('min'),-1e6,1e6,0)
    ranges.set(k,{min,max:Math.max(min,clamp(n.attrs.get('max'),-1e6,1e6,100)),step:clamp(n.attrs.get('step'),.001,1e5,1),unit:n.attrs.get('unit')||''})
   }
   if(k&&n.type==='derive')derived.set(k,n)
+  if(n.type==='stage')scenes.push(n)
   if(n.type==='stage'||n.type==='pad'){
-   for(const key of (n.attrs.get('fields')||'').split(',').filter(Boolean)){
+   for(const key of fieldsOf(n)){
     if(!defaults.has(key))defaults.set(key,'50')
    }
   }
-  if(k&&['input','step','range','pick','check','switch','date','time'].includes(n.type)&&!titles.has(k)){
-   defaults.set(k,n.type==='check'?'0':n.attrs.get('value')??(n.type==='switch'?'0':''))
-   titles.set(k,n.type==='pick'?'':n.title)
+  if(k&&['input','step','range','pick','check','switch','date','time'].includes(n.type)&&!controls.has(k)){
+   controls.add(k)
+   defaults.set(k,n.attrs.get('value')??(['check','switch'].includes(n.type)?'0':n.type==='range'||n.type==='step'?String(ranges.get(k)!.min):n.type==='pick'?n.title:''))
+   if(n.type==='date'&&/^(?:today|오늘)$/i.test(defaults.get(k)||''))defaults.set(k,localDate())
+   titles.set(k,n.type==='pick'?'':n.title||(n.attrs.get('role')==='title'?'제목':n.attrs.get('role')==='memo'?'메모':''))
   }
-  n.children.forEach(index)
+  if(k&&n.title&&['read','derive'].includes(n.type)&&!titles.has(k)&&!n.attrs.has('log'))titles.set(k,n.title)
+  n.children.forEach(c=>index(c,path))
  }
- if(library)tree(library).forEach(index)
- nodes.forEach(index)
+ shared.forEach(n=>index(n))
+ nodes.forEach(n=>index(n))
+ for(const [k,v] of bindings.dates)if(!titles.has(k))titles.set(k,v)
+ // Repair a singleton numeric preset only if its value is a percentage
+ // used as a variable by a drawing. Preserve genuine choice groups.
+ const percentControls=new Set([...bindings.choices].flatMap(([key,choices])=>{
+  const [v]=choices.keys()
+  if(choices.size!==1||units.get(key)!=='%'||!/^\d+(?:\.\d+)?$/.test(v)||+v>100)return []
+  return scenes.some(s=>s.children.some(layer=>[...layer.attrs.values()].some(v=>v.startsWith(key+':'))))?[key]:[]
+ }))
+ // A drawing may use either a named colour channel or its literal starting
+ // pigment. Resolve literals only when a single field owns that colour.
+ const pigments=new Map<string,string>()
+ for(const [key,v] of defaults){
+  if(!color(v)||!(/color|colour|tint|pigment|hue/i.test(key)||/색/.test(titles.get(key)||'')))continue
+  const hex=v.toLowerCase()
+  pigments.set(hex,pigments.has(hex)?'':key)
+ }
+ function drawing(scene:Node){
+  const explicit=fieldsOf(scene)
+  const keys=explicit.length||nodes.some(n=>n.type==='stage'&&n!==scene)?explicit:[...ranges.keys()]
+  const angle=keys.find(k=>ranges.get(k)?.unit==='°'&&(/angle|tilt|rotate|direction/i.test(k)||/방향|기울기|각도/.test(titles.get(k)||'')))
+  const spacing=keys.find(k=>ranges.has(k)&&(/gap|spacing|interval/i.test(k)||/간격/.test(titles.get(k)||'')))
+  const inferSpacing=spacing&&!scene.children.some(c=>['dx','dy','repeat'].some(prop=>c.attrs.get(prop)?.split(':')[0]===spacing))
+  return scene.children.map(layer=>{
+   const attrs=new Map(layer.attrs)
+   for(const prop of ['fill','stroke','end']){
+    const v=attrs.get(prop),key=v&&pigments.get(v.toLowerCase())
+    if(key)attrs.set(prop,key)
+   }
+   // Infer geometry only for repeated contours (multiple move-to runs
+   // or regularly spaced copies), never for a single logo or illustration.
+   const path=attrs.get('d')||''
+   const striped=(path.match(/M/g)?.length||0)>=4
+   const repeat=Number(attrs.get('repeat'))>1
+   if(striped||repeat){
+    if(angle&&!attrs.has('rotate')&&(striped||pigments.size>0&&attrs.get('stroke')===[...pigments.values()].at(-1))){
+     attrs.set('rotate',angle)
+     attrs.set('cx','160')
+     attrs.set('cy',String(clamp(scene.attrs.get('h'),100,420,240)/2))
+    }
+    if(spacing&&striped&&!attrs.has('scale')){
+     attrs.set('scale',spacing+':0.7:1.3')
+     attrs.set('cx','160')
+     attrs.set('cy',String(clamp(scene.attrs.get('h'),100,420,240)/2))
+    }
+   }
+   if(inferSpacing&&spacing&&repeat){
+    for(const prop of ['dx','dy']){
+     const distance=Number(attrs.get(prop))
+     if(Number.isFinite(distance)&&distance!==0)attrs.set(prop,spacing+':'+(distance*.48)+':'+(distance*1.52))
+    }
+   }
+   return {...layer,attrs}
+  })
+ }
  const memo=new Map<string,string>()
+ function visible(n:Node){
+  for(const op of ['when','above','below']){
+   const rule=n.attrs.get(op)
+   if(!rule)continue
+   const at=rule.indexOf(':'),v=read(rule.slice(0,at)),test=rule.slice(at+1)
+   if(op==='when'?v!==test:!v.trim()||!(op==='above'?+v>+test:+v<+test))return false
+  }
+  return true
+ }
+ const active=(key:string)=>!gates.has(key)||gates.get(key)!.some(path=>path.every(visible))
+ function argumentsFor(n:Node){
+  const args=fieldsOf(n),log=n.attrs.get('log')
+  if(log)return series(data.logs.get(log)||[],args[0])
+  return args.map(x=>/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(x)?x:read(x))
+ }
  function read(key:string):string{
-  const node=derived.get(key)
-  if(!node)return data.values.get(key)??defaults.get(key)??''
   if(memo.has(key))return memo.get(key)!
   memo.set(key,'')
-  const args=(node.attrs.get('fields')||'').split(',').map(x=>x.trim()).filter(Boolean)
-  const ns=args.map(x=>/^-?\d+(\.\d+)?$/.test(x)?x:read(x))
-  const op=node.attrs.get('op')
-  if(!ns.length||ns.some(x=>!x.trim()||!Number.isFinite(+x)))return ''
-  const result=ns.map(Number).reduce((x,y)=>op==='sub'?x-y:op==='mul'?x*y:op==='div'?x/y:op==='min'?Math.min(x,y):op==='max'?Math.max(x,y):x+y)/(op==='avg'?ns.length:1)
-  const v=Number.isFinite(result)?String(+result.toFixed(4)):''
+  if(!active(key))return ''
+  const node=derived.get(key)
+  const v=node?calculate(argumentsFor(node),node.attrs.get('op')):
+   collections.has(key)?String(data.logs.get(key)?.length??0):data.values.get(key)??defaults.get(key)??''
   memo.set(key,v)
   return v
+ }
+ // Save the original operands and pane switches, never a stale computed value.
+ function snapshot(keys:string[]){
+  const visited=new Set<string>(),restore=new Map<string,string>()
+  function keep(key:string){
+   if(visited.has(key)||collections.has(key)||!key||Number.isFinite(+key))return
+   visited.add(key)
+   for(const path of gates.get(key)||[])for(const gate of path){
+    for(const op of ['when','above','below'])keep(gate.attrs.get(op)?.split(':')[0]||'')
+   }
+   const node=derived.get(key)
+   if(node){if(!node.attrs.has('log'))fieldsOf(node).forEach(keep)}
+   else restore.set(key,read(key))
+  }
+  keys.forEach(keep)
+  return [...restore]
  }
  function set(k:string,v:string){
   if(!live)return
@@ -118,18 +219,21 @@ export function FreeLayout({library,items,label,live,session}:Props){
  }
  const sum=(k:string)=>+k.split(',').reduce((s,key)=>s+number(read(key.trim())),0).toFixed(4)
  function draw(n:Node,index=0,siblings:Node[]=[]):ReactNode{
-  const {title:t,type:a,attrs:o,id}=n
+  const {title:t,type:kind,attrs:o,id}=n
   const g=(s:string)=>o.get(s)
-  const k=g('key')||label+'-'+id,unit=g('unit')||'',value=read(k)||(!data.values.has(k)&&g('value')||'')
-  const condition=g('when')
-  if(condition&&read(condition.split(':')[0])!==condition.slice(condition.indexOf(':')+1))return null
+  const k=g('key')||label+'-'+id
+  const percent=kind==='pick'&&percentControls.has(k)
+  const a=percent?'range':kind,unit=g('unit')||(percent?'%':'')
+  const log=g('log')
+  const pair=bindings.pairs.get(n)
+  const compared=pair?(data.comparison?.get(pair.log)||[]):[]
+  const paired=pair?[...compared,...(data.logs.get(pair.log)||[]).filter(e=>!compared.includes(e))][pair.slot]:undefined
+  const field=pair?.log===k?[...bindings.logs.get(k)||[]][0]:k
+  const metric=a==='read'&&!log&&!pair&&collections.has(k)
+  const value=pair&&a==='read'?paired?.values.find(([name])=>name===field)?.[1]||'':metric?String(bindings.count(n,siblings,k,data.logs.get(k)||[])):a==='read'&&log?data.logs.get(log)?.[0]?.values.find(([name])=>name===k)?.[1]||'':
+   read(k)||(!data.values.has(k)&&!derived.has(k)&&g('value')||'')
+  if(!visible(n))return null
   const fields=(attr='fields')=>(g(attr)||'').split(',').map(v=>v.trim()).filter(Boolean)
-  for(const op of ['above','below']){
-   const rule=g(op)
-   if(!rule)continue
-   const [key,limit]=rule.split(':'),v=read(key)
-   if(!v.trim()||!(op==='above'?+v>+limit:+v<+limit))return null
-  }
   const bg=color(g('bg')),end=color(g('end')),border=color(g('border'))
   const min=clamp(g('min'),-1e6,1e6,0),max=Math.max(min,clamp(g('max'),-1e6,1e6,100)),step=clamp(g('step'),.001,1e5,1)
   const css:CSSProperties={
@@ -138,21 +242,28 @@ export function FreeLayout({library,items,label,live,session}:Props){
    fontWeight:g('weight')?clamp(g('weight'),400,900,600):undefined,padding:g('pad')?clamp(g('pad'),0,40,0):undefined,
    borderRadius:g('radius')?clamp(g('radius'),0,60,0):undefined,gap:g('gap')?clamp(g('gap'),0,32,8):undefined,
    flexGrow:clamp(g('grow'),1,5,1),minHeight:g('h')?clamp(g('h'),20,240,32):undefined,
+   letterSpacing:g('tracking')?clamp(g('tracking'),-.08,.25,0)+'em':undefined,
+   opacity:g('muted')==='1'?.78:undefined,
+   boxShadow:g('shadow')==='1'?'0 10px 32px -14px #0c13252b,0 1px 2px #0c13250a':undefined,
+   borderBlockStart:g('edge')==='top'?'1px solid color-mix(in srgb,currentColor 16%,transparent)':undefined,
+   borderBlockEnd:g('edge')==='bottom'?'1px solid color-mix(in srgb,currentColor 16%,transparent)':undefined,
    textAlign:g('align')==='center'?'center':g('align')==='right'?'right':undefined,
    gridTemplateColumns:a==='grid'?'repeat('+Math.round(clamp(g('cols'),1,4,2))+',minmax(0,1fr))':undefined
   }
-  const control=['save','set','reset'].includes(a)
+  const control=['save','set','reset','button'].includes(a)
   const standalone=art&&siblings.some(n=>n.type==='stage')&&siblings.filter(n=>n.type==='save').length===1
   const form=control?(g('form')||(!bg&&a==='save'?(compact(siblings)?'pill':standalone?'dial':siblings.some(n=>n.type==='set')?'link':undefined):undefined)):undefined
-  const props={className:'free-node free-'+a,style:css,'data-form':form}
+  const props={className:'free-node free-'+a,style:css,'data-form':form,'data-metric':metric||undefined,'data-panel':a==='col'&&!!bg&&o.has('pad')||undefined}
   if(a==='col'&&g('align')==='right')css.alignItems='flex-end'
   if(a==='derive'||a==='mark')return null
   // Ranges already display their live value. Merge repeated numeric callouts
   // when the model also places a second copy right beside those controls.
+  if(art&&a==='row'&&n.children.length&&n.children.every(c=>['text','read'].includes(c.type))&&
+    n.children.some(c=>c.type==='read'&&siblings.some(r=>r.type==='range'&&r.attrs.get('key')===c.attrs.get('key'))))return null
   if(art&&a==='row'&&siblings.some(n=>n.type==='range')&&n.children.length>0&&n.children.every(col=>
    col.type==='col'&&col.children.every(node=>['text','badge','read'].includes(node.type))&&col.children.some(node=>node.type==='read'&&!node.title&&
    siblings.some(r=>r.type==='range'&&r.attrs.get('key')===node.attrs.get('key')))))return null
-  if(art&&a==='read'&&!t&&siblings.some(n=>n.type==='range'&&n.attrs.get('key')===k))return null
+  if(art&&a==='read'&&(!t||/^[+-]?[\d.]+%?$/.test(t))&&siblings.some(n=>['range','input'].includes(n.type)&&n.attrs.get('key')===k))return null
   if(art&&a==='col'&&compact(n.children)){
    const paired=n.children.filter(c=>c.type==='range')
    const headers=paired.map(r=>n.children[n.children.indexOf(r)-1])
@@ -165,7 +276,7 @@ export function FreeLayout({library,items,label,live,session}:Props){
     </div>
    }
   }
-  if(a==='stage')return <Stage key={id} ranges={ranges} stage={n} layers={n.children} read={read} live={live} update={changes=>{
+  if(a==='stage')return <Stage key={id} ranges={ranges} stage={n} layers={drawing(n)} read={read} live={live} update={changes=>{
    if(!live)return
    report('');notice('')
    write(session,{...data,values:new Map([...data.values,...changes])})
@@ -174,15 +285,42 @@ export function FreeLayout({library,items,label,live,session}:Props){
    const Icon=icons.get(g('value')||'')||Star
    return <div key={id} {...props}><Icon size={css.fontSize||22}/>{t}</div>
   }
+  if(a==='button'){
+   const target=g('target')
+   return <button key={id} type="button" {...props} disabled={live&&(!navigate||!target||!!pair&&!paired)}
+    onClick={()=>{
+     if(!live||!target)return
+     if(pair&&paired)write(session,{...data,loaded:new Map(data.loaded).set(pair.log,paired),values:new Map([...data.values,...paired.restore])})
+     navigate?.(target)
+    }}>{t||target}</button>
+  }
   if(a==='switch')return <button key={id} {...props} role="switch" aria-checked={value==='1'} onClick={()=>set(k,value==='1'?'0':'1')}>{t}<i/></button>
   if(a==='set')return <button key={id} {...props} aria-pressed={read(k)===(g('value')||'1')} onClick={()=>set(k,g('delta')?String(+Math.min(max,Math.max(min,number(read(k))+number(g('delta')!))).toFixed(4)):g('value')||'1')}>{t}</button>
   if(a==='reset')return <button key={id} {...props} onClick={()=>{
    if(!live)return
    const values=new Map(data.values)
    if(fields().length)fields().forEach(key=>values.delete(key));else values.clear()
-   report('');notice('');write(session,{...data,values})
+   report('');notice('');write(session,{...data,values,loaded:undefined})
   }}>{t}</button>
-  if(a==='date'||a==='time')return <label key={id} {...props}>{t}<input aria-label={t} type={a} value={value} onChange={e=>set(k,e.target.value)}/></label>
+  if((a==='input'||a==='pick'&&bindings.choices.get(k)?.size===1)&&color(value)&&
+    (/color|colour|tint|pigment|hue/i.test(k)||/색/.test(t))){
+   const swatches=fields('choices').filter(s=>color(s.slice(-7)))
+   const list=swatches.length?thumbId+'-inks-'+id:undefined
+   return <label key={id} className="free-node free-pigment" style={css}>
+    <input type="color" list={list} aria-label={t||'색상'} value={value} disabled={!live} onChange={e=>set(k,e.target.value)}/>
+    {list&&<datalist id={list}>{swatches.map((s,i)=><option key={i} value={s.slice(-7)} label={s.slice(0,-7).trim()}/>)}</datalist>}
+    {t||'색상'}
+   </label>
+  }
+  const rating=['step','range','input'].includes(a)&&isRating(n)
+  if(a==='text'&&t&&siblings[index+1]?.title===t&&['step','input','range','date','time'].includes(siblings[index+1].type))return null
+  if(a==='input'||a==='date'||a==='time'||rating){
+   const caption=t||titles.get(k)||(rating?'별점':a==='date'?'날짜':a==='time'?'시간':'입력')
+   return <div key={id} {...props} className={'free-node free-field'+(rating?' free-stars':' free-'+a)}>
+    <FormField kind={rating?'rating':a==='date'||a==='time'?a:'input'} label={caption} value={value}
+     min={min} max={max} unit={unit} step={step} attrs={o} update={v=>set(k,v)} live={live}/>
+   </div>
+  }
   if(a==='pad'){
    const [horizontal=k+'X',vertical=k+'Y']=fields()
    const x=clamp(read(horizontal),0,100,50),y=clamp(read(vertical),0,100,50)
@@ -205,10 +343,9 @@ export function FreeLayout({library,items,label,live,session}:Props){
    return <div key={id} {...props}><div style={{background:'conic-gradient(var(--co-accent) '+percent+'%,var(--co-line) 0)'}}><b>{value||0}{unit}</b></div>{t}</div>
   }
   if(a==='calc'||a==='plot'){
-   const raw=fields().map(read),ns=raw.map(number),op=g('op')
-   if(a==='plot')return <div key={id} {...props}>{t}{ns.length>0&&<Plot values={ns}/>}</div>
-   const result=ns.length?ns.reduce((x,y)=>op==='sub'?x-y:op==='mul'?x*y:op==='div'?x/y:x+y)/(op==='avg'?ns.length:1):NaN
-   return <div key={id} {...props}>{t}<b>{raw.every(x=>x.trim()&&Number.isFinite(+x))&&Number.isFinite(result)?+result.toFixed(4):'—'}{unit}</b></div>
+   const raw=argumentsFor(n)
+   if(a==='plot')return <div key={id} {...props}>{t}{raw.length?<Plot values={raw.map(number)}/>:<small>아직 수치 기록이 없어요.</small>}</div>
+   return <div key={id} {...props}>{t}<b>{calculate(raw,g('op'))||'—'}{unit}</b></div>
   }
   if(a==='range'){
    const pct=100*(clamp(value,min,max,min)-min)/(max-min||1)
@@ -229,53 +366,92 @@ export function FreeLayout({library,items,label,live,session}:Props){
     </label>
    }
   }
-  if(a==='input'||a==='range')return <label key={id} {...props}><span>{t}{a==='range'&&<b>{value}{unit}</b>}</span>
-   <span><input aria-label={t} type={a==='range'?'range':'text'} inputMode={unit?'decimal':undefined} value={value} min={min} max={max} step={step} onChange={e=>set(k,e.target.value)}/>{a==='input'&&unit&&<small>{unit}</small>}</span></label>
+  if(a==='range')return <label key={id} {...props}><span>{t}<b>{value}{unit}</b></span>
+   <span><input aria-label={t} type="range" value={value} min={min} max={max} step={step} onChange={e=>set(k,e.target.value)}/></span></label>
   if(a==='pick'||a==='check'){
    const chosen=g('value')||t,active=a==='check'?read(k)==='1':read(k)===chosen
-   return <button key={id} {...props} aria-pressed={active} onClick={()=>set(k,a==='check'?active?'0':'1':chosen)}>{active&&<Check size={15}/>}{t}</button>
+   return <button key={id} {...props} aria-pressed={active} onClick={()=>set(k,a==='check'?active?'0':'1':chosen)}>{active&&<Check size={15}/>}{a==='pick'?bindings.pickText(n,k,chosen):t}</button>
   }
   if(a==='step')return <div key={id} {...props}>{t}{[-1,1].map(d=><span key={d}>{d===1&&<b>{value||0}{unit}</b>}<button aria-label={t+(d===1?' 증가':' 감소')} onClick={()=>set(k,String(+Math.min(max,Math.max(min,number(value)+step*d)).toFixed(4)))}>{d===1?<Plus size={16}/>:<Minus size={16}/>}</button></span>)}</div>
-  if(a==='save')return <button key={id} {...props} aria-label={saved===k?'저장됨':t||'저장'} data-saved={saved===k||undefined} onClick={()=>{
-   if(!live)return
-   const missing=fields('required').find(key=>!read(key).trim())
-   if(missing){report((titles.get(missing)||'필수 항목')+' 값을 입력해 주세요');notice('');return}
-   report('')
-   const keys=fields().length?fields():Array.from(defaults.keys())
-   const line=keys.filter(key=>read(key).trim()).map(key=>[titles.get(key),read(key)+(ranges.get(key)?.unit||'')].filter(Boolean).join(' ')).join(' · ')
-   if(!keys.some(key=>read(key).trim())){report('먼저 값을 입력해 주세요');return}
-   const values=new Map(data.values)
-   defaults.forEach((val,key)=>{if(!values.has(key))values.set(key,val)})
-   write(session,{values,logs:new Map(data.logs).set(k,[{text:line,values:keys.map(key=>[key,read(key)] as [string,string])},...(data.logs.get(k)||[])].slice(0,20))})
-   notice(k)
-  }}>{saved===k?<><Check size={16}/>저장됨</>:<>{!['link','dial'].includes(form||'')&&<Bookmark size={16}/>}{t}</>}</button>
-  if(a==='log'&&thumbnail){
-   const {field,height}=thumbnail
+  if(a==='save'){
+   const selected=data.loaded?.get(k),edit=g('mode')==='update',action=k+'-'+id
+   function commit(updating?:Entry){
+    if(!live)return
+    if(edit&&!updating&&bindings.creates.has(k)){report('목록에서 수정할 기록을 먼저 불러오세요');notice('');return}
+    const missing=fields('required').find(key=>active(key)&&!read(key).trim())
+    if(missing){report((titles.get(missing)||'필수 항목')+' 값을 입력해 주세요');notice('');return}
+    report('')
+    const requested=fields().length?fields():[...defaults.keys(),...derived.keys()]
+    const keys=requested.filter(key=>active(key)&&!bindings.searches.has(key)&&(controls.has(key)||defaults.has(key)||derived.has(key)||bindings.dates.has(key)||read(key)!==''))
+    const stamp=new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
+    const previous=new Map(updating?.values)
+    const auto=(key:string)=>bindings.dates.has(key)&&!controls.has(key)
+    const initial=(key:string)=>!updating&&bindings.createDefault(k,key)
+    const fieldValue=(key:string)=>auto(key)?(key==='updatedAt'?stamp:previous.get(key)||stamp):initial(key)?defaults.get(key)||'':read(key)
+    const line=keys.filter(key=>!auto(key)&&fieldValue(key).trim()).map(key=>[titles.get(key),fieldValue(key)+(units.get(key)||'')].filter(Boolean).join(' ')).join(' · ')
+    if(!line){report('먼저 값을 입력해 주세요');return}
+    const values=new Map(data.values)
+    defaults.forEach((val,key)=>{if(!values.has(key))values.set(key,val)})
+    const restore=snapshot(requested.filter(key=>!auto(key)&&!bindings.searches.has(key))),captured=new Set([...keys,...restore.map(([key])=>key)])
+    for(const pair of restore)if(initial(pair[0])){
+     pair[1]=fieldValue(pair[0])
+     values.set(pair[0],pair[1])
+    }
+    const scene=scenes.find(s=>visible(s)&&[s,...s.children].some(layer=>
+     fieldsOf(layer).some(key=>captured.has(key))||Array.from(layer.attrs.values()).some(v=>captured.has(v.split(':')[0]))))
+    const frozen=new Map([...captured,...derived.keys(),...pigments.values()].map(key=>[key,read(key)]))
+    const graphic=scene?{ranges,stage:scene,layers:drawing(scene),frozen}:undefined
+    const entry:Entry={text:line,graphic,restore,values:keys.map(key=>[key,fieldValue(key)])}
+    const existing=data.logs.get(k)||[],loaded=new Map(data.loaded)
+    const replacing=updating&&existing.includes(updating)
+    const next=replacing?existing.map(e=>e===updating?entry:e):[entry,...existing].slice(0,20)
+    if(replacing)loaded.set(k,entry)
+    else loaded.delete(k)
+    const comparison=new Map(data.comparison)
+    comparison.set(k,(comparison.get(k)||[]).map(e=>e===updating?entry:e).filter(e=>next.includes(e)))
+    write(session,{values,loaded,comparison,logs:new Map(data.logs).set(k,next)})
+    if(replacing)report('불러온 기록을 수정했어요')
+    notice(action)
+   }
+   const done=saved===action
+   const button=<button key={id} {...props} aria-label={done?'저장됨':t||'저장'} data-saved={done||undefined} onClick={()=>commit(edit?selected:undefined)}>
+    {done?<><Check size={16}/>저장됨</>:<>{!['link','dial'].includes(form||'')&&<Bookmark size={16}/>}{t||'저장'}</>}</button>
+   if(!edit&&selected&&!bindings.updates.has(k))return <div className="free-save-options" key={id}>{button}
+    <button type="button" className="free-button" onClick={()=>commit(selected)}>불러온 기록 수정</button></div>
+   return button
+  }
+  if(a==='log'){
    const entries=data.logs.get(k)||[]
-   return <div key={id} {...props} data-album={field.mode}>
-    <b><History size={15}/>{t}<span>{entries.length}</span></b>
-    {entries.map((entry,i)=>{
-     const old=new Map(entry.values)
-     const [x,y]=field.axes.map(key=>{
-      const r=ranges.get(key)
-      return Math.max(0,Math.min(1,(number(old.get(key)||'')-(r?.min||0))/((r?.max||100)-(r?.min||0)||1)))
-     })
-     return <div className="free-entry" key={i}>
-      <button aria-label={'불러오기 '+entry.text} onClick={()=>{
-       if(live){write(session,{...data,values:new Map([...data.values,...entry.values])});notice('');report('기록을 불러왔어요')}
-      }}>
-       {i<4&&field.axes.every(axis=>old.has(axis))&&<svg aria-hidden="true" viewBox={'0 0 320 '+height}><Relief s={field} height={height} uid={thumbId+'A'+id+'B'+i} x={x} y={y}/></svg>}
-       <span>{entry.text}<small>불러오기</small></span>
-      </button>
-      <button aria-label="기록 삭제" onClick={()=>{if(live){write(session,{...data,logs:new Map(data.logs).set(k,entries.filter(x=>x!==entry))});notice('');report('')}}}><Trash2 size={15}/></button>
-     </div>
-    })}
+   const filterKey=bindings.searchKey(n)
+   const thumb=thumbnail||savedSurface(shared)
+   return <div key={id} {...props} data-album={thumb?.field.mode}>
+    <LayoutLog key={session+'-'+k} entries={entries} filter={filterKey?read(filterKey):undefined} label={t} loaded={data.loaded?.get(k)} titles={titles} units={units}
+     selection={data.comparison?.get(k)||[]}
+     choose={records=>{if(live)write(session,{...data,comparison:new Map(data.comparison).set(k,records)})}}
+     load={entry=>{
+      if(live){write(session,{...data,loaded:new Map(data.loaded).set(k,entry),values:new Map([...data.values,...entry.restore])});notice('');report('기록을 불러왔어요')}
+     }}
+     remove={entry=>{
+      if(!live)return
+      const loaded=new Map(data.loaded)
+      if(loaded.get(k)===entry)loaded.delete(k)
+      const comparison=new Map(data.comparison)
+      comparison.set(k,(comparison.get(k)||[]).filter(x=>x!==entry))
+      write(session,{...data,loaded,comparison,logs:new Map(data.logs).set(k,entries.filter(x=>x!==entry))})
+      notice('');report('')
+     }}
+     preview={thumb?(entry,i)=>{
+      if(i>=4)return null
+      const {field,height}=thumb,old=new Map([...entry.restore,...entry.values])
+      if(!field.axes.every(axis=>old.has(axis)))return null
+      const [x,y]=field.axes.map(key=>{
+       const r=ranges.get(key)
+       return Math.max(0,Math.min(1,(number(old.get(key)||'')-(r?.min??0))/((r?.max??100)-(r?.min??0)||1)))
+      })
+      return <svg aria-hidden="true" viewBox={'0 0 320 '+height}><Relief s={field} height={height} uid={thumbId+'A'+id+'B'+i} x={x} y={y}/></svg>
+     }:undefined}/>
    </div>
   }
-  if(a==='log')return <div key={id} {...props}><b><History size={15}/>{t}</b>{!data.logs.get(k)?.length&&<p>아직 기록이 없어요.</p>}
-   {data.logs.get(k)?.map((s,i)=><div className="free-entry" key={i}><p>{s.text}</p>
-    <button onClick={()=>{if(live){write(session,{...data,values:new Map([...data.values,...s.values])});notice('');report('기록을 불러왔어요')}}}>불러오기</button>
-    <button aria-label="기록 삭제" onClick={()=>{if(live){write(session,{...data,logs:new Map(data.logs).set(k,data.logs.get(k)!.filter(x=>x!==s))});notice('');report('')}}}><Trash2 size={15}/></button></div>)}</div>
   if(a==='bar')return <label key={id} {...props}>{t} <progress value={number(value)-min} max={max-min||1}/></label>
   if(a==='sum')return <div key={id} {...props}><span>{t}<b>{sum(k)}{unit}</b></span><div className="free-mix">{k.split(',').map((key,i)=>{
    const v=read(key.trim())
@@ -285,8 +461,8 @@ export function FreeLayout({library,items,label,live,session}:Props){
    const total=siblings.find(s=>s.type==='sum'&&s.attrs.get('unit')==='%')?.attrs.get('key')
    if(total&&sum(total)!==100)return <div key={id} {...props} style={{...css,background:'#fff0d6',color:'#873c12'}} role="status">목표 100% · {+(100-sum(total)).toFixed(4)}%p 조정</div>
   }
-  if(a==='read')return <div key={id} {...props}>{t}<b>{value||'—'}{unit||ranges.get(k)?.unit}</b></div>
+  if(a==='read')return <div key={id} {...props}>{t}<b>{value||'—'}{unit||units.get(k)}</b></div>
   return <div key={id} {...props}>{t}{n.children.map(draw)}</div>
  }
- return <section className="free-space" data-art={art||undefined} aria-label={label}>{nodes.map(draw)}{error&&<small role="status">{error}</small>}</section>
+ return <section className="free-space" data-art={art||undefined} data-records={collections.size>0||undefined} aria-label={label}>{nodes.map(draw)}{error&&<small role="status">{error}</small>}</section>
 }

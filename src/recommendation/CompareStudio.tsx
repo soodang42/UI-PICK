@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
+import {ChevronLeft,ChevronRight,ListOrdered} from 'lucide-react'
 import {Dialog} from '../Home'
 import {Phone} from '../Phone'
 import {Preview} from '../concepts/Gallery'
@@ -12,11 +13,14 @@ const initialTrial=(d:Draft):Observation=>({id:d.id,name:d.name,events:[],occlus
 function Trial({draft,screen,web,observation,change,apply,reject}:{draft:Draft;screen:string;web:boolean;observation:Observation;change:(o:Observation)=>void;apply:()=>void;reject:()=>void}){
  const [round,reset]=useState(0),[sid,visit]=useState(screen)
  const [session,setSession]=useState(()=>initial(draft.project)),[booking,book]=useState(draft.project.booking)
- const root=useRef<HTMLDivElement>(null),id=useRef('compare-'+draft.project.id+'-'+draft.id+'-'+crypto.randomUUID())
+ const root=useRef<HTMLDivElement>(null),[id]=useState(()=>'compare-'+draft.project.id+'-'+draft.id+'-'+crypto.randomUUID())
  const obs=useRef(observation);obs.current=observation
  const report=useRef(change);report.current=change
- const p={...draft.project,id:id.current+'-'+round,booking}
+ const p=useMemo(()=>({...draft.project,id:id+'-'+round,booking}),[draft.project,id,round,booking])
  const current=p.screens.find(s=>s.id===sid)??p.screens.find(s=>s.id===screen)??p.screens[0]
+ // Typing in another candidate only changes the comparison log. Leave this
+ // candidate's live app and its device session mounted and untouched.
+ const device=useMemo(()=>web?<Preview project={p} web live/>:<Phone key={p.id} p={p} screen={current} mode="run" session={session} setSession={setSession} onBook={book} onPage={visit}/>,[web,p,current,session])
  useEffect(()=>{
   const node=root.current!
   const measure=()=>{
@@ -44,7 +48,7 @@ function Trial({draft,screen,web,observation,change,apply,reject}:{draft:Draft;s
  return <article className="rc-card" data-candidate={draft.id}>
   <header><h3>{draft.name}</h3><button className="btn small" aria-label={draft.name+' 초기화'} onClick={()=>{reset(n=>n+1);visit(screen);setSession(initial(draft.project));book(draft.project.booking);change(initialTrial(draft))}}>개별 초기화</button></header>
   <div className="rc-live" key={round} ref={root} onClickCapture={e=>event(e,'클릭')} onChangeCapture={e=>event(e,'입력')}>
-   {web?<Preview project={p} web live/>:<Phone key={p.id} p={p} screen={current} mode="run" session={session} setSession={setSession} onBook={book} onPage={visit}/>}
+   {device}
   </div>
   <p>실제 조작 {observation.events.length}회 · 현재 가림 {observation.occlusion}%</p>
   <ol className="rc-log" aria-label={draft.name+' 조작 기록'}>{observation.events.map((e,i)=><li key={i}>{e}</li>)}</ol>
@@ -59,23 +63,59 @@ export function CompareStudio({p,screen,drafts,close,apply,web=false,scope='scre
  const [keep,setKeep]=useState<Keep[]>(evidenceFor(p,screen.id)?.keep??(scope==='project'&&!p.composed&&!p.taste?[]:['color','font']))
  const [text,edit]=useState(''),[category,setCategory]=useState<Category|'auto'>('auto'),[rejected,reject]=useState('')
  const [message,note]=useState(''),[theme,setTheme]=useState(drafts[0].id),[chosen,setChosen]=useState<Record<string,string>>({})
- const [observations,observe]=useState<Observation[]>(drafts.map(initialTrial))
+ const [observations,observe]=useState<Observation[]>(()=>drafts.map(initialTrial))
  const [mixed,showMixed]=useState(false),[saved,setSaved]=useState<Recipe>(),[reused,setReused]=useState<Project>()
  const [mixWords,writeMix]=useState('')
- const slots=[...new Map([...screen.elements,...drafts.flatMap(d=>d.project.screens.find(s=>s.id===screen.id)?.elements??[])].map(e=>[e.id,screen.elements.find(old=>old.id===e.id)??e])).values()]
+ const strip=useRef<HTMLDivElement>(null),reason=useRef<HTMLTextAreaElement>(null)
+ const [focus,setFocus]=useState(''),[sortTrials,sortByUsage]=useState<Observation[]>([])
+ const numbering=useMemo(()=>new Map(drafts.map((d,i)=>[d.id,i+1])),[drafts])
+ const slots=useMemo(()=>scope==='project'?[]:[...new Map([...screen.elements,...drafts.flatMap(d=>d.project.screens.find(s=>s.id===screen.id)?.elements??[])].map(e=>[e.id,screen.elements.find(old=>old.id===e.id)??e])).values()],[scope,screen,drafts])
  const prepared=useMemo(()=>{
   const seen=new Set<string>()
-  return drafts.map(d=>({...d,project:refine(scope==='project'?{...d.project,design:p.design,taste:p.taste}:p,d.project,screen.id,feedback,keep)})).filter(d=>{
-   const key=structuralKey(d.project,scope==='screen'?screen.id:undefined)
+  const options=scope==='project'&&!feedback.length&&!keep.length?drafts:drafts.map(d=>({...d,
+   project:refine(scope==='project'?{...d.project,design:p.design,taste:p.taste}:p,d.project,screen.id,feedback,keep)}))
+  // Whole designs can share their outer navigation and card types, while the
+  // layouts, artwork and individual flows inside those cards differ.
+  if(scope==='project')return options
+  return options.filter(d=>{
+   const key=structuralKey(d.project,screen.id)
    if(seen.has(key))return false
    seen.add(key);return true
   })
  },[p,screen.id,drafts,feedback,keep,scope])
- const ranked=rankDrafts(prepared,feedback,observations,evidenceFor(p,screen.id))
- const combination=useMemo(()=>reused??mix(p,screen.id,prepared,chosen,theme),[p,screen.id,prepared,chosen,theme,reused])
- const conflicts=issues(p,combination,screen.id)
+ const many=prepared.length>3
+ // Keep the active input under the pointer while a long strip is in use.
+ // Rank on explicit feedback or sort, never move a card on each keystroke.
+ const trialOrder=many?sortTrials:observations
+ const ranked=useMemo(()=>rankDrafts(prepared,feedback,trialOrder,evidenceFor(p,screen.id)),[prepared,feedback,trialOrder,p,screen.id])
+ const observationsById=new Map(observations.map(t=>[t.id,t]))
+ const current=Math.max(0,ranked.findIndex(d=>d.id===focus))
+ function go(index:number){
+  const row=strip.current,card=row?.querySelectorAll<HTMLElement>('.rc-card')[index]
+  if(!row||!card)return
+  setFocus(ranked[index].id)
+  row.scrollLeft+=card.getBoundingClientRect().left-row.getBoundingClientRect().left-2
+ }
+ function syncPosition(){
+  const row=strip.current
+  if(!many||!row)return
+  const first=row.querySelector<HTMLElement>('.rc-card')
+  if(!first)return
+  const stride=first.offsetWidth+parseFloat(getComputedStyle(row).columnGap)
+  const left=row.scrollLeft/stride
+  if(current<left-.5||current>left+row.clientWidth/stride-.5){
+   setFocus(ranked[Math.min(ranked.length-1,Math.max(0,Math.round(left)))]?.id||'')
+  }
+ }
+ const combination=useMemo(()=>scope==='project'?p:reused??mix(p,screen.id,prepared,chosen,theme),[scope,p,screen.id,prepared,chosen,theme,reused])
+ const conflicts=scope==='project'?[]:issues(p,combination,screen.id)
  useEffect(()=>{
-  observe(drafts.map(initialTrial))
+  observe(previous=>{
+   const retained=new Map(previous.map(o=>[o.id,o]))
+   return drafts.map(d=>many&&retained.has(d.id)?retained.get(d.id)!:initialTrial(d))
+  })
+  setFocus('')
+  if(strip.current)strip.current.scrollLeft=0
   if(!prepared.some(d=>d.id===theme)){setTheme(prepared[0].id);setChosen({})}
  },[prepared])
  useEffect(()=>{
@@ -85,6 +125,7 @@ export function CompareStudio({p,screen,drafts,close,apply,web=false,scope='scre
   if(!text.trim()){note('바꾸고 싶은 점을 적어 주세요.');return}
   const kinds=category==='auto'?interpret(text):[category]
   if(!kinds.length){note('뜻을 한 가지로 정하기 어려워요. 배치·정보량·강조·취향·제약 중 해당 항목을 골라 주세요.');return}
+  if(many)sortByUsage(observations)
   setKeep([...new Set([...keep,...requestedKeep(text)])])
   setFeedback([...feedback,...kinds.map(c=>({id:crypto.randomUUID(),category:c,text:text.trim(),candidate:rejected||undefined}))]);edit('');reject('');note('거절 사유를 반영했어요. 유지 조건과 충돌하면 유지 조건이 우선해요.');setReused(undefined)
  }
@@ -101,7 +142,7 @@ export function CompareStudio({p,screen,drafts,close,apply,web=false,scope='scre
  function words(){
   const next={...chosen},clauses=mixWords.split(/[,，;\n]|그리고/),missing:string[]=[]
   for(const clause of clauses){
-   const n=clause.match(/(?:시안\s*)?([1-4])\s*(?:번|안)/)
+   const n=clause.match(/(?:시안\s*)?([0-9]+)\s*(?:번|안)/)
    const original=n&&drafts[Number(n[1])-1]
    const draft=original&&prepared.find(d=>d.id===original.id)
    const targets=screen.elements.filter(e=>e.label&&clause.includes(e.label))
@@ -116,18 +157,34 @@ export function CompareStudio({p,screen,drafts,close,apply,web=false,scope='scre
   {prepared.length<drafts.length&&<p role="status">유지 조건을 적용하니 같은 구조가 {drafts.length-prepared.length}개 중복되어 제외했어요. 서로 다른 구조는 {prepared.length}개예요. 더 비교하려면 유지할 배치 조건을 확인해 주세요.</p>}
   <div className="rc-keep"><b>유지할 속성</b>{(Object.keys(keepNames) as Keep[]).map(k=><label key={k}><input type="checkbox" checked={keep.includes(k)} onChange={()=>{setKeep(keep.includes(k)?keep.filter(v=>v!==k):[...keep,k]);setReused(undefined)}}/>{keepNames[k]}</label>)}</div>
   <div className="rc-tools"><select aria-label="거절 이유 분류" value={category} onChange={e=>setCategory(e.target.value as Category|'auto')}><option value="auto">문장에서 분류</option>{Object.entries(categories).map(([k,name])=><option key={k} value={k}>{name}</option>)}</select>
-   <textarea aria-label="거절 이유" value={text} onChange={e=>edit(e.target.value)} placeholder={rejected?'선택한 안에서 바꿀 부분을 적어 주세요.':'예: 정보가 빽빽해서 여백을 넉넉하게. 색은 유지해 주세요.'}/>
-   <button className="btn" onClick={send}>이유 반영·다시 추천</button><button className="btn" onClick={()=>{setFeedback([]);setReused(undefined);note('이 화면의 피드백을 초기화했어요.')}}>피드백 초기화</button>
+   <textarea ref={reason} aria-label="거절 이유" value={text} onChange={e=>edit(e.target.value)} placeholder={rejected?'선택한 안에서 바꿀 부분을 적어 주세요.':'예: 정보가 빽빽해서 여백을 넉넉하게. 색은 유지해 주세요.'}/>
+   <button className="btn" onClick={send}>이유 반영·다시 추천</button><button className="btn" onClick={()=>{setFeedback([]);sortByUsage([]);reject('');setReused(undefined);note('이 화면의 피드백을 초기화했어요.')}}>피드백 초기화</button>
   </div>
   <div className="rc-feedback">{feedback.map(f=><span key={f.id}>{categories[f.category]} · {f.text}<button aria-label={f.text+' 피드백 삭제'} onClick={()=>{setFeedback(feedback.filter(x=>x.id!==f.id));setReused(undefined)}}>삭제</button></span>)}</div>
   {message&&<p role="status">{message}</p>}
-  <div className="rc-grid" data-count={drafts.length}>{ranked.map((d,i)=><div key={d.id} style={{display:'contents'}}>
-   <Trial key={JSON.stringify([d.id,d.project.design,d.project.screens,d.project.taste])} draft={{...d,name:(drafts.findIndex(x=>x.id===d.id)+1)+'안 · '+d.name,reason:(i+1)+'순위 · '+d.explanation}} screen={screen.id} web={web} observation={observations.find(o=>o.id===d.id)??initialTrial(d)}
-    change={o=>observe(previous=>previous.map(v=>v.id===o.id?o:v))} reject={()=>{reject(d.id);note(d.name+'의 거절 이유를 입력해 주세요.')}} apply={()=>finish(d.project,d.id,slots.map(e=>({element:e.id,candidate:d.id})))}/>
-  </div>)}</div>
+  {many&&<nav className="rc-browse" aria-label="시안 둘러보기">
+   <strong>전체 {ranked.length}안</strong>
+   <button className="btn small" aria-label="이전 시안" disabled={!current} onClick={()=>go(current-1)}><ChevronLeft size={16}/></button>
+   <select aria-label="시안으로 이동" value={ranked[current].id} onChange={e=>go(e.target.selectedIndex)}>
+    {ranked.map(d=><option key={d.id} value={d.id}>{numbering.get(d.id)}안 · {d.name}</option>)}
+   </select>
+   <button className="btn small" aria-label="다음 시안" disabled={current===ranked.length-1} onClick={()=>go(current+1)}><ChevronRight size={16}/></button>
+   <button className="btn small" aria-label="체험 횟수 반영해 다시 정렬" title="직접 조작한 횟수를 순위에 반영해요" onClick={()=>{
+    sortByUsage(observations);setFocus('');if(strip.current)strip.current.scrollLeft=0
+   }}><ListOrdered size={16}/><span>체험 반영 정렬</span></button>
+  </nav>}
+  <div ref={strip} className="rc-grid" data-count={ranked.length} data-many={many||undefined} onScroll={syncPosition}
+    onFocusCapture={e=>{if(many)setFocus(e.target.closest<HTMLElement>('.rc-card')?.dataset.candidate||'')}}>
+   {ranked.map((d,i)=><Trial key={many?d.id:JSON.stringify([d.id,d.project.design,d.project.screens,d.project.taste])}
+    draft={{...d,name:numbering.get(d.id)+'안 · '+d.name,reason:(i+1)+'순위 · '+d.explanation}} screen={screen.id} web={web}
+    observation={observationsById.get(d.id)??initialTrial(d)}
+    change={o=>observe(previous=>previous.map(v=>v.id===o.id?o:v))}
+    reject={()=>{reject(d.id);note(numbering.get(d.id)+'안 · '+d.name+'의 거절 이유를 입력해 주세요.');reason.current?.focus()}}
+    apply={()=>finish(d.project,d.id,(scope==='project'?d.project.screens.find(s=>s.id===screen.id)?.elements??[]:slots).map(e=>({element:e.id,candidate:d.id})))}/>)}
+  </div>
   {scope==='screen'&&<details className="rc-mix" onToggle={e=>showMixed(e.currentTarget.open)}><summary>여러 시안의 요소 조합 · 출처와 충돌 확인</summary>
-   <label className="rc-source">공통 스타일·순서<select aria-label="조합 기준 시안" value={theme} onChange={e=>{setTheme(e.target.value);setReused(undefined)}}>{prepared.map(d=><option key={d.id} value={d.id}>{drafts.findIndex(v=>v.id===d.id)+1}안 · {d.name}</option>)}</select></label>
-   {slots.map(el=><label className="rc-source" key={el.id}><span>{el.label}{el.locked?' · 잠김':''}</span><select aria-label={el.label+' 출처'} disabled={el.locked} value={chosen[el.id]??theme} onChange={e=>{setChosen({...chosen,[el.id]:e.target.value});setReused(undefined)}}>{prepared.map(d=><option key={d.id} value={d.id}>{drafts.findIndex(v=>v.id===d.id)+1}안 · {d.name}</option>)}</select></label>)}
+   <label className="rc-source">공통 스타일·순서<select aria-label="조합 기준 시안" value={theme} onChange={e=>{setTheme(e.target.value);setReused(undefined)}}>{prepared.map(d=><option key={d.id} value={d.id}>{numbering.get(d.id)}안 · {d.name}</option>)}</select></label>
+   {slots.map(el=><label className="rc-source" key={el.id}><span>{el.label}{el.locked?' · 잠김':''}</span><select aria-label={el.label+' 출처'} disabled={el.locked} value={chosen[el.id]??theme} onChange={e=>{setChosen({...chosen,[el.id]:e.target.value});setReused(undefined)}}>{prepared.map(d=><option key={d.id} value={d.id}>{numbering.get(d.id)}안 · {d.name}</option>)}</select></label>)}
    <p className="rc-help">간격은 기준 시안의 취향 값 또는 12px로 통일해요. 원래 문구·선택지·잠금·이동 대상은 유지해요. 기능 종류가 충돌하면 출처를 바꿔 주세요.</p>
    <div className="rc-tools"><input className="u-field" aria-label="말로 조합 지정" value={mixWords} onChange={e=>writeMix(e.target.value)} placeholder={'예: 1안 '+screen.elements[0]?.label+', 2안 '+screen.elements[1]?.label}/><button className="btn" onClick={words}>출처 지정</button></div>
    {!!conflicts.length&&<div className="rc-conflict" role="alert">{conflicts.map(c=><p key={c}>{c}</p>)}</div>}

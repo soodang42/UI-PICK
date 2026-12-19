@@ -163,7 +163,10 @@ export default function Website({p,web,page,selected,running,navigate,inspect,in
             <span className="wb-site-cta" data-wb-field="button">{button}<ArrowUpRight size={20}/></span>)}
         </div>}
         {s.pattern&&(generated(s.pattern)?<div className="co-inline" style={{zoom:(s.pattern.style?.scale||100)/100}}>
-          <BuiltBlock el={s.pattern} p={view} live={running} accent={accent} move={s.target?()=>navigate(s.target!,s.id):undefined}/>
+          <BuiltBlock el={s.pattern} p={view} live={running} accent={accent} navigate={name=>{
+           const dest=web.pages.find(p=>p.name===name)
+           if(dest)navigate(dest.id,s.id)
+          }} move={s.target?()=>navigate(s.target!,s.id):undefined}/>
         </div>:s.pattern.tag==='avatar'&&s.pattern.type==='card'&&p.avatar?<div className="av-piece"><Avatar spec={p.avatar}/></div>:
           tool?<div className="wb-quest" inert={!running}><OpenTool kind={tool} subject={s.pattern.label} sessionId={p.id} live={running} accent={s.pattern.style?.bg||accent}/></div>:
           isNicheBlock(view,s.pattern)?<div className="wb-quest" inert={!running}><Niche p={view} el={s.pattern} live={running}/></div>:

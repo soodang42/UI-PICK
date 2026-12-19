@@ -74,7 +74,7 @@ export function BlockControls({el,change,web}:Props){
     const scene=type==='stage'?tree(items.slice(i).map(s=>String(Math.max(0,+s[0]-Number(level)))+s.slice(1)))[0]:undefined
     const canProject=scene&&surface(scene.children,scene.attrs.get('bg')||'#ffffff')
     return title||swatches.length||canProject?<div key={i} className="co-ctrl-item">
-     {title&&<Entry value={title} max={Math.max(1,220-line.length+title.length)} label={'세부 문구 '+(i+1)} update={s=>replace(s,attrs)}/>}
+     {title&&<Entry value={title} max={Math.max(1,(type==='mark'?600:220)-line.length+title.length)} label={'세부 문구 '+(i+1)} update={s=>replace(s,attrs)}/>}
      {['save','set','reset'].includes(type)&&<select aria-label={'버튼 모양 '+(i+1)} value={attrs.match(/(?:^| )form=(\w+)/)?.[1]||''} onChange={e=>{
       const next=(attrs.replace(/(?:^|\s)form=\S+/g,'')+(e.target.value?' form='+e.target.value:'')).trim()
       if(next.length+line.length-attrs.length<=220)replace(title,next)

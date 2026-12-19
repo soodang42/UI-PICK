@@ -17,6 +17,10 @@ export type Draft={id:string;name:string;reason:string;project:Project}
 export function structuralKey(project:Project,sid?:string){
  const screens=sid?project.screens.filter(s=>s.id===sid):project.screens
  return JSON.stringify([project.composed?.design.variants[project.composed.index]?.nav,screens.map(s=>s.elements.map(e=>[e.type,e.variant,e.block?.kind,e.block?.span,e.zone,
+  e.block?.kind==='layout'?e.block.items.map(line=>{
+   const [depth,type,,attrs]=line.split('|')
+   return [depth,type,attrs?.match(/(?:^| )(?:shape|cols|finish)=\w+/)?.[0]?.trim()]
+  }):undefined,
   ...['x','y','pad','width','height','boxH','scale','align'].map(k=>e.style?.[k as keyof NonNullable<El['style']>])
  ]))])
 }
@@ -71,7 +75,9 @@ export function preserve(base:Project,draft:Project,sid:string,keep:Keep[]=[]):P
 }
 export function refine(base:Project,draft:Project,sid:string,feedback:Feedback[],keep:Keep[]):Project{
  if(!feedback.length&&base===draft)return base
- let next=copy(draft)
+ // Each comparison shares a potentially large generated design. Only the
+ // changed screen, styles and taste are rebuilt below.
+ const next={...draft}
  const text=feedback.map(f=>f.text).join(' '),brief=parseBrief(text)
  const has=(c:Category)=>feedback.some(f=>f.category===c)
  if(has('taste'))next.design={...next.design,...(brief.color?{accent:brief.color}:{}),...(brief.font?{font:brief.font}:{}),...(brief.radius!==undefined?{radius:brief.radius}:{}),...(brief.dark!==undefined?{dark:brief.dark}:{})}
@@ -116,9 +122,11 @@ export function issues(base:Project,next:Project,sid:string):string[]{
  return [...new Set(result)]
 }
 export function rankDrafts(drafts:Draft[],feedback:Feedback[],trials:Observation[],previous?:Evidence){
+ const rejects=new Map<string,number>(),usage=new Map(trials.map(t=>[t.id,t.events.length]))
+ for(const f of feedback)if(f.candidate)rejects.set(f.candidate,(rejects.get(f.candidate)??0)+1)
  return drafts.map((draft,index)=>{
-  const rejected=feedback.filter(f=>f.candidate===draft.id).length
-  const executed=trials.find(t=>t.id===draft.id)?.events.length??0
+  const rejected=rejects.get(draft.id)??0
+  const executed=usage.get(draft.id)??0
   const past=previous?.selected===draft.id?1:0
   const score=-rejected*10+Math.min(executed,5)*.1+past
   return {...draft,index,score,explanation:[draft.reason,rejected?'이 시안에 대한 거절 '+rejected+'건 반영':'',executed?'직접 조작 '+executed+'회 확인':'',past?'이 화면에서 이전에 선택한 시안':''].filter(Boolean).join(' · ')}
