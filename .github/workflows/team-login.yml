@@ -1,0 +1,57 @@
+name: UI PICK 작업실 접속
+run-name: UI PICK 로그인 · @${{ github.actor }}
+on:
+  workflow_dispatch:
+    inputs:
+      challenge:
+        description: '작업실 인증 번호 (본인이 연 UI PICK 창의 12자리만 입력)'
+        required: true
+        type: string
+permissions: {}
+jobs:
+  login:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.repository == 'soodang42/UI-PICK' &&
+      github.run_attempt == '1' && github.actor == github.triggering_actor &&
+      (github.actor_id == '221828961' || github.actor_id == '250484973' || github.actor_id == '244237103')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      id-token: write
+    steps:
+      - name: 내 작업실 창 인증
+        shell: python
+        env:
+          PAIR: ${{ inputs.challenge }}
+        run: |
+          import json, os, re, sys
+          from urllib.parse import urlencode, urlsplit
+          from urllib.request import build_opener, HTTPRedirectHandler, Request
+
+          class Direct(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          origin = 'https://ui-pick-team-xx56.onrender.com'
+          pair = os.environ['PAIR'].strip().upper()
+          if not re.fullmatch('[A-F0-9]{12}', pair):
+              sys.exit('UI PICK 창의 인증 번호 12자리를 입력해 주세요.')
+          try:
+              client = build_opener(Direct)
+              url = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']
+              if urlsplit(url).scheme != 'https':
+                  sys.exit('GitHub 인증 주소를 확인해 주세요.')
+              audience = origin + '/team/github/' + pair
+              url += ('&' if '?' in url else '?') + urlencode({'audience': audience})
+              request = Request(url, headers={'Authorization': 'Bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+              with client.open(request, timeout=15) as response:
+                  proof = json.load(response)['value']
+              request = Request(origin + '/team/github/approve', data=b'', headers={
+                  'Authorization': 'Bearer ' + proof, 'X-UI-Pick-Pair': pair})
+              with client.open(request, timeout=25) as response:
+                  if response.status != 204:
+                      sys.exit('인증되지 않았어요. UI PICK 창에서 다시 시작해 주세요.')
+          except Exception:
+              sys.exit('인증을 완료하지 못했어요. UI PICK에서 새 번호를 받고 다시 시도해 주세요.')
+          print('인증 완료. 처음 열어 둔 UI PICK 창으로 돌아가세요.')
