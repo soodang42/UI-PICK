@@ -72,6 +72,8 @@ class TestCanvas(unittest.TestCase):
         self.assertEqual(b["label"],"풍경")
         self.assertNotIn("photo",layer(req.model_copy(update={"projectPalette":None}))["plane"])
         self.assertNotIn("photo",layer(req.model_copy(update={"text":"사진 없이 정리"}))["plane"])
+        self.assertNotIn("photo",layer(req.model_copy(update={"text":"그림 없이 글씨만"}))["plane"])
+        self.assertEqual(layer(req.model_copy(update={"text":"사진 없이 일러스트만"}))["plane"]["photo"],"art9")
 
     def test_photo_drawings_are_local_named_targets_and_can_be_excluded(self):
         data=example()

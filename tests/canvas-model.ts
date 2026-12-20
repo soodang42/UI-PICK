@@ -11,6 +11,19 @@ const nav={height:45,top:false,inset:0,bottom:2,radius:12,fill:'none',stroke:'no
  ink:'#000000',selected:'#ffffff',size:13,icon:22,gap:3,weight:500,positions:[0,170],widths:[160,190],
  lifts:[0,4],corners:[3,6],icons:[true,false],labels:[false,true],inline:[false,false]}
 const block:Block={kind:'text',span:'full',label:'레이어',items:[]}
+test('strong photo shading targets light captions only, never overrides manual edits',()=>{
+ const image={...layer,photo:'art1',shade:[85,90] as [number,number],artwork:'local',paths:[]}
+ const art={id:'a',label:'a',type:'card',action:'demo' as const,block:{...block,plane:image}}
+ const label={...art,id:'t',label:'제목',block:{...block,plane:{...layer,size:22,paths:[],color:'#ffffff'}}}
+ const guides=(p:Plane)=>legibility([{...art,block:{...block,plane:p}},label],'#222222').get('a')
+ assert(Object.hasOwn(guides(image)!,'--photo-guides'))
+ assert.equal(guides({...image,manualShade:true}),undefined)
+ assert.equal(guides({...image,shade:[0,0]}),undefined)
+ assert.equal(guides({...image,y:350}),undefined)
+ assert(!validPlane({...layer,manualShade:true}))
+ assert(validPlane({...layer,photo:'daily1',manualShade:true}))
+ assert(!validPlane({...layer,photo:'daily1',manualShade:'yes'}))
+})
 test('sparkline cards keep separate space for the plotted line and multiple captions',()=>{
  const item=(id:string,y:number,h:number,chart=false)=>({
   id,label:id,type:'card',action:'demo' as const,block:{...block,plane:{...layer,

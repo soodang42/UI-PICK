@@ -4,10 +4,17 @@ import {apiFetch} from '../ai/connection'
 import {splitArtwork,artId} from './ProjectArt'
 
 export type Painting={image:string;palette:string[]}
-export function subjectsFor(plan:Plan,brief:string){
- if(/사진\s*(?:금지|없이|빼|쓰지|제외)|일러스트만|no photos?|(?:이미지|그림)\s*(?:금지|없이|빼|쓰지|제외)|텍스트만/i.test(brief))return
+export function useDrawingOnly(brief:string){
+ return /(?:일러스트|손그림|삽화|수채화|유화|드로잉|판화|만화|그림책|illustration|drawings? only)/i.test(brief)&&
+   !/(?:일러스트|삽화|그림|만화).{0,4}(?:없이|쓰지|제외|금지|빼|말고)|no illustrations?/i.test(brief)
+}
+export const needsPicture=(scene?:string)=>!!scene?.trim()&&!/^(none|없음)$/i.test(scene.trim())
+export function subjectsFor(plan:Plan,brief:string,count=9){
+ if(/(?:이미지|그림|원화|삽화).{0,4}(?:금지|없이|빼|쓰지|제외|없게)|텍스트만|글씨만|no (?:images?|artwork|illustrations?)/i.test(brief))return
+ if(!useDrawingOnly(brief)&&/사진.{0,4}(?:금지|없이|빼|쓰지|제외)|no photos?/i.test(brief))return
+ if(!plan.sketches?.slice(0,count).some(s=>needsPicture(s.art)))return
  const subjects=plan.sketches?.map(s=>Array.from(s?.art?.trim()||'').slice(0,78).join(''))
- return subjects?.length===9&&subjects.every(Boolean)?subjects:undefined
+ return subjects?.length===9&&subjects.every(Boolean)?subjects.map(s=>needsPicture(s)?s:'none'):undefined
 }
 
 // Estimate highlight, dark and chromatic accents from the actual commission.
@@ -39,10 +46,10 @@ async function tones(image:string){
  }
  return centers.map(c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''))
 }
-export async function commission(project_id:string,token:string,subjects:string[],signal:AbortSignal,account:(remaining:number)=>void){
+export async function commission(project_id:string,token:string,subjects:string[],signal:AbortSignal,account:(remaining:number)=>void,illustrated=false){
  const response=await apiFetch('/api/plates',{method:'POST',signal,
   headers:{'X-UI-Pick':token,'Content-Type':'application/json'},
-  body:JSON.stringify({project_id,consent:true,subjects})})
+  body:JSON.stringify({project_id,consent:true,subjects,...(illustrated?{illustrated:true}:{})})})
  const data=await response.json()
  if(Number.isFinite(data.remaining_krw))account(data.remaining_krw)
  if(!response.ok||data.source!=='ai'||typeof data.image!=='string')throw Error(

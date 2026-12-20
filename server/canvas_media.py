@@ -14,8 +14,12 @@ MARK = re.compile(r"@([a-z]{2,12}[0-9]{1,3})(?::([0-9]{1,3}):([0-9]{1,3}))?$")
 PLAIN = re.compile(r"사진\s*(?:금지|없이|빼|쓰지|제외)|일러스트만|no photos?", re.I)
 
 
+DRAWN = re.compile(r"일러스트|손그림|삽화|수채화|유화|드로잉|판화|만화|그림책|illustration|drawings? only", re.I)
+NO_IMAGE = re.compile(r"(?:이미지|그림|원화|삽화).{0,4}(?:금지|없이|빼|쓰지|제외|없게)|텍스트만|글씨만|no (?:images?|artwork|illustrations?)",re.I)
+
+
 def art_inventory(req):
-    if PLAIN.search(req.text):
+    if PLAIN.search(req.text) or NO_IMAGE.search(req.text):
         return ""
     return f"""
 사용 가능한 사진 목록. {INDEX}.
@@ -25,7 +29,9 @@ def art_inventory(req):
 
 def project_key(req):
     index = req.galleryIndex if req.galleryIndex is not None else req.direction
-    if getattr(req,"projectPalette",None) and index is not None and 0 <= index < 9 and not PLAIN.search(req.text):
+    if NO_IMAGE.search(req.text) or (PLAIN.search(req.text) and not DRAWN.search(req.text)):
+        return None
+    if getattr(req,"projectPalette",None) and index is not None and 0 <= index < 9:
         return f"art{index+1}"
     return None
 
@@ -34,10 +40,10 @@ def photo_hint(req):
     key = project_key(req)
     if key:
         return f"""
-이 프로젝트 전용 원화를 새로 그렸다. artwork.scene의 장면과 실제로 측정한 세 색(명암·강조)을 보고 배경과 활자를 조색한다. 이번 안에서는 이 작품을 반드시 한 번 사용한다. 화면 속 의미에 맞게 큼직한 주인공, 조절 도구의 바탕, 콜라주, 원형 인쇄물, 하단에서 올라오는 면 너머의 풍경 등으로 재해석하라. 다른 안의 프레임과 요소 순서를 따르지 않는다. 중앙 크롭되는 정사각형이다. 사진 레이어 label은 '그림설명@{key}:0:0', size=0, icon="", paths=[]가 필수다. 사진 위에 직접 글을 배치하면 ':위쪽:아래쪽' 검정 농도를 해당 영역에 70~95로 설정하고 fill="#161616", 글자는 흰색. 글과 아이콘은 사진 레이어 다음에 별도 조작으로. 덧그린 임시 그림이나 외부 소재는 쓰지 않는다. 이 지침은 일반 그리기 지침보다 우선한다.
+이 프로젝트 전용 원화를 새로 그렸다. artwork.scene의 장면과 실제로 측정한 세 색(명암·강조)을 보고 배경과 활자를 조색한다. 이번 안에서는 이 작품을 반드시 한 번 사용한다. 화면 속 의미에 맞게 큼직한 주인공, 조절 도구의 바탕, 콜라주, 원형 인쇄물, 하단에서 올라오는 면 너머의 풍경 등으로 재해석하라. 다른 안의 프레임과 요소 순서를 따르지 않는다. 중앙 크롭되는 정사각형이다. 사진 레이어 label은 '그림설명@{key}:0:0', size=0, icon="", paths=[]가 필수다. 사진 위에 직접 글을 배치하면 ':위쪽:아래쪽' 검정 농도를 해당 영역에 70~95로 설정하고 fill="#161616", 글자는 흰색. 글과 아이콘은 사진 레이어 다음에 별도 조작으로. 외부 소재나 사진을 대체하는 임시 그림은 쓰지 않는다. 사진은 사용자 과업을 돕는 한 요소다. 사진을 가려도 무슨 앱이고 다음에 무엇을 할지 읽혀야 한다. 업무 도구가 중요한 안은 원화를 조작부 안의 작은 부분이나 보조 정보에 배치하고, 기능을 그리는 벡터 선은 별도 레이어에서 자유롭게 사용한다. 이 지침은 일반 그리기 지침보다 우선한다.
 """
 
-    if PLAIN.search(req.text):
+    if PLAIN.search(req.text) or NO_IMAGE.search(req.text):
         return ""
     used=set(re.findall(r"@([a-z]+[0-9]+)", " ".join(req.avoid)))
     index=", ".join(f"{key}={name}" for group,names in PLATES.items() for i,name in enumerate(names,1)
@@ -65,7 +71,7 @@ def apply_photo(plane, label, req):
     if custom and re.fullmatch("art[1-9]",key):
         # This drawing request sees a single commissioned image.
         key=custom
-    if ((key!=custom if custom else key not in AVAILABLE) or PLAIN.search(req.text) or plane["size"] or
+    if ((key!=custom if custom else key not in AVAILABLE) or (not custom and PLAIN.search(req.text)) or NO_IMAGE.search(req.text) or plane["size"] or
             plane["paths"] or plane["icon"] or min(plane["w"],plane["h"])<18):
         return name
     shade=[min(100,int(v or 0)) for v in (top,bottom)]

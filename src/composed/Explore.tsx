@@ -1,4 +1,4 @@
-import {withArt,type Painting} from './Commission'
+import {needsPicture,withArt,type Painting} from './Commission'
 import {generationHints} from './taste'
 import {apiFetch,hasServer} from '../ai/connection'
 import {useEffect,useRef,useState} from 'react'
@@ -88,7 +88,7 @@ export function Explore({art,initialExtra=0,draft,project,append,hide,homeOnly=f
      body:JSON.stringify({...generationHints(project.surface==='web',state.taste),project_id:project.id,text:draft.prompt,consent:true,surface:project.surface||'app',
       phase:'render',detailed:true,outline:plan,direction:all.length%3,offset:start+offset,batch:task.batch,
       ...(homeOnly&&state.printArt&&plan.sketches?.[all.length]?.art&&!art?{printArt:true}:{}),
-      ...(homeOnly?{homeFirst:true,galleryIndex:all.length,projectPalette:art?.[all.length]?.palette}:{}),
+      ...(homeOnly?{homeFirst:true,galleryIndex:all.length,projectPalette:needsPicture(plan.sketches?.[all.length]?.art)?art?.[all.length]?.palette:undefined}:{}),
       ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{}),
       ...(homeOnly||state.adaptive?{adaptive:true}:{}),explore:true,avoid:[...avoid(all),...task.skip].slice(-12),continuity:outlineStyle(task.partial)})})
     const data=response.status===413?{error:'size'}:await response.json()

@@ -28,15 +28,15 @@ function render(plan,{offset,direction:i,batch}){
 }
 const browser=await chromium.launch({channel:'chrome'})
 try{
- for(const scenario of ['app','output_limit','partial','web','team','image_permission','organization_verification']){
+ for(const scenario of ['app','output_limit','partial','web','team','image_permission','organization_verification','no_art','drawing']){
   const artFailure=['image_permission','organization_verification'].includes(scenario)
-  const team=scenario==='team'||artFailure,origin=team?'https://uipick.invalid':local
+  const team=['team','no_art','drawing'].includes(scenario)||artFailure,origin=team?'https://uipick.invalid':local
   const web=scenario==='web',surface=web?'web':'app',home=web?0:1
   const names=['시작 화면','홈','촬영','배출 안내','보관함'].slice(web?1:0)
   const plan={name:'다시쓰기',directions,bindings:'지역, 물건, 재질, 배출일',
    screens:names.map(name=>({name,goal:name+' 열기'}))}
   const artCalls=[]
-  if(team||web)plan.sketches=Array.from({length:9},(_,i)=>({art:'종이 오브제 '+i}))
+  if(team||web)plan.sketches=Array.from({length:9},(_,i)=>({art:scenario==='no_art'?'none':'종이 오브제 '+i}))
   const page=await browser.newPage({viewport:{width:scenario==='partial'?390:1440,height:920},
    reducedMotion:'reduce',serviceWorkers:'block'})
   page.setDefaultTimeout(7000)
@@ -89,7 +89,7 @@ try{
   try{
    if(team)await page.context().addCookies([{url:origin,name:'site_session',value:'mock',httpOnly:true,secure:true}])
    await page.goto(origin)
-   await page.locator('.ip-write textarea').fill('물건을 촬영해서 재질을 분류하고, 동네마다 다른 재활용 배출 방법을 찾아 보관함에 저장하는 '+(web?'웹사이트를':'앱을')+' 만들어 줘. 흰 배경에 또렷한 남색 글씨가 좋겠어.')
+   await page.locator('.ip-write textarea').fill('물건을 촬영해서 재질을 분류하고, 동네마다 다른 재활용 배출 방법을 찾아 보관함에 저장하는 '+(web?'웹사이트를':'앱을')+' 만들어 줘. 흰 배경에 또렷한 남색 글씨가 좋겠어.'+(scenario==='drawing'?' 사진 없이 일러스트만 써줘.':''))
    assert.equal(plans.length,0)
    if(team){
     await page.getByText(/팀 서버를 거쳐/).first().waitFor()
@@ -102,9 +102,9 @@ try{
    assert.equal(plans[0].homeFirst,true)
    assert.deepEqual(calls(),[])
    const optIn=page.locator('.project-commission input')
-   assert.equal(await optIn.count(),team?1:0)
-   if(team)assert.equal(await optIn.isChecked(),false)
-   if(artFailure)await optIn.check()
+   assert.equal(await optIn.count(),team&&scenario!=='no_art'?1:0)
+   if(team&&scenario!=='no_art')assert.equal(await optIn.isChecked(),false)
+   if(artFailure||scenario==='drawing')await optIn.check()
    assert.deepEqual(artCalls,[])
    await button('홈 시안 만들기').click()
    if(scenario==='partial'){
@@ -116,6 +116,7 @@ try{
    }else{
     await choose.nth(2).waitFor()
     assert.equal(await choose.count(),3)
+    if(scenario==='drawing')assert.equal(artCalls[0].illustrated,true)
     if(artFailure){
      assert.match(await page.locator('.cg-summary').innerText(),scenario==='image_permission'?/이미지 요청 권한/:/조직 인증/)
      assert.equal(artCalls[0].consent,true)
@@ -146,7 +147,7 @@ try{
    }
    assert.equal(plans.length,1)
    assert.ok(requests.every(r=>r.homeFirst===true&&r.surface===surface))
-   assert.equal(artCalls.length,artFailure?1:0)
+   assert.equal(artCalls.length,artFailure||scenario==='drawing'?1:0)
    assert.deepEqual(errors,[])
    console.log('PASS home-first',scenario,JSON.stringify(calls()))
   }catch(err){

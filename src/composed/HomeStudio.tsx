@@ -1,4 +1,4 @@
-import {commission,subjectsFor,withArt,type Painting} from './Commission'
+import {commission,needsPicture,useDrawingOnly,subjectsFor,withArt,type Painting} from './Commission'
 import {generationHints} from './taste'
 import {apiFetch} from '../ai/connection'
 import {useEffect,useRef,useState} from 'react'
@@ -39,7 +39,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
  const [works,setWorks]=useState<Painting[]>()
  const requested=useRef(false)
  const [artNote,note]=useState('')
- const subjects=status.plates&&project.surface!=='web'?subjectsFor(plan,brief):undefined
+ const subjects=status.plates&&project.surface!=='web'?subjectsFor(plan,brief,amount):undefined
  const canPaint=!!subjects&&!!status.plates_max_krw&&money.current>=status.plates_max_krw+amount*(status.detail_max_krw||0)
  const routes=plan.screens.map(s=>s.name),total=routes.length
  const at=Math.max(0,routes.indexOf('홈'))
@@ -78,7 +78,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
     ctl.signal.addEventListener('abort',stopArt,{once:true})
     const timer=setTimeout(stopArt,193000)
     try{
-     art=await commission(project.id,status.token,subjects,paint.signal,n=>money.current=n)
+     art=await commission(project.id,status.token,subjects,paint.signal,n=>money.current=n,useDrawingOnly(brief))
      if(ctl.signal.aborted)return
      setWorks(art)
     }catch(error){
@@ -117,7 +117,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
       body:JSON.stringify({...generationHints(project.surface==='web',status.taste),text:brief,project_id:project.id,surface:project.surface||'app',consent:true,
        detailed:true,phase:'render',homeFirst:true,adaptive:true,outline:plan,offset,batch,direction,galleryIndex:state?(state.home.canvas?state.sourceIndex:undefined):list.length,
        ...(!state&&status.printArt&&plan.sketches?.[list.length]?.art&&!art?{printArt:true}:{}),
-       projectPalette:!state?art?.[list.length]?.palette:undefined,
+       projectPalette:!state&&needsPicture(plan.sketches?.[list.length]?.art)?art?.[list.length]?.palette:undefined,
        avoid:state?[]:[...avoid(list),...skip].slice(-12),continuity:state?outlineStyle(state.home):'',
        ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{})})})
      ok=response.ok
@@ -175,7 +175,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
       const painting=h.pages[0].blocks.find(b=>b.plane?.artwork)?.plane?.artwork
       return painting?<img key={i} src={painting} alt=""/>:null
      })}</div>}
-    {!!works&&!choice&&<div className="art-strip" aria-label="이번 프로젝트 전용 원화">{works.slice(0,amount).map((w,i)=><img src={w.image} key={i} alt=""/>)}</div>}
+    {!!works&&!choice&&<div className="art-strip" aria-label="이번 프로젝트 전용 원화">{works.slice(0,amount).map((w,i)=>needsPicture(plan.sketches?.[i]?.art)&&<img src={w.image} key={i} alt=""/>)}</div>}
     {artNote&&<small>{artNote}</small>}
     <progress aria-label="제작 진행률" value={done} max={choice?total:3}/>
     <small>{choice?choice.home.title+' · '+done+'개 화면 완성':anchor+'을 고르면 나머지 화면도 같은 디자인으로 만들어요.'}</small>

@@ -236,6 +236,36 @@ function ink(rows:Row[],i:number,dy:number,paper:string){
  return {'--layer-ink':hex(darkText?dark:pale),'--layer-halo':'0 0 1px '+glow+',0 0 2px '+glow+',0 0 4px '+glow}
 }
 
+// Expose only the projected text boxes to the underlying artwork. Free
+// space between the headlines should remain fully visible. User-edited
+// geometry and manually set shades always retain their authored appearance.
+function guidePhotos(rows:Row[],elements:(El|undefined)[],hints:Map<string,CSSProperties>){
+ rows.forEach(({p,id,custom},i)=>{
+  if(!p.artwork||!p.shade||Math.max(...p.shade)<75||p.manualShade||custom)return
+  const source=elements.find(el=>el?.id===id)
+  if(source?.locked||source?.frozen||Object.values(source?.locks||{}).some(Boolean))return
+  const boxes:number[][]=[]
+  const pct=(n:number)=>Math.max(0,Math.min(100,Math.round(n*100)))
+  for(let j=i+1;j<rows.length;j++){
+   const row=rows[j],q=row.p
+   if(!q.size||q.fill!=='none'||q.paths.length)continue
+   const box=textRect(row)
+   if(!overlap(rect(p),box))continue
+   const el=elements.find(e=>e?.id===row.id)
+   if(row.custom||el?.style?.color||el?.style?.align||el?.locked||el?.frozen)return
+   if(rows.slice(i+1,j).some(r=>r.p.fill!=='none'&&r.p.x<=box.l&&r.p.x+r.p.w>=box.r&&
+    r.p.y<=box.t&&r.p.y+r.p.h>=box.b))continue
+   const style=hints.get(row.id) as Record<string,string>|undefined
+   const color=style?.['--layer-ink']||q.color
+   const brightness=light(rgb(color))
+   if(brightness<.4)continue
+   boxes.push([pct((box.l-p.x)/p.w),pct((box.t-p.y)/p.h),pct((box.r-p.x)/p.w),pct((box.b-p.y)/p.h),q.size,pct(brightness)])
+   hints.set(row.id,{...style,'--layer-halo':'0 1px 3px #06091070'} as CSSProperties)
+  }
+  if(boxes.length)hints.set(id,{'--photo-guides':boxes.map(a=>a.join(' ')).join(',')} as CSSProperties)
+ })
+}
+
 export function legibility(elements:(El|undefined)[],paper:string){
  const rows=elements.flatMap(el=>el?rowFor(el):[])
  const hints=new Map<string,CSSProperties>()
@@ -257,5 +287,6 @@ export function legibility(elements:(El|undefined)[],paper:string){
   const vars:Record<string,string>=dy?{[dy<0?'--layer-below':'--layer-above']:Math.abs(dy*2)/3.6+'cqw'}:{}
   hints.set(id,{...placements[i],...art,...vars,...ink(rows,i,dy,paper)} as CSSProperties)
  })
+ guidePhotos(rows,elements,hints)
  return hints
 }

@@ -117,6 +117,15 @@ class PlateTests(unittest.TestCase):
         self.assertFalse(self.calls)
         self.assertEqual(self.budget.report()["total"]["calls"], 0)
 
+    def test_illustrated_medium_and_explicit_empty_positions(self):
+        self.assertEqual(self.post(subjects=["none"]*9).status_code,422)
+        self.assertEqual(self.calls,[])
+        descriptions=["none",*BODY["subjects"][1:]]
+        self.assertEqual(self.post(subjects=descriptions,illustrated=True).status_code,200)
+        request=json.loads(self.calls[0].content)
+        self.assertIn("no photographic images",request["prompt"])
+        self.assertEqual(json.loads(request["prompt"].splitlines()[-1]),descriptions)
+
     def test_untrusted_image_fails_closed_and_records_consumption(self):
         wrong = FRAME.replace(b"\x04\x00", b"\x04\x01")
         for entry in ({"url": "https://secret.invalid"}, {"b64_json": "%%%"},

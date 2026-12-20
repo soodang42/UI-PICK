@@ -41,11 +41,11 @@ function PhotoPicker({plane,update}:{plane:Plane;update:(p:Plane)=>void}){
  const shade=plane.shade??[0,0]
  // Keep a single undo choice for the lifetime of this layer's picker. Stock
  // photos never carry the artwork bytes into a saved project.
- const [original,remember]=useState<Pick<Plane,'artwork'|'photo'|'shade'|'technique'>>()
+ const [original,remember]=useState<Pick<Plane,'artwork'|'photo'|'shade'|'technique'|'manualShade'>>()
  function replace(photo?:string){
-  const {photo:prev,shade:prevShade,artwork,technique,...rest}=plane
-  if(artwork)remember({artwork,technique,photo:prev,shade:prevShade})
-  update(photo?{...rest,photo,shade}:rest)
+  const {photo:prev,shade:prevShade,artwork,technique,manualShade,...rest}=plane
+  if(artwork)remember({artwork,technique,photo:prev,shade:prevShade,manualShade})
+  update(photo?{...rest,photo,shade,manualShade:true}:rest)
  }
  return <details className="plate-picker">
   <summary>{plane.photo?'사진 교체 · 밝기':'이미지로 바꾸기'}</summary>
@@ -55,7 +55,7 @@ function PhotoPicker({plane,update}:{plane:Plane;update:(p:Plane)=>void}){
      <span>{label} · {shade[i]}%</span>
      <input type="range" aria-label={label} min={0} max={100} value={shade[i]} onChange={e=>{
       const n=e.currentTarget.valueAsNumber
-      update({...plane,shade:i?[shade[0],n]:[n,shade[1]]})
+      update({...plane,manualShade:true,shade:i?[shade[0],n]:[n,shade[1]]})
      }}/>
     </label>)}
     <button type="button" onClick={()=>replace()}>{plane.paths.length?'그림으로 복원':'사진 빼기'}</button>
