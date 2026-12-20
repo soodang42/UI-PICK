@@ -565,7 +565,7 @@ def compile_scene(req, value):
             audit(blocks,bg)
         # Evaluate, never repaint, a proposed first home. Use only the
         # existing bounded repair path. Edited and saved scenes bypass it.
-        if not req.repair and req.freeCanvas and sketch(req):
+        if not req.repair and sketch(req):
             ensure(not visibility_model.obscured(blocks),"missing_layout")
         height=max(bounded(value["height"],360,1800),max(b["plane"]["y"]+b["plane"]["h"] for b in blocks))
         nav=ribbon(value["menu"],req.outline.tabs or [],bg)

@@ -31,6 +31,20 @@ class VisualPreference(unittest.TestCase):
         req.text='텍스트만'
         self.assertNotIn('control',prompt(req)[2]['required'])
 
+    def test_standard_browser_render_checks_real_obscured_content(self):
+        # The browser sends freeCanvas on the planning request only.
+        req=brief(galleryIndex=0,freeCanvas=False)
+        req.outline.studies=['confirmed']*9
+        req.outline.sketches=drawings()
+        data=example()
+        data['layers'].extend([
+            dict(data['layers'][0],box=[0,290,360,250],label='기록@daily1:0:0',size=0),
+            dict(data['layers'][0],box=[18,290,324,250],label='배경',size=0,fill='#fefefe')])
+        with self.assertRaisesRegex(Invalid,'missing_layout'):
+            parse(req,json.dumps(data))
+        req.repair=1
+        self.assertIn('design',parse(req,json.dumps(data)))
+
     def test_no_extra_model_calls_or_permanent_veto(self):
         req=brief(freeCanvas=True,galleryIndex=0)
         req.outline.sketches=drawings()
