@@ -9,6 +9,8 @@ from pathlib import Path
 import random
 import re
 
+from . import scene_rank
+
 MODEL=json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf8'))
 FIXED=re.compile(r"같은\s*(구도|배치|레이아웃)|(?:제목|버튼|그림|사진|이미지|상단|중앙|하단).{0,12}"
                  r"(?:고정|옆에|오른쪽|왼쪽|상단에|하단에|위쪽에|아래쪽에)|(?:상단|하단)에.{0,8}(?:그림|제목|버튼)|"
@@ -84,8 +86,17 @@ def propose(brief,sketches):
             # Keep enough usable space for the planned work. A single high
             # score never forces the same image/button ordering across a deck.
             excess=max(0, min(y,ty,ay)-82)/48
-            return min(3.6,separation)-.76*anchor-excess
-        best=max(candidates,key=merit)
+            return min(3.6,separation)-.76*anchor-excess,separation
+        # The same generated candidates and existing constraints stay in force.
+        # A bounded neural score only distinguishes closely ranked alternatives.
+        shortlist=sorted(((merit(row),row) for row in candidates),
+                         key=lambda pair:pair[0][0],reverse=True)[:8]
+        font=_bound(s.typeBox[2],24,62)
+        # The learned model cannot trade away the original winner's
+        # minimum distance to any already selected suggestion.
+        floor=shortlist[0][0][1]
+        eligible=(item for item in shortlist if item[0][1]>=floor)
+        best=max(eligible,key=lambda pair:pair[0][0]+.35*scene_rank.compatibility(pair[1],font))[1]
         result.append(best)
         signatures.append(_signature(best))
     return result
