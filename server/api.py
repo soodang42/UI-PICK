@@ -34,7 +34,8 @@ def build_api(service, *, team_host=None, nonce=None):
             if headers.get("content-type", "").split(";")[0] != "application/json":
                 return JSONResponse({"error": "content"}, 415)
             size = headers.get("content-length", "")
-            if not size.isdecimal() or len(size) > 7 or int(size) > 64 * 1024:
+            limit = 4 * 1024**2 if team_host and request.url.path == "/api/versions" else 64 * 1024
+            if not size.isdecimal() or len(size) > 7 or int(size) > limit:
                 return JSONResponse({"error": "size"}, 413)
         response = await call_next(request)
         response.headers.update({"Cache-Control": "no-store", "Referrer-Policy": "no-referrer",

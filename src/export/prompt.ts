@@ -7,6 +7,7 @@ import {ordered} from '../screens/flow'
 import {getScene,variantOf} from '../screens/spec'
 import {releaseLines} from '../release/rules'
 import type { Project, El, Actor, WebWidth, WebSection } from '../types'
+import {coverageLines} from '../project/versions'
 import { palette, uxName } from '../visual'
 import { flawed, vocabulary } from '../sim/engine'
 import {extras} from '../visuals/catalog'
@@ -303,6 +304,7 @@ export function makePrompt(p: Project, platform: Platform, custom: string, tool:
     ['사용 흐름', webOnly?'':plan.flow.map(approvedBy).join(' → ')],
   ]
   sections.push({title:'서비스 개요', rows: basics.filter(([,v])=>v)})
+  if(p.requirements?.length)sections.push({title:'요구사항 반영 점검',text:'화면 연결 기준입니다. 실제 데이터 처리·서버 권한·경계 조건은 구현 후 검증하세요.',list:coverageLines(p)})
   const steps=p.composed?.design.variants[p.composed.index]?.pages.flatMap(({name,journey:j})=>j?[[name+' · '+j.action,j.why,j.recovery&&'예외 처리 '+j.recovery,j.external&&'추가 연동 '+j.external].filter(Boolean).join(' / ')]:[])
   if(steps?.length)sections.push({title:'초기 설계의 기능과 흐름',text:'현재 편집한 화면을 우선하세요. 추가 연동은 실제 구현과 검증이 필요합니다.',list:steps})
   if (mixed) sections.push({title:'앱과 웹의 공통 범위',text:'같은 요구사항과 데이터를 공유하되 앱의 화면 배치와 웹의 페이지 구성을 각각 유지하세요.',

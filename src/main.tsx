@@ -27,6 +27,7 @@ import {describePattern} from './library/registry'
 import Compare from './library/Compare'
 import Simulation from './sim/Simulation'
 import Export from './export/Export'
+import {Versions} from './project/VersionDialog'
 import {isPopup,overlayFor} from './Overlay'
 import {isButton} from './triggers'
 import Editor from './Editor'
@@ -363,6 +364,7 @@ function App(){
    {!isHome&&<><span className="u-line"/><div className="u-menu-wrap">
     <button className="u-current" title={p.name+' · 프로젝트 메뉴'} onClick={()=>setMenu(!menu)} aria-expanded={menu}><span className="u-top-name">{p.name}</span><ChevronDown size={15}/></button>
     {menu&&<div className="u-menu">
+     <button onClick={()=>{setMenu(false);setModal('versions')}}><CloudCheck/>버전 저장·복원</button>
      <button onClick={()=>go('home')}><Plus/>새 프로젝트</button><button onClick={()=>go('projects')}><FolderOpen/>내 프로젝트</button>
      {hasServer&&!shared&&<button onClick={designAgain}><PanelsTopLeft/>AI로 새 시안 만들기</button>}
      <button onClick={()=>{setMenu(false);setModal('naming')}}><PenLine/>이름 추천</button>
@@ -388,6 +390,7 @@ function App(){
     </>}
    </nav>
    <div className="u-util">
+    {view==='projects'&&<button className="btn small" onClick={()=>setModal('versions')}>버전 복원</button>}
     {!isHome&&<button className="icon-btn pl-route" title="전체 흐름도" aria-label="전체 흐름도 열기" onClick={()=>setModal('routes')}><Route size={19}/></button>}
     {!isHome&&<span className="u-save" title="현재 브라우저에만 저장됩니다"><CloudCheck size={16}/>{saved?'이 기기에 저장됨':'임시 작업'}</span>}
     <button className="icon-btn" title={dark?'라이트 모드':'다크 모드'} onClick={()=>setDark(!dark)}>{dark?<Sun size={19}/>:<Moon size={19}/>}</button>
@@ -420,6 +423,7 @@ function App(){
    {view==='editor'&&!webActive&&<Editor pending={pending?.el} clearPending={()=>setPending(undefined)} p={p} copyProject={next=>open(next)} commit={pending?.ranked?(next,reason)=>commit(next,reason,true):commit} screen={current} page={page} sel={sel} select={setSel} canUndo={canUndo} canRedo={canRedo} revert={revert} favorites={fav} toggleFav={toggleFav} notify={notify} go={go}/>}
    {view==='simulation'&&<Simulation project={p} commit={commit} onLocate={(sid,eid)=>{page(sid);setSel(eid);back()}} onSample={()=>sample('pet',true)}/>}
    {view==='export'&&<Export project={p} onBack={()=>go(exportFrom)}/>}
+   {modal==='versions'&&<Versions current={isHome?undefined:p} close={()=>setModal('')} open={x=>{setModal('');open({...x,id:uid(),updated:Date.now()})}} apply={x=>{commit(x,'버전 부분 복원');setModal('');go('editor')}}/>}
   </div>
   {toast&&<div role="status" className="u-toast"><CheckCircle2 size={18}/>{toast}</div>}
   {modal==='compose'&&draft&&<Composer auto={autoPlan} p={draft} planBrief={planBrief} initial={shared?.project===draft?shared.composition:undefined} close={()=>{setModal('');setDraft(undefined)}} apply={next=>{
