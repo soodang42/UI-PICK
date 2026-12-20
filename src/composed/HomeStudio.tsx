@@ -81,8 +81,13 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
      art=await commission(project.id,status.token,subjects,paint.signal,n=>money.current=n)
      if(ctl.signal.aborted)return
      setWorks(art)
-    }catch{
-     if(ctl===controller.current)note('원화 요청에 실패해 설계 AI가 직접 그림을 그려요.')
+    }catch(error){
+     const reason=error instanceof Error?error.message:''
+     const detail=reason==='organization_verification'?'OpenAI 조직 인증이 필요해요.':
+      reason==='image_permission'?'프로젝트 키에 이미지 요청 권한이 없어요.':
+      reason==='image_model'?'이 프로젝트에서 이미지 모델을 사용할 수 없어요.':
+      reason==='auth'?'이미지 요청 인증을 확인할 수 없어요.':'전용 원화를 받지 못했어요.'
+     if(ctl===controller.current)note(detail+' 설계 AI가 벡터 그림으로 계속 만들어요.')
     }finally{
      clearTimeout(timer)
      ctl.signal.removeEventListener('abort',stopArt)
@@ -188,7 +193,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
      </div>
      {canPaint&&!requested.current&&<label className="co-detail project-commission">
       <input type="checkbox" checked={illustrate} onChange={e=>setIllustrate(e.target.checked)}/>
-      <span><b>이 앱만의 원화 만들기</b><small>AI가 기획한 장면 설명으로 OpenAI에 그림 한 세트를 추가 요청해요. 시간이 조금 더 걸려요.</small></span>
+      <span><b>이 앱만의 원화 만들기</b><small>AI가 정한 장면 설명 9개를 OpenAI에 보내 그림 한 세트를 만들어요. 유료 이미지 요청은 한 번만 해요.</small></span>
      </label>}
      {requested.current&&!works&&<small>{artNote||'원화 요청은 반복하지 않아요. 설계 AI가 직접 그림을 그려요.'}</small>}
      <small>{amount>3?'먼저 3개를 보여주고 나머지는 차례대로 추가해요. ':''}응답이 끊기거나 구성이 겹치면 해당 부분만 최대 두 번 다시 요청해요.</small>

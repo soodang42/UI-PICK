@@ -28,12 +28,15 @@ function render(plan,{offset,direction:i,batch}){
 }
 const browser=await chromium.launch({channel:'chrome'})
 try{
- for(const scenario of ['app','output_limit','partial','web','team']){
-  const team=scenario==='team',origin=team?'https://uipick.invalid':local
+ for(const scenario of ['app','output_limit','partial','web','team','image_permission','organization_verification']){
+  const artFailure=['image_permission','organization_verification'].includes(scenario)
+  const team=scenario==='team'||artFailure,origin=team?'https://uipick.invalid':local
   const web=scenario==='web',surface=web?'web':'app',home=web?0:1
   const names=['시작 화면','홈','촬영','배출 안내','보관함'].slice(web?1:0)
   const plan={name:'다시쓰기',directions,bindings:'지역, 물건, 재질, 배출일',
    screens:names.map(name=>({name,goal:name+' 열기'}))}
+  const artCalls=[]
+  if(team||web)plan.sketches=Array.from({length:9},(_,i)=>({art:'종이 오브제 '+i}))
   const page=await browser.newPage({viewport:{width:scenario==='partial'?390:1440,height:920},
    reducedMotion:'reduce',serviceWorkers:'block'})
   page.setDefaultTimeout(7000)
@@ -51,8 +54,13 @@ try{
     if(req.method()==='POST'&&req.headers()['x-ui-pick']!=='fake')errors.push('missing session header')
    }
    if(url.pathname==='/api/status')return route.fulfill({json:{
+    plates:true,plates_max_krw:76.8,printArt:true,
     available:true,staged:true,independent:true,adaptive:true,explore:true,homeFirst:true,
     token:'fake',model:'mock',compose:true,compose_max_krw:1,detail_max_krw:10,remaining_krw:1000}})
+   if(url.pathname==='/api/plates'){
+    artCalls.push(req.postDataJSON())
+    return route.fulfill({json:{source:'rules',image:null,error:scenario,remaining_krw:1000}})
+   }
    if(url.pathname!=='/api/compose')return route.abort()
    const body=req.postDataJSON()
    if(body.phase==='plan'){
@@ -93,6 +101,11 @@ try{
    assert.equal(plans[0].surface,surface)
    assert.equal(plans[0].homeFirst,true)
    assert.deepEqual(calls(),[])
+   const optIn=page.locator('.project-commission input')
+   assert.equal(await optIn.count(),team?1:0)
+   if(team)assert.equal(await optIn.isChecked(),false)
+   if(artFailure)await optIn.check()
+   assert.deepEqual(artCalls,[])
    await button('홈 시안 만들기').click()
    if(scenario==='partial'){
     await button('완성된 홈 1개 보기').click()
@@ -103,6 +116,12 @@ try{
    }else{
     await choose.nth(2).waitFor()
     assert.equal(await choose.count(),3)
+    if(artFailure){
+     assert.match(await page.locator('.cg-summary').innerText(),scenario==='image_permission'?/이미지 요청 권한/:/조직 인증/)
+     assert.equal(artCalls[0].consent,true)
+     assert.deepEqual(artCalls[0].subjects,plan.sketches.map(s=>s.art))
+     assert.ok(requests.every(r=>r.printArt===true&&!r.projectPalette))
+    }
     assert.deepEqual(calls(),homes)
     assert.deepEqual(await grid.locator('.cg-name strong').allTextContents(),titles)
     await choose.nth(1).click()
@@ -127,6 +146,7 @@ try{
    }
    assert.equal(plans.length,1)
    assert.ok(requests.every(r=>r.homeFirst===true&&r.surface===surface))
+   assert.equal(artCalls.length,artFailure?1:0)
    assert.deepEqual(errors,[])
    console.log('PASS home-first',scenario,JSON.stringify(calls()))
   }catch(err){

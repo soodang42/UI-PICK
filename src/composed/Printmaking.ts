@@ -1,4 +1,4 @@
-import {validLayerPath} from './CanvasModel'
+import {paintOrder,validLayerPath} from './CanvasModel'
 import {validArtwork} from './ProjectArt'
 
 export type Print={
@@ -273,7 +273,7 @@ export function paintPrint(s:Print,box?:{w:number;h:number}):string{
  }
  let visible=0
  const fit=frame(box)
- s.marks.forEach((line,i)=>{if(lay(ctx,tmp,line,i,s,fit))visible++})
+ paintOrder(s.marks,320,320).forEach((line,i)=>{if(lay(ctx,tmp,line,i,s,fit))visible++})
  if(!visible)throw Error('print_empty')
  finish(ctx,s.technique)
  const tile=surface(336)

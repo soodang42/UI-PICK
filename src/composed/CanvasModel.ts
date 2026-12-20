@@ -47,6 +47,23 @@ export function drawingOrigin(p:Plane){
  origins.set(p,result)
  return result
 }
+// A solid page-coloured rectangle can be emitted as the last path in
+// an otherwise finished illustration. Treat a complete cover as paper.
+// Keep frames, intentional foreground shapes, and the stored layer unchanged.
+let probe:CanvasRenderingContext2D|null|undefined
+export function paintOrder(lines:string[],w:number,h:number,origin={x:0,y:0}){
+ if(lines.length<2||typeof Path2D==='undefined')return lines
+ const [fill,stroke,,d]=lines[lines.length-1].split('|')
+ if(fill==='none'||stroke!=='none'||!/^M[0-9 .LHV,-]+Z$/i.test(d))return lines
+ if(probe===undefined)probe=document.createElement('canvas').getContext('2d')
+ if(!probe)return lines
+ const field=new Path2D(d)
+ for(const x of [.001,.25,.5,.75,.999])for(const y of [.001,.25,.5,.75,.999]){
+  if(!probe.isPointInPath(field,origin.x+x*w,origin.y+y*h))return lines
+ }
+ return [lines[lines.length-1],...lines.slice(0,-1)]
+}
+
 const icons=new Set(['','home','search','compass','camera','bookmark','user','chat','map',
  'calendar','chart','bag','heart','bell','edit','play','clock','grid','book','settings',
  'music','activity','list','wallet','plus','compare','image','scan','location','video','box',

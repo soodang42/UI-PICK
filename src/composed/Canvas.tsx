@@ -1,6 +1,6 @@
 import {useId,useLayoutEffect,useRef,type CSSProperties} from 'react'
 import type {El} from '../types'
-import {drawingOrigin,type Plane} from './CanvasModel'
+import {drawingOrigin,paintOrder,type Plane} from './CanvasModel'
 import {CraftGlyph,iconNames} from './CraftGlyph'
 import {contrast} from './generate'
 import {litPaint,materialResponse,fibers} from './CanvasPaint'
@@ -30,7 +30,7 @@ function Drawing({layer,flat}:{layer:Plane;flat?:boolean}){
   return 'url(#'+gradients.get(color)+')'
  }
  let material=0,shadow=false
- const paths=layer.paths.map((s,i)=>{
+ const paths=paintOrder(layer.paths,layer.w,layer.h,drawingOrigin(layer)).map((s,i)=>{
   const [fill,stroke,width,d]=s.split('|')
   const response=flat||material>=8?undefined:materialResponse(layer,d,fill,i)
   const base=paint(litPaint(layer,fill,response))

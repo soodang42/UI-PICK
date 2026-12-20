@@ -29,6 +29,11 @@ try{
  await page.setContent('<style>body{margin:0;background:#dad9d5;display:grid;grid-template-columns:repeat(3,336px);gap:8px;padding:8px}figure{margin:0}img{display:block}figcaption{text-align:center;font:600 16px/26px system-ui}</style>')
  await page.addScriptTag({content:script.outputFiles[0].text})
  const summary=await page.evaluate(async print=>{
+  const ground='#183752|none|0|M0 0 L320 0 L320 320 L0 320 Z'
+  const render=marks=>window.paintPrint({...print,technique:'flat',marks})
+  if(render([...print.marks,ground])!==render([ground,...print.marks]))throw Error('opaque field hides art')
+  const inset='#183752|none|0|M0 0 L307 0 L307 320 L0 320 Z'
+  if(render([...print.marks,inset])===render([inset,...print.marks]))throw Error('partial fill reordered')
   const techniques=['flat','cutpaper','engraving','porcelain','glass','gouache','risograph']
   const out=[],unique=new Set()
   for(const technique of techniques){

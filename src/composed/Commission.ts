@@ -45,7 +45,9 @@ export async function commission(project_id:string,token:string,subjects:string[
   body:JSON.stringify({project_id,consent:true,subjects})})
  const data=await response.json()
  if(Number.isFinite(data.remaining_krw))account(data.remaining_krw)
- if(!response.ok||data.source!=='ai'||typeof data.image!=='string')throw Error('art')
+ if(!response.ok||data.source!=='ai'||typeof data.image!=='string')throw Error(
+  ['image_permission','organization_verification','image_model','auth'].includes(data.error)?data.error:'art'
+ )
  const images=await splitArtwork(data.image)
  if(images.length!==9)throw Error('art')
  return Promise.all(images.map(async image=>({image,palette:await tones(image)})))

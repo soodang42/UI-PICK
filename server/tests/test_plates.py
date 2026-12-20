@@ -53,6 +53,20 @@ class PlateTests(unittest.TestCase):
     def post(self, **updates):
         return self.site.post("/api/plates", headers=self.headers, json={**BODY, **updates})
 
+    def test_team_opt_in_offered_by_default_and_local_stays_off(self):
+        with patch.dict("os.environ", {}, clear=True):
+            self.assertFalse(self.site.get("/api/status").json()["plates"])
+            self.assertEqual(self.post().status_code, 403)
+            with TestClient(build_api(self.service, team_host="team.test"), base_url="https://team.test") as team:
+                status = team.get("/api/status").json()
+                self.assertTrue(status["plates"])
+                headers = {"X-UI-Pick": status["token"]}
+                self.assertEqual(team.post("/api/plates", headers=headers, json={**BODY, "consent": False}).status_code, 422)
+                with patch.dict("os.environ", {"UIPICK_ENABLE_IMAGE_API":"0"}):
+                    self.assertFalse(team.get("/api/status").json()["plates"])
+                    self.assertEqual(team.post("/api/plates", headers=headers, json=BODY).status_code, 403)
+            self.assertEqual(self.calls, [])
+
     def test_illustration_works_by_default_without_access_to_images_api(self):
         with patch.dict("os.environ",{"UIPICK_ENABLE_IMAGE_API":"0"}):
             status=self.site.get("/api/status").json()
@@ -125,6 +139,32 @@ class PlateTests(unittest.TestCase):
             self.assertNotIn("private", str(result))
         self.assertEqual(len(self.calls), 4)
         self.assertEqual(self.budget.report()["total"]["retries"], 0)
+
+    def test_actionable_image_errors_are_allowlisted_and_not_echoed(self):
+        for status, code, message, expected in (
+            (401, "invalid_api_key", "Incorrect API key", "auth"),
+            (403, None, "You have insufficient permissions for this operation.", "auth"),
+            (403, "insufficient_permissions", "Missing scopes: api.images.write", "image_permission"),
+            (401, "missing_scope", "", "image_permission"),
+            (403, None, "Your organization must be verified to use this model.", "organization_verification"),
+            (400, "organization_verification_required", "", "organization_verification"),
+            (404, "model_not_found", "", "image_model"),
+            (403, None, f"The model `{PLATE_MODEL}` does not exist.", "image_model"),
+            (404, None, "Model endpoint not found", "unavailable"),
+            (503, "model_not_found", "Model not found", "server"),
+        ):
+            with self.subTest(status=status, code=code, message=message):
+                self.reply = httpx.Response(status, json={"error": {"code": code,
+                    "message": message + " sensitive-fixture", "type": "sensitive-fixture"}})
+                result = self.service.run(Plates(**BODY), OPENAI)
+                self.assertEqual((result["error"], result["fallback_reason"]), (expected, expected))
+                self.assertIsNone(result["image"])
+                self.assertIsNone(result["model"])
+                self.assertNotIn("sensitive-fixture", str(result))
+                self.assertNotIn("sensitive-fixture", str(self.budget.report()))
+        for response in (httpx.Response(401, text="private"), httpx.Response(403, json={"error": None})):
+            self.reply = response
+            self.assertEqual(self.service.run(Plates(**BODY), OPENAI)["error"], "auth")
 
     def test_insufficient_funds_make_no_call(self):
         self.budget.reserve("parallel", OPENAI, "test", 133_000_000, 0)

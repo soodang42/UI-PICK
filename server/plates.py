@@ -51,6 +51,29 @@ class Plates(Strict):
                 "output_compression": 92, "moderation": "auto"}
 
 
+def failure(response):
+    """Only fixed, actionable image errors may leave the service."""
+    try:
+        error = response.json()["error"]
+    except (KeyError, TypeError, ValueError, RecursionError):
+        return None
+    if not isinstance(error, dict):
+        return None
+    code = error.get("code")
+    message = error.get("message")
+    text = " ".join(message[:1024].lower().split()) if isinstance(message, str) else ""
+    if code in ("missing_scope", "missing_scopes") or re.search(r"\bmissing (?:required )?scopes?\b", text):
+        return "image_permission"
+    if code in ("organization_verification_required", "organization_not_verified") or re.search(
+            r"\b(?:organization (?:must be verified|has not been verified|verification (?:is )?required)"
+            r"|please verify your organization)\b", text):
+        return "organization_verification"
+    if code == "model_not_found" or re.search(
+            rf"\bmodel (?:[`\"\']?{re.escape(PLATE_MODEL)}[`\"\']? )?(?:not found|does not exist)\b", text):
+        return "image_model"
+    return None
+
+
 def _square_jpeg(raw):
     # Check framing and the declared raster size before handing off to a
     # browser decoder. Don't accept a returned URL, SVG, or arbitrary MIME.

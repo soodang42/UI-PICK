@@ -110,8 +110,12 @@ def _content(body, model, *, distinguish_limit=False):
     return "".join(part["text"] for part in first["content"]["parts"] if not part.get("thought"))
 
 
-def _failure(response):
+def _failure(response, *, sheet=False):
     status = response.status_code
+    if sheet and status in (400, 401, 403, 404, 422):
+        specific = plates.failure(response)
+        if specific:
+            return specific
     if status in (401, 403):
         return "auth"
     if status == 429:
@@ -230,7 +234,7 @@ class Service:
                 # rendering. Keep its hold rather than assuming it was free.
                 if response.status_code in (401, 403, 404, 422, 429) or (not sheet and response.status_code == 400):
                     inputs = outputs = 0
-                raise Invalid(_failure(response))
+                raise Invalid(_failure(response, sheet=sheet))
             body = response.json()
             inputs, outputs = _usage(body, model)
             if sheet:

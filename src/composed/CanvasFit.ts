@@ -1,9 +1,9 @@
 import type {CSSProperties} from 'react'
 import type {El} from '../types'
-import {drawingOrigin,type Plane} from './CanvasModel'
+import {drawingOrigin,paintOrder,type Plane} from './CanvasModel'
 
 // Keep the original editable data and stacking order intact.
-type Row={p:Plane;id:string;target?:string;left:number;right:number;cy:number;space:number;custom:boolean}
+type Row={p:Plane;id:string;target?:string;left:number;right:number;cy:number;space:number;custom:boolean;chart?:boolean}
 const rowFor=(e:El):Row[]=>{
  const p=e.block?.plane
  if(!p)return []
@@ -117,6 +117,53 @@ function nudge(rows:Row[],i:number){
  return Math.max(-space,Math.min(space,Math.max(top,Math.min(bottom,cy))-cy))
 }
 
+// A clickable sparkline can have its own caption and separate text layers
+// inside the same card. Reserve a column for the plot and stack the labels
+// in their free block padding, without moving or changing any click targets.
+function chartColumns(rows:Row[]){
+ const fits=new Map<Row,Record<string,string>>()
+ for(const row of rows){
+  const {p}=row
+  if(row.custom||!p.paths.length||p.photo||p.w<140||p.h<34||p.h>165)continue
+  const line=p.paths.every(d=>d.startsWith('none|'))
+  if(!line&&p.icon!=='chart')continue
+  const labels=rows.filter(({p:q})=>q.size&&(q===p||q.fill==='none'&&!q.paths.length&&
+   q.x>=p.x&&q.x+q.w<=p.x+p.w&&q.y>=p.y&&q.y+q.h<=p.y+p.h))
+  if(!labels.length||labels.length>4||labels.some(a=>a.custom||fits.has(a)||a.p.size>24))continue
+  const side=labels[0].p.align
+  if(side==='c'||labels.some(a=>a.p.align!==side))continue
+  const left=side==='l'
+  const widths=labels.map(a=>{
+   const inset=a===row&&p.fill!=='none'?Math.min(15,p.w*.08,p.h*.32):0
+   const margin=left?a.p.x-p.x:p.x+p.w-a.p.x-a.p.w
+   return margin+inset+(a.right-a.left)*1.06+(a.p.icon?8:0)
+  })
+  const reserve=Math.ceil(Math.max(...widths)+9)
+  if(p.w-reserve<Math.max(55,p.w*.24))continue
+  if(p.icon!=='chart'&&!labels.some(a=>{
+   for(let x=a.left;x<=a.right;x+=3)for(let y=-a.p.size*.5;y<=a.p.size*.5;y+=3){
+    if(sample(p,x-p.x,a.cy+y-p.y))return true
+   }
+   return false
+  }))continue
+  labels.sort((a,b)=>a.cy-b.cy)
+  const gap=Math.max(...labels.map(a=>a.p.size))*1.16+5
+  if(gap*labels.length>p.h)continue
+  const stack=labels.some((a,i)=>i&&a.cy-labels[i-1].cy<gap-1)
+  const shifts=labels.map((a,i)=>stack?Math.round(row.cy+(i-(labels.length-1)/2)*gap-a.cy):0)
+  if(shifts.some((dy,i)=>Math.abs(dy)>labels[i].space+1))continue
+  labels.forEach((a,i)=>{
+   const dy=shifts[i]
+   fits.set(a,dy?{[dy<0?'--layer-below':'--layer-above']:Math.abs(dy*2)/3.6+'cqw'}:{})
+   a.cy+=dy
+  })
+  row.chart=true
+  fits.set(row,{...fits.get(row),'--chart-x':left?reserve/p.w*100+'%':'0%',
+   '--chart-width':(p.w-reserve)/p.w*100+'%'})
+ }
+ return fits
+}
+
 const paths=new WeakMap<Plane,{path:Path2D;fill:string;stroke:string;width:number}[]>()
 let ctx:CanvasRenderingContext2D|null|undefined
 function sample(p:Plane,x:number,y:number){
@@ -125,7 +172,7 @@ function sample(p:Plane,x:number,y:number){
  if(!ctx)return
  let shapes=paths.get(p)
  if(!shapes){
-  shapes=p.paths.map(line=>{
+  shapes=paintOrder(p.paths,p.w,p.h,drawingOrigin(p)).map(line=>{
    const [fill,stroke,width,d]=line.split('|')
    return {path:new Path2D(d),fill,stroke,width:+width}
   }).reverse()
@@ -152,7 +199,7 @@ function behind(rows:Row[],i:number,x:number,y:number,paper:string){
   const q=rows[j].p
   const u=x-q.x,v=y-q.y
   if(u<0||v<0||u>q.w||v>q.h)continue
-  const paint=sample(q,u,v)
+  const paint=rows[j].chart?undefined:sample(q,u,v)
   const [first,last]=paint?paint.split(':'):[q.fill,q.end]
   if(first==='none')continue
   return last&&last!=='none'?light(mix(rgb(first),rgb(last),.35*u/q.w+.65*v/q.h)):light(rgb(first))
@@ -193,7 +240,13 @@ export function legibility(elements:(El|undefined)[],paper:string){
  const rows=elements.flatMap(el=>el?rowFor(el):[])
  const hints=new Map<string,CSSProperties>()
  const placements=rows.map(({p},i)=>p.size?clearLabel(rows,i):undefined)
+ const plots=chartColumns(rows)
  rows.forEach(({id,p,custom},i)=>{
+  const plot=plots.get(rows[i])
+  if(plot){
+   hints.set(id,{...placements[i],...plot,...(p.size?ink(rows,i,0,paper):{})} as CSSProperties)
+   return
+  }
   if(!p.size)return
   if(custom){
    if(placements[i])hints.set(id,placements[i] as CSSProperties)

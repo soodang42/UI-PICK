@@ -22,6 +22,6 @@
 /* Keep a short final word with the title when the responsive fitter needs two lines. */
 .canvas-layer .canvas-copy{text-wrap-style:balance}
 .canvas-layer .canvas-ink,.canvas-layer .canvas-edge{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
-.canvas-layer .canvas-ink{z-index:-1}
+.canvas-layer .canvas-ink{z-index:-1;left:var(--chart-x,0);width:var(--chart-width,100%)}
 button.canvas-layer:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
 @media(hover:hover){button.canvas-layer:hover{filter:brightness(.95)}}
