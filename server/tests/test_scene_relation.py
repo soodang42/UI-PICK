@@ -1,6 +1,8 @@
 import json
 import unittest
-from types import SimpleNamespace
+from server.contracts import Invalid
+from server.tests.test_canvas import example
+from server.composition import parse
 from server import scene_relation as scene
 from server.canvas import Sketch
 from server.composition import prompt
@@ -37,6 +39,25 @@ class SceneTests(unittest.TestCase):
         req.outline.sketches[4].art='none'
         self.assertIsNone(scene.advice(req,4))
         self.assertIsNone(scene.advice(req,10**10))
+
+    def test_clickable_foreground_is_a_separate_validated_layer(self):
+        req=brief(freeCanvas=True,galleryIndex=2)
+        req.outline.sketches=drawings()
+        req.outline.sketches[2].snapshot="날씨 5회 관측"
+        self.assertIn("control",prompt(req)[2]["required"])
+        v=example()
+        v["control"]=dict(v["layers"][0],box=[30,300,130,62],to="관측",label="관측 이력",
+                          paths=["none|#111111|2|M0 22L23 11L33 55",
+                                 "#223344|none|0|M18 4H26V12H18Z",
+                                 "none|#345678|3|M3 51H89"])
+        page=parse(req,json.dumps(v))["design"]["variants"][0]["pages"][0]
+        self.assertEqual(page["blocks"][-1]["items"],["관측"])
+        self.assertEqual(len(page["blocks"][-1]["plane"]["paths"]),3)
+        for changes in (dict(paths=["none|#ffffff|1|<img>"]*3),dict(to="미등록"),dict(box=[11,130,212,48])):
+            with self.assertRaises(Invalid):
+                parse(req,json.dumps(dict(v,control=dict(v["control"],**changes))))
+        req.text="텍스트만"
+        self.assertNotIn("control",prompt(req)[2]["required"])
 
     def test_safe_ranges_and_no_action_headline_collision(self):
         sketches=drawings()

@@ -161,6 +161,20 @@ print 내부 marks는 화면 좌표와 무관한 320×320 정사각형 원화의
 """
 
 
+def tool_requested(req):
+    draft=sketch(req)
+    return (draft is not None and draft.snapshot and draft.art and draft.art.lower()!="none"
+            and not req.repair and destinations(req) and
+            not re.search(r"글씨만|텍스트만|그림 없이|이미지 없이|단순하게|미니멀|최소한|버튼만|제목만|minimal|no (?:art|graphics)",req.text,re.I))
+
+
+CONTROL_BRIEF = """
+control은 그림과 독립적으로 편집하고 누르는 제품 고유의 도구다. 이 앱의 핵심 과업 한 가지를 확정하고 currentState에서 이용 중인 대상·관계·시간·수량 중 하나를 직접 시각화한다. 자료 상태를 읽고 다음 행동을 시작하는 핵심부라서 우측 아래 화살표나 범용 아이콘 하나로 때우지 않는다. 이 앱의 기능이나 데이터가 바뀌면 모양도 달라져야 한다. 앞 시안의 모양은 반복하지 않는다.
+학습한 interaction 주변에 이 도구가 들어갈 빈 곳을 설계하고 과업에 따라 폭과 높이를 자유롭게 바꿔라. 시각화 자체가 넓은 작업 공간이거나, 인접 수치와 맞물리는 정교한 작은 도구일 수 있다. 피사체의 눈이나 얼굴은 가리지 말며 그림 중앙을 피한다. 장식보다 이 도구가 주인공이면 사진은 작게 쓴다.
+control은 layers 위에 마지막으로 렌더된다. layers와 같은 규격이며 layers에 복제하지 마라. 크기는 최소 44×44. 로컬 좌표의 paths 3~18줄로 도구만 정교하게 그려라. icon은 빈 문자열이다. 글자는 label에 기능을 구체적으로 설명하고 size=0으로 둔다. 옆이나 위에 별도 레이어로 무슨 일을 하는지 한눈에 보이는 짧은 설명과 실제 값을 맞붙인다. 다른 글자나 도구와 겹치지 않게 한다. to를 누르면 이 도구를 실제로 사용하는 관련 목적지로 들어간다. 현재 화면에서 움직여야만 의미 있는 가짜 슬라이더, 재생 중지 등은 금지한다.
+"""
+
+
 def prompt(req):
     index=req.galleryIndex if req.galleryIndex is not None else req.direction
     ideas=req.outline.studies or []
@@ -235,6 +249,14 @@ def prompt(req):
         note += """
 화면은 currentState의 실제 사용 중인 상태다. 이 시안에서 누가 무엇을 어느 단계까지 했는지 읽는 즉시 다음 일을 할 수 있게 한다. '시작해요', '해 볼까요?', '홈' 같은 빈 인사말보다 구체적인 대상 이름과 의미 있는 진행 상태, 날짜, 단위를 보여라. 제목·그림·긴 버튼 하나만 세로로 쌓고 끝내지 마라. 촘촘한 영역과 크게 비운 영역의 차이를 만들어라. 맨 위 고정 제목, 하단 전체 폭 버튼을 습관적으로 만들지 말 것. 완성도 있는 작은 디테일로 정보 그룹과 조작을 통합해라. targetElements는 그림을 제외한 정보·동작 레이어 수의 하한이다. 같은 내용을 반복하거나 배경·분리선으로 숫자를 채우지 말고 실제 기능과 알아보기 쉬운 도구를 설계하라. 주요 동작을 포함한 첫 구역은 360×520 안에 완결한다.
 """
+    if "interaction" in data and tool_requested(req):
+        # A single, independently editable control. It is not rasterized
+        # into the artwork and retains a validated destination.
+        shape=dict(schema["properties"]["layers"]["items"]["properties"])
+        shape.update(to=enum(routes),paths=array(TEXT,3,18))
+        schema["properties"]["control"]=_object(**shape)
+        schema["required"].append("control")
+        note += CONTROL_BRIEF
     if printed(req):
         data["artwork"]=draft.art
         schema["properties"]["print"]=_object(box=array(INT,4,4),radius=INT,
@@ -510,6 +532,21 @@ def compile_scene(req, value):
             blocks.insert(0,picture)
         if project_key(req) and req.repair<2:
             ensure(any(b["plane"].get("photo")==project_key(req) for b in blocks),"missing_layout")
+        if "control" in value and tool_requested(req):
+            row=value["control"]
+            ensure(isinstance(row,dict) and row.get("to") in routes,"target")
+            control=layer({**row,"size":0,"icon":""},routes)
+            p=control["plane"]
+            ensure(min(p["w"],p["h"])>=40 and len(p["paths"])>=3 and len(blocks)<64,"missing_layout")
+            ensure(any(path.split("|",2)[:2]!=["none","none"] for path in p["paths"]),"missing_layout")
+            # Do not hide another control under a generated hot region.
+            for b in blocks:
+                q=b["plane"]
+                if b["items"] and not q.get("photo") and (q["size"] or q["icon"]):
+                    dx=min(p["x"]+p["w"],q["x"]+q["w"])-max(p["x"],q["x"])
+                    dy=min(p["y"]+p["h"],q["y"]+q["h"])-max(p["y"],q["y"])
+                    ensure(max(0,dx)*max(0,dy) < .42*min(p["w"]*p["h"],q["w"]*q["h"]),"missing_layout")
+            blocks.append(control)
         # A genuine main action and another reachable tab are sufficient. Do
         # not force a redundant second CTA into a dedicated single-task home.
         actions={b["items"][0] for b in blocks if b["items"]}
