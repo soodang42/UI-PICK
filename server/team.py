@@ -1,7 +1,7 @@
 """Render-only entry point. All provider calls stay behind the team login."""
 import base64
 import hmac
-from .versions import attach_versions
+from .versions import attach_versions, check_version_store
 import json
 import os
 import secrets
@@ -189,6 +189,8 @@ def create_team():
         sealed = json.loads(config.get("UIPICK_SEALED_KEYS", "[]"))
     except ValueError:
         raise RuntimeError("Invalid team settings") from None
+    if config.get("UIPICK_PROJECT_DATABASE_URL"):
+        print("UI PICK version store check:", check_version_store(config["UIPICK_PROJECT_DATABASE_URL"]), flush=True)
     return team_app(config["RENDER_EXTERNAL_HOSTNAME"], sealed,
                     config["UIPICK_SESSION_SECRET"], ledger,
                     bindings=Bindings(dsn) if dsn and len(sealed) == 3 else None,

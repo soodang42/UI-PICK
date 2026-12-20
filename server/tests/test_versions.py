@@ -14,6 +14,12 @@ class VersionTests(unittest.TestCase):
         port = int(os.environ["UIPICK_TEST_VERSION_PORT"])
         with patch.dict(os.environ, UIPICK_PROJECT_DATABASE_URL=
                         f"postgresql://postgres@127.0.0.1:{port}/postgres?sslmode=disable"):
+            import psycopg
+            from server.versions import check_version_store
+            dsn = os.environ["UIPICK_PROJECT_DATABASE_URL"]
+            self.assertEqual(check_version_store(dsn), "ok")
+            with psycopg.connect(dsn) as db:
+                self.assertEqual(db.execute("select count(*) from uipick_private.versions where owner_key like 'probe-%'").fetchone()[0], 0)
             fixture = test_team.TeamTests()
             self.addCleanup(fixture.doCleanups)
             fixture.setUp()
