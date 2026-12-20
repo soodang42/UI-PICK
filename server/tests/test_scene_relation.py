@@ -32,7 +32,15 @@ class SceneTests(unittest.TestCase):
         self.assertEqual(orig,[s.model_dump() for s in sketches])
         self.assertEqual(len(set(a)),9)
         _,data,_=prompt(req)
-        self.assertEqual(json.loads(data)['interaction'],[*a[4][-3:],52])
+        # The nominal relation is 52 units tall. A learned button can use
+        # a different height while retaining the center and width.
+        payload=json.loads(data)
+        self.assertEqual(scene.interaction(a[4],38,None),[*a[4][-3:],52])
+        x,y,w,h=payload['interaction']
+        self.assertEqual([x,2*y+h,w],[a[4][-3],2*a[4][-2]+52,a[4][-1]])
+        self.assertEqual(h,payload['visualProfile']['동작'][1])
+        self.assertEqual(w,payload['visualProfile']['동작폭'])
+        self.assertTrue(44<=h<=62 and y>=10 and y+h<=522)
         req.text='같은 레이아웃으로 상단 고정'
         self.assertNotIn('interaction',json.loads(prompt(req)[1]))
         req.text='다른 주제'

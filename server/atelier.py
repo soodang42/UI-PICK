@@ -7,7 +7,7 @@ from contextvars import ContextVar
 import random
 import re
 
-from . import atelier_intent, atelier_art, menu_study, choice_energy
+from . import atelier_intent, atelier_art, menu_study, choice_energy, visible_components
 from .atelier_online import INDEX, MODEL, VALUES, SCALE
 from .design_learning import CURRENT
 
@@ -136,10 +136,16 @@ def enrich(req,rows,profiles,*,seed,planning,color_fixed,medium_free):
     if OMIT_EXTRA.get() or req.tasteHints or not profiles or getattr(req,"continuity",""):
         return
     light=atelier_art.probabilities(req.text).get("light",{}) if medium_free else {}
-    chosen=select(rows,seed,light)
-    for row,item,p in zip(rows,profiles,chosen):
+    initial=select(rows,seed,light)
+    chosen=initial
+    # Rerank component suggestions only for unconstrained requests. The art
+    # direction and accent remain those of the first, compatible grouping.
+    if (medium_free and not color_fixed and not any(rule.search(req.text)
+            for rule in (TYPE_FIXED,CTA_FIXED,SHOT_FIXED,menu_study.FIXED))):
+        chosen=visible_components.calibrated(rows,initial,seed,light,_sample,_difference,likelihood)
+    for row,item,p,original in zip(rows,profiles,chosen,initial):
         if planning and medium_free and not SHOT_FIXED.search(req.text):
-            item["시점과빛"]=[SHOT[p["shot"]],LIGHT[p["light"]]]
+            item["시점과빛"]=[SHOT[original["shot"]],LIGHT[original["light"]]]
         if not TYPE_FIXED.search(req.text):
             item["활자"]=[p["weight"],ALIGN[p["align"]],p["body"],ALIGN[p["bodyAlign"]]]
         if not CTA_FIXED.search(req.text):
@@ -154,7 +160,7 @@ def enrich(req,rows,profiles,*,seed,planning,color_fixed,medium_free):
             item["면명도"]=[p[k] for k in ("buttonTone","tabTone","selectionTone")]
             # An existing artwork palette is stronger evidence for hue.
             if planning:
-                item["강조색상각과채도"]=[p["hue"],p["chroma"]]
+                item["강조색상각과채도"]=[original["hue"],original["chroma"]]
 
 
 LEGEND="""
