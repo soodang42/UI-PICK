@@ -17,5 +17,7 @@
 ## 검증과 인계
 
 - npm.cmd run check, node build.mjs --demo, node --import tsx --test --test-concurrency=2 tests/*.ts, python -B -m unittest discover -s server/tests, node tests/day7-browser.mjs
-- Chrome 검사는 파일에서 앱+웹 초안을 저장하고 모의 HTTPS 서버에서 저장 실패와 재시도를 거쳐 별도 브라우저 컨텍스트에서 복원한다. 실제 팀 계정, 실기기, 유료 생성, 운영 DB 연결과 PDF 인쇄는 추가 검증이 필요하다.
+- Chrome 검사는 파일에서 앱+웹 초안을 저장하고 모의 HTTPS 서버에서 저장 실패와 재시도를 거쳐 별도 브라우저 컨텍스트에서 복원한다. 지시서 범위와 수동 복사, 한글 A4 PDF 생성까지 확인했다.
+- 2026-12-20 UI-PICK 서울 프로젝트에 위 마이그레이션을 적용했다. 같은 테이블을 다시 만들지 않는다. 테스트 트랜잭션에서 잠금, 웹 너비, 이동 대상, 중복 저장을 확인하고 롤백했다. RLS 활성화와 anon·authenticated의 스키마 접근 차단을 확인했다.
+- 서버 연결 테스트는 마이그레이션을 적용한 일회용 로컬 PostgreSQL의 포트를 UIPICK_TEST_VERSION_PORT로 지정하고 python -B -m unittest server.tests.test_versions로 실행한다. 운영 DB에는 실행하지 않는다. 실제 Render 서버의 연결과 유료 AI 생성, 실기기는 별도 확인이 필요하다.
 - python scripts/day7.py로 기존 3일차 자료에서 data/day7/practice-blank.csv(연습 45개)와 final-blank.csv(최종 15개)를 생성한다. 최종 자료는 학습에 넣지 않는다. 두 평가자는 각각 빈 양식의 사본을 사용하고 첫 평가 결과는 독립 채점이 끝난 뒤 합친다. 바로 달성 2점, 추가 조작 필요 1점, 필수 조건 미충족 0점으로 근거를 남긴다.

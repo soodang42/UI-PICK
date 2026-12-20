@@ -10,6 +10,8 @@ const {changes,coverageLines}=await import('../src/project/versions')
 test('app and web restore independently after JSON round trip',()=>{
  const old=readProject(JSON.parse(JSON.stringify(startDesign(makeProject('예약하기'),'both'))))
  const edited=structuredClone(old)
+ const reordered=JSON.parse(JSON.stringify(old,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).reverse()):v))
+ assert.deepEqual(changes(edited,reordered),[])
  const section=edited.web!.pages[0].sections[0]
  section.title='새 이름'
  const screen=edited.screens.find(s=>s.elements.length)!
