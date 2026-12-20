@@ -3,6 +3,7 @@ import type {El,Project,Screen,WebPage} from '../types'
 import {briefName} from '../intake/model'
 import {newWeb,normalizeProject} from '../project/model'
 import {connectPages} from './routes'
+import {withoutTabEcho} from './tabEcho'
 import {rhythm} from './spacing'
 import {pattern,type Block,type Composition} from './schema'
 
@@ -37,7 +38,11 @@ export function compositionVars(p:Project,blocks?:(Block|undefined)[]){
 export function buildComposition(p:Project,composed:Composition){
  const {design,index,origin}=composed
  const selected=design.variants[index]
- const v={...selected,pages:connectPages(selected.pages,composed.outline?.tabs)}
+ const tabs=composed.outline?.tabs
+ const nav=tabs?.filter(tab=>selected.pages.length===1||selected.pages.some(page=>page.name===tab.target))
+ const drawn=selected.canvas&&nav&&nav.length>=2&&p.surface!=='web'
+  ?selected.pages.map(page=>withoutTabEcho(page,nav,selected.canvas!.height)):selected.pages
+ const v={...selected,pages:connectPages(drawn,tabs)}
  const name=briefName(composed.prompt||p.idea)||design.name
  const names=v.pages.map(s=>s.name)
  const dest=(b:Block)=>b.kind==='button'&&b.items[0]?names.indexOf(b.items[0]):-1

@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "enabled": true,
+  "samples": 1632,
+  "weights": [
+    0.33676855,
+    0.01070829,
+    0.07003597,
+    0.00522881,
+    0.27481405,
+    0.17670501,
+    0.17706535,
+    0.02405674,
+    0.16095659,
+    -0.52860869,
+    -0.09655546
+  ],
+  "sourceHoldouts": {
+    "sea": {
+      "full87": {
+        "passes": 432,
+        "count": 432,
+        "meanShade": 0.87
+      },
+      "local96": {
+        "passes": 394,
+        "count": 432,
+        "meanShade": 0.09089
+      },
+      "guardOnly": {
+        "passes": 231,
+        "count": 432,
+        "meanShade": 0.07445
+      },
+      "trained": {
+        "passes": 401,
+        "count": 432,
+        "meanShade": 0.08509
+      }
+    },
+    "sport": {
+      "full87": {
+        "passes": 432,
+        "count": 432,
+        "meanShade": 0.87
+      },
+      "local96": {
+        "passes": 353,
+        "count": 432,
+        "meanShade": 0.06564
+      },
+      "guardOnly": {
+        "passes": 116,
+        "count": 432,
+        "meanShade": 0.04949
+      },
+      "trained": {
+        "passes": 369,
+        "count": 432,
+        "meanShade": 0.06441
+      }
+    },
+    "daily": {
+      "full87": {
+        "passes": 768,
+        "count": 768,
+        "meanShade": 0.87
+      },
+      "local96": {
+        "passes": 732,
+        "count": 768,
+        "meanShade": 0.08974
+      },
+      "guardOnly": {
+        "passes": 521,
+        "count": 768,
+        "meanShade": 0.07036
+      },
+      "trained": {
+        "passes": 755,
+        "count": 768,
+        "meanShade": 0.08467
+      }
+    }
+  }
+}

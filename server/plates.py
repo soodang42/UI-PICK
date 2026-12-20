@@ -32,11 +32,12 @@ _UNSAFE = re.compile(
 class Plates(Strict):
     project_id: ID
     consent: bool
+    illustrated: bool = False
     subjects: list[Annotated[str, Field(min_length=1, max_length=180)]] = Field(min_length=9, max_length=9)
 
     @model_validator(mode="after")
     def public_art_briefs(self):
-        if not self.consent:
+        if not self.consent or not any(s.strip().lower() not in ("none","없음","") for s in self.subjects):
             raise ValueError("consent")
         for subject in self.subjects:
             line = unicodedata.normalize("NFKC", subject)
@@ -46,7 +47,11 @@ class Plates(Strict):
 
     def payload(self):
         data = json.dumps(self.subjects, ensure_ascii=False, separators=(",", ":"))
-        return {"model": PLATE_MODEL, "prompt": PROMPT + "\n" + data, "n": 1,
+        style = (" Render all nine as original illustrations, no photographic images. "
+                 "Respect the specified medium. Vary perspective, composition and visual emphasis." if self.illustrated else "")
+        if any(s.strip().lower()=="none" for s in self.subjects):
+            style += " For a none cell leave just the plain paper background. Keep all nine positions."
+        return {"model": PLATE_MODEL, "prompt": PROMPT + style + "\n" + data, "n": 1,
                 "size": "1024x1024", "quality": "low", "output_format": "jpeg",
                 "output_compression": 92, "moderation": "auto"}
 
