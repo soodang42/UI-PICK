@@ -60,7 +60,13 @@ def compose_max_krw(model, detailed=False):
 
 def payload(req, model):
     if isinstance(req, composition.Compose):
-        prompt, text, shape = composition.prompt(req, compact=model == GEMINI)
+        from . import atelier_release
+        from .design_learning import CURRENT
+        token = CURRENT.set(atelier_release.for_request(CURRENT.get()))
+        try:
+            prompt, text, shape = composition.prompt(req, compact=model == GEMINI)
+        finally:
+            CURRENT.reset(token)
     elif isinstance(req, planning.Analysis):
         prompt, text, shape = planning.prompt(req)
     else:

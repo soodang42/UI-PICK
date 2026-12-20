@@ -5,7 +5,7 @@ import random
 import re
 from pathlib import Path
 
-from . import atelier, canvas_media, ink_study, menu_study, scene_relation
+from . import structural_diversity, atelier, canvas_media, ink_study, menu_study, scene_relation
 from .brand_light import COLOR_FIXED, NO_ART
 from .palette import INTENT
 
@@ -38,7 +38,7 @@ def _categories(rng, scores, counts):
     return assignment
 
 
-def sample(seed):
+def _draw(seed):
     """One stratified draw, retaining the rank dependence learned in training."""
     rng = random.Random(seed)
     lower = MODEL["lower"]
@@ -58,7 +58,19 @@ def sample(seed):
         for row,code in zip(values,_categories(rng,[r[start:end] for r in draws],counts)):
             row.append(code)
         start = end
-    # Prefer different visual stories even if a visitor stops after three.
+    return values
+
+
+def sample(seed):
+    if structural_diversity.WEIGHTS:
+        return structural_diversity.choose([_draw(seed)]+[
+            _draw("composition-set-"+str(i)+"/"+seed) for i in range(1,9)])
+    return legacy(seed)
+
+
+def legacy(seed):
+    values=_draw(seed)
+    columns=MODEL["quantiles"]
     def distance(a,b):
         w = [(a[j]-b[j])/max(1,q[-1]-q[0]) for j,q in enumerate(columns)]
         return sum(x*x for x in w) + sum(x!=y for x,y in zip(a[len(columns):],b[len(columns):]))
