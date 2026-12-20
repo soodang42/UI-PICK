@@ -10,7 +10,7 @@ from pydantic import Field
 import re
 
 from .contracts import _object, Invalid, CODE, PRIVATE, Strict
-from . import scene_relation
+from . import scene_relation, visual_preference, visibility_model
 from .canvas_media import apply_photo, photo_hint, art_inventory, project_key
 from . import home_craft, visual_brief, figure_study, ink_study, print_proof, viewport
 from .navigation import ICONS, NAV_HINT
@@ -249,7 +249,8 @@ def prompt(req):
         note += """
 화면은 currentState의 실제 사용 중인 상태다. 이 시안에서 누가 무엇을 어느 단계까지 했는지 읽는 즉시 다음 일을 할 수 있게 한다. '시작해요', '해 볼까요?', '홈' 같은 빈 인사말보다 구체적인 대상 이름과 의미 있는 진행 상태, 날짜, 단위를 보여라. 제목·그림·긴 버튼 하나만 세로로 쌓고 끝내지 마라. 촘촘한 영역과 크게 비운 영역의 차이를 만들어라. 맨 위 고정 제목, 하단 전체 폭 버튼을 습관적으로 만들지 말 것. 완성도 있는 작은 디테일로 정보 그룹과 조작을 통합해라. targetElements는 그림을 제외한 정보·동작 레이어 수의 하한이다. 같은 내용을 반복하거나 배경·분리선으로 숫자를 채우지 말고 실제 기능과 알아보기 쉬운 도구를 설계하라. 주요 동작을 포함한 첫 구역은 360×520 안에 완결한다.
 """
-    if "interaction" in data and tool_requested(req):
+    if ("interaction" in data and tool_requested(req) and
+            visual_preference.graphic_needed(req.text,draft,relation)):
         # A single, independently editable control. It is not rasterized
         # into the artwork and retains a validated destination.
         shape=dict(schema["properties"]["layers"]["items"]["properties"])
@@ -562,6 +563,10 @@ def compile_scene(req, value):
             if directed is blocks:
                 raise
             audit(blocks,bg)
+        # Evaluate, never repaint, a proposed first home. Use only the
+        # existing bounded repair path. Edited and saved scenes bypass it.
+        if not req.repair and req.freeCanvas and sketch(req):
+            ensure(not visibility_model.obscured(blocks),"missing_layout")
         height=max(bounded(value["height"],360,1800),max(b["plane"]["y"]+b["plane"]["h"] for b in blocks))
         nav=ribbon(value["menu"],req.outline.tabs or [],bg)
         align_ribbon(nav,sketch(req))

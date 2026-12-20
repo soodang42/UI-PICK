@@ -43,6 +43,7 @@ class SceneTests(unittest.TestCase):
     def test_clickable_foreground_is_a_separate_validated_layer(self):
         req=brief(freeCanvas=True,galleryIndex=2)
         req.outline.sketches=drawings()
+        req.text+=" 전용 조작부"
         req.outline.sketches[2].snapshot="날씨 5회 관측"
         self.assertIn("control",prompt(req)[2]["required"])
         v=example()
