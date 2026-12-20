@@ -701,6 +701,8 @@ def parse(req, raw):
                 value["directions"] = value["studies"][:3]
             plan = Outline.model_validate(value)
             check_outline(plan)
+            if canvas.planning(req):
+                canvas.visual_brief.rebalance(req,plan)
             if req.homeFirst:
                 from .home_plan import plan_screens
                 normalized = plan_screens([s.model_dump() for s in plan.screens], req.text, req.surface)

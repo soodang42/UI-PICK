@@ -1,6 +1,7 @@
 """Generate a different family of correlated art directions for each project."""
 import json
 import random
+import re
 from pathlib import Path
 
 MODEL=json.loads(Path(__file__).with_suffix(".json").read_text(encoding="utf8"))
@@ -38,6 +39,33 @@ def proposals(brief, count=9):
 
 def study(req):
     return proposals(req.text+"\n"+" ".join(req.tasteHints or []))
+
+
+def rebalance(req,plan):
+    """Correct a collapsed deck before drawing. Do not move finished UI layers."""
+    sketches=plan.sketches
+    if not sketches or re.search(r"상단 고정|같은 (구도|레이아웃|배치)|제목.{0,12}(맨 위|위쪽|상단)|top.aligned|same layout",req.text,re.I):
+        return
+    # The generator can disregard the numeric study and issue nine identical
+    # header positions. In that case transfer joint proportions to *sketches*.
+    ty=[s.typeBox[1] for s in sketches]
+    fy=[s.focus[1]+s.focus[3]/2 for s in sketches]
+    packed=lambda v:sum(1 for x in v if abs(x-sorted(v)[len(v)//2])<=62)>=6
+    if not packed(ty) and not packed(fy):
+        return
+    for s,row in zip(sketches,study(req)):
+        width,height,cy,t,fs,_,_=row
+        x,y,w,h=s.focus
+        target_w=max(104,min(360,round(.4*w+.6*width)))
+        if target_w>=340:
+            target_w=360
+        target_h=max(90,min(405,round(.32*h+.68*height)))
+        left=max(0,min(360-target_w,round(x+w/2-target_w/2)))
+        top=max(0,min(525-target_h,round(cy-target_h/2)))
+        s.focus=[left,top,target_w,target_h]
+        tx,_,ts=s.typeBox
+        size=max(23,min(62,round(.28*ts+.72*fs)))
+        s.typeBox=[max(0,min(260,tx)),max(8,round(t-size/2)),size]
 
 
 DIRECTION = """

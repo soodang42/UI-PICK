@@ -171,7 +171,14 @@ class TestCanvas(unittest.TestCase):
                                bar=[1,60,i,4,11,1,12],display=[0,1,2]) for i in range(9)]
         outline=parse(task,json.dumps(info))["design"]
         req=brief(outline=outline,galleryIndex=7)
-        self.assertEqual(json.loads(prompt(req)[1])["focalBounds"],[7,2,300,183])
+        rows=outline["sketches"]
+        self.assertGreater(len({s["typeBox"][1] for s in rows}),3)
+        self.assertGreater(len({tuple(s["focus"]) for s in rows}),3)
+        self.assertEqual(rows[7]["subject"],"표시7")
+        self.assertEqual(json.loads(prompt(req)[1])["focalBounds"],rows[7]["focus"])
+        self.assertEqual(json.loads(prompt(req)[1])["displayType"],rows[7]["typeBox"])
+        fixed=task.model_copy(update={"text":"제목은 상단 고정"})
+        self.assertEqual(parse(fixed,json.dumps(info))["design"]["sketches"][7]["focus"],[7,2,300,183])
         nav=parse(req,json.dumps(example()))["design"]["variants"][0]["canvas"]["nav"]
         self.assertTrue(nav["top"])
         self.assertEqual(nav["inset"],7)
