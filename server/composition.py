@@ -66,6 +66,9 @@ class Compose(ConsentedBrief):
     adaptive: bool = False
     homeFirst: bool = False
     freeCanvas: bool = False
+    # Three representative swatches measured on-device from a commissioned
+    # tile. Never put a photo or its encoded bytes into the design request.
+    projectPalette: list[Annotated[str,Field(pattern=r"^#[a-fA-F0-9]{6}$")]] | None = Field(default=None,min_length=3,max_length=3)
     tasteHints: list[str] = Field(default_factory=list, max_length=3)
 
     @property
@@ -124,6 +127,8 @@ def check_outline(plan):
         raise ValueError("unsafe")
     if plan.sketches and [s.subject for s in plan.sketches]!=plan.studies:
         raise ValueError("sketch mismatch")
+    if any(s.art and (CODE.search(s.art) or PRIVATE.search(s.art)) for s in plan.sketches or []):
+        raise ValueError("unsafe")
     if plan.studies and len(set(plan.studies)) != len(plan.studies):
         raise ValueError("duplicate study")
     samples = plan.subjects or []

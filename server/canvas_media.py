@@ -23,7 +23,20 @@ def art_inventory(req):
 """
 
 
+def project_key(req):
+    index = req.galleryIndex if req.galleryIndex is not None else req.direction
+    if getattr(req,"projectPalette",None) and index is not None and 0 <= index < 9 and not PLAIN.search(req.text):
+        return f"art{index+1}"
+    return None
+
+
 def photo_hint(req):
+    key = project_key(req)
+    if key:
+        return f"""
+이 프로젝트 전용 원화를 새로 그렸다. artwork.scene의 장면과 실제로 측정한 세 색(명암·강조)을 보고 배경과 활자를 조색한다. 이번 안에서는 이 작품을 반드시 한 번 사용한다. 화면 속 의미에 맞게 큼직한 주인공, 조절 도구의 바탕, 콜라주, 원형 인쇄물, 하단에서 올라오는 면 너머의 풍경 등으로 재해석하라. 다른 안의 프레임과 요소 순서를 따르지 않는다. 중앙 크롭되는 정사각형이다. 사진 레이어 label은 '그림설명@{key}:0:0', size=0, icon="", paths=[]가 필수다. 사진 위에 직접 글을 배치하면 ':위쪽:아래쪽' 검정 농도를 해당 영역에 70~95로 설정하고 fill="#161616", 글자는 흰색. 글과 아이콘은 사진 레이어 다음에 별도 조작으로. 덧그린 임시 그림이나 외부 소재는 쓰지 않는다. 이 지침은 일반 그리기 지침보다 우선한다.
+"""
+
     if PLAIN.search(req.text):
         return ""
     used=set(re.findall(r"@([a-z]+[0-9]+)", " ".join(req.avoid)))
@@ -36,11 +49,12 @@ def photo_hint(req):
 
 
 def apply_photo(plane, label, req):
+    custom=project_key(req)
     marker=MARK.search(label)
     if not marker and "@" in label:
         # Handle a reversed ID and caption in an otherwise complete plate.
         key,caption=label.split("@",1)
-        if key in AVAILABLE:
+        if key in AVAILABLE or key == custom:
             name,sep,tail=caption.partition(":")
             label=f"{name}@{key}{sep}{tail}"
             marker=MARK.search(label)
@@ -48,11 +62,16 @@ def apply_photo(plane, label, req):
         return label
     name=label[:marker.start()].strip() or "사진"
     key,top,bottom=marker.groups()
-    if (key not in AVAILABLE or PLAIN.search(req.text) or plane["size"] or
+    if custom and re.fullmatch("art[1-9]",key):
+        # This drawing request sees a single commissioned image.
+        key=custom
+    if ((key!=custom if custom else key not in AVAILABLE) or PLAIN.search(req.text) or plane["size"] or
             plane["paths"] or plane["icon"] or min(plane["w"],plane["h"])<18):
         return name
     shade=[min(100,int(v or 0)) for v in (top,bottom)]
     plane.update(photo=key, shade=shade)
     if plane["fill"]=="none":
         plane["fill"]="#17222f" if max(shade)>=40 else "#d6dce2"
+    if custom:
+        return "프로젝트 원화" if name==custom else name
     return PLATES[re.match("[a-z]+",key)[0]][int(re.search("[0-9]+",key)[0])-1] if name in AVAILABLE else name

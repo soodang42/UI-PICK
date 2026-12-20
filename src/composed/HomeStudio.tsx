@@ -1,3 +1,4 @@
+import {commission,subjectsFor,withArt,type Painting} from './Commission'
 import {generationHints} from './taste'
 import {apiFetch} from '../ai/connection'
 import {useEffect,useRef,useState} from 'react'
@@ -13,7 +14,7 @@ import {recovery,recoveryLabel,type Attempt} from './recovery'
 import './home-studio.css'
 
 type Props={project:Project;brief:string;plan:Plan;apply:(p:Project)=>void;revise:()=>void;close:()=>void
- status:{token:string;model:string;remaining_krw:number;detail_max_krw?:number;taste?:boolean;adaptive?:boolean};message:(code:string)=>string}
+ status:{plates?:boolean;plates_max_krw?:number;token:string;model:string;remaining_krw:number;detail_max_krw?:number;taste?:boolean;adaptive?:boolean};message:(code:string)=>string}
 type Choice={sourceIndex:number;home:Variant;direction:number;web:boolean;pages:Map<number,Page>}
 
 // The anchor can be in the middle. Never request it again, including on retry.
@@ -34,6 +35,12 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
  const [elapsed,tick]=useState(0)
  const controller=useRef<AbortController|undefined>(undefined)
  const money=useRef(status.remaining_krw)
+ const [illustrate,setIllustrate]=useState(false)
+ const [works,setWorks]=useState<Painting[]>()
+ const requested=useRef(false)
+ const [artNote,note]=useState('')
+ const subjects=status.plates&&project.surface!=='web'?subjectsFor(plan,brief):undefined
+ const canPaint=!!subjects&&!!status.plates_max_krw&&money.current>=status.plates_max_krw+amount*(status.detail_max_krw||0)
  const routes=plan.screens.map(s=>s.name),total=routes.length
  const at=Math.max(0,routes.indexOf('홈'))
  const anchor=routes[at]==='홈'?'홈':'대표 화면'
@@ -62,6 +69,25 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
   let attempt:Attempt|undefined
   let narrow=false
   try{
+   let art=works
+   if(!state&&illustrate&&canPaint&&subjects&&!requested.current&&!list.length){
+    requested.current=true
+    describe('프로젝트에 어울리는 원화를 그리고 있어요')
+    const paint=new AbortController()
+    const stopArt=()=>paint.abort()
+    ctl.signal.addEventListener('abort',stopArt,{once:true})
+    const timer=setTimeout(stopArt,193000)
+    try{
+     art=await commission(project.id,status.token,subjects,paint.signal,n=>money.current=n)
+     if(ctl.signal.aborted)return
+     setWorks(art)
+    }catch{
+     if(ctl===controller.current)note('전용 원화를 받지 못해 기본 그래픽으로 제작해요.')
+    }finally{
+     clearTimeout(timer)
+     ctl.signal.removeEventListener('abort',stopArt)
+    }
+   }
    while(!ctl.signal.aborted){
     if(state&&state.pages.size===total){
      const result=draft([{...state.home,pages:routes.map((_,i)=>state!.pages.get(i)!)}])
@@ -85,6 +111,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
       headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
       body:JSON.stringify({...generationHints(project.surface==='web',status.taste),text:brief,project_id:project.id,surface:project.surface||'app',consent:true,
        detailed:true,phase:'render',homeFirst:true,adaptive:true,outline:plan,offset,batch,direction,galleryIndex:state?(state.home.canvas?state.sourceIndex:undefined):list.length,
+       projectPalette:!state?art?.[list.length]?.palette:undefined,
        avoid:state?[]:[...avoid(list),...skip].slice(-12),continuity:state?outlineStyle(state.home):'',
        ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{})})})
      ok=response.ok
@@ -94,7 +121,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
     money.current=typeof data.remaining_krw==='number'?data.remaining_krw:money.current-(data.cost_krw??ceiling)
     const result=data.design
     let failure=(!ok||data.source!=='ai'||data.mode!=='ai'||!validDesign(result,routes,1))?data.error||'schema':''
-    const variant:Variant|undefined=failure?undefined:result.variants[0]
+    const variant:Variant|undefined=failure?undefined:withArt(result.variants[0],!state?art?.[list.length]:undefined)
     if(variant){
      if(variant.pages.length!==batch||variant.pages.some((p,i)=>p.name!==titles[i]))failure='missing_flow'
      else if(!state&&list.some(other=>overlap(other,variant)))failure='repeat'
@@ -129,7 +156,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
   setHomes(all);select(start);amountTo(3)
   void run(start)
  }
- if(gallery&&homes.length&&!working)return <Choices p={project} draft={draft(homes)} homePick={pick} apply={apply}
+ if(gallery&&homes.length&&!working)return <Choices art={works} note={artNote||undefined} p={project} draft={draft(homes)} homePick={pick} apply={apply}
   close={leave} initialExtra={Math.max(0,amount-3)} revise={()=>{amountTo(3);open(false);report('')}}/>
  const done=choice?choice.pages.size:homes.length
  return <Dialog title={working?(choice?'선택한 디자인으로 만들고 있어요':anchor+'부터 디자인하고 있어요'):choice?'남은 화면 만들기':'이 화면들로 만들까요?'} width={610} close={leave}>
@@ -137,6 +164,8 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
    <div className="co-summary">{project.surface==='web'?<Monitor size={17}/>:<Smartphone size={17}/>}{plan.name}<span>· {total}개 화면</span></div>
    {working?<div className="co-wait" role="status">
     <LoaderCircle size={32}/><b>{loading} · {elapsed}초</b>
+    {!!works&&!choice&&<div className="art-strip" aria-label="이번 프로젝트 전용 원화">{works.slice(0,amount).map((w,i)=><img src={w.image} key={i} alt=""/>)}</div>}
+    {artNote&&<small>{artNote}</small>}
     <progress aria-label="제작 진행률" value={done} max={choice?total:3}/>
     <small>{choice?choice.home.title+' · '+done+'개 화면 완성':anchor+'을 고르면 나머지 화면도 같은 디자인으로 만들어요.'}</small>
     <button className="btn" onClick={stop}>여기서 멈추기</button>
@@ -151,6 +180,11 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
      <div className="co-amount"><strong>{anchor} 시안 수</strong>
       <div role="group" aria-label="받아볼 시안 수">{[3,6,9].map(n=><button type="button" key={n} aria-pressed={n===amount} onClick={()=>amountTo(n)}>{n}개</button>)}</div>
      </div>
+     {canPaint&&!requested.current&&<label className="co-detail project-commission">
+      <input type="checkbox" checked={illustrate} onChange={e=>setIllustrate(e.target.checked)}/>
+      <span><b>이 앱만의 원화 만들기</b><small>AI가 기획한 장면 설명으로 OpenAI에 그림 한 세트를 추가 요청해요. 시간이 조금 더 걸려요.</small></span>
+     </label>}
+     {requested.current&&!works&&<small>{artNote||'원화 요청은 반복하지 않아요. 기본 그래픽으로 이어서 제작해요.'}</small>}
      <small>{amount>3?'먼저 3개를 보여주고 나머지는 차례대로 추가해요. ':''}응답이 끊기거나 구성이 겹치면 해당 부분만 최대 두 번 다시 요청해요.</small>
     </>}
     {issue&&<p role="alert">{issue}</p>}

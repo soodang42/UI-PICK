@@ -7,7 +7,8 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .contracts import Finish, Request
-from .keys import ROOT
+from .keys import OPENAI, ROOT
+from .plates import MAX_KRW, Plates
 from .service import compose_max_krw
 from .planning import Analysis
 from .composition import Compose
@@ -58,6 +59,8 @@ def build_api(service, *, team_host=None, nonce=None):
         model = service.model()
         ledger = service.budget.status()
         return {"available": bool(model) and ledger["remaining_krw"] > 0,
+                "plates": model == OPENAI and ledger["remaining_krw"] >= MAX_KRW,
+                "plates_max_krw": MAX_KRW,
                 "token": nonce, "model": model, "compose": True, "staged": True, "independent": True, "explore": True, "adaptive": True, "homeFirst": True, "freeCanvas": True, "taste": True,
                 "compose_max_krw": compose_max_krw(model), "detail_max_krw": compose_max_krw(model, True), **ledger}
 
@@ -71,6 +74,10 @@ def build_api(service, *, team_host=None, nonce=None):
 
     @app.post("/api/compose")
     def compose(req: Compose):
+        return service.run(req, service.model())
+
+    @app.post("/api/plates")
+    def plates(req: Plates):
         return service.run(req, service.model())
 
     @app.post("/api/session/finish")

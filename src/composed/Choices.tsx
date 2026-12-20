@@ -20,9 +20,10 @@ export function NewDraft({close}:{close:()=>void}){
  return <button onClick={()=>{close();generate()}} title="원본을 보관하고 별도 프로젝트로 시작해요"><PenLine size={15}/>AI로 새 시안 만들기</button>
 }
 
-type Props={p:Project;initialExtra?:number;draft:Composition;apply:(next:Project)=>void;close:()=>void;revise?:()=>void;note?:string;partial?:boolean;
+import type {Painting} from './Commission'
+type Props={art?:Painting[];p:Project;initialExtra?:number;draft:Composition;apply:(next:Project)=>void;close:()=>void;revise?:()=>void;note?:string;partial?:boolean;
  homePick?:(v:Variant,index:number,web:boolean,all:Variant[])=>void}
-export function Choices({p,draft:base,apply,close,revise,note,initialExtra,partial,homePick}:Props){
+export function Choices({art,p,draft:base,apply,close,revise,note,initialExtra,partial,homePick}:Props){
  const [added,add]=useState<Variant[]>([])
  const draft=useMemo(()=>!added.length?base:{...base,design:{...base.design,variants:[...base.design.variants,...added]}},[base,added])
  const [active,choose]=useState<number>()
@@ -72,7 +73,7 @@ export function Choices({p,draft:base,apply,close,revise,note,initialExtra,parti
     {homePick?<span className="cg-tip" style={{display:'block',margin:0}}>홈 화면을 먼저 눌러 보세요. 화면 이동은 제작 후에 가능해요.</span>:
      design.variants.length>1&&<button className="btn" onClick={()=>compare(true)}>{design.variants.length}안 동시에 실행·비교·재추천</button>}
     {partial?<button className="btn" onClick={close}><ArrowLeft size={15}/>제작 화면으로 돌아가기</button>:
-     <Explore initialExtra={initialExtra} draft={draft} project={p} append={v=>add(previous=>[...previous,v])} hide={!!variant}
+     <Explore art={art} initialExtra={initialExtra} draft={draft} project={p} append={v=>add(previous=>[...previous,v])} hide={!!variant}
       homeOnly={!!homePick} stopSignal={homePick?homeRequests.signal:undefined}/>}
    </div>
    {appeal.controls}

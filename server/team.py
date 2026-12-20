@@ -30,7 +30,7 @@ COOKIE = "__Host-uipick"
 SESSION_SECONDS = 7 * 86400
 PROTECTED = {("GET", "/"), ("GET", "/api/status"), ("POST", "/api/compose"),
              ("POST", "/api/analyze"), ("POST", "/api/recommend"),
-             ("POST", "/api/session/finish")}
+             ("POST", "/api/session/finish"), ("POST", "/api/plates")}
 
 
 def _unlock(code, envelopes):

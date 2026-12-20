@@ -8,7 +8,7 @@ import httpx
 from .budget import Budget, BudgetExceeded, UNIT, _price
 from .contracts import CATALOG, NOTES, Invalid, schema, validate_answer
 from .keys import GEMINI, OPENAI, PRIVATE, VARIABLE, read_key
-from . import composition, planning
+from . import composition, plates, planning
 
 MAX_OUT = 1400
 INTAKE_MAX_OUT = 3000
@@ -70,7 +70,7 @@ def payload(req, model):
         studio = (isinstance(req, composition.Compose) and req.detailed and
                   (composition.canvas.planning(req) or composition.canvas.drawing(req)))
         return {"model": model, "input": text, "instructions": prompt, "store": False,
-                "reasoning": {"effort": "medium" if studio else "none"}, "max_output_tokens": limit,
+                "reasoning": {"effort": ("low" if req.projectPalette else "medium") if studio else "none"}, "max_output_tokens": limit,
                 "text": {"format": {"type": "json_schema", "name": "ui_pick", "strict": True,
                                     "schema": shape}}}
     return {"systemInstruction": {"parts": [{"text": prompt}]},
@@ -150,7 +150,10 @@ class Service:
 
     def _result(self, req, model, answer=None, error=None, **stats):
         source = "rules" if error else "ai"
-        if isinstance(req, composition.Compose):
+        if isinstance(req, plates.Plates):
+            answer = {"image": None} if error else answer
+            model = plates.PLATE_MODEL
+        elif isinstance(req, composition.Compose):
             answer = {"mode": source, "design": None if error else answer["design"]}
         elif error and isinstance(req, planning.Analysis):
             answer = {"summary": "", "findings": [], "questions": []}
@@ -173,13 +176,22 @@ class Service:
                 "estimated_krw": 0, "input_tokens": None, "output_tokens": None, **stats}
 
     def run(self, req, model, retry=False):
+        sheet = isinstance(req, plates.Plates)
+        if sheet and (model != OPENAI or retry):
+            return self._result(req, model, error="unavailable")
         if model not in VARIABLE or not (key := self.key_reader(model)):
             return self._result(req, model, error="missing_key")
         headers = ({"Authorization": "Bearer " + key} if model == OPENAI else {"x-goog-api-key": key})
-        data = payload(req, model)
-        # UTF-8 bytes plus headroom for server-side wrapping and schema instructions.
-        upper = len(json.dumps(data, ensure_ascii=False).encode()) + 2048
-        limit = _output_limit(req)
+        if sheet:
+            data = req.payload()
+            upper, limit = plates.INPUT_LIMIT, plates.OUTPUT_LIMIT
+            if len(data["prompt"].encode("utf-8")) + 256 > upper:
+                return self._result(req, model, error="size")
+        else:
+            data = payload(req, model)
+            # UTF-8 bytes plus headroom for server-side wrapping and schema instructions.
+            upper = len(json.dumps(data, ensure_ascii=False).encode()) + 2048
+            limit = _output_limit(req)
         if isinstance(req, composition.Compose) and upper > COMPOSE_MAX_IN:
             # A plan must still fit the larger render prompt on later calls.
             # Keep its original allowance and only rebalance detailed rendering.
@@ -194,34 +206,45 @@ class Service:
             else:
                 data["generationConfig"]["maxOutputTokens"] = limit
         try:
-            reservation = self.budget.reserve(req.project_id, model, req.task, upper, limit, retry=retry,
-                                             free=_free(model))
+            if sheet:
+                reservation = self.budget.reserve(req.project_id, plates.PLATE_MODEL, "plates",
+                                                  upper, limit, media="image")
+            else:
+                reservation = self.budget.reserve(req.project_id, model, req.task, upper, limit,
+                                                  retry=retry, free=_free(model))
         except BudgetExceeded:
             return self._result(req, model, error="budget")
         started = time.monotonic()
         inputs = outputs = answer = error = None
         try:
             read_timeout = 32 if isinstance(req, planning.Analysis) else 24
-            if isinstance(req, composition.Compose):
+            if sheet:
+                read_timeout = 180
+            elif isinstance(req, composition.Compose):
                 read_timeout = 180 if req.detailed else 42
             with httpx.Client(transport=self.transport, trust_env=False, follow_redirects=False,
                               timeout=httpx.Timeout(read_timeout, connect=5, write=4, pool=2)) as client:
-                response = client.post(URLS[model], headers=headers, json=data)
+                response = client.post(plates.URL if sheet else URLS[model], headers=headers, json=data)
             if response.status_code != 200:
-                if response.status_code in (400, 401, 403, 404, 422, 429):
+                # A 400 image response can represent output moderation after
+                # rendering. Keep its hold rather than assuming it was free.
+                if response.status_code in (401, 403, 404, 422, 429) or (not sheet and response.status_code == 400):
                     inputs = outputs = 0
                 raise Invalid(_failure(response))
             body = response.json()
             inputs, outputs = _usage(body, model)
-            raw = _content(body, model, distinguish_limit=isinstance(req, composition.Compose))
-            if not raw:
-                raise Invalid("empty")
-            if isinstance(req, composition.Compose):
-                answer = composition.parse(req, raw)
-            elif isinstance(req, planning.Analysis):
-                answer = planning.parse(req, raw)
+            if sheet:
+                answer = plates.parse(body)
             else:
-                answer = validate_answer(req, raw)
+                raw = _content(body, model, distinguish_limit=isinstance(req, composition.Compose))
+                if not raw:
+                    raise Invalid("empty")
+                if isinstance(req, composition.Compose):
+                    answer = composition.parse(req, raw)
+                elif isinstance(req, planning.Analysis):
+                    answer = planning.parse(req, raw)
+                else:
+                    answer = validate_answer(req, raw)
         except Invalid as exc:
             error = str(exc)
         except httpx.TimeoutException:

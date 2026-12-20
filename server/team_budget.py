@@ -9,7 +9,7 @@ from typing import NamedTuple
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from .budget import BudgetExceeded, UNIT, _price
+from .budget import BudgetExceeded, PLATE_MODEL, UNIT, _price
 from .keys import OPENAI
 
 
@@ -72,6 +72,7 @@ _ADJUST = "UPDATE public.uipick_team_account SET used = used + %s WHERE id = 1"
 class _Ticket(NamedTuple):
     key: str
     held: int
+    model: str
 
 
 @contextmanager
@@ -143,18 +144,20 @@ class TeamBudget:
                 free=False, media="text", retry=False):
         # All attempts, including retries, have to reserve independently. Never
         # persist the task, client, prompt, project, or other request attributes.
-        if self._limit and model == OPENAI and free is False and media == "text":
+        text = model == OPENAI and media == "text"
+        image = model == PLATE_MODEL and media == "image" and task == "plates" and not retry
+        if self._limit and free is False and (text or image):
             try:
-                amount = _price(OPENAI, max_input, max_output)
+                amount = _price(model, max_input, max_output)
                 if 0 < amount <= self._limit:
-                    ticket = _Ticket(uuid4().hex, amount)
+                    ticket = _Ticket(uuid4().hex, amount, model)
                     with _transaction(self._dsn) as db:
                         # PostgreSQL serializes competing updates to one row and
                         # rechecks the predicate after waiting for a prior writer.
                         row = db.execute(_RESERVE, (amount, self._limit - amount)).fetchone()
                         if not row:
                             raise BudgetExceeded()
-                        db.execute(_INSERT, ticket)
+                        db.execute(_INSERT, (ticket.key, ticket.held))
                         if _used(db) != row[0]:
                             raise BudgetExceeded()
                     return ticket  # Only after a confirmed commit.
@@ -167,7 +170,7 @@ class TeamBudget:
         if not isinstance(ticket, _Ticket):
             raise ValueError("Invalid budget ticket")
         try:
-            actual = _price(OPENAI, input_tokens, output_tokens)
+            actual = _price(ticket.model, input_tokens, output_tokens)
         except ValueError:
             actual = None
         try:

@@ -18,7 +18,7 @@ export const localLink=filePage||kind==='local'&&page?.protocol==='http:'&&page.
 export const teamNotice='선택한 내용은 팀 서버를 거쳐 AI 서비스에 전송돼요. 개인정보나 비밀 키는 빼 주세요.'
 export const teamConnectionError='팀 서버에 연결하지 못했어요. 팀 주소와 로그인 상태를 확인해 주세요.'
 
-type Endpoint='/api/status'|'/api/compose'|'/api/recommend'|'/api/analyze'|'/api/session/finish'
+type Endpoint='/api/plates'|'/api/status'|'/api/compose'|'/api/recommend'|'/api/analyze'|'/api/session/finish'
 export async function apiFetch(endpoint:Endpoint,init:RequestInit={}){
  if(!hasServer)throw new Error('AI is unavailable in offline mode')
  return fetch(endpoint,{...init,mode:'same-origin',credentials:'same-origin',redirect:'error',cache:'no-store'})

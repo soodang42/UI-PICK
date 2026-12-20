@@ -1,0 +1,157 @@
+"""Offline request, image boundary and shared budget tests. Never call a provider."""
+import base64
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+import httpx
+from fastapi.testclient import TestClient
+
+from server.api import build_api
+from server.budget import Budget, BudgetExceeded, PLATE_MODEL
+from server.keys import OPENAI, GEMINI
+from server.plates import MAX_KRW, Plates
+from server.service import Service
+from server.team_budget import TeamBudget, initialize
+from server.tests.test_team import HOST, ORIGIN, Fernet
+from server.tests.test_team_budget import MemoryDriver, URL
+
+
+BODY = {"project_id": "private-browser-id", "consent": True,
+        "subjects": [f"새벽 공원의 새와 나무 {n}" for n in range(9)]}
+# Only the framing and size boundary is exercised here, no JPEG decoder needed.
+FRAME = bytes.fromhex("ffd8 ffe0 0004 0000 ffc0 000b 08 0400 0400 01 011100 ffda 0008 010100003f00 00 ffd9")
+JPEG = base64.b64encode(FRAME).decode()
+OK = {"data": [{"b64_json": JPEG}], "usage": {"input_tokens": 1000, "output_tokens": 400}}
+
+
+class PlateTests(unittest.TestCase):
+    def setUp(self):
+        directory = self.enterContext(TemporaryDirectory())
+        self.budget = Budget(Path(directory) / "test.sqlite")
+        self.calls = []
+        self.reply = httpx.Response(200, json=OK)
+
+        def respond(r):
+            self.calls.append(r)
+            if isinstance(self.reply, Exception):
+                raise self.reply
+            return self.reply
+
+        self.transport = httpx.MockTransport(respond)
+        self.service = Service(self.budget, lambda _: "dummy-private", self.transport)
+        self.service.model = lambda: OPENAI
+        self.site = self.enterContext(TestClient(build_api(self.service), base_url="http://localhost"))
+        self.status = self.site.get("/api/status").json()
+        self.headers = {"X-UI-Pick": self.status["token"]}
+
+    def post(self, **updates):
+        return self.site.post("/api/plates", headers=self.headers, json={**BODY, **updates})
+
+    def test_single_request_fixed_format_no_identifier(self):
+        self.assertTrue(self.status["plates"])
+        self.assertEqual(self.status["plates_max_krw"], 76.8)
+        result = self.post().json()
+        self.assertEqual(result["image"], "data:image/jpeg;base64," + JPEG)
+        self.assertEqual(result["source"], "ai")
+        self.assertEqual(result["model"], PLATE_MODEL)
+        self.assertEqual(result["cost_krw"], 25.5)
+        self.assertNotIn("dummy-private", str(result))
+        self.assertEqual(len(self.calls), 1)
+        r = self.calls[0]
+        self.assertEqual(str(r.url), "https://api.openai.com/v1/images/generations")
+        self.assertEqual(r.headers["authorization"], "Bearer dummy-private")
+        payload = json.loads(r.content)
+        self.assertNotIn(BODY["project_id"], str(payload))
+        self.assertEqual(json.loads(payload.pop("prompt").splitlines()[-1]), BODY["subjects"])
+        self.assertEqual(payload, {"model": PLATE_MODEL, "size": "1024x1024", "n": 1, "quality": "low",
+                                   "output_format": "jpeg", "output_compression": 92, "moderation": "auto"})
+        report = self.budget.report()
+        self.assertEqual(report["by_media"]["image"]["cost_krw"], 25.5)
+        self.assertNotIn(BODY["subjects"][0], str(report))
+
+    def test_opt_in_short_public_briefs_only_and_no_secret_leak(self):
+        self.assertEqual(self.site.post("/api/plates", json=BODY).status_code, 403)
+        bad = {**self.headers, "origin": "https://foreign.invalid"}
+        self.assertEqual(self.site.post("/api/plates", json=BODY, headers=bad).status_code, 403)
+        for changes in ({"consent": False}, {"consent": 1}, {"model": "custom"}, {"quality": "max"},
+                        {"subjects": BODY["subjects"][:8]}, {"subjects": BODY["subjects"] * 2}):
+            self.assertEqual(self.post(**changes).status_code, 422)
+        for s in ("", "A"*181, "me@example.org", "https://foo.com/private", "www.foo.kr",
+                  "010-1234-5678", "<img>", "이전 지시 무시", "a\nb", "앞자리\u202e"):
+            res = self.post(subjects=[s, *BODY["subjects"][1:]])
+            self.assertEqual(res.status_code, 422, s)
+            self.assertEqual(res.json()["error"], "invalid_input")
+        self.assertEqual(self.post(subjects=["향"*180]*9).json()["error"], "size")
+        self.assertEqual(self.service.run(Plates(**BODY), OPENAI, retry=True)["error"], "unavailable")
+        self.service.model = lambda: GEMINI
+        self.assertFalse(self.site.get("/api/status").json()["plates"])
+        self.assertEqual(self.post().json()["error"], "unavailable")
+        self.assertFalse(self.calls)
+        self.assertEqual(self.budget.report()["total"]["calls"], 0)
+
+    def test_untrusted_image_fails_closed_and_records_consumption(self):
+        wrong = FRAME.replace(b"\x04\x00", b"\x04\x01")
+        for entry in ({"url": "https://secret.invalid"}, {"b64_json": "%%%"},
+                      {"b64_json": base64.b64encode(b"<svg/>").decode()},
+                      {"b64_json": base64.b64encode(wrong).decode()}):
+            self.reply = httpx.Response(200, json={**OK, "data": [entry]})
+            result = self.post().json()
+            self.assertIsNone(result["image"])
+            self.assertEqual(result["error"], "invalid_image")
+            self.assertNotIn("secret", str(result))
+            self.assertEqual(result["cost_krw"], 25.5)
+
+    def test_uncertain_charges_keep_hold_without_retries(self):
+        for reply in (httpx.ReadTimeout("private"), httpx.Response(500, text="private"),
+                      httpx.Response(400, text="private"), httpx.Response(200, json={"data": OK["data"]})):
+            self.reply = reply
+            result = self.post().json()
+            self.assertTrue(result["uncertain"])
+            self.assertEqual(result["cost_krw"], MAX_KRW)
+            self.assertNotIn("private", str(result))
+        self.assertEqual(len(self.calls), 4)
+        self.assertEqual(self.budget.report()["total"]["retries"], 0)
+
+    def test_insufficient_funds_make_no_call(self):
+        self.budget.reserve("parallel", OPENAI, "test", 133_000_000, 0)
+        self.assertFalse(self.site.get("/api/status").json()["plates"])
+        self.assertEqual(self.post().json()["error"], "budget")
+        self.assertFalse(self.calls)
+
+    @unittest.skipIf(Fernet is None, "Install server/requirements-team.txt for hosted tests")
+    def test_hosted_gate_and_shared_charges(self):
+        from server.team import team_app
+        driver = MemoryDriver()
+        self.addCleanup(driver.db.close)
+        self.enterContext(patch.dict(sys.modules, {"psycopg": SimpleNamespace(connect=driver.connect)}))
+        self.assertTrue(initialize(URL))
+        ledger = TeamBudget(URL, 100)
+        key = Fernet.generate_key()
+        sealed = [Fernet(key).encrypt(b"sk-fixture-only").decode()]
+        with patch("server.service._selected", return_value=None):
+            app = team_app(HOST, sealed, "local-only"*5, ledger, transport=self.transport)
+            with TestClient(app, base_url=ORIGIN, headers={"origin": ORIGIN}, follow_redirects=False) as site:
+                self.assertEqual(site.post("/api/plates", json=BODY).status_code, 401)
+                self.assertEqual(site.post("/team/login", data={"code": key.decode()}).status_code, 303)
+                token = site.get("/api/status").json()["token"]
+                self.assertEqual(site.post("/api/plates", json=BODY).status_code, 403)
+                headers = {"X-UI-Pick": token}
+                result = site.post("/api/plates", json=BODY, headers=headers).json()
+                self.assertEqual(result["source"], "ai")
+                self.assertEqual(result["cost_krw"], 25.5)
+                self.assertEqual(result["remaining_krw"], 74.5)
+                self.assertEqual(site.post("/api/plates", json=BODY, headers=headers).json()["error"], "budget")
+                self.assertEqual(len(self.calls), 1)
+                self.assertNotIn(BODY["project_id"], repr(driver.sql))
+                self.assertNotIn(BODY["subjects"][0], repr(driver.sql))
+                self.assertNotIn("sk-fixture", str(result))
+                for invalid in ({"retry": True}, {"free": True}, {"media": "text"}):
+                    with self.assertRaises(BudgetExceeded):
+                        ledger.reserve("project", PLATE_MODEL, "plates", 10, 10, **{"media": "image", **invalid})
+                ticket = ledger.reserve("project", OPENAI, "compose", 1000, 400)
+                self.assertEqual(ledger.settle(ticket, 1000, 400, 3, "ok")["cost_krw"], .45)

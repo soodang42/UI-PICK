@@ -16,7 +16,11 @@ from statistics import median
 # At 1,500 KRW/USD, USD per million tokens converts to micro-KRW per token.
 # All comparisons and additions use integers, even for sub-won requests.
 UNIT = 1_000_000
-RATES = {"gpt-6-luna": (150, 750), "gemini-3.1-flash-lite": (375, 2250)}
+PLATE_MODEL = "gpt-image-2.6-flare"
+# Text-to-image only, no image inputs, edits or streaming previews.
+# https://developers.openai.com/api/docs/models/gpt-image-2.6-flare
+RATES = {"gpt-6-luna": (150, 750), "gemini-3.1-flash-lite": (375, 2250),
+         PLATE_MODEL: (7_500, 45_000)}
 WARNING = 16_000 * UNIT
 LIMIT = 20_000 * UNIT
 

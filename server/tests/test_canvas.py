@@ -22,6 +22,26 @@ def example():
 
 
 class TestCanvas(unittest.TestCase):
+    def test_commissioned_tiles_are_scoped_and_do_not_change_metadata(self):
+        plan=Compose(**dict(BRIEF,surface="app",phase="plan",homeFirst=True,freeCanvas=True))
+        payload_plan=payload(plan,OPENAI)
+        self.assertEqual(payload_plan["reasoning"]["effort"],"medium")
+        self.assertIn("art",payload_plan["text"]["format"]["schema"]["properties"]["sketches"]["items"]["properties"])
+        req=brief(freeCanvas=True,galleryIndex=8,projectPalette=["#0b0b21","#ffebe2","#bb7821"])
+        self.assertEqual(payload(req,OPENAI)["reasoning"]["effort"],"low")
+        self.assertIn("@art9",prompt(req)[0])
+        artwork=example()
+        with self.assertRaises(Invalid):
+            parse(req,json.dumps(artwork))
+        artwork["layers"].append(dict(artwork["layers"][0],size=0,label="풍경@art9:0:72",box=[0,300,360,240]))
+        def layer(q):
+            return parse(q,json.dumps(artwork))["design"]["variants"][0]["pages"][0]["blocks"][-1]
+        b=layer(req)
+        self.assertEqual(b["plane"]["photo"],"art9")
+        self.assertEqual(b["label"],"풍경")
+        self.assertNotIn("photo",layer(req.model_copy(update={"projectPalette":None}))["plane"])
+        self.assertNotIn("photo",layer(req.model_copy(update={"text":"사진 없이 정리"}))["plane"])
+
     def test_photo_drawings_are_local_named_targets_and_can_be_excluded(self):
         data=example()
         data["layers"].append(dict(data["layers"][0],label="낮잠@daily3:0:80",box=[10,280,220,180],

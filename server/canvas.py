@@ -10,8 +10,8 @@ from pydantic import Field
 import re
 
 from .contracts import _object, Invalid, CODE, PRIVATE, Strict
-from .canvas_media import apply_photo, photo_hint, art_inventory
-from . import home_craft, visual_brief
+from .canvas_media import apply_photo, photo_hint, art_inventory, project_key
+from . import home_craft, visual_brief, figure_study
 from .navigation import ICONS, NAV_HINT
 from .home_plan import HOME_PLAN_HINT
 
@@ -42,6 +42,7 @@ def drawing(req):
 class Sketch(Strict):
     # Numeric art direction designed jointly by the model for this exact project.
     subject: str = Field(min_length=1,max_length=420)
+    art: str | None = Field(default=None,min_length=1,max_length=180)
     focus: list[int] = Field(min_length=4,max_length=4)
     typeBox: list[int] = Field(min_length=3,max_length=3)
     bar: list[int] = Field(min_length=7,max_length=7)
@@ -93,8 +94,11 @@ def enum_int():
 def plan_prompt(req, subjects=False):
     shape=_object(name=TEXT, screens={"type":"array","minItems":1,"items":_object(name=TEXT,goal=TEXT)},
                   bindings=TEXT,tabs=array(_object(label=TEXT,target=TEXT,icon=enum(ICONS)),0,5),
-                  sketches=array(_object(subject=TEXT,focus=array(INT,4,4),typeBox=array(INT,3,3),bar=array(INT,7,7),display=array(enum_int(),1,5)),9,9))
+                  sketches=array(_object(subject=TEXT,art=TEXT,focus=array(INT,4,4),typeBox=array(INT,3,3),bar=array(INT,7,7),display=array(enum_int(),1,5)),9,9))
     prompt=STRATEGY+HOME_PLAN_HINT+NAV_HINT+visual_brief.DIRECTION+art_inventory(req)+home_craft.principles()
+    prompt += """
+art에는 그림 모델이 다른 정보 없이 읽을 각 안의 독립적인 작품 설명을 55자 이내로 쓴다. 분야를 알 수 있는 구체적인 피사체와 사건, 공간 배경, 계절감 또는 조명, 제작 기법과 색을 명시한다. 화면·메뉴·버튼·문구·수치나 일반적 레이아웃 설명 금지. 실제 사람, 캐릭터 이름, 상표명 금지. 같은 물건의 색만 바꾼 9장이 되면 안 된다. 시점과 크기, 재료와 서사가 각기 다른, 매거진 화보에서 아트 포스터까지 다채로운 9개의 작품을 기획한다. 사용자 취향과 금지사항이 우선이다.
+"""
     if subjects:
         from .preview_data import PLAN_HINT
         prompt+=PLAN_HINT
@@ -147,6 +151,8 @@ def prompt(req):
         if index<len(directions):
             data["studio"]=directions[index]
     note = ""
+    if draft and req.projectPalette:
+        data["artwork"]={"scene":draft.art or draft.subject,"dominantColors":req.projectPalette}
     if draft:
         data.pop("brand",None)
         data["focalBounds"]=draft.focus
@@ -175,7 +181,7 @@ def prompt(req):
 직접 그림을 설계할 때는 이 앱에서만 만나는 사물이나 환경을 실제처럼 보이는 한 컷으로 표현하라. 종이 인쇄, 광택 재질의 제품 렌더, 풍부한 일러스트 등 어울리는 기법과 각도를 골라 한 레이어 안에 14~32개의 정교한 면과 디테일을 겹쳐라. 옅은 선 몇 개, 반복 사각형, 단순 동심원이나 도식으로 피사체를 대신하지 않는다. 수치 중심 화면이라면 억지로 그림을 넣을 필요 없이 대담하고 의미 있는 타이포그래피와 정밀한 데이터 시각화에 집중한다.
 이 한 장을 다시 검수한다. 화면을 잘라 보아도 어떻게 쓰는지 알 수 있어야 한다. 앱 제목과 같은 크기의 밋밋한 글줄들을 위에서부터 쌓지 않는다. 짧은 말 하나나 숫자 하나를 훨씬 크게 잡거나, 이미지 안에 큰 글귀와 동작을 얹는다. 화면에 실제 조작 가능한 주인공이 있고 보조 정보는 이에 종속된다. 이미 메뉴에 있는 일반 기능 목록을 중복하지 말 것. 바탕색 전체를 칠하는 레이어는 불필요하다. 마지막 핵심 버튼의 아래쪽은 y≤520, 부가 내용은 스크롤이 가능하다. 빈 타일, 단색 사각형을 임시 그림 자리에 놓지 않는다.
 """
-    return ART_DIRECTOR+note+photo_hint(req),json.dumps(data,ensure_ascii=False,separators=(',',':')),schema
+    return ART_DIRECTOR+note+photo_hint(req)+figure_study.guidance(req),json.dumps(data,ensure_ascii=False,separators=(',',':')),schema
 
 
 def destinations(req):
@@ -423,6 +429,8 @@ def compile_scene(req, value):
         blocks=[layer(row,routes) for row in value["layers"]]
         for b in blocks:
             b["label"]=apply_photo(b["plane"],b["label"],req)
+        if project_key(req) and req.repair<2:
+            ensure(any(b["plane"].get("photo")==project_key(req) for b in blocks),"missing_layout")
         # A genuine main action and another reachable tab are sufficient. Do
         # not force a redundant second CTA into a dedicated single-task home.
         actions={b["items"][0] for b in blocks if b["items"]}
