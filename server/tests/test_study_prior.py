@@ -26,6 +26,18 @@ class StudyPriorTests(unittest.TestCase):
         self.assertTrue(all(set(p)=={"시각매체"} for p in styles.profiles(req,True)))
         self.assertEqual(visual_brief.study(req),visual_brief.proposals(styles.seed(req)))
 
+    def test_copy_and_conservative_action_assignment(self):
+        from server import visual_preference as vp
+        from server.tests.test_scene_relation import drawings
+        self.assertEqual(styles.copy_stats(plan("한자 학습용 앱")), {})
+        self.assertEqual(styles.copy_stats(plan("여행길을 기록하는 일기"))["동작"][1:], [100,0])
+        sketch = drawings()[0]
+        draws = [str(i) for i in range(90)]
+        def required(width):
+            return {s for s in draws if vp.graphic_needed(s,sketch,[70],width)}
+        self.assertLess(required(260),required(72))
+        self.assertTrue(vp.graphic_needed("맞춤 도구",sketch,[70],260))
+
     def test_determinism_and_cross_project_variation(self):
         seen = set()
         for i in range(48):
@@ -59,4 +71,4 @@ class StudyPriorTests(unittest.TestCase):
             self.assertTrue(raw["visualProfile"])
             for k,value in raw["visualProfile"].items():
                 self.assertEqual(value,planned["visualProfiles"][index][k])
-        self.assertEqual(set(styles.MODEL),{"n","groups","quantiles","lower","counts"})
+        self.assertEqual(set(styles.MODEL),{"n","groups","quantiles","lower","counts","copy"})

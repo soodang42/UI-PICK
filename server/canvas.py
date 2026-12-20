@@ -248,6 +248,11 @@ def prompt(req):
 """
     if draft and draft.snapshot:
         data["currentState"]=draft.snapshot
+        if (roles := study_prior.copy_stats(req)):
+            data["copyStats"] = roles
+            note += """
+copyStats는 문구 종류별 [글자 수 90백분위, 한글 포함률%, 한자 포함률%] 학습값이다. 이 앱에 자연스러운 한글 문장을 쓰고, 원래 외국어인 고유명사는 유지한다. 표본 수치나 문구 길이를 화면에 적지 않는다.
+"""
         if not re.search(r"최소한|단순하게|간단히|미니멀|버튼만|빈 화면|요소.{0,5}개|하나만|minimal|one button",req.text,re.I):
             layers = figure_study.profiles(req.text,req.outline.sketches[:index+1])[-1]
             minimum=max(8,min(16,6+layers[0]+layers[1]+layers[5]))
@@ -259,7 +264,7 @@ def prompt(req):
 화면은 currentState의 실제 사용 중인 상태다. 이 시안에서 누가 무엇을 어느 단계까지 했는지 읽는 즉시 다음 일을 할 수 있게 한다. '시작해요', '해 볼까요?', '홈' 같은 빈 인사말보다 구체적인 대상 이름과 의미 있는 진행 상태, 날짜, 단위를 보여라. 제목·그림·긴 버튼 하나만 세로로 쌓고 끝내지 마라. 촘촘한 영역과 크게 비운 영역의 차이를 만들어라. 맨 위 고정 제목, 하단 전체 폭 버튼을 습관적으로 만들지 말 것. 완성도 있는 작은 디테일로 정보 그룹과 조작을 통합해라. targetElements는 그림을 제외한 정보·동작 레이어 수의 하한이다. 같은 내용을 반복하거나 배경·분리선으로 숫자를 채우지 말고 실제 기능과 알아보기 쉬운 도구를 설계하라. 주요 동작을 포함한 첫 구역은 360×520 안에 완결한다.
 """
     if ("interaction" in data and tool_requested(req) and
-            visual_preference.graphic_needed(req.text,draft,relation)):
+            visual_preference.graphic_needed(req.text,draft,relation,data.get("visualProfile",{}).get("동작폭",0))):
         # A single, independently editable control. It is not rasterized
         # into the artwork and retains a validated destination.
         shape=dict(schema["properties"]["layers"]["items"]["properties"])

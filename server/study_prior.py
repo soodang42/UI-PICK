@@ -100,6 +100,15 @@ def proportions(req, base):
     return result
 
 
+def copy_stats(req):
+    if not re.search("[가-힣]",req.text) or re.search(
+            "다국어|번역|외국어|영문|영어|혼용|일본어|중국어|한자|한국어 외|[一-鿿ぁ-ヿ]|multilingual",req.text,re.I):
+        return {}
+    n = MODEL["n"]
+    return {role: [q,round(100*ko/n),round(100*han/n)]
+            for role,(q,ko,han) in zip(("제목","상태","동작"),MODEL["copy"])}
+
+
 def profiles(req, planning=False):
     if not active(req):
         return []
@@ -117,13 +126,14 @@ def profiles(req, planning=False):
             item["색차_ab"] = contrast
         if not set(req.tasteHints) & {"round","square"}:
             item["동작모서리"] = radius
+        if not req.tasteHints:
+            item["동작폭"] = aw
         if planning:
             if medium_free(req):
                 item["시각매체"] = MEDIA[medium]
             if not menu_study.FIXED.search(req.text):
                 item["탐색"] = [SIDE[side],NAV[nav],inset]
             if not req.tasteHints:
-                item["동작폭"] = aw
                 item["상태가동작보다위"] = status < ay
                 if abs(ty-cy)<h/2 and (overlay or w==360):
                     item["제목과주인공겹침"] = True

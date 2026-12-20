@@ -28,10 +28,12 @@ def label_probability(width,height=52):
     return 1/(1+math.exp(-role))
 
 
-def graphic_needed(brief,sketch,row):
+def graphic_needed(brief,sketch,row,action_width=0):
     # Same probability distribution on retries. A small tool may still have
     # a unique glyph. Normal layers are always allowed to contain icons.
     if re.search(r"(전용|특수|직접 그린|맞춤|커스텀)\s*(조작부|도구|컨트롤)|custom control",brief,re.I):
         return True
     seed=json.dumps([brief,sketch.subject,sketch.snapshot],ensure_ascii=False)
-    return random.Random(seed).random()>=label_probability(row[-1])
+    # The estimated slot can be narrow while the action the planner studied
+    # is wide. Require a captionless drawing only when both estimates allow it.
+    return random.Random(seed).random()>=label_probability(max(row[-1],action_width))

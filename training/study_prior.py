@@ -4,6 +4,7 @@ The four source files describe teaching examples, NOT user votes. No samples,
 free text, source colours or project names are served at inference time.
 """
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -84,7 +85,14 @@ def validate(rows, X):
 def fit(rows):
     X = np.array([features(r) for r in rows])
     lower = np.linalg.cholesky(correlation(X))
-    return dict(n=len(X), groups=len(set(r[0] for r in rows)),
+    # Role-specific Korean copy statistics, without retaining any words.
+    copy = []
+    for index in (8,11,13):
+        texts = [r[index] for r in rows]
+        copy.append([int(np.quantile(list(map(len,texts)),.9,method="nearest")),
+                     sum(bool(re.search("[가-힣]",s)) for s in texts),
+                     sum(bool(re.search("[一-鿿]",s)) for s in texts)])
+    return dict(n=len(X), groups=len(set(r[0] for r in rows)), copy=copy,
                 lower=[np.round(row[:i+1],7).tolist() for i,row in enumerate(lower)],
                 quantiles=np.quantile(X[:,:NUMERIC],np.linspace(0,1,25),axis=0,
                                       method="nearest").T.round(4).tolist(),
