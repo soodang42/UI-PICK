@@ -1,3 +1,4 @@
+import {artId,validArtwork} from './ProjectArt'
 // The provider describes a layer, never HTML, arbitrary CSS or event handlers.
 // Coordinates are local to a 360-unit reference surface, including on Android.
 export type Plane={
@@ -5,7 +6,7 @@ export type Plane={
  fill:string;end:string;radius:number;stroke:string;edge:number
  color:string;size:number;weight:number;align:'l'|'c'|'r'
  icon:string;paths:string[]
- photo?:string;shade?:[number,number]
+ photo?:string;shade?:[number,number];artwork?:string;technique?:string
 }
 export const photoNames={
  sea:['바다 유리','물결과 유리','노을 유리창','해변','코발트 유리','달빛 유리창','노을과 유리','수집함','파도 판화'],
@@ -13,7 +14,7 @@ export const photoNames={
  daily:['비행기','책','고양이','달리기','화분','덮밥','헤드폰','도자기','별밤','등산','도시','강아지','저금통','테니스','빵과 커피','튤립']
 }
 export function photoId(id:unknown):id is string{
- return typeof id==='string'&&/^((sea|sport)[1-9]|daily([1-9]|1[0-6]))$/.test(id)
+ return artId(id)||typeof id==='string'&&/^((sea|sport)[1-9]|daily([1-9]|1[0-6]))$/.test(id)
 }
 const origins=new WeakMap<Plane,{x:number;y:number}>()
 // Some drawings use page coordinates in an otherwise local SVG. Only translate
@@ -46,6 +47,23 @@ export function drawingOrigin(p:Plane){
  origins.set(p,result)
  return result
 }
+// A solid page-coloured rectangle can be emitted as the last path in
+// an otherwise finished illustration. Treat a complete cover as paper.
+// Keep frames, intentional foreground shapes, and the stored layer unchanged.
+let probe:CanvasRenderingContext2D|null|undefined
+export function paintOrder(lines:string[],w:number,h:number,origin={x:0,y:0}){
+ if(lines.length<2||typeof Path2D==='undefined')return lines
+ const [fill,stroke,,d]=lines[lines.length-1].split('|')
+ if(fill==='none'||stroke!=='none'||!/^M[0-9 .LHV,-]+Z$/i.test(d))return lines
+ if(probe===undefined)probe=document.createElement('canvas').getContext('2d')
+ if(!probe)return lines
+ const field=new Path2D(d)
+ for(const x of [.001,.25,.5,.75,.999])for(const y of [.001,.25,.5,.75,.999]){
+  if(!probe.isPointInPath(field,origin.x+x*w,origin.y+y*h))return lines
+ }
+ return [lines[lines.length-1],...lines.slice(0,-1)]
+}
+
 const icons=new Set(['','home','search','compass','camera','bookmark','user','chat','map',
  'calendar','chart','bag','heart','bell','edit','play','clock','grid','book','settings',
  'music','activity','list','wallet','plus','compare','image','scan','location','video','box',
@@ -64,7 +82,8 @@ export function validLayerPath(line:unknown):line is string{
   !(d.match(/-?\d+(?:\.\d+)?/g)||[]).some(n=>Math.abs(+n)>10000)
 }
 export function validPlane(p:any):p is Plane{
- return !!p&&(p.photo===undefined||photoId(p.photo))&&
+ return !!p&&(p.technique===undefined||['gouache','risograph','porcelain','cutpaper','engraving','glass','flat'].includes(p.technique))&&(p.photo===undefined||photoId(p.photo))&&
+  (p.artwork===undefined||artId(p.photo)&&validArtwork(p.artwork))&&
   (p.shade===undefined||p.photo!==undefined&&Array.isArray(p.shade)&&p.shade.length===2&&integer(p.shade[0],0,100)&&integer(p.shade[1],0,100))&&
   integer(p.x,0,359)&&integer(p.y,0,1799)&&integer(p.w,1,360-p.x)&&integer(p.h,1,1800-p.y)&&
   color(p.fill)&&color(p.end)&&integer(p.radius,0,180)&&color(p.stroke)&&integer(p.edge,0,6)&&

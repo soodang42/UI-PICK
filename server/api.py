@@ -1,4 +1,5 @@
 """Shared routes. Team requests must also pass the outer authentication gate."""
+import os
 import secrets
 
 from fastapi import FastAPI, Request as HttpRequest
@@ -7,7 +8,8 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .contracts import Finish, Request
-from .keys import ROOT
+from .keys import OPENAI, ROOT
+from .plates import MAX_KRW, Plates
 from .service import compose_max_krw
 from .planning import Analysis
 from .composition import Compose
@@ -15,6 +17,11 @@ from .composition import Compose
 
 def build_api(service, *, team_host=None, nonce=None):
     nonce = nonce or secrets.token_urlsafe(32)
+    def image_requests_enabled():
+        # Team members still explicitly opt in on each project. A local key
+        # remains text-only unless its owner enables image requests.
+        return os.getenv("UIPICK_ENABLE_IMAGE_API", "1" if team_host else "0") == "1"
+
     hosts = [team_host] if team_host else ["127.0.0.1", "localhost"]
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts, www_redirect=False)
@@ -59,6 +66,9 @@ def build_api(service, *, team_host=None, nonce=None):
         model = service.model()
         ledger = service.budget.status()
         return {"available": bool(model) and ledger["remaining_krw"] > 0,
+                "printArt": True,
+                "plates": image_requests_enabled() and model == OPENAI and ledger["remaining_krw"] >= MAX_KRW,
+                "plates_max_krw": MAX_KRW,
                 "token": nonce, "model": model, "compose": True, "staged": True, "independent": True, "explore": True, "adaptive": True, "homeFirst": True, "freeCanvas": True, "taste": True,
                 "compose_max_krw": compose_max_krw(model), "detail_max_krw": compose_max_krw(model, True), **ledger}
 
@@ -72,6 +82,12 @@ def build_api(service, *, team_host=None, nonce=None):
 
     @app.post("/api/compose")
     def compose(req: Compose):
+        return service.run(req, service.model())
+
+    @app.post("/api/plates")
+    def plates(req: Plates):
+        if not image_requests_enabled():
+            return JSONResponse({"error":"unavailable"},403)
         return service.run(req, service.model())
 
     @app.post("/api/session/finish")

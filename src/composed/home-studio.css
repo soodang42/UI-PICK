@@ -5,3 +5,7 @@
 .home-studio .co-plan li b svg{color:var(--blue)}
 .home-studio .co-wait progress{width:min(78%,360px)}
 .home-studio .co-wait .btn{margin-top:14px}
+.home-studio .co-plan .project-commission{margin:10px 0;cursor:pointer}
+.home-studio .co-plan .project-commission input{flex:none}
+.home-studio .art-strip{display:flex;justify-content:center;gap:4px;width:min(100%,420px);padding-block:6px}
+.home-studio .art-strip img{width:clamp(22px,8vw,42px);min-width:0;aspect-ratio:1;object-fit:cover;border-radius:7px}

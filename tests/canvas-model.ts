@@ -11,6 +11,26 @@ const nav={height:45,top:false,inset:0,bottom:2,radius:12,fill:'none',stroke:'no
  ink:'#000000',selected:'#ffffff',size:13,icon:22,gap:3,weight:500,positions:[0,170],widths:[160,190],
  lifts:[0,4],corners:[3,6],icons:[true,false],labels:[false,true],inline:[false,false]}
 const block:Block={kind:'text',span:'full',label:'레이어',items:[]}
+test('sparkline cards keep separate space for the plotted line and multiple captions',()=>{
+ const item=(id:string,y:number,h:number,chart=false)=>({
+  id,label:id,type:'card',action:'demo' as const,block:{...block,plane:{...layer,
+   x:chart?20:36,y,h,w:chart?320:285,size:chart?16:15,align:'l' as const,
+   icon:chart?'chart':'',fill:chart?'#fafafa':'none',
+   paths:chart?['none|#13aacf|2|M12 32 C40 50 110 48 200 34 L290 12']:[]}}})
+ const plot=item('통계 열기',100,88,true)
+ const head=item('주간 추이',108,44),detail=item('변화량 확인',139,40)
+ const rows=[plot,head,detail],before=JSON.stringify(rows)
+ const hints=legibility(rows,'#ffffff')
+ const vars=(id:string)=>Object.fromEntries(Object.entries(hints.get(id)!))
+ const x=parseFloat(vars(plot.id)['--chart-x'])
+ assert(x>30&&x<75)
+ assert(Math.abs(x+parseFloat(vars(plot.id)['--chart-width'])-100)<.01)
+ assert(parseFloat(vars(head.id)['--layer-below'])>0)
+ assert(parseFloat(vars(detail.id)['--layer-above'])>0)
+ assert.equal(JSON.stringify(rows),before)
+ const manual=legibility([plot,{...head,style:{y:2}},detail],'#ffffff')
+ assert(!Object.hasOwn(manual.get(plot.id)!,'--chart-x'))
+})
 test('offscreen page-space art is translated per axis without moving local or bleed paths',()=>{
  const origin=(path:string)=>drawingOrigin({...layer,x:75,y:228,w:120,h:114,paths:['#123456|none|0|'+path]})
  assert.deepEqual(origin('M12 235 L100 240 V325 H10 Z'),{x:0,y:228})

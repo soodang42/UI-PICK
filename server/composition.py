@@ -6,7 +6,7 @@ from typing import Annotated, Literal, get_args
 
 from pydantic import Field, ValidationError, model_validator
 
-from . import designer
+from . import designer, menu_study
 from .visual import profiles
 from .direction import frame_input, positions, PLAN as SPATIAL_PLAN, SPATIAL, render_guide
 from .palette import PALETTE_GUIDE, harmonize
@@ -66,6 +66,10 @@ class Compose(ConsentedBrief):
     adaptive: bool = False
     homeFirst: bool = False
     freeCanvas: bool = False
+    printArt: bool = False
+    # Three representative swatches measured on-device from a commissioned
+    # tile. Never put a photo or its encoded bytes into the design request.
+    projectPalette: list[Annotated[str,Field(pattern=r"^#[a-fA-F0-9]{6}$")]] | None = Field(default=None,min_length=3,max_length=3)
     tasteHints: list[str] = Field(default_factory=list, max_length=3)
 
     @property
@@ -124,6 +128,8 @@ def check_outline(plan):
         raise ValueError("unsafe")
     if plan.sketches and [s.subject for s in plan.sketches]!=plan.studies:
         raise ValueError("sketch mismatch")
+    if any(line and (CODE.search(line) or PRIVATE.search(line)) for s in plan.sketches or [] for line in (s.art,s.snapshot)):
+        raise ValueError("unsafe")
     if plan.studies and len(set(plan.studies)) != len(plan.studies):
         raise ValueError("duplicate study")
     samples = plan.subjects or []
@@ -701,6 +707,8 @@ def parse(req, raw):
                 value["directions"] = value["studies"][:3]
             plan = Outline.model_validate(value)
             check_outline(plan)
+            if canvas.planning(req):
+                canvas.visual_brief.rebalance(req,plan)
             if req.homeFirst:
                 from .home_plan import plan_screens
                 normalized = plan_screens([s.model_dump() for s in plan.screens], req.text, req.surface)
@@ -708,6 +716,8 @@ def parse(req, raw):
                     normalized, menu = navigation.plan_navigation(normalized, req.text, req.surface,
                         [tab.model_dump() for tab in plan.tabs or []])
                     plan.tabs = [Tab.model_validate(tab) for tab in menu]
+                    if canvas.planning(req):
+                        menu_study.refine(req,plan)
                 plan.screens = [TaskPage.model_validate(s) for s in normalized]
                 check_outline(plan)
             plan.name = _project_name(req.text, plan.name)

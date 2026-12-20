@@ -22,6 +22,57 @@ def example():
 
 
 class TestCanvas(unittest.TestCase):
+    def test_photo_is_not_covered_by_generated_background_and_caption_is_visible(self):
+        req=brief(freeCanvas=True,text="지도에 기록하는 앱")
+        data=example()
+        data["layers"][:0]=[dict(data["layers"][0],label="풍경@daily10:0:27",size=0,box=[0,0,360,111]),
+                           dict(data["layers"][0],size=0,box=[0,0,360,595],label="배경",fill="#ffffff")]
+        blocks=parse(req,json.dumps(data))["design"]["variants"][0]["pages"][0]["blocks"]
+        self.assertEqual(blocks[1]["plane"]["photo"],"daily10")
+        self.assertEqual(blocks[2]["plane"]["color"],"#ffffff")
+        self.assertGreaterEqual(max(blocks[1]["plane"]["shade"]),59)
+
+    def test_vector_artist_uses_same_call_and_authored_geometry(self):
+        from server.canvas import Sketch
+        req=brief(freeCanvas=True,galleryIndex=7,printArt=True)
+        req.outline.sketches=[Sketch(subject=f"그림 {i}",art=f"일몰의 산 {i}",focus=[0,25,360,220],typeBox=[8,100,25],
+                                     bar=[0,58,5,2,14,0,0],display=[2]) for i in range(9)]
+        instructions,raw,schema=prompt(req)
+        self.assertEqual(json.loads(raw)["artwork"],"일몰의 산 7")
+        self.assertIn("print",schema["required"])
+        self.assertIn("320",instructions)
+        self.assertNotIn("print",prompt(req.model_copy(update={"text":"그림 없이 기록만"}))[2]["required"])
+        scene=example()
+        scene["print"]=dict(box=[0,290,360,280],radius=8,paper="#004466",light="#feeebb",shade=[0,15],
+                     to="관측",technique="gouache",marks=["#118822|none|0|M0 0L0 20L30 11Z"]*7)
+        art=parse(req,json.dumps(scene))["design"]["variants"][0]["pages"][0]["blocks"][0]
+        self.assertEqual(art["plane"]["photo"],"art8")
+        self.assertEqual(art["plane"]["print"]["marks"],scene["print"]["marks"])
+        self.assertEqual(art["items"],["관측"])
+        scene["print"]["marks"]=["none|none|0|<img>"]*7
+        with self.assertRaises(Invalid):
+            parse(req,json.dumps(scene))
+
+    def test_commissioned_tiles_are_scoped_and_do_not_change_metadata(self):
+        plan=Compose(**dict(BRIEF,surface="app",phase="plan",homeFirst=True,freeCanvas=True))
+        payload_plan=payload(plan,OPENAI)
+        self.assertEqual(payload_plan["reasoning"]["effort"],"medium")
+        self.assertIn("art",payload_plan["text"]["format"]["schema"]["properties"]["sketches"]["items"]["properties"])
+        req=brief(freeCanvas=True,galleryIndex=8,projectPalette=["#0b0b21","#ffebe2","#bb7821"])
+        self.assertEqual(payload(req,OPENAI)["reasoning"]["effort"],"low")
+        self.assertIn("@art9",prompt(req)[0])
+        artwork=example()
+        with self.assertRaises(Invalid):
+            parse(req,json.dumps(artwork))
+        artwork["layers"].append(dict(artwork["layers"][0],size=0,label="풍경@art9:0:72",box=[0,300,360,240]))
+        def layer(q):
+            return parse(q,json.dumps(artwork))["design"]["variants"][0]["pages"][0]["blocks"][-1]
+        b=layer(req)
+        self.assertEqual(b["plane"]["photo"],"art9")
+        self.assertEqual(b["label"],"풍경")
+        self.assertNotIn("photo",layer(req.model_copy(update={"projectPalette":None}))["plane"])
+        self.assertNotIn("photo",layer(req.model_copy(update={"text":"사진 없이 정리"}))["plane"])
+
     def test_photo_drawings_are_local_named_targets_and_can_be_excluded(self):
         data=example()
         data["layers"].append(dict(data["layers"][0],label="낮잠@daily3:0:80",box=[10,280,220,180],
@@ -171,7 +222,14 @@ class TestCanvas(unittest.TestCase):
                                bar=[1,60,i,4,11,1,12],display=[0,1,2]) for i in range(9)]
         outline=parse(task,json.dumps(info))["design"]
         req=brief(outline=outline,galleryIndex=7)
-        self.assertEqual(json.loads(prompt(req)[1])["focalBounds"],[7,2,300,183])
+        rows=outline["sketches"]
+        self.assertGreater(len({s["typeBox"][1] for s in rows}),3)
+        self.assertGreater(len({tuple(s["focus"]) for s in rows}),3)
+        self.assertEqual(rows[7]["subject"],"표시7")
+        self.assertEqual(json.loads(prompt(req)[1])["focalBounds"],rows[7]["focus"])
+        self.assertEqual(json.loads(prompt(req)[1])["displayType"],rows[7]["typeBox"])
+        fixed=task.model_copy(update={"text":"제목은 상단 고정"})
+        self.assertEqual(parse(fixed,json.dumps(info))["design"]["sketches"][7]["focus"],[7,2,300,183])
         nav=parse(req,json.dumps(example()))["design"]["variants"][0]["canvas"]["nav"]
         self.assertTrue(nav["top"])
         self.assertEqual(nav["inset"],7)

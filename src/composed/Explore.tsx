@@ -1,3 +1,4 @@
+import {withArt,type Painting} from './Commission'
 import {generationHints} from './taste'
 import {apiFetch,hasServer} from '../ai/connection'
 import {useEffect,useRef,useState} from 'react'
@@ -8,9 +9,9 @@ import {recovery,recoveryLabel,type Attempt} from './recovery'
 import {avoid,overlap,outlineStyle} from './distinct'
 import './explore.css'
 
-type Status={taste?:boolean;adaptive?:boolean;available:boolean;token:string;detail_max_krw:number;remaining_krw:number;explore:boolean;model:string}
+type Status={printArt?:boolean;taste?:boolean;adaptive?:boolean;available:boolean;token:string;detail_max_krw:number;remaining_krw:number;explore:boolean;model:string}
 type Pending={until:number;partial?:Variant;batch:number;first:number;skip:string[]}
-type Props={initialExtra?:number;draft:Composition;project:Project;append:(v:Variant)=>void;hide:boolean;homeOnly?:boolean;stopSignal?:AbortSignal}
+type Props={art?:Painting[];initialExtra?:number;draft:Composition;project:Project;append:(v:Variant)=>void;hide:boolean;homeOnly?:boolean;stopSignal?:AbortSignal}
 const errors:Record<string,string>={
  budget:'남은 사용량이 부족해요. 완성된 시안은 계속 둘러볼 수 있어요.',
  session:'연결이 바뀌었어요. 다시 시도해 주세요.',
@@ -20,7 +21,7 @@ const errors:Record<string,string>={
  schema:'새 시안의 구성을 확인할 수 없어요. 기존 시안은 그대로예요.',
  repeat:'앞선 시안과 구성이 겹쳐 추가하지 않았어요. 이어서 제작하면 다른 구성을 요청해요.'
 }
-export function Explore({initialExtra=0,draft,project,append,hide,homeOnly=false,stopSignal}:Props){
+export function Explore({art,initialExtra=0,draft,project,append,hide,homeOnly=false,stopSignal}:Props){
  const plan=draft.outline
  const variants=draft.design.variants
  const [status,connect]=useState<Status>()
@@ -86,7 +87,8 @@ export function Explore({initialExtra=0,draft,project,append,hide,homeOnly=false
      headers:{'X-UI-Pick':state.token,'Content-Type':'application/json'},
      body:JSON.stringify({...generationHints(project.surface==='web',state.taste),project_id:project.id,text:draft.prompt,consent:true,surface:project.surface||'app',
       phase:'render',detailed:true,outline:plan,direction:all.length%3,offset:start+offset,batch:task.batch,
-      ...(homeOnly?{homeFirst:true,galleryIndex:all.length}:{}),
+      ...(homeOnly&&state.printArt&&plan.sketches?.[all.length]?.art&&!art?{printArt:true}:{}),
+      ...(homeOnly?{homeFirst:true,galleryIndex:all.length,projectPalette:art?.[all.length]?.palette}:{}),
       ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{}),
       ...(homeOnly||state.adaptive?{adaptive:true}:{}),explore:true,avoid:[...avoid(all),...task.skip].slice(-12),continuity:outlineStyle(task.partial)})})
     const data=response.status===413?{error:'size'}:await response.json()
@@ -95,7 +97,7 @@ export function Explore({initialExtra=0,draft,project,append,hide,homeOnly=false
     remaining=Number.isFinite(data.remaining_krw)?data.remaining_krw:Math.max(0,remaining-state.detail_max_krw)
     connect({...state,remaining_krw:remaining})
     const ok=response.ok&&data.source==='ai'&&data.mode==='ai'
-    const next:Variant|undefined=ok&&validDesign(data.design,names,1)?data.design.variants[0]:undefined
+    const next:Variant|undefined=ok&&validDesign(data.design,names,1)?withArt(data.design.variants[0],homeOnly?art?.[all.length]:undefined):undefined
     const failure=!ok?data.error||'schema':!next?'schema':
      next.pages.length!==end-offset||next.pages.some((p,i)=>p.name!==names[start+i+offset])?'missing_flow':
      !offset&&all.some(v=>overlap(v,next))?'repeat':''

@@ -136,6 +136,10 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.service.run(self.q, OPENAI)["error"], "budget")
         self.assertFalse(self.calls)
 
+    def test_missing_image_scopes_do_not_change_text_auth_errors(self):
+        self.reply = httpx.Response(403, json={"error": {"message": "Missing scopes: api.images.write"}})
+        self.assertEqual(self.service.run(self.q, OPENAI)["error"], "auth")
+
     def test_fallbacks_charge_even_invalid_output(self):
         for r, code in [(success(OPENAI, "broken"), "invalid_json"),
                         (success(OPENAI, answer(self.q).replace(self.q.candidate_ids[0], "new")), "unknown_id"),

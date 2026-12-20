@@ -39,10 +39,18 @@ function Entry({label,value,update,max=90,minNumber,maxNumber,placeholder,option
 type Props={el:El;change:(next:El,reason?:string)=>void;web?:boolean}
 function PhotoPicker({plane,update}:{plane:Plane;update:(p:Plane)=>void}){
  const shade=plane.shade??[0,0]
+ // Keep a single undo choice for the lifetime of this layer's picker. Stock
+ // photos never carry the artwork bytes into a saved project.
+ const [original,remember]=useState<Pick<Plane,'artwork'|'photo'|'shade'|'technique'>>()
+ function replace(photo?:string){
+  const {photo:prev,shade:prevShade,artwork,technique,...rest}=plane
+  if(artwork)remember({artwork,technique,photo:prev,shade:prevShade})
+  update(photo?{...rest,photo,shade}:rest)
+ }
  return <details className="plate-picker">
   <summary>{plane.photo?'사진 교체 · 밝기':'이미지로 바꾸기'}</summary>
   {plane.photo&&<>
-    <div className="plate-preview"><Plate id={plane.photo} shade={shade}/></div>
+    <div className="plate-preview"><Plate id={plane.photo} shade={shade} artwork={plane.artwork}/></div>
     {['위쪽 어둡게','아래쪽 어둡게'].map((label,i)=><label key={i}>
      <span>{label} · {shade[i]}%</span>
      <input type="range" aria-label={label} min={0} max={100} value={shade[i]} onChange={e=>{
@@ -50,13 +58,14 @@ function PhotoPicker({plane,update}:{plane:Plane;update:(p:Plane)=>void}){
       update({...plane,shade:i?[shade[0],n]:[n,shade[1]]})
      }}/>
     </label>)}
-    <button type="button" onClick={()=>{const {photo,shade,...rest}=plane;update(rest)}}>{plane.paths.length?'그림으로 복원':'사진 빼기'}</button>
+    <button type="button" onClick={()=>replace()}>{plane.paths.length?'그림으로 복원':'사진 빼기'}</button>
   </>}
+  {original&&!plane.artwork&&<button type="button" onClick={()=>update({...plane,...original})}>처음 만든 이미지로 복원</button>}
   {Object.entries(photoNames).map(([group,labels])=><div key={group} className="plate-list">
    {labels.map((label,i)=>{
     const id=group+(i+1)
     return <button key={id} type="button" title={label} aria-label={label} aria-pressed={plane.photo===id}
-     onClick={()=>update({...plane,photo:id,shade})}><Plate id={id}/></button>
+     onClick={()=>replace(id)}><Plate id={id}/></button>
    })}
   </div>)}
  </details>
@@ -86,7 +95,7 @@ export function BlockControls({el,change,web}:Props){
   return <div className="co-ctrl co-plane-ctrl">
    <label>{plane.size?'표시할 문구':'레이어 이름'}<Entry value={el.label} label={web?'UI 문구':'요소 문구'} max={64}
     update={label=>pinned?change({...el,label},'문구 입력'):set({label},'문구 입력')}/></label>
-   {!pinned&&!plane.size&&!icon&&Math.min(plane.w,plane.h)>=18&&<PhotoPicker plane={plane} update={plane=>set({plane},'사진 디자인 수정')}/>}
+   {!pinned&&!plane.size&&!icon&&Math.min(plane.w,plane.h)>=18&&<PhotoPicker key={el.id} plane={plane} update={plane=>set({plane},'사진 디자인 수정')}/>}
    {!propertyLocked(el,'icon')&&<label>아이콘<select aria-label="레이어 아이콘" value={icon}
      onChange={e=>put({icon:e.target.value})}><option value="">없음</option>
      {Object.entries(iconNames).map(([name,ko])=><option key={name} value={name}>{ko}</option>)}</select></label>}

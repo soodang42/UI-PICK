@@ -1,11 +1,12 @@
 import {useId,useLayoutEffect,useRef,type CSSProperties} from 'react'
 import type {El} from '../types'
-import {drawingOrigin,type Plane} from './CanvasModel'
+import {drawingOrigin,paintOrder,type Plane} from './CanvasModel'
 import {CraftGlyph,iconNames} from './CraftGlyph'
 import {contrast} from './generate'
-import {litPaint} from './CanvasPaint'
+import {litPaint,materialResponse,fibers} from './CanvasPaint'
 import './Canvas.css'
 import {Photo} from './PhotoPlate'
+import {artId} from './ProjectArt'
 
 // Each design unit refers to the scroll surface, not the window or phone frame.
 export const units=(n:number)=>n/3.6+'cqw'
@@ -28,12 +29,53 @@ function Drawing({layer,flat}:{layer:Plane;flat?:boolean}){
   if(!gradients.has(color))gradients.set(color,id+'g'+gradients.size)
   return 'url(#'+gradients.get(color)+')'
  }
- const paths=layer.paths.map((s,i)=>{
+ let material=0,shadow=false
+ const paths=paintOrder(layer.paths,layer.w,layer.h,drawingOrigin(layer)).map((s,i)=>{
   const [fill,stroke,width,d]=s.split('|')
-  return <path key={i} d={d} fill={paint(flat?fill:litPaint(layer,d,fill,i))} stroke={paint(stroke)} strokeWidth={width}/>
+  const response=flat||material>=8?undefined:materialResponse(layer,d,fill,i)
+  const base=paint(litPaint(layer,fill,response))
+  if(!response)return <path key={i} d={d} fill={base} stroke={paint(stroke)} strokeWidth={width}/>
+  const {rank,rim,curved,area}=response
+  const contour=id+'c'+i
+  // One shadow per illustration. Highlights and the reflected edge follow
+  // the exact silhouette, leaving the original outline on top of all paint.
+  const cast=!shadow&&area>.19&&area<.82&&curved
+  if(cast)shadow=true
+  material++
+  return <g key={i} data-material="">
+   <defs><path id={contour} d={d}/><clipPath id={contour+'clip'}><use href={'#'+contour}/></clipPath></defs>
+   {cast&&<use href={'#'+contour} fill="#061320" opacity=".2" filter={'url(#'+id+'soft)'}/>}
+   <use href={'#'+contour} fill={base}/>
+   <use href={'#'+contour} fill={'url(#'+id+'light)'} opacity={rank*(curved?1:.74)}/>
+   <use href={'#'+contour} fill={'url(#'+id+'grain)'} opacity={rank*.145}/>
+   <use href={'#'+contour} clipPath={'url(#'+contour+'clip)'} fill="none"
+    stroke={'url(#'+id+'rim)'} strokeWidth={rim} opacity={rank}/>
+   {stroke!=='none'&&<use href={'#'+contour} fill="none" stroke={paint(stroke)} strokeWidth={width}/>}
+  </g>
  })
  const origin=drawingOrigin(layer)
  return <svg className="canvas-ink" aria-hidden viewBox={[origin.x,origin.y,layer.w,layer.h].join(' ')} preserveAspectRatio="none" strokeLinecap="round" strokeLinejoin="round">
+  {material>0&&<defs>
+   <radialGradient id={id+'light'} cx=".27" cy=".17" r=".94">
+    <stop stopColor="white" stopOpacity=".5"/>
+    <stop offset=".47" stopColor="white" stopOpacity="0"/>
+    <stop offset=".81" stopColor="#031121" stopOpacity=".32"/>
+    <stop offset="1" stopColor="white" stopOpacity=".11"/>
+   </radialGradient>
+   <linearGradient id={id+'rim'} x2=".38" y2="1">
+    <stop stopColor="white" stopOpacity=".9"/>
+    <stop offset=".48" stopColor="white" stopOpacity=".04"/>
+    <stop offset=".86" stopColor="#071529" stopOpacity=".46"/>
+    <stop offset="1" stopColor="white" stopOpacity=".55"/>
+   </linearGradient>
+   <pattern id={id+'grain'} patternUnits="userSpaceOnUse" width="31" height="31">
+    <path d={fibers[0]} stroke="white" strokeWidth=".85"/>
+    <path d={fibers[1]} stroke="#051426" strokeWidth=".75"/>
+   </pattern>
+   {shadow&&<filter id={id+'soft'} x="-30%" y="-30%" width="160%" height="170%">
+    <feOffset dx="1.5" dy="4"/><feGaussianBlur stdDeviation="3.2"/>
+   </filter>}
+  </defs>}
   {!!gradients.size&&<defs>{Array.from(gradients,([pair,key])=>{
    const [a,b]=pair.split(':')
    return <linearGradient key={key} id={key} x1="0" y1="0" x2=".48" y2="1"><stop stopColor={a}/><stop offset="1" stopColor={b}/></linearGradient>
@@ -106,7 +148,8 @@ export function CanvasLayer({el,layer,live,move,flat}:Props){
   gap:units(Math.min(9,layer.w*.06,mark*.34))
  }
  const content=<>
-   {layer.photo?<Photo id={layer.photo} shade={layer.shade}/>:!!layer.paths.length&&<Drawing layer={layer} flat={flat}/>}
+   {layer.photo&&(!artId(layer.photo)||layer.artwork)?
+    <Photo id={layer.photo} shade={layer.shade} artwork={layer.artwork}/>:!!layer.paths.length&&<Drawing layer={layer} flat={flat}/>}
    {icon&&<span style={{width:units(mark*scale),height:units(mark*scale),flex:'none',display:'flex'}}><CraftGlyph fixed name={icon} size="100%"/></span>}
    {show&&<Copy label={label} style={el.style}/>}
    {!!layer.edge&&layer.stroke!=='none'&&<span aria-hidden className="canvas-edge" style={{boxShadow:'inset 0 0 0 '+units(layer.edge)+' '+layer.stroke}}/>}
