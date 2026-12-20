@@ -14,7 +14,7 @@ import {recovery,recoveryLabel,type Attempt} from './recovery'
 import './home-studio.css'
 
 type Props={project:Project;brief:string;plan:Plan;apply:(p:Project)=>void;revise:()=>void;close:()=>void
- status:{plates?:boolean;plates_max_krw?:number;token:string;model:string;remaining_krw:number;detail_max_krw?:number;taste?:boolean;adaptive?:boolean};message:(code:string)=>string}
+ status:{printArt?:boolean;plates?:boolean;plates_max_krw?:number;token:string;model:string;remaining_krw:number;detail_max_krw?:number;taste?:boolean;adaptive?:boolean};message:(code:string)=>string}
 type Choice={sourceIndex:number;home:Variant;direction:number;web:boolean;pages:Map<number,Page>}
 
 // The anchor can be in the middle. Never request it again, including on retry.
@@ -82,7 +82,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
      if(ctl.signal.aborted)return
      setWorks(art)
     }catch{
-     if(ctl===controller.current)note('전용 원화를 받지 못해 기본 그래픽으로 제작해요.')
+     if(ctl===controller.current)note('원화 요청에 실패해 설계 AI가 직접 그림을 그려요.')
     }finally{
      clearTimeout(timer)
      ctl.signal.removeEventListener('abort',stopArt)
@@ -111,6 +111,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
       headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
       body:JSON.stringify({...generationHints(project.surface==='web',status.taste),text:brief,project_id:project.id,surface:project.surface||'app',consent:true,
        detailed:true,phase:'render',homeFirst:true,adaptive:true,outline:plan,offset,batch,direction,galleryIndex:state?(state.home.canvas?state.sourceIndex:undefined):list.length,
+       ...(!state&&status.printArt&&plan.sketches?.[list.length]?.art&&!art?{printArt:true}:{}),
        projectPalette:!state?art?.[list.length]?.palette:undefined,
        avoid:state?[]:[...avoid(list),...skip].slice(-12),continuity:state?outlineStyle(state.home):'',
        ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{})})})
@@ -164,6 +165,11 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
    <div className="co-summary">{project.surface==='web'?<Monitor size={17}/>:<Smartphone size={17}/>}{plan.name}<span>· {total}개 화면</span></div>
    {working?<div className="co-wait" role="status">
     <LoaderCircle size={32}/><b>{loading} · {elapsed}초</b>
+    {!works&&!choice&&status.printArt&&homes.some(h=>h.pages[0].blocks.some(b=>b.plane?.artwork))&&
+     <div className="art-strip" aria-label="직접 그린 시안별 원화">{homes.map((h,i)=>{
+      const painting=h.pages[0].blocks.find(b=>b.plane?.artwork)?.plane?.artwork
+      return painting?<img key={i} src={painting} alt=""/>:null
+     })}</div>}
     {!!works&&!choice&&<div className="art-strip" aria-label="이번 프로젝트 전용 원화">{works.slice(0,amount).map((w,i)=><img src={w.image} key={i} alt=""/>)}</div>}
     {artNote&&<small>{artNote}</small>}
     <progress aria-label="제작 진행률" value={done} max={choice?total:3}/>
@@ -184,7 +190,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
       <input type="checkbox" checked={illustrate} onChange={e=>setIllustrate(e.target.checked)}/>
       <span><b>이 앱만의 원화 만들기</b><small>AI가 기획한 장면 설명으로 OpenAI에 그림 한 세트를 추가 요청해요. 시간이 조금 더 걸려요.</small></span>
      </label>}
-     {requested.current&&!works&&<small>{artNote||'원화 요청은 반복하지 않아요. 기본 그래픽으로 이어서 제작해요.'}</small>}
+     {requested.current&&!works&&<small>{artNote||'원화 요청은 반복하지 않아요. 설계 AI가 직접 그림을 그려요.'}</small>}
      <small>{amount>3?'먼저 3개를 보여주고 나머지는 차례대로 추가해요. ':''}응답이 끊기거나 구성이 겹치면 해당 부분만 최대 두 번 다시 요청해요.</small>
     </>}
     {issue&&<p role="alert">{issue}</p>}

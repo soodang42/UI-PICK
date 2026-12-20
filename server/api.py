@@ -1,4 +1,5 @@
 """Shared routes. Team requests must also pass the outer authentication gate."""
+import os
 import secrets
 
 from fastapi import FastAPI, Request as HttpRequest
@@ -59,7 +60,8 @@ def build_api(service, *, team_host=None, nonce=None):
         model = service.model()
         ledger = service.budget.status()
         return {"available": bool(model) and ledger["remaining_krw"] > 0,
-                "plates": model == OPENAI and ledger["remaining_krw"] >= MAX_KRW,
+                "printArt": True,
+                "plates": os.getenv("UIPICK_ENABLE_IMAGE_API")=="1" and model == OPENAI and ledger["remaining_krw"] >= MAX_KRW,
                 "plates_max_krw": MAX_KRW,
                 "token": nonce, "model": model, "compose": True, "staged": True, "independent": True, "explore": True, "adaptive": True, "homeFirst": True, "freeCanvas": True, "taste": True,
                 "compose_max_krw": compose_max_krw(model), "detail_max_krw": compose_max_krw(model, True), **ledger}
@@ -78,6 +80,8 @@ def build_api(service, *, team_host=None, nonce=None):
 
     @app.post("/api/plates")
     def plates(req: Plates):
+        if os.getenv("UIPICK_ENABLE_IMAGE_API")!="1":
+            return JSONResponse({"error":"unavailable"},403)
         return service.run(req, service.model())
 
     @app.post("/api/session/finish")

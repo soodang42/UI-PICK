@@ -1,3 +1,4 @@
+import {paintPrint,type Print} from './Printmaking'
 import type {Plan,Variant} from './schema'
 import {apiFetch} from '../ai/connection'
 import {splitArtwork,artId} from './ProjectArt'
@@ -50,7 +51,13 @@ export async function commission(project_id:string,token:string,subjects:string[
  return Promise.all(images.map(async image=>({image,palette:await tones(image)})))
 }
 export function withArt(v:Variant,painting?:Painting){
- if(!painting)return v
- return {...v,pages:v.pages.map(page=>({...page,blocks:page.blocks.map(b=>
-  b.plane&&artId(b.plane.photo)?{...b,plane:{...b.plane,artwork:painting.image}}:b)}))}
+ return {...v,pages:v.pages.map(page=>({...page,blocks:page.blocks.map(b=>{
+  if(!b.plane||!artId(b.plane.photo))return b
+  const {print,...plane}=b.plane as typeof b.plane&{print?:Print}
+  if(print){
+   const artwork=paintPrint(print)
+   return {...b,plane:{...plane,artwork,technique:print.technique}}
+  }
+  return painting?{...b,plane:{...plane,artwork:painting.image}}:b
+ })}))}
 }

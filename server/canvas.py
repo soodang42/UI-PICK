@@ -11,7 +11,7 @@ import re
 
 from .contracts import _object, Invalid, CODE, PRIVATE, Strict
 from .canvas_media import apply_photo, photo_hint, art_inventory, project_key
-from . import home_craft, visual_brief, figure_study
+from . import home_craft, visual_brief, figure_study, ink_study
 from .navigation import ICONS, NAV_HINT
 from .home_plan import HOME_PLAN_HINT
 
@@ -97,7 +97,7 @@ def plan_prompt(req, subjects=False):
                   sketches=array(_object(subject=TEXT,art=TEXT,focus=array(INT,4,4),typeBox=array(INT,3,3),bar=array(INT,7,7),display=array(enum_int(),1,5)),9,9))
     prompt=STRATEGY+HOME_PLAN_HINT+NAV_HINT+visual_brief.DIRECTION+art_inventory(req)+home_craft.principles()
     prompt += """
-art에는 그림 모델이 다른 정보 없이 읽을 각 안의 독립적인 작품 설명을 55자 이내로 쓴다. 분야를 알 수 있는 구체적인 피사체와 사건, 공간 배경, 계절감 또는 조명, 제작 기법과 색을 명시한다. 화면·메뉴·버튼·문구·수치나 일반적 레이아웃 설명 금지. 실제 사람, 캐릭터 이름, 상표명 금지. 같은 물건의 색만 바꾼 9장이 되면 안 된다. 시점과 크기, 재료와 서사가 각기 다른, 매거진 화보에서 아트 포스터까지 다채로운 9개의 작품을 기획한다. 사용자 취향과 금지사항이 우선이다.
+art에는 그림 모델이 다른 정보 없이 읽을 각 안의 독립적인 작품 설명을 55자 이내로 쓴다. 그림이 불필요한 안에서는 art에 none을 쓴다. 정보 위주의 앱도 기능을 더 잘 표현할 수 있다면 그림을 활용한다. 분야를 알 수 있는 구체적인 피사체와 사건, 공간 배경, 계절감 또는 조명, 제작 기법과 색을 명시한다. 화면·메뉴·버튼·문구·수치나 일반적 레이아웃 설명 금지. 실제 사람, 캐릭터 이름, 상표명 금지. 같은 물건의 색만 바꾼 9장이 되면 안 된다. 시점과 크기, 재료와 서사가 각기 다른, 매거진 화보에서 아트 포스터까지 다채로운 9개의 작품을 기획한다. 사용자 취향과 금지사항이 우선이다.
 """
     if subjects:
         from .preview_data import PLAN_HINT
@@ -126,6 +126,27 @@ def sketch(req):
     index=req.galleryIndex if req.galleryIndex is not None else req.direction
     sketches=req.outline.sketches or []
     return sketches[index] if index is not None and index<len(sketches) else None
+
+
+TECHNIQUES = ("gouache","risograph","porcelain","cutpaper","engraving","glass","flat")
+
+
+def printed(req):
+    if not req.printArt or req.projectPalette or not sketch(req):
+        return False
+    if re.search(r"(사진|그림|일러스트|원화|이미지|삽화|그래픽).{0,4}(없이|빼|제외|금지|쓰지|없게)|텍스트만|글씨만|no (images|artwork|illustration)",req.text,re.I):
+        return False
+    s=sketch(req)
+    return bool(s.art and s.art.lower()!="none" and not re.search(r"\b(?:sea|sport|daily)[0-9]+\b",s.subject))
+
+
+def press_brief(req):
+    return """
+이번 안의 주인공은 artwork를 소재로 너 스스로 그리는 독립적인 상업 일러스트 print다. 제품의 기능은 commission을 따르되 그림이 끼워 넣은 배너처럼 보이지 않도록 시선의 중심과 실제 기능을 연결한다.
+print.box=[x,y,w,h]는 화면 좌표. 원화는 정사각형에서 가운데를 잘라 채운다. 가로세로 비가 2를 넘지 않도록 하고 화면 가득 펼치는 풍경, 오브제를 크게 자른 화보, 정물과 기능을 나란히 둔 지면, 도감의 원형 표본 등 소재에 맞게 과감히 구성한다. print가 항상 맨 뒤 첫 레이어로 그려진다. 별도 배경으로 덮지 않는다. print.to는 연결할 화면 또는 빈 문자열, radius는 모서리 반경. print.shade=[위,아래] 글 없는 곳은 0, 원화에 직접 얹는 글은 흰색과 해당 영역의 검정 농도 80~95.
+print 내부 marks는 화면 좌표와 무관한 320×320 정사각형 원화의 SVG paths와 같은 채움|선|두께|경로 문자열 배열이다. paper와 light는 작업지 배경과 주광의 HEX. technique은 과슈, 리소그라프 인쇄, 3D 자기, 종이 컷아웃, 판화, 유리, 플랫 중 소재에 가장 잘 맞고 prior와 다른 것. 질감과 광택은 프로그램이 더한다.
+화면의 가장 중요한 소재가 무엇인지 보자마자 알 수 있는 선명한 실루엣을 320 정사각형 중앙에 큼직하게 그린다. 형태와 깊이에 전력을 쏟아 실제 모양을 정교한 베지어로 그려라. 20~38개 선과 면의 겹침, 일부 잘리는 전경, 의도적인 비대칭과 풍부한 세부 묘사. 배경, 중경, 주인공, 그림자와 빛, 미세한 고유 특징의 순서. marks 안에 문구·버튼·아이콘·다른 UI는 절대 그리지 않는다. 일반 layers는 이 장면을 살리는 조작과 정보만 두고 중복 일러스트는 그리지 않는다.
+"""
 
 
 def prompt(req):
@@ -181,7 +202,16 @@ def prompt(req):
 직접 그림을 설계할 때는 이 앱에서만 만나는 사물이나 환경을 실제처럼 보이는 한 컷으로 표현하라. 종이 인쇄, 광택 재질의 제품 렌더, 풍부한 일러스트 등 어울리는 기법과 각도를 골라 한 레이어 안에 14~32개의 정교한 면과 디테일을 겹쳐라. 옅은 선 몇 개, 반복 사각형, 단순 동심원이나 도식으로 피사체를 대신하지 않는다. 수치 중심 화면이라면 억지로 그림을 넣을 필요 없이 대담하고 의미 있는 타이포그래피와 정밀한 데이터 시각화에 집중한다.
 이 한 장을 다시 검수한다. 화면을 잘라 보아도 어떻게 쓰는지 알 수 있어야 한다. 앱 제목과 같은 크기의 밋밋한 글줄들을 위에서부터 쌓지 않는다. 짧은 말 하나나 숫자 하나를 훨씬 크게 잡거나, 이미지 안에 큰 글귀와 동작을 얹는다. 화면에 실제 조작 가능한 주인공이 있고 보조 정보는 이에 종속된다. 이미 메뉴에 있는 일반 기능 목록을 중복하지 말 것. 바탕색 전체를 칠하는 레이어는 불필요하다. 마지막 핵심 버튼의 아래쪽은 y≤520, 부가 내용은 스크롤이 가능하다. 빈 타일, 단색 사각형을 임시 그림 자리에 놓지 않는다.
 """
-    return ART_DIRECTOR+note+photo_hint(req)+figure_study.guidance(req),json.dumps(data,ensure_ascii=False,separators=(',',':')),schema
+    if printed(req):
+        data["artwork"]=draft.art
+        schema["properties"]["print"]=_object(box=array(INT,4,4),radius=INT,
+            paper=TEXT,light=TEXT,technique=enum(TECHNIQUES),shade=array(INT,2,2),
+            to=enum(["",*routes]),marks=array(TEXT,6,46))
+        schema["required"].append("print")
+        instruction=press_brief(req)+ink_study.guidance(req)
+    else:
+        instruction=photo_hint(req)
+    return ART_DIRECTOR+note+instruction+figure_study.guidance(req),json.dumps(data,ensure_ascii=False,separators=(',',':')),schema
 
 
 def destinations(req):
@@ -429,6 +459,22 @@ def compile_scene(req, value):
         blocks=[layer(row,routes) for row in value["layers"]]
         for b in blocks:
             b["label"]=apply_photo(b["plane"],b["label"],req)
+        if printed(req):
+            scene=value["print"]
+            ensure(isinstance(scene,dict) and scene["technique"] in TECHNIQUES)
+            ensure(isinstance(scene["marks"],list) and 6<=len(scene["marks"])<=46)
+            marks=[p for m in scene["marks"] if (p:=checked_path(m))]
+            ensure(len(marks)>=6,"missing_layout")
+            shade=ints(scene["shade"],[(0,100),(0,100)])
+            paper,light=color(scene["paper"]),color(scene["light"])
+            picture=layer(dict(box=scene["box"],fill="#17191b" if max(shade)>42 else paper,
+                stroke="none",color=ink,align="c",label=sketch(req).art[:45],size=0,
+                radius=scene["radius"],weight=500,icon="",paths=[],to=scene["to"]),routes)
+            index=req.galleryIndex if req.galleryIndex is not None else req.direction
+            picture["plane"].update(photo=f"art{index+1}",shade=list(shade),
+                print=dict(paper=paper,light=light,technique=scene["technique"],marks=marks))
+            ensure(len(blocks)<64,"missing_layout")
+            blocks.insert(0,picture)
         if project_key(req) and req.repair<2:
             ensure(any(b["plane"].get("photo")==project_key(req) for b in blocks),"missing_layout")
         # A genuine main action and another reachable tab are sufficient. Do

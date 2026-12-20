@@ -66,6 +66,7 @@ class Compose(ConsentedBrief):
     adaptive: bool = False
     homeFirst: bool = False
     freeCanvas: bool = False
+    printArt: bool = False
     # Three representative swatches measured on-device from a commissioned
     # tile. Never put a photo or its encoded bytes into the design request.
     projectPalette: list[Annotated[str,Field(pattern=r"^#[a-fA-F0-9]{6}$")]] | None = Field(default=None,min_length=3,max_length=3)

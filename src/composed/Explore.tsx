@@ -9,7 +9,7 @@ import {recovery,recoveryLabel,type Attempt} from './recovery'
 import {avoid,overlap,outlineStyle} from './distinct'
 import './explore.css'
 
-type Status={taste?:boolean;adaptive?:boolean;available:boolean;token:string;detail_max_krw:number;remaining_krw:number;explore:boolean;model:string}
+type Status={printArt?:boolean;taste?:boolean;adaptive?:boolean;available:boolean;token:string;detail_max_krw:number;remaining_krw:number;explore:boolean;model:string}
 type Pending={until:number;partial?:Variant;batch:number;first:number;skip:string[]}
 type Props={art?:Painting[];initialExtra?:number;draft:Composition;project:Project;append:(v:Variant)=>void;hide:boolean;homeOnly?:boolean;stopSignal?:AbortSignal}
 const errors:Record<string,string>={
@@ -87,6 +87,7 @@ export function Explore({art,initialExtra=0,draft,project,append,hide,homeOnly=f
      headers:{'X-UI-Pick':state.token,'Content-Type':'application/json'},
      body:JSON.stringify({...generationHints(project.surface==='web',state.taste),project_id:project.id,text:draft.prompt,consent:true,surface:project.surface||'app',
       phase:'render',detailed:true,outline:plan,direction:all.length%3,offset:start+offset,batch:task.batch,
+      ...(homeOnly&&state.printArt&&plan.sketches?.[all.length]?.art&&!art?{printArt:true}:{}),
       ...(homeOnly?{homeFirst:true,galleryIndex:all.length,projectPalette:art?.[all.length]?.palette}:{}),
       ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{}),
       ...(homeOnly||state.adaptive?{adaptive:true}:{}),explore:true,avoid:[...avoid(all),...task.skip].slice(-12),continuity:outlineStyle(task.partial)})})

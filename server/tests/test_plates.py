@@ -31,6 +31,7 @@ OK = {"data": [{"b64_json": JPEG}], "usage": {"input_tokens": 1000, "output_toke
 
 class PlateTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.dict("os.environ",{"UIPICK_ENABLE_IMAGE_API":"1"}))
         directory = self.enterContext(TemporaryDirectory())
         self.budget = Budget(Path(directory) / "test.sqlite")
         self.calls = []
@@ -51,6 +52,14 @@ class PlateTests(unittest.TestCase):
 
     def post(self, **updates):
         return self.site.post("/api/plates", headers=self.headers, json={**BODY, **updates})
+
+    def test_illustration_works_by_default_without_access_to_images_api(self):
+        with patch.dict("os.environ",{"UIPICK_ENABLE_IMAGE_API":"0"}):
+            status=self.site.get("/api/status").json()
+            self.assertTrue(status["printArt"])
+            self.assertFalse(status["plates"])
+            self.assertEqual(self.post().status_code,403)
+            self.assertEqual(self.calls,[])
 
     def test_single_request_fixed_format_no_identifier(self):
         self.assertTrue(self.status["plates"])

@@ -6,7 +6,7 @@ export type Plane={
  fill:string;end:string;radius:number;stroke:string;edge:number
  color:string;size:number;weight:number;align:'l'|'c'|'r'
  icon:string;paths:string[]
- photo?:string;shade?:[number,number];artwork?:string
+ photo?:string;shade?:[number,number];artwork?:string;technique?:string
 }
 export const photoNames={
  sea:['바다 유리','물결과 유리','노을 유리창','해변','코발트 유리','달빛 유리창','노을과 유리','수집함','파도 판화'],
@@ -65,7 +65,7 @@ export function validLayerPath(line:unknown):line is string{
   !(d.match(/-?\d+(?:\.\d+)?/g)||[]).some(n=>Math.abs(+n)>10000)
 }
 export function validPlane(p:any):p is Plane{
- return !!p&&(p.photo===undefined||photoId(p.photo))&&
+ return !!p&&(p.technique===undefined||['gouache','risograph','porcelain','cutpaper','engraving','glass','flat'].includes(p.technique))&&(p.photo===undefined||photoId(p.photo))&&
   (p.artwork===undefined||artId(p.photo)&&validArtwork(p.artwork))&&
   (p.shade===undefined||p.photo!==undefined&&Array.isArray(p.shade)&&p.shade.length===2&&integer(p.shade[0],0,100)&&integer(p.shade[1],0,100))&&
   integer(p.x,0,359)&&integer(p.y,0,1799)&&integer(p.w,1,360-p.x)&&integer(p.h,1,1800-p.y)&&

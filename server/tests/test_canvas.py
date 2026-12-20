@@ -22,6 +22,27 @@ def example():
 
 
 class TestCanvas(unittest.TestCase):
+    def test_vector_artist_uses_same_call_and_authored_geometry(self):
+        from server.canvas import Sketch
+        req=brief(freeCanvas=True,galleryIndex=7,printArt=True)
+        req.outline.sketches=[Sketch(subject=f"그림 {i}",art=f"일몰의 산 {i}",focus=[0,25,360,220],typeBox=[8,100,25],
+                                     bar=[0,58,5,2,14,0,0],display=[2]) for i in range(9)]
+        instructions,raw,schema=prompt(req)
+        self.assertEqual(json.loads(raw)["artwork"],"일몰의 산 7")
+        self.assertIn("print",schema["required"])
+        self.assertIn("320",instructions)
+        self.assertNotIn("print",prompt(req.model_copy(update={"text":"그림 없이 기록만"}))[2]["required"])
+        scene=example()
+        scene["print"]=dict(box=[0,290,360,280],radius=8,paper="#004466",light="#feeebb",shade=[0,15],
+                     to="관측",technique="gouache",marks=["#118822|none|0|M0 0L0 20L30 11Z"]*7)
+        art=parse(req,json.dumps(scene))["design"]["variants"][0]["pages"][0]["blocks"][0]
+        self.assertEqual(art["plane"]["photo"],"art8")
+        self.assertEqual(art["plane"]["print"]["marks"],scene["print"]["marks"])
+        self.assertEqual(art["items"],["관측"])
+        scene["print"]["marks"]=["none|none|0|<img>"]*7
+        with self.assertRaises(Invalid):
+            parse(req,json.dumps(scene))
+
     def test_commissioned_tiles_are_scoped_and_do_not_change_metadata(self):
         plan=Compose(**dict(BRIEF,surface="app",phase="plan",homeFirst=True,freeCanvas=True))
         payload_plan=payload(plan,OPENAI)

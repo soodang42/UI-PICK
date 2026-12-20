@@ -1,7 +1,7 @@
 """Fit conditional figure-ground, type and action relationships.
 
-python -m training.figure_study <reference results.json> [more ...]
-Only aggregated first/second moments are retained. No screen IDs or labels.
+python -m training.figure_study [<reference result.json> ...]
+Retain only numeric observations. No screen IDs, copy, artwork or labels.
 """
 import argparse
 import json
@@ -10,6 +10,7 @@ from statistics import mean, median
 
 from training.visual_brief import fit
 
+DATA = Path(__file__).with_suffix(".json")
 OUT = Path(__file__).resolve().parents[1] / "server" / "figure_study.json"
 
 
@@ -63,12 +64,14 @@ def observations(files):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("references", nargs="+", type=Path)
+    parser.add_argument("references", nargs="*", type=Path)
     parser.add_argument("--compare", nargs="+", type=Path)
     args = parser.parse_args()
-    rows = list(observations(args.references))
+    rows = list(observations(args.references)) if args.references else json.loads(DATA.read_text(encoding="utf8"))
     if len(rows) < 10:
         parser.error("At least 10 observable mobile homes are required.")
+    if args.references:
+        DATA.write_text(json.dumps(rows,indent=1)+"\n",encoding="utf8")
     model = fit(rows)
     OUT.write_text(json.dumps(model,indent=1)+"\n",encoding="utf8")
     print(model["n"], "references", [round(x,2) for x in model["mean"]])

@@ -41,10 +41,10 @@ function PhotoPicker({plane,update}:{plane:Plane;update:(p:Plane)=>void}){
  const shade=plane.shade??[0,0]
  // Keep a single undo choice for the lifetime of this layer's picker. Stock
  // photos never carry the artwork bytes into a saved project.
- const [original,remember]=useState<Pick<Plane,'artwork'|'photo'|'shade'>>()
+ const [original,remember]=useState<Pick<Plane,'artwork'|'photo'|'shade'|'technique'>>()
  function replace(photo?:string){
-  const {photo:prev,shade:prevShade,artwork,...rest}=plane
-  if(artwork)remember({artwork,photo:prev,shade:prevShade})
+  const {photo:prev,shade:prevShade,artwork,technique,...rest}=plane
+  if(artwork)remember({artwork,technique,photo:prev,shade:prevShade})
   update(photo?{...rest,photo,shade}:rest)
  }
  return <details className="plate-picker">

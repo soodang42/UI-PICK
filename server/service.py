@@ -70,7 +70,7 @@ def payload(req, model):
         studio = (isinstance(req, composition.Compose) and req.detailed and
                   (composition.canvas.planning(req) or composition.canvas.drawing(req)))
         return {"model": model, "input": text, "instructions": prompt, "store": False,
-                "reasoning": {"effort": ("low" if req.projectPalette else "medium") if studio else "none"}, "max_output_tokens": limit,
+                "reasoning": {"effort": ("low" if req.projectPalette or req.printArt else "medium") if studio else "none"}, "max_output_tokens": limit,
                 "text": {"format": {"type": "json_schema", "name": "ui_pick", "strict": True,
                                     "schema": shape}}}
     return {"systemInstruction": {"parts": [{"text": prompt}]},
