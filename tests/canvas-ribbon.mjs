@@ -18,7 +18,7 @@ const app=await build({stdin:{loader:'tsx',resolveDir:fileURLToPath(new URL('../
    fill:top?'#E9EFF0':'#131B31',stroke:'none',active:top?'#2A5A59':'#F8C651',
    ink:top?'#3D5361':'#E1E8FF',selected:top?'#ffffff':'#131B31',
    size:compact?15:12,icon:compact?26:22,gap:compact?9:4,weight:600,
-   glyphs:['','M5 10L12 4L19 10L12 20Z','','','M3 12L9 18L21 5'],
+   glyphs:['M3 10H21V20H3Z','M5 10L12 4L19 10L12 20Z','','','M3 12L9 18L21 5'],
    positions:[14,100,154,225,282],widths:[82,52,70,55,63],lifts:[0,0,top?0:16,0,0],corners:[24,25,14,9,0],
    labels:[true,false,true,true,false],icons:[true,true,true,false,true],inline:[true,false,false,true,false]}
   return <div className="ph-frame" data-composed="bar" data-craft="duo">
@@ -68,8 +68,16 @@ try{
  const first=ribbons.first().locator('button')
  assert.equal(await first.nth(1).locator('span').textContent(),'첫 번째')
  assert.equal(await first.nth(1).locator('svg').getAttribute('data-glyph'),'home')
+ assert.equal(await first.first().locator('svg').getAttribute('data-glyph'),'home')
+ assert.equal(await first.last().locator('svg').getAttribute('data-glyph'),'user')
+ assert.equal(await first.locator('span').count(),5)
  assert.equal(await ribbons.nth(1).locator('button').nth(1).locator('svg[data-drawn] path').getAttribute('d'),'M5 10L12 4L19 10L12 20Z')
+ const indicator=ribbons.first().locator('.uip-indicator')
+ const selection=await indicator.boundingBox()
  await first.last().click()
+ const moved=await indicator.boundingBox()
+ assert.ok(moved.x>selection.x+100)
+ assert.equal(await first.last().getAttribute('aria-current'),'page')
  assert.equal(await page.locator('output').first().textContent(),'view-4')
  await first.last().press('ArrowRight')
  assert.ok(await first.first().evaluate(el=>el===document.activeElement))

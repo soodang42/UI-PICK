@@ -5,6 +5,7 @@ import {CraftGlyph,iconNames} from './CraftGlyph'
 import {contrast} from './generate'
 import {litPaint} from './CanvasPaint'
 import './Canvas.css'
+import {Photo} from './PhotoPlate'
 
 // Each design unit refers to the scroll surface, not the window or phone frame.
 export const units=(n:number)=>n/3.6+'cqw'
@@ -105,7 +106,7 @@ export function CanvasLayer({el,layer,live,move,flat}:Props){
   gap:units(Math.min(9,layer.w*.06,mark*.34))
  }
  const content=<>
-   {!!layer.paths.length&&<Drawing layer={layer} flat={flat}/>}
+   {layer.photo?<Photo id={layer.photo} shade={layer.shade}/>:!!layer.paths.length&&<Drawing layer={layer} flat={flat}/>}
    {icon&&<span style={{width:units(mark*scale),height:units(mark*scale),flex:'none',display:'flex'}}><CraftGlyph fixed name={icon} size="100%"/></span>}
    {show&&<Copy label={label} style={el.style}/>}
    {!!layer.edge&&layer.stroke!=='none'&&<span aria-hidden className="canvas-edge" style={{boxShadow:'inset 0 0 0 '+units(layer.edge)+' '+layer.stroke}}/>}

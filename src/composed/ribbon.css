@@ -1,45 +1,53 @@
 /* The track and tap regions are positioned independently in a 360-unit plane.
    Reset AppNavigation's shared dock styling without depending on import order. */
 .ph-frame>nav.uip-ribbon {
- display:block; position:relative; isolation:isolate; flex:none; width:100%;
+ display:block;position:relative;isolation:isolate;flex:none;width:100%;
  font-family:var(--co-font,inherit);
 }
-.ph-frame>nav.uip-ribbon::before { content:none }
-.ph-frame>nav.uip-ribbon[data-ribbon=top] {margin-top:5px}
-.ph-frame>nav.uip-ribbon>.uip-track {
- position:absolute; bottom:0; pointer-events:none;
-}
+.ph-frame>nav.uip-ribbon::before {content:none}
+.ph-frame>nav.uip-ribbon>.uip-track,
+.ph-frame>nav.uip-ribbon>.uip-indicator {position:absolute;bottom:0;pointer-events:none}
+.ph-frame>nav.uip-ribbon[data-floating]>.uip-track {filter:drop-shadow(0 3px 5px rgb(10 22 34 / .10))}
 .ph-frame>nav.uip-ribbon>button {
- position:absolute; min-height:0; min-width:0; padding:3px 2px;
- display:flex; align-items:center; justify-content:center;
- gap:var(--rib-gap); line-height:1.14; letter-spacing:-.022em;
- isolation:isolate; touch-action:manipulation;
+ position:absolute;min-height:0;min-width:0;padding:3px 2px;
+ display:flex;align-items:center;justify-content:center;
+ gap:var(--rib-gap);line-height:1.16;letter-spacing:-.024em;
+ isolation:isolate;touch-action:manipulation;
 }
 .ph-frame>nav.uip-ribbon>button::before {
- content:''; position:absolute; z-index:-1; pointer-events:none; inset:3px 2px;
- border-radius:inherit; background:var(--rib-surface);
+ content:'';position:absolute;z-index:-1;pointer-events:none;inset:4px;
+ border-radius:inherit;
 }
-.ph-frame>nav.uip-ribbon>button[data-raised]::before {
- box-shadow:0 2px 7px #0002,0 0 0 1px color-mix(in srgb,currentColor 8%,transparent);
+.ph-frame>nav.uip-ribbon>button>svg {
+ width:var(--rib-icon);height:var(--rib-icon);transform:none;
+ stroke-width:1.84;stroke-linejoin:round;stroke-linecap:round;
 }
-.ph-frame>nav.uip-ribbon button[data-marker]::after {
- content:''; position:absolute; bottom:1px; width:27%; height:2px;
- border-radius:3px; background:currentColor;
+.ph-frame>nav.uip-ribbon>button[aria-current]>svg {stroke-width:2.2}
+.ph-frame>nav.uip-ribbon>button[aria-current]>svg.lucide:is([data-glyph=home],[data-glyph=bookmark],[data-glyph=heart]) {
+ fill:color-mix(in srgb,currentColor 20%,transparent)
 }
-.ph-frame>nav.uip-ribbon>button>svg { width:var(--rib-icon); height:var(--rib-icon); transform:none }
+.ph-frame>nav.uip-ribbon>button[data-raised]>svg {
+ padding:2px;border-radius:35%;background:var(--rib-tone);color:var(--tile);
+}
 .ph-frame>nav.uip-ribbon>button>span {
- display:block; min-width:0; max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis
+ display:block;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
 }
 .ph-frame>nav.uip-ribbon>button:disabled {cursor:default;opacity:1}
-.ph-frame>nav.uip-ribbon>button:focus-visible {outline:2px solid currentColor; outline-offset:-3px}
+.ph-frame>nav.uip-ribbon>button:focus-visible {outline:2px solid currentColor;outline-offset:-6px}
 @media (hover:hover) {
- .ph-frame>nav.uip-ribbon>button:not(:disabled):hover::before {
-  background:color-mix(in srgb,currentColor 9%,var(--rib-surface));
+ .ph-frame>nav.uip-ribbon>button:not(:disabled,[aria-current]):hover::before {
+  background:color-mix(in srgb,currentColor 9%,transparent);
  }
 }
 @media (prefers-reduced-motion:no-preference) {
- .ph-frame>nav.uip-ribbon>button::before {transition:background .2s,scale .2s}
- .ph-frame>nav.uip-ribbon>button:active:not(:disabled)::before {scale:.94}
+ .ph-frame>nav.uip-ribbon>.uip-indicator {
+  transition:left .26s cubic-bezier(.16,.83,.31,1), width .23s ease-out, bottom .22s ease-out, border-radius .2s ease;
+ }
+ .ph-frame>nav.uip-ribbon>button::before {transition:background .18s}
+ .ph-frame>nav.uip-ribbon>button:active:not(:disabled)>svg {scale:.91}
+}
+@media (prefers-reduced-motion:reduce) {
+ .ph-frame>nav.uip-ribbon>button,.ph-frame>nav.uip-ribbon>button>svg {transition:none}
 }
 @media (forced-colors:active) {
  .ph-frame>nav.uip-ribbon>button[aria-current] {outline:2px solid Highlight;outline-offset:-3px}

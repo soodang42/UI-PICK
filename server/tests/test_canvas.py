@@ -3,6 +3,8 @@ import json
 import unittest
 from unittest.mock import patch
 from server.composition import parse, prompt, Compose
+from server.canvas import luma, readable
+from server.service import payload, OPENAI, COMPOSE_MAX_IN
 from server.contracts import Invalid
 from server.tests.test_overview import brief
 from server.tests.test_independent import BRIEF
@@ -20,6 +22,94 @@ def example():
 
 
 class TestCanvas(unittest.TestCase):
+    def test_photo_drawings_are_local_named_targets_and_can_be_excluded(self):
+        data=example()
+        data["layers"].append(dict(data["layers"][0],label="낮잠@daily3:0:80",box=[10,280,220,180],
+                                   size=0,to="관측"))
+        req=brief(freeCanvas=True,text="고양이의 낮잠을 기록하는 앱")
+        self.assertIn("잠든 고양이",prompt(req)[0])
+        def picture():
+            return parse(req,json.dumps(data))["design"]["variants"][0]["pages"][0]["blocks"][-1]
+        b=picture()
+        self.assertEqual(b["label"],"낮잠")
+        self.assertEqual(b["items"],["관측"])
+        self.assertEqual(b["plane"]["photo"],"daily3")
+        self.assertEqual(b["plane"]["shade"],[0,80])
+        self.assertNotEqual(b["plane"]["fill"],"none")
+        # Suppress foreign IDs and honor an explicit opt-out even if the model
+        # tries to use a known photo. Neither case may leave a blank button.
+        data["layers"][-1]["label"]="낮잠@fake3"
+        with self.assertRaises(Invalid):
+            picture()
+        data["layers"][-1]["label"]="낮잠@daily3"
+        req=brief(freeCanvas=True,text="사진 없이 고양이의 낮잠을 기록하는 앱")
+        self.assertNotIn("잠든 고양이",prompt(req)[0])
+        with self.assertRaises(Invalid):
+            picture()
+        data["layers"][-1]["to"]=""
+        self.assertNotIn("photo",picture()["plane"])
+
+    def test_learning_applies_at_first_use_without_assigning_a_template(self):
+        for req in [Compose(**dict(BRIEF,surface="app",phase="plan",homeFirst=True,freeCanvas=True)),
+                    brief(freeCanvas=True,galleryIndex=0,tasteHints=["rich","words"])]:
+            data=json.loads(prompt(req)[1])
+            study=data["quality"]
+            self.assertIn("colorRoles",study)
+            self.assertTrue(study["check"])
+            self.assertNotIn("inspiration",study)
+            if req.tasteHints:
+                self.assertEqual(study["taste"],["정보가 풍부한 화면","활자 중심"])
+            size=len(json.dumps(payload(req,OPENAI),ensure_ascii=False).encode())+2048
+            self.assertLess(size,COMPOSE_MAX_IN)
+
+    def test_learning_reads_the_ninth_commission_without_changing_the_original_plan(self):
+        req=brief(freeCanvas=True,galleryIndex=8)
+        req.outline.studies=["구상 "+str(i) for i in range(9)]
+        before=req.model_dump()
+        def inspect(data,local):
+            self.assertEqual(local.outline.directions[local.direction],"구상 8")
+            self.assertEqual(local.outline.screens[local.offset].goal,"구상 8")
+            data["craft"]={"check":["조명"],"inspiration":"고정 윤곽"}
+            data["designStudy"]={"colorRoles":"최신 명도 관계"}
+        with patch("server.critique.enrich",side_effect=inspect):
+            study=json.loads(prompt(req)[1])["quality"]
+        self.assertEqual(study,{"check":["조명"],"colorRoles":"최신 명도 관계"})
+        self.assertEqual(req.model_dump(),before)
+
+    def test_subtle_color_repair_preserves_hue_and_existing_accessible_type(self):
+        self.assertEqual(readable("#193352","#fcffff"),"#193352")
+        for fg,bg in [("#66b5d8","#f9fbff"),("#3a224e","#241625"),("#808080","#777777")]:
+            corrected=readable(fg,bg)
+            a,b=sorted([luma(bg),luma(corrected)])
+            self.assertGreaterEqual((b+.05)/(a+.05),4.5)
+            if fg!="#808080":
+                self.assertEqual(len(set(bytes.fromhex(corrected[1:]))),3)
+
+    def test_small_links_can_grow_without_moving_their_center_or_covering_a_neighbor(self):
+        req=brief(freeCanvas=True)
+        data=example()
+        data["layers"][1].update(size=9,box=[20,130,112,20])
+        def link():
+            return parse(req,json.dumps(data))["design"]["variants"][0]["pages"][0]["blocks"][1]["plane"]
+        p=link()
+        self.assertEqual((p["size"],p["h"],p["y"]+p["h"]/2),(12,44,140))
+        data["layers"][2]["box"][1]=155
+        p=link()
+        self.assertEqual(p["y"]+p["h"]/2,140)
+        self.assertLessEqual(p["y"]+p["h"],153)
+        data["layers"][1].update(fill="#006655",size=11,box=[20,110,112,40])
+        p=link()
+        self.assertEqual((p["size"],p["h"],p["y"]),(14,40,110))
+
+    def test_repair_targets_failure_and_retains_the_full_brief(self):
+        hints=set()
+        for problem in ["output_limit","repeat","target","missing_layout"]:
+            req=brief(freeCanvas=True,repair=1,problem=problem)
+            guide,raw,_=prompt(req)
+            self.assertEqual(json.loads(raw)["brief"],req.text)
+            hints.add(guide)
+        self.assertEqual(len(hints),4)
+
     def test_new_plan_drives_every_request_even_when_cards_would_have_been_enabled(self):
         task=Compose(**dict(BRIEF,surface="app",phase="plan",homeFirst=True,freeCanvas=True))
         info=brief().outline.model_dump(exclude_none=True)
