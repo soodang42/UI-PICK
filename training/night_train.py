@@ -289,12 +289,12 @@ def cadence(state,fast):
     return 75
 
 
-def run(day,continuous,folder=OUT,workers=0):
+def run(day,continuous,folder=OUT,workers=0,batches=1):
     deadline=datetime.fromisoformat(day+"T13:00:00+09:00")
     if not 0<(deadline-now()).total_seconds()<=13*3600:
         raise ValueError("Experiment must be within today's KST window")
     folder.mkdir(exist_ok=True,parents=True)
-    with single(folder),awake(continuous) as power,ExitStack() as cleanup:
+    with single(folder),awake(continuous or batches>1) as power,ExitStack() as cleanup:
         fast=None
         if workers:
             from training.fast_exercises import Fast
@@ -313,13 +313,14 @@ def run(day,continuous,folder=OUT,workers=0):
             raise ValueError("Invalid baseline")
         dev,_,_=exercises([split[1]]," / dev")
         state=start(folder,base,dev,identity)
+        target=state["epochs"]+batches
         stop=folder/"STOP"
         def status(reason):
             payload={k:state.get(k) for k in ("started","last","epochs","records","accepted","failures")}
             payload.update(pid=os.getpid(),time=now().isoformat(),deadline=deadline.isoformat(),
                            status=reason,awake=power and reason=="running",base=a.BASE,
                            reference=BASELINE_RUN,model=sha(state["best"]),
-                           workers=fast.workers if fast else 1,interval_seconds=cadence(state,fast),
+                           workers=fast.workers if fast else 1,interval_seconds=cadence(state,fast) if continuous else 0,
                            compute_seconds=state.get("duration"),stable=state.get("stable",0),
                            development=compare(base,state["best"],dev),
                            calibration=compare(base,state["best"],a.benchmark()["counts"]))
@@ -348,7 +349,9 @@ def run(day,continuous,folder=OUT,workers=0):
                 raise
             status("running")
             if not continuous:
-                break
+                if state["epochs"]>=target:
+                    break
+                continue
             next_at=min(epoch_start+timedelta(seconds=cadence(state,fast)),deadline-timedelta(seconds=75))
             while now()<next_at and not stop.exists():
                 time.sleep(min(2,max(0,(next_at-now()).total_seconds())))
@@ -360,5 +363,8 @@ if __name__=="__main__":
     parser.add_argument("--day",required=True)
     parser.add_argument("--continuous",action="store_true")
     parser.add_argument("--workers",type=int,choices=range(9),default=0)
+    parser.add_argument("--batches",type=int,default=1)
     options=parser.parse_args()
-    run(options.day,options.continuous,workers=options.workers)
+    if options.batches<1 or options.continuous and options.batches!=1:
+        parser.error("Use a positive number of supervised batches, or --continuous")
+    run(options.day,options.continuous,workers=options.workers,batches=options.batches)

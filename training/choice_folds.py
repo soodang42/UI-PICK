@@ -81,7 +81,7 @@ def summarize(reports):
                 results=measures)
 
 
-def run(day):
+def run(day,one=False):
     end=datetime.fromisoformat(day+"T13:00:00+09:00")
     if not 0<(end-night.now()).total_seconds()<=13*3600:
         raise ValueError("Outside today's KST window")
@@ -94,11 +94,15 @@ def run(day):
         reports=[]
         for index in range(8):
             path=COLLECTION/f"fold-{index}.json"
-            if not path.exists():
+            new=not path.exists()
+            if new:
                 while not stop():
                     batches,ids=snapshot(night.OUT/"matrix")
                     if len(batches)>=12 and len(set(ids)-previous)>=10:
                         break
+                    if one:
+                        print("More fresh matrices needed")
+                        return
                     time.sleep(10)
                 else:
                     return
@@ -112,9 +116,14 @@ def run(day):
             previous.update(report["source"])
             reports.append(report)
             night.save(COLLECTION/"metrics.json",summarize(reports))
+            if new and one:
+                print("Fold completed",index+1)
+                return
 
 
 if __name__=="__main__":
     args=argparse.ArgumentParser()
     args.add_argument("--day",required=True)
-    run(args.parse_args().day)
+    args.add_argument("--one",action="store_true")
+    opts=args.parse_args()
+    run(opts.day,opts.one)
