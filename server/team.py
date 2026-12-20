@@ -1,5 +1,7 @@
 """Render-only entry point. All provider calls stay behind the team login."""
 import base64
+import hmac
+from .versions import attach_versions, check_version_store
 import json
 import os
 import secrets
@@ -30,7 +32,8 @@ COOKIE = "__Host-uipick"
 SESSION_SECONDS = 7 * 86400
 PROTECTED = {("GET", "/"), ("GET", "/api/status"), ("POST", "/api/compose"),
              ("POST", "/api/analyze"), ("POST", "/api/recommend"),
-             ("POST", "/api/session/finish"), ("POST", "/api/plates")}
+             ("POST", "/api/session/finish"), ("POST", "/api/plates"),
+             ("POST", "/api/versions")}
 
 
 def _unlock(code, envelopes):
@@ -91,6 +94,7 @@ def team_app(host, envelopes, session_secret, ledger, *, transport=None, binding
     service = Service(budget=ledger, transport=transport,
                       key_reader=lambda model: current.get() if model == OPENAI else None)
     app = build_api(service, team_host=host, nonce=derive(b"ui-pick/nonce/").decode())
+    attach_versions(app)
     login = Path(__file__).with_name("team_login.html").read_text("utf-8")
 
     def form(error=False):
@@ -150,6 +154,8 @@ def team_app(host, envelopes, session_secret, ledger, *, transport=None, binding
             provider = None
         if not provider:
             return form() if path == "/" else JSONResponse({"error": "login"}, 401)
+        if path == "/api/versions":
+            request.state.version_owner = hmac.digest(derive(b"ui-pick/versions/"), code.rstrip(b"="), "sha256").hex()
         token = current.set(provider)
         version = CURRENT.set(learning.current if learning else None)
         try:
@@ -183,6 +189,8 @@ def create_team():
         sealed = json.loads(config.get("UIPICK_SEALED_KEYS", "[]"))
     except ValueError:
         raise RuntimeError("Invalid team settings") from None
+    if config.get("UIPICK_PROJECT_DATABASE_URL"):
+        print("UI PICK version store check:", check_version_store(config["UIPICK_PROJECT_DATABASE_URL"]), flush=True)
     return team_app(config["RENDER_EXTERNAL_HOSTNAME"], sealed,
                     config["UIPICK_SESSION_SECRET"], ledger,
                     bindings=Bindings(dsn) if dsn and len(sealed) == 3 else None,

@@ -114,7 +114,17 @@ function ExportPane({ project, onBack }: Props) {
   const manual = useRef<HTMLDialogElement>(null)
   const preview = useRef<HTMLDivElement>(null)
   const Icon = platformIcon[platform]
-  const doc = useMemo(()=>makePrompt(reviewed, platform, custom, tool, webPlatform),[reviewed,platform,custom,tool,webPlatform])
+  const [scope,setScope]=useState('')
+  const full=useMemo(()=>makePrompt(reviewed, platform, custom, tool, webPlatform),[reviewed,platform,custom,tool,webPlatform])
+  const choices=full.sections.flatMap(section=>(section.groups||[]).map((group,i)=>({section,group,key:section.title+i})))
+  const doc=useMemo(()=>{
+    const choice=choices.find(x=>x.key===scope)
+    if(!choice)return full
+    return {...full,title:full.title+' · '+choice.group.title,
+      intro:full.intro+' 작업 범위는 선택한 화면 하나입니다. 연결된 다른 화면은 유지하세요.',
+      sections:full.sections.flatMap(s=>s===choice.section?[{...s,groups:[choice.group]}]:
+        ['디자인과 접근성','구현 순서와 검증'].includes(s.title)?[s]:[])}
+  },[full,scope])
   const plain = useMemo(()=>serializePrompt(doc, false),[doc])
   const md = useMemo(()=>serializePrompt(doc, true),[doc])
   const source = markdown ? md : plain
@@ -246,6 +256,13 @@ function ExportPane({ project, onBack }: Props) {
             {excluded>0?<p>화면 이름이나 직접 편집한 문구에 원문 일부가 남을 수 있어요. 공유하기 전에 확인해 주세요.</p>:
               <p>선택한 원문과 편집 내용이 지시서와 백업에 담겨요.</p>}
           </fieldset>}
+          {!!choices.length&&<label className="pick-export-label">지시서 범위
+            <select value={scope} onChange={e=>setScope(e.target.value)} style={{maxWidth:'100%'}}>
+              <option value="">전체 설계</option>
+              {choices.map(x=><option key={x.key} value={x.key}>{x.group.title}</option>)}
+            </select>
+          </label>}
+          {scope&&<small>선택한 화면과 공통 구현 지침만 담아요. JSON은 전체 설계를 백업해요.</small>}
           <button className="btn primary pick-export-copy" disabled={incomplete} onClick={copy} data-copied={copied}>
             {copied ? <><Check size={17}/>복사 완료</> : <><Copy size={17}/>지시서 복사</>}
           </button>

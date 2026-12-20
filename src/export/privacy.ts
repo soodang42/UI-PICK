@@ -109,7 +109,7 @@ export function forSharing(p:Project, keepTyped:boolean, included:ReadonlySet<nu
     items:(planItems||[]).map(({id,kind,source,status,text,screenIds})=>
       ({id,kind,source,status,text:clean(text),screenIds,history:[]}))
   }
-  const requirements=p.requirements?.map(({id,text})=>({id,text:clean(text)}))
+  const requirements=p.requirements?.map(({id,text,screenIds,status,source})=>({id,text:clean(text),screenIds,status,source}))
   const report=p.report && {summary:clean(p.report.summary),lines:p.report.lines.map(clean)}
   return normalizeProject({
     ...p,...source,name,roles,plan,screens,web,planning,requirements,report,graph:undefined,
