@@ -55,7 +55,7 @@ export function withArt(v:Variant,painting?:Painting){
   if(!b.plane||!artId(b.plane.photo))return b
   const {print,...plane}=b.plane as typeof b.plane&{print?:Print}
   if(print){
-   const artwork=paintPrint(print)
+   const artwork=paintPrint(print,plane)
    return {...b,plane:{...plane,artwork,technique:print.technique}}
   }
   return painting?{...b,plane:{...plane,artwork:painting.image}}:b

@@ -22,6 +22,16 @@ def example():
 
 
 class TestCanvas(unittest.TestCase):
+    def test_photo_is_not_covered_by_generated_background_and_caption_is_visible(self):
+        req=brief(freeCanvas=True,text="지도에 기록하는 앱")
+        data=example()
+        data["layers"][:0]=[dict(data["layers"][0],label="풍경@daily10:0:27",size=0,box=[0,0,360,111]),
+                           dict(data["layers"][0],size=0,box=[0,0,360,595],label="배경",fill="#ffffff")]
+        blocks=parse(req,json.dumps(data))["design"]["variants"][0]["pages"][0]["blocks"]
+        self.assertEqual(blocks[1]["plane"]["photo"],"daily10")
+        self.assertEqual(blocks[2]["plane"]["color"],"#ffffff")
+        self.assertGreaterEqual(max(blocks[1]["plane"]["shade"]),59)
+
     def test_vector_artist_uses_same_call_and_authored_geometry(self):
         from server.canvas import Sketch
         req=brief(freeCanvas=True,galleryIndex=7,printArt=True)

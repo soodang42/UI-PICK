@@ -49,9 +49,48 @@ function grad(ctx:CanvasRenderingContext2D,color:string,x:number,y:number,w:numb
  return g
 }
 
-function lay(ctx:CanvasRenderingContext2D,tmp:CanvasRenderingContext2D,line:string,index:number,s:Print){
+// A 1:1 tile is finally displayed using a centred object-fit:cover. Keep
+// the foreground together in its visible band. Fields crossing the long
+// axis (sky, a tabletop or the horizon) should still reach the bleed.
+function frame(box?:{w:number;h:number}){
+ if(!box||![box.w,box.h].every(n=>Number.isFinite(n)&&n>0))return
+ const ratio=Math.min(box.w,box.h)/Math.max(box.w,box.h)
+ if(ratio>=.95)return
+ const view=surface(40),wide=box.w>box.h
+ view.scale(1/8,1/8)
+ const factor=Math.max(.11,ratio)
+ const scale=(x:number,y:number)=>new DOMMatrix([x,0,0,y,160*(1-x),160*(1-y)])
+ const fit=factor*(1-.055*Math.min(1,(1-ratio)*8))
+ const breadth=Math.min(1,fit*1.12)
+ const foreground=wide?scale(breadth,fit):scale(fit,breadth)
+ const back=Math.min(1,factor*1.11)
+ const background=wide?scale(1,back):scale(back,1)
+ return (path:Path2D,filled:boolean)=>{
+  view.clearRect(0,0,320,320)
+  if(filled)view.fill(path)
+  else view.stroke(path)
+  const mask=view.getImageData(0,0,40,40).data
+  let start=40,end=0,shortStart=40,shortEnd=0,area=0
+  for(let j=0,k=3;j<40;j++)for(let i=0;i<40;i++,k+=4)if(mask[k]){
+   const at=wide?i:j,across=wide?j:i
+   start=Math.min(start,at)
+   end=Math.max(end,at)
+   shortStart=Math.min(shortStart,across)
+   shortEnd=Math.max(shortEnd,across)
+   area++
+  }
+  if(area>=1580)return path
+  const field=(start===0||end===39)&&end-start>=22||shortStart===0&&shortEnd===39
+  const transformed=new Path2D()
+  transformed.addPath(path,field?background:foreground)
+  return transformed
+ }
+}
+
+function lay(ctx:CanvasRenderingContext2D,tmp:CanvasRenderingContext2D,line:string,index:number,s:Print,fit:ReturnType<typeof frame>){
  const [fill,stroke,width,data]=line.split('|')
- const p=new Path2D(data)
+ const shape=new Path2D(data)
+ const p=fit?fit(shape,fill!=='none'):shape
  const tech=s.technique
  const glass=tech==='glass',glaze=tech==='porcelain'||glass,cut=tech==='cutpaper'
  const paint=tech==='gouache',press=tech==='risograph',etch=tech==='engraving'
@@ -81,7 +120,8 @@ function lay(ctx:CanvasRenderingContext2D,tmp:CanvasRenderingContext2D,line:stri
  const bevel=Math.max(2,Math.min(26,Math.round(short*.10)))
  const round=clamp((short-9)/50)
  const field=(w>=size-1||h>=size-1)&&ratio>.18
- const backdrop=glass&&major?ctx.getImageData(x,y,w,h).data:undefined
+ const complex=s.marks.length>16
+ const backdrop=glass&&major&&!field?ctx.getImageData(x,y,w,h).data:undefined
  for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k++){
   const ix=4*((y+j)*size+x+i)
   if(!m[ix+3])continue
@@ -104,15 +144,16 @@ function lay(ctx:CanvasRenderingContext2D,tmp:CanvasRenderingContext2D,line:stri
     const sy=Math.max(0,Math.min(h-1,Math.round(j-ny*bevel*2)))
     const reflect=bell((rim-.77)*15)
     const band=bell((u+.05*v-.21)*28)+.45*bell((u-.075*v-.82)*20)
-    const transmission=(field?.18:.48)*(1-.73*rim)
+    const transmission=(complex?.19:.32)*(1-.73*rim)
     for(let c=0;c<3;c++)m[ix+c]=backdrop[4*(sy*w+sx)+c]*transmission
     gain=(1-transmission)*(1-.41*rim-.26*facing-.28*reflect)
-    tint=round*(.6*edge+.19*band+.22*reflect+.47*sheen+.35*glint+.16*clamp(facing*2))
+    tint=round*(.55*edge+.18*band+.18*reflect+.47*sheen+.35*glint+.13*clamp(facing*2))
    }else{
     gain=1-.3*clamp(facing*1.45+.22)-.11*rim
     tint=round*(.24*clamp(-facing*1.5+.22)+.57*sheen+.32*glint+.2*edge)
    }
-   if(field){gain+=(1-gain)*.2;tint*=.16}
+   if(field){gain+=(1-gain)*.82;tint*=.08}
+   else if(complex){gain+=(1-gain)*.11;tint*=.78}
   }else if(major&&cut&&d){
    const dx=(i?d[k-1]:0)-(i<w-1?d[k+1]:0)
    const dy=(j?d[k-w]:0)-(j<h-1?d[k+w]:0)
@@ -129,9 +170,9 @@ function lay(ctx:CanvasRenderingContext2D,tmp:CanvasRenderingContext2D,line:stri
    const main=Math.sin((j+wave)*.96)
    const cross=Math.sin((i-j*.36+Math.sin(j/40)*5)*.82)
    const ink=clamp((main-.94+shade*.97)*4)+.54*clamp((cross-1.46+shade*.83)*5)
-   gain=1-.31*ink-.47*clamp((2.8-d[k])/2)
-   tint=(1-clamp(ink))*(.25-.14*t)
-   bias=-12*ink
+   gain=1-.23*ink-.4*clamp((2.8-d[k])/2)
+   tint=(1-clamp(ink))*(.17-.1*t)
+   bias=-10*ink
   }else if(press){
    // Shift each pigment screen independently. Ink accumulates in the dot
    // cores and fades to warm paper in the intervening spaces.
@@ -154,12 +195,18 @@ function lay(ctx:CanvasRenderingContext2D,tmp:CanvasRenderingContext2D,line:stri
  tmp.putImageData(layer,0,0,x,y,w,h)
  ctx.save()
  const blit=()=>ctx.drawImage(tmp.canvas,x,y,w,h,x,y,w,h)
+ // Faint full-bleed bands in an engraved sky are printed as translucent
+ // ink. They can tone the paper but should not erase foreground contours.
+ if(etch&&w===size&&h<size*.4&&area<size*size*.095&&y+h<size*.52&&
+    a[0]+a[1]+a[2]>450&&s.marks.filter(v=>v.startsWith(fill+'|')).length>=3){
+  ctx.globalCompositeOperation='darken'
+ }
  if(major&&(cut||glaze||paint)){
   const height=clamp(short/180)
-  ctx.shadowColor=cut?'#1a112955':paint?'#281e3425':'#0b112d44'
+  ctx.shadowColor=cut?'#1a112955':paint?'#281e3425':complex?'#0b112d28':'#0b112d44'
   ctx.shadowOffsetX=height*(cut?6:4)
   ctx.shadowOffsetY=height*(paint?3:cut?11:9)
-  ctx.shadowBlur=height*(cut?13:paint?5:18)
+  ctx.shadowBlur=height*(cut?13:paint?5:complex?6:12)
   if(cut){
    blit()
    ctx.shadowColor='#15071e35'
@@ -209,7 +256,7 @@ function finish(ctx:CanvasRenderingContext2D,tech:Print['technique']){
  ctx.putImageData(frame,0,0)
 }
 
-export function paintPrint(s:Print):string{
+export function paintPrint(s:Print,box?:{w:number;h:number}):string{
  if(!s||!pigments.includes(s.technique)||typeof s.paper!=='string'||typeof s.light!=='string'||
   !hex.test(s.paper)||!hex.test(s.light)||!Array.isArray(s.marks)||!s.marks.length||
   s.marks.length>64||!s.marks.every(validLayerPath))throw Error('print_shape')
@@ -225,7 +272,8 @@ export function paintPrint(s:Print):string{
   ctx.fillRect(0,0,size,size)
  }
  let visible=0
- s.marks.forEach((line,i)=>{if(lay(ctx,tmp,line,i,s))visible++})
+ const fit=frame(box)
+ s.marks.forEach((line,i)=>{if(lay(ctx,tmp,line,i,s,fit))visible++})
  if(!visible)throw Error('print_empty')
  finish(ctx,s.technique)
  const tile=surface(336)

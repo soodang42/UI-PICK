@@ -6,7 +6,7 @@ from typing import Annotated, Literal, get_args
 
 from pydantic import Field, ValidationError, model_validator
 
-from . import designer
+from . import designer, menu_study
 from .visual import profiles
 from .direction import frame_input, positions, PLAN as SPATIAL_PLAN, SPATIAL, render_guide
 from .palette import PALETTE_GUIDE, harmonize
@@ -128,7 +128,7 @@ def check_outline(plan):
         raise ValueError("unsafe")
     if plan.sketches and [s.subject for s in plan.sketches]!=plan.studies:
         raise ValueError("sketch mismatch")
-    if any(s.art and (CODE.search(s.art) or PRIVATE.search(s.art)) for s in plan.sketches or []):
+    if any(line and (CODE.search(line) or PRIVATE.search(line)) for s in plan.sketches or [] for line in (s.art,s.snapshot)):
         raise ValueError("unsafe")
     if plan.studies and len(set(plan.studies)) != len(plan.studies):
         raise ValueError("duplicate study")
@@ -716,6 +716,8 @@ def parse(req, raw):
                     normalized, menu = navigation.plan_navigation(normalized, req.text, req.surface,
                         [tab.model_dump() for tab in plan.tabs or []])
                     plan.tabs = [Tab.model_validate(tab) for tab in menu]
+                    if canvas.planning(req):
+                        menu_study.refine(req,plan)
                 plan.screens = [TaskPage.model_validate(s) for s in normalized]
                 check_outline(plan)
             plan.name = _project_name(req.text, plan.name)

@@ -51,6 +51,28 @@ try{
    out.push({technique,ms,bytes:result.length})
   }
   if(unique.size!==techniques.length)throw Error('materials collapsed')
+  for(const wide of [true,false]){
+   const params={...print,technique:'flat',marks:[
+    '#0050cc|none|0|M0 170H320V320H0Z',
+    '#ff1010|none|0|M10 10H310V310H10Z'
+   ]}
+   const shape=wide?{w:300,h:150}:{w:150,h:300}
+   const img=new Image()
+   img.src=window.paintPrint(params,shape)
+   await img.decode()
+   const canvas=document.createElement('canvas')
+   canvas.width=canvas.height=336
+   const c=canvas.getContext('2d')
+   c.drawImage(img,0,0)
+   const red=(a,b)=>c.getImageData(wide?a:b,wide?b:a,1,1).data[1]<45
+   // The central band of the tile is visible after cover. A closely framed
+   // object should fit into that band, without occupying every edge.
+   if(!red(168,168)||red(168,86)||red(168,250)||red(65,168))throw Error('bad cover framing')
+   const frame=document.createElement('figure')
+   Object.assign(img.style,{width:shape.w+'px',height:shape.h+'px',objectFit:'cover'})
+   frame.append(img)
+   document.body.append(frame)
+  }
   for(const bad of [{paper:'url(example)'},{technique:'drop'},{marks:[]},{marks:['none|none|0|M0 0']},
     {marks:['#000000|none|0|M-15000 45L150 160']},{marks:Array(65).fill(print.marks[0])}]){
    let rejected=false

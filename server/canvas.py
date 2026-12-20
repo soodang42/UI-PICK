@@ -11,7 +11,7 @@ import re
 
 from .contracts import _object, Invalid, CODE, PRIVATE, Strict
 from .canvas_media import apply_photo, photo_hint, art_inventory, project_key
-from . import home_craft, visual_brief, figure_study, ink_study
+from . import home_craft, visual_brief, figure_study, ink_study, print_proof, viewport
 from .navigation import ICONS, NAV_HINT
 from .home_plan import HOME_PLAN_HINT
 
@@ -42,6 +42,7 @@ def drawing(req):
 class Sketch(Strict):
     # Numeric art direction designed jointly by the model for this exact project.
     subject: str = Field(min_length=1,max_length=420)
+    snapshot: str | None = Field(default=None,min_length=1,max_length=290)
     art: str | None = Field(default=None,min_length=1,max_length=180)
     focus: list[int] = Field(min_length=4,max_length=4)
     typeBox: list[int] = Field(min_length=3,max_length=3)
@@ -94,9 +95,10 @@ def enum_int():
 def plan_prompt(req, subjects=False):
     shape=_object(name=TEXT, screens={"type":"array","minItems":1,"items":_object(name=TEXT,goal=TEXT)},
                   bindings=TEXT,tabs=array(_object(label=TEXT,target=TEXT,icon=enum(ICONS)),0,5),
-                  sketches=array(_object(subject=TEXT,art=TEXT,focus=array(INT,4,4),typeBox=array(INT,3,3),bar=array(INT,7,7),display=array(enum_int(),1,5)),9,9))
+                  sketches=array(_object(subject=TEXT,snapshot=TEXT,art=TEXT,focus=array(INT,4,4),typeBox=array(INT,3,3),bar=array(INT,7,7),display=array(enum_int(),1,5)),9,9))
     prompt=STRATEGY+HOME_PLAN_HINT+NAV_HINT+visual_brief.DIRECTION+art_inventory(req)+home_craft.principles()
     prompt += """
+sketches별로 snapshot에 재방문 시 바로 보이는 지금의 내용과 수치를 80자 안에 기획한다. 서비스의 실제 세계에 존재하는 대상 이름, 그 대상의 상황, 바뀐 정보와 다음 행동을 보여줘라. 개인정보, 실제 인물이나 연락처 금지. 홈 화면 과업은 어떤 시안에서도 즉시 시작할 수 있지만 관점과 사용 시점, 정보 간 관계, 행동을 유도하는 방식이 서로 달라야 한다. 비어 있는 첫 방문 화면이나 대문, 안내 페이지를 9개 보여주지 마라. 첫째로 누를 버튼도 습관적으로 같은 자리에 두지 않는다. 크고 인상적인 한 순간, 정보 밀도가 높은 한눈 보기, 상호작용이 곧 이미지인 화면 등 서로 다른 발상을 하되 특정 구조를 순서에 배정하지 않는다. 색의 온도, 명암의 극성, 글자 비례도 발상에 맞게 변주한다.
 art에는 그림 모델이 다른 정보 없이 읽을 각 안의 독립적인 작품 설명을 55자 이내로 쓴다. 그림이 불필요한 안에서는 art에 none을 쓴다. 정보 위주의 앱도 기능을 더 잘 표현할 수 있다면 그림을 활용한다. 분야를 알 수 있는 구체적인 피사체와 사건, 공간 배경, 계절감 또는 조명, 제작 기법과 색을 명시한다. 화면·메뉴·버튼·문구·수치나 일반적 레이아웃 설명 금지. 실제 사람, 캐릭터 이름, 상표명 금지. 같은 물건의 색만 바꾼 9장이 되면 안 된다. 시점과 크기, 재료와 서사가 각기 다른, 매거진 화보에서 아트 포스터까지 다채로운 9개의 작품을 기획한다. 사용자 취향과 금지사항이 우선이다.
 """
     if subjects:
@@ -138,6 +140,15 @@ def printed(req):
         return False
     s=sketch(req)
     return bool(s.art and s.art.lower()!="none" and not re.search(r"\b(?:sea|sport|daily)[0-9]+\b",s.subject))
+
+
+def available_media(req):
+    if re.search(r"판화|유리|리소|수채|과슈|단색|종이|플랫|평면|입체|3D|자기|flat|glass|gouache|porcelain",req.text,re.I):
+        return TECHNIQUES
+    prior=" ".join(req.avoid)
+    count={k:len(re.findall(r"@art[1-9] "+k+r"\b",prior)) for k in TECHNIQUES}
+    options=[k for k,n in count.items() if n<2]
+    return options or TECHNIQUES
 
 
 def press_brief(req):
@@ -202,10 +213,22 @@ def prompt(req):
 직접 그림을 설계할 때는 이 앱에서만 만나는 사물이나 환경을 실제처럼 보이는 한 컷으로 표현하라. 종이 인쇄, 광택 재질의 제품 렌더, 풍부한 일러스트 등 어울리는 기법과 각도를 골라 한 레이어 안에 14~32개의 정교한 면과 디테일을 겹쳐라. 옅은 선 몇 개, 반복 사각형, 단순 동심원이나 도식으로 피사체를 대신하지 않는다. 수치 중심 화면이라면 억지로 그림을 넣을 필요 없이 대담하고 의미 있는 타이포그래피와 정밀한 데이터 시각화에 집중한다.
 이 한 장을 다시 검수한다. 화면을 잘라 보아도 어떻게 쓰는지 알 수 있어야 한다. 앱 제목과 같은 크기의 밋밋한 글줄들을 위에서부터 쌓지 않는다. 짧은 말 하나나 숫자 하나를 훨씬 크게 잡거나, 이미지 안에 큰 글귀와 동작을 얹는다. 화면에 실제 조작 가능한 주인공이 있고 보조 정보는 이에 종속된다. 이미 메뉴에 있는 일반 기능 목록을 중복하지 말 것. 바탕색 전체를 칠하는 레이어는 불필요하다. 마지막 핵심 버튼의 아래쪽은 y≤520, 부가 내용은 스크롤이 가능하다. 빈 타일, 단색 사각형을 임시 그림 자리에 놓지 않는다.
 """
+    if draft and draft.snapshot:
+        data["currentState"]=draft.snapshot
+        if not re.search(r"최소한|단순하게|간단히|미니멀|버튼만|빈 화면|요소.{0,5}개|하나만|minimal|one button",req.text,re.I):
+            layers = figure_study.profiles(req.text,req.outline.sketches[:index+1])[-1]
+            minimum=max(8,min(16,6+layers[0]+layers[1]+layers[5]))
+            if req.repair:
+                minimum=min(8,minimum)
+            schema["properties"]["layers"]["minItems"]=minimum
+            data["targetElements"]=minimum
+        note += """
+화면은 currentState의 실제 사용 중인 상태다. 이 시안에서 누가 무엇을 어느 단계까지 했는지 읽는 즉시 다음 일을 할 수 있게 한다. '시작해요', '해 볼까요?', '홈' 같은 빈 인사말보다 구체적인 대상 이름과 의미 있는 진행 상태, 날짜, 단위를 보여라. 제목·그림·긴 버튼 하나만 세로로 쌓고 끝내지 마라. 촘촘한 영역과 크게 비운 영역의 차이를 만들어라. 맨 위 고정 제목, 하단 전체 폭 버튼을 습관적으로 만들지 말 것. 완성도 있는 작은 디테일로 정보 그룹과 조작을 통합해라. targetElements는 그림을 제외한 정보·동작 레이어 수의 하한이다. 같은 내용을 반복하거나 배경·분리선으로 숫자를 채우지 말고 실제 기능과 알아보기 쉬운 도구를 설계하라. 주요 동작을 포함한 첫 구역은 360×520 안에 완결한다.
+"""
     if printed(req):
         data["artwork"]=draft.art
         schema["properties"]["print"]=_object(box=array(INT,4,4),radius=INT,
-            paper=TEXT,light=TEXT,technique=enum(TECHNIQUES),shade=array(INT,2,2),
+            paper=TEXT,light=TEXT,technique=enum(available_media(req)),shade=array(INT,2,2),
             to=enum(["",*routes]),marks=array(TEXT,6,46))
         schema["required"].append("print")
         instruction=press_brief(req)+ink_study.guidance(req)
@@ -483,7 +506,8 @@ def compile_scene(req, value):
         reachable=actions|{t.target for t in req.outline.tabs or [] if t.target in routes}
         ensure((actions or not routes) and len(reachable)>=min(2,len(routes)),"target")
         refine_controls(blocks)
-        directed=home_craft.direct(blocks)
+        blocks=print_proof.protect(blocks)
+        directed=viewport.fit(home_craft.direct(blocks))
         try:
             audit(directed,bg)
             blocks=directed
