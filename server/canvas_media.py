@@ -14,17 +14,36 @@ MARK = re.compile(r"@([a-z]{2,12}[0-9]{1,3})(?::([0-9]{1,3}):([0-9]{1,3}))?$")
 PLAIN = re.compile(r"사진\s*(?:금지|없이|빼|쓰지|제외)|일러스트만|no photos?", re.I)
 
 
-def photo_hint(req):
+def art_inventory(req):
     if PLAIN.search(req.text):
         return ""
     return f"""
-사용 가능한 실사 소재가 있다. {INDEX}.
+사용 가능한 사진 목록. {INDEX}.
+주제에 정확히 맞는 사진이 있다면 일부 안은 촬영 장면, 기록, 표지 등을 시각 중심으로 과감히 설계하고 subject에 고른 소재명과 식별자를 괄호 안에 명시한다. 같은 사진은 한 번만. 다른 안은 활자와 자체 제작 그래픽, 조작 도구를 중심에 둔다. 주제와 관련된 사진이 없으면 소재를 억지로 쓰지 않는다. 그때는 실루엣, 재질, 빛의 방향과 공간 깊이가 분명한 자체 일러스트나 데이터 시각화, 특수 조작부를 설계한다.
+"""
+
+
+def photo_hint(req):
+    if PLAIN.search(req.text):
+        return ""
+    used=set(re.findall(r"@([a-z]+[0-9]+)", " ".join(req.avoid)))
+    index=", ".join(f"{key}={name}" for group,names in PLATES.items() for i,name in enumerate(names,1)
+                    if (key:=f"{group}{i}") not in used)
+    return f"""
+사용 가능한 실사 소재가 있다. {index}. 의뢰에서 이 목록의 사진 ID가 지정되면 해당 사진 레이어를 포함한다.
 의뢰와 일치하는 피사체가 있다면 그것을 묘사할 때 손그림보다 이 사진을 우선 사용한다. 연관 없는 소재, 단순 장식은 넣지 않는다. 정보나 실제 도구가 핵심이면 도구를 직접 그려라. 정사각형 사진은 중앙 기준 잘림. 한 장은 size=0, icon="", paths=[]인 레이어, label은 '소재명@아이디:상단검정농도:하단검정농도'로 작성한다. 숫자는 0~100. 글을 겹치지 않으면 0:0, 사진 아래쪽에 흰 글씨를 얹으면 0:82, fill에는 글자 뒤의 예상 바탕색을 쓴다. 글과 조작은 별도 레이어. 사진을 반복하지 말고 쓰임에 맞게 크롭과 시점을 달리하라.
 """
 
 
 def apply_photo(plane, label, req):
     marker=MARK.search(label)
+    if not marker and "@" in label:
+        # Handle a reversed ID and caption in an otherwise complete plate.
+        key,caption=label.split("@",1)
+        if key in AVAILABLE:
+            name,sep,tail=caption.partition(":")
+            label=f"{name}@{key}{sep}{tail}"
+            marker=MARK.search(label)
     if not marker:
         return label
     name=label[:marker.start()].strip() or "사진"
@@ -36,4 +55,4 @@ def apply_photo(plane, label, req):
     plane.update(photo=key, shade=shade)
     if plane["fill"]=="none":
         plane["fill"]="#17222f" if max(shade)>=40 else "#d6dce2"
-    return name
+    return PLATES[re.match("[a-z]+",key)[0]][int(re.search("[0-9]+",key)[0])-1] if name in AVAILABLE else name

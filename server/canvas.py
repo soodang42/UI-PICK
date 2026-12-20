@@ -10,7 +10,8 @@ from pydantic import Field
 import re
 
 from .contracts import _object, Invalid, CODE, PRIVATE, Strict
-from .canvas_media import apply_photo, photo_hint
+from .canvas_media import apply_photo, photo_hint, art_inventory
+from . import home_craft, visual_brief
 from .navigation import ICONS, NAV_HINT
 from .home_plan import HOME_PLAN_HINT
 
@@ -93,13 +94,13 @@ def plan_prompt(req, subjects=False):
     shape=_object(name=TEXT, screens={"type":"array","minItems":1,"items":_object(name=TEXT,goal=TEXT)},
                   bindings=TEXT,tabs=array(_object(label=TEXT,target=TEXT,icon=enum(ICONS)),0,5),
                   sketches=array(_object(subject=TEXT,focus=array(INT,4,4),typeBox=array(INT,3,3),bar=array(INT,7,7),display=array(enum_int(),1,5)),9,9))
-    prompt=STRATEGY+HOME_PLAN_HINT+NAV_HINT
+    prompt=STRATEGY+HOME_PLAN_HINT+NAV_HINT+visual_brief.DIRECTION+art_inventory(req)+home_craft.principles()
     if subjects:
         from .preview_data import PLAN_HINT
         prompt+=PLAN_HINT
         shape["properties"]["subjects"]=array(_object(name=TEXT,detail=TEXT),3,3)
         shape["required"].append("subjects")
-    data = dict(brief=req.text, surface=req.surface, preferences=req.tasteHints, quality=art_review(req))
+    data = dict(brief=req.text, surface=req.surface, preferences=req.tasteHints, quality=art_review(req),studio=visual_brief.study(req))
     return prompt,json.dumps(data, ensure_ascii=False, separators=(',',':')),shape
 
 
@@ -141,6 +142,10 @@ def prompt(req):
             glyphs=array(TEXT,len(data["tabs"]),len(data["tabs"]))))
     draft=sketch(req)
     data["quality"] = art_review(req,focus if index<len(ideas) else "")
+    if index is not None:
+        directions=visual_brief.study(req)
+        if index<len(directions):
+            data["studio"]=directions[index]
     note = ""
     if draft:
         data.pop("brand",None)
@@ -159,6 +164,9 @@ def prompt(req):
             "missing_layout": "글줄의 위아래 경계와 한글 폭을 계산한다. 한 줄당 한 의미만, 짧은 문구로 쓰고 겹친 요소는 분리한다. 복잡한 장식은 생략한다.",
             "target": "이동할 수 있는 경로만 골라 본문에 서로 다른 목적지 두 곳으로 가는 명확한 동작을 둔다. 목적지가 더 적다면 있는 만큼 쓴다.",
         }.get(req.problem, "출력 규격과 색상 표기, 그림의 각 경로와 좌표, 메뉴 개수를 다시 확인한다.")
+    note += visual_brief.DIRECTION + home_craft.principles() + """
+이 한 장을 다시 검수한다. 화면을 잘라 보아도 어떻게 쓰는지 알 수 있어야 한다. 앱 제목과 같은 크기의 밋밋한 글줄들을 위에서부터 쌓지 않는다. 짧은 말 하나나 숫자 하나를 훨씬 크게 잡거나, 이미지 안에 큰 글귀와 동작을 얹는다. 화면에 실제 조작 가능한 주인공이 있고 보조 정보는 이에 종속된다. 이미 메뉴에 있는 일반 기능 목록을 중복하지 말 것. 바탕색 전체를 칠하는 레이어는 불필요하다. 마지막 핵심 버튼의 아래쪽은 y≤520, 부가 내용은 스크롤이 가능하다. 빈 타일, 단색 사각형을 임시 그림 자리에 놓지 않는다.
+"""
     return ART_DIRECTOR+note+photo_hint(req),json.dumps(data,ensure_ascii=False,separators=(',',':')),schema
 
 
@@ -407,9 +415,20 @@ def compile_scene(req, value):
         blocks=[layer(row,routes) for row in value["layers"]]
         for b in blocks:
             b["label"]=apply_photo(b["plane"],b["label"],req)
-        ensure(len({b["items"][0] for b in blocks if b["items"]})>=min(2,len(routes)),"target")
+        # A genuine main action and another reachable tab are sufficient. Do
+        # not force a redundant second CTA into a dedicated single-task home.
+        actions={b["items"][0] for b in blocks if b["items"]}
+        reachable=actions|{t.target for t in req.outline.tabs or [] if t.target in routes}
+        ensure((actions or not routes) and len(reachable)>=min(2,len(routes)),"target")
         refine_controls(blocks)
-        audit(blocks,bg)
+        directed=home_craft.direct(blocks)
+        try:
+            audit(directed,bg)
+            blocks=directed
+        except Invalid:
+            if directed is blocks:
+                raise
+            audit(blocks,bg)
         height=max(bounded(value["height"],360,1800),max(b["plane"]["y"]+b["plane"]["h"] for b in blocks))
         nav=ribbon(value["menu"],req.outline.tabs or [],bg)
         align_ribbon(nav,sketch(req))

@@ -30,7 +30,7 @@ function embedding(variant:Variant){
   const x=p.x/360,y=p.y/560,r=(p.x+p.w)/360,b=Math.min(1,(p.y+p.h)/560)
   const w=r-x,h=b-y
   if(w<.02||h<.01||w*h>.90)continue
-  const role=p.paths.length?0:block.kind==='button'?1:p.size>0?2:p.icon?3:-1
+  const role=p.photo||p.paths.length?0:block.kind==='button'?1:p.size>0?2:p.icon?3:-1
   if(role<0)continue
   const key=[role,p.x,p.y,p.w,p.h].join(',')
   if(seen.has(key))continue

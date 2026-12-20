@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "fields": [
+    "body",
+    "small_share",
+    "head_weight",
+    "body_weight",
+    "edge",
+    "edge_spread",
+    "density",
+    "vertical_gap",
+    "action_height",
+    "action_type"
+  ],
+  "examples": 36,
+  "supervision": "art_direction_proxy",
+  "l2": 0.35,
+  "holdout": [
+    {
+      "held_out_group": 0,
+      "held_out_screens": 18,
+      "wins": 76,
+      "ties": 0,
+      "comparisons": 81
+    },
+    {
+      "held_out_group": 1,
+      "held_out_screens": 18,
+      "wins": 67,
+      "ties": 0,
+      "comparisons": 81
+    }
+  ],
+  "weights": [
+    0.47019467,
+    -0.36449865,
+    -0.38858041,
+    -0.03760871,
+    -0.0382939,
+    0.05097832,
+    -0.15238309,
+    -0.10374415,
+    -0.01221076,
+    -0.01575007
+  ],
+  "center": [
+    14.54166667,
+    0.24047222,
+    833.88888889,
+    685.13888889,
+    20.93055556,
+    1.56944444,
+    12.276525,
+    21.56041667,
+    32.86111111,
+    10.25
+  ],
+  "scale": [
+    1.23813816,
+    0.22891448,
+    66.64698784,
+    60,
+    3,
+    2,
+    5.52198192,
+    11.97983168,
+    27.60450122,
+    8.37116413
+  ],
+  "targets": {
+    "body": 15,
+    "head_weight": 812,
+    "body_weight": 680,
+    "edge": 21,
+    "density": 9,
+    "vertical_gap": 16,
+    "action_height": 57,
+    "action_type": 18
+  },
+  "keep_above": 0.90190699
+}
