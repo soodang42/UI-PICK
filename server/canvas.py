@@ -10,6 +10,7 @@ from pydantic import Field
 import re
 
 from .contracts import _object, Invalid, CODE, PRIVATE, Strict
+from . import scene_relation
 from .canvas_media import apply_photo, photo_hint, art_inventory, project_key
 from . import home_craft, visual_brief, figure_study, ink_study, print_proof, viewport
 from .navigation import ICONS, NAV_HINT
@@ -187,10 +188,19 @@ def prompt(req):
         data["artwork"]={"scene":draft.art or draft.subject,"dominantColors":req.projectPalette}
     if draft:
         data.pop("brand",None)
-        data["focalBounds"]=draft.focus
-        data["displayType"]=draft.typeBox
-        x,y,w,h=draft.focus
-        fy=draft.typeBox[1]
+        relation=scene_relation.advice(req,index)
+        if relation:
+            x,y,w,h,tx,fy,tw,ax,ay,aw=relation
+            data["focalBounds"]=[x,y,w,h]
+            data["displayType"]=[tx,fy,draft.typeBox[2]]
+            data["interaction"]=[ax,ay,aw,52]
+            data["headlineWidth"]=tw
+            note+=scene_relation.GUIDE
+        else:
+            data["focalBounds"]=draft.focus
+            data["displayType"]=draft.typeBox
+            x,y,w,h=draft.focus
+            fy=draft.typeBox[1]
         data["artDirection"]={
             "dominantType":f"가장 큰 글자나 숫자의 첫 줄을 y={fy} 부근에 배치. " +
                 ("주인공보다 먼저 읽힌다." if fy<y else "주인공 뒤에 읽힌다." if fy>=y+h else "주인공과 같은 높이에서 읽히게 한쪽을 비워 여백 또는 그림에 직접 얹는다."),
@@ -234,7 +244,7 @@ def prompt(req):
         instruction=press_brief(req)+ink_study.guidance(req)
     else:
         instruction=photo_hint(req)
-    return ART_DIRECTOR+note+instruction+figure_study.guidance(req),json.dumps(data,ensure_ascii=False,separators=(',',':')),schema
+    return ART_DIRECTOR+note+instruction+figure_study.guidance(req,has_interaction="interaction" in data),json.dumps(data,ensure_ascii=False,separators=(',',':')),schema
 
 
 def destinations(req):

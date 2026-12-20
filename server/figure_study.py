@@ -50,7 +50,7 @@ def profiles(brief, sketches):
     return result
 
 
-def guidance(req):
+def guidance(req, *, has_interaction=False):
     index = req.galleryIndex if req.galleryIndex is not None else req.direction
     sketches = req.outline.sketches if req.outline else None
     if not sketches or index is None or not 0 <= index < len(sketches):
@@ -60,6 +60,8 @@ def guidance(req):
     action = ("주요 동작은 첫 장면의 대상 자체와 결합해 누를 곳을 명확히 한다. 하단 긴 단추는 생략한다."
               if button < 90 else
               f"주요 동작은 폭 {round(button/8)*8} 안팎으로 두고 보조 동작과 형태와 강약을 달리한다.")
+    if has_interaction:
+        action = "주요 동작의 위치와 길이는 interaction을 따른다."
     figure = (f"주인공 여백에 짧은 정보나 기호 약 {layers}개를 얹는다. 피사체는 가리지 말고 명암을 보강한다."
               if layers else "주인공에 별도 장식을 얹지 말고 가장자리를 따라 기능과 정보를 배치한다.")
     rows = (f"관련 정보끼리 좌우에 나란히 읽는 줄을 약 {pairs}개 만든다."
