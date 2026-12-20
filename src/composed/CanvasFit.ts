@@ -3,14 +3,14 @@ import type {El} from '../types'
 import {drawingOrigin,paintOrder,type Plane} from './CanvasModel'
 
 // Keep the original editable data and stacking order intact.
-type Row={p:Plane;id:string;target?:string;left:number;right:number;cy:number;space:number;custom:boolean;chart?:boolean}
+type Row={p:Plane;id:string;target?:string;left:number;right:number;cy:number;space:number;custom:boolean;chart?:boolean;textUnits?:number}
 const rowFor=(e:El):Row[]=>{
  const p=e.block?.plane
  if(!p)return []
  const text=Array.from(e.label).reduce((sum,c)=>sum+(/\s/.test(c)?.25:/[A-Za-z0-9]/.test(c)?.59:/[\x00-\x7f]/.test(c)?.35:.94),0)
  const w=Math.min(p.w,(text+(p.icon?1.6:0))*p.size)
  const left=p.x+(p.w-w)*(p.align==='l'?0:p.align==='r'?1:.5)
- return [{p,id:e.id,target:e.block?.items[0],left,right:left+w,cy:p.y+p.h/2,space:Math.max(0,(p.h-1.16*p.size)/2),
+ return [{p,id:e.id,target:e.block?.items[0],left,right:left+w,textUnits:text,cy:p.y+p.h/2,space:Math.max(0,(p.h-1.16*p.size)/2),
   custom:!!(e.style?.x||e.style?.y||e.style?.boxH||e.style?.scale||e.style?.width||e.style?.size||e.style?.pad)}]
 }
 
@@ -259,7 +259,15 @@ function guidePhotos(rows:Row[],elements:(El|undefined)[],hints:Map<string,CSSPr
    const color=style?.['--layer-ink']||q.color
    const brightness=light(rgb(color))
    if(brightness<.4)continue
-   boxes.push([pct((box.l-p.x)/p.w),pct((box.t-p.y)/p.h),pct((box.r-p.x)/p.w),pct((box.b-p.y)/p.h),q.size,pct(brightness)])
+   const guide=[pct((box.l-p.x)/p.w),pct((box.t-p.y)/p.h),pct((box.r-p.x)/p.w),pct((box.b-p.y)/p.h),q.size,pct(brightness)]
+   // Only pass numeric fit estimates. Edited, clipped or icon-bearing copy
+   // retains the original calibration. No label is embedded in CSS.
+   if(el&&row.textUnits&&!q.icon&&!el.style?.font&&!el.style?.weight&&el.style?.tracking===undefined&&
+      !Object.values(el.locks||{}).some(Boolean)&&!el.label.includes('\n')&&
+      q.w>0&&p.h>0&&box.l>=p.x&&box.t>=p.y&&box.r<=p.x+p.w&&box.b<=p.y+p.h){
+    guide.push(Math.round(row.textUnits*q.size*100/q.w)/100,Math.round(Math.max(0,q.h-q.size*1.08)*50/p.h))
+   }
+   boxes.push(guide)
    hints.set(row.id,{...style,'--layer-halo':'0 1px 3px #06091070'} as CSSProperties)
   }
   if(boxes.length)hints.set(id,{'--photo-guides':boxes.map(a=>a.join(' ')).join(',')} as CSSProperties)

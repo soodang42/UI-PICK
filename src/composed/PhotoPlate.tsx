@@ -1,7 +1,7 @@
 import {photoId} from './CanvasModel'
 import {useLayoutEffect,useRef} from 'react'
 import {artId,validArtwork} from './ProjectArt'
-import {photoOpacity} from './photoShade'
+import {fitPhotoInk} from './photoShade'
 import './Photo.css'
 
 // Read just a small downsample of a validated local image, in the same
@@ -20,12 +20,12 @@ function localShade(img:HTMLImageElement,node:HTMLSpanElement,guides:string){
  const pixels=mask.data
  const alpha=new Float32Array(w*h)
  for(const line of guides.split(',')){
-  const [l,t,r,b,size,brightness]=line.split(' ').map(Number)
+  const [l,t,r,b,size,brightness,ratio,spare]=line.trim().split(/\s+/).map(Number)
   if(![l,t,r,b].every(n=>Number.isInteger(n)&&n>=0&&n<=100)||l>=r||t>=b)continue
-  const opacity=photoOpacity(pixels,l,t,r,b,size,brightness/100)
+  const {opacity,radius}=fitPhotoInk(pixels,l,t,r,b,size,brightness/100,ratio,spare)
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
    const dx=Math.max(0,l-x,x-r)/31,dy=Math.max(0,t-y,y-b)/25
-   const k=Math.min(1,Math.sqrt(dx*dx+dy*dy))
+   const k=Math.min(1,Math.sqrt(dx*dx+dy*dy)/radius)
    alpha[y*w+x]=Math.max(alpha[y*w+x],opacity*(1-k*k*(3-2*k)))
   }
  }
