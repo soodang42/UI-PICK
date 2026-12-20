@@ -54,6 +54,33 @@ class LongBriefTests(unittest.TestCase):
             self.assertNotIn("탭",data["visualProfiles"][0])
             self.assertFalse(OMIT_EXTRA.get())
 
+    def test_render_of_planned_home_drops_soft_cues_before_user_text(self):
+        from server.tests.test_scene_relation import brief as home_request, drawings
+        from server.atelier import OMIT_EXTRA
+        from server.service import payload, COMPOSE_MAX_IN
+        from server.canvas import drawing
+        for model in (OPENAI, GEMINI):
+            self.model=model
+            self.sent.clear()
+            req=home_request(galleryIndex=2)
+            req.outline.sketches=drawings()
+            req.outline.studies=[s.subject for s in req.outline.sketches]
+            self.assertTrue(drawing(req))
+            self.assertFalse(req.freeCanvas)
+            req.text="기록 마지막 조건"
+            size=lambda: len(json.dumps(payload(req,model),ensure_ascii=False).encode())+2048
+            extra=(COMPOSE_MAX_IN-size())//3+18
+            req.text="기록 "+"가"*extra+"마지막 조건"
+            self.assertGreater(size(), COMPOSE_MAX_IN)
+            result=self.browser.post("/api/compose",json=req.model_dump())
+            self.assertEqual(result.json()["error"],"rate_limit")
+            self.assertEqual(len(self.sent),1)
+            body=self.sent[0]
+            data=json.loads(body["input"] if model==OPENAI else body["contents"][0]["parts"][0]["text"])
+            self.assertEqual(data["brief"],req.text)
+            self.assertNotIn("동작",data["visualProfile"])
+            self.assertFalse(OMIT_EXTRA.get())
+
     def test_complete_multiline_request_goes_to_each_provider(self):
         text = "소성 온도를 비교해요.\n" * 510 + "마지막 조건은 무광 유약 분류"
         self.assertGreater(len(text), 6000)

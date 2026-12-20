@@ -202,7 +202,8 @@ class Service:
             # UTF-8 bytes plus headroom for server-side wrapping and schema instructions.
             upper = len(json.dumps(data, ensure_ascii=False).encode()) + 2048
             limit = _output_limit(req)
-        if isinstance(req, composition.Compose) and req.freeCanvas and upper > COMPOSE_MAX_IN:
+        if (isinstance(req, composition.Compose) and upper > COMPOSE_MAX_IN and
+                (req.freeCanvas or composition.canvas.drawing(req))):
             # Drop optional statistical suggestions before using any of the
             # user's input or output allowance. No additional API call.
             from .atelier import OMIT_EXTRA

@@ -8,8 +8,10 @@ import math
 from pathlib import Path
 import random
 import re
+from itertools import combinations
+from statistics import median
 
-from . import scene_rank
+from . import scene_rank, placement_signals
 
 MODEL=json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf8'))
 FIXED=re.compile(r"같은\s*(구도|배치|레이아웃)|(?:제목|버튼|그림|사진|이미지|상단|중앙|하단).{0,12}"
@@ -67,7 +69,7 @@ def _signature(r):
             1.2*inside(ax+aw/2,ay+26),int(ay<ty),int(ty+20<y))
 
 
-def propose(brief,sketches):
+def propose(brief,sketches,*,offers=None):
     result=[]
     signatures=[]
     for s in sketches:
@@ -92,24 +94,111 @@ def propose(brief,sketches):
         shortlist=sorted(((merit(row),row) for row in candidates),
                          key=lambda pair:pair[0][0],reverse=True)[:8]
         font=_bound(s.typeBox[2],24,62)
-        # The learned model cannot trade away the original winner's
-        # minimum distance to any already selected suggestion.
+        # Keep the previous distance floor for the baseline. The neural
+        # alternatives are compared at every displayed gallery size below.
         floor=shortlist[0][0][1]
-        eligible=(item for item in shortlist if item[0][1]>=floor)
-        best=max(eligible,key=lambda pair:pair[0][0]+.35*scene_rank.compatibility(pair[1],font))[1]
+        scores=[(value[0]+.35*scene_rank.compatibility(row,font),row)
+                for value,row in shortlist]
+        legacy=max((pair for pair,(value,_) in zip(scores,shortlist) if value[1]>=floor),
+                   key=lambda candidate:candidate[0])
+        best=legacy[1]
+        if offers is not None:
+            offers.append(placement_signals.alternatives(s,scores,legacy))
         result.append(best)
         signatures.append(_signature(best))
     return result
 
 
+def with_art(s):
+    return bool(s.art and s.art.strip().lower() not in ("","none","없음"))
+
+
+def spread(sketches,rows):
+    """Protect variation even if only the first few proposals are used."""
+    points=[]
+    counts=[]
+    for idx,(sketch,row) in enumerate(zip(sketches,rows,strict=True),1):
+        if with_art(sketch):
+            points.append(_signature(row))
+        if len(points)>1 and (idx%3==0 or idx==len(rows)):
+            distances=[math.dist(a,b) for a,b in combinations(points,2)]
+            counts.extend((min(distances),median(distances),len(set(points))))
+    return counts
+
+
+def calibrated(brief,sketches):
+    # Reproduce the entire deterministic shortlist from the same plan.
+    # No requests for unrendered screens, no saved examples.
+    offers=[]
+    original=propose(brief,sketches,offers=offers)
+    if not original:
+        return []
+    floor=spread(sketches,original)
+    # A good proposal can bring the next two sketches closer together.
+    # Evaluate short combinations at every user-visible gallery length.
+    paths=[(0.,[])]
+    for n,options in enumerate(offers,1):
+        variants=[(0.,original[n-1])]
+        if with_art(sketches[n-1]):
+            variants.extend(options)
+        expanded=[]
+        for gain,rows in paths:
+            for extra,value in variants:
+                candidate=rows+[value]
+                if n%3==0 or n==len(sketches):
+                    actual=spread(sketches[:n],candidate)
+                    if any(v<lo for v,lo in zip(actual,floor)):
+                        continue
+                expanded.append((gain+extra,candidate))
+        paths=sorted(expanded,reverse=True)[:16]
+        if not any(gain==0. for gain,_ in paths):
+            paths.append((0.,original[:n]))
+    return paths[0][1]
+
+
 def advice(req,index):
     sketches=req.outline.sketches
     if (not sketches or index is None or not 0<=index<len(sketches) or
-            not sketches[index].art or sketches[index].art.strip().lower()=='none'
+            not with_art(sketches[index])
             or FIXED.search(req.text)):
         return None
-    rows=propose(req.text,sketches[:index+1])
-    return rows[-1] if rows else None
+    rows=calibrated(req.text,sketches)
+    if not rows:
+        earlier=propose(req.text,sketches[:index+1])
+        return earlier[-1] if earlier else None
+    return rows[index]
+
+
+def interaction(relation,font,profile):
+    """Resolve learned geometry and button treatment to a single suggestion.
+
+    The relation model was evaluated at a fixed nominal height. Keep its
+    original center when using the learned height. If that enlargement would
+    crowd the headline or exceed the content limits, preserve the evaluated
+    geometry. The incoming profile belongs to this request only.
+    """
+    _,_,_,_,tx,ty,tw,x,y,w=relation
+    height=52
+    if not profile or "동작" not in profile or "동작폭" not in profile:
+        return [x,y,w,height]
+    style=list(profile["동작"])
+    learned=style[1]
+    top=y+round((height-learned)/2)
+    crowded=(min(x+w,tx+tw)>max(x,tx) and ty+_bound(font,24,62)+12>top and top+learned+12>ty)
+    if 10<=top and top+learned<=522 and not crowded:
+        height=learned
+        y=top
+    profile["동작폭"]=w
+    style[1]=height
+    # Use the learned horizontal placement to describe the same button in
+    # both prompt fields. No additional layout or control is created here.
+    center=x+w/2-180
+    style[3]=("넓게" if w>=260 else "가운데" if abs(center)<=18
+              else "왼쪽" if center<0 else "오른쪽")
+    profile["동작"]=style
+    if "동작모서리" in profile:
+        profile["동작모서리"]=min(profile["동작모서리"],height//2)
+    return [x,y,w,height]
 
 
 GUIDE="""

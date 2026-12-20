@@ -220,10 +220,10 @@ def prompt(req):
         data.pop("brand",None)
         relation=scene_relation.advice(req,index)
         if relation:
-            x,y,w,h,tx,fy,tw,ax,ay,aw=relation
+            x,y,w,h,tx,fy,tw,*_=relation
             data["focalBounds"]=[x,y,w,h]
             data["displayType"]=[tx,fy,draft.typeBox[2]]
-            data["interaction"]=[ax,ay,aw,52]
+            data["interaction"]=scene_relation.interaction(relation,draft.typeBox[2],data.get("visualProfile"))
             data["headlineWidth"]=tw
             note+=scene_relation.GUIDE
         else:
