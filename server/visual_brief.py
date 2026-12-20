@@ -38,7 +38,8 @@ def proposals(brief, count=9):
 
 
 def study(req):
-    return proposals(req.text+"\n"+" ".join(req.tasteHints or []))
+    from . import study_prior
+    return study_prior.proportions(req, proposals(study_prior.seed(req)))
 
 
 def rebalance(req,plan):
