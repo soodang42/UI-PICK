@@ -1,7 +1,7 @@
 """Finite CPU-only experiment. No credentials, generation, uploads or network calls."""
 import argparse
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
@@ -223,9 +223,10 @@ def start(folder,base,dev,identity):
                 best=base,accepted=0,seen=[],records=0,failures=0,started=now().isoformat())
 
 
-def tick(folder,groups,state,base,dev):
+def tick(folder,groups,state,base,dev,fast=None):
     num=state["epochs"]+state["failures"]+1
-    counts,signature,n=exercises(groups," / night-01-"+str(num))
+    seed=" / night-01-"+str(num)
+    counts,signature,n=(fast.compute(groups,seed,num) if fast else exercises(groups,seed))
     if signature in state["seen"]:
         raise ValueError("Duplicate batch")
     total=add(state["total"],counts)
@@ -234,6 +235,7 @@ def tick(folder,groups,state,base,dev):
     state.update(total=total,epochs=state["epochs"]+1,records=state["records"]+n,
                  accepted=state["accepted"]+int(better),best=model)
     state["seen"].append(signature)
+    state["stable"]=0 if better else state.get("stable",0)+1
     state["last"]=now().isoformat()
     save(folder/"state.json",state)
     row=dict(epoch=state["epochs"],samples=n,digest=signature,model=sha(model),
@@ -274,12 +276,30 @@ def single(folder):
         yield
 
 
-def run(day,continuous,folder=OUT):
+def cadence(state,fast):
+    if not fast:
+        return 360
+    stale=state.get("stable",0)
+    if stale<8:
+        return 5
+    if stale<24:
+        return 15
+    if stale<60:
+        return 30
+    return 75
+
+
+def run(day,continuous,folder=OUT,workers=0):
     deadline=datetime.fromisoformat(day+"T13:00:00+09:00")
     if not 0<(deadline-now()).total_seconds()<=13*3600:
         raise ValueError("Experiment must be within today's KST window")
     folder.mkdir(exist_ok=True,parents=True)
-    with single(folder),awake(continuous) as power:
+    with single(folder),awake(continuous) as power,ExitStack() as cleanup:
+        fast=None
+        if workers:
+            from training.fast_exercises import Fast
+            fast=Fast(workers,folder)
+            cleanup.callback(fast.close)
         training,split=sources()
         identity=sha([a.BASE,training,split,day])
         bpath=folder/"baseline.json"
@@ -299,29 +319,39 @@ def run(day,continuous,folder=OUT):
             payload.update(pid=os.getpid(),time=now().isoformat(),deadline=deadline.isoformat(),
                            status=reason,awake=power and reason=="running",base=a.BASE,
                            reference=BASELINE_RUN,model=sha(state["best"]),
+                           workers=fast.workers if fast else 1,interval_seconds=cadence(state,fast),
+                           compute_seconds=state.get("duration"),stable=state.get("stable",0),
                            development=compare(base,state["best"],dev),
                            calibration=compare(base,state["best"],a.benchmark()["counts"]))
             save(folder/"status.json",payload)
         status("running")
         while not stop.exists() and (deadline-now()).total_seconds()>80:
             epoch_start=now()
-            for i,hour in enumerate(PHASES,1):
-                if epoch_start.hour>=hour:
-                    checkpoint(folder,i,state,base,split[i+1])
             try:
-                tick(folder,training+[split[0]],state,base,dev)
+                for i,hour in enumerate(PHASES,1):
+                    if epoch_start.hour>=hour:
+                        checkpoint(folder,i,state,base,split[i+1])
+            except Exception:
+                status("checkpoint failed")
+                raise
+            try:
+                tick(folder,training+[split[0]],state,base,dev,fast)
+                state["duration"]=round((now()-epoch_start).total_seconds(),3)
             except ValueError as e:
                 if not str(e).startswith("insufficient distinct compositions") or state["failures"]>=5:
                     status("audit failed")
                     raise
                 state["failures"]+=1
                 save(folder/"state.json",state)
+            except Exception:
+                status("worker error")
+                raise
             status("running")
             if not continuous:
                 break
-            next_at=min(epoch_start+timedelta(minutes=6),deadline-timedelta(seconds=75))
+            next_at=min(epoch_start+timedelta(seconds=cadence(state,fast)),deadline-timedelta(seconds=75))
             while now()<next_at and not stop.exists():
-                time.sleep(min(10,max(0,(next_at-now()).total_seconds())))
+                time.sleep(min(2,max(0,(next_at-now()).total_seconds())))
         status("stopped" if stop.exists() else "finished" if continuous else "paused")
 
 
@@ -329,5 +359,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--day",required=True)
     parser.add_argument("--continuous",action="store_true")
+    parser.add_argument("--workers",type=int,choices=range(9),default=0)
     options=parser.parse_args()
-    run(options.day,options.continuous)
+    run(options.day,options.continuous,workers=options.workers)

@@ -5,6 +5,7 @@ No model, generator, training sources, user responses or rendering required.
 """
 import argparse
 from collections import Counter, defaultdict
+from contextlib import nullcontext
 from hashlib import sha256
 from itertools import combinations
 import json
@@ -246,7 +247,7 @@ def audit(path,per_brief=24):
     min_ink=min_edge=math.inf
     digest=sha256()
     count=0
-    with Path(path).open('rb') as source:
+    with (nullcontext(path) if hasattr(path, 'read') else Path(path).open('rb')) as source:
         for raw in source:
             digest.update(raw)
             count+=1

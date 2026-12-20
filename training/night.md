@@ -45,4 +45,4 @@ python -B -m training.check_diversity
 python -B -m unittest training.test_night_train server.tests.test_structural_diversity
 ```
 
-기간이 정해진 로컬 실험은 당일 KST 오전에 `python -B -m training.night_train --day YYYY-MM-DD`로 한 회를 수행하며, `--continuous`를 붙이면 6분마다 새 자료를 처리한다. 폴더는 이번 실행 전용이다. 기존 결과를 덮어쓰지 않도록 다른 날짜의 실험은 별도 폴더를 사용해야 한다. `.local/night-1221/STOP` 파일이 있으면 멈추며, 오후 1시 직전에는 새 회차를 시작하지 않는다. 작업 중 Windows의 자동 절전 방지 요청은 프로세스가 끝나면 해제된다.
+기간이 정해진 로컬 실험은 당일 KST 오전에 `python -B -m training.night_train --day YYYY-MM-DD`로 한 회를 수행하며, `--continuous`를 붙이면 기본 6분마다 새 자료를 처리한다. `--continuous --workers 6`으로 실행하면 여섯 프로세스가 나누어 계산한다. 개선이 이어질 때 5초, 개선 없이 8회·24회·60회가 지나면 각각 15초·30초·75초 간격으로 조절한다. 한 회가 길어지면 종료 후 다음 회를 시작한다. 메모리에 합친 원문 전체가 중복 검사까지 통과한 경우에만 집계한다. 묶음 사이의 중복이 생기면 같은 회차를 순차 처리해 검증한 뒤 사용한다. [부품 조합 신경망](component_choice.md)의 추가 학습 자료로는 최근 16묶음 이내의 범주 번호만 보관한다. 폴더는 이번 실행 전용이다. 기존 결과를 덮어쓰지 않도록 다른 날짜의 실험은 별도 폴더를 사용해야 한다. `.local/night-1221/STOP` 파일이 있으면 멈추며, 오후 1시 직전에는 새 회차를 시작하지 않는다. 작업 중 Windows의 자동 절전 방지 요청은 프로세스가 끝나면 해제된다.

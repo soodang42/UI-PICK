@@ -7,7 +7,7 @@ from contextvars import ContextVar
 import random
 import re
 
-from . import atelier_intent, atelier_art, menu_study
+from . import atelier_intent, atelier_art, menu_study, choice_energy
 from .atelier_online import INDEX, MODEL, VALUES, SCALE
 from .design_learning import CURRENT
 
@@ -116,6 +116,7 @@ def select(rows,seed,light):
     """Keep a set diverse without changing order, scale or a real UI object."""
     rng=random.Random("composition / "+seed)
     results=[]
+    alternatives=[]
     for row in rows:
         proposals=[_sample(rng,row,light) for _ in range(5)]
         def value(p):
@@ -123,6 +124,9 @@ def select(rows,seed,light):
             return (min(separation,4.5),-sum(r["button"]==p["button"] and
                     r["bar"]==p["bar"] and r["active"]==p["active"] for r in results))
         results.append(max(proposals,key=value))
+        alternatives.append(proposals)
+    if choice_energy.NET:
+        choice_energy.refine(results,alternatives,likelihood,_difference)
     return results
 
 

@@ -1,0 +1,12 @@
+diffuse photo #F8F6F1 #212F32 #2A5B68 right 34 740 16 outline trailing 16 54 8 top text 11 plain line 14
+night photo #11212C #E8F7FA #92D8E6 left 39 830 17 solid leading 17 58 29 bottom both 15 island pill 13
+ink print #FCF4DF #302537 #A63524 center 42 890 16 ink none 18 60 4 bottom text 0 line block 15
+dusk print #32211D #FAF5EB #EFBF8C left 28 690 15 tint leading 16 50 11 top icons 16 inverse line 12
+day craft #F5F7EB #1D3927 #526823 right 31 630 16 outline none 16 52 24 bottom both 6 plain pill 12
+night craft #262524 #FDEDD7 #F7C875 center 36 710 17 solid trailing 17 56 22 bottom text 21 island line 14
+studio 3d #EDF3F9 #1B2840 #334FA3 left 45 870 15 tint trailing 18 60 13 bottom icons 0 line block 13
+diffuse 3d #1A263A #F7F9FF #ACC9F8 right 37 730 16 ink leading 16 54 6 top text 9 plain pill 14
+day drawing #F4F9F6 #173831 #1A6659 center 29 660 17 solid none 16 56 28 bottom icons 13 inverse block 12
+ink drawing #302432 #FFF7E9 #F5BDBD left 35 780 14 outline leading 15 48 3 top both 0 line line 13
+studio data #F0F7F6 #192F39 #0F6370 left 51 860 15 ink trailing 17 58 15 bottom both 17 island pill 12
+dusk data #212B2A #F0F7F2 #ABDCC6 center 47 820 16 tint none 18 62 19 bottom text 7 plain block 14
