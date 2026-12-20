@@ -36,6 +36,46 @@ class DailyTest(unittest.TestCase):
               patch.object(daily,"refresh",side_effect=change), redirect_stdout(StringIO())):
             return daily.run(self.out)
 
+    def test_offline_component_update_and_publication(self):
+        from server import atelier_online as online
+        from training.atelier_daily import update
+        run="2026122101"
+        packet, stats = update(None,run)
+        self.assertEqual(stats["records"], 231*24)
+        self.assertTrue(stats["accepted"])
+        self.assertTrue(online.improved(None,packet))
+        self.assertFalse(online.improved(packet,packet))
+        self.assertEqual(set(stats["after"]), {"art","colours","type","geometry","buttons","tabs"})
+        self.assertTrue(all(stats["after"][k]<=v for k,v in stats["before"].items()))
+        with (patch.object(daily,"exchange",side_effect=self.exchange),
+              patch.object(daily,"refresh",side_effect=lambda name,old:old),
+              patch("training.atelier_daily.update",return_value=(packet,stats)),
+              redirect_stdout(StringIO())):
+            self.assertEqual(daily.run(self.out,batch=run),0)
+        self.assertEqual(self.current["atelier"],packet)
+        self.assertLess(len(daily.encode({"previous":daily.digest(self.previous),"models":self.current})),49152)
+        self.assertIn("5,544", (self.out/"training.md").read_text(encoding="utf8"))
+        with self.assertRaises(ValueError):
+            daily.changes(self.current,self.previous)
+        with patch("training.atelier_daily.split_digest",return_value="diff"):
+            with self.assertRaises(ValueError):
+                update(packet,"1234")
+
+    def test_invalid_or_unobserved_changes(self):
+        from server import atelier_online as online
+        packet = dict(base=online.BASE,run="1",rows=copy.deepcopy(online.INITIAL))
+        self.assertTrue(online.valid(packet))
+        self.assertFalse(online.improved(None,packet))
+        for change in (dict(base=""),dict(run="bad"),dict(rows=[]),dict(extra="unexpected")):
+            self.assertFalse(online.valid({**packet,**change}))
+        i = next(i for i,ok in enumerate(online.supported()) if not ok and len(packet["rows"][i])>1)
+        row = packet["rows"][i]
+        idx = row.index(max(row))
+        row[idx] -= 1
+        row[idx-1] += 1
+        self.assertEqual(sum(row),online.SCALE)
+        self.assertFalse(online.valid(packet))
+
     def test_rechecked(self):
         self.assertEqual(self.run_job(lambda key,old:old), 0)
         self.assertEqual(self.sent, [self.previous])

@@ -10,7 +10,7 @@ from pydantic import Field
 import re
 
 from .contracts import _object, Invalid, CODE, PRIVATE, Strict
-from . import scene_relation, visual_preference, visibility_model, study_prior
+from . import scene_relation, visual_preference, visibility_model, study_prior, atelier
 from .canvas_media import apply_photo, photo_hint, art_inventory, project_key
 from . import home_craft, visual_brief, figure_study, ink_study, print_proof, viewport
 from .navigation import ICONS, NAV_HINT
@@ -111,6 +111,10 @@ art에는 그림 모델이 다른 정보 없이 읽을 각 안의 독립적인 �
     profiles = study_prior.profiles(req, planning=True)
     if any(profiles):
         data["visualProfiles"] = profiles
+        if not atelier.OMIT_EXTRA.get():
+            if (task := atelier.intent(req.text)):
+                data["예상주요행동"] = task
+            prompt += atelier.LEGEND
         prompt += """
 visualProfiles는 studio와 같은 순서로 학습 모델이 제안한 미감·매체와 조작의 관계다. 사용자 지정이 우선이며 각 안의 과업에 맞게 해석한다. 명도는 0 검정~100 흰색, 색차는 OKLab 색상면 거리×100이다. 탐색은 위치, 표시, 좌우 여백이다. 기존 사진 목록은 이미 보유한 자료에만 해당한다. 신규 원화 art에는 해당 안의 시각매체를 구체적인 제작 기법으로 명시한다. 정보 자체가 주인공이라면 art는 none으로 두고 편집할 수 있는 정보 요소를 설계한다.
 """
@@ -206,7 +210,7 @@ def prompt(req):
             profiles = study_prior.profiles(req)
             if index < len(profiles) and profiles[index]:
                 data["visualProfile"] = profiles[index]
-    note = ""
+    note = atelier.LEGEND if "visualProfile" in data and not atelier.OMIT_EXTRA.get() else ""
     if draft and req.projectPalette:
         data["artwork"]={"scene":draft.art or draft.subject,"dominantColors":req.projectPalette}
     if draft:

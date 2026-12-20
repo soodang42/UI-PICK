@@ -89,6 +89,27 @@ class LearningTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             learning.changes(base,changed)
 
+    def test_storage_upgrades_only_retired_component_ids(self):
+        from server import atelier_online as online
+        old = learning.bundled()
+        database = store.PostgresHistory("no-database")
+        db = Mock()
+        for version in ("a"*64, online.BASE, None):
+            stored = dict(old,atelier={"base":version,"rows":[],"run":"4"})
+            self.assertFalse(learning.valid(stored))
+            db.execute.return_value.fetchone.return_value = (8,learning.encode(stored).decode())
+            if version == "a"*64:
+                self.assertEqual(database.newest(db),(8,old))
+            else:
+                with self.assertRaises(ValueError):
+                    database.newest(db)
+        with patch.object(store,"_transaction") as tx:
+            db=tx.return_value.__enter__.return_value
+            db.execute.return_value.fetchone.return_value=(8,learning.encode(old).decode())
+            with patch.object(store,"changes",return_value=["atelier"]):
+                with self.assertRaisesRegex(ValueError,"Unbound"):
+                    database.promote(9,learning.digest(old),dict(old,atelier={"run":"10"}))
+
     def test_storage_guard_rejects_replay_and_stale_revision(self):
         old = learning.bundled()
         previous = learning.digest(old)

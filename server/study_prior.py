@@ -5,7 +5,7 @@ import random
 import re
 from pathlib import Path
 
-from . import canvas_media, ink_study, menu_study, scene_relation
+from . import atelier, canvas_media, ink_study, menu_study, scene_relation
 from .brand_light import COLOR_FIXED, NO_ART
 from .palette import INTENT
 
@@ -115,7 +115,8 @@ def profiles(req, planning=False):
     fixed_color = (any(p.search(req.text) for p in (COLOR_FIXED,INTENT,ink_study.SPECIFIED))
                    or set(req.tasteHints) & {"dark","light","warm","cool","muted","vivid","bold","soft"})
     results = []
-    for row in sample(seed(req)):
+    rows = sample(seed(req))
+    for row in rows:
         w,h,cy,ty,_,L,separation,contrast,overlay,aw,ay,radius,inset,status,medium,nav,side = row
         item = {}
         if not fixed_color:
@@ -124,10 +125,11 @@ def profiles(req, planning=False):
             accent = max(0,L-separation) if L>50 else min(100,L+separation)
             item["명도100점_배경_강조"] = [L,accent]
             item["색차_ab"] = contrast
-        if not set(req.tasteHints) & {"round","square"}:
-            item["동작모서리"] = radius
-        if not req.tasteHints:
-            item["동작폭"] = aw
+        if not atelier.CTA_FIXED.search(req.text):
+            if not set(req.tasteHints) & {"round","square"}:
+                item["동작모서리"] = radius
+            if not req.tasteHints:
+                item["동작폭"] = aw
         if planning:
             if medium_free(req):
                 item["시각매체"] = MEDIA[medium]
@@ -138,4 +140,6 @@ def profiles(req, planning=False):
                 if abs(ty-cy)<h/2 and (overlay or w==360):
                     item["제목과주인공겹침"] = True
         results.append(item)
+    atelier.enrich(req,rows,results,seed=seed(req),planning=planning,
+                   color_fixed=fixed_color,medium_free=medium_free(req))
     return results

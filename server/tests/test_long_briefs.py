@@ -34,6 +34,26 @@ class LongBriefTests(unittest.TestCase):
         self.browser = self.enterContext(TestClient(create_app(self.service), base_url="http://localhost"))
         self.browser.headers["X-UI-Pick"] = self.browser.get("/api/status").json()["token"]
 
+    def test_extra_style_evidence_cannot_push_a_brief_over_the_limit(self):
+        from server.tests.test_study_prior import plan
+        from server.atelier import OMIT_EXTRA
+        from server.service import payload
+        text="여행지 기록. "+"한"*5600+" 마지막은 출발 시간"
+        for model in (OPENAI, GEMINI):
+            self.model=model
+            self.sent.clear()
+            req=plan(text)
+            raw=payload(req,model)
+            self.assertGreater(len(json.dumps(raw,ensure_ascii=False).encode())+2048, COMPOSE_MAX_IN)
+            result=self.browser.post("/api/compose",json=req.model_dump())
+            self.assertEqual(result.json()["error"],"rate_limit")
+            self.assertEqual(len(self.sent),1)
+            body=self.sent[0]
+            data=json.loads(body["input"] if model==OPENAI else body["contents"][0]["parts"][0]["text"])
+            self.assertEqual(data["brief"],text)
+            self.assertNotIn("탭",data["visualProfiles"][0])
+            self.assertFalse(OMIT_EXTRA.get())
+
     def test_complete_multiline_request_goes_to_each_provider(self):
         text = "소성 온도를 비교해요.\n" * 510 + "마지막 조건은 무광 유약 분류"
         self.assertGreater(len(text), 6000)

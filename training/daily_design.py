@@ -97,7 +97,7 @@ def initial_state():
             time.sleep(delay)
 
 
-def run(output):
+def run(output,batch=None):
     output.mkdir(parents=True, exist_ok=True)
     lines = ["## UI PICK 디자인 학습", ""]
     failed = False
@@ -123,6 +123,22 @@ def run(output):
             print(name, "source check failed", type(exc).__name__)
             failed = True
         lines.append(f"- {label} · {action}")
+    if batch:
+        try:
+            from training.atelier_daily import update
+            candidate,report=update(previous.get("atelier"),batch)
+            if report["accepted"]:
+                changes(previous,{**previous,"atelier":candidate})
+                proposed["atelier"]=candidate
+            lines.append(f'- 구성 요소 학습 · {report["products"]}개 의뢰, {report["records"]:,}개 합성 사양')
+            labels={"art":"매체","type":"글자","geometry":"배치","buttons":"버튼","tabs":"탭","colours":"색"}
+            for k,label in labels.items():
+                lines.append(f'  - {label} 조건부 예측 오차 {report["before"][k]:.5f} → {report["after"][k]:.5f}')
+            lines.append("- 반복 점검용 내부 수치이며, 실제 화면의 사용자 평가는 포함되지 않아요.")
+        except Exception as exc:
+            failed=True
+            print("Atelier training failed",type(exc).__name__)
+            lines.append("- 구성 요소 학습 확인 실패 · 이전 가중치 유지")
     updated = changes(previous, proposed)
     if connected:
         try:
@@ -130,7 +146,7 @@ def run(output):
             if (result.get("updated") != updated or result.get("revision") != digest(proposed)
                     or state() != proposed):
                 raise ValueError("Readback mismatch")
-            names = {"layout":"화면 구성","palette":"배색"}
+            names = {"layout":"화면 구성","palette":"배색","atelier":"글자·버튼·배치·탭·색"}
             action = "자동 반영 · " + ", ".join(names[x] for x in updated) if updated else "기존 모델 유지"
             lines.append(f"- 팀 작업실 저장 및 재조회 성공 · {action}")
         except Exception as exc:
@@ -152,4 +168,5 @@ def run(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    sys.exit(run(parser.parse_args().output))
+    batch=os.environ.get("GITHUB_RUN_ID") if os.environ.get("GITHUB_ACTIONS")=="true" else None
+    sys.exit(run(parser.parse_args().output,batch))

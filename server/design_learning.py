@@ -20,8 +20,13 @@ def digest(value):
 
 
 def valid(models):
-    return (type(models) is dict and set(models) == set(SOURCES)
-            and all(implementation.valid_model(models[name]) for name, implementation in SOURCES.items()))
+    if type(models) is not dict or set(models)-{"atelier"} != set(SOURCES):
+        return False
+    if "atelier" in models:
+        from .atelier_online import valid as valid_atelier
+        if not valid_atelier(models["atelier"]):
+            return False
+    return all(implementation.valid_model(models[name]) for name, implementation in SOURCES.items())
 
 
 def bundled():
@@ -58,6 +63,11 @@ def changes(previous, models):
                 or old["weights"] == new["weights"]
                 or new["metrics"]["rmse"] >= old["metrics"]["rmse"]):
             raise ValueError("Palette regression")
+    if previous.get("atelier") != models.get("atelier"):
+        from .atelier_online import improved
+        if not improved(previous.get("atelier"),models.get("atelier")):
+            raise ValueError("Unverified component update")
+        changed.append("atelier")
     return changed
 
 

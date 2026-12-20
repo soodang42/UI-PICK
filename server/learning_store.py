@@ -1,6 +1,7 @@
 """Render keeps validated numbers, never source code or training examples."""
 from hashlib import sha256
 import json
+import re
 import threading
 
 from fastapi.responses import JSONResponse, Response
@@ -26,6 +27,13 @@ class PostgresHistory:
         if not row:
             return 0, bundled()
         data = json.loads(row[1])
+        # Only stored snapshots can belong to a retired model. Keep the
+        # independent palette and layout, never reinterpret old row IDs.
+        if isinstance(data, dict) and isinstance(data.get("atelier"), dict):
+            from .atelier_online import BASE
+            version = data["atelier"].get("base")
+            if isinstance(version, str) and re.fullmatch("[0-9a-f]{64}", version) and version != BASE:
+                del data["atelier"]
         if not valid(data):
             raise ValueError("Invalid stored data")
         return row[0], data
@@ -47,6 +55,8 @@ class PostgresHistory:
             if run <= latest or digest(prior) != previous:
                 raise ValueError("Stale or repeated run")
             changed = changes(prior, models)
+            if "atelier" in changed and models["atelier"]["run"] != str(run):
+                raise ValueError("Unbound training run")
             # Snapshot the first verified run as the rollback baseline.
             if changed or not latest:
                 db.execute("INSERT INTO public.uipick_design_history(run,snapshot) VALUES(%s,%s)",

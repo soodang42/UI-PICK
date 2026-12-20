@@ -196,6 +196,16 @@ class Service:
             # UTF-8 bytes plus headroom for server-side wrapping and schema instructions.
             upper = len(json.dumps(data, ensure_ascii=False).encode()) + 2048
             limit = _output_limit(req)
+        if isinstance(req, composition.Compose) and req.freeCanvas and upper > COMPOSE_MAX_IN:
+            # Drop optional statistical suggestions before using any of the
+            # user's input or output allowance. No additional API call.
+            from .atelier import OMIT_EXTRA
+            marker = OMIT_EXTRA.set(True)
+            try:
+                data = payload(req, model)
+                upper = len(json.dumps(data, ensure_ascii=False).encode()) + 2048
+            finally:
+                OMIT_EXTRA.reset(marker)
         if isinstance(req, composition.Compose) and upper > COMPOSE_MAX_IN:
             # A plan must still fit the larger render prompt on later calls.
             # Keep its original allowance and only rebalance detailed rendering.
