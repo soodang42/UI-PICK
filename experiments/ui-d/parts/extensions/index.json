@@ -1,0 +1,1734 @@
+{
+  "version": 1,
+  "surface": "app",
+  "items": [
+    {
+      "id": "sh-list-01",
+      "family": "list",
+      "group": "목록 탐색",
+      "name": "세로 목록",
+      "input": "items, value",
+      "output": "select · 항목 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "list",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-list-02",
+      "family": "list",
+      "group": "목록 탐색",
+      "name": "페이지 탐색",
+      "input": "items, value",
+      "output": "select · 항목 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "list",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-list-03",
+      "family": "list",
+      "group": "목록 탐색",
+      "name": "색인과 본문",
+      "input": "items, value",
+      "output": "select · 항목 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "list",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-detail-01",
+      "family": "detail",
+      "group": "상세 카드",
+      "name": "앞뒤 카드",
+      "input": "items, value",
+      "output": "select · 항목 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "card",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-detail-02",
+      "family": "detail",
+      "group": "상세 카드",
+      "name": "접이식 상세",
+      "input": "items, value",
+      "output": "select · 항목 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "card",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-detail-03",
+      "family": "detail",
+      "group": "상세 카드",
+      "name": "가로 카드",
+      "input": "items, value",
+      "output": "select · 항목 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "card",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-photo-01",
+      "family": "photo",
+      "group": "사진 탐색",
+      "name": "미리보기 띠",
+      "input": "items, value, 예제 삽화",
+      "output": "select · 항목 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-gallery",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-photo-02",
+      "family": "photo",
+      "group": "사진 탐색",
+      "name": "사진 격자",
+      "input": "items, value, 예제 삽화",
+      "output": "select · 항목 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-gallery",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-photo-03",
+      "family": "photo",
+      "group": "사진 탐색",
+      "name": "한 장씩 넘기기",
+      "input": "items, value, 예제 삽화",
+      "output": "select · 항목 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-gallery",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-search-01",
+      "family": "search",
+      "group": "검색",
+      "name": "즉시 검색",
+      "input": "items, value 검색어",
+      "output": "select · 검색어",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "search-bar",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-search-02",
+      "family": "search",
+      "group": "검색",
+      "name": "검색 후 보기",
+      "input": "items, value 검색어",
+      "output": "select · 검색어",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "search-bar",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-search-03",
+      "family": "search",
+      "group": "검색",
+      "name": "추천어 검색",
+      "input": "items, value 검색어",
+      "output": "select · 검색어",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "search-bar",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-filter-01",
+      "family": "filter",
+      "group": "필터",
+      "name": "조건 칩",
+      "input": "items, value",
+      "output": "select · 조건 ID 또는 빈 값",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-filter-sheet",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-filter-02",
+      "family": "filter",
+      "group": "필터",
+      "name": "목록에서 적용",
+      "input": "items, value",
+      "output": "select · 조건 ID 또는 빈 값",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-filter-sheet",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-filter-03",
+      "family": "filter",
+      "group": "필터",
+      "name": "필터 펼침",
+      "input": "items, value",
+      "output": "select · 조건 ID 또는 빈 값",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-filter-sheet",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-sort-01",
+      "family": "sort",
+      "group": "정렬",
+      "name": "간편 선택",
+      "input": "items, value",
+      "output": "select · 정렬 키",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-sort",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-sort-02",
+      "family": "sort",
+      "group": "정렬",
+      "name": "순서 바꾸기",
+      "input": "items, value",
+      "output": "select · 정렬 키",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-sort",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-sort-03",
+      "family": "sort",
+      "group": "정렬",
+      "name": "정렬 목록",
+      "input": "items, value",
+      "output": "select · 정렬 키",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-sort",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-date-01",
+      "family": "date",
+      "group": "날짜 선택",
+      "name": "날짜 띠",
+      "input": "items의 허용 범위, value",
+      "output": "select · YYYY-MM-DD",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "date-picker",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-date-02",
+      "family": "date",
+      "group": "날짜 선택",
+      "name": "날짜 넘기기",
+      "input": "items의 허용 범위, value",
+      "output": "select · YYYY-MM-DD",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "date-picker",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-date-03",
+      "family": "date",
+      "group": "날짜 선택",
+      "name": "달력 입력",
+      "input": "items의 허용 범위, value",
+      "output": "select · YYYY-MM-DD",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "date-picker",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-time-01",
+      "family": "time",
+      "group": "시간 선택",
+      "name": "시간표",
+      "input": "items의 허용 범위, value",
+      "output": "select · HH:mm",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "time-picker",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-time-02",
+      "family": "time",
+      "group": "시간 선택",
+      "name": "시간 조절",
+      "input": "items의 허용 범위, value",
+      "output": "select · HH:mm",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "time-picker",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-time-03",
+      "family": "time",
+      "group": "시간 선택",
+      "name": "시간 입력",
+      "input": "items의 허용 범위, value",
+      "output": "select · HH:mm",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "time-picker",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-loading-01",
+      "family": "loading",
+      "group": "로딩",
+      "name": "뼈대와 취소",
+      "input": "value, label",
+      "output": "select · stop / retry",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "spinner",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-loading-02",
+      "family": "loading",
+      "group": "로딩",
+      "name": "진행 막대",
+      "input": "value, label",
+      "output": "select · stop / retry",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "spinner",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-loading-03",
+      "family": "loading",
+      "group": "로딩",
+      "name": "원형 대기",
+      "input": "value, label",
+      "output": "select · stop / retry",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "spinner",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-feedback-01",
+      "family": "feedback",
+      "group": "결과 알림",
+      "name": "되돌리기 배너",
+      "input": "value, label",
+      "output": "select · undo / restore",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "snackbar",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-feedback-02",
+      "family": "feedback",
+      "group": "결과 알림",
+      "name": "완료 카드",
+      "input": "value, label",
+      "output": "select · undo / restore",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "snackbar",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-feedback-03",
+      "family": "feedback",
+      "group": "결과 알림",
+      "name": "알림 상세",
+      "input": "value, label",
+      "output": "select · undo / restore",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "snackbar",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-recovery-01",
+      "family": "recovery",
+      "group": "오류 복구",
+      "name": "인라인 재시도",
+      "input": "value, label",
+      "output": "select · retry / draft",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "error-state",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-recovery-02",
+      "family": "recovery",
+      "group": "오류 복구",
+      "name": "연결 점검",
+      "input": "value, label",
+      "output": "select · retry / draft",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "error-state",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-recovery-03",
+      "family": "recovery",
+      "group": "오류 복구",
+      "name": "임시 유지와 복구",
+      "input": "value, label",
+      "output": "select · retry / draft",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "error-state",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-empty-01",
+      "family": "empty",
+      "group": "빈 화면",
+      "name": "첫 항목 추가",
+      "input": "value, label",
+      "output": "select · create / example",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "empty-state",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-empty-02",
+      "family": "empty",
+      "group": "빈 화면",
+      "name": "시작 가이드",
+      "input": "value, label",
+      "output": "select · create / example",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "empty-state",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-empty-03",
+      "family": "empty",
+      "group": "빈 화면",
+      "name": "예시로 시작",
+      "input": "value, label",
+      "output": "select · create / example",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "empty-state",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-permission-01",
+      "family": "permission",
+      "group": "권한 안내",
+      "name": "사전 설명",
+      "input": "value, label",
+      "output": "select · allow / skip",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "permission-fallback",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-permission-02",
+      "family": "permission",
+      "group": "권한 안내",
+      "name": "기능 선택",
+      "input": "value, label",
+      "output": "select · allow / skip",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "permission-fallback",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-permission-03",
+      "family": "permission",
+      "group": "권한 안내",
+      "name": "단계별 동의",
+      "input": "value, label",
+      "output": "select · allow / skip",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "permission-fallback",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-multi-01",
+      "family": "multi",
+      "group": "다중 선택",
+      "name": "체크 목록",
+      "input": "items, value",
+      "output": "select · JSON ID 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "multi-select-sheet",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-multi-02",
+      "family": "multi",
+      "group": "다중 선택",
+      "name": "선택 칩",
+      "input": "items, value",
+      "output": "select · JSON ID 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "multi-select-sheet",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-multi-03",
+      "family": "multi",
+      "group": "다중 선택",
+      "name": "두 목록 사이 이동",
+      "input": "items, value",
+      "output": "select · JSON ID 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "multi-select-sheet",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-steps-01",
+      "family": "steps",
+      "group": "단계별 입력",
+      "name": "한 칸씩 입력",
+      "input": "value, label",
+      "output": "select · 이름과 메모 JSON",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "step-form",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-steps-02",
+      "family": "steps",
+      "group": "단계별 입력",
+      "name": "펼침 단계",
+      "input": "value, label",
+      "output": "select · 이름과 메모 JSON",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "step-form",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-steps-03",
+      "family": "steps",
+      "group": "단계별 입력",
+      "name": "미리보기와 입력",
+      "input": "value, label",
+      "output": "select · 이름과 메모 JSON",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "step-form",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-file-01",
+      "family": "file",
+      "group": "파일 선택",
+      "name": "기본 선택기",
+      "input": "value, 파일명만 표시",
+      "output": "select · 파일명 또는 빈 값",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "file-upload",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-file-02",
+      "family": "file",
+      "group": "파일 선택",
+      "name": "확인 후 첨부",
+      "input": "value, 파일명만 표시",
+      "output": "select · 파일명 또는 빈 값",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "file-upload",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-file-03",
+      "family": "file",
+      "group": "파일 선택",
+      "name": "끌어놓기와 선택",
+      "input": "value, 파일명만 표시",
+      "output": "select · 파일명 또는 빈 값",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "file-upload",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-profile-01",
+      "family": "profile",
+      "group": "프로필",
+      "name": "명함 선택",
+      "input": "items, value",
+      "output": "select · 사용자 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-profile",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-profile-02",
+      "family": "profile",
+      "group": "프로필",
+      "name": "아바타 목록",
+      "input": "items, value",
+      "output": "select · 사용자 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-profile",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-profile-03",
+      "family": "profile",
+      "group": "프로필",
+      "name": "한 사람씩 보기",
+      "input": "items, value",
+      "output": "select · 사용자 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-profile",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-chat-01",
+      "family": "chat",
+      "group": "채팅 목록",
+      "name": "대화 목록",
+      "input": "items, value",
+      "output": "select · 대화 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "chat-bubbles",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-chat-02",
+      "family": "chat",
+      "group": "채팅 목록",
+      "name": "새 대화 우선",
+      "input": "items, value",
+      "output": "select · 대화 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "chat-bubbles",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-chat-03",
+      "family": "chat",
+      "group": "채팅 목록",
+      "name": "최근 대화 카드",
+      "input": "items, value",
+      "output": "select · 대화 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "chat-bubbles",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-message-01",
+      "family": "message",
+      "group": "메시지 입력",
+      "name": "한 줄 보내기",
+      "input": "items, value",
+      "output": "select · 메시지 원문",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "quoted-reply",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-message-02",
+      "family": "message",
+      "group": "메시지 입력",
+      "name": "긴 글 작성",
+      "input": "items, value",
+      "output": "select · 메시지 원문",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "quoted-reply",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-message-03",
+      "family": "message",
+      "group": "메시지 입력",
+      "name": "빠른 답장",
+      "input": "items, value",
+      "output": "select · 메시지 원문",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "quoted-reply",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-inbox-01",
+      "family": "inbox",
+      "group": "알림함",
+      "name": "읽음 체크",
+      "input": "items, value",
+      "output": "select · 읽은 ID의 JSON 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "batch-inbox",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-inbox-02",
+      "family": "inbox",
+      "group": "알림함",
+      "name": "묶음 처리",
+      "input": "items, value",
+      "output": "select · 읽은 ID의 JSON 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "batch-inbox",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-inbox-03",
+      "family": "inbox",
+      "group": "알림함",
+      "name": "개별 알림 펼침",
+      "input": "items, value",
+      "output": "select · 읽은 ID의 JSON 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "batch-inbox",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-settings-01",
+      "family": "settings",
+      "group": "설정",
+      "name": "켜기 스위치",
+      "input": "value, label",
+      "output": "select · on / off",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "toggle-switch",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-settings-02",
+      "family": "settings",
+      "group": "설정",
+      "name": "두 가지 선택",
+      "input": "value, label",
+      "output": "select · on / off",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "toggle-switch",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-settings-03",
+      "family": "settings",
+      "group": "설정",
+      "name": "변경 후 적용",
+      "input": "value, label",
+      "output": "select · on / off",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "toggle-switch",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-like-01",
+      "family": "like",
+      "group": "좋아요",
+      "name": "목록 반응",
+      "input": "items, value",
+      "output": "select · JSON ID 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-love",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-like-02",
+      "family": "like",
+      "group": "좋아요",
+      "name": "사진 위 반응",
+      "input": "items, value",
+      "output": "select · JSON ID 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-love",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-like-03",
+      "family": "like",
+      "group": "좋아요",
+      "name": "즐겨찾기 관리",
+      "input": "items, value",
+      "output": "select · JSON ID 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-love",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-bookmark-01",
+      "family": "bookmark",
+      "group": "북마크",
+      "name": "저장 목록",
+      "input": "items, value",
+      "output": "select · JSON ID 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-bookmark-02",
+      "family": "bookmark",
+      "group": "북마크",
+      "name": "카드 위 저장",
+      "input": "items, value",
+      "output": "select · JSON ID 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-bookmark-03",
+      "family": "bookmark",
+      "group": "북마크",
+      "name": "보관함 관리",
+      "input": "items, value",
+      "output": "select · JSON ID 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-invite-01",
+      "family": "invite",
+      "group": "친구 초대",
+      "name": "바로 초대",
+      "input": "items, value",
+      "output": "select · 모의 초대 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "audience-picker",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-invite-02",
+      "family": "invite",
+      "group": "친구 초대",
+      "name": "검색 후 선택",
+      "input": "items, value",
+      "output": "select · 모의 초대 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "audience-picker",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-invite-03",
+      "family": "invite",
+      "group": "친구 초대",
+      "name": "선택 후 확인",
+      "input": "items, value",
+      "output": "select · 모의 초대 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "audience-picker",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-week-01",
+      "family": "week",
+      "group": "주간 달력",
+      "name": "주간 띠",
+      "input": "items, value",
+      "output": "select · 날짜 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-week",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-week-02",
+      "family": "week",
+      "group": "주간 달력",
+      "name": "일정 목록",
+      "input": "items, value",
+      "output": "select · 날짜 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-week",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-week-03",
+      "family": "week",
+      "group": "주간 달력",
+      "name": "하루씩 넘기기",
+      "input": "items, value",
+      "output": "select · 날짜 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-week",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-goal-01",
+      "family": "goal",
+      "group": "목표 진행률",
+      "name": "단계 막대",
+      "input": "value 0~5",
+      "output": "select · 달성 수",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "progress-bar",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-goal-02",
+      "family": "goal",
+      "group": "목표 진행률",
+      "name": "원형 진행률",
+      "input": "value 0~5",
+      "output": "select · 달성 수",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "progress-bar",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-goal-03",
+      "family": "goal",
+      "group": "목표 진행률",
+      "name": "달성 칸 채우기",
+      "input": "value 0~5",
+      "output": "select · 달성 수",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "progress-bar",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-timer-01",
+      "family": "timer",
+      "group": "타이머",
+      "name": "디지털 카운트다운",
+      "input": "value, 60초 체험",
+      "output": "select · 상태와 종료 시각 또는 남은 초",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-timer-02",
+      "family": "timer",
+      "group": "타이머",
+      "name": "원형 남은 시간",
+      "input": "value, 60초 체험",
+      "output": "select · 상태와 종료 시각 또는 남은 초",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-timer-03",
+      "family": "timer",
+      "group": "타이머",
+      "name": "구간별 진행",
+      "input": "value, 60초 체험",
+      "output": "select · 상태와 종료 시각 또는 남은 초",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-checklist-01",
+      "family": "checklist",
+      "group": "체크리스트",
+      "name": "확인 목록",
+      "input": "items, value",
+      "output": "select · 완료 ID의 JSON 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "checklist-dialog",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-checklist-02",
+      "family": "checklist",
+      "group": "체크리스트",
+      "name": "하나씩 완료",
+      "input": "items, value",
+      "output": "select · 완료 ID의 JSON 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "checklist-dialog",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-checklist-03",
+      "family": "checklist",
+      "group": "체크리스트",
+      "name": "진행 상태별 목록",
+      "input": "items, value",
+      "output": "select · 완료 ID의 JSON 배열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "checklist-dialog",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-stats-01",
+      "family": "stats",
+      "group": "통계 요약",
+      "name": "지표 타일",
+      "input": "items.detail에 숫자, value",
+      "output": "select · 지표 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-stats-02",
+      "family": "stats",
+      "group": "통계 요약",
+      "name": "요약표",
+      "input": "items.detail에 숫자, value",
+      "output": "select · 지표 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-stats-03",
+      "family": "stats",
+      "group": "통계 요약",
+      "name": "지표 선택기",
+      "input": "items.detail에 숫자, value",
+      "output": "select · 지표 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-chart-01",
+      "family": "chart",
+      "group": "차트 탐색",
+      "name": "세로 막대",
+      "input": "items.detail에 숫자, value",
+      "output": "select · 기준 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-chart-02",
+      "family": "chart",
+      "group": "차트 탐색",
+      "name": "가로 막대",
+      "input": "items.detail에 숫자, value",
+      "output": "select · 기준 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-chart-03",
+      "family": "chart",
+      "group": "차트 탐색",
+      "name": "추이선과 탐색기",
+      "input": "items.detail에 숫자, value",
+      "output": "select · 기준 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-quantity-01",
+      "family": "quantity",
+      "group": "수량 조절",
+      "name": "수량 단추",
+      "input": "value 0~5",
+      "output": "select · 수량 문자열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-quantity",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-quantity-02",
+      "family": "quantity",
+      "group": "수량 조절",
+      "name": "한 번에 선택",
+      "input": "value 0~5",
+      "output": "select · 수량 문자열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-quantity",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-quantity-03",
+      "family": "quantity",
+      "group": "수량 조절",
+      "name": "슬라이더",
+      "input": "value 0~5",
+      "output": "select · 수량 문자열",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-quantity",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-range-01",
+      "family": "range",
+      "group": "범위 조절",
+      "name": "두 슬라이더",
+      "input": "value 하한-상한, 0~10만 원",
+      "output": "select · 하한-상한",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-range",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-range-02",
+      "family": "range",
+      "group": "범위 조절",
+      "name": "구간 드롭다운",
+      "input": "value 하한-상한, 0~10만 원",
+      "output": "select · 하한-상한",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-range",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-range-03",
+      "family": "range",
+      "group": "범위 조절",
+      "name": "예산 구간과 조절",
+      "input": "value 하한-상한, 0~10만 원",
+      "output": "select · 하한-상한",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-range",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-map-01",
+      "family": "map",
+      "group": "지도 탐색",
+      "name": "지도 핀",
+      "input": "items, value, 예시 좌표",
+      "output": "select · 위치 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-map",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-map-02",
+      "family": "map",
+      "group": "지도 탐색",
+      "name": "주소 목록과 지도",
+      "input": "items, value, 예시 좌표",
+      "output": "select · 위치 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-map",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-map-03",
+      "family": "map",
+      "group": "지도 탐색",
+      "name": "경로 따라가기",
+      "input": "items, value, 예시 좌표",
+      "output": "select · 위치 ID",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-map",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-cam-01",
+      "family": "cam",
+      "group": "캠 미리보기",
+      "name": "화면 위 전환",
+      "input": "value, 모의 상태",
+      "output": "select · on / off",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-cam-02",
+      "family": "cam",
+      "group": "캠 미리보기",
+      "name": "참여 전 설정",
+      "input": "value, 모의 상태",
+      "output": "select · on / off",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-cam-03",
+      "family": "cam",
+      "group": "캠 미리보기",
+      "name": "장치 카드",
+      "input": "value, 모의 상태",
+      "output": "select · on / off",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-audio-01",
+      "family": "audio",
+      "group": "오디오 구간 선택",
+      "name": "파형 슬라이더",
+      "input": "value 시작-종료, 60초 예제",
+      "output": "select · 시작-종료 초",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-audio-02",
+      "family": "audio",
+      "group": "오디오 구간 선택",
+      "name": "초 단위 입력",
+      "input": "value 시작-종료, 60초 예제",
+      "output": "select · 시작-종료 초",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-audio-03",
+      "family": "audio",
+      "group": "오디오 구간 선택",
+      "name": "구간 프리셋",
+      "input": "value 시작-종료, 60초 예제",
+      "output": "select · 시작-종료 초",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": null,
+      "surface": "app",
+      "origin": "신규",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-before-after-01",
+      "family": "before-after",
+      "group": "촬영 전후 비교",
+      "name": "좌우 대조",
+      "input": "items, value, 예제 삽화",
+      "output": "select · before / after",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-comparison",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-before-after-02",
+      "family": "before-after",
+      "group": "촬영 전후 비교",
+      "name": "경계선 이동",
+      "input": "items, value, 예제 삽화",
+      "output": "select · before / after",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-comparison",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    },
+    {
+      "id": "sh-before-after-03",
+      "family": "before-after",
+      "group": "촬영 전후 비교",
+      "name": "번갈아 보기",
+      "input": "items, value, 예제 삽화",
+      "output": "select · before / after",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "baseId": "pro-comparison",
+      "surface": "app",
+      "origin": "개선",
+      "status": "simulated"
+    }
+  ]
+}
