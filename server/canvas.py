@@ -19,6 +19,7 @@ from .home_plan import HOME_PLAN_HINT
 TEXT = {"type": "string"}
 INT = {"type": "integer"}
 BOOL = {"type": "boolean"}
+BLOCK_LIMIT = 64
 
 
 def array(item, low, high):
@@ -193,6 +194,14 @@ control은 layers 위에 마지막으로 렌더된다. layers와 같은 규격�
 """
 
 
+def _scene_prompt(instructions, data, schema):
+    # Each separate field becomes one editable block in addition to layers.
+    # Reserve that space in the provider schema before requesting the scene.
+    reserved = sum(key in schema["required"] for key in ("picture", "print", "control"))
+    schema["properties"]["layers"]["maxItems"] = BLOCK_LIMIT - reserved
+    return instructions, json.dumps(data, ensure_ascii=False, separators=(',', ':')), schema
+
+
 def prompt(req):
     index=req.galleryIndex if req.galleryIndex is not None else req.direction
     ideas=req.outline.studies or []
@@ -205,7 +214,7 @@ def prompt(req):
     schema=_object(title=TEXT,reason=TEXT,bg=TEXT,ink=TEXT,accent=TEXT,height=INT,
         layers=array(_object(box=array(INT,4,4),fill=TEXT,radius=INT,stroke=TEXT,
             label=TEXT,size=INT,color=TEXT,weight=INT,align=enum("lcr"),icon=enum(["",*ICONS]),
-            to=enum(["",*routes]),paths=array(TEXT,0,36)),3,64),
+            to=enum(["",*routes]),paths=array(TEXT,0,36)),3,BLOCK_LIMIT),
         menu=_object(side=enum("BT"),frame=array(INT,4,4),fill=TEXT,stroke=TEXT,active=TEXT,
             ink=TEXT,selected=TEXT,type=array(INT,4,4),keys=array(array(INT,5,5),len(data["tabs"]),len(data["tabs"])),
             glyphs=array(TEXT,len(data["tabs"]),len(data["tabs"]))))
@@ -223,7 +232,7 @@ def prompt(req):
             notes+="\n그림 비지정. 앱의 정보·조작을 제품 고유의 읽을 수 있는 도형과 실제 데이터로 직접 그린다. 사진 표기는 쓰지 않는다."
         if req.repair:
             notes+="\n이전 안을 검토해 문제가 된 부분을 재설계한다. "+req.problem
-        return ART_DIRECTOR+notes,json.dumps(data,ensure_ascii=False,separators=(',',':')),schema
+        return _scene_prompt(ART_DIRECTOR+notes,data,schema)
     data["quality"] = art_review(req,focus if index<len(ideas) else "")
     if index is not None:
         directions=visual_brief.study(req)
@@ -307,7 +316,7 @@ copyStats는 문구 종류별 [글자 수 90백분위, 한글 포함률%, 한자
         instruction=press_brief(req)+ink_study.guidance(req)
     else:
         instruction=photo_hint(req)
-    return ART_DIRECTOR+note+instruction+figure_study.guidance(req,has_interaction="interaction" in data),json.dumps(data,ensure_ascii=False,separators=(',',':')),schema
+    return _scene_prompt(ART_DIRECTOR+note+instruction+figure_study.guidance(req,has_interaction="interaction" in data),data,schema)
 
 
 def destinations(req):
@@ -550,16 +559,19 @@ def compile_scene(req, value):
         bg=color(value["bg"])
         accent=color(value["accent"])
         ink=readable(color(value["ink"]),bg)
-        ensure(isinstance(value["layers"],list) and 3<=len(value["layers"])<=64)
+        ensure(isinstance(value["layers"],list) and 3<=len(value["layers"])<=BLOCK_LIMIT)
         routes=destinations(req)
         blocks=[layer(row,routes) for row in value["layers"]]
-        for b in blocks:
-            b["label"]=apply_photo(b["plane"],b["label"],req)
         if folio.enabled(req):
+            # Folio scopes artwork to the current proposal. A legacy @id
+            # embedded in a label must not import another image.
             picture=folio.apply_picture(req,value)
             if picture:
-                ensure(len(blocks)<64,"missing_layout")
+                ensure(len(blocks)<BLOCK_LIMIT,"missing_layout")
                 blocks.insert(0,picture)
+        else:
+            for b in blocks:
+                b["label"]=apply_photo(b["plane"],b["label"],req)
         if printed(req):
             scene=value["print"]
             ensure(isinstance(scene,dict) and scene["technique"] in TECHNIQUES)
@@ -574,7 +586,7 @@ def compile_scene(req, value):
             index=req.galleryIndex if req.galleryIndex is not None else req.direction
             picture["plane"].update(photo=f"art{index+1}",shade=list(shade),
                 print=dict(paper=paper,light=light,technique=scene["technique"],marks=marks))
-            ensure(len(blocks)<64,"missing_layout")
+            ensure(len(blocks)<BLOCK_LIMIT,"missing_layout")
             blocks.insert(0,picture)
         if project_key(req) and req.repair<2:
             ensure(any(b["plane"].get("photo")==project_key(req) for b in blocks),"missing_layout")
@@ -583,7 +595,7 @@ def compile_scene(req, value):
             ensure(isinstance(row,dict) and row.get("to") in routes,"target")
             control=layer({**row,"size":0,"icon":""},routes)
             p=control["plane"]
-            ensure(min(p["w"],p["h"])>=40 and len(p["paths"])>=3 and len(blocks)<64,"missing_layout")
+            ensure(min(p["w"],p["h"])>=40 and len(p["paths"])>=3 and len(blocks)<BLOCK_LIMIT,"missing_layout")
             ensure(any(path.split("|",2)[:2]!=["none","none"] for path in p["paths"]),"missing_layout")
             # Do not hide another control under a generated hot region.
             for b in blocks:

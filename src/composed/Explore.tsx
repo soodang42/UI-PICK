@@ -1,5 +1,5 @@
 import {needsPicture,withArt,type Painting} from './Commission'
-import {visualRequest} from './VisualRequest'
+import {skipInvalid,visualRequest} from './VisualRequest'
 import {generationHints} from './taste'
 import {apiFetch,hasServer} from '../ai/connection'
 import {useEffect,useRef,useState} from 'react'
@@ -12,7 +12,7 @@ import './explore.css'
 
 type Status={vision?:boolean;printArt?:boolean;taste?:boolean;adaptive?:boolean;available:boolean;token:string;detail_max_krw:number;remaining_krw:number;explore:boolean;model:string}
 type Pending={until:number;partial?:Variant;batch:number;first:number;skip:string[]}
-type Props={art?:Painting[];initialExtra?:number;draft:Composition;project:Project;append:(v:Variant)=>void;hide:boolean;homeOnly?:boolean;stopSignal?:AbortSignal}
+type Props={omitted?:Set<number>;onSkip?:()=>void;art?:Painting[];initialExtra?:number;draft:Composition;project:Project;append:(v:Variant)=>void;hide:boolean;homeOnly?:boolean;stopSignal?:AbortSignal}
 const errors:Record<string,string>={
  budget:'남은 사용량이 부족해요. 완성된 시안은 계속 둘러볼 수 있어요.',
  session:'연결이 바뀌었어요. 다시 시도해 주세요.',
@@ -22,7 +22,7 @@ const errors:Record<string,string>={
  schema:'새 시안의 구성을 확인할 수 없어요. 기존 시안은 그대로예요.',
  repeat:'앞선 시안과 구성이 겹쳐 추가하지 않았어요. 이어서 제작하면 다른 구성을 요청해요.'
 }
-export function Explore({art,initialExtra=0,draft,project,append,hide,homeOnly=false,stopSignal}:Props){
+export function Explore({omitted,onSkip,art,initialExtra=0,draft,project,append,hide,homeOnly=false,stopSignal}:Props){
  const plan=draft.outline
  const variants=draft.design.variants
  const [status,connect]=useState<Status>()
@@ -80,31 +80,41 @@ export function Explore({art,initialExtra=0,draft,project,append,hide,homeOnly=f
    let attempt:Attempt|undefined
    while(all.length<task.until){
     if(ctl.signal.aborted||stopSignal?.aborted)return
+    const slot=all.length+(omitted?.size||0)
     const offset=task.partial?.pages.length||0,end=Math.min(offset+task.batch,total)
-    progress(recoveryLabel(attempt)+(all.length+1)+(homeOnly?'번째 홈 시안 제작 중':'번째 시안 · '+(offset+1)+(end>offset+1?'–'+end:'')+' / '+total+' 화면'))
+    progress(recoveryLabel(attempt)+(slot+1)+(homeOnly?'번째 홈 시안 제작 중':'번째 시안 · '+(offset+1)+(end>offset+1?'–'+end:'')+' / '+total+' 화면'))
     if(remaining<state.detail_max_krw)throw Error('budget')
     timeout=setTimeout(()=>ctl.abort(),198000)
     const response=await apiFetch('/api/compose',{method:'POST',signal:ctl.signal,
      headers:{'X-UI-Pick':state.token,'Content-Type':'application/json'},
      body:await visualRequest({...generationHints(project.surface==='web',state.taste),project_id:project.id,text:draft.prompt,consent:true,surface:project.surface||'app',
-      phase:'render',detailed:true,outline:plan,direction:all.length%3,offset:start+offset,batch:task.batch,
-      ...(homeOnly&&state.printArt&&plan.sketches?.[all.length]?.art&&!art?{printArt:true}:{}),
-      ...(homeOnly?{homeFirst:true,galleryIndex:all.length,projectPalette:needsPicture(plan.sketches?.[all.length]?.art)?art?.[all.length]?.palette:undefined}:{}),
+      phase:'render',detailed:true,outline:plan,direction:slot%3,offset:start+offset,batch:task.batch,
+      ...(homeOnly&&state.printArt&&plan.sketches?.[slot]?.art&&!art?{printArt:true}:{}),
+      ...(homeOnly?{homeFirst:true,galleryIndex:slot,projectPalette:needsPicture(plan.sketches?.[slot]?.art)?art?.[slot]?.palette:undefined}:{}),
       ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{}),
-      ...(homeOnly||state.adaptive?{adaptive:true}:{}),explore:true,avoid:[...avoid(all),...task.skip].slice(-12),continuity:outlineStyle(task.partial)},homeOnly&&state.vision,plan,all.length,art)})
+      ...(homeOnly||state.adaptive?{adaptive:true}:{}),explore:true,avoid:[...avoid(all),...task.skip].slice(-12),continuity:outlineStyle(task.partial)},homeOnly&&state.vision,plan,slot,art)})
     const data=response.status===413?{error:'size'}:await response.json()
     clearTimeout(timeout)
     if(ctl.signal.aborted)throw Error('timeout')
     remaining=Number.isFinite(data.remaining_krw)?data.remaining_krw:Math.max(0,remaining-state.detail_max_krw)
     connect({...state,remaining_krw:remaining})
     const ok=response.ok&&data.source==='ai'&&data.mode==='ai'
-    const next:Variant|undefined=ok&&validDesign(data.design,names,1)?withArt(data.design.variants[0],homeOnly?art?.[all.length]:undefined):undefined
+    const next:Variant|undefined=ok&&validDesign(data.design,names,1)?withArt(data.design.variants[0],homeOnly?art?.[slot]:undefined):undefined
     const failure=!ok?data.error||'schema':!next?'schema':
      next.pages.length!==end-offset||next.pages.some((p,i)=>p.name!==names[start+i+offset])?'missing_flow':
      !offset&&all.some(v=>overlap(v,next))?'repeat':''
     if(failure||!next){
      if(next&&failure==='repeat')task={...task,skip:[...task.skip,outlineStyle(next).slice(0,275)].slice(-2)}
-     const retry=recovery(homeOnly&&state.vision&&plan.sketches?.[all.length]?.beat?false:homeOnly||state.adaptive,failure,attempt)
+     const visual=homeOnly&&state.vision&&!!plan.sketches?.[slot]?.beat
+     if(visual&&omitted&&response.ok&&skipInvalid(failure)){
+      omitted.add(slot)
+      onSkip?.()
+      task={...task,until:task.until-1,skip:[]}
+      stage(task)
+      attempt=undefined
+      continue
+     }
+     const retry=recovery(visual?false:homeOnly||state.adaptive,failure,attempt)
      if(retry||failure==='output_limit')task={...task,batch:1}
      stage(task)
      if(!retry)throw Error(failure)

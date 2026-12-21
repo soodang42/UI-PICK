@@ -21,7 +21,7 @@ export function layerStyle(layer:Plane,style:El['style']={},drag?:{x:number;y:nu
  }
 }
 
-function Drawing({layer,flat}:{layer:Plane;flat?:boolean}){
+function Drawing({layer,flat,focus}:{layer:Plane;flat?:boolean;focus?:boolean}){
  const id=useId().replace(/[^a-z0-9]/gi,'')
  const gradients:Map<string,string>=new Map()
  function paint(color:string){
@@ -80,13 +80,17 @@ function Drawing({layer,flat}:{layer:Plane;flat?:boolean}){
    const [a,b]=pair.split(':')
    return <linearGradient key={key} id={key} x1="0" y1="0" x2=".48" y2="1"><stop stopColor={a}/><stop offset="1" stopColor={b}/></linearGradient>
   })}</defs>}
+  {focus&&layer.paths.map((line,i)=>{
+   const [,,width,d]=line.split('|')
+   return <path key={'under'+i} data-keyline="" d={d} fill="none" stroke="#071420b3" strokeWidth={+width+2}/>
+  })}
   {paths}
  </svg>
 }
 
 // Fit after the actual typeface loads and after a manual resize. The natural
 // font size is restored when width increases. Never crop a linked label.
-function Copy({label,style}:{label:string;style:El['style']}){
+function Copy({label,style,shield}:{label:string;style:El['style'];shield?:string}){
  const copy=useRef<HTMLSpanElement>(null)
  useLayoutEffect(()=>{
   const el=copy.current!,box=el.parentElement!
@@ -118,11 +122,13 @@ function Copy({label,style}:{label:string;style:El['style']}){
   fit()
   return ()=>{observer.disconnect();document.fonts?.removeEventListener('loadingdone',fit)}
  },[label,style])
- return <span ref={copy} className="canvas-copy">{label}</span>
+ return <span ref={copy} className="canvas-copy" style={shield?{
+  color:shield,background:'#05101c99',borderRadius:'9px',boxShadow:'0 0 0 5px #05101c99'
+ }:undefined}>{label}</span>
 }
 
-type Props={el:El;flat?:boolean;layer:Plane;live:boolean;move?:()=>void}
-export function CanvasLayer({el,layer,live,move,flat}:Props){
+type Props={el:El;flat?:boolean;layer:Plane;live:boolean;move?:()=>void;guard?:'focus'|'caption'}
+export function CanvasLayer({el,layer,live,move,flat,guard}:Props){
  const {style={},label}=el
  const scale=(style.scale??100)/100
  const align=style.align||({l:'left',c:'center',r:'right'} as const)[layer.align]
@@ -149,9 +155,9 @@ export function CanvasLayer({el,layer,live,move,flat}:Props){
  }
  const content=<>
    {layer.photo&&(!artId(layer.photo)||layer.artwork)?
-    <Photo id={layer.photo} shade={layer.shade} artwork={layer.artwork}/>:!!layer.paths.length&&<Drawing layer={layer} flat={flat}/>}
+    <Photo id={layer.photo} shade={layer.shade} artwork={layer.artwork}/>:!!layer.paths.length&&<Drawing layer={layer} flat={flat} focus={guard==='focus'}/>}
    {icon&&<span style={{width:units(mark*scale),height:units(mark*scale),flex:'none',display:'flex'}}><CraftGlyph fixed name={icon} size="100%"/></span>}
-   {show&&<Copy label={label} style={el.style}/>}
+   {show&&<Copy label={label} style={el.style} shield={guard==='caption'?layer.color:undefined}/>}
    {!!layer.edge&&layer.stroke!=='none'&&<span aria-hidden className="canvas-edge" style={{boxShadow:'inset 0 0 0 '+units(layer.edge)+' '+layer.stroke}}/>}
  </>
  return move?<button type="button" className="canvas-layer" aria-label={label} inert={!live} style={box}

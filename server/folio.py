@@ -145,6 +145,22 @@ def curate(req, plan):
             seen.add(s.asset)
     if scene_relation.FIXED.search(req.text):
         return
+    # Only when the generated deck collapses on both axes of emphasis.
+    # Transfer a jointly learned subject/type rhythm BEFORE sorting so every
+    # sample stays paired with its own profile. Never reposition finished layers.
+    from . import visual_brief
+
+    def clustered(values):
+        mid = sorted(values)[len(values) // 2]
+        return sum(abs(v - mid) <= 62 for v in values) >= 6
+
+    constrained = {"wide", "compact", "top", "bottom", "display", "modest", "columns", "stacked"}
+    if (
+        not constrained.intersection(req.tasteHints or [])
+        and clustered([s.typeBox[1] for s in rows])
+        and clustered([s.focus[1] + s.focus[3] / 2 for s in rows])
+    ):
+        visual_brief.rebalance(req, plan)
     chosen = [rows[0]]
     pool = rows[1:]
     while pool:
@@ -162,7 +178,7 @@ def _other_goals(req, draft):
 
 PAINT = """
 이번 홈의 첫 동작(firstMove)이 UI 전체의 모양을 결정한다. 다른 방향(otherMoves)은 의도와 조작부가 반복되지 않게 비교하는 용도다. 글자를 지우고 색을 빼도 무엇에 손을 대고 있는지 장면에서 읽혀야 한다. 사용자가 지정한 핵심 기능과 배치를 우선한다. 제목·카드·긴 버튼·하단 메뉴를 관성으로 나열하지 않는다. 짧은 상태와 제품 고유의 단서, 시선을 받는 하나의 조작, 작고 정밀한 후속 조작을 조합한다. 핵심 행동과 메뉴 목적지를 실제로 연결한다. 대상 자체를 누르거나 이미지에 정밀한 조작을 겹칠 수도 있다. 수치, 다이어그램, 선, 고유 도구는 편집 가능한 별도 레이어로 그리고 같은 조작으로 가는 중복 버튼은 만들지 않는다.
-설계한 상황과 기능을 먼저 이해하고 이미지·정보·조작을 하나의 리듬으로 편집한다. 고유한 제목을 짧게 쓰고 본문 그림, 이름, 날짜, 자료, 진행 상태는 현재 사용 맥락을 설명하도록 선택한다. 안내문 같은 추상적 표현, 의미 없는 장식, 화면 아래 잘린 제목이나 빈 영역을 피한다. 장식용 아이콘을 마구 넣지 않는다. 홈에는 목적지가 있는 행동 한 개 이상, 서로 다른 두 개 이상을 탭 또는 동작으로 연결한다. 첫 화면은 위 여백 0~32로 시작하고 520 안에 닫힌다. status와 menu는 별도 영역이므로 본문에 다시 넣지 않는다.
+설계한 상황과 기능을 먼저 이해하고 이미지·정보·조작을 하나의 리듬으로 편집한다. 고유한 제목을 짧게 쓰고 본문 그림, 이름, 날짜, 자료, 진행 상태는 현재 사용 맥락을 설명하도록 선택한다. 안내문 같은 추상적 표현, 의미 없는 장식, 화면 아래 잘린 제목이나 빈 영역을 피한다. 장식용 아이콘을 마구 넣지 않는다. 홈에는 목적지가 있는 행동 한 개 이상, 서로 다른 두 개 이상을 탭 또는 동작으로 연결한다. 화면 위 여백 0~32에서 시작하는 요소는 제목일 필요가 없다. 520 안에 닫힌다. 본문 layers에는 size>0인 짧고 서로 다른 글자 레이어 두 개 이상을 겹치지 않게 넣는다. 본문 또는 picture의 to 중 하나 이상은 반드시 destinations 중 하나로 연결한다. size=0이어도 color는 #RRGGBB. status와 menu는 별도 영역이므로 본문에 다시 넣지 않는다.
 """
 PHOTO = """
 주요 그림은 반드시 별도 picture에 한 번만 그려진다. 레이어는 그림 위에 표시된다. picture.box는 [x,y,폭,높이], radius는 반경, shade는 위와 아래에 얹을 검정 음영 두 값이다. 글자가 없는 부분은 0, 흰 글자를 얹는 곳만 65~90. to는 장면을 눌러 이동할 실제 목적지 또는 빈 문자열. label은 접근성 이름이다. 가운데 기준으로 잘리는 정사각형 원화의 강점을 살려 구도를 정한다. 색으로 덮거나 장면을 벡터로 다시 그리지 않는다. 다른 레이어의 label에는 @ 기호를 쓰지 말 것. 불투명한 넓은 바탕으로 그림을 덮지 않는다. 원화를 여는 것이 자연스러운 경우에는 picture.to를 적절한 목적지에 연결한다. 사진과 관련된 별도 버튼이 있으면 버튼은 독립된 레이어로 둔다.
@@ -206,7 +222,7 @@ def art_direction(req, draft, data, schema):
         PAINT
         + """
 details는 UI PICK이 학습한 세부 디자인의 참고값이다. 사용자 취향, 이번 안의 장면과 기능을 우선한다. 버튼을 따로 두는 것이 어울리지 않을 땐 그림·정보나 도구 자체를 조작부로 설계한다. 사용자가 지정하지 않은 동일한 모양의 가로 버튼을 여러 안에 반복하지 마라.
-visualCenter=[x,y,폭,높이], headline=[x,y,글자크기]는 이 안을 기획한 디자이너의 제안이다. 실제 피사체와 내용에 맞추되 정보 위계와 첫 동작을 지킨다. menuSketch는 이미 정한 탐색의 bar=[상단1/하단0,높이,좌우여백,아래여백,반경,강조번호,올림]과 display 배열이다. 실제 이 위치·표시 방식으로 그려지니 keys 기준을 맞춘다. 각 조작은 한국어 폭과 누르기 영역을 확보하고 레이어 간 글자를 겹치지 않는다.
+visualCenter=[x,y,폭,높이], headline=[x,y,글자크기]는 이 안을 기획한 디자이너의 제안이다. 큰 제목은 headline의 세로 위치와 크기를 따라야 한다. 시선이 그곳으로 이동하게 하고 화면 맨 위에 붙이는 습관은 버린다. 피사체, 명시된 요청이나 다른 정보를 가릴 때만 조정한다. menuSketch는 이미 정한 탐색의 bar=[상단1/하단0,높이,좌우여백,아래여백,반경,강조번호,올림]과 display 배열이다. 실제 이 위치·표시 방식으로 그려지니 keys 기준을 맞춘다. 각 조작은 한국어 폭과 누르기 영역을 확보하고 레이어 간 글자를 겹치지 않는다.
 """
     )
     key = allowed_image(req)

@@ -9,6 +9,7 @@ import type {Composition,Variant} from './schema'
 import {useAppeal} from './Appeal'
 import {MobileReview} from '../preference/mobileReviewPanel'
 import {hasServer,localLink,teamServer} from '../ai/connection'
+import {originalSlot,skippedNote} from './VisualRequest'
 import {Explore} from './Explore'
 import './composer.css'
 import {CompareStudio} from '../recommendation/CompareStudio'
@@ -21,9 +22,10 @@ export function NewDraft({close}:{close:()=>void}){
 }
 
 import type {Painting} from './Commission'
-type Props={art?:Painting[];p:Project;initialExtra?:number;draft:Composition;apply:(next:Project)=>void;close:()=>void;revise?:()=>void;note?:string;partial?:boolean;
+type Props={omitted?:Set<number>;art?:Painting[];p:Project;initialExtra?:number;draft:Composition;apply:(next:Project)=>void;close:()=>void;revise?:()=>void;note?:string;partial?:boolean;
  homePick?:(v:Variant,index:number,web:boolean,all:Variant[])=>void}
-export function Choices({art,p,draft:base,apply,close,revise,note,initialExtra,partial,homePick}:Props){
+export function Choices({omitted,art,p,draft:base,apply,close,revise,note,initialExtra,partial,homePick}:Props){
+ const [,refresh]=useState(0)
  const [added,add]=useState<Variant[]>([])
  const draft=useMemo(()=>!added.length?base:{...base,design:{...base.design,variants:[...base.design.variants,...added]}},[base,added])
  const [active,choose]=useState<number>()
@@ -64,6 +66,7 @@ export function Choices({art,p,draft:base,apply,close,revise,note,initialExtra,p
    <div className="cg-intro">
     {variant?<button className="cg-back" onClick={()=>choose(undefined)}><ArrowLeft size={16}/>전체 시안</button>:
      <div className="cg-summary"><b>{candidates[0].name}</b><span>{planned?'홈을 고르면 이 디자인으로 전체 '+planned.length+'개 화면을 만들어요.':origin==='ai'?'AI 생성 · '+model:'로컬 조합 · AI를 사용하지 않았어요'}{note?' · '+note:''}</span></div>}
+    {!variant&&!!omitted?.size&&<span className="cg-tip" role="status" style={{display:"block"}}>{skippedNote(omitted)}</span>}
     {p.surface==='both'&&<div className="cg-switch">
      <button aria-pressed={!web} onClick={()=>setWeb(false)}><Smartphone size={15}/>앱</button>
      <button aria-pressed={web} onClick={()=>setWeb(true)}><Monitor size={15}/>웹</button>
@@ -73,7 +76,7 @@ export function Choices({art,p,draft:base,apply,close,revise,note,initialExtra,p
     {homePick?<span className="cg-tip" style={{display:'block',margin:0}}>홈 화면을 먼저 눌러 보세요. 화면 이동은 제작 후에 가능해요.</span>:
      design.variants.length>1&&<button className="btn" onClick={()=>compare(true)}>{design.variants.length}안 동시에 실행·비교·재추천</button>}
     {partial?<button className="btn" onClick={close}><ArrowLeft size={15}/>제작 화면으로 돌아가기</button>:
-     <Explore art={art} initialExtra={initialExtra} draft={draft} project={p} append={v=>add(previous=>[...previous,v])} hide={!!variant}
+     <Explore art={art} omitted={omitted} onSkip={()=>refresh(n=>n+1)} initialExtra={initialExtra} draft={draft} project={p} append={v=>add(previous=>[...previous,v])} hide={!!variant}
       homeOnly={!!homePick} stopSignal={homePick?homeRequests.signal:undefined}/>}
    </div>
    {appeal.controls}
@@ -83,7 +86,7 @@ export function Choices({art,p,draft:base,apply,close,revise,note,initialExtra,p
      <div className="cg-name"><strong>{variant.title}</strong></div>
      <p>{variant.reason}</p>
      <div className="cg-options">{design.variants.map((v,i)=><button key={i} aria-pressed={i===active} onClick={()=>choose(i)}>
-      <i style={{background:v.accent}}/>{design.variants.length>3?(i+1)+' · ':''}{v.title}{i===active&&<Check size={15}/>}</button>)}</div>
+      <i style={{background:v.accent}}/>{design.variants.length>3?(originalSlot(i,omitted)+1)+' · ':''}{v.title}{i===active&&<Check size={15}/>}</button>)}</div>
      <span className="cg-tip" style={homePick?{display:'block'}:undefined}>{homePick?'지금은 홈 화면만 체험할 수 있어요. 다른 화면으로 이동하는 버튼은 전체 제작 후에 작동해요.':'화면을 직접 눌러 보세요. 체험 기록은 저장되지 않아요.'}</span>
      {cta(active)}
      {!web&&<MobileReview key={active}/>}
@@ -94,7 +97,7 @@ export function Choices({art,p,draft:base,apply,close,revise,note,initialExtra,p
      <button className="cg-hit" aria-label={v.title+' 크게 보기'} onClick={()=>choose(i)}><span><Play size={15}/>직접 체험</span></button>
     </div>
     <div className="cg-description">
-     <div className="cg-name"><strong data-order={design.variants.length>3?String(i+1).padStart(2,'0'):undefined}>{v.title}</strong><em>{appeal.badge(i)??(homePick?'홈 시안':v.pages.length+'개 화면')}</em></div>
+     <div className="cg-name"><strong data-order={design.variants.length>3||omitted?.size?String(originalSlot(i,omitted)+1).padStart(2,'0'):undefined}>{v.title}</strong><em>{appeal.badge(i)??(homePick?'홈 시안':v.pages.length+'개 화면')}</em></div>
      {v.pages.length>1&&<div className="co-steps" aria-label="화면 순서">{v.pages.map((x,n)=><span key={x.name}>{n>0&&<i>›</i>}{x.name}</span>)}</div>}
      <span>{v.reason}</span>
      <div className="cg-buttons"><button className="btn" onClick={()=>choose(i)}><Play size={14}/>직접 체험</button>{cta(i)}</div>

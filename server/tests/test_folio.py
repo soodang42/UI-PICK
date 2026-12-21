@@ -120,6 +120,30 @@ class TestFolio(unittest.TestCase):
         self.assertEqual({s["beat"] for s in sketches}, {s.beat for s in deck()})
         self.assertEqual(response, parse(req, json.dumps(plan))["design"])
 
+    def test_collapse(self):
+        for fixed in ("", "제목은 상단에 고정", "hint"):
+            req = request(text=fixed if "제목" in fixed else "손으로 조립하는 도구",
+                          tasteHints=["compact"] if fixed == "hint" else [])
+            for i, s in enumerate(req.outline.sketches):
+                s.typeBox = [20, 32 + i % 7, 24]
+                s.focus = [22, 84, 300, 244]
+            folio.curate(req, req.outline)
+            ys = [s.typeBox[1] for s in req.outline.sketches]
+            if fixed:
+                self.assertEqual(sorted(ys), sorted(32 + i % 7 for i in range(9)))
+            else:
+                self.assertGreater(max(ys) - min(ys), 180)
+            for s in req.outline.sketches:
+                self.assertEqual(s.subject, f"작업 {s.studyIndex}")
+        for prop in ("typeBox", "focus"):
+            req = request()
+            for i, s in enumerate(req.outline.sketches):
+                s.focus = [22, i * 46, 300, 98]
+                setattr(s, prop, getattr(req.outline.sketches[0], prop)[:])
+            original = {s.subject: (s.focus[:], s.typeBox[:]) for s in req.outline.sketches}
+            folio.curate(req, req.outline)
+            self.assertEqual(original, {s.subject: (s.focus, s.typeBox) for s in req.outline.sketches})
+
     def test_layers(self):
         for key, req in [
             ("daily1", request()),

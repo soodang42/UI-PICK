@@ -1,6 +1,7 @@
 import type {CSSProperties} from 'react'
-import type {El} from '../types'
-import {drawingOrigin,paintOrder,type Plane} from './CanvasModel'
+import type {El,Project} from '../types'
+import {drawingOrigin,paintOrder,photoId,type Plane} from './CanvasModel'
+import {artId,validArtwork} from './ProjectArt'
 
 // Keep the original editable data and stacking order intact.
 type Row={p:Plane;id:string;target?:string;left:number;right:number;cy:number;space:number;custom:boolean;chart?:boolean;textUnits?:number}
@@ -194,6 +195,62 @@ const rgb=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
 const mix=(a:number[],b:number[],k:number)=>a.map((c,i)=>c*(1-k)+b[i]*k)
 const hex=(a:number[])=>'#'+a.map(c=>Math.round(c*255).toString(16).padStart(2,'0')).join('')
 const light=(a:number[])=>a.reduce((s,c,i)=>s+(.04045>=c?c/12.92:((c+.055)/1.055)**2.4)*[.2126,.7152,.0722][i],0)
+
+// A live backdrop can change after the image was sampled. Only guard a
+// complete, unedited camera overlay: photo, open white brackets and caption.
+// Never infer that a title or line drawing alone needs this treatment.
+function focusFrame(p:Plane){
+ if(p.photo||p.size||p.icon||p.fill!=='none'||p.end!=='none'||!p.paths.length||
+    p.w<80||p.h<72||p.w/p.h<.5||p.w/p.h>2)return false
+ let moves=0
+ for(const path of p.paths){
+  const [fill,stroke,width,d]=path.split('|')
+  if(fill!=='none'||!/^#[\da-f]{6}$/i.test(stroke)||light(rgb(stroke))<.84||
+     +width<1||+width>5||!d||/[zZ]/.test(d))return false
+  moves+=d.match(/[mM]/g)?.length||0
+ }
+ return moves>=4
+}
+function cameraHint(p:Plane){
+ return !p.photo&&!p.icon&&!p.paths.length&&p.fill==='none'&&p.end==='none'&&p.align==='c'&&
+  p.size>=12&&p.size<=21&&p.w>=80&&p.h<=58&&light(rgb(p.color))>=.84
+}
+export function viewfinder(project:Project,el:El):'focus'|'caption'|undefined{
+ const candidate=el.block?.plane,state=project.composed
+ if(!candidate||!state||!el.id.startsWith('co-a-')||(!cameraHint(candidate)&&!focusFrame(candidate)))return
+ const screen=project.screens.find(s=>s.elements.some(e=>e.id===el.id))
+ const page=state.design.variants[state.index]?.pages.find(page=>page.name===screen?.name)
+ if(!screen||!page)return
+ const photos=screen.elements.filter(e=>e.block?.plane?.photo)
+ if(!photos.length)return
+ const untouched=(e:El)=>{
+  const b=e.block
+  if(!b?.plane||b.plane.manualShade||e.label!==b.label||e.locked||e.frozen||e.platformStyle||
+     Object.values(e.locks||{}).some(Boolean)||Object.values(e.style||{}).some(v=>v!==undefined))return false
+  // The editor can replace paths directly without an element style override.
+  return page.blocks.some(source=>source===b||source.label===b.label&&
+    source.kind===b.kind&&JSON.stringify(source)===JSON.stringify(b))
+ }
+ const inside=(p:Plane,q:Plane)=>q.x>=p.x&&q.y>=p.y&&q.x+q.w<=p.x+p.w&&q.y+q.h<=p.y+p.h
+ for(const photo of photos){
+  const p=photo.block!.plane!
+  if(p.w<160||p.h<135||!inside(p,candidate)||!photoId(p.photo)||
+     (artId(p.photo)&&!validArtwork(p.artwork))||!untouched(photo))continue
+  const layers=screen.elements.slice(screen.elements.indexOf(photo)+1)
+    .filter(e=>e.block?.plane&&inside(p,e.block.plane))
+  const frame=layers.find(e=>focusFrame(e.block!.plane!))
+  if(!frame||!untouched(frame))continue
+  const q=frame.block!.plane!
+  const hint=layers.find(e=>{
+   const r=e.block!.plane!
+   return cameraHint(r)&&(r.y>=q.y+q.h||r.y+r.h<=q.y)&&Math.abs(r.x+r.w/2-q.x-q.w/2)<p.w*.12
+  })
+  if(!hint||!untouched(hint)||!untouched(el))continue
+  if(el.id===frame.id)return 'focus'
+  if(el.id===hint.id)return 'caption'
+ }
+}
+
 function behind(rows:Row[],i:number,x:number,y:number,paper:string){
  for(let j=i;j>=0;j--){
   const q=rows[j].p

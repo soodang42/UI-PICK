@@ -15,6 +15,7 @@ import {useArt,PaintedPaths,materialFor} from './ArtLayers'
 import {HomePanel} from './HomePanel'
 import {keepFlat} from './CanvasPaint'
 import {CanvasLayer} from './Canvas'
+import {viewfinder} from './CanvasFit'
 import {Photo} from './Photo'
 import {CraftGlyph,semanticIcon} from './CraftGlyph'
 import './block-craft.css'
@@ -115,7 +116,7 @@ export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Prop
    </div>}
   </div>
  }
- if(plane)return <CanvasLayer flat={keepFlat(p.composed?.prompt||'')} el={el} layer={plane} live={live} move={move||(kind==='button'?()=>navigate?.(items[0]):undefined)}/>
+ if(plane)return <CanvasLayer guard={viewfinder(p,el)} flat={keepFlat(p.composed?.prompt||'')} el={el} layer={plane} live={live} move={move||(kind==='button'?()=>navigate?.(items[0]):undefined)}/>
  return <div className="co-block" data-kind={kind} data-standard={standard||undefined}
    data-no-shadow={style.shadow===false||undefined} inert={!live} style={css} onClick={e=>{if(live)e.stopPropagation()}}>{body()}</div>
 }

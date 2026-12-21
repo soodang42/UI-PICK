@@ -17,6 +17,28 @@ export function builtinFrame(id:unknown){
  return {group,x:(i%n+.5)/n,y:(Math.floor(i/n)+.5)/n,percent:n*103}
 }
 
+// Chrome writes an sRGB ICC APP2 marker even when drawing into a clean canvas.
+// Keep the sRGB raster bytes unchanged and omit only the encoder's colour profile.
+// Unknown metadata is rejected by the service, never forwarded as instructions.
+function forDesign(url:string){
+ const prefix='data:image/jpeg;base64,'
+ if(!url.startsWith(prefix))return
+ let raw=atob(url.slice(prefix.length))
+ for(let i=2;i+4<raw.length;){
+  if(raw.charCodeAt(i)!==255)return
+  const tag=raw.charCodeAt(i+1)
+  if(tag===0xda)return prefix+btoa(raw)
+  const length=raw.charCodeAt(i+2)*256+raw.charCodeAt(i+3)
+  if(length<2||i+2+length>=raw.length)return
+  if(tag===0xe2&&raw.startsWith('ICC_PROFILE\x00',i+4)){
+   raw=raw.slice(0,i)+raw.slice(i+2+length)
+   continue
+  }
+  if(![0xe0,0xdb,0xc0,0xc4,0xdd].includes(tag))return
+  i+=2+length
+ }
+}
+
 async function preview(data:string,frame?:NonNullable<ReturnType<typeof builtinFrame>>){
  const img=new Image()
  img.src=data
@@ -33,7 +55,7 @@ async function preview(data:string,frame?:NonNullable<ReturnType<typeof builtinF
  ctx.drawImage(img,x,y,side,side,0,0,size,size)
  // Always re-encode, even for a 224px input. Retain no source metadata.
  for(const q of [.91,.84,.75,.62,.45,.28]){
-  const url=canvas.toDataURL('image/jpeg',q)
+  const url=forDesign(canvas.toDataURL('image/jpeg',q))
   if(validArtwork(url))return url
  }
 }
