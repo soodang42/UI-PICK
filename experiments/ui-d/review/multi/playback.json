@@ -1,11 +1,11 @@
 {
   "resolution": "1920x1080",
-  "durationSeconds": 75.5,
-  "source": "856344164876dd540ad96153ab6014e215323c2f7fc54cad467534f6924db8cb",
+  "durationSeconds": 76.42,
+  "source": "72f8bdf70b5d575fa342d9ed0d2c6f8b3079faab2feb531475dbc3f86a86d584",
   "framesPerSecond": 24,
   "file": "UI-PICK-multi.mp4",
-  "bytes": 4876004,
-  "sha256": "45480750200a52f64ae1e6c25be25e536af057b3f183c50b24fd4ef75a635f4a",
+  "bytes": 5005253,
+  "sha256": "35828f20003cc28fab53ec1c30f22bcb18bbed72f970c8a5de14e9aa3631d35d",
   "audio": false,
   "chromePlayback": "EOF",
   "actions": 22

@@ -28,6 +28,10 @@ function assemble(text:string){
    const hit=c.match(id==='note'?/메모장?/:id==='rooms'?/채팅방?|단톡방?|대화방|메신저|실시간\s*대화/:pattern!)
    if(!hit&&!c.includes(name))return false
    if(id==='mapSearch'&&/(?:공|편|까|하|일|물|할|을|볼|는|한|된|인지|될|가)지도/.test(c)&&!/(?<![가-힣])지도/.test(c))return false
+   // Names of actions in a menu are the menu's content. A nominal list of
+   // actions must not create a second set of independent shortcut screens.
+   if(groups.some(g=>/^(?:pro-fab|speed-dial|action-sheet)$/.test(g.items[0].id)
+    &&g.text.includes(c.trim())&&/부채|펼쳐|퍼지|여러|더보기|길게누|꾹누/.test(g.text.replace(/\s/g,''))))return false
    if(!/추가|넣어|별개|따로/.test(c)&&groups.some(g=>{
     if(!g.text.includes(c.trim()))return false
     const kind=g.items[0].id

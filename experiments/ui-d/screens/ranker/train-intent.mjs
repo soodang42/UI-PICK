@@ -7,7 +7,7 @@ import {terms,similar} from './terms.ts'
 
 const here=file=>new URL(file,import.meta.url)
 const read=file=>JSON.parse(readFileSync(here(file),'utf8'))
-const banks=['utterances','paraphrases','spoken','scenes'].map(name=>read(name+'.json'))
+const banks=['utterances','paraphrases','spoken','scenes','compact'].map(name=>read(name+'.json'))
 const n=entries.length
 const seen=new Set()
 const clean=s=>s.normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'')
@@ -15,7 +15,7 @@ const examples=entries.flatMap(({name,id,description,pro,core},i)=>{
  const rows=[]
  for(const [source,bank] of banks.entries()){
   const phrases=bank[source===0?name:id]
-  assert.equal(phrases.length,[6,6,9,8][source],id)
+  assert.equal(phrases.length,[6,6,9,8,10][source],id)
   for(const phrase of phrases){
    assert.ok(typeof phrase==='string'&&phrase.trim().length>2)
    const key=clean(phrase)
@@ -70,7 +70,7 @@ function train(data){
  const out=Object.create(null)
  for(const [token,{w,v}] of model){
   const row=[w]
-  for(let j=0;j<n;j++)if(Math.abs(v[j])>=.025)row.push(j,+v[j].toFixed(4))
+  for(let j=0;j<n;j++)if(Math.abs(v[j])>=.035)row.push(j,+v[j].toFixed(4))
   if(row.length>1)out[token]=row
  }
  return out

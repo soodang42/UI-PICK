@@ -8,16 +8,23 @@ function rgb(hex:string):Color{
 }
 const light=([r,g,b]:Color)=>.2126*r+.7152*g+.0722*b
 const chroma=(c:Color)=>Math.max(...c)-Math.min(...c)
-const warm=([r,,b]:Color)=>r-b
 const metric=(v:string,defaultValue:number)=>Number.isFinite(parseFloat(v))?parseFloat(v):defaultValue
+// Measure hue separately from chroma. Fade the direction near grey so small
+// differences between RGB channels don't dominate a neutral palette.
+function hue(c:Color){
+ const [r,g,b]=c,scale=Math.max(.04,chroma(c))
+ return [(r-b)/scale,(g-(r+b)/2)/scale]
+}
+const lightDelta=(a:Color,b:Color)=>Math.abs(light(a)-light(b))
 // Theme tokens only. Names, page order, IDs and variant letters cannot act as shortcuts.
 export function features(t:Theme){
- const [bg,ink,a,surface]=[t.bg,t.ink,t.accent,t.surface].map(rgb)
- const radius=Math.min(32,metric(t.radius,12))
- return [light(bg),warm(bg),chroma(bg),light(ink),warm(ink),chroma(ink),
-  light(a),warm(a),chroma(a),a[1]-a[2],light(surface)-light(bg),warm(surface),
-  radius,metric(t.gap,16),Math.abs(light(a)-light(bg)),Math.min(.16,chroma(bg)),
-  Math.max(0,light(bg)-.8),Math.max(0,warm(bg)),Math.min(0,warm(bg)),Math.max(0,12-radius)]
+ const colors=[t.bg,t.ink,t.accent,t.surface,t.muted??t.ink,t.line??t.surface].map(rgb)
+ const [bg,ink,accent,surface,muted,line]=colors
+ const radius=Math.min(32,metric(t.radius,12)),gap=metric(t.gap,16)
+ // Absolute differences capture emphasis on both dark and light backgrounds.
+ return [...colors.flatMap(hue),...colors.map(chroma),radius,gap,Math.max(0,gap-radius),
+  light(bg),lightDelta(bg,surface),lightDelta(bg,ink),lightDelta(bg,accent),
+  lightDelta(ink,accent),lightDelta(bg,line),lightDelta(bg,muted),Math.abs(chroma(accent)-chroma(bg))]
 }
 function luminance(c:string){
  return light(rgb(c).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4) as Color)

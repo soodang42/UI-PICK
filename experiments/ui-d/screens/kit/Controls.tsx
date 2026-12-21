@@ -10,7 +10,7 @@ function Cover({app,v}:{app:any,v:number}){
  return <div className="kd-cover">
   <Picture app={app} i={v}/>
   <div className="kd-title">
-   <small><Icon size={16}/>{brand}</small>
+   <small><Icon size={16}/>{brand===title?app.title:brand}</small>
    <h3>{title}</h3>
    <p>{action}</p>
   </div>
@@ -54,17 +54,19 @@ function Navigation({id,app,v}:Props){
  const add=id==='pro-bridge'
  const toggle=(index:number)=>mark(items.includes(index)?items.filter(x=>x!==index):[...items,index])
  const tabs=['홈','보관함','내 활동']
+ const featured=tab===0&&!side&&id!=='drawer'
+ const count=items.length
  const links=<div className="kd-links" role="group" aria-label="탐색 메뉴" data-tab={tab}>{tabs.map((name,i)=>{
   const I=[House,Bookmark,Layers][i]
   return <button key={name} aria-label={name} aria-pressed={tab===i} onClick={()=>{show(false);set(i)}}><I size={21} strokeWidth={tab===i?2.35:1.85}/><span>{name}</span></button>
  })}{add&&<button className="kd-add" aria-label="보관함에 새로 추가" onClick={()=>{mark([...new Set([...items,v])]);set(1)}}><Plus size={21}/></button>}</div>
  return <div data-ui-demo={id} className={'kd-nav kd-menu-'+id+(side?' kd-side':'')}>
    <div className="kd-pages" inert={drawer}>
-    <div className="kd-head">{id==='drawer'&&<button aria-label="메뉴" onClick={e=>{e.currentTarget.closest('.hk-page')?.scrollTo(0,0);show(true)}}><Menu size={19}/></button>}<b>{tabs[tab]}</b><small>{app.title}</small></div>
+    <div className="kd-head">{id==='drawer'&&<button aria-label="메뉴" onClick={e=>{e.currentTarget.closest('.hk-page')?.scrollTo(0,0);show(true)}}><Menu size={19}/></button>}<b>{tab===0?app.title:tabs[tab]}</b><small aria-live="polite"><Bookmark size={15} fill={count?'currentColor':'none'}/>보관 {count}</small></div>
     {tab===2?<div className="kd-activity"><BookmarkCheck size={30}/><strong>{items.length}개 보관</strong>
      <progress max={app.specs.length} value={items.length} aria-label="보관한 시안"/>
      <p>{items.length?'선택한 항목이 보관함에 있어요.':'홈에서 북마크를 눌러 보세요.'}</p></div>:
-     app.specs.map((s:any,i:number)=>tab===1&&!items.includes(i)?null:<button key={s.id} className="kd-entry" aria-pressed={items.includes(i)} onClick={()=>toggle(i)}><Picture app={app} i={i}/><span><b>{s.title}</b><small>{s.action}</small></span><Bookmark size={18} fill={items.includes(i)?'currentColor':'none'}/></button>)}
+     app.specs.map((s:any,i:number)=>tab===1&&!items.includes(i)?null:<button key={s.id} className="kd-entry" data-featured={featured&&i===0} aria-label={s.title+(items.includes(i)?' 보관 해제':' 보관하기')} aria-pressed={items.includes(i)} onClick={()=>toggle(i)}><Picture app={app} i={i}/><span><b>{s.title}</b><small>{s.action}</small></span><Bookmark size={18} fill={items.includes(i)?'currentColor':'none'}/></button>)}
     {tab===1&&!items.length&&<div className="kd-activity"><Bookmark size={30}/><strong>보관함이 비어 있어요</strong><p>홈에서 북마크를 누르면 여기에 모여요.</p><button onClick={()=>set(0)}>홈으로<ChevronRight size={16}/></button></div>}
    </div>
    {id==='drawer'?drawer&&<div className="kd-mask" onClick={()=>show(false)} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();show(false)}}}><div className="kd-drawer" onClick={e=>e.stopPropagation()}><div className="kd-head"><b>{app.title}</b><button autoFocus aria-label="메뉴 닫기" onClick={()=>show(false)}><X size={16}/></button></div>{links}</div></div>:links}
@@ -106,7 +108,7 @@ function ChoiceSheet({id,app,v}:Props){
      onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)&&Math.abs(e.clientY-drag.current)>15){moved.current=true;expand(e.clientY<drag.current)}}}
      onClick={()=>{if(!moved.current)expand(!expanded);moved.current=false}}>{expanded?<ChevronDown/>:<ChevronUp/>}</button>}
    <div className="kd-head"><b>{heading}</b>{multi&&!total&&pending.length>0&&<small>{pending.length}개 선택</small>}<button aria-label="선택 닫기" onClick={close}><X size={17}/></button></div>
-   {share&&<p>‘{spec.title}’ · {summary(pending)||'보낼 상대를 고르세요'}</p>}
+   {share&&<div className="kd-preview"><Picture app={app} i={v}/><div><b>{spec.title}</b><span>{spec.action}</span></div></div>}
    {id==='searchable-sheet'&&<label><Search size={16}/><input type="search" aria-label="항목 검색" placeholder="이름으로 찾기" value={query} onChange={e=>search(e.target.value)}/></label>}
    <div className="kd-sheet-list">{matches.map(({name,i})=>{
     const on=pending.includes(i),Icon=[Ticket,FolderPlus,UserPlus][i]
@@ -118,7 +120,7 @@ function ChoiceSheet({id,app,v}:Props){
     </button>
    })}{!matches.length&&<p>일치하는 항목이 없어요.</p>}</div>
    {total&&<strong><span>합계</span>{pending.reduce((a,i)=>a+prices[i],0).toLocaleString('ko')}원</strong>}
-   {id!=='action-sheet'&&<button className="kd-apply" disabled={!pending.length&&!multi} onClick={()=>{apply(pending);close()}}>{share?'공유 체험':multi?'선택 적용':'선택 완료'}</button>}
+   {id!=='action-sheet'&&<button className="kd-apply" disabled={!pending.length&&!multi} onClick={()=>{apply(pending);close()}}>{share?<><Send size={17}/>{summary(pending)||'받는 사람 선택'}{pending.length?' · 공유 체험':''}</>:multi?'선택 적용':'선택 완료'}</button>}
   </div></div>}
  </div>
 }

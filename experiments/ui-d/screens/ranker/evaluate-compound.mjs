@@ -8,14 +8,16 @@ import {build} from 'esbuild'
 import {entries} from './model.ts'
 
 const suite={
+ dialog:['dialog','acc57d2e69c51417e7957c839ee8ba2d5630d1d98ccfd22d2a17106118b4d37a',[24,12,6,6]],
+ field26:['field26','3e111202733933c3f5b7c4eea40692497615bb6dd03bd1dcab4a7cae3cb919bd',[40,20,10,10]],
  default:['blind','e4f5362549e180469e2cda3066b997e3a17038f35b6b237b35567eca06901918',[24,10,4,6,8,6,6]],
  final:['final','d2f796b5b777fd451b2ca125444c8cfcf84714ef4e5c7bc351fc650f62049f20',[20,12,4,4]],
  unseen:['unseen','f802b5c06beb5dcc2485bca16ace8bcb9c65081e58fdb7e844f4cc21e5ec1a24',[24,12,6,6]],
  holdout:['holdout','74509735d6f8b314cfd4b67df95c1dbffc5536a5ed24c174e1bc3c161446200e',[32,16,8,8]],
  external:['external','ecf0520510a003f68913ffa24c3b915a53d29eb8c85dbd8f49e5d2ce927a33f3',[40,20,10,10]]
 }
-const names=Object.keys(suite).slice(1)
-const options=[...names,'baseline-only','details','json']
+const names=Object.keys(suite).filter(name=>name!=='default')
+const options=[...names,'baseline-only','details','json','gate']
 const {values:flags}=parseArgs({options:Object.fromEntries(options.map(k=>[k,{type:'boolean'}]))})
 const selected=names.filter(n=>flags[n])
 assert.ok(selected.length<=1)
@@ -26,6 +28,12 @@ const types=['two','three','four','same-action','single','mixed','negative']
 const categories=sizes.map((n,i)=>[types[i],n,[2,3,4,2,1,1,0][i]])
 const groups=categories.flatMap(([name,size,arity])=>Array(size).fill({name,arity}))
 const rows=JSON.parse(raw)
+// New collections can arrive shuffled. Group only for reporting, after
+// checking the original digest. Neither prompts nor label sets are edited.
+if(file==='field26'){
+ const group=([,labels])=>labels.length===2&&labels[0][0]===labels[1][0]?5:labels.length
+ rows.sort((a,b)=>group(a)-group(b))
+}
 assert.equal(rows.length,groups.length)
 for(const [i,[,expected]] of rows.entries()){
  const {name,arity}=groups[i]
@@ -97,6 +105,10 @@ function evaluate(label,predict){
  for(const [name] of categories)report[name]=summarize(scores.filter(s=>s.group===name))
  if(flags.json)console.log(JSON.stringify({file,label,...report}))
  else console.table(report)
+ if(flags.gate&&label==='planKit'){
+  const c=report.compound
+  assert.ok(c.requests>0&&5*c['all@3']>=4*c.requests, file+' 전체 기능 일치가 80% 미만입니다.')
+ }
 }
 
 const {suggest}=await load('./index.ts')

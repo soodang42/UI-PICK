@@ -5,6 +5,7 @@ import {ArrowLeft,ArrowUpDown,Check,ChevronRight,Circle,LayoutGrid,Pause,Play,Pl
 import {Pref} from './parts'
 import {useFlow} from './account'
 import {Demo} from './kit/Demo'
+import {taskTitle} from './kit/headings'
 import {Chart} from './kit/Chart'
 import {Board} from './kit/Board'
 import {pinned,sampleInfo,unpack,getBlock,type Block,type SimpleBlock} from './assembly'
@@ -56,13 +57,15 @@ export function HomeKit({app,v,home}:{app:any,v:number,home:boolean}){
  }
  if(!chosen.length&&!widget)return null
  const short=chosen.length>3?chosen.slice(0,2):chosen
+ const expanded=page==='all'
+ const samplePage=sampleInfo(page||'')
+ const heading=expanded?'바로가기':samplePage?taskTitle(samplePage.id):getBlock(page||'')?.[1]
  const craft=presentation(app.specs[v].theme)
  const style=selected.kitStyle||craft.links
  const label=(id:Block)=>{
   const name=getBlock(id)![1]
   return chosen.filter(k=>getBlock(k)![1]===name).length>1?sampleInfo(id)?.name||name:name
  }
- const expanded=page==='all'
  return <>
   <div className="hk-bar" data-craft={selected.kitStyle?undefined:craft.style} style={craft.contrast as CSSProperties} data-widget={widget} data-links={chosen.length>0} data-hk-pos={selected.kitPos==='bottom'?'bottom':'top'} data-hk-look={style} inert={active||!home} aria-label="홈 바로가기">
    {widget&&<div className="hk-widget">
@@ -77,7 +80,7 @@ export function HomeKit({app,v,home}:{app:any,v:number,home:boolean}){
   <section className="hk-page" data-craft={craft.style} style={craft.contrast as CSSProperties} data-hk-page={active?page:undefined} ref={main} hidden={!active} tabIndex={-1} aria-label={expanded?'전체 바로가기':getBlock(page||'')?.[1]} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();back()}}}>
    <header><button data-qa={active?'back':undefined} aria-label="홈으로 돌아가기" onClick={back}><ArrowLeft size={22}/></button><b>{app.specs[v].title}</b>{page===first&&<small>첫 화면</small>}</header>
    <div className="hk-content">
-    <h2>{expanded?'바로가기':sampleInfo(page||'')?.name||getBlock(page||'')?.[1]}</h2>
+    {heading&&<h2>{heading}</h2>}
     {expanded&&<div className="hk-options">{chosen.map(id=>{const Icon=iconFor(id),block=getBlock(id)!;return <button key={id} data-open-block={id} onClick={e=>visit(id,e.currentTarget)}><Icon/><span><b>{sampleInfo(id)?block[2]:block[1]}</b><small>{sampleInfo(id)?block[1]:block[2]}</small></span><ChevronRight size={16}/></button>})}</div>}
   {chosen.map(key=>{
    const sample=sampleInfo(key)
