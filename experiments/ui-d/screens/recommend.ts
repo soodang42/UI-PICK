@@ -9,6 +9,9 @@ export type Match={app:CatalogApp,score:number,kind:'close'|'related'}
 // Distinctive search terms and weaker context terms are separated. Space and particle
 // variations are handled below; ordinary actions like "검색" alone cannot select an app.
 const topics:Record<string,[string,string]>={
+ cue:['큐시트 조명큐 음향큐 무대큐 큐기록 큐사인 큐타임 큐로그','리허설 타임코드 대본 조명 연극 무대감독 음향'],
+ keycaps:['키캡 키보드꾸미기 키보드용품 커스텀키보드 keycap','키보드 텐키리스 키배열 키셋 체리프로파일 스위치'],
+ rip:['음반변환 레코드변환 lp변환 lp리핑 디지털음원 lp녹음 음반녹음 곡분리 곡구분 바이닐변환','lp 엘피 레코드판 턴테이블 무손실 리핑 디지털화 mp3 wav flac'],
  film:['필름카메라 필카 카메라대여 카메라렌탈 기종비교 사진기대여 필름대여 카메라빌리 카메라빌려','카메라 필름 빌리 빌려 빌릴 재고 대여 기종 픽업'],
  stage:['리허설 연습실 공연장 합주실 대관 무대예약','연습 공연 일정조정 시간충돌 신청검토'],
  walk:['강아지산책 산책 산책길 산책앱 산책기록','강아지 반려견 개산책 산책로 외출 경로'],
@@ -97,6 +100,9 @@ function near(noun:RegExp,action:RegExp){
  return new RegExp(n+'.{0,24}'+v+'|'+v+'.{0,24}'+n)
 }
 const speech:Partial<Record<string,RegExp>>={
+ cue:/(?:무대|공연|연극|리허설|대본|조명|음향).{0,24}(?:큐(?!레이터)|타임코드|신호기록|타이밍기록)|(?:큐시트|큐기록|타임코드).{0,24}(?:무대|공연|연극|리허설|대본|조명|음향)|(?:무대|공연|연극|리허설).{0,28}(?:대본|조명|음향).{0,22}(?:시점|순간|시간.{0,5}(?:찍|남기|표시)|경과시간)/,
+ keycaps:near(/키캡|기계식키보드|커스텀키보드|키보드키/,/배열|가격|정렬|텐키리스|쇼핑|구매/),
+ rip:near(/lp|엘피|음반|레코드|바이닐|턴테이블/,/변환|추출|디지털|리핑|녹음|구분|파일로|분리|mp3|wav|flac/),
  film:near(/필름|필카|카메라|사진기/,/빌[려리릴]|대여|렌[털탈]|기종비교/),
  stage:near(/무대|강당|공연장|공연팀|연습실|합주실|공연홀/,/대관|빈시간|리허설|겹[치칠쳐]|시간표|배정|연습시간|중복|스케줄|일정조정/),
  walk:near(/강아지|강쥐|댕댕이|반려견|멍멍이|개를|데리고/,/한바퀴|산책|공원|몇바퀴|걷[는고기]|걸[을었어]|외출기록/),
@@ -219,7 +225,7 @@ const contextPairs:Record<string,[RegExp,RegExp]>={
 }
 const negation=/(?:말고|대신에|아니고|아닌|제외하고|빼고|필요없|하지마|하지않|넣지마|빼줘|금지|안쓰|안넣|안할|지(?:는|도)?않|싫어)/
 function negated(query:string){
- return negation.test(query)||/없[이는]/.test(query.replace(/(?:계단|문턱|장벽|장애물)없[이는]/g,''))
+ return negation.test(query.replace(/가리지않고/g,''))||/기보다|보다는/.test(query)||/없[이는]/.test(query.replace(/(?:계단|문턱|장벽|장애물)없[이는]/g,''))
 }
 function keywords(a:CatalogApp){
  return [a.title,...a.features,a.prompt,...a.specs.flatMap(x=>[x.action,x.layout,x.steps[0]])].join(' ')
@@ -249,6 +255,12 @@ export function searchApps(apps:CatalogApp[],request:string):Match[]{
  const content=words(request).filter(x=>x.length>=2&&!/^(앱|서비스|어플|만들|싶|하는|해주|해줘|시켜|같은|같이|보고|필요|있|어떤|쓰는|되는|한다|하면|안에|저는|우리|내가|나도|좋겠|사용|기능|홈에|홈화면|처음|먼저|주로|위한|사람)/.test(x)).map(bits)
  const matches=apps.map(app=>{
    const [meaning,context]=topics[app.key]??['','']
+   // Cue logging and audio conversion reuse nouns from booking and listening.
+   // Keep the broader subject available, but do not let it outrank the concrete task.
+   const broad=!multiple&&(
+    (app.key==='ramen'&&/대기표|대기번호|번호표|웨이팅|줄서기/.test(query)&&!/라멘|라면|맛집|식당|음식점|식사|가게|카페|식권/.test(query))||
+    (app.key==='stage'&&speech.cue!.test(query)&&!/대관|예약|연습실/.test(query))||
+    ((app.key==='vinyl'||app.key==='audio')&&speech.rip!.test(query)&&!/감상|컬렉션|모으|채집/.test(query)))
    const anchors=evidence(meaning,query)
    const clues=evidence(context,query).filter(x=>!anchors.some(y=>y.includes(x)))
    const exact=query.includes(compact(app.title))
@@ -256,8 +268,8 @@ export function searchApps(apps:CatalogApp[],request:string):Match[]{
    const explained=overlap(qbits,support)
    const pair=contextPairs[app.key]
    const [domain,task]=pair?.map(re=>query.match(re)?.[0])??[]
-   const operation=pair?!!(domain&&task&&domain!==task):clues.length>=2
-   const paired=speech[app.key]?.test(query)===true
+   const operation=['cue','keycaps','rip'].includes(app.key)?speech[app.key]!.test(query):pair?!!(domain&&task&&domain!==task):clues.length>=2
+   const paired=!broad&&speech[app.key]?.test(query)===true
    if(paired)pairedTopics.add(app.key)
    if(!exact&&!paired&&background[app.key]?.test(query))
      return {app,score:0,kind:'related' as const}
@@ -266,7 +278,7 @@ export function searchApps(apps:CatalogApp[],request:string):Match[]{
      anchors.every(term=>!comparison.at(-1)!.includes(term))&&!clues.some(term=>comparison.at(-1)!.includes(term))
    const sparse=!operation&&!paired&&anchors.length===1&&!clues.length&&content.length>=5&&
      content.filter(parts=>overlap(parts,support)>0).length<2&&matchHomes(app,request).ask
-   const strong=!uncertain&&!referenceOnly&&(exact||!sparse&&(anchors.length>0||operation))
+   const strong=!broad&&!uncertain&&!referenceOnly&&(exact||!sparse&&(anchors.length>0||operation))
    const score=(exact?22:0)+anchors.reduce((sum,x)=>sum+4+Math.min(6,x.length),0)+clues.length*2+
      (operation?4:0)+(paired?6:0)+Math.min(10,explained)*.55
    const kind:Match['kind']=strong?'close':'related'
@@ -288,7 +300,7 @@ const synonyms=[
  '통계 그래프 차트 추이 곡선 수치', '조정 겹친 겹치 중복 충돌', '목록 리스트 한눈에',
  '참여 입장 공부방 참가 들어가 입실', '색상 배색 색별 색을 컬러', '실시간 지금 현재',
  '순서 대기 신청 접수', '어두운 다크모드 검은배경 어둡게', '밝은 라이트모드 흰배경 밝게',
- '비어 빈자리 남는 빈방 빈연습실 공석', '대신 대체 교대 대타', '싸게 싼곳 저렴 최저가 저가',
+ '비어 빈자리 남는 빈방 빈연습실 공석', '대신 대체 교대 대타', '싸게 싼곳 저렴 최저가 저가 싼세트 낮은가격 가격순 가성비',
  '기상 예보 바람 풍속 날씨', '지난번 저번 지난 직전 이어서 이어듣 불러오 마지막단',
  '인원 명수 몇명 사람수','가격 비용 금액 요금 견적 수선료','계기판 현황 상태판 대시보드'
 ].map(group=>group.split(' '))
