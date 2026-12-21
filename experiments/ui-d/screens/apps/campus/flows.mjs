@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict'
+
+// Run against a fresh, visible app node in an offline Playwright page.
+export async function verify(host,v){
+  const find=selector=>host.locator(selector)
+  const click=selector=>find(selector).first().click()
+  const role=name=>host.getByRole('button',{name,exact:true})
+  if(v===0) await role('매일 영어 한 장').click()
+  if(v===1){
+    await role('5분 늘리기').click()
+    assert.match(await find('.ca-face').innerText(),/30:00/)
+    await role('공부방 선택').click()
+    await find('.ca-picked').last().click()
+  }
+  await click('[data-qa=start]')
+  await click('[data-ca=cam]')
+  await click('[data-ca=mic]')
+  await click('[data-ca=join]')
+  assert.equal(await find('[data-ca=cam]').getAttribute('aria-pressed'),'true')
+  assert.equal(await find('[data-ca=mic]').getAttribute('aria-pressed'),'true')
+  await click('[data-ca=invite]')
+  await click('[data-ca=friend]')
+  await click('[data-ca=send]')
+  assert.match(await host.innerText(),/초대함/)
+  await role('일시 정지').click()
+  await role('계속하기').click()
+  await click('[data-ca=end]')
+  assert.equal(await find('.ca-entry').count(),2)
+  await click('[data-qa=back]')
+  await role('방 만들기').click()
+  await find('input').fill('발표 대본 외우기')
+  await click('[data-ca=friend]')
+  await click('[data-ca=create]')
+  await click('[data-ca=join]')
+  assert.match(await host.innerText(),/발표 대본/)
+  assert.equal(await find('[data-ca=cam]').getAttribute('aria-pressed'),'false')
+  await click('[data-ca=end]')
+  assert.equal(await find('.ca-entry').count(),3)
+  await click('[data-qa=back]')
+}

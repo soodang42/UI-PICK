@@ -1,0 +1,61 @@
+.ry-root,.ry-root *{box-sizing:border-box;scrollbar-width:none}
+.ry-root{container-type:size;height:100%;width:100%;overflow:auto;color:var(--ry-ink);background:var(--ry-bg);font:560 15px/1.4 var(--ry-font);letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
+.ry-root button,.ry-root input,.ry-root select{font:inherit;letter-spacing:inherit;border:0;background:none;padding:0;margin:0;color:inherit}
+.ry-root button,.ry-head,.ry-tools,.ry-days,.ry-km,.ry-feature>div,.ry-root p,.ry-root h3,.ry-root form,.ry-head strong{display:flex;align-items:center;gap:8px}
+.ry-root button{justify-content:center;min-height:40px;cursor:pointer;font-size:14px;font-weight:680}
+.ry-root button:active{transform:scale(.97)}
+.ry-root button:disabled{opacity:.4}
+.ry-art{width:100%;height:100%;display:block}
+.ry-root svg{display:block;flex:none}
+.ry-root h2,.ry-root h3,.ry-root p{margin:0}
+.ry-root h2{font-size:26px;font-weight:810;letter-spacing:-.05em;margin:9px 0 17px;line-height:1.16}
+.ry-root h3{font-size:18px;margin:14px 0 9px}
+.ry-root small{display:block;color:var(--ry-muted);font-weight:510;font-size:13px;margin-top:4px}
+.ry-root .ry-note{font-size:11px;text-align:center;margin:6px 0}
+.ry-home,.ry-page{padding:0 20px 12px}
+.ry-home,.ry-convo{display:flex;flex-direction:column;height:100%;min-height:630px}
+.ry-head{width:100%;min-height:62px;gap:14px;flex:none}
+.ry-head strong{margin-right:auto;font-size:20px;letter-spacing:-.05em}
+.ry-head strong svg,.ry-1 .ry-head strong{color:var(--ry-accent)}
+.ry-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.ry-root .ry-row{justify-content:flex-start;width:100%;padding:11px 0;gap:12px;text-align:left}
+.ry-row>span,.ry-feature span{margin-right:auto;min-width:0}
+.ry-row strong,.ry-feature strong,.ry-row small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ry-row strong{font-size:16px}
+.ry-badge{width:55px;height:55px;background:var(--ry-surface);border-radius:18px;display:grid;place-items:center;flex:none}
+.ry-badge b{color:var(--ry-accent);font-weight:850;font-size:24px;letter-spacing:-.05em;line-height:1}
+.ry-badge small{display:inline;font-size:11px;letter-spacing:0;margin-left:2px}
+.ry-tools{justify-content:space-around;padding-top:10px;border-top:1px solid var(--ry-line);flex:none}
+.ry-tools button{font-size:12px;flex-direction:column;gap:4px;flex:1}
+.ry-root .ry-feature{display:block;text-align:left;background:var(--ry-surface);border-radius:20px;box-shadow:0 4px 12px #87331717;overflow:hidden;flex:none}
+.ry-feature .ry-art{height:auto}
+.ry-feature>div{padding:13px 18px}
+.ry-feature strong{font-size:20px}
+.ry-feature>div svg{width:43px;height:43px;background:var(--ry-accent);border-radius:50%;padding:10px;color:var(--ry-onAccent)}
+.ry-shoe{isolation:isolate;position:relative;height:32cqh;flex:none}
+.ry-shoe b{font-size:28cqw;font-weight:880;position:absolute;left:0;top:-10px;letter-spacing:-.095em;z-index:-1;color:var(--ry-accent);line-height:1}
+.ry-shoe i{font-size:12cqw;letter-spacing:-.045em;margin-left:.15em}
+.ry-shoe svg{position:absolute;right:0;width:79%;height:74%;bottom:-2%;filter:drop-shadow(3px 10px 9px #0005)}
+.ry-km,.ry-days{justify-content:space-between;gap:6px;margin-bottom:12px}
+.ry-km button,.ry-days button{flex:1;min-height:46px;background:var(--ry-surface);border-radius:var(--ry-radius)}
+.ry-km button[aria-pressed=true],.ry-days button[aria-pressed=true],.ry-root .ry-main,.ry-root form button{background:var(--ry-accent);color:var(--ry-onAccent)}
+.ry-days button{flex-direction:column;gap:4px;border-radius:30px;padding:12px 0;font-size:13px}
+.ry-days b{font-size:16px}
+.ry-2 .ry-root,.ry-2 .ry-badge{background:none}
+.ry-2 .ry-row{border-radius:18px;background:var(--ry-surface);margin:8px 0;padding:15px 14px}
+.ry-2 .ry-badge{width:70px;display:flex;color:var(--ry-accent)}
+.ry-badge svg{width:100%}
+.ry-2 .ry-row:nth-child(even) svg{color:#d66140}
+.ry-root .ry-banner{display:block;position:relative;text-align:left;font-size:18px;padding:18px;background:#ddcffc;border-radius:18px;margin:10px 0 16px;flex:none}
+.ry-banner .ry-art{position:absolute;right:2%;width:49%;top:0}
+.ry-banner svg:first-child{display:inline;vertical-align:middle;margin-left:6px}
+.ry-page label{display:block;margin:14px 0;font-size:14px}
+.ry-root input,.ry-root select{border:1px solid var(--ry-line);border-radius:12px;width:100%;padding:13px;background:var(--ry-surface);margin-top:6px;display:block;font-size:16px}
+.ry-root .ry-main,.ry-root .ry-link{width:100%;min-height:52px;border-radius:var(--ry-radius);font-weight:690;font-size:16px;margin:13px 0}
+.ry-route{height:23cqh;display:grid;place-items:center;color:var(--ry-accent);margin-bottom:12px}
+.ry-route svg{height:100%;width:100%}
+.ry-card{background:var(--ry-surface);border:1px solid var(--ry-line);border-radius:var(--ry-radius);padding:16px;margin:13px 0!important}
+.ry-card p+p{margin-top:17px}
+.ry-convo .ry-scroll p,.ry-sent{background:var(--ry-surface);border-radius:18px;padding:13px;width:fit-content;max-width:80%;margin:16px 0}
+.ry-sent{margin-left:auto;background:var(--ry-accent);color:var(--ry-onAccent)}
+.ry-root form button{width:44px;height:44px;border-radius:50%;flex:none}

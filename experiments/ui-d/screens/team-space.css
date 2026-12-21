@@ -1,0 +1,30 @@
+.stm-face{display:grid;place-items:center;flex:none;color:white;font-style:normal;font-weight:750;font-size:15px;width:38px;height:38px;border-radius:50%}
+.j-view .stm-row{display:flex;align-items:center;width:100%;padding:14px;min-height:61px;gap:12px;text-align:left}
+.j-view .stm-row+.stm-row{border-top:1px solid var(--j-line)}
+.stm-row>span{flex:1;min-width:0}
+.stm-row>span small{display:block;color:var(--j-muted);font-weight:500;font-size:13px;margin-top:3px}
+.stm-row strong,.stm-row>svg{color:var(--j-accent);font-size:14px}
+.stm-row[aria-pressed=true]{background:var(--j-soft)}
+.j-v1 .stm-row{padding:13px 6px}
+.j-v1 .stm-face{border-radius:10px}
+.j-v2 .stm-row{padding:16px 17px}
+.stm-scene{background:var(--j-soft);height:150px;border-radius:var(--j-r)}
+.stm-scene.stm-1{height:124px;background:none}
+.stm-scene.stm-2{height:193px;margin:-12px -21px -18px;border-radius:0 0 36px 36px}
+.stm-title{display:grid;gap:5px;padding:5px 0}
+.stm-title small{color:var(--j-accent);font-weight:700}
+.stm-title p{font-size:14px;color:var(--j-muted)}
+.j-v2 .stm-title{text-align:center;position:relative;background:var(--j-surface);padding:14px;border-radius:25px;width:90%;margin:-15px auto 7px;box-shadow:0 6px 18px #0D174110}
+.stm-actions{display:flex;gap:9px}
+.stm-actions button,.stm-add{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 6px;min-height:45px;font-size:14px;border-radius:var(--j-r);color:var(--j-accent);background:var(--j-soft)}
+.stm-add{padding:10px 14px}
+.stm-actions button{flex:1;flex-direction:column;min-height:79px}
+.j-v1 .stm-actions button{flex-direction:row;border:1px solid var(--j-line);background:transparent;min-height:48px}
+.j-v1 .stm-actions svg{width:17px}
+.j-v2 .stm-actions button{background:transparent;min-height:86px}
+.j-v2 .stm-actions svg{background:var(--j-soft);border-radius:50%;width:44px;height:44px;padding:11px}
+.stm-code{padding:24px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--j-soft);color:var(--j-accent);gap:8px;border-radius:var(--j-r)}
+.stm-code strong{font-size:26px;letter-spacing:.055em;font-variant-numeric:tabular-nums}
+.stm-code p{font-size:13px;color:var(--j-muted)}
+.j-v1 .stm-code{align-items:flex-start;background:var(--j-surface);border:1px dashed var(--j-line)}
+@container(max-width:350px){.stm-actions button{font-size:13px}.j-v1 .stm-actions button{gap:4px;padding-inline:4px}}

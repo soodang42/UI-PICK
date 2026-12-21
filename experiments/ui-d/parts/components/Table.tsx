@@ -20,7 +20,7 @@ export function Comparison({label,variant,columns=[],rows=[],value,disabled,busy
    buttons.current.get(id)?.focus({preventScroll:true})
    onAction('select',id)
  }
- const select=({id,cells}:typeof rows[number])=><button type="button" className="up-choose" aria-pressed={value===id}
+ const select=({id,cells}:typeof rows[number])=><button type="button" className="up-choose" data-row={id} aria-pressed={value===id}
   ref={el=>{if(el)buttons.current.set(id,el);else buttons.current.delete(id)}}
   disabled={disabled||busy} onClick={()=>choose(id)}>{value===id&&<Check size={16}/>}{display(cells[0])}</button>
  const cell=(id:string,text:string,key:string|number)=><td key={key}

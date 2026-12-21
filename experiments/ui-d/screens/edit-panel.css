@@ -1,0 +1,76 @@
+.studio .ui-edit{width:310px;padding:0;top:132px;bottom:22px;right:2vw;max-height:calc(100dvh - 154px);display:flex;flex-direction:column;border:1px solid #dfe4ed;box-shadow:0 10px 36px #14284f0c;background:white;text-align:left;overflow:hidden}
+.studio.editing:not(.narrow) .showcase{margin-right:calc(310px + 2vw);padding-right:0}
+.ui-edit header,.ui-edit footer{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;gap:8px}
+.ui-edit header{border-bottom:1px solid #edf0f4}
+.ui-edit header span{display:grid;gap:4px}
+.ui-edit header small{font-weight:600;font-size:12px;color:#657390}
+.ui-edit header b{font-size:18px;line-height:1.3;letter-spacing:-.05em}
+.ui-edit>main{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9dfeb transparent;padding:16px 18px;min-height:0;flex:1}
+.ui-edit .edit-tip{font-size:13px;line-height:1.55;font-weight:530;color:#536380;word-break:keep-all}
+.ui-edit .edit-prompt{border-radius:15px;background:#f4f7fd;padding:12px;margin:14px 0 0}
+.edit-prompt label{display:flex;color:#172346;align-items:center;gap:6px;font-weight:740;font-size:14px}
+.edit-prompt label svg{color:#4260f1}
+.edit-prompt em{margin-left:auto;font-size:11px;color:#536687;font-style:normal;font-weight:520}
+.ui-edit .edit-prompt>div{background:white;border-radius:10px;padding:4px 4px 4px 10px;border:1px solid #dbe2ef;margin:10px 0 5px;gap:4px}
+.ui-edit .edit-prompt input{width:100%;border:none;outline:0;background:none;min-width:0;padding:6px 0;font-size:13px}
+.ui-edit .edit-prompt>div:focus-within{border-color:#3356ec;box-shadow:0 0 0 3px #3157f01a}
+.studio .ui-edit .edit-prompt button,.studio .ui-edit .edit-reply button+button,.studio .ui-edit footer button+button{background:#2f52ef;color:white}
+.studio .ui-edit .edit-prompt button:hover:not(:disabled),.studio .ui-edit .edit-reply button+button:hover,.studio .ui-edit footer button+button:hover{background:#163ed5}
+.ui-edit .edit-prompt small{font-size:11px;color:#566685}
+.ui-edit .edit-reply:not(:empty){margin-top:8px;display:grid;gap:5px;font-size:13px;border-left:2px solid #345fe3;padding:6px 0 6px 12px;overflow-wrap:anywhere}
+.edit-reply span{display:flex;gap:5px;justify-self:start}
+.ui-edit .edit-reply button{padding:0 12px}
+.ui-edit section{margin:12px auto 0}
+.ui-edit section strong{font-size:13px}
+.ui-edit section select{font-size:13px;padding:10px 9px;border:1px solid #dee4ec;border-radius:9px;cursor:pointer;color:#23304a}
+.ui-edit section select:disabled{color:#7c87a0;background:#f1f4fa;cursor:default}
+.ui-edit details{margin:6px 0 0;color:#506080;font-size:12px;line-height:1.55}
+.ui-edit summary{cursor:pointer}
+.ui-edit footer{border-top:1px solid #e9edf4;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.studio .ui-edit footer button{min-height:40px;white-space:nowrap;cursor:pointer}
+.ui-edit .brief-doc{position:fixed;inset:0;width:min(92vw,570px);padding:0;max-height:90dvh;border:none;border-radius:20px;color:#172344;background:white;box-shadow:0 28px 100px #16225235;margin:auto}
+.brief-doc::backdrop{background:#16234370;backdrop-filter:blur(4px)}
+.ui-edit .brief-doc p{color:#536784;font-size:13px;margin:16px 20px 10px;font-weight:500}
+.brief-doc textarea{display:block;width:calc(100% - 40px);margin:0 20px 16px;height:min(51dvh,510px);padding:16px;resize:none;background:#f8f9fc;color:#20304c;border:1px solid #e1e7f0;border-radius:10px;white-space:pre-wrap;font:500 14px/1.7 Pretendard,sans-serif}
+.studio .ui-edit footer button:first-child{background:#edf2ff;color:#2949cd}
+.studio .ui-edit footer button:disabled{filter:grayscale(1);opacity:.55;cursor:default}
+.phone[data-button-size=compact] [data-slot=button] .up-action,.phone[data-button-size=compact] button[data-slot=button]{min-height:44px;font-size:14px;padding:8px 12px}
+.phone[data-button-size=large] [data-slot=button] .up-action,.phone[data-button-size=large] button[data-slot=button]{min-height:60px;font-size:17px;padding:12px 15px}
+.phone .notice-part{padding:12px;width:100%;color:var(--ui-ink);font-size:14px}
+.phone .notice-part button{width:auto}
+@media(max-width:1100px) and (min-width:850px){.studio .ui-edit{width:286px;right:14px}.studio.editing:not(.narrow) .showcase{margin-right:300px}}
+.studio.narrow .ui-edit{height:min(46dvh,440px);max-height:46dvh;inset:auto 8px 8px;width:auto;box-shadow:0 -3px 30px #10285226}
+.narrow .ui-edit header,.narrow .ui-edit footer{padding:8px 14px}
+.narrow .ui-edit header b{font-size:15px}
+.narrow .ui-edit header>span{display:flex;align-items:center;gap:8px}
+.narrow .ui-edit>main{padding:12px 14px}
+.narrow .ui-edit .edit-prompt input{font-size:16px}
+.studio .intake-open:not(.phone *){padding:0 12px;min-height:36px;gap:6px;background:#eaf0ff;color:#284cde;border:1px solid #dfe7ff}
+.studio .intake-open:hover:not(.phone *){background:#dce6ff}
+.studio .studio-brand{gap:10px}
+@media(max-width:1260px){.studio .intake-open span{display:none}.studio .intake-open:not(.phone *){padding:0 8px}}
+@media(max-width:980px){.studio .studio-logo{display:none}.studio .studio-brand{gap:4px}}
+@media(max-width:540px){.studio .studio-share{gap:1px}.studio .studio-brand{gap:0}.studio .studio-browse:not(.phone *),.studio .intake-open:not(.phone *){padding:0 4px;min-width:31px;min-height:32px}.studio .studio-share>button[data-share]{padding:0 4px}}
+@media(max-width:374px){.studio .studiohead .ui-project select{max-width:22vw}.studio.narrow .ui-project button:first-child{display:none}.studio.narrow .ui-actions button,.studio.narrow .ui-mode button{padding:0 5px;min-width:26px}.studio.narrow .ui-actions{gap:2px}}
+
+.studio.narrow.editing .showcase{align-items:flex-start;margin:0;min-height:0;padding-top:7px}
+.studio.narrow.editing .ui-caption{display:none}
+.studio.narrow.editing .phone-wrap{padding:4px}
+.studio.narrow.editing .ui-tools{padding-block:5px}
+.studio.narrow.editing .ui-edit{box-shadow:0 1px 10px #1428520f}
+.studio.narrow.editing .ui-edit .edit-prompt{padding:10px}
+@media(max-height:640px){.narrow.editing .ui-edit>header{padding:3px 10px}.narrow.editing .ui-edit>footer{padding:4px 10px}.narrow.editing .ui-edit>main{padding-block:3px}}
+
+@media(max-width:480px){
+ .studio.narrow .studiohead{padding-inline:5px;gap:2px}
+ .studio.narrow :is(.studio-share,.studio-brand,.ui-project){gap:0;min-width:0}
+ .studio.narrow .ui-project label{min-width:0;overflow:hidden}
+ .studio.narrow .ui-project select{max-width:100%;width:100%;font-size:13px}
+ .studio.narrow .ui-project button{min-width:29px;flex-shrink:0}
+ .studio.narrow .ui-switch button{padding:0 5px;min-width:28px;font-size:11px}
+ .studio.narrow .studio-share>button:not(.phone *){min-width:27px}
+ .studio.narrow .studio-brand button:not(.phone *){min-width:30px}
+ .studio.narrow .studio-brand button[data-scenes] span{display:none}
+ .studio.narrow .studio-brand button[data-scenes] svg{display:block}
+ .studio.narrow .ui-actions .ui-extra-label{display:none}
+}

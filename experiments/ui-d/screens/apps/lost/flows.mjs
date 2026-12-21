@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const el=s=>host.locator('.lf-root '+s)
+ const tap=name=>host.getByRole('button',{name,exact:true}).click()
+ const register=async()=>{
+  await el('input').nth(0).fill('보라색 이어폰')
+  await el('input').nth(1).fill('보라색')
+  await el('input').nth(2).fill('케이스에 하트 스티커')
+  await el('input').nth(3).fill('대기실')
+  await tap('내용 확인');await tap('수정');await tap('내용 확인');await tap('습득 신고 등록');await tap('내 접수 보기')
+  assert.match(await el('.lf-page').innerText(),/보라색 이어폰/)
+  await tap('홈으로')
+ }
+ await el('[data-lf-tab=search]').click()
+ await el('input').fill('존재하지않는물건')
+ assert.match(await el('.lf-page').innerText(),/일치하는 습득물이 없어요/)
+ await tap('검색어 지우기')
+ await tap('빨간색')
+ await el('[data-lf-tab=register]').click()
+ await el('input').first().fill('작성 중인 신고')
+ await el('[data-lf-tab=search]').click()
+ assert.equal(await el('input').inputValue(),'빨간색')
+ await tap('조건 초기화')
+ await el('[data-lf-tab=register]').click()
+ assert.equal(await el('input').first().inputValue(),'작성 중인 신고')
+ await el('[data-lf-tab=home]').click()
+ if(v===0)await el('input').fill('파랑')
+ await el('[data-qa=start]').click()
+ if(v===2){await register();await tap('찾기')}
+ await el('input').fill('파랑')
+ await el('.lf-row').first().click()
+ await tap('보관소에 문의하기')
+ await el('input').fill('헤드폰을 찾고 있어요.')
+ await tap('문의 보내기');await tap('인수 확인')
+ assert.ok(await el('[class=lf-main]').isDisabled())
+ await el('[role=checkbox]').click();await tap('인수 완료');await tap('내 접수 보기')
+ assert.match(await el('.lf-page').innerText(),/인수 완료/)
+ await tap('홈으로')
+ if(v!==2){await tap('습득 신고');await register()}
+}

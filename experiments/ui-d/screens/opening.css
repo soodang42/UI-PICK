@@ -1,0 +1,32 @@
+.device-body:has(>.start-view)>:not(.start-view),.device-body:has(>.op-launch)>:not(.op-launch){visibility:hidden!important}
+.device-body:has(>.op-launch),.device-body:has(.start-full){overflow:visible;isolation:auto}
+.phone .op-launch{background:var(--ui-bg);color:var(--ui-accent);position:absolute;inset:-40px 0 -22px;display:grid;place-items:center;z-index:40;text-align:center;outline:none}
+.phone .op-launch.op-color{background:var(--ui-accent);color:var(--ui-on-accent)}
+.phone:has(.op-launch) :is(.system-bar,.system-home),.phone:has(.start-full) :is(.system-bar,.system-home){position:relative;z-index:60;pointer-events:none}
+.phone:has(.op-color) :is(.system-bar,.system-home){color:var(--ui-on-accent)}
+.studio .ui-actions .open-compare:not(.phone *){background:#e0e9ff;color:#1e47c3;border-radius:9px}
+@media(max-width:1170px){.studio-note{display:none}}
+@media(max-width:1050px) and (min-width:850px){.studio .ui-actions button:not(.phone *),.studio .ui-mode button:not(.phone *){padding-inline:8px}}
+.op-launch>span{display:flex;align-items:center;justify-content:center;transform:translateY(-7px);gap:10px;animation:op-entry .46s cubic-bezier(.18,.88,.32,1.25) both}
+.op-sign{width:1em;height:1em;flex-shrink:0}
+.op-launch .op-sign{font-size:48px}
+.op-launch strong{font-size:36px;letter-spacing:-.067em;line-height:1.1;font-weight:860}
+.op-sign.op-launch{width:auto;height:auto}
+.op-launch.op-sign svg{font-size:78px;animation:op-draw .48s ease-out both}
+.op-launch.op-arch>span,.op-launch.op-stack>span{flex-direction:column;gap:16px}
+.op-launch.op-arch strong,.op-launch.op-stack strong{font-size:24px;font-weight:720}
+.op-launch.op-arch svg{font-size:75px}
+.op-launch.op-arch strong{font-family:Batang,'Times New Roman',serif;letter-spacing:.04em}
+.op-launch.op-word strong{font-size:50px;font-weight:930;letter-spacing:-.079em}
+.phone .op-launch[data-app=film0] strong,.phone .op-launch[data-app=closet0] strong,.phone .op-launch[data-app=post0] strong{font:italic 900 66px/.95 Georgia,serif;letter-spacing:-.08em}
+.phone .op-launch[data-app=film0] strong{color:#202021}
+.phone .op-launch[data-app=mission1]{background:#284dec;color:white}
+.phone .op-launch[data-app=mission1] strong{font-weight:930;transform:skew(-9deg)}
+.phone:has(.op-launch[data-app=mission1]) :is(.system-bar,.system-home){color:white}
+@keyframes op-entry{0%{opacity:0;transform:translateY(-2px) scale(.88)}100%{opacity:1;transform:translateY(-7px)}}
+@keyframes op-draw{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
+.start-view{position:absolute;inset:0;z-index:35;overflow:auto;outline:none;isolation:isolate;background:var(--ui-bg);color:var(--ui-ink);animation:op-in .28s ease-out both}
+.start-view.start-full{inset:-40px 0 -22px}
+.phone:has(.start-full) :is(.system-bar,.system-home){color:white}
+@keyframes op-in{from{opacity:.7}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.op-launch *,.start-view{animation:none!important}}

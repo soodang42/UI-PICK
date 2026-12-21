@@ -1,0 +1,34 @@
+/* The phone owns the viewport. Inline confirmations should never scroll the hidden home under a detail screen. */
+.phone [data-slot="dialog"][data-variant="3"]{position:absolute;inset:0;z-index:1001;display:flex;align-items:flex-end;padding:14px;background:linear-gradient(0deg,#0b182649,#0b182610 60%)}
+.phone [data-slot="dialog"][data-variant="3"] .up-dialog{width:100%;max-height:100%;overflow:auto}
+.phone [data-slot="dialog"][data-variant="3"] .up-inline{margin:0;padding:18px;border:1px solid var(--p-line);border-radius:var(--p-r);background:var(--p-s);box-shadow:0 6px 34px #08121c24}
+.phone .up-dialog .up-text{font-size:16px;line-height:1.5;word-break:keep-all}
+.phone .up-dialog .up-decide{gap:10px}
+.phone .up-button .up-dock>div{line-height:1.4;overflow-wrap:anywhere}
+.phone .up-button .up-dock small{font-size:13px;margin-top:2px}
+.phone .up-button .up-dock .up-action{padding:10px 14px}
+/* Two options fit across a phone. Longer comparisons keep the sticky row labels and horizontal scrolling. */
+.phone [data-slot=table]:is([data-rows="2"],[data-rows="3"]) .up-table.up-v2 table{width:100%;table-layout:fixed}
+.phone [data-slot=table]:is([data-rows="2"],[data-rows="3"]) .up-table.up-v2 :is(th,td){min-width:0;padding:8px 5px;text-align:center}
+.phone [data-slot=table]:is([data-rows="2"],[data-rows="3"]) .up-table.up-v2 th:first-child{width:23%;text-align:left;padding-left:8px;font-size:13px}
+.phone [data-slot=table]:is([data-rows="2"],[data-rows="3"]) .up-table.up-v2 button.up-choose{min-width:0;width:100%;padding:6px 2px;justify-content:center;font-size:13px;line-height:1.35}
+.phone [data-slot=table] .up-grid{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ui-ink) 22%,transparent) transparent}
+.phone .up-grid .up-choose[aria-pressed=true]{border-color:currentColor}
+.phone .up-table td,.phone .up-table th{line-height:1.4}
+.phone .up-table [role=region]:focus-visible{outline-offset:-3px}
+.phone .uid-parts .up-inline:focus-visible{outline-offset:-4px}
+.phone .up-nav nav button{letter-spacing:-.025em}
+.phone .up-button .up-slide .up-action{margin-top:2px}
+.phone .up-button .up-dock:has(>div:empty){display:block}
+.phone .up-button .up-dock:has(>div:empty) .up-action{max-width:100%;width:100%}
+
+.phone [data-slot=table][data-rows="3"] .up-table.up-v2 th:first-child{width:17%;padding:8px 3px;text-align:center}
+.phone [data-slot=table][data-rows="3"] .up-table.up-v2 :is(th,td){font-size:12px;padding:6px 2px;overflow-wrap:anywhere}
+.phone [data-slot=table][data-rows="3"] .up-table.up-v2 button.up-choose{min-height:48px;flex-direction:column;gap:2px;position:relative}
+.phone [data-slot=table][data-rows="3"] .up-table.up-v2 button.up-choose[aria-pressed=true]{background:var(--p-ac);color:var(--p-on)}
+.phone [data-slot=table][data-rows="3"] .up-table.up-v2 button.up-choose[aria-pressed=true] svg{width:13px;height:13px}
+.phone [data-slot=table] .up-table.up-v1 :is(th,td){min-width:0;padding:8px 5px}
+.phone [data-slot=table] .up-table.up-v1 .up-choose{min-width:0;width:100%;padding:6px 4px;font-size:13px}
+.phone [data-slot=table] .up-table.up-v1 thead button{font-size:13px;padding:6px 2px;gap:2px}
+.phone [data-slot=table] .up-table.up-v1 td{font-size:13px}
+.phone [data-slot=table] .up-table .up-grid td{font-variant-numeric:tabular-nums}

@@ -2,6 +2,7 @@
 import csv
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 import study as s
 
@@ -34,8 +35,8 @@ class Day11(unittest.TestCase):
         for i in range(3):
             self.csv(i, self.answers[:80])
 
-    def csv(self, person, answers, name=None):
-        file = self.folder / "ratings" / (name or f"{person}.csv")
+    def csv(self, person, answers, name=None, target="ratings"):
+        file = self.folder / target / (name or f"{person}.csv")
         with file.open("w", newline="", encoding="utf-8-sig") as out:
             writer = csv.DictWriter(out, ["rater_id", "project_id", "candidate_id", "score"],
                                     extrasaction="ignore")
@@ -44,6 +45,17 @@ class Day11(unittest.TestCase):
 
     def execute(self, mode):
         return s.run(self.folder, mode, self.catalog)
+
+    def prepare_final(self):
+        s.write_new(self.folder / "final.json", self.rows[16:])
+        s.write_new(self.folder / "final-consensus.json", self.answers[80:])
+        (self.folder / "final-ratings").mkdir()
+        for person in range(3):
+            self.csv(person, self.answers[80:], target="final-ratings")
+
+    def freeze(self):
+        s.write_new(self.folder / "consensus.json", self.answers[:80])
+        return self.execute("train")
 
     def test_hold_before_receiving_files(self):
         report = s.run(self.folder / "missing", "audit", self.catalog)
@@ -55,6 +67,14 @@ class Day11(unittest.TestCase):
         with self.assertRaises(ValueError):
             s.split_index(self.split)
 
+    def test_no_extra_split_fields_or_duplicate_keys(self):
+        with self.assertRaisesRegex(ValueError, "네 열"):
+            s.split_index([*self.split[:-1], dict(self.split[-1], score=0)])
+        duplicate = self.folder / "duplicate.json"
+        duplicate.write_text('{"score":1,"score":0}', encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "필드 중복"):
+            s.read(duplicate)
+
     def test_actual_catalog_train_groups(self):
         catalog = s.load_catalog(s.CATALOG)
         report = s.run(None, "catalog")
@@ -63,6 +83,7 @@ class Day11(unittest.TestCase):
         for row in rows:
             action = row["action"]
             row["goal"] = action
+            row["role"] = "일반 사용자"
             ids = {}
             for cid, item in catalog.items():
                 if s.supports(item, action) and not cid.startswith("sh-"):
@@ -83,6 +104,74 @@ class Day11(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "지원 기기"):
                 s.candidates(self.rows[:16], s.split_index(self.split), "train",
                              {item["id"]: item for item in self.items})
+
+    def test_no_silent_role_or_split_mapping(self):
+        for changed in (dict(role="customer"), dict(goal="unknown"), dict(split="final")):
+            with self.assertRaises(ValueError):
+                s.candidates([dict(self.rows[0], **changed), *self.rows[1:16]],
+                             s.split_index(self.split), "train", {item["id"]: item for item in self.items})
+
+    def test_early_modes_do_not_open_final_and_open_marker_is_first(self):
+        self.prepare_final()
+        original = Path.open
+        observed = set()
+
+        def watch(path, *args, **kwargs):
+            if path.name in ("final.json", "final-consensus.json") or path.parent.name == "final-ratings":
+                self.assertTrue((self.folder / "final-opened.json").exists(), "최종 파일을 먼저 읽음")
+                observed.add(path)
+            return original(path, *args, **kwargs)
+
+        with patch.object(Path, "open", watch):
+            self.execute("audit")
+            self.freeze()
+            with self.assertRaisesRegex(ValueError, "완료된 최종"):
+                self.execute("verify")
+            self.assertFalse(observed)
+            self.execute("final")
+            self.assertEqual(len(observed), 5)
+
+    def test_final_waits_for_original_ballots_then_rejects_incomplete(self):
+        self.freeze()
+        s.write_new(self.folder / "final.json", self.rows[16:])
+        s.write_new(self.folder / "final-consensus.json", self.answers[80:])
+        with self.assertRaisesRegex(ValueError, "독립 평가 CSV"):
+            self.execute("final")
+        self.assertFalse((self.folder / "final-opened.json").exists())
+        (self.folder / "final-ratings").mkdir()
+        for person in range(3):
+            self.csv(person, self.answers[81:], target="final-ratings")
+        with self.assertRaisesRegex(ValueError, "missing_row"):
+            self.execute("final")
+        self.assertTrue((self.folder / "final-opened.json").exists())
+        self.assertFalse((self.folder / "result.json").exists())
+        with self.assertRaisesRegex(ValueError, "이미 최종"):
+            self.execute("final")
+        with self.assertRaisesRegex(ValueError, "이미 최종"):
+            self.execute("train")
+
+    def test_frozen_model_change_blocks_first_opening(self):
+        self.freeze()
+        self.prepare_final()
+        with (self.folder / "frozen.json").open("ab") as out:
+            out.write(b" ")
+        with self.assertRaisesRegex(ValueError, "모델 파일 변경"):
+            self.execute("final")
+        self.assertFalse((self.folder / "final-opened.json").exists())
+
+    def test_verify_does_not_repeat_final_and_rejects_changed_sources(self):
+        self.freeze()
+        self.prepare_final()
+        self.execute("final")
+        with patch.object(s, "evaluate", side_effect=AssertionError("평가 재실행")):
+            self.assertFalse(self.execute("verify")["recalculated"])
+            for name in ["final.json", "final-consensus.json", "final-ratings/1.csv", "result.json"]:
+                path = self.folder / name
+                data = path.read_bytes()
+                path.write_bytes(data + b" ")
+                with self.assertRaisesRegex(ValueError, "변경"):
+                    self.execute("verify")
+                path.write_bytes(data)
 
     def test_repeated_voter(self):
         self.csv(0, self.answers[:80], "again.csv")
@@ -171,10 +260,10 @@ class Day11(unittest.TestCase):
         self.assertFalse((self.folder / "final-opened.json").exists())
         with self.assertRaises(FileExistsError):
             self.execute("train")
-        s.write_new(self.folder / "final.json", self.rows[16:])
         self.answers[-1]["score"] = 1
-        s.write_new(self.folder / "final-consensus.json", self.answers[80:])
+        self.prepare_final()
         result = self.execute("final")
+        self.assertEqual(result["independent"], {"raters": 3, "votes": 120, "disagreements": 0})
         self.assertEqual(result["new"], [7, 7])
         self.assertEqual(result["baseline"], [0, 0])
         self.assertEqual(result["no_suitable"], 1)

@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const root=host.locator('.pkm-root')
+ const tap=name=>root.getByRole('button',{name,exact:true}).click()
+ const el=s=>root.locator(s)
+ await el('[data-qa=start]').click()
+ await tap('4,900원 · 식권 주문');await tap('수량 늘리기')
+ assert.match(await root.innerText(),/9,800원/)
+ await tap('모의 주문임을 확인했어요');await tap('가상 식권 발급');await tap('내 식권 보기')
+ await el('.pkm-tickets .pkm-line').click();await tap('식권 사용');await tap('가상 사용 확정');await tap('홈으로')
+ await el('[data-food="1"]').click()
+ assert.match(await root.innerText(),/소진됐어요/)
+ await tap('홈으로');await el('[data-tab=search]').click();await el('input').fill('없는메뉴')
+ assert.match(await root.innerText(),/일치하는 메뉴가 없어요/)
+ await tap('검색어 지우기');await tap('달걀');await el('input').fill('우동')
+ await el('[data-my-record]').click();assert.match(await root.innerText(),/사용 완료/)
+ await el('[data-tab=search]').click()
+ assert.equal(await el('input').inputValue(),'우동')
+ await tap('조건 초기화')
+ await el('[data-qa=back]').click()
+}

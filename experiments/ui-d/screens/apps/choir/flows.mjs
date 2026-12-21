@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const click=q=>host.locator(q).click(),tap=id=>click('[data-qa="'+id+'"]')
+ await tap('start')
+ if(v===2)await tap('practice')
+ await tap('choose')
+ await click('.chr-parts button:last-child')
+ await tap('part')
+ await tap('play')
+ await click('.chr-lyrics button:nth-child(4)')
+ await tap('save')
+ await tap('home')
+ await click('[data-my-record]')
+ assert.match(await host.locator('.chr-body').innerText(),/베이스/)
+ await tap('group')
+ await tap('attend')
+ await tap('vote')
+ await click('.chr-votes button:nth-child(2)')
+ await tap('submit')
+ assert.match(await host.locator('.chr-body').innerText(),/1개 일정 선택/)
+ await tap('home')
+}

@@ -1,0 +1,38 @@
+.ma-plan{padding:14px 0 0;color:var(--iv-ink);font-size:14px;line-height:1.6}
+.ma-plan p{margin:0 0 14px;color:var(--iv-sub)}
+.ma-plan blockquote{max-height:clamp(112px,23vh,240px);overflow:auto;margin:8px 0 14px;padding:16px;border:1px solid var(--iv-line);border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--iv-ink)}
+.ma-note{display:flex;gap:10px;background:#f3f6ff;color:#354e93;border-radius:14px;padding:15px;font-size:13px;margin-bottom:18px}
+.ma-plan svg{flex-shrink:0}
+.ma-plan .iv-main,.ma-plan .ma-quiet{width:100%;justify-content:center}
+.ma-plan .ma-quiet{padding:12px;color:#4d5e79;margin-top:5px}
+.ma-plan .iv-main:disabled{opacity:.65}
+.ma-intro{background:#f3f6fc;border-radius:18px;padding:19px 21px}
+.ma-intro>span,.ma-ink,.ma-plan summary{display:flex;align-items:center;gap:7px}
+.ma-intro>span{font-size:13px;color:#2853cc;font-weight:720}
+.ma-intro h3{margin:9px 0 6px;font-size:22px;letter-spacing:-.045em}
+.ma-intro p{color:#35405a}
+.ma-ink{color:#4b5879;font-size:12px;font-weight:640}
+.ma-ink i{display:inline-block;height:15px;width:15px;border:1px solid #1111;border-radius:50%}
+.ma-plan summary{cursor:pointer;list-style:none;line-height:1.45;min-height:43px;padding:7px 0}
+.ma-plan summary svg{margin-left:auto}
+.ma-plan details[open] summary svg{transform:rotate(180deg)}
+.ma-plan details p{padding:0 0 0 32px;font-size:13px}
+.ma-facts{border-bottom:1px solid var(--iv-line);margin:4px 0 19px}
+.ma-facts ul{padding:0 22px;margin:0 0 14px}
+.ma-steps{margin-bottom:18px}
+.ma-steps>b,.ma-options>b{font-size:16px;font-weight:760}
+.ma-steps details{border-bottom:1px solid #edf0f5}
+.ma-steps summary em{font-style:normal;font-size:12px;background:var(--iv-wash);color:#244cba;width:24px;line-height:24px;border-radius:9px;text-align:center;flex:none}
+.ma-steps summary strong{font-weight:670;max-width:46%;min-width:18%}
+.ma-steps summary span,.ma-plan small{font-size:12px;color:#56647d}
+.ma-plan small{display:block;margin-top:6px}
+.ma-options p{font-size:13px}
+.ma-options fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}
+.ma-options legend{padding:0 0 5px;max-width:100%}
+.ma-options button{display:inline-flex;gap:4px;max-width:100%;text-align:left;border:1px solid #d8deed;border-radius:11px;min-height:40px;margin:3px 6px 3px 0;padding:7px 12px;font-size:14px}
+.ma-options button[aria-pressed=true]{background:var(--iv-wash);color:#193fbc;border-color:#6989fc}
+.iv-dialog .ma-pick{border:1px solid #d8e2ff;padding:0 14px;border-radius:13px;color:#244cba;font-size:14px;min-height:45px;background:#f1f5ff;font-weight:680}
+.iv-dialog .ma-pick:disabled{opacity:.5}
+.iv-dialog .ma-pick:hover:enabled,.ma-options button:hover{background:#e4ecff}
+@media(max-width:490px){.iv-dialog .ma-pick{padding:0 10px;font-size:13px}.iv-write:has(.ma-pick) .iv-bottom{gap:6px;flex-wrap:wrap}.iv-write:has(.ma-pick) .iv-bottom button{flex:1 1 auto;justify-content:center;min-width:0;padding:0 9px}.ma-steps summary{flex-wrap:wrap}.ma-steps summary strong{max-width:70%}.ma-steps summary span{order:4;width:100%;padding-left:32px}}
+@media(prefers-reduced-motion:no-preference){.ma-spin{animation:ma-rotate 1.7s linear infinite}@keyframes ma-rotate{to{transform:rotate(360deg)}}}

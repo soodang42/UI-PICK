@@ -1,0 +1,35 @@
+.xi{color:var(--ui-ink);background:var(--ui-bg);min-height:100%;width:100%;display:flex;flex-direction:column;position:relative;isolation:isolate;container-type:inline-size;word-break:keep-all;font-family:Pretendard,sans-serif}
+.xi-start{height:100%}
+.xi-hero{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 0 310px;gap:18px;position:relative;padding:52px 23px 22px;min-width:0}
+.xi-mark{font-size:18px;line-height:1.2;font-weight:770;letter-spacing:-.045em;display:flex;align-items:center;gap:7px;position:absolute;top:18px;left:0;right:0;justify-content:center;z-index:2}
+.xi-mark svg{color:var(--ui-accent)}
+.xi-art{min-height:124px;flex:0 1 75cqw;width:100%;position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden}
+.xi-art>*{grid-area:1/1;max-width:100%;max-height:100%}
+.xi-art>svg{width:100%;height:100%;position:absolute;inset:0}
+.xi-hero h1{margin:0;font:760 30px/1.27 Pretendard,sans-serif;letter-spacing:-.045em;text-align:center;text-wrap:balance;max-width:100%}
+.xi-floor{position:relative;padding:17px 24px 19px}
+.xi-start .xi-floor{padding-bottom:7px}
+.xi-floor>button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:46px;font-size:14px;font-weight:610}
+.xi-floor>[data-go=signin]{background:var(--ui-accent);color:var(--ui-on-accent);border-radius:clamp(8px,var(--ui-radius),28px);height:55px;font-size:16px;font-weight:690}
+.xi-page .xi-hero,.xi-cover .xi-hero,.xi-sheet .xi-hero{align-items:flex-start}
+.xi-page h1,.xi-cover h1,.xi-sheet h1,.xi-bleed h1{text-align:left}
+.xi-page .xi-mark,.xi-bleed .xi-mark{justify-content:flex-end;padding:0 23px}
+.xi-page .xi-hero{padding-top:80px;justify-content:flex-start}
+.xi-page .xi-art{border-top:1px solid currentColor;border-bottom:1px solid currentColor;flex:1}
+.xi-page .xi-floor>[data-go=signin]{justify-content:space-between;padding-inline:20px}
+.xi-stamp .xi-art{width:88%;margin-inline:auto;flex-basis:63cqw;border-radius:42%}
+.xi-stamp .xi-floor,.xi-sheet .xi-floor{background:var(--ui-surface);border-radius:32px 32px 0 0;padding-top:25px}
+.xi-stamp .xi-hero h1{max-width:13em}
+.xi-cover .xi-hero{padding-top:70px;gap:7px}
+.xi-cover .xi-art,.xi-bleed .xi-art,.xi-sheet .xi-art{align-self:center;width:calc(100% + 46px);flex:1}
+.xi-bleed .xi-hero{padding:64px 23px 0}
+.xi-bleed h1{width:100%}
+.xi-bleed .xi-floor>[data-go=signin],.xi-seal .xi-floor>[data-go=signin]{border-radius:40px}
+.xi-seal .xi-art{border-radius:50%;flex-basis:64cqw;width:64cqw;box-shadow:0 0 0 6px var(--ui-bg),0 0 0 7px color-mix(in srgb,currentColor 22%,transparent);margin:12px}
+.xi-seal h1{width:85%}
+.xi-login .xi-art{flex-basis:1px;flex-grow:1;min-height:112px;max-height:66cqw}
+.xi-login .xi-hero{padding-bottom:18px;gap:12px}
+.xi-login.xi-bleed .xi-hero{padding-bottom:0}
+.xi-login.xi-page .xi-hero{padding-top:64px}
+.xi-login.xi-seal .xi-art{max-height:64cqw}
+.xi-login.xi-seal .xi-hero{padding-top:60px}

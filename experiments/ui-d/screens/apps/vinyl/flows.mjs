@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const tap=name=>host.getByRole('button',{name,exact:true}).click()
+ if(v===0)await tap('음반 탐색')
+ if(v===2)await tap('음반 찾기')
+ await tap('재즈')
+ await host.locator('.vn-crate button').first().click()
+ await host.locator('.vn-song').nth(1).click()
+ await tap('미리 듣기');await tap('멈추기')
+ await tap('감상 쓰기')
+ await host.getByLabel('감상 메모').fill('노을이 떠오르는 곡')
+ await tap('뒤로');await tap('계속 작성')
+ await tap('컬렉션에 저장')
+ await tap('처음으로');await tap('내 컬렉션')
+ assert.equal(await host.locator('.vn-row').count(),3)
+ await host.locator('.vn-row').first().click()
+ assert.equal(await host.locator('blockquote').innerText(),'노을이 떠오르는 곡')
+ await tap('감상 수정')
+ await host.getByLabel('감상 메모').fill('다시 듣고 싶은 곡')
+ await tap('컬렉션에 저장')
+ assert.equal(await host.locator('blockquote').innerText(),'다시 듣고 싶은 곡')
+ await tap('컬렉션 보기')
+ assert.equal(await host.locator('.vn-row').count(),3)
+ if(v===2){
+  await tap('처음으로')
+  await host.locator('.vn-row').first().click()
+  await tap('컬렉션 보기')
+  assert.equal(await host.locator('.vn-row').count(),3)
+ }
+}

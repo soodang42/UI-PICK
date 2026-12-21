@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const click=q=>host.locator(q).click(),tap=id=>click('[data-qa="'+id+'"]')
+ await tap('start')
+ await tap('tap')
+ await tap('tap')
+ await host.locator('[aria-label="BPM 조절"]').fill('105')
+ await click('.lpq-pick button:last-child')
+ await click('.lpq-acc button:nth-child(4)')
+ await tap('preset')
+ await host.locator('input').fill('합주')
+ await tap('save')
+ await tap('play')
+ await tap('finish')
+ await tap('home')
+ await click('[data-my-record]')
+ assert.match(await host.locator('.lpq-item').innerText(),/합주/)
+ await click('.lpq-item')
+ assert.equal(await host.locator('.lpq-acc button').count(),6)
+ assert.equal(await host.locator('[aria-label="BPM 조절"]').inputValue(),'105')
+ await tap('back')
+}

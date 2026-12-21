@@ -22,7 +22,12 @@ def require(condition, message):
 
 
 def read(path):
-    return json.loads(path.read_text(encoding="utf-8-sig"))
+    def unique(fields):
+        row = dict(fields)
+        require(len(row) == len(fields), f"{path.name} JSON 필드 중복")
+        return row
+
+    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
 
 
 def fingerprint(path):
@@ -72,6 +77,8 @@ def split_index(records):
     groups = set()
     counts = Counter()
     for row in records:
+        require(set(row) == {"project_id", "group_id", "action", "split"},
+                "분할표는 요청 ID, 그룹 ID, 동작, 분할 네 열만 허용합니다")
         pid, group, action, split = (row[x] for x in ("project_id", "group_id", "action", "split"))
         require(all(map(valid_id, (pid, group, action))), "요청·그룹·동작 ID 누락")
         require(pid not in index and group not in groups, "요청 또는 그룹 중복")
@@ -104,12 +111,18 @@ def features(req, candidate, item):
 
 def candidates(rows, index, split, catalog):
     expected = {pid for pid, meta in index.items() if meta["split"] == split}
+    roles = {role for item in catalog.values() for role in item["audience"]}
+    goals = {goal for item in catalog.values() for goal in item["actions"]}
     groups = {}
     for req in rows:
         pid = req["project_id"]
         require(pid in expected and pid not in groups, "분할 오류 또는 중복 요청")
         require(req["group_id"] == index[pid]["group_id"], "그룹 불일치")
         action = index[pid]["action"]
+        require(req.get("split", split) == split and req.get("action", action) == action,
+                "요청과 분할표의 동작·분할 불일치")
+        require(req["role"] in roles and req["goal"] in goals,
+                "요청의 role과 goal을 도감의 audience와 actions 값으로 맞추세요")
         pairs = {}
         structures = set()
         for candidate in req["candidates"]:
@@ -131,7 +144,7 @@ def keys(groups):
     return {(pid, cid) for pid, items in groups.items() for cid in items}
 
 
-def audit(folder, groups):
+def audit(folder, groups, index=None):
     expected = keys(groups)
     files = sorted(folder.glob("*.csv"))
     readers, issues = set(), Counter()
@@ -180,7 +193,7 @@ def audit(folder, groups):
         if len(people) != 1 or not valid_id(next(iter(people))):
             flag("invalid_rater")
             continue
-        person = people.pop()
+        person = people.pop().casefold()
         if person in readers:
             flag("duplicate_rater")
             continue
@@ -190,6 +203,8 @@ def audit(folder, groups):
             key = row.get("project_id"), row.get("candidate_id")
             if key not in expected:
                 flag("unknown_candidate", line)
+            elif index and "group_id" in row and row["group_id"] != index[key[0]]["group_id"]:
+                flag("wrong_group", line, key)
             elif key in seen:
                 flag("duplicate_row", line, key)
             else:
@@ -286,54 +301,98 @@ def evaluate(groups, labels, weights):
     return result
 
 
+def source_hashes(paths):
+    return {p.name: fingerprint(p) for p in paths}
+
+
+def final_hashes(folder):
+    paths = [folder / name for name in ("final.json", "final-consensus.json", "frozen.json")]
+    return {**source_hashes(paths),
+            "ratings_sha256": sorted(fingerprint(p) for p in (folder / "final-ratings").glob("*.csv"))}
+
+
 def run(folder, mode, catalog_path=CATALOG):
     if mode == "catalog":
         return catalog_check(catalog_path)
+    require(mode in {"audit", "train", "final", "verify"}, "알 수 없는 명령")
     split = folder / "split.json"
     training = folder / "train.json"
-    locked = folder / "frozen.json"
     agreed = folder / "consensus.json"
+    locked = folder / "frozen.json"
+    seal = folder / "frozen-stamp.json"
     opened = folder / "final-opened.json"
-    if mode == "final":
-        require(not opened.exists() and not (folder / "result.json").exists(), "이미 최종 확인을 시작했습니다")
+    result_file = folder / "result.json"
+    receipt = folder / "result-stamp.json"
+    if mode in ("train", "final"):
+        require(not any(p.exists() for p in (opened, result_file, receipt)), "이미 최종 확인을 시작했습니다")
+    if mode == "train" and (locked.exists() or seal.exists()):
+        raise FileExistsError("이미 설정을 고정했습니다")
     if not split.exists() or not training.exists():
         return {"status": "보류", "needed": "split.json, train.json",
                 "train_groups_required": 16, "candidates_required": 80,
                 "train_csv_received": len(list((folder / "ratings").glob("*.csv"))),
                 "train_csv_required": 3, "final_opened": opened.exists()}
+    inputs = (split, training, catalog_path, Path(__file__))
+    sources = source_hashes(inputs)
     index = split_index(read(split))
     catalog = load_catalog(catalog_path)
-    sources = {path.name: fingerprint(path) for path in (split, training, catalog_path, Path(__file__))}
-    if mode == "final":
+    if mode in ("final", "verify"):
+        # Check the model and training inputs before touching any sealed data.
+        stamp = read(seal)
+        require(stamp == {"frozen": fingerprint(locked)}, "고정 이후 모델 파일 변경")
         frozen = read(locked)
         require(frozen["sources"] == sources, "고정 이후 자료 또는 코드가 바뀌었습니다")
         require(frozen["consensus_sha256"] == fingerprint(agreed), "고정 이후 훈련 합의값 변경")
         require(frozen["ratings_sha256"] == rating_hashes(folder), "고정 이후 독립 평가표 변경")
+        if mode == "verify":
+            # Integrity check only, never recompute the final metric or bypass a failed first opening.
+            require(opened.is_file() and result_file.is_file() and receipt.is_file(), "완료된 최종 결과가 없습니다")
+            require(read(opened) == stamp, "최종 확인 표식이 다릅니다")
+            require(read(receipt) == {"result": fingerprint(result_file)}, "최종 결과 파일 변경")
+            require(read(result_file)["sources"] == final_hashes(folder), "최종 확인 이후 원본 변경")
+            return {"status": "확인 완료", "recalculated": False}
         paths = (folder / "final.json", folder / "final-consensus.json")
+        ratings = folder / "final-ratings"
         require(all(p.is_file() for p in paths), "최종 파일 미수신")
-        write_new(opened, {"frozen": fingerprint(locked)})
+        require(len(list(ratings.glob("*.csv"))) == 3, "최종 독립 평가 CSV 3개 필요")
+        write_new(opened, stamp)
+        # No final file, including CSV bytes or a digest, is read before the exclusive marker.
+        captured = final_hashes(folder)
         groups = candidates(read(paths[0]), index, "final", catalog)
+        report = audit(ratings, groups, index)
+        require(report["complete"], "최종 독립 평가 누락·중복 또는 오류 " + str(report["issues"]))
         labels = consensus(read(paths[1]), groups)
         result = evaluate(groups, labels, frozen["model"]["weights"])
-        result["sources"] = {p.name: fingerprint(p) for p in (*paths, locked)}
-        write_new(folder / "result.json", result)
+        require(captured == final_hashes(folder) and captured["frozen.json"] == stamp["frozen"],
+                "최종 확인 중 원본 변경")
+        result["sources"] = captured
+        result["independent"] = {"raters": report["raters"], "votes": len(labels) * report["raters"],
+                                 "disagreements": len(report["disagreements"])}
+        write_new(result_file, result)
+        write_new(receipt, {"result": fingerprint(result_file)})
         return result
+
     groups = candidates(read(training), index, "train", catalog)
-    report = audit(folder / "ratings", groups)
+    ballots = rating_hashes(folder)
+    report = audit(folder / "ratings", groups, index)
     if mode == "audit":
         return report
     require(report["complete"], "독립 평가 누락·중복 또는 오류")
+    consensus_hash = fingerprint(agreed)
     labels = consensus(read(agreed), groups)
-    frozen = {"sources": sources, "consensus_sha256": fingerprint(agreed),
-              "ratings_sha256": rating_hashes(folder),
+    frozen = {"sources": sources, "consensus_sha256": consensus_hash,
+              "ratings_sha256": ballots,
               "model": train(groups, labels), "policy": "score=2; top1/top3; stable baseline tie break"}
+    require(source_hashes(inputs) == sources and consensus_hash == fingerprint(agreed)
+            and ballots == rating_hashes(folder), "훈련 중 자료 변경")
     write_new(locked, frozen)
+    write_new(seal, {"frozen": fingerprint(locked)})
     return frozen
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["catalog", "audit", "train", "final"])
+    parser.add_argument("mode", choices=["catalog", "audit", "train", "final", "verify"])
     parser.add_argument("folder", type=Path, nargs="?")
     args = parser.parse_args()
     if args.mode != "catalog" and not args.folder:

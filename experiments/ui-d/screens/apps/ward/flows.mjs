@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const el=s=>host.locator('.wd-root '+s)
+ const tap=name=>host.getByRole('button',{name,exact:true}).click()
+ await el('[data-qa=start]').click()
+ await tap('시간·알림 수정');await tap('알림 설정');await tap('취소')
+ await tap('시간·알림 수정')
+ await el('input[type=time]').fill('13:30');await tap('알림 설정');await tap('저장')
+ assert.match(await el('.wd-page').innerText(),/13:30/)
+ await tap('홈으로');await tap('일정')
+ await el('[data-job="2"]').click()
+ await tap('담당자 인계');await tap('엄마')
+ await el('textarea').fill('비 온 뒤 길이 미끄러워요')
+ await tap('인계 요청')
+ assert.match(await el('.wd-page').innerText(),/인수 대기/)
+ await tap('인수 확인');await tap('인수하기');await tap('돌봄 완료');await tap('완료 확정')
+ await tap('홈으로');await el('[data-my-record]').click()
+ assert.match(await el('.wd-page').innerText(),/비 온 뒤/)
+ await el('[data-qa=back]').click()
+}

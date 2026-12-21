@@ -1,0 +1,1 @@
+{"extends":"../screens/tsconfig.json","include":["./*.ts","./*.tsx","../screens/defs.d.ts"]}

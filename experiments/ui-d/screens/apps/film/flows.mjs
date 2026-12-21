@@ -1,0 +1,40 @@
+import {controls} from '../../part-controls.mjs'
+import assert from 'node:assert/strict'
+export async function verify(s,v){
+ const {action,cancel,confirm}=controls(s)
+ const p=s.page(),find=q=>s.locator(q),click=q=>find(q).first().click()
+ await click('[data-qa=start]')
+ if(v===2)await click('[data-pick="3"]')
+ else if(v===1){await click('[data-date="13"]');await click('[data-days="3"]');await click('[data-fi=apply]');assert.match(await s.innerText(),/13일 – 16일/)}
+ else await click('[data-qa=back]')
+ await click('[data-fi=compare]')
+ await click('[data-fi=period]')
+ await click('[data-date="12"]')
+ await click('[data-days="2"]')
+ await click('[data-fi=apply]')
+ await find('.fi-pair button').first().click()
+ await click('[data-pick="0"]')
+ await click('[data-row="1"]')
+ await p.getByRole('button',{name:'요소 바꾸기'}).click()
+ const change=(f,i)=>p.locator('.ui-edit select[aria-label="'+f+'"]').selectOption({index:i})
+ for(let x of [1,2,0]){
+  await change('비교표',x)
+  assert.equal(await find('[data-row="1"]').getAttribute('aria-pressed'),'true')
+  assert.equal(await find('[data-fi=choice]').innerText(),'Mio 28')
+  await change('주요 버튼',x)
+  await action()
+  assert.match(await s.innerText(),/28,000원/)
+  if(x!==0)await click('[data-qa=back]')
+ }
+ await find('.fi-times button').last().click()
+ await action()
+ await click('[data-do=pay]')
+ await click('[data-do=finish]')
+ assert.match(await s.innerText(),/18:00 픽업/)
+ await click('[data-fi=cancel]')
+ await cancel()
+ assert.match(await s.innerText(),/18:00 픽업/)
+ await click('[data-fi=cancel]')
+ await confirm()
+ assert.match(await s.innerText(),/예약이 없어요/)
+}

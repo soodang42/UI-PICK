@@ -1,0 +1,93 @@
+.lf-item,.lf-map{display:block;height:100%;width:100%}
+.lf-item{filter:drop-shadow(1px 6px 5px #211d252a)}
+.lf-art{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;display:grid;place-items:center;width:100%;height:100%;container-type:size}
+.lf-a0{background:radial-gradient(closest-side,#dfe9ff 90%,transparent 91%)}
+.lf-a0 .lf-item{height:88%;width:88%;transform:rotate(22deg)}
+.lf-a0>svg:last-child{position:absolute;bottom:5%;right:10%;width:23%;height:27%;padding:12px;box-sizing:border-box;background:white;border-radius:50%;color:#234ac3;filter:drop-shadow(0 5px 12px #21336e29)}
+.lf-a1 .lf-map{position:absolute;inset:0}
+.lf-a1>svg:nth-child(2){width:33%;height:40%;position:absolute;right:3%;top:8%;color:white;fill:#174bce}
+.lf-a1 .lf-item{position:absolute;width:53%;height:60%;left:10%;top:23%;border:3px solid white;background:#fff7eb;border-radius:23px;transform:rotate(-8deg)}
+.lf-a2>div{background:#f8e8d2;width:44%;height:60%;position:absolute;left:6%;top:21%;transform:rotate(-14deg);border-radius:9px;box-shadow:0 8px 18px #42202424}
+.lf-a2>div:nth-child(2){left:28%;top:10%;background:#ffdc78;transform:rotate(2deg);z-index:1}
+.lf-a2>div:nth-child(3){left:50%;top:30%;background:#f2efff;transform:rotate(14deg)}
+.lf-root,.lf-root *{box-sizing:border-box;scrollbar-width:none}
+.lf-root{width:100%;height:100%;overflow:auto;container-type:size;isolation:isolate;color:var(--lf-ink);background:var(--lf-bg);font:550 15px/1.4 var(--lf-font);letter-spacing:-.025em;overflow-wrap:anywhere;word-break:keep-all}
+.lf-root button,.lf-root input,.lf-root select{font:inherit;color:inherit;border:0;padding:0;margin:0;background:none;letter-spacing:inherit}
+.lf-root button,.lf-root header,.lf-root header strong,.lf-title,.lf-nav,.lf-row,.lf-bar,.lf-root .lf-office span,.lf-card p{display:flex;align-items:center;gap:10px}
+.lf-root button{cursor:pointer;justify-content:center;min-height:39px;font-size:14px;font-weight:670}
+.lf-root button:active{transform:scale(.98)}
+.lf-root button:disabled{opacity:.4;cursor:default}
+.lf-root header{min-height:61px;flex:none;gap:15px}
+.lf-root header strong{margin-right:auto;font-size:20px;letter-spacing:-.045em}
+.lf-root header strong svg,.lf-root em{color:var(--lf-accent)}
+.lf-root svg{display:block;flex:none}
+.lf-root h2,.lf-root h3{margin:0;line-height:1.17;letter-spacing:-.052em}
+.lf-root h2{font-size:26px;margin:16px 0 21px}
+.lf-root h3{font-size:18px;margin:16px 0}
+.lf-root small{font-size:13px;display:block;color:var(--lf-muted);font-weight:520;margin-top:4px}
+.lf-root .lf-notice{text-align:center;margin:6px 0;font-size:11px}
+.lf-home,.lf-page{padding:0 20px 10px}
+.lf-home,.lf-chat{display:flex;flex-direction:column;height:100%;min-height:600px}
+.lf-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.lf-nav,.lf-title,.lf-root .lf-office{justify-content:space-between}
+.lf-title button{color:var(--lf-accent);gap:4px}
+.lf-nav{margin-top:10px;border-top:1px solid var(--lf-line);padding-top:7px}
+.lf-nav button{flex:1}
+.lf-root label{display:block;margin:16px 0;font-size:14px}
+.lf-root input,.lf-root select{display:block;width:100%;background:var(--lf-surface);border:1px solid var(--lf-line);border-radius:13px;font-size:16px;margin-top:6px;padding:13px}
+.lf-root .lf-bar{padding:6px 7px 6px 17px;background:var(--lf-surface);border:1.5px solid var(--lf-accent);border-radius:19px;flex:none}
+.lf-bar input{margin:0;min-width:0;padding:6px 0;background:none;border:none}
+.lf-bar button,.lf-root .lf-main,.lf-root .lf-check[aria-checked=true]{background:var(--lf-accent);color:var(--lf-onAccent)}
+.lf-bar button{width:43px;height:43px;flex:none;border-radius:13px}
+.lf-root .lf-row{width:100%;justify-content:flex-start;text-align:left;padding:12px 0;gap:13px}
+.lf-row+.lf-row{border-top:1px solid var(--lf-line)}
+.lf-tag{flex:none;width:66px;height:66px;background:#edeef8;border-radius:16px;display:grid;place-items:center;color:#536982}
+.lf-row span{flex:1;min-width:0;font-size:16px}
+.lf-row b,.lf-row small,.lf-grid b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+.lf-row em{font-style:normal;font-size:13px;font-weight:610}
+.lf-0 .lf-home h2{font-size:32px;margin:12px 0 19px}
+.lf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 12px;align-content:start}
+.lf-grid button{display:block;text-align:left;min-height:max-content}
+.lf-2 .lf-home .lf-row{padding:8px 0}
+.lf-2 .lf-home .lf-tag{width:61px;height:61px}
+.lf-pic{height:clamp(88px,calc(50cqh - 269px),156px);width:100%;padding:4px 0 7px;margin-bottom:7px;border-radius:17px;display:grid;place-items:center;color:#536982}
+.lf-c0{background:#e1e7fe}.lf-c1{background:#f9e1d8}.lf-c2{background:#e3eedc}.lf-c3{background:#f4eaca}.lf-c4{background:#e7def2}
+.lf-transit{position:relative;min-height:269px;height:38cqh;margin:0 -6px 0;border-radius:22px;overflow:hidden;flex:none}
+.lf-transit button{position:absolute;width:max-content;white-space:nowrap;translate:-50% -50%;font-size:12px;gap:3px;min-height:32px;padding:3px 12px;background:#fff;border-radius:21px;box-shadow:0 2px 12px #23365021}
+.lf-transit [aria-pressed=true]{background:var(--lf-accent);color:white;min-height:39px;font-size:14px}
+.lf-m0{left:58%;top:37%}.lf-m1{left:14%;top:19%}.lf-m2{left:30%;top:80%}.lf-m3{left:82%;top:71%}
+.lf-root .lf-office{background:var(--lf-surface);border-radius:17px;margin:-16px 5px 8px;z-index:1;font-size:17px;padding:17px 14px;box-shadow:0 4px 17px #183a4810}
+.lf-office span{color:var(--lf-accent);font-size:14px}
+.lf-root .lf-yellow{background:#ffce4d;color:#23241e;position:relative;isolation:isolate;flex:none;display:block;padding:21px 20px;border-radius:13px;text-align:left;margin:9px 0}
+.lf-yellow .lf-item{position:absolute;right:2px;width:45%;height:79%;top:13%;z-index:-1}
+.lf-yellow h2{font-size:7.5cqw;margin:18px 0 15px}
+.lf-yellow span{width:38px;height:38px;background:#22231f;color:#fff9de;border-radius:50%;display:grid;place-items:center}
+.lf-yellow small{color:#4a3717;font-size:13px;font-weight:680;margin:0}
+.lf-2 .lf-tag{background:#faf7df}
+.lf-empty{padding:33px 0;color:var(--lf-muted);text-align:center}
+.lf-object{height:26cqh;display:grid;place-items:center;border-radius:var(--lf-radius);color:#506083}
+.lf-card{background:var(--lf-surface);border:1px solid var(--lf-line);padding:15px;border-radius:var(--lf-radius);margin:15px 0}
+.lf-card p{margin:0}
+.lf-card p+p{margin-top:13px}
+.lf-root .lf-main,.lf-root .lf-link,.lf-root .lf-check{width:100%;min-height:50px;border-radius:var(--lf-radius);font-size:16px;margin:12px 0}
+.lf-root .lf-link{color:var(--lf-accent)}
+.lf-root .lf-check{background:var(--lf-surface);border:1px solid var(--lf-line)}
+.lf-chat .lf-scroll p{padding:13px 15px;max-width:82%;background:var(--lf-surface);border-radius:16px;width:fit-content}
+.lf-chat .lf-scroll .lf-sent{margin-left:auto;background:var(--lf-accent);color:var(--lf-onAccent)}
+.lf-root{display:flex;flex-direction:column;overflow:hidden}
+.lf-pane{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+.lf-tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 12px;background:var(--lf-surface);border-top:1px solid var(--lf-line)}
+.lf-root .lf-tabs button{display:flex;flex-direction:column;gap:3px;min-height:51px;color:var(--lf-muted);font-size:12px;font-weight:620;position:relative}
+.lf-tabs button i{display:grid;place-items:center;width:45px;height:27px;border-radius:17px}
+.lf-root .lf-tabs button[aria-current=page]{color:var(--lf-accent);font-weight:775}
+.lf-0 .lf-tabs button[aria-current=page]:before{content:'';position:absolute;top:-7px;background:var(--lf-accent);border-radius:7px;width:35px;height:3px}
+.lf-1 .lf-tabs{border-radius:28px;border:1px solid var(--lf-line);padding:5px 7px;margin:0 12px 7px}
+.lf-1 .lf-tabs button[aria-current=page] i{background:#d1f0e4}
+.lf-2 .lf-tabs button[aria-current=page] i{background:var(--lf-accent);color:var(--lf-onAccent);border-radius:6px}
+.lf-hints{display:flex;gap:7px;margin:11px 0 0}
+.lf-hints button{font-size:13px;min-height:33px;border-radius:20px;border:1px solid var(--lf-line);padding-inline:12px;color:var(--lf-muted);background:var(--lf-surface)}
+.lf-root .lf-bar .lf-clear{min-height:31px;width:31px;height:31px;flex:none;background:var(--lf-line);color:var(--lf-ink);border-radius:50%}
+.lf-scroll .lf-empty{grid-column:1/-1}
+.lf-root .lf-bar:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--lf-accent) 12%,transparent)}
+.lf-bar input:focus{outline:none}
+.lf-root .lf-empty .lf-link{margin:8px auto 0}
