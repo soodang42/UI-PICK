@@ -34,6 +34,8 @@ button:disabled{cursor:default;opacity:.5}
 .fitbox{position:relative;overflow:hidden;border-radius:10% / 5%}
 .phone{position:absolute;top:0;left:0;transform-origin:0 0;display:flex;flex-direction:column;background:var(--ui-bg);color:var(--ui-ink);font-family:var(--ui-font);overflow:hidden;isolation:isolate}
 .system-bar{justify-content:space-between;position:relative;height:40px;flex-shrink:0;padding:0 24px 0 27px;font-size:14px;font-weight:680;letter-spacing:-.02em}
+.phone[data-id="sj-mission-02"]:not(:has(.op-launch,.start-full)) :is(.system-bar,.system-home){color:#fff}
+.phone[data-id="sj-mission-02"]:has(.mp-root,.journey-host) :is(.system-bar,.system-home){background:var(--ui-surface);color:var(--ui-ink)}
 .system-bar i{position:absolute;left:50%;top:9px;transform:translateX(-50%);background:#101116;border-radius:20px;width:92px;height:23px}
 .android .system-bar i{width:14px;height:14px;top:14px}
 .system-bar div{gap:4px}

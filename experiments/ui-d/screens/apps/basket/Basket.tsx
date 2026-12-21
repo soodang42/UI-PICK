@@ -155,7 +155,7 @@ export default function Basket({variant}:Props){
     if(row?.bought)return <button className="bt-purchased" onClick={()=>purchase(row)} aria-label={item.name+' 구매 취소'}><Check size={14}/>구매함</button>
     return <div className={'bt-step'+(!row?' bt-single':'')}>
       {row&&<><button aria-label={item.name+' 하나 빼기'} onClick={()=>adjust(item,-1)}><Minus size={17}/></button><b>{row.qty}</b></>}
-      <button data-qa={item.key==='tangerine'?'start':undefined} aria-label={item.name+' 하나 담기'} disabled={row?.qty===99} onClick={()=>adjust(item,1)}><Plus size={17}/></button>
+      <button data-qa={item.key==='tangerine'?'start':undefined} aria-label={item.name+' 하나 담기'} disabled={row?.qty===99} onClick={()=>adjust(item,1)}><Plus size={17}/>{!row&&'담기'}</button>
     </div>
   }
   function line(row:Line,receipt=false){
@@ -198,7 +198,10 @@ export default function Basket({variant}:Props){
   const onShelf=category?items.filter(x=>x.category===category):items.slice(0,4)
   const market=<>
     <header className="bt-head"><strong><Logo/>싱싱마켓</strong>{family}</header>
-    <button className="bt-search" onClick={()=>go('search')}><Search size={19}/>어떤 물건을 담을까요?</button>
+    <div className="bt-shelf-tools">
+      <button className="bt-search" aria-label="어떤 물건을 담을까요?" onClick={()=>go('search')}><Search size={19}/>{!message&&'어떤 물건을 담을까요?'}</button>
+      {toast}
+    </div>
     <div className="bt-tags">{categories.map((c,i)=><button key={c} aria-pressed={category===i} onClick={()=>{choose(i);if(scroller.current)scroller.current.scrollTop=0}}>{c}</button>)}</div>
     <div className="bt-scroll bt-shelves" ref={scroller}>
       <div className="bt-grid">
@@ -212,7 +215,6 @@ export default function Basket({variant}:Props){
         </div>)}
       </div>
     </div>
-    {toast}
     <footer className="bt-dock"><button onClick={()=>go('cart')} aria-label="바구니 보기">
       <ShoppingBasket size={22}/><span>바구니 <b>{rows.length}</b></span><strong>{won(expected)}</strong><ArrowRight size={19}/>
     </button></footer>

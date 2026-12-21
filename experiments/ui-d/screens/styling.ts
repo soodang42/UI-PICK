@@ -1,3 +1,4 @@
+import {accessoryChoices,titles} from './Accessory'
 import {settings} from 'studio:registry'
 import {Families,names,list} from './parts'
 import {navOptions} from './nav-custom'
@@ -5,7 +6,7 @@ import {navOptions} from './nav-custom'
 export type Option={id:string,name:string,easyName?:string,use?:string,pro?:string,con?:string}
 export type Choice={key:string,title:string,choices:Option[]}
 export type Look=Record<string,string>
-export const labels:Look={...names,dock:'하단 메뉴',field:'검색창',notice:'알림 설정',shape:'모서리',buttonSize:'버튼 크기'}
+export const labels:Look={...names,...titles,dock:'하단 메뉴',field:'검색창',notice:'알림 설정',shape:'모서리',buttonSize:'버튼 크기'}
 const presets={
  shape:[['original','원래 모서리'],['4','각진 모서리'],['12','살짝 둥글게'],['20','둥근 모서리'],['28','아주 둥글게']],
  buttonSize:[['original','기본 크기'],['compact','조금 작게'],['large','조금 크게']]
@@ -21,6 +22,7 @@ export function choices(key:string,v:number,os:string):Choice[]{
  add('field',navOptions(key,v,'field'))
  if(settings.length)add('notice',[{id:'original',name:'기본 알림 설정'},...settings])
  add('shape',presets.shape.map(([id,name])=>({id,name})))
+ rows.push(...accessoryChoices(key,v,os))
  return rows
 }
 export const selectedOption=(r:Choice,prefs:Look)=>r.choices.find(o=>o.id===prefs[r.key])||r.choices[0]
@@ -30,6 +32,11 @@ const rules:Record<string,[RegExp,number][]> = {
  nav:[[/옆|사이드|서랍/,1],[/위|상단/,2],[/하단|아래/,0]],
  table:[[/카드|펼|접/,2],[/옆|가로|나란히|대조|열로/,1],[/정렬|세로|기본/,0]],
  dialog:[[/아래|바닥|하단|시트/,1],[/펼|인라인/,2],[/중앙|가운데|팝업/,0]],
+ list:[[/세로|한눈|전부|전체/,1],[/하나씩|페이지|넘겨/,2],[/색인|번호/,3]],
+ multi:[[/체크/,1],[/칩|태그/,2],[/나눠|두목록|분리/,3]],
+ profile:[[/명함/,1],[/얼굴|아바타/,2],[/한사람|넘겨/,3]],
+ week:[[/띠|한줄|가로/,1],[/목록|리스트|세로/,2],[/넘겨|하루씩/,3]],
+ sort:[[/간편|드롭다운|선택창/,1],[/바꾸기|버튼|차례/,2],[/목록|펼치/,3]],
  notice:[[/스위치|켜기/,1],[/선택|두가지/,2],[/적용|체크/,3]],
  shape:[[/각지|각진|네모/,1],[/살짝|조금/,2],[/아주|많이/,4],[/둥|둥글/,3]],
  buttonSize:[[/줄|작|좁|낮|축소|작게/,1],[/크게|키워|키우|늘|높|확대|넓/,2]]
@@ -37,6 +44,8 @@ const rules:Record<string,[RegExp,number][]> = {
 const matchers:[RegExp,string][]=[
  [/버튼.*(크기|높이|좁|낮|키우|키워|줄|작|넓|크게|늘|축소|확대)/,'buttonSize'],
  [/모서리|곡률|라운드|각지게/,'shape'],[/확인창|확인판|팝업|다이얼로그|모달/,'dialog'],
+ [/검색(결과)?(순서|정렬)|정렬(방식|기준)/,'sort'],[/초대(할|할사람|대상|자)|멤버선택/,'profile'],
+ [/자주(묻는|찾는)질문|도움말질문|고객센터|faq/i,'list'],[/받을소식|알림종류|수신항목/,'multi'],[/주간(일정|달력)|한주일정/,'week'],
  [/검색(창|바|칸)?/,'field'],[/(상단|하단)(메뉴|바|탭|내비)|아래탭|탭바|탭디자인/,'dock'],[/목록메뉴|이동메뉴/,'nav'],
  [/비교표|비교카드|^표|테이블/,'table'],[/알림/,'notice'],[/버튼/,'button']
 ]
@@ -46,7 +55,7 @@ export function interpret(text:string,rows:Choice[],look:Look,locked:(k:string)=
  if(/^(실행취소|되돌려|되돌리기|한단계전|취소)(줘|주세요)?[!.]?$/.test(q))return {message:'마지막 변경을 되돌려요.',undo:true}
  if(/하지마|지말|지마|말고|말아|쓰지않|빼고|없이|아닌|아니라|안(?:바|할|해|넣|보|풀|켜|고|되|쓰|줄|늘|잠)|취소|않|그대로|유지해/.test(q))return {message:'현재 설정을 유지할게요. 바라는 결과만 한 가지 적어 주세요.'}
  const hits=matchers.filter(([re])=>re.test(q)).map(([,k])=>k)
- const keys=hits.filter(k=>!(k==='button'&&hits.includes('buttonSize')))
+ const keys=hits.filter(k=>!(k==='button'&&hits.includes('buttonSize'))&&!(k==='field'&&hits.includes('sort'))&&!(k==='notice'&&hits.includes('multi')))
  if(keys.length>1)return {message:'한 번에 한 항목씩 말해 주세요. 먼저 '+labels[keys[0]]+'부터 바꿔 볼까요?'}
  const row=rows.find(r=>r.key===keys[0])
  if(!row)return {message:keys.length?'이 시안에는 '+labels[keys[0]]+' 교체가 없어요. 목록에 있는 요소를 골라 주세요.':'바꿀 요소의 이름과 바라는 모습을 함께 적어 주세요.'}

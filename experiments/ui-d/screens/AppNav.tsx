@@ -2,6 +2,7 @@ import {createContext,useContext,useLayoutEffect,useRef,useState,type CSSPropert
 import {ArrowLeft,ArrowUpRight,Bookmark,CalendarDays,Camera,Car,Check,CirclePlus,Clock,CloudSun,Coffee,Columns2,Disc3,FileText,FolderOpen,Heart,History,House,List,Map,MapPin,MessageCircle,Mic,Music,Palette,Play,Receipt,Route,Search,Settings,ShoppingBag,ShoppingBasket,Ticket,TrainFront,Users,UserRound,Wallet,X,BookOpen,Bell,Star,Timer,ChartNoAxesColumn,SlidersHorizontal,Video,Headphones,Package,Leaf,Grid2x2,Images,ScanLine,Footprints,BookMarked,ClipboardList,Tags,Send,Sparkles,type LucideIcon} from 'lucide-react'
 import {AccountContext} from './account'
 import {customizedPlan} from './nav-custom'
+import {Accessory} from './Accessory'
 import {Pref} from './parts'
 import './nav-custom.css'
 import {identity} from './identity'
@@ -34,7 +35,9 @@ function L(c:string){
 }
 function contrast(a:string,b:string){const x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
 export function AppFrame({app,v,children}:{app:any,v:number,children:ReactNode}){
- const {plan,originalDock,attrs}=customizedPlan(app.key,v,useContext(Pref).selected)
+ const {selected:look}=useContext(Pref)
+ const {plan,originalDock,attrs}=customizedPlan(app.key,v,look)
+ const [order,setOrder]=useState('relevance')
  const model=useRef<Configuration|null>(null)
  const [,render]=useState('')
  const update=useRef((x:Configuration)=>{
@@ -79,6 +82,9 @@ export function AppFrame({app,v,children}:{app:any,v:number,children:ReactNode})
   const [tiles,wide]=searchArt[app.key]||[]
   const presentation=v===tiles?'tiles':v===wide?'wide':'rows'
   const list=txt?matchesNow.sort((x,y)=>Number(norm(y.title).startsWith(norm(txt)))-Number(norm(x.title).startsWith(norm(txt)))):matchesNow
+  const sorting=look.sort&&/^sh-sort-0[123]$/.test(look.sort)
+  if(sorting&&order==='title')list.sort((a,b)=>a.title.localeCompare(b.title,'ko',{numeric:true}))
+  if(sorting&&order==='saved')list.sort((a,b)=>Number(saved.includes(b.markId))-Number(saved.includes(a.markId)))
   const pick=(item:Entry)=>{
     if(txt)remember(a=>[txt,...a.filter(s=>s!==txt)].slice(0,6))
     show(false);item.go()
@@ -94,6 +100,8 @@ export function AppFrame({app,v,children}:{app:any,v:number,children:ReactNode})
     <div className="an-list" data-display={presentation} key={query+String(only)}>
      {!txt&&!only&&recent.length>0&&<div className="an-recent"><h4>최근 검색<button onClick={()=>remember([])}>지우기</button></h4>{recent.map(s=><button key={s} onClick={()=>type(s)}><History size={13}/>{s}</button>)}</div>}
      <h4 aria-live="polite">{txt?'검색 결과':only?'저장한 항목':search.hint.replace(/(찾기|검색)$/,'')}<span>{list.length}</span></h4>
+     {items.length>1&&<Accessory slot="sort" label="결과 정렬" value={order} onSelect={setOrder}
+       items={[{id:'relevance',label:txt?'관련도순':'기본 순서'},{id:'title',label:'이름순'},{id:'saved',label:'저장한 항목 먼저'}]}/>}
      {list.map((item,i)=>{const mark=saved.includes(item.markId)
        return <div className="an-row" key={item.title+i}><button data-find-result onClick={()=>pick(item)}><span className={'an-medal'+(item.preview?' an-thumb':'')} aria-hidden="true">{item.preview?item.preview():['folio','ledger','paper','chapter','block'].includes(dock)?String(i+1).padStart(2,'0'):<Icon size={19}/>}</span><span><b>{item.title}</b>{item.detail&&<small>{item.detail}</small>}</span><ArrowUpRight size={16}/></button><button aria-label={item.title+' 검색 항목 저장'} aria-pressed={mark} onClick={()=>save(a=>mark?a.filter(s=>s!==item.markId):[item.markId,...a])}><Bookmark size={17} fill={mark?'currentColor':'none'}/></button></div>
      })}

@@ -1,4 +1,5 @@
 import {Hero,Line,Next,Done,Choices,type PageProps} from './Journeys'
+import {Accessory} from './Accessory'
 import {Image,Camera,Trash2,RotateCw,Sun,CloudOff,FileWarning,Folder,AlarmClock,Bell,MapPin,Shield,LockKeyhole,Check,Square,Grid2x2} from 'lucide-react'
 import g0 from './assets/glass0.webp'
 import g1 from './assets/glass1.webp'
@@ -41,6 +42,7 @@ import camera2 from './assets/product2.webp'
 import {sample,money} from './apps/split/math'
 import {rooms} from './apps/stage/fixtures'
 import './tools.css'
+import './plus-help.css'
 
 // The primary reminder and product name come from the selected variant.
 const topics:Record<string,[string,string]>={
@@ -131,7 +133,23 @@ export function Tools({page,v,brand,app,Icon,data:d,set,go,back,root,close,notif
  case 'inbox':return <><Hero Icon={Bell}>알림 {alerts.filter((_,j)=>!d['seen'+j]).length}개</Hero><div className="j-row"><button onClick={to('prefs')}>알림 설정</button><button onClick={()=>{set({seen0:true,seen1:true,seen2:true});root('noAlert')}}>모두 읽음</button></div><div className={v===0?'':'j-card'}>{alerts.map(([x,t],j)=><Line key={x} Icon={[Shield,Icon,AlarmClock][j]} label={x} value={d['seen'+j]?'읽음':'새 알림'} desc={t} go={()=>{set({alert:j,['seen'+j]:true});go('noticeDetail')}}/>)}</div></>
  case 'noAlert':return <Done Icon={Bell} title="새 알림이 없어요" caption="도착한 소식을 모두 확인했어요."><Next go={to('prefs')}>알림 설정</Next><Next muted go={()=>{set({seen0:true,seen1:true,seen2:true});root('inbox')}}>지난 알림 보기</Next></Done>
  case 'noticeDetail':return <><Hero Icon={Icon} label={brand+' · '+alerts[a][1]}>{alerts[a][0]}</Hero><p>{alerts[a][2]}</p><div className="j-foot"><Next go={to(alerts[a][3])}>{['계정 확인',live?'알림 종류 설정':'소식 보기','시간 설정'][a]}</Next></div></>
- case 'prefs':return <><Hero Icon={Bell} caption={live?brand+'에서 받을 소식을 골라보세요.':'받고 싶은 소식만 골라보세요.'}>알림 설정</Hero><div className="j-card">{categories.map((x,j)=><Line key={x} label={x} selected={d['alert'+j]??(j<2)} go={()=>set({['alert'+j]:!(d['alert'+j]??(j<2))})}/>)}</div><Line label="방해 금지" Icon={AlarmClock} desc={d.silent?quiet+' – '+end:'사용 안 함'} go={to('quiet')}/><Line label="기기 권한" go={to('permissions')}/></>
+ case 'prefs':{
+  const items=categories.map((label,j)=>({id:'alert'+j,label}))
+  const selected=items.filter(({id},j)=>d[id]??(j<2)).map(({id})=>id)
+  const changeTopics=(value:string)=>{
+   let ids:unknown
+   try{ids=JSON.parse(value)}catch{return}
+   if(!Array.isArray(ids)||!ids.every(id=>items.some(item=>item.id===id)))return
+   // 해제한 항목에도 false를 저장해야 다음 진입 때 기본값으로 돌아가지 않는다.
+   const chosen=new Set(ids)
+   set(Object.fromEntries(items.map(({id})=>[id,chosen.has(id)])))
+  }
+  return <><Hero Icon={Bell} caption={live?brand+'에서 받을 소식을 골라보세요.':'받고 싶은 소식만 골라보세요.'}>알림 설정</Hero>
+   <Accessory slot="multi" label="받을 소식" items={items} value={JSON.stringify(selected)} onSelect={changeTopics}>
+    <div className="j-card">{items.map(({id,label})=><Line key={id} label={label} selected={selected.includes(id)} go={()=>set({[id]:!selected.includes(id)})}/>)}</div>
+   </Accessory>
+   <Line label="방해 금지" Icon={AlarmClock} desc={d.silent?quiet+' – '+end:'사용 안 함'} go={to('quiet')}/><Line label="기기 권한" go={to('permissions')}/></>
+ }
  case 'quiet':return <><Hero Icon={AlarmClock} caption="설정한 시간에는 알림을 조용히 보관할게요.">방해 금지 시간</Hero><Line label="매일 반복" selected={d.silent!==false} go={()=>set({silent:d.silent===false})}/><div className="j-grid"><label className="j-field">시작<input type="time" value={quiet} onChange={e=>set({from:e.target.value})}/></label><label className="j-field">종료<input type="time" value={end} onChange={e=>set({until:e.target.value})}/></label></div><div className="j-foot">{end===quiet&&<p>시작과 종료 시간을 다르게 골라주세요.</p>}<Next disabled={end===quiet} go={()=>{set({silent:d.silent!==false});root('prefs')}}>저장하기</Next></div></>
  case 'permissions':return <><Hero Icon={Shield} caption="기능에 필요한 접근만 선택하세요. 기기의 실제 권한은 바뀌지 않아요.">접근 권한</Hero><div className="j-card">{indices.map(n=>{const x=perms[n],M=marks[n];return <Line key={x} Icon={M} label={x} selected={enabled('perm'+n)} go={()=>changePerm(n)}/>})}</div><Next muted go={close}>완료</Next></>
  case 'denied':return <Done Icon={LockKeyhole} title={perms[m]+' 접근이 꺼져 있어요'} caption="권한 관리에서 다시 허용할 수 있어요."><Next go={to('permissions')}>권한 관리</Next><Next muted go={close}>나중에</Next></Done>

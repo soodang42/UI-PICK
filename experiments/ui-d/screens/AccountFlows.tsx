@@ -1,4 +1,5 @@
 import {Hero,Line,Next,Choices,Done,type PageProps} from './Journeys'
+import {Accessory} from './Accessory'
 import {UserRound,ClipboardList,Clock3,Phone,Mail,ChevronDown,Headphones,Inbox,ShieldCheck,WifiOff,LoaderCircle,FileWarning,KeyRound,RefreshCw,MonitorCog,CopyCheck,TriangleAlert} from 'lucide-react'
 import './access.css'
 const topics=['계정','결제','이용 방법']
@@ -40,7 +41,20 @@ export function AccountFlows({page,v,brand,Icon,data:d,set,go,back,root,close,no
  case 'ready':return <Done title={alias+'님, 반가워요'} caption={'이제 '+brand+'에서 나만의 기록을 시작해 보세요.'} Icon={Icon}><Next go={close}>시작하기</Next></Done>
  case 'accountHelp':return <><Hero Icon={ShieldCheck}>계정을 찾았어요</Hero><Line label="연결된 로그인" desc={'010 ···· '+(d.phone?'4207':'0821')} value={d.phone?'Google':'Apple'}/><div className="j-foot"><Next go={close}>체험 계정으로 계속</Next><Next muted go={to('support')}>내 계정이 아니에요</Next></div></>
  case 'deleteMe':return <><Hero Icon={TriangleAlert} caption="탈퇴하면 계정에 저장한 기록과 설정을 되돌릴 수 없어요.">정말 떠나시겠어요?</Hero><Line label="구독 상태 확인" go={to('member')}/><Line label="안내를 확인했어요" selected={!!d.erase} go={()=>set({erase:!d.erase})}/><small className="j-sub">탈퇴 과정 체험이며 저장된 시안과 프로필은 삭제되지 않아요.</small><div className="j-foot"><Next muted go={back}>돌아가기</Next><Next warn disabled={!d.erase} go={()=>{set({erased:true});root('retryOK')}}>탈퇴 체험</Next></div></>
- case 'help':return <><Hero Icon={Headphones} label={brand}>어떤 도움이 필요하세요?</Hero><div className={v===1?'j-card':'j-grid'}><Line label="문의하기" Icon={Mail} go={to('support')}/><Line label="문의 내역" Icon={Inbox} go={to('tickets')}/></div><h2>자주 찾는 도움말</h2><div className="j-card">{faq.map(([x],i)=><Line key={i} label={x} go={()=>{set({fq:i});go('faq')}}/>)}</div></>
+ case 'help':{
+  const items=faq.map(([label,,detail,id])=>({id,label,detail}))
+  const openQuestion=(value:string)=>{
+   const fq=items.findIndex(item=>item.id===value)
+   if(fq<0)return
+   set({fq})
+   go('faq')
+  }
+  return <><Hero Icon={Headphones} label={brand}>어떤 도움이 필요하세요?</Hero><div className={v===1?'j-card':'j-grid'}><Line label="문의하기" Icon={Mail} go={to('support')}/><Line label="문의 내역" Icon={Inbox} go={to('tickets')}/></div><h2>자주 찾는 도움말</h2>
+   <Accessory slot="list" label="자주 묻는 질문" items={items} value={items[d.fq]?.id??''} onSelect={openQuestion}>
+    <div className="j-card">{items.map(({id,label})=><Line key={id} label={label} go={()=>openQuestion(id)}/>)}</div>
+   </Accessory>
+  </>
+ }
  case 'faq':return <><Hero>자주 묻는 질문</Hero><div className="j-card">{faq.map(([x,y,z,p],i)=><div key={i}><Line label={x} Icon={ChevronDown} go={()=>set({fq:i===(d.fq??0)?-1:i})}/>{(d.fq??0)===i&&<div className="j-note">{y}<Line label={z} go={to(p)}/></div>}</div>)}</div><Next muted go={to('support')}>직접 문의할게요</Next></>
  case 'support':return <><Hero label={d.flowSubject||"1:1 문의"}>무엇이 불편했나요?</Hero><Choices items={topics} selected={topic} change={topic=>set({topic})}/><label className="j-field">문의 내용<textarea rows={6} value={msg} onChange={e=>set({issue:e.target.value})} placeholder="문제가 발생한 상황을 알려주세요."/></label><small>개인정보를 적지 마세요. 실제로 전송되지 않아요.</small><div className="j-foot"><Next disabled={!msg.trim()||msg.trim()==='['+d.flowSubject+']'} go={()=>{set({submitted:msg,issue:''});root('sent')}}>문의 접수</Next></div></>
  case 'sent':return <Done Icon={Mail} title="문의가 접수됐어요" caption="답변은 문의 내역에서 확인할 수 있어요."><Next go={()=>root('tickets')}>내 문의 보기</Next></Done>

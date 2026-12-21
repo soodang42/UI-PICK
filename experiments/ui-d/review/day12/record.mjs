@@ -9,7 +9,8 @@ import assert from 'node:assert/strict'
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../../..')
 const input=resolve(root,'experiments/ui-d/screens/preview.html')
 const quick=process.argv.includes('--check')
-const out=resolve(root,'.local/day12'+(quick?'-check':''))
+const fullHD=process.argv.includes('--full-hd')
+const out=resolve(root,'.local/day12'+(fullHD?'-fhd':'')+(quick?'-check':''))
 mkdirSync(out,{recursive:true})
 const source=readFileSync(input)
 const name='UI-PICK-mobile'
@@ -18,19 +19,20 @@ const b=await chromium.launch({channel:'chrome',headless:true,args:['--disable-b
 try{
  const encoder=await b.newPage({offline:true,viewport:{width:1600,height:900}})
  const font=readFileSync(resolve(root,'node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2')).toString('base64')
- const page=await b.newPage({offline:true,viewport:{width:1600,height:810},reducedMotion:'reduce',acceptDownloads:true})
+ const page=await b.newPage({offline:true,viewport:{width:1600,height:810},deviceScaleFactor:fullHD?1.2:1,reducedMotion:'reduce',acceptDownloads:true})
  page.setDefaultTimeout(5500)
  page.on('pageerror',e=>log.errors.push(e.message))
  page.on('request',q=>{if(/^https?:/.test(q.url()))log.errors.push('Unexpected network request')})
  await page.goto(pathToFileURL(input).href+'#campus')
  await page.locator('.phone').first().waitFor()
  await page.evaluate(()=>document.fonts.ready)
- if(!quick)await encoder.evaluate(async font=>{
+ if(!quick)await encoder.evaluate(async ({font,scale})=>{
   const face=new FontFace('P','url(data:font/woff2;base64,'+font+')',{weight:'100 900'})
   await face.load();document.fonts.add(face)
   const canvas=document.createElement('canvas')
-  canvas.width=1600;canvas.height=900;document.body.append(canvas)
+  canvas.width=1600*scale;canvas.height=900*scale;document.body.append(canvas)
   const ctx=canvas.getContext('2d',{alpha:false})
+  ctx.scale(scale,scale)
   const mimeType='video/mp4;codecs=avc1.640029'
   if(!MediaRecorder.isTypeSupported(mimeType))throw Error('Chrome H.264 활성화 필요')
   const stream=canvas.captureStream(24)
@@ -77,7 +79,7 @@ try{
     }
     rec.stop()
   })
- },font)
+ },{font,scale:fullHD?1.2:1})
  let chapter='',line='',point,down=false,start=0
  const pause=ms=>new Promise(r=>setTimeout(r,quick?Math.min(85,ms):ms))
  const frame=async(fresh=true)=>{
@@ -199,7 +201,28 @@ try{
  assert.equal(await page.locator('select[aria-label="비교표"]').inputValue(),'sh-table-02')
  assert.ok(await page.locator('select[aria-label="비교표"]').isDisabled())
  await step('10   다시 열기','새로고침 후에도 표와 버튼 설정, 잠금이 남아 있습니다.',1800)
- await step('10   다시 열기','Chrome 앱 미리보기 시연입니다. 실제 계정 인증, 유료 결제, 모델 훈련은 진행하지 않았습니다.',3200)
+ if(fullHD){
+  await step('11   일정 편집','선택한 홈과 연결된 화면도 같은 앱 안에서 편집합니다.')
+  await tap(btn('주간 일정 위치 보기'),1200)
+  await active.locator('[data-story="agenda"]').waitFor()
+  await step('11   일정 편집','월간 달력에서 주간 일정으로 바꾼 뒤 날짜를 고릅니다.')
+  await swap('주간 일정',1)
+  const calendar=active.locator('[data-slot=week]')
+  await tap(calendar.locator('button').nth(2),1400)
+  await still('09-week')
+  await step('11   일정 편집','하루씩 넘기는 디자인으로 교체해도 선택한 날짜는 유지됩니다.')
+  await swap('주간 일정',3)
+  await active.locator('[data-part="sh-week-03"]').waitFor()
+  await still('10-day')
+  await tap(active.locator('.j-view [data-qa=back]').first())
+  await step('12   검색 편집','이번에는 검색창 아래에서 결과를 정렬하는 방법을 바꿔 봅니다.')
+  await tap(btn('검색 결과 정렬 위치 보기'),1150)
+  await swap('검색 결과 정렬',3)
+  await tap(active.getByRole('button',{name:'이름순',exact:true}),1200)
+  await still('11-sort')
+  await tap(btn('패널 닫기'))
+ }
+ await step(fullHD?'12   검색 편집':'10   다시 열기','Chrome 앱 미리보기 시연입니다. 실제 계정 인증, 유료 결제, 모델 훈련은 진행하지 않았습니다.',3200)
  assert.deepEqual(log.errors,[])
  if(!quick){
   await frame(false);await pause(180)

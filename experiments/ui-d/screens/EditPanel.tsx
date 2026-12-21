@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {ArrowUp,Check,Copy,Download,FileCode2,LockKeyhole,LockKeyholeOpen,MessageCircle,Undo2,X} from 'lucide-react'
+import {where} from './Accessory'
 import {selectedOption,choices,brief,interpret,type Look} from './styling'
 import './edit-panel.css'
 const hints:Look={
@@ -10,12 +11,18 @@ const hints:Look={
  audio:'녹음 구간을 골라 저장 버튼을 확인해 보세요.'
 }
 interface Props{
+ reveal:(key:string)=>string|undefined
  app:any;v:number;os:string;look:Look;locked:(k:string)=>boolean;input?:{request:string,reason:string,notes?:string[]}
  change:(k:string,id:string)=>void;lock:(k:string,on:boolean)=>void;undo:()=>void;canUndo:boolean;close:()=>void
 }
-export function EditPanel({app,v,os,look,locked,input,change,lock,undo,canUndo,close}:Props){
+export function EditPanel({reveal,app,v,os,look,locked,input,change,lock,undo,canUndo,close}:Props){
  const rows=choices(app.key,v,os),s=app.specs[v]
  const [text,set]=useState(''),[question,send]=useState(''),[status,inform]=useState(''),[copied,copy]=useState(false)
+ const [opened,announce]=useState<{key:string,text:string}|null>(null)
+ function showPart(key:string){
+  const error=reveal(key)
+  announce({key,text:error||(key==='profile'?'멤버 관리에서 초대를 눌러 보세요.':'열었어요. 디자인을 골라 비교해 보세요.')})
+ }
  const doc=useRef<HTMLDialogElement>(null),preview=useRef<HTMLTextAreaElement>(null)
  const message=useRef<HTMLDivElement>(null)
  const content=brief(app,v,os,look,locked,input)
@@ -66,9 +73,14 @@ export function EditPanel({app,v,os,look,locked,input,change,lock,undo,canUndo,c
     const now=selectedOption(r,look),held=locked(r.key)
     return <section key={r.key}>
      <div><strong>{r.key==='dock'?'탭 디자인':r.title}</strong><button title={r.title+' 잠금'} aria-pressed={held} onClick={()=>{lock(r.key,!held);send('');inform('')}}>{held?<LockKeyhole size={14}/>:<LockKeyholeOpen size={14}/>}</button></div>
-     <select aria-label={r.title} disabled={held} value={now.id} onChange={e=>{send('');inform('');change(r.key,e.target.value)}}>
+     <select data-setting={r.key} aria-label={r.title} disabled={held} value={now.id} onChange={e=>{send('');inform('');change(r.key,e.target.value)}}>
       {r.choices.map((o,i)=><option key={o.id} value={o.id}>{i+1}. {o.name}</option>)}
      </select>
+     {where[r.key]&&<>
+       <small className="edit-location">{where[r.key]}</small>
+       <button type="button" className="edit-jump" aria-label={r.title+' 위치 보기'} onClick={()=>showPart(r.key)}>앱에서 보기 <ArrowUp size={13}/></button>
+       {opened?.key===r.key&&<small className="edit-location" role="status">{opened.text}</small>}
+     </>}
      {now.pro&&<details><summary>{now.easyName||now.name}</summary><small>{now.use} · {now.pro}. {now.con}.</small></details>}
     </section>
    })}

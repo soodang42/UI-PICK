@@ -11,7 +11,8 @@ export function remember(memory:Memory,page:string,patch:Values){
  for(const [k,x] of Object.entries(patch))if(!temporary.has(k))saved[k]=x
 }
 export function startFlow(memory:Memory,page:string,subject:string,app:string){
- const d:Values={...memory[family(page)],flowApp:app,flowSubject:subject}
+ // The notification help article links straight into the same preferences page.
+ const d:Values={...(family(page)==='help'?memory.notice:{}),...memory[family(page)],flowApp:app,flowSubject:subject}
  if(page==='voice'&&subject)d.caller=subject
  if(page==='receipt')Object.assign(d,memory.receipt)
  if(page==='ticketCode'&&subject){

@@ -171,3 +171,22 @@ test('Chrome offline · keyboard, mobile, skip, correction, selection, compariso
  }finally{await browser.close()}
  assert.deepEqual(errors,[])
 })
+
+test('spoken requests preserve an explicit choice for competing topics',()=>{
+ for(const [query,key] of [
+  ['출근길에 디카페인 아이스 아메리카노를 미리 주문할래','kiosk'],
+  ['지하철에서 지갑을 놓고 내렸어요. 주인이 찾을 수 있게요','lost'],
+  ['모자 뜨다가 몇 코까지 했는지 세어 줘','stitch'],
+  ['반려견 약을 누가 먹였는지 식구끼리 확인해','ward'],
+  ['퇴근길에 다 같이 5km 달릴 사람 찾기','rally'],
+  ['영수증을 찍어서 PDF로 변환하는 앱','scanner']
+ ]){
+  assert.ok(searchApps(apps,query).slice(0,3).some(x=>x.app.key===key),query)
+ }
+ for(const text of [
+  '반려견 산책과 홈캠을 동시에 쓰고 싶어',
+  '여행 숙소 예약과 비용 나누기 둘 다',
+  '카메라 대여 말고 휴대폰 수리 접수',
+  '퇴근 후에 수학 과외 예약을 하고 싶어'
+ ])assert.ok(needsTopic(searchApps(apps,text)),text)
+})

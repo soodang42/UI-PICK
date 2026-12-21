@@ -1,0 +1,79 @@
+:root{--text:#16243f;--muted:#576884;--bg:#f5f7fb;--panel:white;--line:#e2e7f0;--soft:#edf2ff;--blue:#2b56f0;--green:#04775d;--danger:#bb3045;--font:Pretendard,"Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:var(--bg);font:490 15px/1.5 var(--font);letter-spacing:-.022em;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+button{background:none;cursor:pointer;padding:0;border:0;letter-spacing:inherit}button:disabled{cursor:default}
+button:focus-visible{outline:3px solid #7499ff;outline-offset:2px}
+.bt-top,.bt-foot{background:white;border-bottom:1px solid var(--line)}
+.bt-top>div,.bt-wrap,.bt-foot>div{max-width:1320px;padding:0 36px;margin:auto}
+.bt-top>div,.bt-foot>div,.bt-brand,.bt-caption,.bt-caption button,.bt-foot button,.bt-votes button,.bt-meta{display:flex;align-items:center;gap:8px}
+.bt-top>div{height:72px;gap:20px}
+.bt-brand{margin-right:auto;letter-spacing:-.04em;font-size:20px}
+.bt-brand b{font-weight:855}
+.bt-brand svg{background:var(--blue);color:white;border-radius:9px;padding:5px}
+.bt-brand span{border-left:1px solid var(--line);padding-left:16px;margin-left:8px;font-size:15px;font-weight:650}
+.bt-progress{display:grid;width:180px;gap:4px}
+.bt-progress label{font-size:13px;display:flex;justify-content:space-between;color:var(--muted)}
+.bt-progress b{font-variant-numeric:tabular-nums;color:var(--blue)}
+.bt-progress progress{accent-color:var(--blue);display:block;height:6px;border:0;border-radius:8px;width:100%;overflow:hidden}
+.bt-progress progress::-webkit-progress-bar{background:var(--soft)}
+.bt-progress progress::-webkit-progress-value{background:var(--blue);border-radius:8px}
+.bt-id{background:var(--soft);color:#2046ca;border-radius:12px;padding:9px 14px;font-size:14px;font-weight:655}
+.bt-wrap{padding-bottom:110px}
+.bt-wrap nav{display:grid;grid-template-columns:repeat(16,1fr);gap:8px;margin:24px 0}
+.bt-wrap nav button{height:40px;border-radius:10px;background:white;border:1px solid var(--line);color:var(--muted);font-weight:620;display:grid;place-items:center}
+.bt-wrap nav button[data-done=true]{color:var(--green);background:#e3f5ee;border-color:#d5eee3}
+.bt-wrap nav button[aria-current]{color:white;background:var(--blue);border-color:var(--blue)}
+.bt-intent{background:#182848;color:white;border-radius:21px;padding:24px 30px}
+.bt-count{display:flex;align-items:center;gap:10px;font-size:14px;color:#bdd0ff;font-weight:650}
+.bt-count i{width:3px;height:3px;background:#91afff;border-radius:50%}
+.bt-intent h1{font-size:25px;line-height:1.32;letter-spacing:-.04em;margin:10px 0 18px;white-space:pre-wrap;outline:none}
+.bt-tags,.bt-votes{display:flex;gap:7px;flex-wrap:wrap}
+.bt-tags span{display:block;background:#304365;border-radius:9px;padding:6px 11px;font-size:14px}
+.bt-warning{color:var(--danger)}
+.bt-instructions{margin:24px 0 17px}
+.bt-instructions h2{letter-spacing:-.03em;margin:0 0 6px;font-size:21px}
+.bt-instructions p,.bt-meta{color:var(--muted);font-size:14px;margin:3px 0}
+.bt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.bt-item{min-width:0;background:white;display:flex;flex-flow:column;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 10px #2e477705;padding:0 14px 14px}
+.bt-caption{justify-content:space-between;height:52px}
+.bt-caption strong{font-size:16px;padding-left:3px}
+.bt-caption button{color:var(--muted);font-size:13px;gap:5px;min-height:40px;padding:0 4px}
+.bt-live{display:grid;place-items:center;grid-template-columns:minmax(0,1fr);flex:1;min-height:260px;background:#f2f5fa;isolation:isolate;border-radius:13px}
+.bt-live>.ld,.lib-extra{min-height:258px;width:100%;max-width:350px}
+.lib-extra{display:grid;align-content:center;grid-template-columns:minmax(0,1fr);padding:12px}
+.lib-hidden{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
+.bt-votes{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px}
+.bt-votes button,.bt-foot button{justify-content:center;padding:0 5px;gap:4px;min-height:44px;border:1px solid var(--line);border-radius:11px;font-size:14px;font-weight:650}
+.bt-votes button[aria-pressed=true]{color:#1844c0;border-color:#7897ff;background:var(--soft)}
+.bt-foot{z-index:10;position:fixed;inset:auto 0 0;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+.bt-foot>div{height:78px;justify-content:space-between}
+.bt-foot span{font-size:14px;color:var(--muted);text-align:center}
+.bt-foot button{padding:0 21px;min-height:46px}
+.bt-foot .bt-main{background:var(--blue);border-color:var(--blue);color:white;gap:8px}
+.bt-foot button:disabled{opacity:.45}
+.bt-meta{justify-content:space-between;margin-top:20px;font-size:13px}
+@media(max-width:1080px){.bt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-wrap nav{grid-template-columns:repeat(8,1fr)}}
+@media(max-width:750px){
+ .bt-top>div,.bt-foot>div,.bt-wrap{padding-inline:16px}
+ .bt-wrap{max-width:510px}.bt-top>div{gap:10px;height:62px}.bt-progress{width:100px}
+ .bt-brand span,.bt-progress label{display:none}.bt-id{font-size:13px;padding:7px 9px}
+ .bt-grid{grid-template-columns:1fr}.bt-intent{padding:19px}.bt-intent h1{font-size:21px}
+ .bt-wrap nav{gap:4px;margin:15px 0}.bt-wrap nav button{height:38px;font-size:14px}
+ .bt-foot button{padding:0 12px}.bt-foot>div{height:68px}.bt-foot span,.bt-meta{font-size:12px}.bt-meta{flex-flow:column}
+}
+@media(max-width:370px){.bt-top>div,.bt-foot>div,.bt-wrap{padding-inline:9px}.bt-foot button{padding:0 8px}.bt-progress{width:68px}.bt-item{padding:0 9px 11px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:1ms!important;transition:none!important}}
+
+.bt-instructions summary{font-size:14px;color:#254ad2;cursor:pointer;width:fit-content;font-weight:620;padding-block:6px}
+html{scroll-padding-bottom:90px}
+@media(max-width:750px){
+ .bt-wrap nav{display:flex;overflow-x:auto;scrollbar-width:thin;padding:3px;margin:9px -3px}
+ .bt-wrap nav button{flex:none;width:38px}
+ .bt-top>div{height:53px}
+ .bt-intent{padding:14px 16px;border-radius:14px}
+ .bt-intent h1{font-size:19px;margin:6px 0 12px}
+ .bt-tags{gap:5px}.bt-tags span{font-size:12px;padding:4px 8px}
+ .bt-instructions{margin:15px 0 7px}.bt-instructions h2{font-size:17px;margin:0}
+ .bt-instructions p,.bt-instructions summary{font-size:13px}
+}

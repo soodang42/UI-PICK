@@ -1,0 +1,26 @@
+.studio .ui-edit section button.edit-jump{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:650;color:#254ccd;background:#eff4ff;border:0;border-radius:9px;margin:6px 0 0;padding:5px 10px;min-height:32px}
+.ui-edit .edit-jump svg{transform:rotate(45deg)}
+.phone .an-list .u-accessory[data-part=sh-sort-02] .block{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:0;background:transparent}
+.phone .an-list .u-accessory[data-part=sh-sort-02] .block>small{display:none}
+.phone .an-list .u-accessory[data-part=sh-sort-02] button{padding:8px 10px;font-size:13px}
+.phone .an-list .u-accessory[data-part=sh-sort-03] .stack{display:flex;flex-wrap:wrap;gap:5px}
+.phone .an-list .u-accessory[data-part=sh-sort-03] .row{font-size:12px;flex:1 0 auto;width:auto;justify-content:center;min-height:40px;padding:6px 8px}
+.phone .an-list .u-accessory[data-part=sh-sort-03] .row svg{margin-left:0;width:14px}
+/* Account and search elements inherit the colors of the currently selected app. */
+.phone .u-accessory{
+ --p-ac:var(--j-accent,var(--ui-accent));--p-on:var(--j-on,var(--ui-on-accent));
+ --p-line:var(--j-line,var(--ui-line));--p-s:var(--j-surface,var(--ui-surface));
+ --p-muted:var(--j-muted,var(--ui-muted));--p-r:var(--j-r,var(--ui-radius));
+ --p-ink:var(--j-ink,var(--ui-ink));--pad:10px;
+ position:relative;max-width:100%;min-width:0;font-size:14px;
+}
+.phone .u-accessory .strong{background:var(--ui-accent);color:var(--ui-on-accent)}
+.phone .u-accessory :is(button,select,input):focus-visible{outline:2px solid var(--p-ac);outline-offset:1px}
+.phone .an-list .u-accessory{grid-column:1/-1;--pad:6px;margin:0 0 4px}
+.phone .an-list .u-accessory label{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--j-muted)}
+.phone .an-list .u-accessory select{max-width:70%;min-height:40px;border:1px solid var(--j-line);border-radius:var(--p-r);padding:6px 14px 6px 10px;background:var(--p-s);color:var(--p-ink);font-weight:600}
+.phone .an-list .u-accessory h4{margin:0;color:var(--p-ink);font-size:15px}
+.phone .an-list .u-accessory .between{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.phone .an-list .u-accessory .between small{font-size:12px;color:var(--p-muted)}
+.phone .an-list .u-accessory .row{padding:8px 12px}
+.ui-edit .edit-location{display:block;margin-top:5px;font-size:11.5px;line-height:1.5;color:#5c6882;word-break:keep-all}

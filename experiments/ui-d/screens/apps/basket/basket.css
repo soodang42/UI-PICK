@@ -87,24 +87,34 @@
 .bt-root .bt-barcode{width:51%;height:28px;margin:2cqh auto 0;background:repeating-linear-gradient(to right,#42362c 0px 2px,transparent 2px 5px,#42362c 5px 6px,transparent 6px 8px,#42362c 8px 11px,transparent 11px 13px,#42362c 13px 14px,transparent 14px 18px,#42362c 18px 19px,transparent 19px 21px,#42362c 21px 25px,transparent 25px 28px)}
 /* Illustrated supermarket */
 .bt-root .bt-search,.bt-root .bt-lookup label{margin:5px 19px;min-height:47px;border-radius:16px;padding:0 15px;justify-content:flex-start;gap:10px;font-size:14px;font-weight:480;display:flex;align-items:center;background:#ECEEE7;color:var(--bt-muted);flex:none}
+/* Keep stepper positions stable when an undo notification appears. */
+.bt-root .bt-shelf-tools{display:flex;gap:8px;margin:5px 19px;flex:none}
+.bt-root .bt-shelf-tools .bt-search{margin:0;flex:1}
+.bt-root .bt-shelf-tools .bt-search:not(:only-child){flex:0 0 47px;padding:0;justify-content:center}
+.bt-root .bt-shelf-tools .bt-toast{margin:0;min-width:0;flex:1;padding:0 0 0 12px;gap:5px}
+.bt-root .bt-shelf-tools .bt-toast span{line-height:18px;max-height:40px}
+.bt-root .bt-shelf-tools .bt-toast button{min-height:44px}
+.bt-root .bt-shelf-tools .bt-toast button:last-child{width:44px}
 .bt-root .bt-tags{display:flex;align-items:center;justify-content:space-between;gap:3px;margin:1.6cqh 19px 2.1cqh;flex:none}
 .bt-root .bt-tags button{min-height:38px;padding:0 14px;border-radius:23px;font-weight:580;font-size:14px}
 .bt-root .bt-tags button[aria-pressed=true]{color:white;background:var(--bt-accent);font-weight:700}
 .bt-root .bt-shelves{padding:0 19px}
-.bt-root .bt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(204px,1fr);align-content:start;gap:2cqh 14px;min-height:100%;grid-template-rows:repeat(2,minmax(204px,1fr))}
-.bt-root .bt-card{position:relative;display:flex;flex-direction:column;min-height:0}
+.bt-root .bt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(192px,1fr);align-content:start;gap:2cqh 14px;min-height:100%;grid-template-rows:repeat(2,minmax(192px,1fr))}
+.bt-root .bt-card{display:flex;flex-direction:column;min-height:0;gap:7px}
 .bt-root .bt-product{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;flex:1;width:100%;min-height:0}
-.bt-root .bt-display{position:relative;width:100%;flex:1;min-height:102px;max-height:42cqw;border-radius:19px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.bt-root .bt-display .bt-art{position:absolute;inset:6% 5%;width:90%;height:88%;filter:drop-shadow(1px 6px 4px #3c2f2113)}
-.bt-root .bt-prodname{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:16px;font-weight:680;letter-spacing:-.045em;margin:10px 0 0 3px}
+.bt-root .bt-product:focus-visible{outline-offset:-2px;border-radius:19px}
+.bt-root .bt-display{position:relative;width:100%;flex:1;min-height:74px;border-radius:19px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bt-root .bt-display .bt-art{position:absolute;inset:5%;width:90%;height:90%;filter:drop-shadow(1px 6px 4px #3c2f2113)}
+.bt-root .bt-prodname{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:16px;font-weight:680;letter-spacing:-.045em;margin:7px 0 0 3px}
 .bt-root .bt-prodname small{font-size:12px;color:var(--bt-muted);font-weight:490}
-.bt-root .bt-product strong{margin:4px 0 0 3px;font-size:16px;font-weight:740;letter-spacing:-.029em}
+.bt-root .bt-product strong{margin:2px 0 0 3px;font-size:16px;font-weight:740;letter-spacing:-.029em}
 .bt-root .bt-step{display:flex;align-items:center;background:#fff;border:1px solid #173c2519;border-radius:26px;min-width:0;justify-content:space-between}
 .bt-root .bt-step button{width:37px;height:37px;flex:none;color:var(--bt-accent);border-radius:50%}
 .bt-root .bt-step b{min-width:21px;font-size:15px;text-align:center}
-.bt-root .bt-card>.bt-step,.bt-root .bt-card>.bt-purchased{position:absolute;right:9px;bottom:67px;box-shadow:0 2px 6px #21351b18}
-.bt-root .bt-card>.bt-single button{color:var(--bt-ink)}
-.bt-root .bt-card>.bt-purchased{background:white;border-radius:19px;height:36px;padding:0 10px;font-size:13px;font-weight:640}
+.bt-root .bt-card>.bt-step,.bt-root .bt-card>.bt-purchased{flex:none;min-height:46px;width:100%;box-shadow:0 2px 5px #21351b08;border:1px solid var(--bt-line);border-radius:15px}
+.bt-root .bt-card>.bt-step button{width:44px;height:44px}
+.bt-root .bt-card>.bt-single button{flex:1;font-size:14px;font-weight:680}
+.bt-root .bt-card>.bt-purchased{background:#E7F0DE;color:var(--bt-accent);padding:0 10px;font-size:14px;font-weight:640}
 .bt-root .bt-dock{padding:13px 18px 15px;flex:none}
 .bt-root .bt-dock button{display:flex;justify-content:flex-start;align-items:center;width:100%;min-height:58px;color:white;background:var(--bt-accent);border-radius:22px;font-weight:640;gap:10px;padding-inline:17px}
 .bt-root .bt-dock strong{font-size:18px;font-weight:690;margin-left:auto}
@@ -172,9 +182,6 @@
 .bt-root .bt-shade>section{background:var(--bt-bg);padding:25px 19px;width:100%;max-height:100%;overflow:auto;overflow-wrap:anywhere;border-radius:var(--bt-radius) var(--bt-radius) 0 0}
 .bt-root .bt-shade button{width:100%;margin-top:12px}
 .bt-root .bt-tear:after{right:-19px;width:8px;border-radius:8px 0 0 8px}
-.bt-root .bt-display{max-height:none}
-.bt-root .bt-display .bt-art{height:78%;inset:0 5% auto}
-.bt-root .bt-card>.bt-step,.bt-root .bt-card>.bt-purchased{bottom:68px}
 .bt-root .bt-scroll:not(.bt-pad)>.bt-group .bt-line{min-height:55px}
 .bt-root .bt-scroll:not(.bt-pad)>.bt-group .bt-meta{padding:5px 0}
 .bt-root .bt-scroll:not(.bt-pad)>.bt-group .bt-thumb{width:39px;height:39px}
@@ -195,7 +202,6 @@
   .bt-root .bt-headline{padding:9px 0}
   .bt-root .bt-barcode{height:19px;margin-top:10px}
   .bt-root .bt-controls{padding-block:8px 9px}
-  .bt-root .bt-grid{grid-template-rows:repeat(2,minmax(178px,1fr));grid-auto-rows:minmax(178px,1fr)}
   .bt-root .bt-tags{margin:9px 17px 13px}
   .bt-root .bt-dock{padding-block:10px}
   .bt-root .bt-dock button{min-height:50px}
@@ -217,7 +223,7 @@
   .bt-root .bt-card .bt-prodname{font-size:14px}
   .bt-root .bt-grid{gap:11px}
   .bt-root .bt-shelves{padding-inline:14px}
-  .bt-root .bt-card>.bt-step,.bt-root .bt-card>.bt-purchased{right:4px;bottom:62px}
+  .bt-root .bt-shelf-tools{margin-inline:14px}
   .bt-root .bt-controls{padding-inline:14px}
   .bt-root .bt-primary,.bt-root .bt-secondary{font-size:15px}
   .bt-root .bt-desc b{font-size:14px}
