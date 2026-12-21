@@ -19,10 +19,13 @@ try{
    await choose('기기 폭',String(k))
    await choose('운영체제',String(j%2))
    await choose('전체 기능',name)
-   for(let i=0;i<3;i++){
+   const n=all.filter(a=>a.family===name).length||3
+   for(let v=0;v<n;v++){
+     const i=v%3
      await page.locator('.lab-picker button').nth(i).tap()
      const card=page.locator('.lab-card:visible')
-     const id='sh-'+name+'-0'+(i+1)
+     if(v>=3)await card.locator('.lab-heading select').selectOption(String(v))
+     const id='sh-'+name+'-0'+(v+1)
      assert.equal(await card.locator('[data-part]').getAttribute('data-part'),id)
      const metrics=await card.evaluate(c=>{
        const s=c.querySelector('.lab-scroll')

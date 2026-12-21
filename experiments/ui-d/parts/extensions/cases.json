@@ -49,6 +49,13 @@
       ],
       [
         ".pill!0"
+      ],
+      [
+        ".up-initial!0"
+      ],
+      [
+        "input=Luma",
+        ".up-match button!1"
       ]
     ],
     "filter": [
@@ -98,6 +105,12 @@
       ],
       [
         "input=14:30"
+      ],
+      [
+        "input=1"
+      ],
+      [
+        ".between!1"
       ]
     ],
     "loading": [
@@ -447,7 +460,9 @@
     "search": [
       "Luma",
       "Luma",
-      "Luma M35"
+      "Luma M35",
+      "L",
+      "Luma"
     ],
     "filter": "b",
     "sort": "reverse",

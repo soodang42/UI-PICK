@@ -1,6 +1,6 @@
 import {useState,useRef,useEffect,useLayoutEffect,type CSSProperties} from 'react'
 import {createRoot} from 'react-dom/client'
-import {BatteryFull,Wifi,Signal,RotateCcw,ChevronDown,Check,ArrowLeftRight,Smartphone,Search,Camera,Music2,CheckCircle2,CircleAlert,Info,Aperture,AudioLines} from 'lucide-react'
+import {Undo2,Redo2,LockKeyhole,LockKeyholeOpen,BatteryFull,Wifi,Signal,RotateCcw,ChevronDown,Check,ArrowLeftRight,Smartphone,Search,Camera,Music2,CheckCircle2,CircleAlert,Info,Aperture,AudioLines} from 'lucide-react'
 import {Part,type PartProps} from './index'
 import {Art} from './components/Art'
 import {Layer} from './components/Overlay'
@@ -9,7 +9,7 @@ import './preview.css'
 
 import extensions from './extensions/index.json'
 import {Playground} from './extensions/demo'
-const all=[...catalog.items,...extensions.items.map(x=>({...x,easyName:x.name,tags:[x.group],pro:x.input,con:x.output,caution:'같은 기능 내에서 선택한 값을 유지합니다.'}))]
+const all=[...catalog.items,...extensions.items]
 const families=Object.fromEntries(all.map(c=>[c.family,c.tags[0]]))
 const sizes=[360,375,390,412]
 const heights=[800,812,844,915]
@@ -57,8 +57,8 @@ const guides=[
 ]
 const cases=['기본','긴 문구','빈 데이터','실패 후 재시도','비활성','처리 중','키보드 모사','열 불일치']
 type Session={value:string,scroll:number}
-type Model={session:Session,family:string,slot:number,variant:number,replace:(n:number)=>void,scene:number,mode:number,os:number,size:number}
-function Phone({session,family,slot,variant,replace,scene,mode,os,size}:Model){
+type Model={request:{variants:number[]}|null,session:Session,family:string,slot:number,variant:number,replace:(n:number)=>void,scene:number,mode:number,os:number,size:number}
+function Phone({request,session,family,slot,variant,replace,scene,mode,os,size}:Model){
  const scroller=useRef<HTMLDivElement>(null)
  useLayoutEffect(()=>{if(scroller.current)scroller.current.scrollTop=session.scroll},[session])
  const show=scene===1
@@ -67,7 +67,22 @@ function Phone({session,family,slot,variant,replace,scene,mode,os,size}:Model){
  const [open,toggle]=useState(false)
  const [state,status]=useState('')
  const [events,log]=useState<string[]>([])
- const [swapping,switching]=useState(false)
+ const [past,setPast]=useState<number[]>([])
+ const [future,setFuture]=useState<number[]>([])
+ const [locked,lock]=useState(false)
+ const swapping=past.length>0
+ function changeDesign(n:number,source:'pick'|'undo'|'redo'='pick'){
+   if(open||locked||n===variant||!group[n])return
+   setPast(source==='undo'?past.slice(0,-1):[...past,variant].slice(-30))
+   setFuture(source==='undo'?[...future,variant]:source==='redo'?future.slice(0,-1):[])
+   replace(n)
+ }
+ // A search in the current family uses the same lock and history as the picker.
+ const handled=useRef(request)
+ useLayoutEffect(()=>{
+   if(request&&request!==handled.current)changeDesign(request.variants[slot])
+   handled.current=request
+ },[request])
  const timer=useRef<number|undefined>(undefined)
  const opener=useRef<HTMLButtonElement>(null)
  useEffect(()=>()=>clearTimeout(timer.current),[])
@@ -162,7 +177,16 @@ function Phone({session,family,slot,variant,replace,scene,mode,os,size}:Model){
  return <section className="lab-card" data-slot={slot} data-events={JSON.stringify(events)}>
    <div className="lab-heading">
     <span>{'ABC'[slot]}</span><h2>{info.name}</h2>
-    <label title="이 자리에서 부품 바꾸기"><ArrowLeftRight size={16}/><select aria-label="부품 교체" value={variant} disabled={open} onChange={e=>{replace(+e.target.value);switching(true)}}>{group.map((g,i)=><option key={i} value={i}>{g.name}</option>)}</select></label>
+    <div className="lab-history">
+     <button type="button" title="이전 디자인으로 되돌리기" aria-label="교체 취소" disabled={open||locked||!past.length} onClick={()=>changeDesign(past.at(-1)!,'undo')}><Undo2 size={16}/></button>
+     <button type="button" title="다음 디자인 다시 적용" aria-label="교체 다시 적용" disabled={open||locked||!future.length} onClick={()=>changeDesign(future.at(-1)!,'redo')}><Redo2 size={16}/></button>
+     <button type="button" title={locked?'교체 잠금 해제':'이 자리의 디자인 고정'} aria-label="교체 잠금" aria-pressed={locked} disabled={open} onClick={()=>lock(!locked)}>
+      {locked?<LockKeyhole size={15}/>:<LockKeyholeOpen size={15}/>}
+     </button>
+     <label title={locked?'잠금을 해제하세요':'이 자리에서 부품 바꾸기'}><ArrowLeftRight size={15}/>교체
+       <select aria-label="부품 교체" value={variant} disabled={open||locked} onChange={e=>changeDesign(+e.target.value)}>{group.map((g,i)=><option key={i} value={i}>{g.name}</option>)}</select>
+     </label>
+    </div>
    </div>
    <div className={'lab-phone os'+os} style={{'--width':sizes[size]+'px','--height':heights[size]+'px'} as CSSProperties}>
     <div className="lab-screen" data-part-viewport>
@@ -174,13 +198,21 @@ function Phone({session,family,slot,variant,replace,scene,mode,os,size}:Model){
     </div>
    </div>
    <div className="lab-log"><code>{info.id}</code><span>{events.length?events.at(-1)+' · '+events.length+'회':swapping?'교체됨':'동작 대기'}</span></div>
-   <details className="lab-info"><summary>{info.easyName}</summary><p>{info.pro} · {info.con}</p><p>{info.caution}</p></details>
+   <div className="lab-changed" role="status">
+     {swapping&&<>{group[past.at(-1)!].name} → {info.name}</>}
+     {!swapping&&future.length>0&&<>이전 디자인으로 복귀 · {info.name}</>}
+     {locked&&<strong>교체 잠금</strong>}
+   </div>
+   <details className="lab-info"><summary>{info.easyName}</summary>
+    <dl>{[['추천 상황',info.use],['장점',info.pro],['단점',info.con],['주의',info.caution]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+   </details>
  </section>
 }
 function App(){
  const [family,change]=useState('button'), [scene,setScene]=useState(0), [theme,tone]=useState(0)
  const [size,resize]=useState(2),[os,system]=useState(0),[mode,test]=useState(0)
  const [round,restart]=useState(0),[variants,swap]=useState([0,1,2]),[slot,focus]=useState(0)
+ const [request,requestDesigns]=useState<Model['request']>(null)
  const [query,search]=useState('')
  const menu=useRef<HTMLElement>(null)
  useEffect(()=>{menu.current?.querySelector('button[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})},[family,query])
@@ -191,16 +223,31 @@ function App(){
   return sessions.current.get(id)!
  }
  function reset(){sessions.current.clear();restart(n=>n+1);swap([0,1,2]);focus(0)}
- function navigate(key:string){change(key);swap([0,1,2]);focus(0);search('')}
- const entries=Object.entries(families).filter(([key,name])=>!query||name.includes(query)||key.includes(query)||all.some(x=>x.family===key&&[x.name,...x.tags].join(' ').includes(query)))
+ function matches(x:typeof all[number]){
+   if(query.trim()&&Object.values(families).includes(query.trim()))return x.tags[0]===query.trim()
+   const text=[x.family,x.id,x.name,...x.tags,x.use,x.easyName,x.pro].join(' ').toLowerCase()
+   return query.trim().toLowerCase().split(/\s+/).every(word=>text.includes(word))
+ }
+ function navigate(key:string){
+   const list=all.filter(x=>x.family===key)
+   const indices=list.map((_,i)=>i)
+   if(query.trim())indices.sort((a,b)=>Number(matches(list[b]))-Number(matches(list[a])))
+   if(key===family){
+     if(query.trim())requestDesigns({variants:indices.slice(0,3)})
+     search('')
+     return
+   }
+   change(key);swap(indices.slice(0,3));focus(0);search('')
+ }
+ const entries=Object.entries(families).filter(([key])=>all.some(x=>x.family===key&&matches(x)))
  return <main className={'parts-lab tone'+theme}>
  <BackHandling/><header><div className="lab-wrap">
     <strong><i/><i/><i/></strong><b>UI PICK</b><span>앱 부품실</span>
-    <label className="lab-search"><Search size={16}/><input type="search" aria-label="기능 검색" placeholder="기능 검색" value={query} onChange={e=>search(e.target.value)}/></label>
+    <label className="lab-search"><Search size={16}/><input type="search" aria-label="기능 검색" placeholder="기능 검색" value={query} onChange={e=>search(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing&&entries.length===1)navigate(entries[0][0])}}/></label>
     <button className="lab-reset" onClick={reset}><RotateCcw size={16}/>초기화</button>
  </div></header>
  <div className="lab-wrap lab-main">
- <div className="lab-title"><h1>부품 비교</h1><p>같은 기능을 세 가지 방식으로 조작해 보세요.</p></div>
+ <div className="lab-title"><h1>부품 비교</h1><p>교체로 방식을 바꿔 보세요. 검색과 시간 선택은 각각 5가지 방식이 있어요.</p></div>
  <div className="lab-nav"><label className="lab-all">기능 {Object.keys(families).length}개 <ChevronDown size={15}/>
  <select aria-label="전체 기능" value={family} onChange={e=>navigate(e.target.value)}>
  {['기본 부품','탐색과 선택','상태와 입력','사용자와 소통','일정과 기록','미디어와 지도'].map((title,i)=>{
@@ -219,7 +266,7 @@ function App(){
  </div>
  <div className="lab-picker">{[0,1,2].map(i=><button key={i} aria-pressed={slot===i} onClick={()=>focus(i)}>{'ABC'[i]}안</button>)}</div>
  <div className="lab-grid" style={{'--slot':slot} as CSSProperties}>
- {variants.map((v,i)=><div key={[i,family,scene,mode,round].join('-')} data-current={slot===i}><Phone session={session(i)} {...{family,scene,os,mode,size,slot:i,variant:v}} replace={n=>swap(vs=>vs.map((x,j)=>i===j?n:x))}/></div>)}
+ {variants.map((v,i)=><div key={[i,family,scene,mode,round].join('-')} data-current={slot===i}><Phone request={request} session={session(i)} {...{family,scene,os,mode,size,slot:i,variant:v}} replace={n=>swap(vs=>vs.map((x,j)=>i===j?n:x))}/></div>)}
  </div>
  <footer>Chrome 모사 · 실제 기기와 표시가 다를 수 있습니다. 선택과 실행 기록은 각 화면에만 남아요.</footer>
  </div></main>

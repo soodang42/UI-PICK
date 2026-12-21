@@ -264,6 +264,10 @@ try{
  for(const item of registry.items){
    assert.ok(item.baseId===null||baseIds.has(item.baseId),item.id)
    assert.ok(item.input&&item.output&&item.devices.length===2)
+   for(const key of ['easyName','use','pro','con','caution','structure','interaction']){
+     assert.ok(item[key]?.trim(),item.id+' '+key)
+   }
+   assert.ok(item.tags.includes(item.group)&&item.tags.length>=3,item.id)
  }
  await page.reload()
  await get('.lab-search input').fill('목록 탐색')
@@ -272,14 +276,17 @@ try{
  await page.emulateMedia({reducedMotion:'reduce'})
  for(const [j,f] of groups.entries()){
    const group=registry.items.filter(x=>x.family===f)
-   assert.equal(group.length,3)
+   assert.ok(group.length>=3)
+   assert.equal(group.length,actions[f].length)
    await get('.lab-menu').getByText(group[0].group,{exact:true}).click()
    await choose('기기 폭',j%4)
    await choose('운영체제',j%2)
    await get('.lab-tones button').nth(j%3).click()
-   for(let i=0;i<3;i++){
-     assert.equal(await part(i).getAttribute('data-part'),group[i].id)
-     for(const inst of actions[f][i]){
+   for(const [index,item] of group.entries()){
+     const i=index%3
+     if(index>=3){await reset();await swap(i,index)}
+     assert.equal(await part(i).getAttribute('data-part'),item.id)
+     for(const inst of actions[f][index]){
        const [,s,val]=inst.match(/^([^=:]+)(?:[=:](.*))?$/)
        const [sel,n]=s.split('!')
        const el=part(i).locator(sel).nth(Number(n||0))
@@ -288,17 +295,38 @@ try{
        else if(inst.includes(':'))await el.selectOption(val)
        else await el.click()
      }
-     const expected=Array.isArray(values[f])?values[f][i]:values[f]
-     const actual=await card(i).locator('[data-value]').getAttribute('data-value')
-     assert.equal(actual,expected,group[i].id)
-     assert.ok((await events(i)).length>0)
-     await swap(i,(i+1)%3)
-     assert.equal(await card(i).locator('[data-value]').getAttribute('data-value'),expected,group[i].id+' swap')
+     const expected=Array.isArray(values[f])?values[f][index]:values[f]
+     const read=()=>card(i).locator('[data-value]').getAttribute('data-value')
+     const id=()=>part(i).getAttribute('data-part')
+     assert.equal(await read(),expected,item.id)
+     const recorded=await events(i)
+     assert.ok(recorded.length>0)
+     const next=(index+1)%group.length
+     await swap(i,next)
+     assert.equal(await read(),expected,item.id+' swap')
+     const history=card(i).locator('.lab-history button')
+     await history.nth(0).click()
+     assert.equal(await id(),item.id)
+     assert.equal(await read(),expected,item.id+' undo')
+     await history.nth(1).click()
+     assert.equal(await id(),group[next].id)
+     assert.equal(await read(),expected,item.id+' redo')
+     assert.deepEqual(await events(i),recorded)
      if(i<2)assert.deepEqual(await events(i+1),[])
    }
    await reset()
    for(let i=0;i<3;i++)assert.deepEqual(await events(i),[])
    if(['photo','date','search','multi','timer','audio','chat','chart','map'].includes(f))await shot(f)
+   for(let batch=0;batch<group.length;batch+=3){
+   if(batch>0){
+     for(let i=0;i<3&&batch+i<group.length;i++)await swap(i,batch+i)
+     if(f==='search'){
+       await get('.lab-segment button').last().click()
+       await part(0).locator('input').fill('ㅇㄹ ㅎㅈ')
+       await shot(f+'-extra')
+       await get('.lab-segment button').first().click()
+     }else await shot(f+'-extra')
+   }
    for(const [idx,w] of [360,375,390,412].entries()){
      await choose('기기 폭',idx)
      for(const os of [0,1]){
@@ -315,6 +343,7 @@ try{
      assert.ok(issues.every(n=>n<2),JSON.stringify({f,m,issues}))
    }
    await mode(0)
+   }
    if(f==='quantity'||f==='goal'){
      const add=part(0).locator('button').last()
      const minus=part(0).locator('button').first()
@@ -348,8 +377,12 @@ try{
      await part(0).locator('button').first().click()
      assert.equal((await events(0)).length,2)
    }
-   console.log('PASS',f,3)
+   console.log('PASS',f,group.length)
  }
+ await get('.lab-search input').fill('공연장 눈금')
+ await get('.lab-search input').press('Enter')
+ await get('[data-slot="0"] [data-part="sh-time-04"]').waitFor()
+ await reset()
  await choose('전체 기능','search')
  await part(0).locator('input').fill('Luma')
  await choose('전체 기능','date')
@@ -378,6 +411,7 @@ try{
  execFileSync(process.execPath,['contract.mjs'],{stdio:'inherit'})
  execFileSync(process.execPath,['mobile.mjs'],{stdio:'inherit'})
  execFileSync(process.execPath,['day8.mjs'],{stdio:'inherit'})
+ execFileSync(process.execPath,['swap.mjs'],{stdio:'inherit'})
  const progress={
    version:1,owner:'seohyeon',surface:'app',baseCommit,updatedAt:new Date().toISOString(),
    passedIds:ids,pendingIds,blocked:[],
@@ -387,7 +421,8 @@ try{
      previewSha256:createHash('sha256').update(readFileSync('preview.html')).digest('hex'),
      coreCount:catalog.length,extensionCount:extIds.length,coreLayouts:layouts.length*3,
      extensionLayouts:extIds.length*8,browser:browser.version(),iOS:'simulated',Android:'simulated',
-     physical:'untested',human:null,day8:json('captures/day8.json').counts
+     physical:'untested',human:null,extensionsUndoRedo:extIds.length,
+     swap:json('captures/swap.json').counts,day8:json('captures/day8.json').counts
    },
    preview:'experiments/ui-d/parts/preview.html'
  }
