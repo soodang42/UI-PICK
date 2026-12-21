@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+
+export async function verify(host,v){
+ const qa=id=>host.locator('[data-qa="'+id+'"]')
+ const layout=name=>host.locator('[data-layout="'+name+'"]')
+ const sets=host.locator('[data-set]')
+ const prices=()=>sets.locator('[data-price]').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.price)))
+ await layout('75%').click()
+ await qa('sort').click()
+ assert.deepEqual(await prices(),[32000,42000,49000,57000])
+ if(v===1){
+  await host.locator('[data-preview="말차 라떼"]').click()
+  assert.match(await host.locator('.kc-current').innerText(),/말차 라떼/)
+ }
+ await qa('open').first().click()
+ await qa('preview').click()
+ await qa('like').click()
+ await qa('add').click()
+ assert.match(await host.locator('.kc-total').innerText(),/32,000원/)
+ await qa('back').click()
+ await qa('back').click()
+ assert.equal(await layout('75%').getAttribute('aria-pressed'),'true')
+ assert.deepEqual(await prices(),[32000,42000,49000,57000])
+ assert.equal(await sets.first().locator('[data-qa="like"]').getAttribute('aria-pressed'),'true')
+ if(v===1)assert.equal(await host.locator('[data-preview="말차 라떼"]').getAttribute('aria-pressed'),'true')
+ await qa('compare').first().click()
+ await qa('compare').nth(1).click()
+ await qa('compare-open').click()
+ assert.match(await host.locator('.kc-diff').innerText(),/10,000원/)
+ assert.match(await host.locator('.kc-table').innerText(),/미지원/)
+ await qa('back').click()
+ await host.locator('[aria-label="비교 선택 해제"]').click()
+ await host.locator('[data-my-record]').click()
+ await qa('remove').click()
+ assert.match(await host.locator('.kc-empty').innerText(),/비어 있어요/)
+ await qa('back').click()
+}

@@ -1,0 +1,16 @@
+.studio .ui-edit .kl{border:1px solid #d9e3ff;border-radius:14px;padding:5px 10px;background:#f6f9ff}
+.studio .ui-edit .kl .kl-open{width:100%;height:39px;padding:0 3px;justify-content:flex-start;color:#2546c5}
+.kl-open small{margin-left:auto}
+.kl-open[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.kl>small{display:block;font-size:11px;padding:5px}
+.kl>small:empty{display:none}
+.kl form{display:flex;gap:4px;border:1px solid #cfdbf5;background:white;padding:3px;border-radius:10px;margin:6px 0}
+.kl form input{background:none;border:none;min-width:0;flex:1;font-size:12px;padding:5px}
+.studio .ui-edit .kl form button{color:white;background:#264bdc;min-width:34px}
+.studio .ui-edit .kl .kl-preset{width:100%;height:auto;text-align:left;justify-content:space-between;font-size:11px;padding:6px 5px;line-height:1.4}
+.kl select{margin:5px 0}
+.studio .ui-edit .kl .kl-pick{border-radius:10px;padding:9px;background:white;border:1px solid #dce5f6;margin:6px 0;width:100%;height:auto;text-align:left;justify-content:space-between}
+.kl-pick small{display:block;font-size:11px;margin-top:2px;font-weight:500}
+.kl-pick b{font-size:13px}
+.studio .ui-edit .kl .kl-pick:is([aria-pressed=true],:hover){border-color:#98b0ff;color:#1d47d9;opacity:1;background:#edf3ff}
+.kl-pick svg{flex-shrink:0}

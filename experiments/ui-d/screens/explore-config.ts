@@ -4,6 +4,9 @@
 export type Tool='pair'|'board'|'trip'|'queue'|'tray'|'swatch'|'tick'|'calendar'|'index'|'sum'|'people'|'stack'
 type Definition=[string,Tool,string,string,string,string,string]
 const plans:Record<string,Definition>={
+cue:['큐 종류, 대사, 시간 검색','queue','무대/대본/콘솔','큐 기록','대본','dark.code hqts|folio.rule hts|console.divide hqts','조명 · LX/음향 · SFX/무대 · STG/2막 3장/대본 · 24쪽/리허설 · 3회차'],
+keycaps:['키캡 이름, 색상, 배열','pair','스토어/미리보기/추천','찜','비교','round.pill hqtsm|console.code hqtsm|folio.rule hqtsm','귤빛 오후 · 49,000원/블루 소다 · 32,000원/말차 라떼 · 42,000원'],
+rip:['음반, 곡 이름, 면','queue','턴테이블/스튜디오/음반','보관함','곡 구간','thin.pill hqtsm|console.code hqtsm|folio.rule hqtsm','A면/B면/녹음/곡 구분/변환/저장'],
 film:['모델명 또는 필름 규격','pair','카메라/대여/컬렉션','찜','기종 비교','folio.rule htsm|rail.pill hqts|dual.lens hbst','35mm · 8,000원/중형 · 13,000원/즉석 · 9,000원/35mm · 12,000원/중형 · 16,000원/즉석 · 7,000원'],
 stage:['연습실 이름, 장비, 인원','calendar','시간표/공간/빈 방','관심 공간','일정','thin.divide hqtsm|ticket.stub hcts|islands.dock htsq','금 19시 · 4인/일 11시 · 녹음/토 14시 · 32석/화 18시 · 드럼/목 16시 · 보컬/금 21시 · 60석'],
 walk:['공원 이름, 산책길, 거리','trip','산책/우리 동네/산책길','찜한 길','내 코스','round.pill hats|bubble.dock htsq|trail.tag hqtsm','잔디밭 · 800m/그늘길 · 2km/노을 · 1.2km/반려견 놀이터 · 650m/완만한 숲 · 1.5km/수변 산책 · 3km'],

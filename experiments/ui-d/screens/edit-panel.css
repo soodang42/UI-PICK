@@ -28,6 +28,8 @@
 .ui-edit summary{cursor:pointer}
 .ui-edit footer{border-top:1px solid #e9edf4;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .studio .ui-edit footer button{min-height:40px;white-space:nowrap;cursor:pointer}
+.studio .ui-edit .kit-save button{min-height:40px;width:100%;background:#edf2ff;color:#214ad2}
+.studio .ui-edit .kit-save small{display:block;font-size:11px;padding:6px 2px}
 .ui-edit .brief-doc{position:fixed;inset:0;width:min(92vw,570px);padding:0;max-height:90dvh;border:none;border-radius:20px;color:#172344;background:white;box-shadow:0 28px 100px #16225235;margin:auto}
 .brief-doc::backdrop{background:#16234370;backdrop-filter:blur(4px)}
 .ui-edit .brief-doc p{color:#536784;font-size:13px;margin:16px 20px 10px;font-weight:500}

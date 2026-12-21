@@ -1,6 +1,7 @@
 import {Journey} from './Journeys'
 import {stages,groups} from './stories'
 import {FlowContext} from './account'
+import {HomeKit} from './HomeKit'
 import {routes,settingLinks} from './member-routes'
 import {type Memory} from './flow-memory'
 import './extensions.css'
@@ -168,7 +169,7 @@ export function Member({app,v,trigger,children,request,partRef}:{partRef?:Ref<Op
   return quick?<button key={id} type="button" data-flow={id} onClick={()=>begin(id)}><i><F size={20} strokeWidth={1.85}/></i><span>{label}</span></button>:<Action key={id} id={'flow-'+id} label={label} icon={F} go={()=>begin(id)}/>
  })}</div>
  return <AccountContext.Provider value={enter}>
- <FlowContext.Provider value={begin}><PayContext.Provider value={job=>open('checkout',job,true,'',true)}><FirstChoice.Provider value={choice}>{children}</FirstChoice.Provider></PayContext.Provider></FlowContext.Provider>
+ <FlowContext.Provider value={begin}><PayContext.Provider value={job=>open('checkout',job,true,'',true)}><FirstChoice.Provider value={choice}>{children}<HomeKit app={app} v={v} home={at==='home'}/></FirstChoice.Provider></PayContext.Provider></FlowContext.Provider>
  {at==='journey'&&<div className="journey-host" style={style}>
  <Journey key={scenario.n} start={scenario.id} app={app.key} v={v} name={user.name} avatar={user.avatar} save={(name,avatar)=>{if(validName(name)&&avs[avatar]){activeProfile.current=true;change({name:name.trim(),avatar,guest:false,...(scenario.id==='terms'?{method:'phone',previous:'phone'}:{})})}}} close={finishFlow} charge={charge} memory={scenario.live?saved.current:undefined} subject={scenario.subject}/>
  </div>}

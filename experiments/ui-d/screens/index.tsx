@@ -4,6 +4,8 @@ import {entries, Part} from 'studio:registry'
 import {Pref,Slot,Families,list} from './parts'
 import {EditPanel} from './EditPanel'
 import {shapeValue,type Look} from './styling'
+import {portableDefaults} from './portable'
+import {unpack,sampleInfo} from './assembly'
 import {Interview} from './Interview'
 import {MessageSquareText} from 'lucide-react'
 import {Wifi,Signal,BatteryFull,RotateCcw,ChevronDown,ChevronLeft,ChevronRight,ArrowLeft,Columns3,Maximize2,SlidersHorizontal,Bookmark,X,MousePointer2,LayoutGrid,Link2,Search,Check} from 'lucide-react'
@@ -22,11 +24,12 @@ const slots=screens.flatMap(s=>(Families[s.appId]||[]).map(family=>{
  const p=list(family)[0];return {screenId:s.id,slotId:s.id+'-'+family,family,partId:p.id,baseId:p.baseId}
 }))
 ;(window as any).library={version:1,apps,screens,slots,parts:Part?'team':'local'}
-const params=new URLSearchParams(location.search), match=screens.find(s=>s.id===location.hash.slice(1)), project=match?.appId||(apps.find(a=>a.key===location.hash.slice(1))?.key)||params.get('app')||''
-const get=(k:string,d:any)=>{try{return JSON.parse(localStorage.getItem('studio4.'+k)||'null')??d}catch{return d}}
-const put=(k:string,d:any)=>{try{localStorage.setItem('studio4.'+k,JSON.stringify(d))}catch{}}
+const portable=portableDefaults(),namespace=portable?.scope||'studio4'
+const params=new URLSearchParams(location.search), match=screens.find(s=>s.id===(location.hash.slice(1)||(!params.has('app')?portable?.id:''))), project=match?.appId||(apps.find(a=>a.key===location.hash.slice(1))?.key)||params.get('app')||''
+const get=(k:string,d:any)=>{try{return JSON.parse(localStorage.getItem(namespace+'.'+k)||'null')??d}catch{return d}}
+const put=(k:string,d:any)=>{try{localStorage.setItem(namespace+'.'+k,JSON.stringify(d))}catch{}}
 type BriefInput={request:string,reason:string,home:string,notes?:string[]}
-const storageKey='studio4.tabRequests'
+const storageKey=namespace+'.tabRequests'
 function readBriefs():Record<string,BriefInput>{
  try{
   const data=JSON.parse(sessionStorage.getItem(storageKey)||'{}')
@@ -72,8 +75,8 @@ function App(){
  const [appkey,setApp]=useState<string>(initial),[visited,visit]=useState([initial]),[one,focus]=useState<number>(match?apps.find(a=>a.key===initial)!.variants.indexOf(match.id):-1)
  const [intake,interview]=useState(false)
  const [briefs,assign]=useState<Record<string,BriefInput>>(readBriefs)
- const [viewport,resize]=useState([window.innerWidth,window.innerHeight]),[os,device]=useState(params.get('os')||get('os','ios'))
- const [edit,toggle]=useState(false),[blind,hide]=useState(params.has('blind')),[prefs,set]=useState<any>(get('styles',{})),[fav,choose]=useState<any>(get('picks',{})),[locks,lock]=useState<any>(get('locks',{})),[history,remember]=useState<Record<string,{key:string,prev?:string}[]>>({}),[reset,restart]=useState<Record<string,number>>({}),[run,launch]=useState<Record<string,number>>(()=>params.has('login')||params.has('start')?Object.fromEntries(apps.find(a=>a.key===initial)!.variants.map((id:string)=>[id,params.has('login')?-1:1])):match&&!params.has('board')&&!params.has('id')&&location.protocol!=='file:'?{[match.id]:1}:{})
+ const [viewport,resize]=useState([window.innerWidth,window.innerHeight]),[os,device]=useState(params.get('os')||get('os',portable?.os||'ios'))
+ const [edit,toggle]=useState(false),[blind,hide]=useState(params.has('blind')),[prefs,set]=useState<any>(get('styles',portable?.styles||{})),[fav,choose]=useState<any>(get('picks',{})),[locks,lock]=useState<any>(get('locks',portable?.locks||{})),[history,remember]=useState<Record<string,{key:string,prev?:string}[]>>({}),[reset,restart]=useState<Record<string,number>>({}),[run,launch]=useState<Record<string,number>>(()=>params.has('login')||params.has('start')?Object.fromEntries(apps.find(a=>a.key===initial)!.variants.map((id:string)=>[id,params.has('login')?-1:1])):match&&!params.has('board')&&!params.has('id')&&location.protocol!=='file:'?{[match.id]:1}:{})
  const app=entries.find(a=>a.key===appkey),index=entries.indexOf(app),small=viewport[0]<850, solo=small||one>=0
  const visible=one<0?0:one,sid=app.specs[visible].id, active=useRef(sid)
  const w=Number(params.get('w'))||(os==='ios'?390:360),h=Number(params.get('h'))||(os==='ios'?844:800)
@@ -120,7 +123,7 @@ function App(){
   const buttons=screen?.querySelectorAll<HTMLElement>('[data-qa=back]');if(buttons?.length)buttons[buttons.length-1].click();else if(one>=0)pick(-1)}
  useEffect(()=>{function onKey(e:KeyboardEvent){if(explore||intake||document.querySelector('dialog[open]'))return;if(e.key==='Escape' || (os==='android'&&e.key==='Backspace'&&!(e.target as Element)?.closest('input,textarea,[contenteditable]'))){if(e.defaultPrevented)return;e.preventDefault();if(edit)toggle(false);else back()}}
  window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)})
- const locked=(key:string)=>!!locks[sid+key]
+ const locked=(key:string)=>!!locks[sid+(['kitPos','kitStyle','kitMain','kitWidget','kitChart','kitBoard'].includes(key)?'kit':key)]
  const look:Look=prefs[sid]||{}
  const steps=history[sid]||[],previous=steps.at(-1)
  const canUndo=!!previous&&!locked(previous.key)
@@ -142,9 +145,22 @@ function App(){
   const n={...locks,[sid+key]:on}
   lock(n);put('locks',n)
  }
- function recommended(key:string,v:number,request:string,reason:string,notes?:string[]){
+ function recommended(key:string,v:number,request:string,reason:string,notes?:string[],kit?:string){
   const first=apps.find(a=>a.key===key)
   if(!first)return
+  if(kit){
+   const updated={...prefs},changes={...history}
+   for(const id of (v<0?first.variants:[first.variants[v]])){
+    if(locks[id+'kit'])continue
+    const old=prefs[id]?.kit||'', retained=unpack(old)
+    const additions=unpack(kit).filter(k=>!sampleInfo(k)||!retained.some(other=>sampleInfo(other)?.actions[0]===sampleInfo(k)?.actions[0]))
+    const value=unpack(old+','+additions.join()).join()
+    if(value===old)continue
+    updated[id]={...prefs[id],kit:value}
+    changes[id]=[...(history[id]||[]).slice(-29),{key:'kit',prev:old}]
+   }
+   set(updated);put('styles',updated);remember(changes)
+  }
   const next={...briefs,[key]:{request,reason,notes,home:first.variants[v]||''}}
   assign(next)
   try{sessionStorage.setItem(storageKey,JSON.stringify(next))}
@@ -176,7 +192,7 @@ function App(){
  <div className="ui-actions">{!small&&!solo&&<button className="open-compare" onClick={()=>launch(old=>({...old,...Object.fromEntries(app.specs.map((s:any)=>[s.id,Math.abs(old[s.id]||0)+1]))}))}><Play size={14} fill="currentColor"/>시작 화면 비교</button>}<button className="show-login" aria-label={solo?'로그인 화면 열기':'로그인 화면 비교'} onClick={()=>launch(old=>({...old,...Object.fromEntries(app.specs.map((s:any)=>[s.id,-Math.abs(old[s.id]||0)-1]))}))}><LogIn size={15}/>{solo?'로그인':'로그인 비교'}</button>{os==='android'&&<button onClick={back} title="마지막으로 누른 앱에서 뒤로"><ArrowLeft size={16}/>뒤로</button>}
  <button aria-pressed={blind} onClick={()=>hide(!blind)} aria-label={blind?"이름 보기":"이름 가리기"}><span className="ui-extra-label">이름 </span>{blind?"보기":"가리기"}</button>
  <button aria-pressed={edit} aria-label="요소 바꾸기" onClick={()=>{if(!solo)focus(Math.max(0,app.specs.findIndex((s:any)=>s.id===active.current)));toggle(!edit)}}><SlidersHorizontal size={15}/>요소<span className="ui-extra-label"> 바꾸기</span></button></div></div>
- <section className="showcase">{entries.filter(a=>visited.includes(a.key)).map(a=>a.specs.map((s:any,i:number)=>
+ <section className="showcase">{entries.filter(a=>visited.includes(a.key)).flatMap(a=>a.specs.map((s:any,i:number)=>
  <article key={s.id} hidden={a.key!==appkey||(solo&&i!==visible)} className="stage-wrap" onPointerDownCapture={()=>active.current=s.id} onFocusCapture={()=>active.current=s.id}>
   <div className="phone-wrap"><Phone partRef={edit&&sid===s.id?partRef:undefined} key={reset[s.id]||0} app={a} index={i} trigger={run[s.id]||0} request={requests[a.key]} scale={scale} w={w} h={h} os={os} settings={prefs[s.id]||{}}/></div>
   <div className="ui-caption"><button className="ui-title" onClick={()=>pick(solo?-1:i)}><b>{'ABC'[i]}</b>{blind?'시안 '+(i+1):s.title}</button>

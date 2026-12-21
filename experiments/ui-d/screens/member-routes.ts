@@ -1,6 +1,9 @@
 // Primary destinations reflect the app's job. Secondary destinations stay in the account.
 export type Links=Record<string,string>
 export const routes:Record<string,Links>={
+ cue:{files:'리허설 자료',agenda:'리허설 일정',teamSpace:'스태프 관리',rooms:'공연팀 대화'},
+ keycaps:{tracking:'주문 배송 조회',receipt:'구매 영수증',address:'배송지 관리',reviews:'키캡 후기',support:'교환 문의'},
+ rip:{files:'변환 파일',collections:'앨범 폴더',support:'녹음 도움말',permissions:'녹음 권한'},
  film:{receipt:'대여 영수증',routeType:'픽업 지점',reviews:'대여 후기',agenda:'촬영 일정',waitlist:'반납 대기 알림'},
  stage:{agenda:'연습 달력',rooms:'팀 대화',teamSpace:'공연팀 관리',files:'리허설 자료',formStart:'공간 이용 신청'},
  walk:{teamSpace:'돌봄 멤버',rooms:'산책 대화',agenda:'당번 달력',insights:'산책 시간',savedPlaces:'저장한 산책길',gallery:'산책 사진'},

@@ -43,7 +43,7 @@ const registry=apps.map((a,i)=>'import * as m'+i+' from "./apps/'+a.key+'/index.
 const assistant=process.argv.includes('--assistant')
 if(assistant){
  assert.ok(external&&has('preview.html')&&has('manifest.json'),'먼저 팀 통합 검사를 실행하세요.')
- assert.ok(!process.argv.includes('--trial')&&apps.length===60,'정식 앱 목록으로 실행하세요.')
+ assert.ok(!process.argv.includes('--trial')&&apps.length===catalog.length+extend.length&&apps.length>=63,'정식 앱 목록으로 실행하세요.')
 }
 const out=await build({absWorkingDir:process.cwd(),entryPoints:[resolve('index.tsx')],outdir:'out',write:false,bundle:true,charset:'utf8',minify:true,jsx:'automatic',target:'chrome110',
  loader:{'.webp':'dataurl','.png':'dataurl','.svg':'dataurl','.woff2':'dataurl'},plugins:[{name:'modules',setup(b){

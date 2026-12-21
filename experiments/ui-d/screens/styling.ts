@@ -1,3 +1,6 @@
+import {widgetFor,widgetName,firstViews} from './widget'
+import {supportsButtonSize} from './home-actions'
+import {unpack,getBlock,pinned,sampleInfo} from './assembly'
 import {accessoryChoices,titles} from './Accessory'
 import {settings} from 'studio:registry'
 import {Families,names,list} from './parts'
@@ -17,7 +20,7 @@ export function choices(key:string,v:number,os:string):Choice[]{
   if(options.length)rows.push({key:k,title:labels[k],choices:options})
  }
  for(const family of Families[key]||[])add(family,list(family,os))
- if(Families[key]?.includes('button'))add('buttonSize',presets.buttonSize.map(([id,name])=>({id,name})))
+ if(supportsButtonSize(key,v))add('buttonSize',presets.buttonSize.map(([id,name])=>({id,name})))
  add('dock',navOptions(key,v,'dock'))
  add('field',navOptions(key,v,'field'))
  if(settings.length)add('notice',[{id:'original',name:'기본 알림 설정'},...settings])
@@ -88,7 +91,7 @@ export function interpret(text:string,rows:Choice[],look:Look,locked:(k:string)=
 }
 
 export function brief(app:any,v:number,os:string,look:Look,locked:(k:string)=>boolean,input?:{request:string,reason:string,notes?:string[]}){
- const s=app.specs[v],t=s.theme
+ const s=app.specs[v],t=s.theme,first=pinned(look)
  const safe=(text:string)=>text.replace(/\s+/gu,' ').trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/([\\*`_\[\]])/g,'\\$1')
  const row=(k:string,val:string)=>'- '+k+' · '+val
  return ['# '+app.title+' · '+s.title,'',row('대상',os==='ios'?'iOS':'Android'),row('홈 ID',s.id),
@@ -100,6 +103,10 @@ export function brief(app:any,v:number,os:string,look:Look,locked:(k:string)=>bo
  row('글꼴',t.font),row('색상','배경 '+t.bg+' / 본문 '+t.ink+' / 강조 '+t.accent+' / 강조 위 '+t.onAccent),
  row('간격',t.gap),row('모서리',shapeValue(look.shape)||t.radius),row('전환',t.duration),'',
  ...choices(app.key,v,os).map(r=>{const o=selectedOption(r,look);return row(r.title,o.name+' ('+o.id+')'+(locked(r.key)?' · 변경 금지':''))}),
+ ...firstViews.filter(view=>unpack(look.kit).includes(view.id)||look.kitWidget===view.id)
+  .map(view=>row(view.label,view.choices.find(([id])=>id===look[view.key])?.[1]??view.choices[0][1])),
+ ...(widgetFor(look.kitWidget)?[row('홈 위젯',widgetName(widgetFor(look.kitWidget)!)+' · '+(look.kitPos==='bottom'?'하단':'상단')+'에서 직접 조작, 전체 보기와 내용 공유'+(locked('kit')?' · 변경 금지':''))]:[]),
+ ...(unpack(look.kit).length?['','## 홈 바로가기','',row('앱 진입',first?(sampleInfo(first)?.name||getBlock(first)![1])+' → 기존 홈':'기존 홈'),row('배치',(look.kitPos==='bottom'?'하단':'상단')+' · '+(({pill:'강조 버튼',line:'구분선',icon:'둥근 테두리'} as Look)[look.kitStyle]||'시안에 맞게')+(locked('kit')?' · 변경 금지':'')),...unpack(look.kit).map((id,i)=>{const [,name,detail]=getBlock(id)!;return (i+1)+'. '+name+' · '+detail}),'- 네 개 이상일 때는 첫 두 기능과 전체 메뉴를 보여 준다. 체험에 입력한 값은 내보내지 않는다.']:[]),
  '','## 구현 후 확인','',
  '- [ ] 선택한 화면의 디자인을 유지하고 모든 주요 동작을 연결한다.',
  '- [ ] 부품을 바꿀 때 같은 항목·입력값·선택값을 유지하고 다른 시안은 그대로 둔다.',
