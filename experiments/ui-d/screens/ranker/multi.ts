@@ -69,6 +69,10 @@ function continuation(kind:string,a:string,b:string,ll:string,rr:string){
  // Negative constraints about the contents should stay with the component.
  if(kind==='except'&&/(?:자르지|잘리지|늘이지|찌그러뜨리지|왜곡하지)말고$/.test(a))return true
  if(linked(a,b))return true
+ if(/^(?:그안에|그곳에서|그옆에서|그자리에서|그안에서|그밑에서)/.test(b)&&kind!=='also')return true
+ if(/합계|총액|요약|금액/.test(ll)&&/^(?:펴면|펼치면|펼쳐|열면|누르면|아래로당기면)/.test(b)&&/항목|상세|내역|세부/.test(rr))return true
+ if(/그림|사진|썸네일|표지|이미지/.test(ll)&&/^(?:누르|눌러|탭해|터치해)/.test(b)&&/확대|크게|자세히|원본/.test(rr))return true
+ if(/완료|성공|마치|접수됐/.test(ll)&&/내역|다음단계|돌아가기|뒤로가기/.test(b)&&/보기|이동|바로|함께|버튼|열어/.test(rr)&&kind==='join')return true
  if(/받는|받을|보내|공유|친구|상대|대상/.test(ll)&&/미리보|보낼내용|전송될/.test(b)&&!/목록|넘기/.test(b))return true
  if(kind==='if')return !/버튼|단추|메뉴|선택/.test(a)
  if(kind==='also')return /^(?:넣어|보여|띄워|추가해|배치해|추천해|해줘|해주)(?:줘|주세요|요)?$/.test(b)
@@ -122,7 +126,13 @@ function split(raw:string){
   const transition=score>=-.7&&/^(?:verb|and|list)$/.test(kind)&&
    /달력|시각|예약|시간|신청|제출|접수|결제|날짜|칸|단계|선택|찍고|누르고/.test(ll)&&
    /로딩|완료화면|성공화면|처리중|퍼센트|진행률|진행막대|대기번호|대기순번|완료알림/.test(b)
-  if(!transition&&!dash&&!separateSearch&&!separateNegative&&!afterNavigation&&kind!=='break'&&!controlResult&&!contrast&&!separateTarget&&score<0)continue
+  // A comma or conjunction between two clear UI predicates is better
+  // evidence than the same punctuation between fields of a single card.
+  const pairCue=score>=-1.25&&/^(?:join|verb|and|list)$/.test(kind)&&
+   /메뉴|달력|검색|고르|특정|골라|목록|선택|사진|옵션|적용|날짜|넘기|단추|버튼|카드|대기|차례|화면|알림|픽커|보여|항목|탭/.test(ll)&&
+   /로딩|막대|잠깐|잠시|도는원|빈틀|뼈대|빙글|순번|공지|상단배너|여러메뉴|하단메뉴|동그란버튼|가운데탭|검색창|한줄씩|처리중|달력|퍼센트|단계별|메뉴고정|내비게이션|손잡이|공유|보낼친구/.test(b+(/누르면$/.test(b)?rr:''))&&
+   !/여러개|합계|여러조건/.test(a)&&!/^(?:다시|그걸|제자리|적용|한꺼번에)/.test(b)
+  if(!pairCue&&!transition&&!dash&&!separateSearch&&!separateNegative&&!afterNavigation&&kind!=='break'&&!controlResult&&!contrast&&!separateTarget&&score<0)continue
   push(start,dash?'break':kind)
   from=end
  }
