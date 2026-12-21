@@ -1,0 +1,49 @@
+.ti-root .ti-shelf {height:100%;display:flex;flex-direction:column;min-height:0;padding-bottom:0;--ti-soft:color-mix(in srgb,var(--ti-accent) 8%,var(--ti-bg))}
+.ti-shelf .ti-heading {margin-bottom:0}
+.ti-shelf .ti-heading button:last-child{margin-right:-8px;color:var(--ti-accent)}
+.ti-shelf .ti-tabs{flex:none;margin-top:0;color:var(--ti-muted)}
+.ti-v1 .ti-shelf .ti-tabs{margin-top:9px}
+.ti-v2 .ti-shelf .ti-tabs{margin:0 0 10px;padding:0}
+.ti-shelf .ti-shelf-content {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 4px 19px;margin:0 -4px}
+.ti-shelf .ti-tools {position:sticky;top:0;background:var(--ti-bg);padding:12px 0 7px;z-index:4;display:flex;gap:8px}
+.ti-shelf .ti-tools .ti-search {min-width:0;display:flex;align-items:center;flex:1;gap:0;padding:0;border-radius:var(--ti-radius);height:48px;overflow:hidden}
+.ti-shelf .ti-tools .ti-search:focus-within {outline:1.5px solid var(--ti-accent);outline-offset:-1px}
+.ti-shelf .ti-search input {height:100%;outline:none}
+.ti-shelf .ti-search input::-webkit-search-cancel-button {display:none}
+.ti-shelf .ti-search button {color:var(--ti-accent);flex:0 0 41px;outline-offset:-5px}
+.ti-shelf .ti-search button[type=submit]{order:-1}
+.ti-shelf .ti-search .ti-clean{color:var(--ti-muted)}
+.ti-shelf .ti-tools>button {font-size:14px;gap:5px;border-radius:var(--ti-radius);background:var(--ti-soft);color:var(--ti-accent);min-width:48px;padding:0 13px}
+.ti-shelf .ti-tools>button:is([aria-expanded=true],[data-on=true]){background:var(--ti-accent);color:var(--ti-onAccent)}
+.ti-shelf .ti-line button{font-size:13px;font-weight:610;color:var(--ti-muted)}
+.ti-shelf .ti-result {margin:5px 0 7px;gap:14px}
+.ti-shelf .ti-result b {margin-right:auto;font-size:16px;font-weight:770}
+.ti-shelf .ti-result button+button,.ti-shelf .ti-tray .ti-line button {color:var(--ti-accent);font-weight:680}
+.ti-shelf .ti-suggest{border-bottom:1px solid var(--ti-line);padding-bottom:6px}
+.ti-shelf .ti-suggest button{font-size:14px;font-weight:600;width:100%;justify-content:flex-start;gap:11px;min-height:43px;padding:0 10px;border-radius:var(--ti-radius)}
+.ti-shelf .ti-suggest button:is(:hover,[data-cursor=true]){background:var(--ti-soft)}
+.ti-shelf .ti-suggest svg{color:var(--ti-muted)}
+.ti-shelf .ti-suggest svg:last-child {margin-left:auto}
+.ti-shelf .ti-history {margin-bottom:11px}
+.ti-shelf .ti-history b,.ti-shelf .ti-tray b {font-size:14px;font-weight:720}
+.ti-shelf .ti-chips {display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.ti-shelf .ti-history .ti-chips {overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;padding:3px 0}
+.ti-shelf .ti-chips>button,.ti-shelf .ti-chips>span {display:flex;align-items:center;max-width:100%;min-height:36px;background:var(--ti-surface);border-radius:24px;border:1px solid var(--ti-line);color:var(--ti-ink);font-size:13px;font-weight:590;padding:0 13px}
+.ti-shelf .ti-chips>span {flex:none;padding:0 0 0 11px;max-width:87%}
+.ti-shelf .ti-chips>span button{min-height:36px;min-width:0}
+.ti-shelf .ti-chips>span button:last-child{width:33px;flex:none;color:var(--ti-muted)}
+.ti-shelf .ti-chips button>span,.ti-shelf .ti-suggest span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
+.ti-shelf .ti-chips button[aria-pressed=true]{background:var(--ti-soft);border-color:transparent;color:var(--ti-accent);font-weight:720}
+.ti-shelf .ti-chips i {width:14px;height:14px;border-radius:50%}
+.ti-shelf .ti-tray {border-bottom:1px solid var(--ti-line);padding:1px 0 14px}
+.ti-shelf .ti-tray .ti-colors {margin:0 0 14px}
+.ti-shelf .ti-tray .ti-chips {margin:10px 0 15px}
+.ti-shelf .ti-tray .ti-primary {font-size:15px;min-height:46px}
+.ti-shelf .ti-applied{margin:7px 0}
+.ti-shelf .ti-none {display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(22px,7cqh,69px) 0 20px}
+.ti-shelf .ti-none>svg {color:var(--ti-accent);margin-bottom:18px}
+.ti-shelf .ti-none>b {font-size:19px;letter-spacing:-.045em}
+.ti-shelf .ti-none p{font-size:14px;line-height:1.55;margin:8px 0 19px}
+.ti-shelf .ti-none>button {font-size:14px;min-height:44px;padding:0 20px;border-radius:var(--ti-radius);color:var(--ti-onAccent);background:var(--ti-accent)}
+.ti-shelf .ti-none .ti-chips {justify-content:center;margin-top:24px}
+.ti-shelf .ti-finds small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}

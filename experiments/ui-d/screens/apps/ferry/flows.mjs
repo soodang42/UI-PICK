@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const click=q=>host.locator(q).click(),tap=id=>click('[data-qa="'+id+'"]')
+ if(v===1)await click('.vxb-numbers button:first-child')
+ await tap('start')
+ await click('.vxb-numbers button:first-child')
+ await tap('open')
+ await tap('back')
+ await tap('open')
+ await tap('unlock')
+ await tap('arrive')
+ await tap('return')
+ await tap('back')
+ await tap('return')
+ await tap('lock')
+ assert.match(await host.locator('article').innerText(),/740원/)
+ await tap('home')
+ await click('[data-my-record]')
+ assert.match(await host.locator('article').innerText(),/1058/)
+ await tap('home')
+}

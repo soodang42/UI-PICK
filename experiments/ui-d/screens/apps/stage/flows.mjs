@@ -1,0 +1,36 @@
+import {controls} from '../../part-controls.mjs'
+import assert from 'node:assert/strict'
+export async function verify(s,v){
+ const {action,actionButton,tab,dialog,cancel,confirm}=controls(s)
+ const p=s.page(),find=q=>s.locator(q),click=q=>find(q).first().click()
+ const change=(label,i)=>p.locator('.ui-edit select[aria-label="'+label+'"]').selectOption({index:i})
+ await click('[data-qa=start]')
+ await click('[data-qa=adjust]')
+ await click('.st-pills button:first-child')
+ assert.equal(await actionButton.isDisabled(),true)
+ await click('[data-row="0-930"]')
+ await p.getByRole('button',{name:'요소 바꾸기'}).click()
+ for(const i of [1,2,0]){
+   await change('비교표',i)
+   assert.equal(await find('[data-row="0-930"]').getAttribute('aria-pressed'),'true')
+   assert.match(await find('.st-summary').innerText(),/15:30/)
+   await change('주요 버튼',i)
+   await change('확인창',i)
+   await action()
+   assert.match(await dialog.innerText(),/새벽열차/)
+   if(i!==0)await cancel()
+ }
+ await confirm()
+ assert.match(await find('.st-rest').innerText(),/새벽열차/)
+ await click('[aria-label="변경 기록"]')
+ assert.match(await find('.st-content').innerText(),/15:30–16:30/)
+ await click('[data-qa=back]')
+ await click('.st-rest')
+ assert.equal(await find('.st-rest').count(),0)
+ await click(['.st-dock button:nth-child(2)','.st-all','.st-pending'][v])
+ await change('목록 메뉴',v)
+ await tab(1)
+ assert.equal(await find('.st-layer .st-list-item').count(),3)
+ assert.equal(await find('.st-layer .st-conflict').count(),1)
+ await click('[data-qa=back]')
+}

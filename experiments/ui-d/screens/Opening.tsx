@@ -1,0 +1,42 @@
+import {extra} from 'studio:registry'
+import {type CSSProperties} from 'react'
+import './opening.css'
+const symbols:Record<string,string[]>={
+ tide:['M2 30Q1 12 26 3C26 20 17 28 2 30M32 3C49 5 59 17 59 29Q40 29 32 3M3 36Q22 32 29 20Q39 34 58 35L53 46Q40 46 29 36Q20 44 7 46ZM12 51Q23 48 29 43Q36 49 48 51Q31 66 12 51','M6 5H26V26H6ZM34 5H54V26H34ZM6 34H26V55H6ZM34 44.5A10.5 10.5 0 1 0 55 44.5A10.5 10.5 0 1 0 34 44.5','M4 34A26 28 0 0 1 56 34L42 34A12 13 0 0 0 18 34ZM22 34A8 9 0 0 1 38 34ZM4 38C34 30 28 55 56 40V48C29 60 24 39 4 47ZM4 51Q16 47 27 55H4Z'],
+ film:['M4 28Q5 10 23 4L35 24H18L12 35ZM30 3Q51 4 56 24H41ZM57 29Q57 47 37 56L26 36H42L48 25ZM30 57Q9 56 4 36H20Z','M6 13H42L33 29H17ZM47 14Q60 36 42 49H24ZM18 49Q-2 39 6 21L24 49ZM16 6Q26 -1 39 6Z','M5 6H24L20 13H12V22H5ZM36 6H55V22H48V13H40ZM55 38V54H36L40 47H48V38ZM5 38H12V47H20L24 54H5ZM17 30L30 17L43 30L30 43Z'],
+ stage:['M5 13H18V46H5ZM24 4H36V56H24ZM42 19H55V40H42Z','M4 27H10V34H4ZM15 13H21V48H15ZM26 5H33V55H26ZM38 18H45V42H38ZM50 24H56V36H50Z','M3 15L29 3L56 15L29 28ZM3 21L26 33V57L3 45ZM33 33L56 21V45L33 57Z'],
+ walk:['M10 48C9 39 20 23 30 23S53 41 49 49C44 58 37 50 30 50S12 58 10 48M19 3a6 9 0 1 1 0 18a6 9 0 1 1 0-18M41 3a6 9 0 1 1 0 18a6 9 0 1 1 0-18M4 19a5 7 0 1 1 0 14a5 7 0 1 1 0-14M55 19a5 7 0 1 1 0 14a5 7 0 1 1 0-14'],
+ clay:['M17 5H43Q44 18 50 23Q65 42 43 55H17Q-5 42 10 23Q16 18 17 5M13 28Q31 32 47 28Q31 40 13 28'],
+ campus:['M3 29H10L20 10L31 43L40 20L46 29H57V36H42L40 33L30 56L19 26L14 36H3Z','M1 23H9V37H1ZM14 11H22V48H14ZM26 3H34V57H26ZM38 13H46V47H38ZM51 23H59V37H51Z','M2 30A13 19 0 1 0 28 30A13 19 0 1 0 2 30M32 30A13 19 0 1 0 58 30A13 19 0 1 0 32 30'],
+ audio:['M28 0H33V60H28ZM0 28H60V33H0ZM10 6L54 50L50 54L6 10ZM6 50L50 6L54 10L10 54Z','M30 2C0 2 -4 30 30 58C64 30 60 2 30 2M21 23A9 9 0 1 0 39 23A9 9 0 1 0 21 23'],
+ book:['M2 9Q14 6 27 14V54Q12 47 2 49ZM33 14Q46 6 58 9V49Q48 47 33 54Z'],
+ garden:['M29 53Q3 49 2 20Q31 19 29 53M30 36Q23 3 58 4Q55 32 30 36M34 52Q37 36 54 36Q54 54 34 52'],
+ route:['M0 51L24 6H36L12 51ZM19 51L42 6H55L32 51ZM42 51L51 33L60 51Z'],
+ dye:['M8 33Q6 22 30 0Q46 18 47 23Q26 17 8 33M9 40Q29 21 51 30L52 39Q31 35 15 50ZM21 54Q36 42 51 45Q42 61 21 54'],
+ press:['M6 7H54V33H36V54H6ZM16 17V43H26V26H44V17ZM43 42H54V54H43Z'],
+ orbit:['M13 31Q6 13 31 11Q38 11 43 16ZM16 44L48 29Q49 51 25 49ZM2 39L55 15L58 21L5 45Z'],
+ basket:['M4 21H56L47 54H13ZM12 17L23 3L28 7L20 17ZM32 7L37 3L48 17H40ZM19 29L22 46H26L24 29ZM35 29L33 46H38L41 29Z'],
+ sail:['M3 40L28 4V40ZM33 7L52 40H33ZM3 45H57L46 54H13Z'],
+ night:['M47 44A24 24 0 1 1 21 8Q9 39 47 44M43 1Q45 17 57 17Q44 19 43 34Q42 19 29 17Q41 16 43 1'],
+ closet:['M4 4H56V14H16V23H45V33H16V56H4ZM25 42H36V55H25Z','M4 9H56V18H4ZM4 24H56V33H4ZM4 39H35V49H4Z'],
+ boulder:['M2 52L28 5H35L47 26H35L31 20L13 52ZM20 52L32 31H50L57 52H45L42 41H38L32 52Z'],
+ rail:['M15 6H55L47 19H8ZM9 24H52L45 37H2ZM18 42H39L32 54H11ZM45 42H55V54H45Z'],
+ split:['M6 26L39 4V16L21 28H54V37H6ZM54 42L20 59V48L35 42Z'],
+ post:['M3 10H57L30 32ZM3 16L29 39L57 16V51H3Z'],
+ ramen:['M2 29H58Q53 51 39 51V55H21V51Q7 50 2 29M13 24Q3 17 17 3Q12 17 20 24ZM28 24Q17 17 31 1Q26 16 35 24ZM42 24Q32 17 46 3Q41 17 49 24Z'],
+ vinyl:['M30 2A28 28 0 1 0 30 58A28 28 0 1 0 30 2M30 20A10 10 0 1 0 30 40A10 10 0 1 0 30 20M30 27A3 3 0 1 0 30 33A3 3 0 1 0 30 27'],
+ mission:['M2 50L19 12L29 28L38 6L58 50ZM17 35L20 32L25 37L30 33L38 23L44 36L31 42Z','M1 13H59L50 24H14ZM11 27H49L41 38H21ZM21 41H40L30 54Z','M1 31C20 30 30 19 30 0C30 19 40 30 59 31C40 32 30 42 30 60C30 42 20 32 1 31']
+}
+export function BrandSign({app,v}:{app:string,v:number}){
+ if(extra[app]){const I=extra[app].Icon;return <I className="op-sign" aria-hidden strokeWidth={v===0?2.5:v===1?1.5:2}/>}
+ const marks=symbols[app]||symbols.orbit
+ return <svg className="op-sign" viewBox="0 0 60 60" fill="currentColor" aria-hidden="true"><path fillRule={['clay','press','vinyl','basket','mission'].includes(app)?'evenodd':'nonzero'} d={marks[v]||marks[0]}/></svg>
+}
+export function Opening({app,v,brand,skip}:{app:string,v:number,brand:string,skip:()=>void}){
+ const key=app+v,word=['film0','mission1','boulder0','boulder2','closet0','closet1','post0','audio0'].includes(key)
+ const layout=extra[app]?['lock','sign','stack'][v]:word?'word':app==='tide'?['lock','sign','arch'][v]:['sign','lock','stack'][(Object.keys(symbols).indexOf(app)+v)%3]
+ const saturated=(extra[app]&&v!==1)||['tide1','film1','campus1','book0','garden1','boulder1','route1','rail0','audio1','split1','mission1','vinyl1','post0','walk2','dye2','stage0','basket1'].includes(key)
+ return <button data-view="splash" data-qa="back" data-go="splash" data-app={key} className={'op-launch op-'+layout+(saturated?' op-color':'')} onClick={skip} aria-label="시작 화면 건너뛰기"><span>
+ {key==='tide2'?<svg className="op-sign" viewBox="0 0 82 86"><path fill="#f8dbad" d="M2 81V43a39 39 0 0 1 78 0v38Z"/><circle cx="41" cy="43" r="21" fill="#e67337"/><path d="M2 54Q23 41 42 54T80 54V81H2Z" fill="#116662"/><path d="M2 68Q24 55 44 69T80 68V81H2Z" fill="#63a393"/></svg>:!word&&<BrandSign app={app} v={v}/>}
+ {layout!=='sign'&&<strong>{brand}</strong>}</span></button>
+}

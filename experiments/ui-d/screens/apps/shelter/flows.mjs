@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const root=host.locator('.shl-root')
+ const tap=name=>root.getByRole('button',{name,exact:true}).click()
+ const el=s=>root.locator(s)
+ await el('[data-qa=start]').click()
+ if(v===0)await el('[data-seat="0"]').click()
+ await tap('좌석 예약');await tap('체크인하기');await tap('가상 체크인')
+ await tap('시간 연장');await tap('연장 확정')
+ assert.match(await root.innerText(),/총 3시간/)
+ await tap('좌석 반납');await tap('반납 확정');await tap('홈으로')
+ await el('[data-tab=search]').click();await el('input').fill('없음')
+ assert.match(await root.innerText(),/찾는 좌석이 없어요/)
+ await tap('검색어 지우기');await tap('창가')
+ await el('[data-my-record]').click()
+ assert.match(await root.innerText(),/반납 완료/)
+ await el('[data-tab=search]').click()
+ assert.equal(await el('input').inputValue(),'창가')
+ await tap('조건 초기화')
+ await el('[data-qa=back]').click()
+}

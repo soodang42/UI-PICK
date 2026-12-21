@@ -1,0 +1,52 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src 'self' file: data:"><title>UI PICK · 화면 자료실</title>
+<style>
+*{box-sizing:border-box}body{font:500 15px/1.5 Pretendard,'Malgun Gothic',sans-serif;margin:0;letter-spacing:-.035em;background:#f4f6f9;color:#121f35}button,input,select{font:inherit;color:inherit;letter-spacing:inherit}button,select{cursor:pointer}button{border:0;background:none}button:hover{color:#234eed}button:disabled{opacity:.4;cursor:default}header{height:68px;background:white;border-bottom:1px solid #e5e9f1;display:flex;align-items:center;padding:0 4vw;gap:14px}header b{font-size:20px;font-weight:900;letter-spacing:-.045em}header i{background:#345bfd;color:white;padding:5px 7px;border-radius:10px;font-size:18px;font-style:normal;display:grid;place-items:center}header small{margin-left:auto;color:#576383}header span{color:#475576;font-weight:640;padding-left:12px;border-left:1px solid #c2cbdf}
+main{max-width:1580px;margin:0 auto;padding:34px 4vw}h1{font-size:clamp(26px,2.2vw,34px);margin:4px 0 10px;letter-spacing:-.055em;font-weight:810}p{margin:0;color:#58657d}nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:25px 0 19px}nav input,nav select,.switch{background:white;border:1px solid #d9e0ec;border-radius:10px;height:44px;padding:0 13px;font-size:14px}nav select{max-width:100%}nav input{flex:1;min-width:180px}.switch{padding:4px;display:flex}.switch button{border-radius:7px;padding:0 13px}.switch button[aria-pressed=true]{background:#e8eeff;color:#204cdc;font-weight:700}summary{cursor:pointer}.result{display:flex;align-items:center;justify-content:space-between;margin:8px 0 18px}.result span{font-size:13px;color:#576383}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:18px}.entry{border-radius:18px;padding:12px 12px 17px;background:white;text-align:left;min-width:0;border:1px solid #e0e4eb;display:flex;flex-direction:column;transition:.15s ease}.entry:hover{box-shadow:0 8px 24px #25365710;transform:translateY(-3px);border-color:#879ff6}.entry img{width:100%;aspect-ratio:390/844;display:block;border:1px solid #e8eaf0;border-radius:14px;background:#edf0f7}.entry b,.entry small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;padding:0 2px}.entry b{margin-top:13px;font-size:16px}.entry small{margin-top:3px;color:#65718c}.entry em{font-style:normal;padding-right:7px;color:#264de0}#more{display:block;margin:26px auto;padding:11px 25px;border:1px solid #dce1eb;border-radius:12px;background:white}#more[hidden]{display:none}
+dialog{width:min(970px,95vw);max-width:none;max-height:95dvh;padding:0;border:0;overflow:auto;border-radius:22px;color:inherit}dialog::backdrop{background:#101931a3;backdrop-filter:blur(6px)}#detail{display:grid;grid-template-columns:1.1fr 1fr;min-height:min(760px,92dvh)}.preview{display:grid;place-items:center;padding:25px;background:#e9eef7}.sheet{width:min(375px,38vh,100%);position:relative;border-radius:24px;overflow:hidden;box-shadow:0 16px 40px #1c284124}.sheet img{width:100%;display:block}.sheet i{position:absolute;background:#144ffa10;outline:1px solid #265dff;outline-offset:-1px}.sheet i:hover{background:#315dea33;outline-width:2px}.pane{padding:30px;min-width:0;overflow:auto;max-height:93dvh}.right,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}.right{color:#284dbb;font-weight:680}.right button{font-size:22px}h2{font-size:25px;margin:20px 0 9px;line-height:1.28;word-break:keep-all;overflow-wrap:anywhere}.pane p{font-size:14px;line-height:1.65}label{display:flex;align-items:center;gap:8px;margin:24px 0;font-size:14px}input[type=checkbox]{width:18px;height:18px;accent-color:#285bfc}.bar button,.step{font-size:14px;font-weight:650;color:#2b53cf;background:#f0f4ff;border-radius:10px;padding:11px 13px}.step{display:block;text-align:left;width:100%;margin:7px 0;overflow-wrap:anywhere}.step span{display:block;font-size:12px;color:#647393;font-weight:530}.bar button{flex:1}h3{font-size:15px;margin:23px 0 4px}.note{font-size:13px;color:#637089}.pane code{font:12px/1.6 monospace;color:#727e93;display:block;overflow-wrap:anywhere;margin-top:18px}
+@media(max-width:680px){header span{display:none}main{padding-top:22px}#grid{grid-template-columns:1fr 1fr;gap:10px}.entry{padding:7px 7px 12px}.entry b{font-size:14px}nav{gap:6px}nav input{flex:0 0 100%}nav select{flex:1;min-width:0}#detail{grid-template-columns:1fr}.pane{max-height:none;padding:21px}.preview{padding:13px}.sheet{width:min(240px,70%)}.right button{position:absolute;top:10px;right:12px;background:white;border-radius:18px;width:36px}.result span{display:none}}
+</style>
+<header><i><svg width="21" height="21" viewBox="0 0 24 24"><path d="M4 2L21 10 14 13 11 21Z" fill="white"/></svg></i><b>UI PICK</b><span>화면 자료실</span><small id="stats"></small></header>
+<main><h1>앱을 쓰다 만나는 순간들</h1><p>화면을 열면 원래 요청과 버튼 위치, 직접 확인한 이동 경로를 볼 수 있어요.</p>
+<nav><input id="q" type="search" placeholder="앱이나 상황 검색" aria-label="화면 검색"><select id="app" aria-label="앱"><option value="">전체 앱</option></select><select id="category" aria-label="상황"><option value="">전체 분류</option></select><div class="switch" id="variants"></div><button id="reset">초기화</button></nav>
+<div class="result"><b id="total"></b><span>시연용 캡처 · 390 × 844 · 사람 평가 전</span></div><div id="grid"></div><button id="more">더 보기 ↓</button></main>
+<dialog><div id="detail"><div class="preview"><div class="sheet"><img alt="선택한 화면" id="hero"><div id="bounds"></div></div></div><div class="pane"><div class="right"><span id="eyebrow"></span><button id="close" aria-label="닫기">×</button></div><h2 id="title"></h2><p id="prompt"></p><label><input id="show" type="checkbox"><span id="count"></span></label><div class="bar"><button id="prev">← 이전</button><button id="next">다음 →</button></div><div id="links"></div><code id="key"></code></div></div></dialog>
+<script src="index-data.js"></script><script>
+const $=id=>document.getElementById(id),D=window.database,byApp=new Map(D.apps.map(a=>[a[0],a])),byId=new Map(D.rows.map(r=>[r[0],r])),dlg=document.querySelector('dialog')
+const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n}
+const actions=new Map(),traversed=[]
+for(const [from,to,what] of D.edges){if(!actions.has(from))actions.set(from,[]);actions.get(from).push([to,what])}
+const sort=(a,b)=>a.localeCompare(b,'ko')
+for(const [k,t] of D.apps.slice().sort((a,b)=>sort(a[1],b[1])))$('app').add(new Option(t,k))
+for(const x of [...new Set(D.rows.map(r=>r[4]))].sort(sort))$('category').add(new Option(x,x))
+$('stats').textContent=D.summary.apps+'개 앱 · '+D.summary.homes+'개 홈 시안'
+let subset=[],chosen='',offset=0,variant=''
+const tags=['전체','A','B','C']
+for(let t of tags){const b=el('button',t);b.onclick=()=>{variant=t==='전체'?'':t;search()};$('variants').append(b)}
+function append(){
+const part=subset.slice(offset,offset+36)
+for(const r of part){const b=el('button',null,'entry'),pic=el('img'),title=el('b',r[3]);pic.alt=r[3];pic.loading='lazy';pic.src=r[7];title.prepend(el('em',r[2]));b.append(pic,title,el('small',byApp.get(r[1])[1]+' · '+r[4]));b.onclick=()=>detail(r[0]);$('grid').append(b)}
+offset+=part.length;$('more').hidden=offset>=subset.length
+}
+const compact=s=>s.toLowerCase().replace(/\s/g,'')
+function search(){
+const q=compact($('q').value),app=$('app').value,group=$('category').value
+subset=D.rows.filter(r=>(!app||app===r[1])&&(!group||group===r[4])&&(!variant||r[2]===variant)&&(!q||compact([byApp.get(r[1])[1],r[3],r[4],r[6]].join(' ')).includes(q)))
+subset.sort((a,b)=>(q?Number(compact(b[3])===q)-Number(compact(a[3])===q):0)||(b[5]==='home')-(a[5]==='home')||sort(a[1],b[1])||(a[4]==='앱별 사용 흐름')-(b[4]==='앱별 사용 흐름')||sort(a[5],b[5])||sort(a[2],b[2]))
+for(const b of $('variants').children)b.setAttribute('aria-pressed',b.textContent===(variant||'전체'))
+$('grid').replaceChildren();$('total').textContent=subset.length?'캡처 '+subset.length.toLocaleString()+'장':'조건에 맞는 화면이 없어요.';offset=0;append()}
+function draw(){const r=byId.get(chosen);$('bounds').replaceChildren();if(!$('show').checked)return;for(const [rect,text] of r[8]){const n=el('i'),[x,y,w,h]=rect;Object.assign(n.style,{left:x/3.9+'%',top:y/8.44+'%',width:w/3.9+'%',height:h/8.44+'%'});n.title=text;$('bounds').append(n)}}
+function detail(id,via=false){if(!via)traversed.length=0;
+chosen=id;const r=byId.get(id),idx=subset.indexOf(r),a=byApp.get(r[1])
+$('hero').src=r[7];$('eyebrow').textContent=a[1]+' · '+r[2]+'안';$('title').textContent=r[3];$('prompt').textContent=a[2];$('count').textContent='조작 영역 '+r[8].length+'개 표시';$('key').textContent=id;$('prev').disabled=idx<1;$('next').disabled=idx<0||idx===subset.length-1
+$('prev').onclick=()=>detail(subset[idx-1][0]);$('next').onclick=()=>detail(subset[idx+1][0])
+const l=$('links');l.replaceChildren()
+if(r[6])l.append(el('h3','직전 조작'),el('p',r[6]))
+const options=actions.get(id)||[]
+if(options.length){l.append(el('h3','여기서 이동한 화면'));for(const [dest,how] of options){const link=el('button',how,'step');link.append(el('span','→ '+byId.get(dest)[3]));link.onclick=()=>{traversed.push(id);detail(dest,true)};l.append(link)}}
+else l.append(el('h3','수집한 화면'),el('p',r[4]+' · 프레임 간 이동을 별도로 기록하지 않은 화면이에요.','note'))
+if(traversed.length){const back=el('button','← 방금 본 화면','step');back.onclick=()=>detail(traversed.pop(),true);l.prepend(back)}
+if(!dlg.open)dlg.showModal();dlg.scrollTop=0;document.querySelector('.pane').scrollTop=0;draw()}
+$('show').onchange=draw;$('more').onclick=append;$('close').onclick=()=>dlg.close()
+$('app').onchange=$('category').onchange=$('q').oninput=search;$('reset').onclick=()=>{$('q').value=$('app').value=$('category').value=variant='';search()}
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()})
+search()</script></html>

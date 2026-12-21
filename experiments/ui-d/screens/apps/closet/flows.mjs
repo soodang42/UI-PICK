@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const el=s=>host.locator(s)
+ const role=name=>host.getByRole('button',{name,exact:true})
+ if(v===1)await role('조합 섞기').click()
+ if(v===2)await el('.co-week button').nth(2).click()
+ await el('[data-qa=start]').click()
+ await el('[data-co=item0]').nth(1).click()
+ await role('하의').click()
+ await el('[data-co=item1]').first().click()
+ await el('input').fill('2027-01-02')
+ await el('[data-co=save]').click()
+ assert.match(await el('[data-co=open]').innerText(),/바시티 저지 · 플리츠 스커트/)
+ await el('[data-qa=back]').click()
+ await role('저장한 코디').click()
+ await el('[data-co=open]').click()
+ assert.equal(await el('input').inputValue(),'2027-01-02')
+ assert.match(await el('.co-caption').innerText(),/바시티 저지 · 플리츠 스커트/)
+ await el('[data-qa=back]').click()
+}

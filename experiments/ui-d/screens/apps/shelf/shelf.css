@@ -1,0 +1,72 @@
+.sh-art,.sh-art *,.sh-root,.sh-root *{box-sizing:border-box;scrollbar-width:none}
+.sh-art{width:100%;height:100%;position:relative;isolation:isolate;overflow:hidden;border-radius:25px}
+.sh-object,.sh-map{width:100%;height:100%;display:block}
+.sh-a0{background:linear-gradient(167deg,#faebd0 64%,#ead1a4 64%);border-radius:50% 50% 28px 28px}
+.sh-a0 .sh-object:first-child{position:absolute;left:-11%;top:0;height:89%;width:74%}
+.sh-a0 .sh-object:last-child{position:absolute;right:0;bottom:0;width:73%;height:82%}
+.sh-a1{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+.sh-a1 .sh-object{border-radius:15px;background:#ece3d1}
+.sh-a1 .sh-object:nth-child(2),.sh-a1 .sh-object:nth-child(3){background:#dce4d2}
+.sh-a2 .sh-object{position:absolute;left:26%;top:18%;width:48%;height:59%;border-radius:30px;padding:4px;background:#fffcf6;filter:drop-shadow(0 6px 10px #412e2125)}
+.sh-root{container-type:size;isolation:isolate;height:100%;width:100%;overflow:auto;background:var(--sh-bg);color:var(--sh-ink);font:550 15px/1.4 var(--sh-font);letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
+.sh-root button,.sh-root input,.sh-root textarea{border:none;margin:0;padding:0;letter-spacing:inherit;font:inherit;color:inherit;background:none}
+.sh-root button,.sh-root header,.sh-root header strong,.sh-nav,.sh-line,.sh-root p,.sh-root form,.sh-cats,.sh-rating,.sh-place small{display:flex;align-items:center;gap:9px}
+.sh-root button{justify-content:center;font-size:14px;font-weight:665;min-height:39px;cursor:pointer}
+.sh-root button:active{transform:scale(.98)}
+.sh-root button:disabled{opacity:.4}
+.sh-root svg{display:block;flex:none}
+.sh-root header{min-height:60px;gap:16px;flex:none}
+.sh-root header strong{margin-right:auto;font-size:21px;font-weight:750;letter-spacing:-.045em}
+.sh-root header strong svg,.sh-root em,.sh-like[aria-pressed=true]{color:var(--sh-accent);font-style:normal}
+.sh-root h2,.sh-root h3{margin:10px 0 15px;font-size:27px;line-height:1.16;letter-spacing:-.05em;font-weight:765}
+.sh-root h3{font-size:18px;margin:20px 0 8px}
+.sh-root small{display:block;font:510 13px/1.4 var(--sh-font);color:var(--sh-muted);margin-top:4px}
+.sh-root .sh-guide{text-align:center;margin:7px 0;font-size:11px}
+.sh-home,.sh-page{padding:0 20px 9px}
+.sh-home,.sh-chat{display:flex;height:100%;min-height:590px;flex-direction:column}
+.sh-scroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+.sh-nav{border-top:1px solid var(--sh-line);padding-top:8px;justify-content:space-around;margin-top:10px}
+.sh-nav button{font-size:14px;flex:1}
+.sh-root .sh-poster{display:grid;grid-template-columns:1fr 45px;gap:10px 0;flex:none;border-radius:21px;background:var(--sh-surface);box-shadow:0 5px 14px #4210090c;text-align:left;overflow:hidden;padding-bottom:13px}
+.sh-poster>div{grid-column:1/-1;width:100%;height:29cqh;position:relative;background:linear-gradient(155deg,#ffffff85,transparent 44%),linear-gradient(170deg,#efdcbc 63%,#dec297 63%)}
+.sh-poster>div:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-50deg,#fff3 0 28px,#fff0 28px 47px);mask-image:linear-gradient(110deg,black,transparent 65%)}
+.sh-poster .sh-object{position:relative}
+.sh-poster>span{font-size:20px;font-weight:760;padding-left:17px}
+.sh-poster>svg,.sh-place>svg{width:37px;height:37px;padding:7px;border-radius:50%;background:var(--sh-accent);color:var(--sh-onAccent)}
+.sh-root .sh-line{justify-content:flex-start;width:100%;text-align:left;gap:14px;font-size:16px;padding:10px 0}
+.sh-line i{display:block;width:71px;height:71px;border-radius:15px}
+.sh-line span{flex:1}
+.sh-root .sh-like{min-height:35px;width:35px;border-radius:50%;background:var(--sh-surface)}
+.sh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:18px 11px;margin:16px 0}
+.sh-grid section{position:relative}
+.sh-root .sh-tile{display:block;text-align:left;width:100%;font-size:15px}
+.sh-tile div{width:100%;height:21.5cqh;padding:15px 2px 3px;border-radius:15px;margin-bottom:10px}
+.sh-grid .sh-like{position:absolute;right:8px;top:7px;background:#ffffffb8}
+.sh-cats{gap:7px;flex:none}
+.sh-cats button{flex:1;border-radius:30px;border:1px solid var(--sh-line);background:var(--sh-surface)}
+.sh-cats [aria-pressed=true],.sh-root .sh-main,.sh-root form button{background:var(--sh-accent);color:var(--sh-onAccent)}
+.sh-street{position:relative;flex:1;border-radius:24px;overflow:hidden;margin:0 -7px}
+.sh-street .sh-map{position:absolute;inset:0}
+.sh-street button{position:absolute;width:74px;height:76px;translate:-50% -50%;border-radius:18px;display:block;background:#fff;box-shadow:0 5px 14px #18284129;padding:0 3px 6px}
+.sh-street .sh-object{height:52px}
+.sh-street button[aria-pressed=true]{outline:3px solid var(--sh-accent);color:var(--sh-accent);scale:1.09}
+.sh-p0{top:21%;left:28%}.sh-p1{top:40%;left:77%}.sh-p2{top:61%;left:37%}.sh-p3{top:81%;left:69%}
+.sh-root .sh-place{position:relative;margin:-22px 5px 8px;padding:18px 19px;border-radius:22px;background:var(--sh-surface);text-align:left;justify-content:space-between;box-shadow:0 7px 16px #10337310;font-size:19px}
+.sh-root .sh-place small:first-child{display:flex;gap:4px;margin:0 0 9px;color:var(--sh-accent)}
+.sh-hero{height:25cqh;border-radius:var(--sh-radius)}
+.sh-root .sh-product{font-size:19px;font-weight:700;margin:9px 0}
+.sh-card{border-radius:var(--sh-radius);background:var(--sh-surface);border:1px solid var(--sh-line);padding:15px}
+.sh-card p{margin:0}
+.sh-card p+p{margin-top:14px}
+.sh-root .sh-main,.sh-root .sh-link{width:100%;min-height:51px;font-size:16px;border-radius:var(--sh-radius);margin:10px 0}
+.sh-root .sh-link{margin:0;color:var(--sh-accent)}
+.sh-root input,.sh-root textarea{background:var(--sh-surface);border:1px solid var(--sh-line);width:100%;padding:14px;border-radius:17px}
+.sh-root textarea{height:144px;resize:none}
+.sh-chat .sh-scroll p,.sh-sent{border-radius:16px;background:var(--sh-surface);padding:12px 15px;width:fit-content;max-width:84%;margin:9px 0}
+.sh-sent{margin-left:auto;background:var(--sh-accent);color:var(--sh-onAccent)}
+.sh-root form button{width:46px;height:46px;flex:none;border-radius:50%}
+.sh-root .sh-option{width:100%;background:var(--sh-surface);padding:12px 15px;justify-content:space-between;border-radius:16px;margin:8px 0;border:1px solid var(--sh-line)}
+.sh-root .sh-option[aria-pressed=true]{color:var(--sh-accent);border-color:currentColor}
+.sh-rating{justify-content:center;margin:26px 0;color:var(--sh-accent)}
+.sh-rating button{width:42px;height:42px}
+.sh-rating svg{width:34px;height:34px}

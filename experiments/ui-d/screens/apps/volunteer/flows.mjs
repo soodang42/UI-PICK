@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const root=host.locator('.vl-root')
+ const tap=name=>root.getByRole('button',{name,exact:true}).click()
+ const el=s=>root.locator(s)
+ await el('[data-qa=start]').click()
+ await el('.vl-heart').click()
+ await tap('참여 신청');await tap('취소');await tap('참여 신청')
+ await el('textarea').fill('준비물 확인했어요')
+ await tap('활동 시간과 준비물을 확인했어요');await tap('신청 확정')
+ assert.match(await root.innerText(),/준비물 확인했어요/)
+ await tap('출석 확인');await tap('활동 장소와 시간을 확인했어요');await tap('가상 출석하기')
+ await tap('활동 종료와 인증 체험')
+ assert.match(await root.innerText(),/공식 효력 없음/)
+ await tap('전체 활동 내역');await tap('홈으로');await tap('모두 보기')
+ await tap('동물');await el('[data-vid="1"]').click()
+ await tap('대기 신청');await tap('활동 시간과 준비물을 확인했어요');await tap('대기 등록')
+ await tap('빈자리 발생 체험');await tap('신청 취소');await tap('신청 취소 확정')
+ await el('[data-my-record]').click()
+ assert.match(await root.innerText(),/인증서 2개/)
+ await el('.vl-old').click();await el('[data-qa=back]').click();await el('[data-qa=back]').click()
+}

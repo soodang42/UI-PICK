@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const el=s=>host.locator('.sh-root '+s)
+ const tap=name=>host.getByRole('button',{name,exact:true}).click()
+ if(v===1)await tap('조명')
+ if(v===2)await tap('원목 미니 수납장')
+ await el('[data-qa=start]').click()
+ await tap('나눔 채팅')
+ await el('input').fill('내일 만나요')
+ await tap('전송')
+ assert.equal(await el('.sh-sent').first().innerText(),'내일 만나요')
+ await tap('약속 잡기')
+ await tap('17:00');await tap('약속 확정')
+ await tap('약속 취소');await tap('유지하기')
+ await tap('시간 변경');await tap('19:00');await tap('약속 확정')
+ assert.match(await el('.sh-card').innerText(),/19:00/)
+ await tap('가구 수령 확인');await tap('나눔 완료하기');await tap('후기 쓰기')
+ await tap('5점');await el('textarea').fill('감사해요!');await tap('후기 저장')
+ await tap('홈으로');await el('[data-my-record]').click();await el('.sh-line').first().click()
+ assert.match(await el('.sh-card').innerText(),/감사해요/)
+ await tap('홈으로')
+}

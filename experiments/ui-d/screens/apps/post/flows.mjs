@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const el=s=>host.locator(s)
+ const click=id=>el('[data-po='+id+']').click()
+ if(v===1)await host.getByRole('button',{name:'365일 뒤'}).click()
+ await el('[data-qa=start]').click()
+ assert.ok(await el('[data-po=seal]').isDisabled())
+ await el('input[aria-label="제목"]').fill('다음 계절')
+ await el('textarea').fill('작은 비밀')
+ await el('input[type=date]').fill('2099-02-11')
+ await click('seal')
+ const letter=el('[data-po=open]').filter({hasText:'다음 계절'})
+ assert.equal(await letter.count(),1)
+ await letter.click()
+ assert.doesNotMatch(await host.innerText(),/작은 비밀/)
+ await click('cancel')
+ await click('confirm')
+ assert.equal(await el('textarea').inputValue(),'작은 비밀')
+ await el('[data-qa=back]').click()
+ await click('box')
+ assert.equal(await letter.count(),0)
+ await el('[data-qa=back]').click()
+}

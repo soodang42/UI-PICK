@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const tap=name=>host.getByRole('button',{name,exact:true}).click()
+ const has=async t=>assert.ok((await host.innerText()).includes(t),t)
+ await host.locator('[data-qa=start]').first().click()
+ if(v!==1){
+   await tap('상영 일정')
+   await host.locator('.mvr-days button').nth(2).click()
+   await host.locator('.mvr-show:enabled').first().click()
+ }
+ await tap('2명')
+ const seats=host.locator('.mvr-chairs button:enabled')
+ const first=await seats.nth(0).innerText()
+ await seats.nth(0).click()
+ await seats.nth(1).click()
+ await host.locator('.mvr-foot button').click()
+ await tap('둘 이상 15%')
+ await tap('카드 •• 2310')
+ assert.ok(await host.locator('.mvr-foot button').isDisabled())
+ await host.getByRole('checkbox').click()
+ await tap('20,400원 결제하기')
+ await has('예매 완료')
+ await has(first)
+ await tap('처음으로')
+ await tap('예매 내역')
+ await host.locator('.mvr-row').first().click()
+ await tap('예매 취소')
+ await tap('예매 유지')
+ await tap('예매 취소')
+ await tap('취소 확정')
+ await has('취소됨')
+ await has('나의 티켓 0')
+}

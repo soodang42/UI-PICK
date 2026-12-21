@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict'
+export async function verify(s,v){
+ const click=q=>s.locator(q).click()
+ await click('[data-qa=start]')
+ await click('[aria-label="루트 핫 피치"]')
+ await click('[data-qa=attempt]')
+ await click('[aria-label="홀드 줄이기"]')
+ await s.locator('[aria-label="시도 메모"]').fill('한 번 더')
+ await click('[data-qa=save]')
+ const entry=s.locator('.bo-entry').first()
+ assert.match(await entry.innerText(),/4 \/ 8/)
+ assert.match(await entry.innerText(),/한 번 더/)
+ await entry.click()
+ await click('[data-qa=attempt]')
+ await click('[data-qa=top]')
+ await click('[data-qa=save]')
+ assert.match(await entry.innerText(),/완등/)
+ await click('[data-qa=undo]')
+ assert.match(await entry.innerText(),/한 번 더/)
+ await click('[data-qa=back]')
+ assert.equal(await s.locator('.bo-home').count(),1)
+}

@@ -1,0 +1,127 @@
+.mvr-app{position:relative;width:100%;height:100%;display:flex;flex-direction:column;container-type:size;isolation:isolate;overflow:hidden;letter-spacing:-.035em;background:var(--mvr-bg);color:var(--mvr-ink);font:500 15px/1.45 var(--mvr-font);word-break:keep-all;font-variant-numeric:tabular-nums}
+.mvr-app *{box-sizing:border-box}
+.mvr-app :is(h1,h2,h3,p,figure){margin:0}
+.mvr-app h1{font-size:clamp(23px,7cqw,32px);font-weight:770;line-height:1.23;letter-spacing:-.06em}
+.mvr-app h2{font-size:19px;letter-spacing:-.052em;line-height:1.32}
+.mvr-app h3{font-size:16px;line-height:1.4}
+.mvr-app p{font-size:14px;font-weight:480;line-height:1.58;color:var(--mvr-muted);margin-top:5px}
+.mvr-app small{font-size:12.5px;color:var(--mvr-muted)}
+.mvr-app button{appearance:none;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font:inherit;letter-spacing:inherit;color:inherit;background:none;padding:0;text-align:left;border:0;min-width:0;transition:opacity var(--mvr-duration),background-color var(--mvr-duration)}
+.mvr-app button:active{opacity:.75}
+.mvr-app button:disabled{opacity:.45;cursor:default}
+.mvr-app svg{flex:none}
+.mvr-app :is(.mvr-header,.mvr-bar,.mvr-flex,.mvr-row,.mvr-actions,.mvr-brand){display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mvr-header,.mvr-bar{min-height:56px;padding:0 19px;flex:none}
+.mvr-header b,.mvr-brand{font-weight:800;font-size:20px;letter-spacing:-.055em}
+.mvr-app .mvr-header [data-my-record]{margin-left:auto;font-size:13px;font-weight:650;min-height:40px;gap:4px}
+.mvr-app .mvr-bar{padding:0 10px;border-bottom:1px solid var(--mvr-line);font-size:17px}
+.mvr-app .mvr-bar button{height:44px;width:44px}
+.mvr-scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:none;min-height:0;flex:1}
+.mvr-main{padding:22px 20px 26px}
+.mvr-app .mvr-fill,.mvr-app .mvr-alt{width:100%;flex:1;min-height:50px;padding:11px 15px;border-radius:var(--mvr-radius);font-size:16px;font-weight:700;color:var(--mvr-onAccent);background:var(--mvr-accent);text-align:center}
+.mvr-app .mvr-alt{background:var(--mvr-surface);border:1px solid var(--mvr-line);color:var(--mvr-ink)}
+.mvr-foot{padding:12px 19px 14px;border-top:1px solid var(--mvr-line);flex:none;background:var(--mvr-bg)}
+.mvr-app .mvr-row{width:100%;min-height:49px;padding:10px 0;text-align:left;border-bottom:1px solid var(--mvr-line)}
+.mvr-app .mvr-row>span{flex:1;min-width:0}
+.mvr-app .mvr-row small{display:block;margin-top:2px}
+.mvr-app .mvr-link{font-size:14px;font-weight:650;color:var(--mvr-accent);min-height:38px}
+.mvr-app .mvr-pick{display:flex;align-items:center;justify-content:flex-start;text-align:left;width:100%;min-height:48px;padding:13px 15px;gap:12px;margin-top:9px;border-radius:var(--mvr-radius);background:var(--mvr-surface);border:1px solid var(--mvr-line)}
+.mvr-app .mvr-pick[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--mvr-accent);border-color:var(--mvr-accent);background:color-mix(in srgb,var(--mvr-accent) 8%,var(--mvr-surface))}
+.mvr-app .mvr-pick span{flex:1}
+.mvr-app .mvr-pick small{display:block;margin-top:3px}
+.mvr-app .mvr-pick svg:last-child{color:var(--mvr-accent)}
+.mvr-app .mvr-note{font-size:12.5px;line-height:1.5;text-align:center;color:var(--mvr-muted);padding:10px 0 0;display:block}
+.mvr-app .mvr-sub{margin-top:24px;margin-bottom:10px}
+.mvr-info{background:var(--mvr-surface);border:1px solid var(--mvr-line);border-radius:var(--mvr-radius);padding:16px;margin:17px 0}
+.mvr-info .mvr-row:first-child{padding-top:1px}
+.mvr-info .mvr-row:last-child{border:0;padding-bottom:0}
+.mvr-app .mvr-center{text-align:center;padding:8cqh 0 4cqh}
+.mvr-center>svg{margin-bottom:14px;color:var(--mvr-accent)}
+.mvr-app .mvr-error{color:var(--mvr-danger,#B73130);font-size:14px}
+.mvr-app img{object-fit:cover;display:block}
+.mvr-app .mvr-tabs{display:flex;align-items:stretch;border-top:1px solid var(--mvr-line);padding:4px 8px 6px;background:var(--mvr-bg);flex:none}
+.mvr-app .mvr-tabs button{font-size:12px;font-weight:620;gap:4px;min-height:52px;flex:1;color:var(--mvr-muted);flex-direction:column}
+.mvr-app .mvr-tabs button[aria-pressed=true]{color:var(--mvr-accent)}
+@container(max-width:350px){.mvr-main{padding:17px 16px}.mvr-header{padding-inline:13px}.mvr-app .mvr-fill,.mvr-app .mvr-alt{font-size:14px;padding-inline:10px}}
+
+.mvr-poster,.mvr-art{position:relative;isolation:isolate;display:grid;place-items:center;letter-spacing:-.04em}
+.mvr-art{width:100%;height:100%;container-type:size}
+.mvr-poster{aspect-ratio:2/3;width:100%;color:white;overflow:hidden;container-type:inline-size;border-radius:4px}
+.mvr-poster>img,.mvr-a0 img{width:100%;height:100%;position:absolute;z-index:-1;object-fit:cover}
+.mvr-poster>div{position:absolute;bottom:0;left:0;width:100%;text-align:center;background:linear-gradient(transparent,#0A1428BA);padding:16% 0 14%}
+.mvr-poster b,.mvr-poster span{display:block}
+.mvr-poster b{font:700 12cqw Batang,serif;letter-spacing:-.07em}
+.mvr-poster span{font:500 5cqw Georgia,serif;margin-bottom:4px;letter-spacing:.01em}
+.mvr-p0>div{color:#FFE7B6}
+.mvr-p1>div{top:9%;bottom:auto;color:#fff;background:none}
+.mvr-p1 b{font:720 11cqw Pretendard,sans-serif}
+.mvr-a0{height:82%;top:9%;border-radius:5px;overflow:hidden;background:black}
+.mvr-a0 img{height:76%}
+.mvr-a0 i{position:absolute;top:4%;height:4%;width:100%;background:repeating-linear-gradient(90deg,#FFCF78 0 2%,transparent 2% 5%);opacity:.8}
+.mvr-a0 i:last-child{bottom:4%;top:auto}
+.mvr-a1 .mvr-poster,.mvr-a2 .mvr-poster{position:absolute;width:min(51cqw,59cqh);box-shadow:1px 7px 14px #17171735}
+.mvr-a1 .mvr-poster{transform:rotate(-8deg) translateX(-16%)}
+.mvr-a1>span{position:absolute;top:47%;left:49%;width:42%;height:27%;transform:rotate(16deg);color:#FFEEE1;display:flex;justify-content:space-evenly;align-items:center;background:#CD4527;box-shadow:2px 7px 9px #1B1A1A38;border-radius:4px}
+.mvr-a1 i,.mvr-ticket i{display:block;width:29%;height:70%;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 8px)}
+.mvr-a2 .mvr-poster{width:min(43cqw,54cqh)}
+.mvr-a2 .mvr-poster:first-child{transform:translateX(-52%) rotate(-9deg)}
+.mvr-a2 .mvr-poster:nth-child(2){transform:translateX(52%) rotate(9deg)}
+.mvr-a2 .mvr-poster:last-child{transform:translateY(4%)}
+.mvr-brand svg,.mvr-v1 .mvr-brand,.mvr-v2 .mvr-brand{color:var(--mvr-accent)}
+.mvr-lead>button[data-qa=start]{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;isolation:isolate;width:100%;height:47cqh;min-height:275px;padding:20px 21px}
+.mvr-lead>button img,.mvr-lead>button:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.mvr-lead>button:after{content:"";z-index:-1;background:linear-gradient(#10121480,transparent 12%,transparent 38%,#101214B5 70%,#101214)}
+.mvr-lead>button b{font:700 10cqw Batang,serif;letter-spacing:-.085em}
+.mvr-lead>button span{font-size:14px;color:#FFDD9B}
+.mvr-lead>button small{color:#FFFFFFCB;font:12px Georgia,serif;letter-spacing:.25em}
+.mvr-lead>.mvr-flex{margin:0 20px;padding-bottom:10px;border-bottom:1px solid var(--mvr-line)}
+.mvr-lead>.mvr-flex button{height:38px;width:40px}
+.mvr-lead>.mvr-main{padding-top:8px}
+.mvr-sessions,.mvr-people,.mvr-days{display:flex;align-items:stretch;gap:9px}
+.mvr-sessions{margin-top:12px}
+.mvr-app .mvr-show{padding:14px 8px;flex:1;border:1px solid var(--mvr-line);background:var(--mvr-surface);border-radius:var(--mvr-radius)}
+.mvr-show b{font-size:19px}
+.mvr-days{margin:20px 0}
+.mvr-days button,.mvr-people button{background:var(--mvr-surface);border:1px solid var(--mvr-line);border-radius:var(--mvr-radius);padding:9px 5px;flex:1;gap:4px;font-weight:640}
+.mvr-days button{flex-direction:column}
+.mvr-days button b{font-size:18px}
+.mvr-app .mvr-days button[aria-pressed=true],.mvr-app .mvr-people button[aria-pressed=true],.mvr-app .mvr-chairs button[aria-pressed=true]{color:var(--mvr-onAccent);background:var(--mvr-accent);border-color:transparent}
+.mvr-days button[aria-pressed=true] small{color:inherit}
+.mvr-v1 .mvr-header{border-bottom:3px double currentColor}
+.mvr-table>.mvr-flex:first-child b{font:italic 700 20px Georgia,serif}
+.mvr-table .mvr-flex:has(small){padding-bottom:10px;border-bottom:1px solid currentColor}
+.mvr-item>button{width:100%;min-height:10cqh;padding:10px 0;gap:10px;border-bottom:1px solid var(--mvr-line)}
+.mvr-item strong{font-size:19px;color:var(--mvr-accent);letter-spacing:-.05em}
+.mvr-item img{width:14cqw;height:7cqh;border-radius:3px}
+.mvr-item span{flex:1}
+.mvr-item em{font-size:13px;font-weight:620;font-style:normal}
+.mvr-item b,.mvr-card b{display:block}
+.mvr-item small{font-size:12px}
+.mvr-people{margin:17px 0}
+.mvr-friends .mvr-people{margin-bottom:23px}
+.mvr-card{padding:14px;background:var(--mvr-surface);border-radius:19px;box-shadow:0 5px 18px #13286809;border:1px solid var(--mvr-line);margin-top:12px}
+.mvr-card>button{width:100%;gap:16px}
+.mvr-card .mvr-poster{width:min(25cqw,13cqh);flex:none;border-radius:7px}
+.mvr-card>button>span{flex:1}
+.mvr-card>button>span b{font-size:20px;margin-bottom:5px}
+.mvr-card strong{font-size:13px;display:block;color:var(--mvr-accent);margin-top:19px}
+.mvr-card strong svg{vertical-align:middle}
+.mvr-v2 .mvr-card .mvr-show{padding:11px 4px;background:var(--mvr-bg);border:none;border-radius:10px}
+.mvr-card .mvr-show b{font-size:16px}
+.mvr-wide{width:100%;height:35cqh}
+.mvr-screen{text-align:center;font-size:11px;color:var(--mvr-muted);letter-spacing:.24em;border-top:3px solid var(--mvr-muted);border-radius:60% 60% 0 0;padding:17px 0 24px;margin-top:24px}
+.mvr-chairs{display:grid;grid-template-columns:repeat(3,1fr) 8px repeat(3,1fr);gap:8px}
+.mvr-chairs button:nth-child(6n+4){grid-column:5}
+.mvr-chairs button{font-size:13px;min-height:40px;padding:9px 2px;background:var(--mvr-surface);border:1px solid var(--mvr-line);border-bottom-width:3px;border-radius:9px 9px 4px 4px}
+.mvr-app .mvr-chairs button:disabled{background:var(--mvr-line)}
+.mvr-key{display:flex;justify-content:center;margin:19px 0;gap:13px}
+.mvr-key span{font-size:12px;color:var(--mvr-muted);display:flex;gap:5px;align-items:center}
+.mvr-key span:before{content:"";width:12px;height:12px;border-radius:3px;background:var(--mvr-surface);border:1px solid var(--mvr-line)}
+.mvr-key span:nth-child(2):before{background:var(--mvr-accent)}
+.mvr-key span:last-child:before{background:var(--mvr-line);opacity:.5}
+.mvr-ticket{padding:21px;border:1px solid var(--mvr-line);background:var(--mvr-surface);border-radius:19px}
+.mvr-ticket .mvr-flex{color:var(--mvr-accent)}
+.mvr-ticket img{width:100%;height:18cqh;margin:17px 0;border-radius:9px}
+.mvr-ticket i{margin:21px auto 5px;height:34px;width:77%}
+.mvr-ticket small{display:block;text-align:center}
+@container(max-width:350px){.mvr-item button{gap:6px}.mvr-app .mvr-chairs{gap:5px}.mvr-app .mvr-card>button{gap:10px}.mvr-app .mvr-ticket{padding:16px}}

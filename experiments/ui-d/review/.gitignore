@@ -1,0 +1,11 @@
+ratings/*
+!ratings/README.md
+local/
+*.new
+assembly.json
+
+# Generated local answers and reports may contain evaluator details.
+/issues.json
+/home-*.json
+/home-round/*.json
+/home-round/responses/

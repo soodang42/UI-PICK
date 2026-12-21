@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const tap=name=>host.getByRole('button',{name,exact:true}).click()
+ const has=async t=>assert.ok((await host.innerText()).includes(t),t)
+ const next=()=>host.locator('.rsl-foot button').first().click()
+ await host.locator('[data-qa=start]').first().click()
+
+ await tap('입찰하기')
+ await host.getByLabel('자동 입찰 상한').fill('0')
+ assert.ok(await host.locator('.rsl-foot button').first().isDisabled())
+ await host.getByLabel('자동 입찰 상한').fill('900')
+ await tap('모의 입찰 확정')
+ for(let n=0;n<3;n++)await tap('다른 참여자 입찰 시뮬레이션')
+ await has('내 자동 입찰')
+ await tap('경매 종료');await tap('종료 확정');await has('낙찰')
+ await tap('처음으로')
+ const tabs=host.locator('.rsl-tabs')
+ await tabs.getByRole('button',{name:'검색'}).click()
+ await host.getByRole('searchbox').fill('샴페인')
+ await tabs.getByRole('button',{name:'관심'}).click()
+ await tabs.getByRole('button',{name:'검색'}).click()
+ assert.equal(await host.getByRole('searchbox').inputValue(),'샴페인')
+ await host.locator('.rsl-list button').first().click()
+ await tap('경매 종료');await tap('종료 확정')
+ await has('유찰')
+ await tap('입찰 기록 보기')
+ await has('낙찰');await has('유찰')
+}

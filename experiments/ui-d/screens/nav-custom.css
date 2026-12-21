@@ -1,0 +1,95 @@
+/* Opt-in overrides only. Native tabs and fields keep their handlers, labels, and place in the app. */
+.an-frame:is([data-custom-dock],[data-custom-field]){
+ --nc-paper:var(--ui-surface);--nc-ink:var(--ui-ink);--nc-paint:var(--ui-accent);--nc-on:var(--ui-on-accent);
+ --nc-line:color-mix(in srgb,var(--nc-ink) 18%,var(--nc-paper));
+ --nc-muted:color-mix(in srgb,var(--nc-ink) 72%,var(--nc-paper));
+ --nc-wash:color-mix(in srgb,var(--nc-paint) 12%,var(--nc-paper))
+}
+/* Use the original domain-specific search controls. Leave composers and edit fields untouched. */
+.an-frame[data-custom-field]{
+ --nc-field-color:var(--nc-ink);--nc-field-bg:var(--nc-paper);
+ --nc-field-line:1px solid var(--nc-line);--nc-field-edge:var(--nc-field-line);
+ --nc-field-radius:12px;--nc-field-shadow:none
+}
+.an-frame[data-custom-field=pill]{--nc-field-radius:100px;--nc-field-bg:var(--nc-wash);--nc-field-line:1px solid transparent}
+.an-frame[data-custom-field=rule]{--nc-field-radius:0;--nc-field-line:1px solid transparent;--nc-field-edge:2px solid var(--nc-ink)}
+.an-frame[data-custom-field=lens]{--nc-field-radius:16px;--nc-field-shadow:0 4px 12px #11233914}
+.an-frame[data-custom-field=tag]{--nc-field-radius:19px 19px 19px 3px;--nc-field-bg:var(--nc-wash);--nc-field-line:1px solid var(--nc-paint)}
+.an-frame[data-custom-field=index]{--nc-field-radius:3px;--nc-field-line:1px solid var(--nc-ink)}
+.an-frame[data-custom-field=divide]{--nc-field-radius:11px;--nc-field-shadow:inset 4px 0 0 var(--nc-paint)}
+.an-frame[data-custom-field=code]{--nc-field-radius:7px;--nc-field-line:1px dashed var(--nc-muted);--nc-field-shadow:3px 3px 0 var(--nc-line)}
+.phone .an-frame[data-custom-field] :is(.st-query input[type=search],.au-layer>input[type=search],.ti-search,.bt-lookup>label:has(input[type=search]),.bag-search,.cq-find,.lpq-search,.lf-bar:has(input[aria-label="특징 검색"]),.pkm-find,.poe-search>label,.rsl-search,.shl-find,.stz-find label,.stt-search){
+ color:var(--nc-field-color);background:var(--nc-field-bg);border-radius:var(--nc-field-radius);border:var(--nc-field-line);border-bottom:var(--nc-field-edge);box-shadow:var(--nc-field-shadow)
+}
+.phone .an-frame[data-custom-field] :is(.ti-search,.bt-lookup>label,.bag-search,.cq-find,.lpq-search,.lf-bar:has(input[aria-label="특징 검색"]),.pkm-find,.poe-search>label,.rsl-search,.shl-find,.stz-find label,.stt-search) input{
+ background:none;color:inherit
+}
+.phone .an-frame[data-custom-field=divide] .an-field{box-shadow:inset 4px 0 0 var(--nc-paint);background:var(--nc-paper);border-radius:11px;padding-inline:14px}
+.phone .an-frame[data-custom-field=lens] .an-field{border-radius:16px;background:var(--nc-paper);box-shadow:var(--nc-field-shadow)}
+.phone .an-frame[data-custom-field=index] .an-field{border:1px solid var(--nc-ink);border-radius:3px;padding-inline:14px;background:var(--nc-paper)}
+.phone .an-frame[data-custom-field=tag] .an-field{border-radius:var(--nc-field-radius);border:var(--nc-field-line)}
+.phone .an-frame[data-custom-field] .an-field:focus-within{outline:2px solid var(--j-accent);outline-offset:1px}
+.phone .an-frame :is(.cq-find input,.lf-bar input[aria-label="특징 검색"])::placeholder{
+ color:color-mix(in srgb,var(--ui-ink) 74%,var(--ui-surface));opacity:1
+}
+/* Reuse the app’s palette on native menus. Keep sticky positioning and service-specific tap targets. */
+.phone .an-frame[data-custom-dock] :is(.ti-tabs,.bag-tabs,.lf-tabs,.pkm-tabs,.poe-dock nav,.rsl-tabs,.shl-tabs,.stz-tabs,.st-dock){
+ --nc-fill:var(--nc-wash);--nc-fg:var(--nc-ink);--nc-radius:14px;
+ gap:3px;background:var(--nc-paper);padding:5px 6px;color:var(--nc-ink);border:0;box-shadow:inset 0 1px var(--nc-line);border-radius:0;
+ &>button{flex:1 1 0;min-width:0;min-height:46px;padding:2px;gap:3px;font-size:12px;font-weight:590;flex-direction:column;white-space:nowrap;letter-spacing:-.025em;color:var(--nc-muted);border:0;border-radius:var(--nc-radius);background:none;box-shadow:none;position:relative}
+ &>button:before,&>button:after{content:none}
+ &>button>i{color:inherit;background:none}
+ &>button:is([aria-pressed=true],[aria-current=page]){background:var(--nc-fill);color:var(--nc-fg);font-weight:760}
+ &>button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+}
+.phone .an-frame[data-custom-dock] .ti-tabs{margin-inline:0}
+.phone .an-frame:is([data-custom-dock=ledger],[data-custom-dock=thin],[data-custom-dock=coast],[data-custom-dock=dial],[data-custom-dock=trail]) .an-view :is(nav.shl-tabs,nav.ti-tabs,nav.lf-tabs,nav.st-dock,nav.rsl-tabs,.poe-dock nav){
+ --nc-fill:transparent;
+ &>button:is([aria-pressed=true],[aria-current=page]):after{content:"";height:3px;width:25px;border-radius:3px;background:var(--nc-paint);position:absolute;top:-5px;left:calc(50% - 12.5px)}
+}
+.phone .an-frame[data-custom-dock=ledger] .an-view nav.shl-tabs{box-shadow:inset 0 1px var(--nc-ink)}
+.phone .an-frame[data-custom-dock=ledger] .an-view nav.shl-tabs>button[aria-current=page]:after{top:auto;bottom:2px;height:7px;background:color-mix(in srgb,var(--nc-paint) 15%,transparent);transform:rotate(-6deg)}
+.phone .an-frame[data-custom-dock=dial] .an-view .poe-dock nav{background:repeating-linear-gradient(90deg,var(--nc-line) 0 1px,transparent 1px 7px) top left/100% 5px no-repeat,var(--nc-paper);padding-top:9px}
+.phone .an-frame[data-custom-dock=trail] .an-view .lf-tabs>button i{border-radius:100px;box-shadow:inset 0 0 0 1px var(--nc-line)}
+.phone .an-frame[data-custom-dock=trail] .an-view .lf-tabs>button[aria-current=page] i{color:var(--nc-on);background:var(--nc-paint)}
+.phone .an-frame:is([data-custom-dock=block],[data-custom-dock=paper],[data-custom-dock=signal]) .an-view :is(nav.ti-tabs,nav.lf-tabs,nav.stz-tabs,nav.shl-tabs){
+ --nc-radius:3px;--nc-fill:var(--nc-paint);--nc-fg:var(--nc-on);background:var(--nc-line);padding:1px;gap:1px;
+ &>button:not([aria-current=page],[aria-pressed=true]){background:var(--nc-paper)}
+}
+.phone .an-frame[data-custom-dock=paper] .an-view nav.stz-tabs{--nc-fill:var(--nc-ink);--nc-fg:var(--nc-paper)}
+.phone .an-frame:is([data-custom-dock=fold],[data-custom-dock=islands],[data-custom-dock=ticket],[data-custom-dock=raised]) .an-view :is(nav.stz-tabs,nav.bag-tabs,nav.st-dock){
+ --nc-radius:15px 15px 2px 2px;--nc-fill:var(--nc-paint);--nc-fg:var(--nc-on);gap:4px;box-shadow:none;
+ &>button:not([aria-current=page],[aria-pressed=true]){background:var(--nc-wash)}
+}
+.phone .an-frame[data-custom-dock=islands] .an-view :is(nav.st-dock,nav.stz-tabs){--nc-radius:99px;gap:7px}
+.phone .an-frame[data-custom-dock=ticket] .an-view :is(nav.st-dock,nav.bag-tabs){
+ --nc-radius:8px;gap:0;border-radius:11px;background:var(--nc-wash);
+ &>button:not(:last-child){border-right:1px dashed var(--nc-muted)}
+}
+.phone .an-frame[data-custom-dock=raised] .an-view nav.bag-tabs>button:nth-child(2){box-shadow:0 -3px 0 var(--nc-paint);transform:translateY(-3px)}
+.phone .an-frame:is([data-custom-dock=bubble],[data-custom-dock=round],[data-custom-dock=rail],[data-custom-dock=pocket],[data-custom-dock=gem]) .an-view :is(nav.ti-tabs,nav.shl-tabs,nav.lf-tabs,nav.pkm-tabs,nav.rsl-tabs,nav.bag-tabs,.poe-dock nav){
+ --nc-radius:28px;--nc-fill:var(--nc-paint);--nc-fg:var(--nc-on);border-radius:32px;box-shadow:inset 0 0 0 1px var(--nc-line),0 3px 12px #081d3212
+}
+.phone .an-frame:is([data-custom-dock=rail],[data-custom-dock=pocket]) .an-view :is(nav.shl-tabs,nav.rsl-tabs,nav.bag-tabs){
+ --nc-radius:12px;--nc-fill:var(--nc-paper);--nc-fg:var(--nc-ink);background:var(--nc-wash);border-radius:16px;box-shadow:none;
+ &>button:is([aria-current=page],[aria-pressed=true]){box-shadow:0 2px 5px #15152c12}
+}
+.phone .an-frame[data-custom-dock=gem] .an-view nav.ti-tabs{--nc-radius:12px;--nc-fill:var(--nc-paper);--nc-fg:var(--nc-ink);background:var(--nc-ink);border-radius:16px}
+.phone .an-frame[data-custom-dock=gem] .an-view nav.ti-tabs>button:not([aria-pressed=true]){color:var(--nc-paper)}
+.phone .an-frame[data-custom-dock=receipt] .an-view nav.pkm-tabs{--nc-radius:5px;border-top:2px dashed var(--nc-line);--nc-fill:var(--nc-ink);--nc-fg:var(--nc-paper)}
+.phone .an-frame[data-custom-dock=stamp] .an-view :is(nav.pkm-tabs,nav.rsl-tabs){
+ --nc-fill:transparent;--nc-radius:9px;box-shadow:inset 0 2px var(--nc-ink);
+ &>button:is([aria-current=page],[aria-pressed=true]){outline:2px solid currentColor;outline-offset:-2px;transform:rotate(-3deg)}
+}
+.phone .an-frame[data-custom-dock]>.xpl-nav{--j-soft:var(--nc-wash);--nb-fill:var(--nc-paper)}
+.phone .an-frame[data-custom-dock]>.xpl-nav:is(.xpl-thread,.xpl-receipt,.xpl-folio) .xpl-word{font-size:clamp(10px,3.15cqw,12.5px)}
+.phone .an-frame[data-custom-dock]>.xpl-nav:is(.xpl-thread,.xpl-receipt,.xpl-folio):has(button:nth-child(5)) .xpl-symbol{display:none}
+.phone .an-frame[data-custom-dock]>.xpl-nav:is(.xpl-thread,.xpl-receipt,.xpl-folio) .xpl-symbol{width:17px;flex:none}
+.phone .an-frame[data-custom-dock]>.xpl-nav.xpl-dual button:last-child{flex-direction:column;gap:3px}
+.phone .an-frame[data-custom-dock]>.xpl-nav:is(.xpl-gem,.xpl-rail,.xpl-bubble) button[aria-current] .xpl-word{font-size:12px}
+.phone .an-frame[data-custom-dock]>.xpl-nav:is(.xpl-gem,.xpl-rail,.xpl-bubble) button[aria-current]{flex:2.9}
+.phone .an-frame[data-custom-dock]>.xpl-nav .xpl-word{font-size:clamp(10px,3cqw,12px)}
+
+.phone .an-frame[data-custom-dock=dial] .an-view .poe-dock nav>button[aria-current=page]:after{width:3px;height:10px;top:-9px;left:50%}
+.phone .an-frame[data-custom-dock=dial] .an-view .poe-dock nav>button[aria-current=page]{color:var(--nc-ink);background:var(--nc-wash);border-radius:10px}
+.phone .an-frame[data-custom-dock]>.xpl-nav.xpl-stars button:not(:last-child):after{right:0}

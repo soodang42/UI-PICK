@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const tap=name=>host.getByRole('button',{name,exact:true}).click()
+ const has=async t=>assert.ok((await host.innerText()).includes(t),t)
+ const order=async()=>{
+   await host.locator('[data-qa=start]').first().click()
+   if(v!==1)await tap('와이셔츠 추가')
+   await tap('이불 추가')
+   await tap('2개 · 18,500원 담기')
+   if(v!==2){
+     await tap('12월 24일 (목)')
+     await host.locator('.lcu-times button').nth(1).click()
+   }
+   await tap('회사 · 서교동')
+   await tap('경비실에 맡기기')
+   await tap('주문서 확인')
+   await tap('카드 •• 5839')
+   assert.ok(await host.locator('.lcu-foot button').isDisabled())
+   await host.getByRole('checkbox').click()
+   await tap('21,500원 결제하기')
+   await has('접수 완료')
+   await has('경비실에 맡기기')
+ }
+ await order()
+ await tap('수거 취소')
+ await tap('주문 유지')
+ await tap('수거 취소')
+ await tap('취소 확정')
+ await has('취소됨')
+ await tap('처음으로')
+ await order()
+ await tap('처음으로')
+ await tap('내 세탁')
+ await host.locator('.lcu-main button').first().click()
+ for(const t of ['수거 완료로 진행','세탁 시작으로 진행','배송 시작으로 진행','배송 완료로 진행','잘 받았어요'])await tap(t)
+ await has('인수 완료')
+ await tap('내 세탁 보기')
+ await has('진행 중 0건')
+ await has('취소됨')
+}

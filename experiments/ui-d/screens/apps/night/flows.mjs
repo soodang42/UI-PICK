@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict'
+export async function verify(host,v){
+ const el=s=>host.locator(s)
+ const click=id=>el('[data-ng='+id+']').click()
+ const back=()=>el('[data-qa=back]').click()
+ const mix=()=>el('[data-qa=start]').click()
+ const level=i=>el('.ng-line input').nth(i)
+ if(v===1)await el('.ng-dials input').first().press('ArrowLeft')
+ if(v===2)await click('land1')
+ else await host.getByRole('button',{name:'다음 풍경'}).click()
+ await mix()
+ for(let i=0;i<3;i++){
+   await level(i).press('End')
+   await level(i).press('ArrowLeft')
+   assert.equal(await level(i).inputValue(),'99')
+ }
+ await click('timer')
+ await click('min15')
+ await click('save')
+ await el('.ng-field input').fill('밤의 정원')
+ await click('confirm')
+ assert.equal(await el('[data-ng=open]').filter({hasText:'밤의 정원'}).count(),1)
+ await back()
+ if(v===2)await click('land0')
+ else await host.getByRole('button',{name:'이전 풍경'}).click()
+ await click('box')
+ await el('[data-ng=open]').filter({hasText:'밤의 정원'}).click()
+ assert.equal(await el('[data-ng=timer]').innerText(),'15분')
+ assert.equal(await el('[data-ng=play]').getAttribute('aria-pressed'),'false')
+ await mix()
+ for(let i=0;i<3;i++)assert.equal(await level(i).inputValue(),'99')
+ await back()
+}
