@@ -26,7 +26,7 @@ const grid=/(?:한줄|행에|열에|옆에|가로|나란히).{0,6}(?:두|세|네
 const complete=/한꺼번|한번에|모두|여러|여럿|다선택|골라서|다체크|체크한|일괄|복수|중복선택/
 const field=/적던곳|쓰던곳|쓴자리|칸|적는곳|쓴곳|필드|입력란|고칠곳|입력창|적던곳/
 const top=/위쪽|상단|맨위|꼭대기|최상단/
-const work=/복사|지우기|복제|사진찍|편집|자르기|다운로드|수정|삭제|이동|신고|바꾸기|이름변경|붙여넣기/
+const work=/복사|지우기|복제|사진찍|편집|자르기|다운로드|수정|삭제|지우|이동|신고|바꾸기|이름변경|붙여넣기/
 const choices=/골라|고르|선택|뭘할|정하|할수있게|하고싶은|중에|작업들/
 const reveal=/열었|닫고|펴지|펼|열[리어]|내리면|접히|접[게어었]|폈다|펼쳤|열고닫|접고|펼치|닫히/
 const timeline=/단계|과정|절차|처리|진행|접수|검토|출발|신청|심사|주문|배송|승인|발급/
@@ -34,7 +34,28 @@ const status=/어디쯤|어디까지|몇번째|어디인지|어디왔|어느|하
 const saving=/파일|동영상|올라가|내려오|백업|동기화|공유|다운로드|전송|업로드|올리|저장|받는중|받은|처리|설치|준비|변환|불러|작업|완료|얼마나/
 const bar=/가로선|비율|줄이|가로줄|가로로|띠|막대|바로|게이지|%|퍼센트|몇프로|진행률|프로그레스/
 const make=/추가|작성|글쓰기|만들기|새글|올리기|연필|등록|실행|플러스|더하기|\+|원형|둥근|동그|원[을이]/
+// Interaction evidence takes precedence over the subject of an app.
+// In particular, occupying a row, spinning and unfolding are distinct from
+// the subject (product, person, address) that occupies the row.
 const options: [string,...RegExp[]][]=[
+ ['pro-studio',/쨍|진한|강렬|원색|선명|눈에띄/,/광고|이벤트|홍보|배너/,/색|가로|그림|사진/],
+ ['action-sheet',/꾹누|오래누|길게누|롱프레스/,below,/처리|전달|보관|편집|복사|삭제|지우|손질|설정|숨김/],
+ ['expanding-sheet',below,/끌|드래그|잡아|당기|손잡이|쓸어/,/만큼|더보|높이|넓어|더많|크게|절반/],
+ ['pro-gallery',photo,/긴것|비율|길이|원본|높이|잘리|자르|잘라/,/쌓|여러줄|벽돌|엇갈|빈틈|모아/],
+ ['pro-studio',photo,/배너|쨍|선명한색|강렬|원색|컬러풀|진한색|가로형/,/큰|크게|큼직|눈에띄/],
+ ['pro-split',/옆|붙은|붙어|한쪽|오른|작은칸/,/방법|방식|수단|다른선택|다른옵션/,/바꾸|바꿀|고르|선택|다른|바꿔|변경/],
+ ['pro-candy',/키캡|키보드|계산기|입체|누른듯|키처럼/,/눌리|들어|움푹|튀어|꾹|깊이/],
+ ['pro-filter-sheet',below,/적용|확정|필터/,/반영|정하|초기화|원래대로|결과|조건/],
+ ['progress-toast',/떠서|작게|알림|문구|조그맣게|토스트/,/작업|보내|전송|다운|업로드|변환|올리|백업|설치/,/멈출|중단|취소|중지|멈춰/],
+ ['inline-notice',/불가|누락|빠뜨|잘못|오류|틀리|빼먹|실패|문제|경고|부족|필수/,/근처|옆|밑|해당|바로아래|그자리/,/펴|펼|열|사유|수정|고치|방법|안내/],
+ ['spinner',/로딩|조회중|받는동안|하는동안|기다리|중에는|중일때/,/바퀴|동그라미|빙글|작은원|회전|동글/,/돌|회전|도는|빙글/],
+ ['skeleton',/오기전|불러|로딩|읽어|기다리|아직|올때|동안/,/흐린|회색|희미|연하게|윤곽|자리만|뼈대/,/자리|부분|줄|모양|틀|칸|네모|빈|형태/],
+ ['accordion',/항목|질문|답변|상세|내역|제목|목차|단계별|내용|설명|메뉴별|구간별|여러개/,/접혔|접어놓|접혀|접었다|접었다가|펼쳤다/],
+ ['drawer',/가장자리|모서리|화면끝|한쪽끝|왼쪽끝|오른쪽끝/,/밀|당기|끌|쓸|스와이프/,/안쪽|갈수|옮기|열리|열어|메뉴|꺼내|탐색/],
+ ['bottom-navigation',below,/항상|고정|늘있|늘보|계속|상시/,/오가|골라서|옮겨|이동|바로가기|갈수|넘어가|갈래/],
+ ['floating-action-button',float,/동그|둥글|원형|동글/,/스크롤|움직|따라다|내려도|내리더라도|올려도/],
+ ['success-state',success,/다음|이후|뭘|준비물|방법|하는법|는법|할일/,/안내|알려|끝났|문구|표시|나오|나왔|명시|알림/],
+ ['list',/(?:한(?:건|명|장|사람|개|항목|권|곳|곡|개소|마리)(?:에|마다|당|씩|한줄)|하나씩)/,/한줄|한행|세로|줄마다|아래로/],
  ['progress-toast',/알림|공지|메시지|한줄|문구|토스트/,saving,/몇개|몇건|취소|멈추|멈춰|중지|중단|진행중/],
  ['loading-button',/누른|눌렀|버튼|단추|누르|클릭|제출|전송|결제/,/로딩|대기중|처리중|돌고|도는중|빙글/,/제자리|누른자리|눌렀던곳|같은자리|결제중|제출중|안에서|연타|다시못/],
  ['secondary-button',/단추|버튼|건너뛰|나중에/,/덜|연하게|연한|살짝|옅게|테두리만|흐리게|약하게|은은|서브|주요하지/],
@@ -47,7 +68,7 @@ const options: [string,...RegExp[]][]=[
  ['inline-notice',/이유|잘못|경고|실패|오류|주의|문제|품절|에러/,/옆|해당|그자리|같은곳/,/펼|안내|해결|수정|열어|읽|고치/],
  ['share-sheet',/공유|보내|보낼|전송|전달/,/상대|친구|대상|연락처|받을|수신/,/미리|확인|내용|고르|목록|후보/],
  ['flip-card',/뒤집|뒷면|반대면|뒤쪽/,/안내|유의|주의|규칙|정보|추가|보여|확인|메모|설명|조건/],
- ['action-sheet',/점(?:세개|셋|3개)|더보기|길게누|꾹누|오래누|우클릭|긴터치|길게터치/,work,/명령|작업|메뉴|옵션|선택|여러|편집|이름변경/],
+ ['action-sheet',/점(?:세개|셋|3개)|더보기|길게누|꾹누|오래누|우클릭|긴터치|길게터치/,work,/명령|작업|메뉴|옵션|선택|여러|편집|이름변경|아래|밑에|시트/],
  ['loading-button',/버튼|단추/,/로딩|빙글|돌아가|회전|처리표시|대기중|처리중/,/버튼(?:에|안|자체)|안에서|그안|제자리|글자대신|버튼내|거기서|단추에|잠시막|한번만|또누|못누/],
  ['pro-cover',/표지|커버|포스터|첫장|썸네일/,/큰|큼직|크게|전면|표지처럼|꽉|앞장/,/이름|제목|문구|텍스트|배경|글씨|제호|타이틀/],
  ['inline-notice',/오류|실패|잘못|틀린|문제/,/그자리|해당|옆|바로아래|인라인/,/해결|안내|고치|수정|사유/],
@@ -63,7 +84,7 @@ const options: [string,...RegExp[]][]=[
  ['drawer',/왼|옆|오른|가장자리|측면|모서리|좌측|우측/,/숨|접어둔|평소엔안|사라/,/당겨|끌어|쓸어|밀어|열면/],
  ['drawer',menu,/밀어|밀면|스와이프|서랍|숨겨|숨었|쓸어|세줄|햄버거|스르륵|꺼내|꺼낼/],
  ['sidebar',menu,/왼편|옆쪽|왼쪽|한쪽|좌측|오른쪽/,/항상|늘|고정|바뀌|바꾸|계속|남겨|펼쳐두|보이게/],
- ['action-sheet',/꾹|오래누|길게누|길게눌|롱프레스|작업메뉴/,pane,work,/명령|지우|이동|복제|이름변경|삭제/],
+ ['action-sheet',/꾹|오래누|길게누|길게눌|롱프레스|작업메뉴/,pane,work,/명령|지우|이동|복제|이름변경|삭제|담을/],
  ['bottom-navigation',below,/홈|마이페이지|내정보|마이탭/,/고정|붙여|오가|탭|메뉴/],
  ['bottom-navigation',below,menu,/고정|오가|옮기|탭|붙이|붙여|상시|항상|홈|이동|다른화면/],
  ['pro-split',/삼각형|꺾쇠|화살표/,/붙|옆|우측|오른편/,/바꾸|다른|방식|종류|수단/],
@@ -129,19 +150,26 @@ function boost(text:string,base:SuggestionGroup|null){
 }
 // The additional corpus describes interactions from the user's perspective.
 // A weak similarity to an object in the app should not create a new suggestion.
-const observed=/시트|필터|버튼|단추|화면|탭|메뉴|패널|목록|달력|누르|눌|아래|차례|복구|그자리|돌리|밀어|펼|칸|선택|고르|골라|넘기|넘겨|표시|잠깐|사라|손가락|끌어|알려|기다|입력|한눈|모서리|띄|남았|보이|나란|붙여|줄어|옆에|바닥|떠요|보기|저절로|정렬|떠있|추려|채워|묶어|그대로|빼곡|가로|세로/
+const observed=/시트|필터|버튼|단추|화면|탭|메뉴|패널|목록|달력|누르|눌|아래|차례|복구|그자리|돌리|밀어|펼|칸|선택|고르|골라|넘기|넘겨|표시|잠깐|사라|손가락|끌어|알려|기다|입력|한눈|모서리|띄|남았|보이|나란|붙여|줄어|옆에|바닥|떠요|보기|저절로|정렬|떠있|추려|채워|묶어|그대로|빼곡|가로|세로|회전|돌게|구석|한줄|눈에|강조|접어|펼쳐|테두리|올때까지|들어갈자리|일렬|바꿀|밀면|모양|화살표|단계|진행|끝났|대기|옆에서|손잡이|아이콘|제자리|가장자리|입체|화면밖|붙어|취소|움직|늘리|쌓|조절|모아|크게|고정/
 function withLearnedOptions(text:string,q:string,base:SuggestionGroup|null,constrained:boolean){
  if(q.length<4)return base
  // A sentence introducing the audience or situation carries no interaction by itself.
+ if(!observed.test(q)&&/(?:하는데|하려고하는데|앱인데|위한앱이야)$/.test(q)&&!base?.items.some(e=>q.includes(normalize(e.name))))return null
  if(!base&&!observed.test(q)&&/(?:동호회|모임|동아리|회사|우리반|학교|가게|서비스|앱|에서쓸거야|에서쓸거예요|에서쓸거에요|용이야|용이에요|하는중이야|모으고있어|만들려고해|만들고싶어)$/.test(q))return null
  const model=readIntent(q)
  const name=base?.items[0].name
  const named=name&&q.includes(normalize(name))
- const convincing=model.score>=.75&&model.gap>.29&&model.hits>=(q.length<8?7:4)
- if(!constrained&&!named&&convincing&&(observed.test(q)||model.score>1)){
-  if(!base||base.action!==model.action&&model.score>=.96&&model.gap>.52){
-   base=byChoice(model.entry.id,text,base)
-  }
+ // Compare the suggested control itself, not just the strongest action.
+ // Two plausible members of one action should still be available to the user.
+ const leader=model.entry.id
+ const candidate=base?.items[0].id
+ const rival=candidate?entries.findIndex(e=>e.id===candidate):-1
+ const margin=rival<0?model.gap:model.score-model.values[rival]
+ const evidence=model.hits>=(q.length<8?7:4)&&(observed.test(q)||model.score>1)
+ if(!named&&evidence&&model.gap>.2){
+  const swap=constrained?model.score>=1.05&&margin>.76&&model.gap>.45
+    :base?model.score>=.78&&margin>.44:model.score>=.75&&model.gap>.29
+  if(swap)base=byChoice(leader,text,base)
  }
  if(q.length<6||!observed.test(q))return base
  const {values,hits}=similar(q,lexicon,entries.length)
@@ -156,7 +184,7 @@ function withLearnedOptions(text:string,q:string,base:SuggestionGroup|null,const
  // Add close alternatives from the same family for the user to compare.
  const items=base?.items.slice(0,1)??[]
  const choices=scores.filter(({entry,v})=>entry.actions[0]===action&&v>=Math.max(.21,top.v*.6))
- const contextual=model.order.filter(i=>entries[i].actions[0]===action&&model.values[i]>.34).slice(0,2)
+ const contextual=model.order.filter(i=>entries[i].actions[0]===action&&model.values[i]>.26).slice(0,3)
  for(const i of contextual.reverse())choices.unshift({entry:entries[i],v:model.values[i]})
  for(const {entry} of choices){
   if(items.length===3)break

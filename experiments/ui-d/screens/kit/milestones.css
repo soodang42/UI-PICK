@@ -54,7 +54,13 @@
 .ms-demo .ms-calendar-nav strong{font-weight:790}
 .ms-demo .ms-calendar-nav strong{flex:1}
 
-.ms-demo[data-ui-demo=pro-week] .ms-summary b{font-size:14px}
+.ms-demo[data-ui-demo=pro-week] .ms-summary{padding:10px 12px;gap:10px}
+.ms-demo[data-ui-demo=pro-week] .ms-summary .ms-line{gap:4px;min-height:34px}
+.ms-demo[data-ui-demo=pro-week] .ms-summary .ms-line+.ms-line{border-top:1px solid var(--ms-line)}
+.ms-demo[data-ui-demo=pro-week] .ms-summary b{font-size:clamp(12px,4cqw,14px);font-weight:650}
+.ms-demo[data-ui-demo=pro-week] .ms-summary time{font-weight:760;margin-left:auto;white-space:nowrap}
+.ms-demo[data-ui-demo=pro-week] .ms-summary button{padding-inline:7px;flex:none}
+.ms-demo[data-ui-demo=pro-week] .ms-ops{margin-top:12px}
 .ms-demo .ms-calendar-nav button{flex:none;width:40px;min-height:40px;background:var(--hk-soft);border-radius:50%}
 .ms-demo .ms-calendar-nav button:hover{background:var(--kd-tint);color:var(--ms-accent)}
 .ms-demo .ms-days,.ms-demo .ms-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;align-items:center;justify-items:center;row-gap:2px}
@@ -76,15 +82,21 @@
 .ms-demo .ms-wizard i{display:grid;place-items:center;font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--hk-soft)}
 .ms-demo .ms-wizard [aria-current] i{color:var(--ui-on-accent);background:var(--ui-accent)}
 .ms-demo .ms-wizard [aria-current]{background:var(--ms-wash);color:var(--ms-accent);border-color:transparent}
-.ms-demo .ms-week{grid-template-columns:43px repeat(7,minmax(0,1fr));gap:3px;align-items:center}
+.ms-demo .ms-week{grid-template-columns:40px repeat(7,minmax(0,1fr));gap:clamp(2px,1cqw,4px);align-items:center}
 .ms-demo .ms-week>div{display:contents}
-.ms-demo .ms-week time{font-size:12px;color:var(--ui-muted)}
-.ms-demo .ms-week b small{display:block;line-height:1.2;margin-bottom:6px}
-.ms-demo .ms-week button{background:color-mix(in srgb,var(--ui-ink) 5%,var(--ui-surface));border-radius:7px;min-height:33px}
+.ms-demo .ms-week time{font-size:12px;color:var(--ui-muted);font-weight:600}
+.ms-demo .ms-week>div:has([aria-pressed=true]) time{font-weight:760;color:var(--ms-accent)}
+.ms-demo .ms-week b{width:100%;font-size:12px;line-height:1.35;padding:4px 0;border-radius:9px}
+.ms-demo .ms-week b small{display:block;line-height:1.4;font-size:15px;color:var(--ui-ink);font-weight:740}
+.ms-demo .ms-week b[aria-current=date] small{text-decoration:underline;text-underline-offset:3px}
+.ms-demo .ms-week b[data-selected=true]{background:var(--ms-wash);color:var(--ms-accent)}
+.ms-demo .ms-week b[data-selected=true] small{color:inherit}
+.ms-demo .ms-week button{background:color-mix(in srgb,var(--ui-ink) 5%,var(--ui-surface));border-radius:clamp(4px,calc(var(--ms-radius) / 2),10px);min-height:clamp(32px,10cqw,39px)}
+.ms-demo .ms-week button[aria-pressed=true]{box-shadow:0 3px 7px -3px var(--kd-accent-edge)}
 .ms-demo .ms-week+.ms-line{margin-top:2px}
 .ms-demo .ms-week+.ms-line p{font-size:12px;margin:0}
 .ms-demo .ms-week+.ms-line button{font-size:13px;min-height:35px;flex:none}
-.ms-demo .ms-week i{border-radius:50%;width:5px;height:5px;background:var(--ms-accent);opacity:.55}
+.ms-demo .ms-week i{border-radius:50%;width:4px;height:4px;background:var(--ms-accent);opacity:.45}
 .ms-demo .ms-times{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:20px 0}
 .ms-demo .ms-times button{min-height:55px;font-size:17px;background:var(--ui-surface);border:1px solid var(--ms-line);border-radius:var(--ms-radius)}
 .ms-demo :is(.ms-days,.ms-week,.ms-times) button[aria-pressed=true]{color:var(--ui-on-accent);background:var(--ui-accent);border-color:transparent}
@@ -107,6 +119,28 @@
 .ms-demo .ms-stages [aria-current]{background:var(--ms-wash);border-radius:12px}
 .ms-demo .ms-stages [aria-current] i{border:2px solid var(--ms-accent);box-shadow:0 0 0 4px var(--kd-tint);background:var(--ui-surface)}
 .ms-demo .ms-stages [aria-current] :is(i,b,small){color:var(--ms-accent);font-weight:790}
+.ms-demo[data-ui-demo=pro-steps] .ms-progress{margin:10px 0 12px;padding:14px clamp(12px,5cqw,22px)}
+.ms-demo[data-ui-demo=pro-steps] .ms-progress h3{font-size:clamp(22px,7.4cqw,28px);line-height:1.2;margin:5px 0 0;text-wrap:pretty}
+.ms-demo .ms-dial{position:relative;display:grid;place-items:center;flex:none;width:clamp(66px,23cqw,86px);height:auto;aspect-ratio:1;background:none;margin:0}
+.ms-demo .ms-dial svg{position:absolute;inset:0;width:100%;height:100%}
+.ms-demo .ms-dial circle{transition:stroke-dasharray .25s var(--kd-curve)}
+.ms-demo .ms-dial .ms-count{font-size:clamp(17px,6cqw,22px);font-weight:810;color:var(--ui-ink)}
+.ms-demo .ms-dial .ms-count small{font-size:12px;margin-left:1px}
+.ms-demo[data-ui-demo=pro-steps] .ms-stages{padding:0;border:0;background:none;box-shadow:none}
+.ms-demo .ms-stages button{padding:9px 12px;gap:10px;min-height:49px;border-radius:var(--ms-radius)}
+.ms-demo .ms-stages button:not(:first-child)::before,.ms-demo .ms-stages button:not(:last-child)::after{
+ content:'';position:absolute;left:26px;width:2px;height:calc(50% - 15px);background:var(--hk-line)
+}
+.ms-demo .ms-stages button::before{top:0}
+.ms-demo .ms-stages button i{background:var(--ui-surface)}
+.ms-demo .ms-stages button[data-done=true] i{background:var(--ms-wash);color:var(--ms-accent)}
+.ms-demo .ms-stages button[data-done=true]::after,.ms-demo .ms-stages button:is([data-done=true],[aria-current])::before{background:var(--ui-accent)}
+.ms-demo .ms-stages button>svg{color:var(--ui-muted);margin-left:-5px}
+.ms-demo .ms-stages button[aria-current]{background:var(--ms-wash);box-shadow:inset 0 0 0 1px var(--kd-accent-edge);border-radius:var(--ms-radius)}
+.ms-demo .ms-stages button[aria-current] i{background:var(--ui-accent);color:var(--ui-on-accent);border:0;box-shadow:none}
+.ms-demo .ms-stages button[aria-current] b{font-size:17px}
+.ms-demo .ms-stages button[aria-current] small{padding:4px 9px;color:var(--ui-on-accent);background:var(--ui-accent);border-radius:var(--ms-radius)}
+.ms-demo .ms-stages button small{flex:none}
 .ms-demo .ms-list{list-style:none;padding:0;margin:9px 0 12px}
 .ms-demo .ms-list:last-child{margin-bottom:0}
 .ms-demo .ms-list li:last-child{border:0}
@@ -122,6 +156,15 @@
 .ms-demo .ms-list span{color:var(--ui-muted);font-size:13px;font-weight:680}
 .ms-demo .ms-list svg{background:var(--kd-tint);border-radius:50%;width:23px;height:23px;padding:4px;stroke-width:2.6}
 .ms-demo .ms-list svg,.ms-demo .ms-bookmarks [aria-pressed=true] svg{color:var(--ms-accent)}
+.ms-demo[data-ui-demo=toast] .ms-caption small{margin-left:auto;font-weight:650;flex:none}
+.ms-demo[data-ui-demo=toast] .ms-bookmarks{display:grid;gap:11px;margin-top:16px;background:none;box-shadow:none;border:none;padding:0}
+.ms-demo[data-ui-demo=toast] .ms-bookmarks button{border-radius:var(--ms-radius);background:var(--ui-surface);border:1px solid var(--ms-line);padding:9px;gap:clamp(9px,4cqw,18px)}
+.ms-demo[data-ui-demo=toast] .ms-bookmarks button[aria-pressed=true]{background:var(--ms-wash);border-color:var(--kd-accent-edge)}
+.ms-demo[data-ui-demo=toast] .ms-bookmarks .ex-pic{width:clamp(68px,29cqw,108px);height:clamp(66px,24cqw,91px);border-radius:calc(var(--ms-radius) * .75)}
+.ms-demo[data-ui-demo=toast] .ms-bookmarks b{font-size:clamp(16px,5cqw,19px);font-weight:750}
+.ms-demo[data-ui-demo=toast] .ms-bookmarks b small{display:block;font-size:12px;letter-spacing:.04em;margin-bottom:4px;font-weight:600}
+.ms-demo[data-ui-demo=toast] .ms-bookmarks button>svg{width:35px;height:35px;padding:8px;background:var(--ms-soft);border-radius:50%}
+.ms-demo[data-ui-demo=toast] .ms-bookmarks button[aria-pressed=true]>svg{background:var(--ui-accent);color:var(--ui-on-accent)}
 .ms-demo .ms-cover,.ms-demo .ms-busy,.ms-demo .ms-ghost>i{display:flex;justify-content:center;align-items:center;gap:13px;height:135px;background:var(--ms-wash);color:var(--ms-accent);border-radius:var(--ms-radius)}
 .ms-demo .ms-cover{position:relative;overflow:hidden}
 .ms-demo .ms-cover .ex-pic{width:100%;height:100%}
@@ -135,26 +178,39 @@
 .ms-demo .ms-ghost>div:nth-child(odd) i+i{width:47%}
 .ms-demo .ms-spin{animation:ms-turn 1s linear infinite}
 .ms-demo .ms-ticket{
- margin:23px 4px 0;background:var(--ui-surface);border:1px solid var(--ms-line);border-radius:max(15px,var(--ms-radius));
- box-shadow:var(--kd-float);position:relative;overflow:hidden
+ --ticket-pad:clamp(15px,6cqw,26px);
+ background:var(--ui-accent);color:var(--ui-on-accent);border-radius:clamp(12px,var(--ms-radius),22px);box-shadow:var(--kd-float);overflow:hidden
 }
-.ms-demo .ms-ticket::before,.ms-demo .ms-ticket::after{content:'';position:absolute;top:53px;width:20px;height:20px;border-radius:50%;background:var(--ui-bg);left:-10px}
-.ms-demo .ms-ticket::after{left:auto;right:-10px}
-.ms-demo .ms-ticket>.ms-line{height:63px;padding:0 20px;color:var(--ui-on-accent);background:var(--ui-accent)}
-.ms-demo .ms-ticket>.ms-line b{display:flex;align-items:center;gap:8px;font-size:16px}
-.ms-demo .ms-ticket>.ms-line strong{font-size:25px;letter-spacing:.07em}
+.ms-demo .ms-ticket[data-active=false]{background:var(--ms-soft);color:var(--ui-ink)}
+.ms-demo .ms-ticket>.ms-line{margin-inline:var(--ticket-pad);padding:16px 0 13px;border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.ms-demo .ms-ticket>.ms-line b,.ms-demo .ms-ticket>.ms-line span{display:flex;align-items:center;gap:7px;font-weight:780}
+.ms-demo .ms-ticket>.ms-line b{font-size:16px}
+.ms-demo .ms-ticket>.ms-line span{flex:none;font-size:13px;gap:4px;background:color-mix(in srgb,currentColor 10%,transparent);padding:5px 10px;border-radius:20px}
+.ms-demo .ms-serial{text-align:center;padding:clamp(18px,6cqw,24px) var(--ticket-pad) 25px;font-size:14px;font-weight:680}
+.ms-demo .ms-serial strong{display:block;font-size:clamp(66px,23cqw,91px);font-weight:860;letter-spacing:-.04em;line-height:1.12}
+.ms-demo .ms-barcode{
+ width:75%;height:30px;margin:14px auto 0;
+ background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 8px,
+  currentColor 8px 12px,transparent 12px 14px,currentColor 14px 16px,transparent 16px 17px,currentColor 17px 18px,
+  transparent 18px 20px,currentColor 20px 23px,transparent 23px 27px)
+}
 .ms-demo .ms-ticket>[role=status]{
- display:flex;flex-direction:column;align-items:center;padding:29px 0 30px;font-size:15px;font-weight:610;gap:11px;
- margin-inline:13px;border-top:2px dashed var(--hk-line)
+ position:relative;padding:20px var(--ticket-pad) 23px;color:var(--ui-ink);background:var(--ui-surface);text-align:center;
+ border:1px solid var(--ms-line);border-top:2px dashed color-mix(in srgb,var(--ui-ink) 26%,var(--ui-surface));border-radius:0 0 clamp(12px,var(--ms-radius),22px) clamp(12px,var(--ms-radius),22px)
 }
-.ms-demo .ms-ticket>[role=status]>strong{font-size:55px;letter-spacing:-.065em;line-height:1.12;animation:kd-enter .19s ease-out}
-.ms-demo .ms-ticket strong small{font-size:24px;margin-left:6px;color:inherit}
-.ms-demo .ms-ticket [role=status] .ms-line{gap:clamp(9px,4.7cqw,20px);margin-top:11px}
-.ms-demo .ms-ticket i{display:grid;place-items:center;position:relative;font-style:normal;width:clamp(36px,12cqw,43px);aspect-ratio:1;border-radius:50%;background:var(--hk-soft);font-weight:720}
-.ms-demo .ms-ticket i+i::before{content:'';position:absolute;right:100%;width:clamp(9px,4.7cqw,20px);height:2px;background:var(--hk-line)}
+.ms-demo .ms-ticket>[role=status]::before,.ms-demo .ms-ticket>[role=status]::after{content:'';position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--ui-bg);left:-13px}
+.ms-demo .ms-ticket>[role=status]::after{left:auto;right:-13px}
+.ms-demo .ms-ticket [role=status]>.ms-line:first-child{align-items:baseline}
+.ms-demo .ms-ticket [role=status]>b,.ms-demo .ms-ticket [role=status]>.ms-line>b{font-size:clamp(16px,5.4cqw,20px);font-weight:770}
+.ms-demo .ms-ticket [role=status] strong{display:inline-block;font-size:1.37em;line-height:1;color:var(--ms-accent);animation:kd-enter .19s ease-out}
+.ms-demo .ms-ticket [role=status] span{font-size:13px;color:var(--ui-muted)}
+.ms-demo .ms-ticket [role=status] span b{color:var(--ui-ink);font-size:16px;margin-left:3px}
+.ms-demo .ms-queue{position:relative;isolation:isolate;margin-top:16px}
+.ms-demo .ms-queue::before{content:'';position:absolute;inset-inline:8%;height:2px;background:var(--ms-line);z-index:-1}
+.ms-demo .ms-ticket i{display:grid;place-items:center;font-style:normal;width:clamp(36px,13cqw,45px);aspect-ratio:1;border-radius:50%;background:var(--hk-soft);font-weight:720;font-size:13px}
 .ms-demo .ms-ticket i[data-called=true]{color:var(--ms-accent);background:var(--kd-tint)}
 .ms-demo .ms-ticket i:last-child{background:var(--ui-accent);color:var(--ui-on-accent);box-shadow:0 0 0 4px var(--kd-tint)}
-.ms-demo[data-ui-demo=waiting-queue] .ms-ops{margin-top:26px}
+.ms-demo[data-ui-demo=waiting-queue] .ms-ops{margin-top:20px}
 .ms-demo[data-ui-demo=waiting-queue] p{text-align:center}
 .ms-demo .ms-floating{position:sticky;bottom:0;display:flex;gap:10px;margin:18px auto 0;background:var(--ui-ink);color:var(--ui-bg);align-items:center;border-radius:16px;padding:9px 14px 9px 17px;box-shadow:0 12px 22px -14px #0006;animation:ms-arrive .2s ease-out}
 .ms-demo .ms-floating>b,.ms-demo .ms-floating>div{font-weight:660;font-size:14px;flex:1}
@@ -162,6 +218,19 @@
 .ms-demo .ms-floating .ms-meter{background:color-mix(in srgb,currentColor 23%,transparent);height:5px;margin:8px 0 0}
 .ms-demo .ms-floating .ms-meter i{background:currentColor}
 .ms-demo .ms-brief{width:fit-content;padding:14px 20px;border-radius:40px}
+.ms-demo[data-ui-demo=toast] .ms-feedback{position:sticky;bottom:8px}
+.ms-demo[data-ui-demo=toast] .ms-brief{width:100%;border-radius:clamp(12px,var(--ms-radius),22px);padding:13px 17px;gap:12px}
+.ms-demo[data-ui-demo=toast] .ms-brief small{color:inherit;display:block;font-weight:560;opacity:.85;margin-bottom:1px}
+.ms-demo[data-ui-demo=toast] .ms-brief svg{width:30px;height:30px}
+@container (max-width:300px){
+ .ms-demo[data-ui-demo=pro-week] .ms-summary{padding:8px 10px}
+ .ms-demo[data-ui-demo=pro-week] .ms-summary>svg{display:none}
+ .ms-demo .ms-stages button{padding-block:6px;min-height:44px}
+ .ms-demo .ms-ticket>.ms-line b{font-size:14px}
+ .ms-demo .ms-serial{padding-block:14px 19px}
+ .ms-demo .ms-barcode{height:22px;margin-top:10px}
+ .ms-demo .ms-ticket>[role=status]{padding-block:16px 18px}
+}
 .ms-demo .ms-banner{margin:0 0 18px;border:1px solid var(--kd-accent-edge);background:var(--ms-wash);border-radius:var(--ms-radius);padding:7px 13px;color:var(--ms-accent)}
 .ms-demo .ms-banner>button,.ms-demo .ms-inline button{justify-content:flex-start;width:100%;text-align:left;gap:9px;padding-inline:0}
 .ms-demo .ms-banner>div{border-top:1px solid var(--ms-line);padding:14px 3px 4px}
