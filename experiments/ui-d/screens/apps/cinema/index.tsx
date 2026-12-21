@@ -1,7 +1,7 @@
 import {FlowLink} from '../../account'
 import {useAppNav} from '../../AppNav'
-import {useState,type CSSProperties,type ReactNode} from 'react'
-import {ArrowLeft,ArrowRight,CheckCircle2,ChevronLeft,ChevronRight,Circle,Clapperboard,Film,House,Projector,Ticket,TicketCheck} from 'lucide-react'
+import {useRef,useState,type CSSProperties,type ReactNode} from 'react'
+import {ArrowLeft,ArrowRight,CheckCircle2,ChevronDown,ChevronLeft,ChevronRight,Circle,Clapperboard,Film,House,Projector,Ticket,TicketCheck} from 'lucide-react'
 import {MyEntry} from '../../account'
 import train from '../../assets/scene1.webp'
 import desert from '../../assets/scene2.webp'
@@ -52,6 +52,7 @@ export default function Cinema({variant:v}:{variant:number,os:'ios'|'android',sl
  const [stack,move]=useState<Phase[]>(['홈']),[day,date]=useState(0),[film,choose]=useState(v),[hour,time]=useState(0),[head,size]=useState(v===2?2:1)
  const [chosen,select]=useState<string[]>([]),[coupon,apply]=useState(0),[method,pay]=useState(0),[agree,accept]=useState(false)
  const [list,save]=useState<Reservation[]>([]),[target,focus]=useState(0)
+ const intros=useRef<HTMLHeadingElement>(null)
  const theme=Object.fromEntries(Object.entries(palette[v]).map(([k,x])=>['--mvr-'+k,x])) as CSSProperties
  const page=stack.at(-1)!,go=(p:Phase)=>move(a=>[...a,p]),back=()=>move(a=>a.length>1?a.slice(0,-1):a),home=()=>move(['홈'])
  const f=films[film],ticket=list.find(t=>t.id===target),count=list.filter(t=>!t.voided).length
@@ -104,10 +105,14 @@ export default function Cinema({variant:v}:{variant:number,os:'ios'|'android',sl
    <div className="mvr-main"><div className="mvr-flex"><h2>가까운 상영</h2><button className="mvr-link" onClick={()=>pick(film)}>작품 소개<ChevronRight size={14}/></button></div><div className="mvr-sessions">{sessions(day,film).map(h=>showtime(h))}</div></div></div>
    foot=primary('상영 일정과 예매',()=>go('상영 일정'))
  }else if(page==='홈'&&v===1){
-   body=<div className="mvr-main mvr-table"><div className="mvr-flex"><h1>12월 상영표</h1><b>2026</b></div>{days}
+   body=<div className="mvr-main"><section className="mvr-table"><div className="mvr-flex">
+    <h1><b>2026</b> 12월 상영표</h1>
+    <button className="mvr-link" onClick={()=>intros.current?.focus()}>작품 소개<ChevronDown size={15}/></button>
+   </div>{days}
     <div className="mvr-flex"><small>시작</small><small>상영작 · 전체 관람가</small><small>잔여석</small></div>
     {hours.map((x,h)=>{const i=show(day,h);return <div key={x} className="mvr-item"><button disabled={left(h)<head} data-qa={h===0?'start':undefined} onClick={()=>start(h)}><strong>{x}</strong><img src={films[i].pic} alt=""/><span><b>{films[i].title}</b><small>{films[i].genre} · {films[i].minutes}분</small></span><em>{left(h)}석</em><ChevronRight size={14}/></button></div>})}
-    <h2 className="mvr-sub">이번 주 작품 소개</h2>{films.map((a,i)=><button key={i} className="mvr-row" onClick={()=>pick(i)}>{a.title}<ChevronRight size={15}/></button>)}</div>
+   </section>
+    <h2 className="mvr-sub" ref={intros} tabIndex={-1}>이번 주 작품 소개</h2>{films.map((a,i)=><button key={i} className="mvr-row" onClick={()=>pick(i)}>{a.title}<ChevronRight size={15}/></button>)}</div>
  }else if(page==='홈'){
    body=<div className="mvr-main mvr-friends"><h1>몇 분이 함께 보세요?</h1>{people}<div className="mvr-flex"><h2>{display(day)}</h2><button className="mvr-link" onClick={()=>date((day+1)%5)}>다음 날<ChevronRight size={15}/></button></div>
     {[2,0,1].map((i,index)=><div className="mvr-card" key={i}>

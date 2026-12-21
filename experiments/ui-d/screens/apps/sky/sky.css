@@ -35,7 +35,14 @@
 .skx-body input::placeholder{color:var(--ui-muted)}
 @container(max-width:340px){.skx-body{padding-inline:15px}.skx-body header b{font-size:18px}}
 
-.skx-sun{height:clamp(229px,36cqh,378px);border-radius:25px;overflow:hidden;margin:8px 0 24px}
+.skx-sun{height:clamp(155px,100cqh - 452px,min(36cqh,378px));border-radius:25px;overflow:hidden;margin:8px 0 18px}
+.skx-sun~.skx-weather{margin-bottom:2px}
+@container(max-height:595px){
+ .skx-sun{height:clamp(112px,100cqh - 396px,155px);margin:0 0 7px}
+ .skx-sun~.skx-time{margin-block:3px}
+ .skx-sun~.skx-weather{padding-block:10px;margin-top:11px}
+ .skx-sun~footer{position:static}
+}
 .skx-body h1{margin:5px 0 8px}
 .skx-time{font-size:22px;letter-spacing:-.045em;color:var(--ui-accent);margin:10px 0;font-weight:750}
 .skx-weather,.skx-fabrics,.skx-alert,.skx-chart{display:flex;align-items:center;justify-content:space-between}

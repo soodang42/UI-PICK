@@ -183,6 +183,10 @@
 .bt-root .bt-profiles button{padding:9px 2px}
 @keyframes btFade{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @container (max-height:730px){
+  .bt-root .bt-panel .bt-gauge{width:min(100%,31cqh)}
+  .bt-root .bt-panel .bt-profiles button{padding-block:6px}
+  .bt-root .bt-panel+.bt-section{margin-block:8px 4px}
+  .bt-root .bt-scroll:not(.bt-pad)>.bt-group .bt-line{min-height:54px}
   .bt-root .bt-head{min-height:54px}
   .bt-root .bt-paper{padding:14px 16px 16px}
   .bt-root .bt-paper .bt-line{min-height:53px}
@@ -195,6 +199,15 @@
   .bt-root .bt-tags{margin:9px 17px 13px}
   .bt-root .bt-dock{padding-block:10px}
   .bt-root .bt-dock button{min-height:50px}
+}
+@container (max-height:680px){
+  .bt-root .bt-panel .bt-gauge{width:min(100%,30cqh)}
+  .bt-root .bt-panel .bt-profiles button{padding-block:5px;gap:1px}
+  .bt-root .bt-panel .bt-cap{margin-bottom:2px}
+  .bt-root .bt-scroll:not(.bt-pad)>.bt-group .bt-line{min-height:50px}
+}
+@container (max-height:630px){
+  .bt-root .bt-scroll:not(.bt-pad)>.bt-group .bt-line{min-height:52px}
 }
 @container (max-width:345px){
   .bt-root .bt-head{padding-inline:15px}

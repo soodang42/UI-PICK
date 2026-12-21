@@ -88,9 +88,17 @@
 .mvr-app .mvr-days button[aria-pressed=true],.mvr-app .mvr-people button[aria-pressed=true],.mvr-app .mvr-chairs button[aria-pressed=true]{color:var(--mvr-onAccent);background:var(--mvr-accent);border-color:transparent}
 .mvr-days button[aria-pressed=true] small{color:inherit}
 .mvr-v1 .mvr-header{border-bottom:3px double currentColor}
-.mvr-table>.mvr-flex:first-child b{font:italic 700 20px Georgia,serif}
+.mvr-table{display:flex;flex-direction:column;min-height:calc(100cqh - 95px)}
+.mvr-table h1 b{font:italic 700 5.2cqw Georgia,serif;letter-spacing:-.025em}
+.mvr-app .mvr-table .mvr-link{gap:3px}
 .mvr-table .mvr-flex:has(small){padding-bottom:10px;border-bottom:1px solid currentColor}
-.mvr-item>button{width:100%;min-height:10cqh;padding:10px 0;gap:10px;border-bottom:1px solid var(--mvr-line)}
+.mvr-item{display:flex;flex:1 0 auto}
+.mvr-item>button{width:100%;min-height:54px;padding:clamp(5px,1cqh,10px) 0;gap:10px;border-bottom:1px solid var(--mvr-line)}
+@container(max-height:645px){
+ .mvr-table .mvr-days{margin:11px 0}
+ .mvr-table .mvr-days button{padding-block:5px}
+ .mvr-table .mvr-flex:has(small){padding-bottom:6px}
+}
 .mvr-item strong{font-size:19px;color:var(--mvr-accent);letter-spacing:-.05em}
 .mvr-item img{width:14cqw;height:7cqh;border-radius:3px}
 .mvr-item span{flex:1}

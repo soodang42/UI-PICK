@@ -34,7 +34,7 @@ function Face({tone,hair,shirt,style}:{tone:string,hair:string,shirt:string,styl
 }
 export function Art({v}:{v:number}){
  const id='choir'+useId().replace(/\W/g,'')
- return <svg aria-hidden viewBox="0 0 320 260" width="100%" height="100%" preserveAspectRatio={v===2?'xMidYMid meet':'xMidYMid slice'} style={{display:'block',background:['#fff0d3','#131827','#f9e4cd'][v]}}>
+ return <svg aria-hidden viewBox="0 0 320 260" width="100%" height="100%" preserveAspectRatio={v===1?'none':v===2?'xMidYMid meet':'xMidYMid slice'} style={{display:'block',background:['#fff0d3','#131827','#f9e4cd'][v]}}>
   {v===0?<><defs><linearGradient id={id} x2="0" y2="1"><stop stopColor="#eee1c3"/><stop offset="1" stopColor="#de994a"/></linearGradient></defs>
    <rect x="-60" y="-50" width="480" height="340" fill={`url(#${id})`}/>
    <circle cx="222" cy="108" r="75" fill="#fff9cf"/>
@@ -50,7 +50,7 @@ export function Art({v}:{v:number}){
     {Array.from({length:17},(_,k)=><path key={k} d={`M-30 ${79+i*31}C45 ${260-i*55} 70 ${-98+i*63+k*4} 157 ${93+i*26}S216 ${312-i*52-k*6} 358 ${58+i*38}`} fill="none" stroke={col} strokeWidth="1.2" opacity={.34+.03*k}/>)}
    </g>)}
    {[40,160,280].map(x=><path key={x} d={`M${x} 10V250`} stroke="#fff" opacity=".2" strokeDasharray="2 6"/>)}
-   <circle cx="160" cy="118" r="6" fill="#fff8e1"/>
+   <circle cx="160" cy="118" r=".5" stroke="#fff8e1" strokeWidth="10" vectorEffect="non-scaling-stroke"/>
   </>:<>
    <circle cx="160" cy="137" r="111" fill="#f9b47c"/>
    <g transform="translate(158 95)"><Face style={1} tone="#f3bd86" hair="#4e2525" shirt="#59927d"/></g>

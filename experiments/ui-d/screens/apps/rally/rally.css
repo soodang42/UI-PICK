@@ -29,6 +29,17 @@
 .ry-tools button{font-size:12px;flex-direction:column;gap:4px;flex:1}
 .ry-root .ry-feature{display:block;text-align:left;background:var(--ry-surface);border-radius:20px;box-shadow:0 4px 12px #87331717;overflow:hidden;flex:none}
 .ry-feature .ry-art{height:auto}
+/* 첫 화면에서는 목록 높이에 맞춰 1~3개 행을 온전히 표시한다. */
+.ry-0 .ry-home{min-height:0}
+.ry-0 .ry-home .ry-scroll{container-type:size;min-height:52px}
+.ry-0 .ry-home .ry-row{height:calc(100% / 3);min-height:50px;padding-block:0}
+.ry-0 .ry-home .ry-badge{height:clamp(43px,26cqh,55px);width:auto;aspect-ratio:1}
+@container(max-height:150px){.ry-0 .ry-home .ry-row{height:50%}}
+@container(max-height:100px){.ry-0 .ry-home .ry-row{height:100%}}
+@container(max-height:585px){
+ .ry-0 .ry-home h2,.ry-0 .ry-home h3{margin-block:3px 5px}
+ .ry-0 .ry-feature>div{padding-block:6px}
+}
 .ry-feature>div{padding:13px 18px}
 .ry-feature strong{font-size:20px}
 .ry-feature>div svg{width:43px;height:43px;background:var(--ry-accent);border-radius:50%;padding:10px;color:var(--ry-onAccent)}

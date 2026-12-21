@@ -42,9 +42,10 @@ node node_modules/typescript/bin/tsc -p experiments/ui-d/screens
 node experiments/ui-d/review/assemble.mjs
 node experiments/ui-d/screens/team-integration.test.mjs --evidence
 node experiments/ui-d/screens/editing.test.mjs
+node experiments/ui-d/screens/mobile-actions.test.mjs
 node experiments/ui-d/screens/nav-custom.test.mjs
 node --test experiments/ui-d/review/cohort.test.mjs experiments/ui-d/review/review.test.mjs
 python -X utf8 experiments/ui-d/review/day11/test_study.py
 ```
 
-통합 검사는 화면을 다시 빌드하고 홈 캡처와 결과표를 갱신합니다. 교체 전후 캡처는 `.local/app-evidence/`에 모입니다. **이미 배포한 평가 파일은 다시 만들지 않아도 됩니다.** 같은 빈 평가 파일을 다른 PC에서 복원하려면 `node experiments/ui-d/review/cohort.mjs --restore faf39296`를 실행하세요. 오프라인 실행에는 서버 환경변수가 필요 없습니다. 선택형 분석은 기존 서버의 `OPENAI_API_KEY` 설정을 사용합니다. `review/day11/verify.py`는 이전 Git 커밋을 사용하므로 전체 저장소에서만 실행하세요.
+통합 검사는 화면을 다시 빌드하고 홈 캡처와 결과표를 갱신합니다. 교체 전후 캡처는 `.local/app-evidence/`에 모입니다. **공유한 평가 파일은 최초 배포 당시의 화면을 그대로 담고 있습니다.** 이후 바뀐 체험본과 평가 결과를 섞지 마세요. 같은 빈 평가 파일을 다른 PC에서 복원하려면 `node experiments/ui-d/review/cohort.mjs --restore faf39296`를 실행하세요. 오프라인 실행에는 서버 환경변수가 필요 없습니다. 선택형 분석은 기존 서버의 `OPENAI_API_KEY` 설정을 사용합니다. `review/day11/verify.py`는 이전 Git 커밋을 사용하므로 전체 저장소에서만 실행하세요.

@@ -56,6 +56,17 @@
 .wd-tabs [aria-pressed=true],.wd-root .wd-primary{background:var(--wd-accent);color:var(--wd-onAccent)}
 .wd-person img{width:59px;height:59px;object-fit:cover;border-radius:11px}
 .wd-person em{background:#eaf8ef;color:#125745;padding:5px 9px;border-radius:8px}
+.wd-1 .wd-home{min-height:0}
+.wd-1 .wd-person{height:clamp(55px,25% - 8px,91px);margin-bottom:8px;padding-block:4px}
+.wd-1 .wd-person img{height:min(59px,100%);width:auto;aspect-ratio:1}
+@container(max-height:650px){
+ .wd-1 .wd-profile img{width:62px;height:62px}
+ .wd-1 .wd-title{margin-block:10px}
+}
+@container(max-height:566px){
+ .wd-1 .wd-profile{margin-top:0;padding-block:7px}
+ .wd-1 .wd-tabs{margin-bottom:8px}
+}
 .wd-dial,.wd-dial div{justify-content:center;position:relative}
 .wd-dial{min-height:25cqh;margin:11px 0 18px}
 .wd-dial div{width:min(28cqh,60cqw);aspect-ratio:1;border-radius:50%;padding:11px}

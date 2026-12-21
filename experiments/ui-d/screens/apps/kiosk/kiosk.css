@@ -72,10 +72,40 @@
 .kcf-drinks span,.kcf-tape span{flex:1}
 .kcf-drinks small,.kcf-tape small{display:block;margin-top:4px}
 .kcf-v1 .kcf-drinks{grid-template-columns:1fr 1fr;gap:10px}
-.kcf-v1 .kcf-drinks button{flex-direction:column;align-items:flex-start;gap:7px;padding:16px;position:relative}
-.kcf-v1 .kcf-drinks button>svg:first-child{width:98%;height:13cqh;align-self:center}
-.kcf-v1 .kcf-drinks button>svg:last-child{position:absolute;bottom:16px;right:13px}
+.kcf-v1 .kcf-drinks button{flex-direction:column;align-items:flex-start;gap:7px;padding:12px 14px;position:relative}
+.kcf-v1 .kcf-drinks button>svg:first-child{width:98%;height:clamp(60px,13cqh,110px);align-self:center}
+.kcf-v1 .kcf-drinks button>svg:last-child{position:absolute;bottom:13px;right:13px}
 .kcf-v1 .kcf-drinks button:nth-child(2n){background:#F7E9D5}
+.kcf-drinks .kcf-sold small{font-weight:670;color:var(--kcf-accent)}
+.kcf-drinks .kcf-sold em{font:inherit;font-size:13px;color:var(--kcf-muted);margin-right:-8px}
+.kcf-v1 .kcf-drinks .kcf-sold:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center;padding:8px 14px;gap:12px}
+.kcf-v1 .kcf-drinks .kcf-sold:nth-child(odd)>svg:first-child{height:47px;width:60px}
+.kcf-v1 .kcf-drinks .kcf-sold:nth-child(odd)>svg:last-child{position:static}
+.kcf-v1 .kcf-drinks .kcf-sold:nth-child(even) em{font-size:12px}
+.kcf-v0 .kcf-drinks button{padding-block:6px}
+@container(max-height:690px){
+ .kcf-v0 .kcf-main{padding-top:12px}
+ .kcf-v0 .kcf-drinks{margin-top:9px;gap:6px}
+ .kcf-v0 .kcf-drinks button{padding-block:4px}
+ .kcf-v1 .kcf-drinks button{padding:8px 10px;gap:3px}
+ .kcf-v1 .kcf-drinks button>svg:first-child{height:11cqh}
+ .kcf-v1 .kcf-drinks button>svg:last-child{bottom:9px;right:9px}
+ .kcf-v1 .kcf-drinks .kcf-sold:nth-child(odd){padding:6px 10px}
+ .kcf-v1 .kcf-drinks .kcf-sold:nth-child(odd)>svg:first-child{height:40px}
+}
+@container(max-height:615px){
+ .kcf-v0 .kcf-hero{min-height:23cqh;padding-block:5px 9px}
+ .kcf-v0 .kcf-hero>svg{height:21cqh}
+ .kcf-v0 .kcf-hero h1{font-size:clamp(21px,4cqh,28px);margin:6px 0 12px}
+ .kcf-v0 .kcf-drinks button>svg:first-of-type{height:7cqh}
+ .kcf-v1 .kcf-main,.kcf-v2 .kcf-main{padding-top:10px}
+ .kcf-v1 .kcf-choices{margin:8px 0}
+ .kcf-v1 .kcf-drinks{margin-top:8px;gap:7px}
+ .kcf-v1 .kcf-drinks button>svg:first-child{height:clamp(42px,calc(23cqh - 78px),64px)}
+ .kcf-v2 .kcf-logo{margin-bottom:12px}
+ .kcf-v2 .kcf-tape button{padding-block:5px}
+}
+.kcf-foot .kcf-actions button{font-size:clamp(13px,3.85cqw,16px);padding-inline:6px;gap:4px}
 .kcf-logo{margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid currentColor;padding-bottom:15px}
 .kcf-logo h1{font-weight:900;letter-spacing:-.07em;font-size:32px}
 .kcf-tape{display:grid;gap:2px}

@@ -166,12 +166,17 @@ export default function Kiosk({variant:v}:{variant:number,os:'ios'|'android',slo
  })
  if(page==='홈'){
    const brief=open&&<button className="kcf-row" onClick={()=>{focus(open.num);go('주문표')}}>대기 {open.num} · {status[open.status]}<ChevronRight size={17}/></button>
-   const list=(ids:number[],qa:boolean)=><div className="kcf-drinks">{ids.map((i,j)=><button key={i} data-qa={qa&&!j?'start':undefined} onClick={()=>coffee(i)}><Cup i={i}/><span><b>{menu[i]}</b><small>{i===4?'오늘 품절':money(prices[i])}</small></span><Plus size={16}/></button>)}</div>
+   const list=(ids:number[],qa:boolean)=><div className="kcf-drinks">{ids.map((i,j)=>
+    <button key={i} className={i===4?'kcf-sold':undefined} data-qa={qa&&!j?'start':undefined} onClick={()=>coffee(i)}>
+     <Cup i={i}/><span><b>{menu[i]}</b><small>{i===4?'오늘 품절':money(prices[i])}</small></span>
+     {i===4?<><em>대체 메뉴</em><ChevronRight size={16}/></>:<Plus size={16}/>}
+    </button>
+   )}</div>
    body=v===0?<><button data-qa="start" className="kcf-hero" onClick={()=>coffee(0)}><span><small>오늘의 한 잔</small><h1>솔티 크림<br/>라떼</h1><b>5,700원　＋</b></span><Cup i={0}/></button><div className="kcf-main">{brief}<h2>바로 주문</h2>{list([1,2,3,4],false)}</div></>:v===1?<div className="kcf-main"><h1>어떤 한 잔이 좋으세요?</h1>{brief}{select(['전체','커피','논커피'],kind,show)}{list(category,true)}</div>:<div className="kcf-main"><div className="kcf-logo"><h1>커피 픽업</h1><small>연희점 · 매장 수령</small></div>{brief}<div className="kcf-tape">{[2,1,3,0,4].map((i,j)=><button key={i} data-qa={!j?'start':undefined} onClick={()=>coffee(i)}><b>0{j+1}</b><Cup i={i}/><span>{menu[i]}<small>{i===4?'품절':money(prices[i])}</small></span><ChevronRight/></button>)}</div></div>
    foot=primary(bag.length?'담은 음료 '+bag.length+'건 · '+money(sum(bag)):'담은 음료 보기',()=>go('담은 음료'))
  }else if(page==='품절'){
    body=<div className="kcf-main kcf-center"><div className="kcf-bev"><Cup i={4}/></div><h1>말차 라떼가 품절됐어요</h1><p>상큼한 유자 에이드는 어떠세요?</p></div>
-   foot=primary('유자 에이드 보기',()=>coffee(3))
+   foot=<div className="kcf-actions">{alt('메뉴로 돌아가기',back)}{primary('유자 에이드 보기',()=>coffee(3))}</div>
  }else if(page==='음료 옵션'){
    body=<div className="kcf-main"><div className="kcf-focus"><Cup i={draft.i} hot={!!draft.hot}/><span><h2>{menu[draft.i]}</h2><p>{money(prices[draft.i])}부터</p></span></div>
    <h3>사이즈</h3>{select(['기본','크게 +600원'],draft.big,big=>set({big}))}

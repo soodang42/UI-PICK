@@ -71,7 +71,8 @@
 .au-albums header>div{display:flex;align-items:center;gap:8px;font-weight:740;font-size:18px}
 .au-albums header>div svg{color:var(--ui-accent)}
 .au-albums header button{background:var(--ui-accent);color:var(--ui-on-accent);height:39px;font-size:14px;font-weight:710;padding:0 15px;border-radius:22px;gap:5px}
-.au-vinyl{display:block!important;margin:20px auto 23px!important;width:92%;position:relative}
+.au-scroll:has(>.au-albums){container-type:size}
+.au-vinyl{display:block!important;margin:12px auto 17px!important;width:92%;position:relative}
 .au-record{position:absolute;right:0;width:66%;top:3%;aspect-ratio:1;border-radius:100%;background:repeating-radial-gradient(#15141780 0 1px,#07070A11 1px 2px),conic-gradient(#101014 0deg,#111014 35deg,#4A4248 72deg,#0F0D11 112deg,#17161A 175deg,#555153 251deg,#111015 300deg,#101014);display:grid;place-items:center;box-shadow:inset 0 0 0 4px #111,0 1px 3px #FFF8,0 14px 17px #100C1244}
 .au-record span{width:37%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#0F0E10 0 7%,#F4B79E 8% 58%,#DB7664 59%)}
 .au-jacket{width:70%;position:relative;border-radius:5px;box-shadow:0 9px 22px #0E0A0B70;overflow:hidden}
@@ -80,11 +81,12 @@
 .au-playing small{font-size:13px;color:var(--ui-accent)}
 .au-playing h2{font-size:25px;margin-top:5px;letter-spacing:-.042em}
 .au-playing button{background:#FFEEDB;color:var(--ui-on-accent);border-radius:50%;width:51px;height:51px}
-.au-pbar{height:3px;background:var(--ui-line);margin:19px 0 16px}
+.au-pbar{height:3px;background:var(--ui-line);margin:15px 0 13px}
 .au-pbar i{display:block;background:var(--ui-accent);height:100%}
 .au-track-title b{font-size:17px;font-weight:730}
 .au-track-title span{color:var(--ui-accent);margin-left:4px}
 .au-track{width:100%;flex:1;min-height:67px;gap:15px!important;border-bottom:1px solid var(--ui-line)!important}
+@container (min-height:631px){.au-albums>.au-track{min-height:57px}}
 .au-track>small,.au-track time{color:var(--ui-muted);font-size:13px}
 .au-track b{font-size:15px;font-weight:650;margin-bottom:4px}
 .au-track[aria-pressed=true]{color:var(--ui-accent)}
