@@ -1,0 +1,22 @@
+.studio .ui-edit .kl .kl-option{display:flex;align-items:stretch;gap:4px;margin:6px 0}
+.studio .ui-edit .kl .kl-option .kl-pick{flex:1;min-width:0;margin:0}
+.studio .ui-edit .kl .kl-try{flex:0 0 41px;height:auto;background:#e6efff;border:1px solid #d8e4fd;color:#1d45c2;flex-direction:column;font-size:11px;gap:4px;padding:0;align-items:center;justify-content:center}
+.studio .ui-edit .kl .kl-try:hover{background:#dae6ff}
+.kit-preview{border:0;border-radius:24px;width:min(424px,calc(100vw - 20px));max-width:none;padding:0;max-height:none;box-shadow:0 24px 80px #0b163645;color:#17223c;overflow:hidden}
+.kit-preview::backdrop{background:#171e3f77;backdrop-filter:blur(4px)}
+.kp-inner{display:flex;flex-direction:column;height:min(814px,calc(100dvh - 24px));background:white;padding:8px 18px 17px}
+.kp-inner>header,.kp-heading,.kp-inner>footer>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kp-inner>header{font-size:13px;color:#5b6a87;font-weight:640}
+.kp-inner>header span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.kp-inner :is(header,.kp-heading,footer)>button,.kp-inner>footer>div>button{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;border-radius:13px}
+.kp-heading{padding:2px 0 14px;text-align:center}
+.kp-heading small{color:#365fe7;font-weight:700;font-size:12px}
+.kp-heading h2{font-size:22px;margin:2px 0 0;letter-spacing:-.05em}
+.kp-inner .kp-heading>button,.kp-inner>footer>div>button{background:#f0f3fa}
+.kit-preview .kp-viewport{position:relative;inset:auto;height:auto;flex:1;min-height:0;border:1px solid var(--hk-line);border-radius:18px;container-type:inline-size}
+.kit-preview .hk-content{padding:18px 15px 24px}
+.kp-inner>p{font-size:14px;line-height:1.45;margin:13px 0 4px;word-break:keep-all}
+.kp-inner>footer>small{display:block;color:#65718a;font-size:12px;margin-bottom:12px;line-height:1.4}
+.kp-inner>footer>div>button{flex:1;min-height:46px;font-weight:690;gap:7px}
+.kp-inner>footer>div>button.kp-apply{color:white;background:#2854ed}
+@media(max-height:580px){.kp-inner{padding:5px 10px 9px}.kp-heading{padding:0 0 5px}.kp-heading h2{font-size:16px}.kp-inner>p{display:none}.kp-inner>footer>small{margin:5px 0}.kp-inner>header{display:none}}

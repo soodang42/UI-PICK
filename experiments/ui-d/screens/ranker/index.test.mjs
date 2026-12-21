@@ -12,7 +12,7 @@ const {suggest}=await import('data:text/javascript;base64,'+Buffer.from(bundle.o
 
 test('모바일 도감과 계수만 화면에 포함',()=>{
  const inputs=Object.keys(bundle.metafile.inputs).map(x=>x.split('/').at(-1)).sort()
- assert.deepEqual(inputs,['features.ts','index.ts','model.ts'])
+ assert.deepEqual(inputs,['features.ts','index.ts','interaction.ts','model.ts'])
  const source=readFileSync(new URL('../../../../data/ui-catalog.json',import.meta.url),'utf8')
  const items=JSON.parse(source).items
  assert.equal(new Set(entries.map(i=>i.id)).size,entries.length)

@@ -1,8 +1,15 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {ArrowUp,Check,Copy,Download,FileCode2,LockKeyhole,LockKeyholeOpen,MessageCircle,Undo2,X} from 'lucide-react'
+import {KitControls} from './KitControls'
+import {widgetCommand} from './widget'
+import {editBlocks} from './assembly'
 import {where} from './Accessory'
 import {selectedOption,choices,brief,interpret,type Look} from './styling'
 import './edit-panel.css'
+import './home-actions.css'
+import {exportStudio} from './portable'
+import {suggest} from './ranker'
+import {KitLab} from './KitLab'
 const hints:Look={
  film:'기종 비교에서 표를 바꾸면 고른 카메라와 금액이 유지돼요.',
  stage:'신청 상세에서 일정 조정을 열어 보세요. 확정하기 전까지 시간을 바꿀 수 있어요.',
@@ -18,6 +25,7 @@ interface Props{
 export function EditPanel({reveal,app,v,os,look,locked,input,change,lock,undo,canUndo,close}:Props){
  const rows=choices(app.key,v,os),s=app.specs[v]
  const [text,set]=useState(''),[question,send]=useState(''),[status,inform]=useState(''),[copied,copy]=useState(false)
+ const [shareStatus,setShareStatus]=useState('')
  const [opened,announce]=useState<{key:string,text:string}|null>(null)
  function showPart(key:string){
   const error=reveal(key)
@@ -26,7 +34,11 @@ export function EditPanel({reveal,app,v,os,look,locked,input,change,lock,undo,ca
  const doc=useRef<HTMLDialogElement>(null),preview=useRef<HTMLTextAreaElement>(null)
  const message=useRef<HTMLDivElement>(null)
  const content=brief(app,v,os,look,locked,input)
+ const widget=question?widgetCommand(question,look.kitWidget,locked('kit')):undefined
+ const compose=widget??(question?editBlocks(question,look.kit,locked('kit')):undefined)
  const response=question?interpret(question,rows,look,locked):null
+ const recommendation=response&&!compose&&!response.undo&&!response.option&&response.lock===undefined&&!/잠금|잠가|금지|해제|취소|유지|말고|지마|하지\s*마/.test(question)?suggest(question):null
+ function customize(k:string,value:string){send('');inform('');change(k,value)}
  useEffect(()=>{if(question)message.current?.scrollIntoView({block:'nearest'})},[question])
  function ask(e:FormEvent){
   e.preventDefault()
@@ -34,12 +46,13 @@ export function EditPanel({reveal,app,v,os,look,locked,input,change,lock,undo,ca
  }
  function apply(){
   if(!response)return
-  if(response.undo&&canUndo)undo()
+  if(compose?.value!==undefined)change(widget?'kitWidget':'kit',compose.value)
+  else if(response.undo&&canUndo)undo()
   else if(response.row){
    if(response.lock!==undefined)lock(response.row.key,response.lock)
    else if(response.option)change(response.row.key,response.option.id)
   }
-  inform(response.undo?'마지막 변경을 되돌렸어요.':'적용 완료 · '+response.message)
+  inform(response.undo?'마지막 변경을 되돌렸어요.':'적용 완료 · '+(compose?.message??response.message))
   send('')
  }
  function download(){
@@ -53,7 +66,7 @@ export function EditPanel({reveal,app,v,os,look,locked,input,change,lock,undo,ca
   catch{preview.current?.select();copy(document.execCommand('copy'))}
  }
  const tip=hints[app.key]||'홈에서 하단 메뉴를 바꾸거나 MY의 설정에서 알림 방식을 확인해 보세요.'
- const example=rows.some(r=>r.key==='button')?'버튼 크기 조금 줄여줘':'모서리를 살짝 둥글게'
+ const example=rows.some(r=>r.key==='buttonSize')?'버튼 크기 조금 줄여줘':'모서리를 살짝 둥글게'
  return <aside className="ui-edit" aria-label="선택한 디자인 편집">
   <header><span><small>시안 {'ABC'[v]} · {app.title}</small><b>{s.title}</b></span><button aria-label="패널 닫기" onClick={close}><X size={18}/></button></header>
   <main>
@@ -61,14 +74,16 @@ export function EditPanel({reveal,app,v,os,look,locked,input,change,lock,undo,ca
    <form onSubmit={ask} className="edit-prompt">
     <label htmlFor="style-ask"><MessageCircle size={15}/>말로 바꾸기 <em>기기에서 처리</em></label>
     <div><input id="style-ask" value={text} onChange={e=>set(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&e.nativeEvent.isComposing)e.preventDefault()}} placeholder={example} autoComplete="off"/><button type="submit" disabled={!text.trim()} aria-label="변경안 확인"><ArrowUp size={16}/></button></div>
-    <small>아래 요소의 이름이나 번호로 요청해 보세요.</small>
+    <small>“표를 홈에 위젯으로 넣어줘”처럼 요청해 보세요.</small>
    </form>
    <div className="edit-reply" aria-live="polite" ref={message}>
-    {response?<><small>{question}</small><b>{response.undo&&!canUndo?'되돌릴 변경이 없거나 잠겨 있어요.':response.message}</b>
+    {response?<><small>{question}</small><b>{response.undo&&!canUndo?'되돌릴 변경이 없거나 잠겨 있어요.':recommendation?recommendation.action+'에 어울리는 요소를 골라 보세요.':compose?.message??response.message}</b>
      <span><button type="button" onClick={()=>send('')}>닫기</button>
-     {(response.undo?canUndo:response.option||response.lock!==undefined)&&<button type="button" onClick={apply}><Check size={14}/>적용</button>}</span>
+     {(compose?compose.value!==undefined:response.undo?canUndo:response.option||response.lock!==undefined)&&<button type="button" onClick={apply}><Check size={14}/>적용</button>}</span>
     </>:status&&<small>{status}</small>}
    </div>
+   <KitLab app={app} v={v} shape={look.shape} prompt={recommendation?question:''} request={input?.request||''} value={look.kit||''} locked={locked('kit')} onChange={next=>customize('kit',next)}/>
+   <KitControls value={look.kit||''} onChange={next=>customize('kit',next)} change={customize} locked={locked('kit')} lock={on=>{lock('kit',on);send('');inform('')}} look={look}/>
    {rows.map(r=>{
     const now=selectedOption(r,look),held=locked(r.key)
     return <section key={r.key}>
@@ -84,6 +99,10 @@ export function EditPanel({reveal,app,v,os,look,locked,input,change,lock,undo,ca
      {now.pro&&<details><summary>{now.easyName||now.name}</summary><small>{now.use} · {now.pro}. {now.con}.</small></details>}
     </section>
    })}
+   <section className="kit-save">
+    <button type="button" onClick={()=>{try{exportStudio(app,v,os,look,locked);setShareStatus('파일을 열면 지금 고른 시안부터 시작해요.')}catch{setShareStatus('파일을 만들지 못했어요. 최신 스튜디오 파일에서 다시 시도하세요.')}}}><Download size={15}/>편집한 앱 HTML 저장</button>
+    <small role="status">{shareStatus||'앱 모음과 이 시안의 디자인 설정만 담아요. 요청 문장과 체험 기록은 빠져요.'}</small>
+   </section>
   </main>
   <footer>
    <button className="ui-undo" disabled={!canUndo} onClick={()=>{send('');inform('');undo()}}><Undo2 size={15}/>교체 되돌리기</button>

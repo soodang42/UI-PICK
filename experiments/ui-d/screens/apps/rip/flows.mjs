@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict'
+
+export async function verify(host){
+ const qa=name=>host.locator('[data-qa="'+name+'"]')
+ const tap=name=>qa(name).click()
+ assert.equal(await host.locator('.rip-steps li[data-state=done]').count(),1)
+ assert.equal(await host.locator('.rip-steps li[data-state=next]').count(),2)
+ await tap('edit')
+ await host.getByRole('button',{name:'1초 늦추기'}).click()
+ await host.locator('.rip-title input').fill('오후의 피아노')
+ await tap('apply')
+ await tap('start')
+ await tap('pause')
+ await tap('stop')
+ await tap('cancel')
+ await tap('start')
+ await qa('result').waitFor({timeout:15000})
+ assert.equal(await qa('tracks').locator('button').count(),4)
+ assert.match(await qa('tracks').locator('button').nth(1).innerText(),/오후의 피아노.*04:04/s)
+ await tap('next')
+ await tap('start')
+ await tap('stop')
+ await tap('restart')
+ await tap('pause')
+ await host.locator('[data-my-record]').click()
+ await tap('side0')
+ assert.equal(await host.locator('.rip-steps li[data-state=done]').count(),4)
+}

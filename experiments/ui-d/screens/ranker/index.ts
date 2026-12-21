@@ -1,5 +1,6 @@
 import {normalize,requirements,score,vector} from './features'
 import {entries,weights} from './model'
+import {interpretInteraction} from './interaction'
 
 type Suggestion={action:string,items:{id:string,name:string,reason:string}[]}
 
@@ -26,7 +27,7 @@ function intent(t:string){
 
 // Keep these UI-only rules separate from the fitted coefficients and feature extraction.
 const negative=/(?:달력|캘린더|날짜|메뉴|버튼|알림|토스트|목록|상세|선택|이동|전환|실행|확인|탐색|추천|표시|추가|안내|입력|제공).{0,9}(?:필요없|없이|없애|하지마|하지말|하지않|고르지않|바꾸지않|보이지않|빼고|말고|제외|꺼줘|꺼주|끄고|끄기|끄는|끈상태|지워|지우|삭제해|삭제하|제거해|제거하|싫어|생략|금지|원하지않)/
-const styleOnly=/(?:아이콘|글자|색깔|크기|폰트|색상|사이즈).{0,6}(?:만바꿔|키워|줄여|크게|작게|변경|조절)/
+const styleOnly=/(?:아이콘|글자|색깔|크기|폰트|색상|사이즈).{0,6}(?:만바꿔|키워|줄여|크게|작게|변경|조절|작아|축소|확대)/
 const typedDate=/(?:날짜|예약일|일자)(?:와시간|와시각)?[을를은는]?(?:직접입력|키보드로|숫자로)|(?:키보드로|숫자로|직접입력하는)(?:정확한)?(?:날짜|예약일|일자)/
 const aliases:[RegExp,string][]=[
  [/변환(?:의|이)?상태|처리단계|몇단계|어느단계/, '진행상황'],
@@ -37,17 +38,20 @@ const aliases:[RegExp,string][]=[
 ]
 export function suggest(text:string):Suggestion|null{
  const request=normalize(text).replace(/(?:새|다른)?화면(?:으로|을)?(?:이동|전환)(?:은|을|이)?(?:없이|하지않고|하지말고)/g,'')
- if(!request||negative.test(request)||styleOnly.test(request))return null
+ if(!request||negative.test(request)||styleOnly.test(request)||/(?:지말아|보여주지마|필요없|빼줘|빼주|지말아줘|없애줘|원치않|쓰지마)/.test(request))return null
  const t=request+aliases.filter(([pattern])=>pattern.test(request)).map(([,term])=>term).join('')
- const action=intent(t)
+ if(signals.filter(([,direct])=>direct.test(request)).length>1)return null
+ const clue=interpretInteraction(request)
+ if(clue?.conflict)return null
+ const action=clue?.action??intent(t)
  if(!action)return null
- const directDate=action==='날짜 선택'&&typedDate.test(request)
+ const directDate=action==='날짜 선택'&&(typedDate.test(request)||/(?:연월일|생년월일|생일).{0,6}(?:키보드|직접|숫자)/.test(request))
  const needs=requirements(t).filter(key=>key!=='직접 입력'||directDate)
  // The live catalogue has no pre-ranked list. Break equal scores by covered needs, then catalogue order.
  const candidates=entries.filter(c=>c.actions.includes(action)&&(!directDate||c.core.includes('직접 입력'))).map(item=>({
-  item,value:score(vector(needs,item),weights),
+  item,matched:clue?.matches?.(item)??0,value:score(vector(needs,item),weights),
   coverage:needs.filter(key=>item.core.includes(key)||item.support.includes(key)).length
- })).filter(c=>c.value>0).sort((a,b)=>b.value-a.value||b.coverage-a.coverage)
+ })).filter(c=>c.matched>0||c.value>0).sort((a,b)=>b.matched-a.matched||b.value-a.value||b.coverage-a.coverage)
  const items=candidates.slice(0,3).map(({item})=>{
   const matched=needs.filter(n=>item.core.includes(n))
   return {id:item.id,name:item.name,reason:matched.length?item.description:item.pro}

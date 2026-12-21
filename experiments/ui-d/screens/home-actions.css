@@ -1,0 +1,96 @@
+/* Size preferences are per phone. Leave every native style intact in the default state. */
+.phone[data-button-size=compact]{
+ --home-action-height:44px;--home-action-type:14px;--home-action-round:62px
+}
+.phone[data-button-size=large]{
+ --home-action-height:60px;--home-action-type:17px;--home-action-round:82px
+}
+
+/* Only the named home action. A home header sibling distinguishes the footers
+   reused for checkout, cancellation and confirmation on subsequent screens. */
+.phone:is([data-button-size=compact],[data-button-size=large]) :is(
+ [data-id^="sj-basket-"] .bt-head ~ .bt-controls > button.bt-primary,
+ [data-id="sj-basket-02"] .bt-dock > button[aria-label="바구니 보기"],
+ [data-id="sj-book-01"] .bk-gallery > button.bk-major,
+ [data-id="sj-book-03"] .bk-mailfoot > button.bk-major,
+ [data-id="sj-boulder-01"] button.bo-primary[data-qa=start],
+ [data-id^="sj-bouquet-"] .fbr-header ~ .fbr-foot > button.fbr-fill,
+ [data-id^="sj-campus-"] button.ca-primary[data-qa=start],
+ [data-id^="sj-car-"] .crd-header ~ .crd-foot > button.crd-fill,
+ [data-id="sj-car-02"] .crd-dashboard > button.crd-fill[data-qa=start],
+ [data-id^="sj-cardcase-"] .bag-header ~ .bag-foot > button.bag-fill,
+ [data-id^="sj-choir-"] button.chr-main[data-qa=start],
+ [data-id="sj-cinema-01"] .mvr-header ~ .mvr-foot > button.mvr-fill,
+ [data-id^="sj-closet-"] button.co-primary[data-qa=start],
+ [data-id="sj-court-01"] button.ct-main[data-qa=start],
+ [data-id="sj-crew-02"] .cw-home > button.cw-primary,
+ [data-id^="sj-dye-"] button.dy-primary[data-qa=start],
+ [data-id^="sj-ferry-"] button.vxb-main[data-qa=start],
+ [data-id^="sj-garage-"] button.grv-fill[data-qa=start],
+ [data-id^="sj-garden-"] button.ga-primary[data-qa=start],
+ [data-id^="sj-kiosk-"] .kcf-header ~ .kcf-foot > button.kcf-fill,
+ [data-id="sj-laundry-01"] button.lcu-fill[data-qa=start],
+ [data-id="sj-laundry-02"] .lcu-header ~ .lcu-foot > button.lcu-fill,
+ [data-id^="sj-lens-"] button.brd-main[data-qa=start],
+ [data-id^="sj-locker-"] button.ql-cta[data-qa=start],
+ [data-id^="sj-loop-"] button.lpq-main[data-qa=start],
+ [data-id="sj-lost-02"] button.lf-office[data-qa=start],
+ [data-id="sj-mission-01"] .mi-sheet > button.mi-add[data-qa=start],
+ [data-id^="sj-mission-"] button.mi-finish[data-mi=toggle],
+ [data-id="sj-night-02"] .ng-console > button.ng-play,
+ [data-id^="sj-orbit-"] :is(.orb-deck,.orb-journal) > button.orb-primary,
+ [data-id="sj-orbit-02"] button.orb-observe[data-qa=start],
+ [data-id^="sj-paddle-"] button.ky-main[data-qa=start],
+ [data-id^="sj-perks-"] button.pkm-main[data-qa=start],
+ [data-id="sj-perks-02"] .pkm-home > button.pkm-alt,
+ [data-id^="sj-petcam-"] button.pct-main[data-qa=start],
+ [data-id="sj-podcast-02"] button.poe-main[data-qa=start],
+ [data-id^="sj-post-"] button.po-primary[data-qa=start],
+ [data-id^="sj-pour-"] .pw-home > footer > button:is(.pw-main,.pw-alt),
+ [data-id^="sj-rail-"] button.rl-primary[data-qa=start],
+ [data-id^="sj-ramen-"] button.ra-action[data-qa=start],
+ [data-id="sj-resale-01"] .rsl-header ~ .rsl-foot > button.rsl-fill,
+ [data-id^="sj-rip-"] button.rip-primary:is([data-qa=start],[data-qa=pause],[data-qa=next]),
+ [data-id^="sj-sail-"] button.sa-primary[data-qa=start],
+ [data-id^="sj-scanner-"] button.sn-main[data-qa=start],
+ [data-id^="sj-sign-"] button.sq-main[data-qa=start],
+ [data-id^="sj-sky-"] button.skx-main[data-qa=start],
+ [data-id="sj-sortit-02"] .srt-home > button.srt-alt,
+ [data-id="sj-sortit-03"] button.srt-main[data-qa=start],
+ [data-id="sj-split-01"] .xp-home > footer > button.xp-add,
+ [data-id^="sj-split-"] .xp-home > footer > button.xp-action,
+ [data-id^="sj-stadium-"] button.bpg-fill[data-qa=start],
+ [data-id^="sj-stay-"] .stz-header ~ .stz-foot > button.stz-fill,
+ [data-id^="sj-stitch-"] button.stt-main[data-qa=start],
+ [data-id="sj-studio-01"] .stc-cover > button.stc-fill,
+ [data-id="sj-studio-02"] button.stc-fill[data-qa=start],
+ [data-id^="sj-tide-"] button.ti-primary[data-qa=start],
+ [data-id="sj-vinyl-01"] .vn-both > button.vn-main,
+ [data-id="sj-volunteer-03"] button.vl-primary[data-qa=start],
+ [data-id^="sj-walk-"] button.wo-main[data-qa=start]
+){
+ min-height:var(--home-action-height)!important;
+ height:auto;
+ padding-block:7px;
+ font-size:var(--home-action-type)!important
+}
+
+/* Paired actions otherwise stretch to the height of their unchanged neighbour. */
+.phone:is([data-button-size=compact],[data-button-size=large]) :is(
+ [data-id^="sj-basket-"] .bt-head ~ .bt-controls > button.bt-primary,
+ [data-id="sj-split-03"] .xp-home > footer > button.xp-action
+){align-self:center}
+
+/* Preserve circular playback controls and the concentric shutter ring. */
+.phone:is([data-button-size=compact],[data-button-size=large]) :is(
+ [data-id="sj-night-01"] .ng-deck > button.ng-play,
+ [data-id="sj-scanner-01"] .sn-shot > button.sn-shutter[data-qa=start]
+){
+ width:var(--home-action-round);height:var(--home-action-round)
+}
+.phone[data-id="sj-scanner-01"]:is([data-button-size=compact],[data-button-size=large]) .sn-shot > button.sn-shutter[data-qa=start] > i{
+ width:calc(var(--home-action-round) - 12px);height:calc(var(--home-action-round) - 12px)
+}
+.phone[data-id="sj-night-03"]:is([data-button-size=compact],[data-button-size=large]) .ng-topline > button.ng-play{
+ width:var(--home-action-height);height:var(--home-action-height)
+}

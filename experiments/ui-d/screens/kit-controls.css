@@ -1,0 +1,26 @@
+.iv-features{margin-top:14px;padding:6px 14px 10px;background:#f4f7fc;border-radius:15px}
+.iv-dialog .iv-features>button{width:100%;justify-content:space-between;font-size:13px}
+.iv-features>button span{color:#54657e;display:inline-flex;gap:4px;align-items:center;font-size:12px}
+.iv-features>button[aria-expanded=true] svg{transform:rotate(180deg)}
+.iv-features>div{display:flex;gap:6px;flex-wrap:wrap}
+.iv-dialog .iv-features>div>button{min-height:33px;font-size:12px;padding:2px 10px;background:white;border-radius:10px;color:#475775;border:1px solid #dce2ef;gap:4px}
+.iv-dialog .iv-features>div>button[aria-pressed=true]{color:#204dda;background:#e7edff;border-color:#bfcdfb}
+.iv-features .kr-picks{margin:4px auto;font-size:13px;color:var(--iv-ink)}
+.iv-features .kr-picks summary{cursor:pointer;padding:6px 0;color:#3655cd;font-weight:650}
+.iv-features .kr-picks button{display:inline-flex;flex:1;vertical-align:top;color:#172346;text-align:left;font-size:12px;border-radius:10px;width:100%;padding:9px;justify-content:flex-start}
+.iv-features .kr-picks button:hover,.iv-features .kr-picks button[aria-pressed=true]{background:#e2eaff}
+.iv-features .kr-picks button small{font-weight:480;margin:1px 0 0;text-align:left}
+.iv-features .kr-picks button svg{flex-shrink:0}
+.iv-features small{display:block;font-size:12px;margin-top:10px;color:#576783}
+.studio .ui-edit .kit-edit{margin-top:16px;background:#f6f8fc;border:1px solid #e4eaf3;padding:5px 11px 11px;border-radius:14px}
+.studio .ui-edit .kit-item{padding:3px 0 3px 7px;border-bottom:1px solid #e2e8f2}
+.studio .ui-edit .kit-start{display:block;margin-top:9px;font-size:12px;color:#354660;font-weight:620}
+.studio .ui-edit .kit-item[draggable=true]{cursor:grab}
+.studio .ui-edit .kit-item span{flex:1;font-size:13px;font-weight:650}
+.studio .ui-edit .kit-item button{height:32px;width:31px;padding:0;justify-content:center;background:transparent}
+.studio .ui-edit .kit-item button:not(:disabled):hover{background:#e2eaff}
+.studio .ui-edit .kit-item button:disabled{opacity:.28}
+.studio .ui-edit .kit-edit select{margin-top:6px;min-width:0;font-size:12px;min-height:37px;padding:7px}
+.studio .ui-edit .kit-edit>select{color:#284ecb;font-weight:680}
+.studio .ui-edit .kit-arrange{display:grid;grid-template-columns:2fr 3fr;gap:5px}
+.studio .ui-edit .kit-edit small{display:block;font-size:11px;margin-top:8px}

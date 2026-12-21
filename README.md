@@ -1,5 +1,9 @@
 # UI PICK
 
+**[UI PICK 앱 스튜디오 실행 파일](experiments/ui-d/screens/preview.html)** · [팀 체험 방법](experiments/ui-d/README.md) · [추천 성능과 한계](experiments/ui-d/screens/ranker/README.md)
+
+실행 파일에서 **Download raw file**을 눌러 저장하고 Chrome으로 여세요. 설치나 API 키 없이 앱 63개의 홈 189안을 비교하고 원하는 UI를 먼저 눌러 본 뒤 적용할 수 있어요. 편집한 설정은 HTML 한 파일로 저장할 수 있습니다.
+
 **[소리손·밤결 홈 시안 18장 직접 눌러보기](demo/UI-PICK-Homes.html)** · GitHub에서 **Download raw file**로 저장한 뒤 크롬에서 열어 보세요. 오르골과 야간 빵차 앱의 첫 홈을 각각 9장씩 볼 수 있어요. **자동 보정 후 보기**로 원화와 글자 배치가 어떻게 달라지는지도 비교해 보세요. 이 파일은 무료로 열리며 실제 녹음과 예약은 하지 않아요. [세 번의 시험과 한계](training/folio_results.md)
 
 **[이전 시안 · 향결과 산결 보기](demo/UI-PICK-18.html)** · GitHub에서 **Download raw file**로 저장한 다음 크롬에서 열어 보세요. 조향 노트 ‘향결’과 산행 준비 ‘산결’의 홈을 로그인과 추가 생성 비용 없이 확대하거나 흑백으로 배치를 비교할 수 있어요. 각 앱을 만들 때 사용한 문장은 **입력한 요청**에서 확인할 수 있어요.

@@ -2,13 +2,15 @@ import {useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {ArrowLeft,ArrowRight,Check,ChevronRight,Columns3,Monitor,PenLine,Search,SlidersHorizontal,X} from 'lucide-react'
 import {matchHomes,needsTopic,searchApps,type CatalogApp,type Home} from './recommend'
+import {inferBlocks} from './assembly'
+import {RequestBlocks} from './KitControls'
 import {Planner} from './optional-plan'
 import './interview.css'
 
 type InterviewProps={
  apps:any[]
  previews:Record<string,string>
- onSelect:(key:string,v:number,request:string,reason:string,notes?:string[])=>void
+ onSelect:(key:string,v:number,request:string,reason:string,notes?:string[],kit?:string)=>void
  onClose:()=>void
 }
 type Step='plan'|'write'|'choose'|'priority'|'answers'
@@ -16,7 +18,10 @@ const ideas=[
  ['캠 스터디','친구들이랑 캠을 켜고 같이 공부하는 앱을 만들고 싶어요.'],
  ['카메라 대여','여행 갈 때 마음에 드는 필름 카메라를 골라 빌릴 수 있으면 좋겠어요.'],
  ['리허설 관리','공연장에서 여러 팀의 리허설 일정을 조정하는 앱이 필요해요.'],
- ['바다 유리','바다에서 주운 유리 조각으로 작품을 만드는 앱을 만들고 싶어요.']
+ ['바다 유리','바다에서 주운 유리 조각으로 작품을 만드는 앱을 만들고 싶어요.'],
+ ['무대 큐','공연 리허설에서 대사 옆에 조명 큐를 찍고 싶어. 홈에 메모와 일정도 넣어줘.'],
+ ['키캡 쇼핑','키보드 배열에 맞는 키캡을 가격순으로 찾고 비교할래. 표와 배송 조회도 추가해줘.'],
+ ['음반 변환','LP 음반을 디지털 파일로 변환하고 곡 구간을 편집할래. 폴더도 있으면 좋겠어.']
 ]
 const code=(v:number)=>'ABC'[v]
 
@@ -37,6 +42,7 @@ export function Interview({apps,previews,onSelect,onClose}:InterviewProps){
  const body=useRef<HTMLDivElement>(null)
  const [step,go]=useState<Step>('write'),[request,write]=useState(''),[key,setKey]=useState('')
  const [selected,choose]=useState<number>(),[filter,filterBy]=useState('')
+ const [kit,assemble]=useState('')
  const [advice,setAdvice]=useState<{notes:string[],terms:string}>()
  const keywords=advice?request+' '+advice.terms:request
  const matches=useMemo(()=>step==='write'||step==='plan'?[]:searchApps(catalog,keywords),[step,catalog,keywords])
@@ -59,6 +65,7 @@ export function Interview({apps,previews,onSelect,onClose}:InterviewProps){
    go(matchHomes(next,keywords).ask?'priority':'answers')
  }
  function adoptPlan(notes:string[],terms:string){
+   assemble(inferBlocks(request+' '+terms).join())
    setAdvice({notes,terms})
    filterBy('');choose(undefined);setKey('')
    go('choose')
@@ -66,6 +73,7 @@ export function Interview({apps,previews,onSelect,onClose}:InterviewProps){
  function submit(){
    setAdvice(undefined)
    if(!request.trim())return
+   assemble(inferBlocks(request).join())
    const possible=searchApps(catalog,request)
    filterBy('');choose(undefined);setKey('')
    if(needsTopic(possible))go('choose')
@@ -82,8 +90,7 @@ export function Interview({apps,previews,onSelect,onClose}:InterviewProps){
    const priority=result.preferred==null?'':'첫 화면의 우선 동작은 ‘'+lead.action+'’입니다. '
    const pick=app.specs[v]
    const reason=v<0?priority+app.title+' 홈 세 안을 비교합니다.':pick.action+' · '+pick.layout
-   if(advice)onSelect(app.key,v,request.trim(),reason,advice.notes)
-   else onSelect(app.key,v,request.trim(),reason)
+   onSelect(app.key,v,request.trim(),reason,advice?.notes,kit)
  }
  const term=filter.replace(/\s/g,'').toLowerCase()
  const shortlist=useMemo(()=>{
@@ -153,6 +160,7 @@ export function Interview({apps,previews,onSelect,onClose}:InterviewProps){
        <p>{draw.preferred!=null?
         '홈에서 ‘'+draw.ranked[0].spec.action+'’ 단계로 바로 이어져요.':
         '같은 기능을 서로 다른 방식으로 시작해요. 마음에 드는 안을 골라 직접 눌러 보세요.'}</p>
+       <RequestBlocks query={request} value={kit} onChange={assemble}/>
        <div className="iv-cards">
        {draw.ranked.map(({spec,v})=>
         <button className="iv-card" key={v} data-priority={v===draw.preferred} onClick={()=>send(v)} aria-label={code(v)+'안 '+spec.title+' 열기'}>
@@ -167,7 +175,7 @@ export function Interview({apps,previews,onSelect,onClose}:InterviewProps){
     </div>
     <footer className="iv-bottom">
      {step==='write'?<>
-       {Planner?<button className="ma-pick" disabled={!request.trim()} onClick={()=>go('plan')}>AI로 기획하기</button>:<small>기기에 저장된 디자인만 찾아요.</small>}
+       {Planner?<button className="ma-pick" disabled={!request.trim()} onClick={()=>go('plan')}>AI로 기획하기</button>:<small>이 기기에서 검색하고 조합해요.</small>}
        <button className="iv-main" onClick={submit} disabled={!request.trim()}>예시 찾기<ArrowRight size={17}/></button>
       </>:<>
        <button className="iv-rewrite" onClick={()=>{setAdvice(undefined);go('write')}}><PenLine size={15}/>문장 수정</button>
