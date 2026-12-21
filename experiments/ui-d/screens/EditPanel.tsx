@@ -37,7 +37,7 @@ export function EditPanel({reveal,app,v,os,look,locked,input,change,lock,undo,ca
  const widget=question?widgetCommand(question,look.kitWidget,locked('kit')):undefined
  const compose=widget??(question?editBlocks(question,look.kit,locked('kit')):undefined)
  const response=question?interpret(question,rows,look,locked):null
- const recommendation=response&&!compose&&!response.undo&&!response.option&&response.lock===undefined&&!/잠금|잠가|금지|해제|취소|유지|말고|지마|하지\s*마/.test(question)?suggest(question):null
+ const recommendation=response&&!compose&&!response.undo&&!response.option&&response.lock===undefined&&!(response.row&&locked(response.row.key))&&!/잠금|잠가|금지|말고|지마|하지\s*마/.test(question)?suggest(question):null
  function customize(k:string,value:string){send('');inform('');change(k,value)}
  useEffect(()=>{if(question)message.current?.scrollIntoView({block:'nearest'})},[question])
  function ask(e:FormEvent){
@@ -82,7 +82,7 @@ export function EditPanel({reveal,app,v,os,look,locked,input,change,lock,undo,ca
      {(compose?compose.value!==undefined:response.undo?canUndo:response.option||response.lock!==undefined)&&<button type="button" onClick={apply}><Check size={14}/>적용</button>}</span>
     </>:status&&<small>{status}</small>}
    </div>
-   <KitLab app={app} v={v} shape={look.shape} prompt={recommendation?question:''} request={input?.request||''} value={look.kit||''} locked={locked('kit')} onChange={next=>customize('kit',next)}/>
+   <KitLab app={app} v={v} shape={look.shape} prompt={recommendation?question:question?null:''} request={input?.request||''} value={look.kit||''} locked={locked('kit')} onChange={next=>customize('kit',next)}/>
    <KitControls value={look.kit||''} onChange={next=>customize('kit',next)} change={customize} locked={locked('kit')} lock={on=>{lock('kit',on);send('');inform('')}} look={look}/>
    {rows.map(r=>{
     const now=selectedOption(r,look),held=locked(r.key)

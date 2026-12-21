@@ -67,7 +67,7 @@ export function interpret(text:string,rows:Choice[],look:Look,locked:(k:string)=
   const lock=!/풀어|해제/.test(q)
   return {row,lock,message:title+(lock?' 잠금을 켜요.':' 잠금을 풀어요.')}
  }
- if(locked(key))return {message:title+'에 잠금이 걸려 있어요. 자물쇠를 눌러 먼저 풀어 주세요.'}
+ if(locked(key))return {row,message:title+'에 잠금이 걸려 있어요. 자물쇠를 눌러 먼저 풀어 주세요.'}
  const chosen=selectedOption(row,look)
  const ordinals=[...q.matchAll(/([+-]?\d+(?:\.\d+)?)번/g)]
  const sizes=[...q.matchAll(/([+-]?\d+(?:\.\d+)?)(?:px|픽셀)/gi)]

@@ -8,10 +8,12 @@ import './kit-lab.css'
 
 const tasks=Array.from(new Set(entries.flatMap(s=>s.actions)))
 const examples=['대기 순번과 처리 단계를 보여줘','다음 달 달력에서 예약 날짜를 고르고 싶어요','저장 완료를 잠깐 알림으로 띄워줘']
-export function KitLab({app,v,shape,value,locked,onChange,request,prompt}:{app:any,v:number,shape?:string,prompt:string,value:string,locked:boolean,onChange:(v:string)=>void,request:string}){
+export function KitLab({app,v,shape,value,locked,onChange,request,prompt}:{app:any,v:number,shape?:string,prompt:string|null,value:string,locked:boolean,onChange:(v:string)=>void,request:string}){
  const [open,expand]=useState(false),[source,write]=useState<string>(),[sent,submit]=useState<string>(),[task,view]=useState('')
  useEffect(()=>{
-  if(prompt){write(prompt);submit(prompt);view('');note('');expand(true)}
+  // A rejected request must not leave the previous suggestions on screen.
+  if(prompt===null){write('');submit('');view('');note('');expand(false)}
+  else if(prompt){write(prompt);submit(prompt);view('');note('');expand(true)}
  },[prompt])
 
  const q=sent??request

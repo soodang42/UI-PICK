@@ -10,9 +10,9 @@ import {entries,weights} from './model.ts'
 const bundle=await build({entryPoints:[fileURLToPath(new URL('./index.ts',import.meta.url))],bundle:true,write:false,format:'esm',platform:'browser',metafile:true})
 const {suggest}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
 
-test('모바일 도감과 계수만 화면에 포함',()=>{
+test('모바일 도감과 학습된 값만 포함하고 원본 문장과 평가 자료 제외',()=>{
  const inputs=Object.keys(bundle.metafile.inputs).map(x=>x.split('/').at(-1)).sort()
- assert.deepEqual(inputs,['features.ts','index.ts','interaction.ts','model.ts'])
+ assert.deepEqual(inputs,['features.ts','guard.ts','index.ts','interaction.ts','language-model.ts','model.ts','terms.ts'])
  const source=readFileSync(new URL('../../../../data/ui-catalog.json',import.meta.url),'utf8')
  const items=JSON.parse(source).items
  assert.equal(new Set(entries.map(i=>i.id)).size,entries.length)
