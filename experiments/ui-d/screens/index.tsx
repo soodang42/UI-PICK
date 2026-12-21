@@ -5,7 +5,7 @@ import {Pref,Slot,Families,list} from './parts'
 import {EditPanel} from './EditPanel'
 import {shapeValue,type Look} from './styling'
 import {portableDefaults} from './portable'
-import {unpack,sampleInfo} from './assembly'
+import {unpack} from './assembly'
 import {Interview} from './Interview'
 import {MessageSquareText} from 'lucide-react'
 import {Wifi,Signal,BatteryFull,RotateCcw,ChevronDown,ChevronLeft,ChevronRight,ArrowLeft,Columns3,Maximize2,SlidersHorizontal,Bookmark,X,MousePointer2,LayoutGrid,Link2,Search,Check} from 'lucide-react'
@@ -152,9 +152,8 @@ function App(){
    const updated={...prefs},changes={...history}
    for(const id of (v<0?first.variants:[first.variants[v]])){
     if(locks[id+'kit'])continue
-    const old=prefs[id]?.kit||'', retained=unpack(old)
-    const additions=unpack(kit).filter(k=>!sampleInfo(k)||!retained.some(other=>sampleInfo(other)?.actions[0]===sampleInfo(k)?.actions[0]))
-    const value=unpack(old+','+additions.join()).join()
+    const old=prefs[id]?.kit||''
+    const value=unpack(old+','+kit).join()
     if(value===old)continue
     updated[id]={...prefs[id],kit:value}
     changes[id]=[...(history[id]||[]).slice(-29),{key:'kit',prev:old}]

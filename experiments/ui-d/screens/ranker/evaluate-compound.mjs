@@ -7,14 +7,23 @@ import {parseArgs} from 'node:util'
 import {build} from 'esbuild'
 import {entries} from './model.ts'
 
-const {values:flags}=parseArgs({options:{'baseline-only':{type:'boolean'},details:{type:'boolean'},final:{type:'boolean'},unseen:{type:'boolean'},holdout:{type:'boolean'},external:{type:'boolean'}}})
-assert.ok([flags.final,flags.unseen,flags.holdout,flags.external].filter(Boolean).length<=1)
-const raw=readFileSync(new URL(flags.external?'./compound-external.json':flags.holdout?'./compound-holdout.json':flags.unseen?'./compound-unseen.json':flags.final?'./compound-final.json':'./compound-blind.json',import.meta.url),'utf8').replaceAll('\r\n','\n')
-assert.equal(createHash('sha256').update(raw).digest('hex'),flags.external?'ecf0520510a003f68913ffa24c3b915a53d29eb8c85dbd8f49e5d2ce927a33f3':flags.holdout?'74509735d6f8b314cfd4b67df95c1dbffc5536a5ed24c174e1bc3c161446200e':flags.unseen?'f802b5c06beb5dcc2485bca16ace8bcb9c65081e58fdb7e844f4cc21e5ec1a24':flags.final?'d2f796b5b777fd451b2ca125444c8cfcf84714ef4e5c7bc351fc650f62049f20':'e4f5362549e180469e2cda3066b997e3a17038f35b6b237b35567eca06901918')
-const categories=flags.external?[['two',40,2],['three',20,3],['four',10,4],['same-action',10,2]]:flags.holdout?[['two',32,2],['three',16,3],['four',8,4],['same-action',8,2]]:flags.unseen?[['two',24,2],['three',12,3],['four',6,4],['same-action',6,2]]:flags.final?[['two',20,2],['three',12,3],['four',4,4],['same-action',4,2]]:[
- ['two',24,2],['three',10,3],['four',4,4],['same-action',6,2],
- ['single',8,1],['mixed',6,1],['negative',6,0]
-]
+const suite={
+ default:['blind','e4f5362549e180469e2cda3066b997e3a17038f35b6b237b35567eca06901918',[24,10,4,6,8,6,6]],
+ final:['final','d2f796b5b777fd451b2ca125444c8cfcf84714ef4e5c7bc351fc650f62049f20',[20,12,4,4]],
+ unseen:['unseen','f802b5c06beb5dcc2485bca16ace8bcb9c65081e58fdb7e844f4cc21e5ec1a24',[24,12,6,6]],
+ holdout:['holdout','74509735d6f8b314cfd4b67df95c1dbffc5536a5ed24c174e1bc3c161446200e',[32,16,8,8]],
+ external:['external','ecf0520510a003f68913ffa24c3b915a53d29eb8c85dbd8f49e5d2ce927a33f3',[40,20,10,10]]
+}
+const names=Object.keys(suite).slice(1)
+const options=[...names,'baseline-only','details','json']
+const {values:flags}=parseArgs({options:Object.fromEntries(options.map(k=>[k,{type:'boolean'}]))})
+const selected=names.filter(n=>flags[n])
+assert.ok(selected.length<=1)
+const [file,digest,sizes]=suite[selected[0]||'default']
+const raw=readFileSync(new URL('./compound-'+file+'.json',import.meta.url),'utf8').replaceAll('\r\n','\n')
+assert.equal(createHash('sha256').update(raw).digest('hex'),digest)
+const types=['two','three','four','same-action','single','mixed','negative']
+const categories=sizes.map((n,i)=>[types[i],n,[2,3,4,2,1,1,0][i]])
 const groups=categories.flatMap(([name,size,arity])=>Array(size).fill({name,arity}))
 const rows=JSON.parse(raw)
 assert.equal(rows.length,groups.length)
@@ -72,7 +81,7 @@ function summarize(scores){
 }
 
 function evaluate(label,predict){
- console.log(label)
+ if(!flags.json)console.log(label)
  const scores=rows.map(([query,expected],i)=>{
   const found=predict(query)??[]
   assert.ok(Array.isArray(found),'Expected a list of suggestions')
@@ -86,7 +95,8 @@ function evaluate(label,predict){
  })
  const report={total:summarize(scores),compound:summarize(scores.filter(s=>s.want>1))}
  for(const [name] of categories)report[name]=summarize(scores.filter(s=>s.group===name))
- console.table(report)
+ if(flags.json)console.log(JSON.stringify({file,label,...report}))
+ else console.table(report)
 }
 
 const {suggest}=await load('./index.ts')

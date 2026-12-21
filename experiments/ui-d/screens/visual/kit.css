@@ -1,0 +1,35 @@
+.hk-links button{min-width:0;transition:background-color .18s,transform .18s}
+.hk-links button span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hk-links svg,.hk-options button>svg{flex-shrink:0}
+.hk-bar[data-hk-look=pill] .hk-links button:first-child,.hk-page button.hk-primary,.hk-time .hk-ops button[aria-pressed=true]{color:var(--hk-contrast,var(--ui-on-accent))}
+.hk-bar[data-craft] .hk-links button{letter-spacing:-.035em;gap:5px;font-size:12px}
+.hk-bar[data-craft] .hk-links button:active,.hk-page .hk-options button:active{transform:scale(.97)}
+.hk-bar[data-craft=clean] .hk-links{background:var(--hk-soft);border-radius:var(--hk-r);padding:0 3px}
+.hk-bar[data-craft=clean] .hk-links button{min-height:37px;border:0;border-radius:calc(var(--hk-r) - 2px)}
+.hk-bar[data-craft=clean] .hk-links button:first-child{color:var(--hk-action);background:var(--ui-bg);box-shadow:0 1px 5px #0a173514}
+.hk-bar[data-craft=editorial] .hk-links{gap:0}
+.hk-bar[data-craft=editorial] .hk-links button{min-height:34px;font-weight:660}
+.hk-bar[data-craft=editorial] .hk-links button+button{border-color:var(--hk-line)}
+.hk-bar[data-craft=editorial] .hk-links button svg{stroke-width:1.6}
+.hk-bar[data-craft=bold] .hk-links button{border:1.5px solid var(--ui-ink);border-radius:clamp(2px,var(--hk-r),10px);font-weight:820}
+.hk-bar[data-craft=bold] .hk-links button:first-child{border-color:var(--ui-accent)}
+.hk-bar[data-craft=bold] .hk-links svg{stroke-width:2.4}
+.hk-bar[data-craft=soft] .hk-links button{background:color-mix(in srgb,var(--ui-accent) 6%,var(--ui-bg));border:0;color:var(--hk-action)}
+.hk-bar[data-craft=dark] .hk-links button:not(:first-child){border:1px solid var(--hk-line);background:color-mix(in srgb,var(--ui-ink) 5%,var(--ui-bg))}
+.hk-bar[data-craft=dark] .hk-links button:not(:first-child) svg{color:var(--hk-action)}
+.hk-options button>svg:first-child{height:40px;width:40px;padding:10px;background:color-mix(in srgb,var(--ui-accent) 10%,var(--ui-bg));color:var(--hk-action);border-radius:clamp(6px,var(--ui-radius),13px)}
+.hk-options button>svg:last-child{opacity:.56}
+.hk-options button{padding:13px;gap:12px}
+.hk-options span small{line-height:1.4;margin-top:3px}
+.hk-page[data-craft]>.hk-content>h2{line-height:1.22;text-wrap:balance;letter-spacing:-.05em;margin:12px 0 22px;font-weight:760;font-size:26px}
+.hk-page[data-craft=soft] .hk-options button>svg:first-child{border-radius:50%}
+.hk-page[data-craft=soft] .hk-options button{border:0;box-shadow:0 2px 12px #311b0809}
+.hk-page[data-craft=editorial]>.hk-content>h2{border-bottom:1px solid var(--ui-ink);padding-bottom:16px;font-size:29px}
+.hk-page[data-craft=editorial] .hk-options{gap:0}
+.hk-page[data-craft=editorial] .hk-options button{background:none;border:0;border-bottom:1px solid var(--hk-line);border-radius:0;padding:17px 2px}
+.hk-page[data-craft=editorial] .hk-options button>svg:first-child{background:none;stroke-width:1.55;padding:6px;width:34px}
+.hk-page[data-craft=bold]>.hk-content>h2{font-size:32px;font-weight:850}
+.hk-page[data-craft=bold] .hk-options button{border-width:1.5px;border-color:var(--ui-ink)}
+.hk-page[data-craft=dark] .hk-options button{background:color-mix(in srgb,var(--ui-ink) 6%,var(--ui-bg))}
+.hk-page[data-craft=dark] .hk-options button>svg:first-child{background:color-mix(in srgb,var(--ui-accent) 18%,var(--ui-bg))}
+@media(prefers-reduced-motion:reduce){.hk-links button{transition:none}}

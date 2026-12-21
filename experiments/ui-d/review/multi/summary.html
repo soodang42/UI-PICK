@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI PICK · 추천평가 팀 집계</title>
+<style>
+*{box-sizing:border-box}
+:root{--line:#dce3ef;--brand:#354dd6;--muted:#56657e;font:15px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#18233c;background:#f5f7fb;letter-spacing:-.03em;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+body,h1,h2,p{margin:0}
+[hidden]{display:none!important}
+header,section{background:white;border:1px solid var(--line)}
+header{border-width:0 0 1px}
+nav,main{width:min(800px,92%);margin:auto}
+nav,.head,label,.actions{display:flex;align-items:center;gap:12px}
+nav{height:68px;font:850 21px system-ui;letter-spacing:-.05em}
+nav svg{width:28px;fill:currentColor;color:var(--brand)}
+nav span{font-size:13px;font-weight:600;letter-spacing:-.02em;padding-left:12px;border-left:1px solid var(--line);color:var(--muted)}
+main{padding:40px 0 48px}
+h1{letter-spacing:-.055em;font-size:30px}
+h2{font-size:18px}
+p,small,summary,li{color:var(--muted)}
+section{margin-top:20px;padding:24px;border-radius:20px;box-shadow:0 4px 10px #1f304404}
+.head{justify-content:space-between;flex-wrap:wrap}
+.head span{font-size:14px;color:var(--brand);font-weight:700}
+label{position:relative;padding:13px 14px;cursor:pointer;border:1px dashed #becae0;border-radius:12px;margin:12px 0}
+label:hover,label:focus-within{border-color:var(--brand);background:#f5f7ff}
+label:focus-within,button:focus-visible,summary:focus-visible{outline:3px solid #8296fa;outline-offset:2px}
+input{position:absolute;width:1px;height:1px;opacity:0}
+label b{display:grid;place-items:center;width:32px;height:32px;flex-shrink:0;border-radius:10px;background:#eef1ff;color:var(--brand)}
+label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+label strong{margin-left:auto;flex-shrink:0;font-size:14px;color:var(--brand)}
+.ready{border-style:solid}
+.ready b{background:#e5f6ef;color:#087153}
+.ready span{color:inherit}
+.actions{justify-content:flex-end;margin-top:18px}
+button{cursor:pointer;border:0;border-radius:10px;font:inherit;letter-spacing:inherit;font-weight:700;background:var(--brand);padding:11px 20px;color:white}
+button:hover{filter:brightness(.94)}
+button:disabled{background:#e9edf6;color:#67758d;cursor:default;filter:none}
+#clear{background:white;border:1px solid var(--line);color:var(--muted)}
+#alert{background:#fff2ed;color:#953720;font-size:14px;border-radius:10px;padding:14px;margin:16px 0;white-space:pre-line}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0}
+.metrics div{padding:16px;border-radius:14px;background:#eef1ff;color:#354dd6}
+.metrics div+div{background:#e5f6ef;color:#087153}
+.metrics b{display:block;font-size:30px;line-height:1.3;margin:4px 0;letter-spacing:-.05em}
+.metrics span{font-size:14px}
+#save{font-size:14px;padding:9px 14px}
+details,footer{margin-top:18px;font-size:14px;color:var(--muted)}
+summary{font-weight:700;cursor:pointer}
+li{margin:8px 0}
+footer{border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:540px){section{padding:16px}main{padding-top:24px}label{padding:11px 10px;gap:8px}.metrics{gap:8px}.metrics div{padding:12px}.metrics b{font-size:25px}h1{font-size:25px}button{padding:10px 16px}}
+</style>
+</head>
+<body>
+<header><nav><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="13" height="13" rx="4"/><rect x="18" y="1" width="13" height="13" rx="6.5"/><rect x="1" y="18" width="13" height="13" rx="4"/><path d="m18 24 4 4 8-9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>UI PICK<span>팀 평가 도구</span></nav></header>
+<main>
+<h1>추천평가 합치기</h1>
+<p>세 명이 같은 버전의 추천평가에서 내보낸 JSON을 하나씩 골라 주세요.</p>
+<section>
+<div class="head"><h2>팀원별 평가 파일</h2><span id="count" role="status"></span></div>
+<div id="inputs"></div>
+<div id="alert" role="alert" hidden></div>
+<div class="actions"><button id="clear">초기화</button><button id="run" disabled>팀 결과 보기</button></div>
+</section>
+<section id="result" hidden tabindex="-1">
+<div class="head"><h2>우리 팀 결과</h2><button id="save">집계 JSON 저장</button></div>
+<div class="metrics">
+<div>문장 통과<b id="sentence"></b><span id="sentenceCount"></span></div>
+<div>기능 일치<b id="features"></b><span id="featuresCount"></span></div>
+</div>
+<p id="info"></p><small id="version"></small>
+</section>
+<details open><summary>집계 기준</summary>
+<ul>
+<li><b>문장 통과</b>는 요청한 기능이 각기 다른 추천 그룹의 상위 3개 안에 모두 들어가고, 남는 그룹도 없는 경우입니다.</li>
+<li><b>기능 일치</b>는 전체 기대 기능 중 맞힌 수의 비율입니다. 한 그룹에서 최대 한 개를 인정합니다.</li>
+<li>공백과 일부 문장부호를 제외한 같은 문장은 정답과 추천 순위가 같을 때 한 번만 셉니다. 점수와 합계를 다시 계산해 확인합니다.</li>
+</ul></details>
+<footer>파일은 이 브라우저에서만 읽습니다. 저장한 집계에는 버전과 건수만 들어갑니다. 미감 평가는 미감평가 화면의 ‘팀 집계’에서 합쳐 주세요.</footer>
+</main>
+<script>"use strict";(()=>{function q(e,t){let n=new Map;function s(c,i){for(let u of t[c].items.slice(0,3))if(!(!e.includes(u.key)||i.has(u.key))&&(i.add(u.key),!n.has(u.key)||s(n.get(u.key),i)))return n.set(u.key,c),!0;return!1}for(let c=0;c<t.length;c++)s(c,new Set);let a=new Set(n.values()),l=e.map(c=>{let i=n.get(c);return i===void 0?{key:c,group:null,rank:null}:{key:c,group:i+1,rank:t[i].items.findIndex(u=>u.key===c)+1}}),r=t.flatMap((c,i)=>a.has(i)?[]:[i+1]),y=n.size;return{hits:y,extra:r,matches:l,pass:y===e.length&&r.length===0}}function j(e){let t={sentences:e.length,passed:0,expected:0,matched:0,extraGroups:0,features:{}};for(let n of e){t.passed+=Number(n.pass),t.expected+=n.expected.length,t.matched+=n.hits,t.extraGroups+=n.extra.length;for(let{key:s,name:a}of n.expected){let l=t.features[s]??={name:a,expected:0,matched:0};l.expected++,n.matches.some(r=>r.key===s&&r.group!==null)&&l.matched++}}return t}var A=e=>e.normalize("NFKC").toLowerCase().replace(/[\s,.!?。！？~]+/gu,"");function x(e,t){if(Object.is(e,t))return!0;if(!e||!t||typeof e!="object"||typeof t!="object"||Array.isArray(e)!==Array.isArray(t))return!1;let n=Object.keys(e);return n.length===Object.keys(t).length&&n.every(s=>Object.hasOwn(t,s)&&x(e[s],t[s]))}function d(e,t){if(!e)throw new Error(t)}var f=e=>typeof e=="string"&&e.trim().length>0,z=e=>f(e)&&Number.isFinite(Date.parse(e))&&new Date(e).toISOString()===e,L=e=>e&&f(e.name)&&f(e.key)&&/^(?:ui:)?[a-zA-Z][\w-]*$/.test(e.key)&&!Object.hasOwn(Object.prototype,e.key),w=e=>new Set(e.map(t=>t.key)).size===e.length;function G(e,t){d(e&&f(e.id)&&f(e.query)&&A(e.query)&&z(e.at)&&typeof e.version=="string"&&/^[0-9a-f]{12}$/.test(e.version),t+"기록 형식 오류");let{expected:n,groups:s}=e;d(Array.isArray(n)&&n.length>=2&&n.length<=83&&n.every(r=>L(r)&&r.kind===(r.key.startsWith("ui:")?"ui":"native"))&&w(n),t+"기대 기능이 잘못됐습니다."),d(Array.isArray(s)&&s.every(r=>r&&f(r.text)&&f(r.action)&&Array.isArray(r.items)&&r.items.length>0&&r.items.length<=3&&r.items.every(L)&&w(r.items)),t+"추천 그룹이 잘못됐습니다.");let a=n.map(r=>r.key),l=q(a,s);return d(Object.keys(l).every(r=>x(l[r],e[r])),t+"저장한 점수와 재계산 결과가 다릅니다."),{expected:n,...l,labels:a.sort(),predictions:s.map(r=>r.items.map(y=>y.key))}}function N(e){d(e.length===3,"추천평가 JSON 파일 3개를 순서대로 지정하세요.");let t=new Set,n=new Map,s,a=0;for(let[u,p]of e.entries()){let O=u+1+"번 파일 ";d(p?.format==="ui-pick-field-1"&&p.topK===3&&z(p.at)&&Array.isArray(p.records)&&p.records.length>0,O+"형식이 다르거나 비어 있습니다.");let I=p.records.map((m,M)=>{let k=O+(M+1)+"번째 기록 · ",b=G(m,k);s??=m.version,d(m.version===s,k+"다른 버전이 섞였습니다."),d(!t.has(m.id),k+"같은 기록이 두 번 들어왔습니다."),t.add(m.id);let C=A(m.query),v=n.get(C);return v?(d(x(v.labels,b.labels)&&x(v.predictions,b.predictions),k+v.where+"같은 요청의 정답이나 추천 결과가 다릅니다."),a++):n.set(C,{...b,where:k}),b});d(x(j(I),p.counts),O+"합계가 재계산 결과와 다릅니다.")}let{sentences:l,passed:r,expected:y,matched:c,extraGroups:i}=j([...n.values()]);return{version:s,duplicates:a,sentences:l,passed:r,expected:y,matched:c,extraGroups:i}}var o=e=>document.getElementById(e),h=["A","B","C"].map((e,t)=>{let n=document.createElement("label");n.innerHTML="<b>"+e+'</b><span></span><strong></strong><input type="file" accept=".json,application/json" aria-label="'+e+' 평가 파일">',o("inputs").append(n);let s=n.querySelector("input");return s.addEventListener("change",S),{input:s,label:n,n:t+1}}),g=null;function S(){let e=0;for(let{label:t,input:n,n:s}of h){let a=n.files[0];a&&e++,t.classList.toggle("ready",!!a),t.querySelector("span").textContent=a?.name||s+"번 파일",t.querySelector("strong").textContent=a?"다시 선택":"파일 선택"}o("count").textContent=e+" / 3개",o("run").disabled=e!==3,o("alert").hidden=!0,o("result").hidden=!0,g=null}o("clear").onclick=()=>{for(let{input:e}of h)e.value="";S(),h[0].input.focus()};function E(e,t,n,s){o(e).textContent=(t/n*100).toFixed(1)+"%",o(e+"Count").textContent=t+" / "+n+s}o("run").onclick=async()=>{for(let{input:e}of h)e.disabled=!0;o("run").disabled=o("clear").disabled=!0,o("alert").hidden=o("result").hidden=!0,g=null;try{let e=await Promise.all(h.map(async({input:n,n:s})=>{try{return JSON.parse(await n.files[0].text())}catch{throw new Error(s+"번 파일을 읽지 못했습니다.")}})),t=N(e);g=t,E("sentence",t.passed,t.sentences,"문장"),E("features",t.matched,t.expected,"개"),o("info").textContent="누락 기능 "+(t.expected-t.matched)+"개 · 추가 그룹 "+t.extraGroups+"개 · 중복 제외 "+t.duplicates+"건",o("version").textContent="추천평가 버전 "+t.version,o("result").hidden=!1,o("result").focus()}catch(e){let t=/^[123]번 파일/.test(e.message)?e.message:"파일 형식을 확인해 주세요.",n=t.includes("버전")?"세 명 모두 같은 추천평가 HTML에서 새로 평가한 파일을 골라 주세요.":t.includes("같은 기록")?"한 사람의 파일을 두 번 고르지 않았는지 확인해 주세요.":t.includes("같은 요청")?"표시된 두 기록을 확인하고, 다른 문장으로 평가한 파일을 사용해 주세요.":"추천평가에서 한 문장 이상 평가한 뒤 JSON을 다시 내보내 주세요.";o("alert").textContent=t+`
+`+n,o("alert").hidden=!1}finally{for(let{input:e}of h)e.disabled=!1;o("run").disabled=o("clear").disabled=!1}};o("save").onclick=()=>{if(!g)return;let e=URL.createObjectURL(new Blob([JSON.stringify({format:"ui-pick-field-team-1",topK:3,...g},null,2)],{type:"application/json"})),t=document.createElement("a");t.href=e,t.download="추천팀집계-"+g.version+".json",document.body.append(t),t.click(),t.remove(),setTimeout(()=>URL.revokeObjectURL(e),3e4)};S();})();
+</script>
+</body>
+</html>

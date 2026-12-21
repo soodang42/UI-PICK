@@ -75,3 +75,15 @@ test('앱 목적이 섞여도 앱 기능과 개별 요소를 한 번씩 담을 �
   assert.deepEqual(initialKit(text),expected.filter(id=>!id.startsWith('ui:')),text)
  }
 })
+
+test('도감과 기본 기능 83개에서 서로 다른 이름 두 개를 순서대로 고르는 6,806건',()=>{
+ const known=[...blocks.map(([id,name])=>[id,name]),...entries.map(e=>['ui:'+e.id,e.name])]
+ let tested=0
+ for(const [first,a] of known)for(const [second,b] of known){
+  if(first===second)continue
+  const sentence=a+' 그리고 '+b+' 추가해 주세요'
+  assert.deepEqual(ids(sentence),[first,second],sentence)
+  tested++
+ }
+ assert.equal(tested,6806)
+})

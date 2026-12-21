@@ -87,6 +87,13 @@ test('Chrome offline · keyboard, mobile, skip, correction, selection, compariso
       <Interview apps={window.apps} previews={window.previews}
        onSelect={(...args)=>window.chosen=args} onClose={()=>window.closedByUser=true}/>
     )`},
+  // The functional previews now include controls that reference optional
+  // team widgets and local images. This isolated fixture has no extensions.
+  loader:{'.webp':'dataurl','.png':'dataurl','.svg':'dataurl','.woff2':'dataurl'},
+  plugins:[{name:'isolated-catalogue',setup(b){
+   b.onResolve({filter:/^studio:registry$/},()=>({path:'registry',namespace:'test'}))
+   b.onLoad({filter:/.*/,namespace:'test'},()=>({contents:'export const extra={},extensions=[],widgets={},settings=[],parts=[],entries=[],Part=null,SettingsPart=null'}))
+  }}],
   write:false,outdir:'out',bundle:true,jsx:'automatic',minify:true,define:{'process.env.NODE_ENV':'"production"'}
  })
  const source=ext=>bundle.outputFiles.find(x=>x.path.endsWith(ext)).text

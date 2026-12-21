@@ -2,7 +2,7 @@ import {useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {ArrowLeft,ArrowRight,Check,ChevronRight,Columns3,Monitor,PenLine,Search,SlidersHorizontal,X} from 'lucide-react'
 import {matchHomes,needsTopic,searchApps,type CatalogApp,type Home} from './recommend'
-import {inferBlocks} from './assembly'
+import {initialKit} from './recommendKit'
 import {RequestBlocks} from './KitControls'
 import {Planner} from './optional-plan'
 import './interview.css'
@@ -65,7 +65,7 @@ export function Interview({apps,previews,onSelect,onClose}:InterviewProps){
    go(matchHomes(next,keywords).ask?'priority':'answers')
  }
  function adoptPlan(notes:string[],terms:string){
-   assemble(inferBlocks(request+' '+terms).join())
+   assemble(initialKit(request+' '+terms).join())
    setAdvice({notes,terms})
    filterBy('');choose(undefined);setKey('')
    go('choose')
@@ -73,7 +73,7 @@ export function Interview({apps,previews,onSelect,onClose}:InterviewProps){
  function submit(){
    setAdvice(undefined)
    if(!request.trim())return
-   assemble(inferBlocks(request).join())
+   assemble(initialKit(request).join())
    const possible=searchApps(catalog,request)
    filterBy('');choose(undefined);setKey('')
    if(needsTopic(possible))go('choose')
@@ -160,7 +160,7 @@ export function Interview({apps,previews,onSelect,onClose}:InterviewProps){
        <p>{draw.preferred!=null?
         '홈에서 ‘'+draw.ranked[0].spec.action+'’ 단계로 바로 이어져요.':
         '같은 기능을 서로 다른 방식으로 시작해요. 마음에 드는 안을 골라 직접 눌러 보세요.'}</p>
-       <RequestBlocks query={request} value={kit} onChange={assemble}/>
+       <RequestBlocks app={app} v={draw.ranked[0].v} query={request} value={kit} onChange={assemble}/>
        <div className="iv-cards">
        {draw.ranked.map(({spec,v})=>
         <button className="iv-card" key={v} data-priority={v===draw.preferred} onClick={()=>send(v)} aria-label={code(v)+'안 '+spec.title+' 열기'}>

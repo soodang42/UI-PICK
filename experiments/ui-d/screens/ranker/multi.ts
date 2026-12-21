@@ -73,7 +73,8 @@ function continuation(kind:string,a:string,b:string,ll:string,rr:string){
  if(/합계|총액|요약|금액/.test(ll)&&/^(?:펴면|펼치면|펼쳐|열면|누르면|아래로당기면)/.test(b)&&/항목|상세|내역|세부/.test(rr))return true
  if(/그림|사진|썸네일|표지|이미지/.test(ll)&&/^(?:누르|눌러|탭해|터치해)/.test(b)&&/확대|크게|자세히|원본/.test(rr))return true
  if(/완료|성공|마치|접수됐/.test(ll)&&/내역|다음단계|돌아가기|뒤로가기/.test(b)&&/보기|이동|바로|함께|버튼|열어/.test(rr)&&kind==='join')return true
- if(/받는|받을|보내|공유|친구|상대|대상/.test(ll)&&/미리보|보낼내용|전송될/.test(b)&&!/목록|넘기/.test(b))return true
+ if(/받는|받을|보내|보낼|공유|친구|상대|대상/.test(ll)&&/미리보|미리볼|보낼내용|전송될|갈내용/.test(b)&&!/목록|넘기/.test(b))return true
+ if(/^(?:join|list)$/.test(kind)&&/(?:가격|금액|상품명|별점|할인율|리뷰|후기|찜|하트)$/.test(a)&&/^(?:가격|금액|상품명|별점|할인율|리뷰|후기|찜|하트)(?!버튼|하기|목록|보관함)/.test(b))return true
  if(kind==='if')return !/버튼|단추|메뉴|선택/.test(a)
  if(kind==='also')return /^(?:넣어|보여|띄워|추가해|배치해|추천해|해줘|해주)(?:줘|주세요|요)?$/.test(b)
  if(kind==='list'||kind==='join'){
@@ -103,7 +104,7 @@ function continuation(kind:string,a:string,b:string,ll:string,rr:string){
  return false
 }
 
-function split(raw:string){
+function split(raw:string,independent?:(a:string,b:string)=>boolean){
  const parts:{text:string,kind:string}[]=[]
  let from=0
  function push(to:number,kind:string){
@@ -132,7 +133,8 @@ function split(raw:string){
    /메뉴|달력|검색|고르|특정|골라|목록|선택|사진|옵션|적용|날짜|넘기|단추|버튼|카드|대기|차례|화면|알림|픽커|보여|항목|탭/.test(ll)&&
    /로딩|막대|잠깐|잠시|도는원|빈틀|뼈대|빙글|순번|공지|상단배너|여러메뉴|하단메뉴|동그란버튼|가운데탭|검색창|한줄씩|처리중|달력|퍼센트|단계별|메뉴고정|내비게이션|손잡이|공유|보낼친구/.test(b+(/누르면$/.test(b)?rr:''))&&
    !/여러개|합계|여러조건/.test(a)&&!/^(?:다시|그걸|제자리|적용|한꺼번에)/.test(b)
-  if(!pairCue&&!transition&&!dash&&!separateSearch&&!separateNegative&&!afterNavigation&&kind!=='break'&&!controlResult&&!contrast&&!separateTarget&&score<0)continue
+  const distinct=independent&&score>=-1.9&&score<0&&/^(?:list|and|join|verb)$/.test(kind)&&independent(a,b)
+  if(!distinct&&!pairCue&&!transition&&!dash&&!separateSearch&&!separateNegative&&!afterNavigation&&kind!=='break'&&!controlResult&&!contrast&&!separateTarget&&score<0)continue
   push(start,dash?'break':kind)
   from=end
  }
@@ -142,11 +144,11 @@ function split(raw:string){
 
 export type Enhance=(clauseText:string,base:SuggestionGroup|null)=>SuggestionGroup|null
 
-export function suggestEnhanced(text:string,enhance:Enhance):SuggestionGroup[]{
- return suggestMany(text,enhance)
+export function suggestEnhanced(text:string,enhance:Enhance,independent?:(a:string,b:string)=>boolean):SuggestionGroup[]{
+ return suggestMany(text,enhance,independent)
 }
 
-export function suggestMany(text:string,enhance?:Enhance):SuggestionGroup[]{
+export function suggestMany(text:string,enhance?:Enhance,independent?:(a:string,b:string)=>boolean):SuggestionGroup[]{
  function rank(text:string,context=''){
   const match=resolve(text,context)
   const group=match?{text,...match}:null
@@ -157,7 +159,7 @@ export function suggestMany(text:string,enhance?:Enhance):SuggestionGroup[]{
   // phrase. Don't split '달력에 일정을 표시' or '카드에 제목을 넣어'.
   .replace(/(달력|시간표|토스트|스낵바|내비게이션|드로어|시트|버튼|탭바)에\s+(?=[가-힣 ]{0,12}(?:목록|리스트|검색창|알림창|진행바|플로팅|토스트|스낵바|하단\s*메뉴)(?:은|는|도|을|를|이랑|랑|하나))/g,'$1, ')
  if(!raw||/(차이(?:가|는)?\s*뭐|차이점|어떻게\s*달라)/.test(raw))return []
- const parts=split(raw)
+ const parts=split(raw,independent)
  const groups:SuggestionGroup[]=[]
  const handled=new Set<string>()
  const taken=new Set<string>()

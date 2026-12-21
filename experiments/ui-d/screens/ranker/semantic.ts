@@ -4,6 +4,7 @@ import {entries} from './model'
 import {suggest} from './index'
 import {similar} from './terms'
 import {lexicon} from './expanded-model'
+import {readIntent,independentPair} from './context'
 
 // Behavior constraints supplement the boundary and language models. A location or
 // a topic alone is not evidence that the user wants a component. Require a
@@ -124,12 +125,24 @@ function boost(text:string,base:SuggestionGroup|null){
  if(/필터(?:만|도|를|는)?(?:추가|붙|넣|달|보여|배치|필요|만들|부탁|원해)/.test(q)&&!/버튼|상단탭|필터링/.test(q))return byChoice('pro-filter-sheet',text,base)
  const strong=options.find(([, ...tests])=>tests.every(t=>t.test(q)))
  const parsed=strong?byChoice(strong[0],text,base):base
- return withLearnedOptions(text,q,parsed)
+ return withLearnedOptions(text,q,parsed,!!strong)
 }
 // The additional corpus describes interactions from the user's perspective.
 // A weak similarity to an object in the app should not create a new suggestion.
 const observed=/시트|필터|버튼|단추|화면|탭|메뉴|패널|목록|달력|누르|눌|아래|차례|복구|그자리|돌리|밀어|펼|칸|선택|고르|골라|넘기|넘겨|표시|잠깐|사라|손가락|끌어|알려|기다|입력|한눈|모서리|띄|남았|보이|나란|붙여|줄어|옆에|바닥|떠요|보기|저절로|정렬|떠있|추려|채워|묶어|그대로|빼곡|가로|세로/
-function withLearnedOptions(text:string,q:string,base:SuggestionGroup|null){
+function withLearnedOptions(text:string,q:string,base:SuggestionGroup|null,constrained:boolean){
+ if(q.length<4)return base
+ // A sentence introducing the audience or situation carries no interaction by itself.
+ if(!base&&!observed.test(q)&&/(?:동호회|모임|동아리|회사|우리반|학교|가게|서비스|앱|에서쓸거야|에서쓸거예요|에서쓸거에요|용이야|용이에요|하는중이야|모으고있어|만들려고해|만들고싶어)$/.test(q))return null
+ const model=readIntent(q)
+ const name=base?.items[0].name
+ const named=name&&q.includes(normalize(name))
+ const convincing=model.score>=.75&&model.gap>.29&&model.hits>=(q.length<8?7:4)
+ if(!constrained&&!named&&convincing&&(observed.test(q)||model.score>1)){
+  if(!base||base.action!==model.action&&model.score>=.96&&model.gap>.52){
+   base=byChoice(model.entry.id,text,base)
+  }
+ }
  if(q.length<6||!observed.test(q))return base
  const {values,hits}=similar(q,lexicon,entries.length)
  const scores=entries.map((entry,i)=>({entry,v:hits[i]>=3?values[i]:0})).sort((a,b)=>b.v-a.v)
@@ -143,6 +156,8 @@ function withLearnedOptions(text:string,q:string,base:SuggestionGroup|null){
  // Add close alternatives from the same family for the user to compare.
  const items=base?.items.slice(0,1)??[]
  const choices=scores.filter(({entry,v})=>entry.actions[0]===action&&v>=Math.max(.21,top.v*.6))
+ const contextual=model.order.filter(i=>entries[i].actions[0]===action&&model.values[i]>.34).slice(0,2)
+ for(const i of contextual.reverse())choices.unshift({entry:entries[i],v:model.values[i]})
  for(const {entry} of choices){
   if(items.length===3)break
   if(!items.some(item=>item.id===entry.id))items.push({id:entry.id,name:entry.name,reason:entry.description})
@@ -167,4 +182,4 @@ function byChoice(id:string,text:string,base:SuggestionGroup|null){
  const choices=alternatives?.action===action?alternatives.items.filter(i=>i.id!==item.id):[]
  return {text,action,items:[item,...choices].slice(0,3)}
 }
-export const semanticMany=(text:string)=>suggestEnhanced(text,boost)
+export const semanticMany=(text:string)=>suggestEnhanced(text,boost,independentPair)
