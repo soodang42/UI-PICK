@@ -1,6 +1,8 @@
 import {ArrowRight,Check,ChevronRight,Clock,Crown,Eye,KeyRound,Link2,Link2Off,LogOut,MessageCircle,Pencil,ShieldCheck,UserPlus,Users,UserRound} from 'lucide-react'
 import {Choices,Done,Hero,Line,Next,type PageProps} from './Journeys'
+import {Accessory} from './Accessory'
 import './team-space.css'
+import './plus-members.css'
 type Person={id:number,role:number}
 type Request={id:number,role:number,result?:'승인'|'거절'}
 type Team={people:Person[],owner:number,wait:Person[],requests:Request[],token:number,expiry:number,codeRole:number,closed:boolean}
@@ -76,7 +78,15 @@ export function TeamSpace({v,brand,page,go,back,root,data:d,set,notify,close}:Pa
  }
  case 'teamInvite':
   return <><Hero Icon={UserPlus} label={brand} caption="초대하고 싶은 멤버를 한 명 선택하세요.">누구와 함께할까요?</Hero>
-   {free.length?<div className="j-card">{free.map(id=>faceRow(id,'가상 멤버',()=>set({stmTarget:id}),target===id))}</div>:<p className="j-sub">모든 멤버가 참여 중이거나 응답을 기다려요.</p>}
+   {free.length?<><Accessory slot="profile" label="초대 대상" value={String(target)}
+    items={free.map(id=>({id:String(id),label:aliases[id],detail:'가상 멤버'}))}
+    onSelect={value=>{
+     const id=free.find(n=>String(n)===value)
+     if(id!==undefined)set({stmTarget:id})
+    }}>
+    <div className="j-card">{free.map(id=>faceRow(id,'가상 멤버',()=>set({stmTarget:id}),target===id))}</div>
+   </Accessory>
+   <div className="plus-invite-choice" aria-live="polite"><Face id={target}/><span>선택한 멤버</span><b>{aliases[target]}</b><Check size={16}/></div></>:<p className="j-sub">모든 멤버가 참여 중이거나 응답을 기다려요.</p>}
    {disclaimer}<div className="j-foot">{free.length>0&&<Next go={()=>resetRole()}>권한 고르기</Next>}<Next muted go={()=>go('teamList')}>멤버와 초대 확인</Next></div></>
  case 'teamRole':
   if(!editing&&target===undefined)return <Done Icon={Users} title="더 초대할 사람이 없어요" caption="기존 멤버의 권한은 목록에서 바꿀 수 있어요."><Next go={()=>root('teamList')}>멤버 보기</Next></Done>

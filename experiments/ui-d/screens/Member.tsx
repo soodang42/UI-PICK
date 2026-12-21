@@ -6,7 +6,7 @@ import {type Memory} from './flow-memory'
 import './extensions.css'
 import {PayContext,type Charge,type SceneRequest} from './account'
 import {SettingsPart,settings} from 'studio:registry'
-import {useContext} from 'react'
+import {useContext,useImperativeHandle,type Ref} from 'react'
 import {Pref} from './parts'
 import {useState,useEffect,useLayoutEffect,useRef,type ReactNode,type CSSProperties} from 'react'
 import {UserRound,Settings2,ArrowLeft,ArrowRight,ChevronRight,Check,Bell,ShieldCheck,LifeBuoy,House,LogOut,LogIn,Pencil,Trash2,Flower2,Shell,Sparkles,Cat,Sun,Cherry,CheckCheck,BellRing} from 'lucide-react'
@@ -37,7 +37,8 @@ function Mark({icon:Icon,shape}:{icon:typeof Sun,shape:number}){
 }
 const lum=(c:string)=>{const rgb=c.slice(1).match(/.{2}/g)?.map(x=>Number.parseInt(x,16)/255)??[1,1,1];return rgb.reduce((sum,n,i)=>sum+[.2126,.7152,.0722][i]*(n<=.04045?n/12.92:((n+.055)/1.055)**2.4),0)}
 function legible(a:string,b:string){return (Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05)>4.47}
-export function Member({app,v,trigger,children,request}:{app:any,v:number,trigger:number,children:ReactNode,request?:SceneRequest}){
+export type OpenPart=(key:string)=>string|undefined
+export function Member({app,v,trigger,children,request,partRef}:{partRef?:Ref<OpenPart>,app:any,v:number,trigger:number,children:ReactNode,request?:SceneRequest}){
  const spec=app.specs[v],id=spec.id,storage='uipick.member1.'+id
  const {Icon,brand,line,record,alert,guide,cover,shape}=identity(app.key,v)
  const {selected}=useContext(Pref)
@@ -69,6 +70,24 @@ export function Member({app,v,trigger,children,request}:{app:any,v:number,trigge
    pay(order);select(prev=>({id,n:prev.n+1,live,subject}));banner('');move(t=>keep?[...t,'journey']:['journey'])
  }
  const begin=(id:string,subject='')=>{activeProfile.current=false;open(id,undefined,true,subject,true)}
+ // Jump from the editor only when there is no active form or transaction to discard.
+ useImperativeHandle(partRef,()=>key=>{
+   if(!['home','my','settings','help'].includes(at))return '진행 중인 화면을 먼저 마치거나 뒤로 돌아가 주세요.'
+   if(key==='notice'){
+    if(at!=='settings')move(t=>[...t,'settings'])
+    return
+   }
+   if(key==='sort'){
+    const search=document.querySelector<HTMLButtonElement>('.phone[data-id="'+id+'"] [data-nav-key="search"]')
+    if(at!=='home'||!search?.offsetWidth||search.closest('[inert]'))return '앱 홈에서 검색을 열 수 있어요. 현재 화면에서 뒤로 돌아가 주세요.'
+    search.click()
+    return
+   }
+   const target=({multi:'prefs',list:'help',week:'agenda',profile:'teamSpace'} as Record<string,string>)[key]
+   if(!target||(['week','profile'].includes(key)&&!routes[app.key]?.[target]))return '이 앱에서는 열 수 없는 항목이에요.'
+   begin(target)
+   return
+ })
  const finishFlow=()=>{
    if(activeProfile.current&&scenario.id==='terms'){move(['my']);activeProfile.current=false}else back()
    if(scenario.live)requestAnimationFrame(()=>{

@@ -1,6 +1,7 @@
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
-import {mkdirSync,readdirSync,readFileSync as read,writeFileSync as write,existsSync as has,renameSync as rename} from 'node:fs'
+import {mkdirSync,readdirSync,readFileSync as read,writeFileSync as write,existsSync as has} from 'node:fs'
+import {replaceFile} from './replace-file.mjs'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {catalog} from './catalog.mjs'
 import {resolve} from 'node:path'
@@ -25,12 +26,18 @@ if(external){
  for(const family of families)for(const d of ['iOS','Android'])assert.ok(parts.some(p=>p.family===family&&p.devices.includes(d)),family+' / '+d)
 }
 const hasSettings=external&&has('../parts/extensions/settings/index.tsx')&&has('../parts/extensions/index.json')
-const settings=hasSettings?JSON.parse(read('../parts/extensions/index.json','utf8')).items.filter(x=>x.family==='settings'):[]
+const available=hasSettings?JSON.parse(read('../parts/extensions/index.json','utf8')).items:[]
+const settings=available.filter(x=>x.family==='settings')
+const widgets=['multi','list','profile','week','sort'].filter(k=>hasSettings&&has('../parts/extensions/'+k+'/index.tsx'))
+const extensions=available.filter(x=>widgets.includes(x.family))
+for(const k of widgets)assert.deepEqual(extensions.filter(x=>x.family===k).map(x=>x.id),[1,2,3].map(n=>'sh-'+k+'-0'+n))
 const registry=apps.map((a,i)=>'import * as m'+i+' from "./apps/'+a.key+'/index.tsx"').join('\n')+
  '\nexport const entries=['+apps.map((a,i)=>'{...'+JSON.stringify(a)+',...m'+i+'}').join(',')+'];'+
  apps.map((a,i)=>a.icon?'import {'+a.icon+' as icon'+i+'} from "lucide-react";':'').join('')+
  'export const extra={'+apps.map((a,i)=>a.icon?JSON.stringify(a.key)+':{...entries['+i+'],Icon:icon'+i+'},':'').join('')+'};'+
  'export const parts='+JSON.stringify(parts)+';'+(external?'export {Part} from "../parts/index.tsx";':'export const Part=null;')+
+ widgets.map(k=>'import w_'+k+' from "../parts/extensions/'+k+'/index.tsx";').join('')+
+ 'export const widgets={'+widgets.map(k=>k+':w_'+k).join(',')+'};export const extensions='+JSON.stringify(extensions)+';'+
  'export const settings='+JSON.stringify(settings)+';'+(hasSettings?
  'import "../parts/extensions/extensions.css"; export {default as SettingsPart} from "../parts/extensions/settings/index.tsx";':'export const SettingsPart=null;')
 const assistant=process.argv.includes('--assistant')
@@ -73,11 +80,11 @@ try{
  if(assistant){
   assert.deepEqual(m,JSON.parse(read('manifest.json','utf8')),'앱 목록을 다시 검증하세요.')
   mkdirSync('../../../.local/mobile-ai',{recursive:true})
-  rename(next,'../../../.local/mobile-ai/studio.html')
+  await replaceFile(next,'../../../.local/mobile-ai/studio.html')
   console.log('개인 PC용 분석 포함 · .local/mobile-ai/studio.html')
  }else{
  if(!trial)write('manifest.json',JSON.stringify(m,null,2)+'\n')
- rename(next,trial?'preview.trial.html':'preview.html')
+ await replaceFile(next,trial?'preview.trial.html':'preview.html')
  }
  console.log(m.screens.length+'개 홈, '+Math.round(html.length/1024)+'KB · '+(external?'팀 부품':'기본 요소')+' · '+apps.map(a=>a.key).join(', '))
 }finally{await browser.close()}

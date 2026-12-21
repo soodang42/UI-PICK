@@ -1,8 +1,11 @@
-import {useMemo} from 'react'
+import {useContext,useMemo,useState} from 'react'
+import {Accessory} from './Accessory'
+import {Pref} from './parts'
 import {routes} from './member-routes'
 import {CalendarDays,Check,CheckCircle2,Clock3,ChevronLeft,ChevronRight,Timer,Repeat2,AlarmClock,ChartLine,Trophy,Trash2,Plus,CalendarCheck2,ArrowUpRight,ClipboardCheck} from 'lucide-react'
 import {Line,Choices,Next,Hero,Done,type PageProps} from './Journeys'
 import './tracker.css'
+import './plus-members.css'
 type Task={series?:string,name:string,start:string,end:string,date:number,loop:number,alarm:number,ok:boolean}
 type Log={name:string,date:number,minutes:number}
 const week='일월화수목금토'.split(''),cycles=['반복 안 함','매일','매주','매월'],reminds=['없음','시작할 때','10분 전','30분 전','하루 전']
@@ -98,7 +101,46 @@ const display=(day:number)=>'12월 '+day+'일 '+weekdays(day)+'요일'
 function month(date:number,change:(n:number)=>void,days:Set<number>){
  return <div className="tk-month">{week.map(x=><b key={x}>{x}</b>)}<i/><i/>{Array.from({length:31},(_,i)=><button key={i} aria-pressed={date===i+1} aria-label={i+1+'일'} onClick={()=>change(i+1)}>{i+1}{days.has(i+1)&&<i/>}</button>)}</div>
 }
+// Preserve a full seven-day window at the edges of this December-only calendar.
+const weekStarts=[1,7,14,21,25]
+const weekStart=(n:number)=>Math.max(1,Math.min(25,n-n%7))
+function CalendarChoice({day,todo,choose,look}:{day:number,todo:Task[],choose:(n:number)=>void,look:string}){
+ const [full,expand]=useState(false)
+ const [windowStart,shift]=useState(()=>weekStart(day))
+ const start=day>=windowStart&&day<windowStart+7?windowStart:weekStart(day)
+ const days=new Set(todo.map(t=>t.date))
+ const items=Array.from({length:7},(_,i)=>{
+  const n=start+i,entries=todo.filter(t=>t.date===n),done=entries.filter(t=>t.ok).length
+  const label=look==='sh-week-01'?n+'일\n'+weekdays(n):n+'일 '+weekdays(n)+'요일'
+  return {id:String(n),label,detail:entries.length?'일정 '+entries.length+'개 · 완료 '+done+'개':'일정 없음'}
+ })
+ function pick(n:number){
+  shift(n>=start&&n<start+7?start:weekStart(n))
+  choose(n)
+  expand(false)
+ }
+ function jump(direction:number){
+  const first=weekStarts[weekStarts.indexOf(start)+direction]
+  if(first===undefined)return
+  shift(first)
+  choose(Math.max(first,Math.min(first+6,day+direction*7)))
+ }
+ const enhanced=look.startsWith('sh-week-')
+ const calendar=month(day,pick,days)
+ return <>
+  {enhanced&&<div className="plus-week-nav">
+   <button aria-label="이전 주" disabled={start===1||full} onClick={()=>jump(-1)}><ChevronLeft size={18}/></button>
+   <button aria-expanded={full} onClick={()=>expand(!full)}><CalendarDays size={17}/>{full?'주간 일정 보기':'월간 달력 보기'}</button>
+   <button aria-label="다음 주" disabled={start===25||full} onClick={()=>jump(1)}><ChevronRight size={18}/></button>
+  </div>}
+  {full?calendar:<Accessory key={look==='sh-week-03'?start+'-'+day:'days'} slot="week" label="주간 일정" items={items} value={String(day)}
+   onSelect={value=>{if(items.some(t=>t.id===value))pick(Number(value))}}>
+   {calendar}
+  </Accessory>}
+ </>
+}
 export function Tracker({page,data:d,brand,v,set,go,back,close,notify,root}:PageProps){
+ const weekLook=useContext(Pref).selected.week||'original'
  const key:string=d.flowApp||'',names=activityNames[key]
  const sample=useMemo(()=>names?seedAgenda(names):schedule,[names])
  const history=useMemo(()=>names?seedActivity(key,sessionTitles[key]||names):logs,[key,names])
@@ -145,7 +187,9 @@ export function Tracker({page,data:d,brand,v,set,go,back,close,notify,root}:Page
  case 'goal':return <>{ring}<Hero label={periods[range]+' 활동 목표'}>{time(goal)}</Hero><input aria-label="목표 시간" type="range" min="30" max={key==='night'?5040:key==='crew'?3360:720} step="15"  value={goal} onChange={e=>set({goal:+e.target.value})}/><div className="j-foot"><Next go={()=>root(goal<=sum?'milestone':'insights')}>목표 저장</Next></div></>
  case 'milestone':return <Done Icon={Trophy} title="목표를 채웠어요" caption={time(sum)+'을 함께했어요.'}><Next go={action('goal')}>새 목표 세우기</Next><Next muted go={()=>root('insights')}>내 활동 보기</Next></Done>
  case 'emptyRecords':return <Done Icon={ClipboardCheck} title="첫 기록을 남겨보세요" caption="활동을 하나씩 남기면 나의 패턴을 볼 수 있어요."><Next go={()=>{set({logs:[]});startLog()}}>첫 기록 추가</Next></Done>
- case 'agenda':return <><div className="j-row"><h1>12월{routes[key]?.agenda&&<small className="tk-context">{routes[key].agenda}</small>}</h1><button onClick={()=>{set({day:21});go('dayList')}}>오늘 <ArrowUpRight size={17}/></button></div>{month(day,n=>set({day:n}),new Set(todo.map(t=>t.date)))}{dates}{taskList}<Next go={fresh}>일정 추가</Next></>
+ case 'agenda':return <><div className="j-row"><h1>12월{routes[key]?.agenda&&<small className="tk-context">{routes[key].agenda}</small>}</h1><button onClick={()=>{set({day:21});go('dayList')}}>오늘 <ArrowUpRight size={17}/></button></div>
+    <CalendarChoice key={weekLook} look={weekLook} day={day} todo={todo} choose={n=>set({day:n})}/>
+    {dates}{taskList}<Next go={fresh}>일정 추가</Next></>
  case 'dayList':return <>{dates}<Hero Icon={CalendarCheck2} label="오늘의 진행">{displayed.filter(t=>t.ok).length} / {displayed.length} 완료</Hero>{taskList}<div className="j-foot"><Next go={fresh}>일정 추가</Next><Next muted go={()=>root('agenda')}>월간 달력</Next></div></>
  case 'taskNew':case 'taskEdit':return <><Hero label={display(draft.date)}>{page==='taskNew'?'무엇을 할까요?':'일정 바꾸기'}</Hero><label className="j-field">일정 이름<input placeholder="제목을 적어 주세요" value={draft.name} onChange={e=>patch({name:e.target.value})}/></label><div className="j-card"><Line Icon={Clock3} label="시간" value={draft.start+' – '+draft.end} go={()=>{patch({});go('taskTime')}}/><Line Icon={Repeat2} label="반복" value={cycles[draft.loop]} go={()=>{patch({});go('repeat')}}/><Line Icon={AlarmClock} label="알림" value={reminds[draft.alarm]} go={()=>{patch({});go('taskAlarm')}}/></div><div className="j-foot"><Next disabled={!draft.name.trim()} go={()=>task.loop&&page==='taskEdit'?(set({idx:index}),go('repeatScope')):saveTask()}>저장하기</Next></div></>
  case 'taskTime':return <><Hero Icon={Clock3}>시간 선택</Hero>{(['start','end'] as const).map((key,i)=><label className="j-field" key={key}>{i?'종료':'시작'}<input type="time" value={draft[key]} onChange={e=>patch({[key]:e.target.value})}/></label>)}{draft.end<=draft.start&&<p className="j-red">종료 시간을 시작보다 늦게 잡아주세요.</p>}<Next disabled={!draft.start||draft.end<=draft.start} go={back}>선택 완료</Next></>

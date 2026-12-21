@@ -19,7 +19,8 @@ const distance=[0,17,47,72,115,153]
 const dates=['12.21 월','12.22 화','12.23 수','12.24 목','12.25 금']
 const clocks=[428,507,594,689,773,934,1026,1156]
 const seats=Array.from({length:32},(_,i)=>String(Math.floor(i/4)+1)+'ABCD'[i%4])
-const stationXY=[[88,52],[95,108],[134,176],[153,246],[236,299],[289,373]]
+// A 69-unit gap in this 422-unit map keeps adjacent 44px targets apart at the minimum height.
+const stationXY=[[88,39],[95,108],[134,177],[153,246],[236,315],[289,384]]
 const time=(n:number)=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
 type Page='home'|'route'|'list'|'seats'|'review'|'tickets'
 type Trip={start:number,end:number,day:number,train:number,seat:string}
@@ -73,7 +74,7 @@ function Network({trip,choose}:{trip:Trip,choose:(i:number)=>void}){
    <polyline points={stationXY.join(' ')} stroke="#859B9B" strokeWidth="4" fill="none"/>
    <polyline points={chosen.join(' ')} stroke="#047968" strokeWidth="6" strokeLinejoin="round" fill="none"/>
    {[[249,56],[277,106],[182,283],[104,308],[214,158],[242,196],[119,360]].map(([x,y],i)=><g key={i} fill="#6A9463" transform={'translate('+x+' '+y+')'}><path d="M-9 4L-3-6L2 4ZM0 4L6-9L12 4Z"/></g>)}
-  </svg>{stationXY.map(([x,y],i)=><button key={i} className={'rl-station'+(x>180?' rl-west':'')} style={{left:x/3.6+'%',top:y/4.22+'%'}} aria-label={stations[i]+'역'} aria-pressed={trip.start===i||trip.end===i} onClick={()=>choose(i)}>
+  </svg>{stationXY.map(([x,y],i)=><button key={i} className={'rl-station'+(x>180?' rl-west':'')} style={{left:x/3.6+'%',top:y/4.22+'%'}} aria-label={stations[i]+'역'} aria-pressed={trip.start===i||trip.end===i} aria-description={trip.start===i?'출발역':trip.end===i?'도착역':undefined} onClick={()=>choose(i)}>
    <i/><b>{trip.start===i?'출발 · ':trip.end===i?'도착 · ':''}{stations[i]}</b>
   </button>)}</div>
 }

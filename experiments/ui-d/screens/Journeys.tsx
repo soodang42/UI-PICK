@@ -1,4 +1,5 @@
-import {useState,useRef,useLayoutEffect,type ReactNode,type CSSProperties} from 'react'
+import {Pref} from './parts'
+import {useContext,useState,useRef,useLayoutEffect,type ReactNode,type CSSProperties} from 'react'
 import {ArrowLeft,ArrowRight,Check,CheckCircle2,ChevronRight,X,type LucideIcon} from 'lucide-react'
 import {remember,startFlow,type Memory} from './flow-memory'
 import {groups,stages} from './stories'
@@ -73,9 +74,11 @@ export function Journey({start,v,app,close,charge,name,avatar,save,memory,subjec
   return()=>{if(appRoot)appRoot.inert=false;clearTimeout(timer.current)}
  },[])
  const {brand,Icon}=identity(app,v)
+ const week=useContext(Pref).selected.week
+ const heading=page==='agenda'&&week?.startsWith('sh-week-')?'일정 달력':meta.label
  const Component=({assistant:AssistantDemo,forms:Applications,team:TeamSpace,wallet:Wallet,setup:Onboard,delivery:Delivery,moments:Moments,calls:Calls,security:Personal,personal:Personal,places:Places,reader:Reader,records:Tracker,tasks:Tracker,feedback:Passes,plan:Commerce,bill:Commerce,people:Conversations,chat:Conversations,access:AccountFlows,order:Orders,booking:Orders,discover:Discover,social:Discover,media:Tools,notice:Tools,help:AccountFlows,state:AccountFlows} as Record<string,React.ComponentType<PageProps>>)[meta.section]
- return <div ref={top} data-story={page} className={'j-view j-v'+v+' j-'+meta.section} role="region" aria-label={meta.label}>
-  {<header className="j-bar"><button data-qa="back" aria-label="이전 화면" onClick={back}><ArrowLeft size={21}/></button><b>{meta.label}</b>
+ return <div ref={top} data-story={page} className={'j-view j-v'+v+' j-'+meta.section} role="region" aria-label={heading}>
+  {<header className="j-bar"><button data-qa="back" aria-label="이전 화면" onClick={back}><ArrowLeft size={21}/></button><b>{heading}</b>
    <button aria-label="화면 닫기" data-dismiss onClick={close}><X size={20}/></button></header>}
   <div className="j-body" ref={panel} tabIndex={-1}>
    {subject&&page===start&&!['voice','taskNew','talk','review','reviews','ticketCode','compose','support','routeType','placeInfo','directions','callLobby'].includes(page)&&<div className="j-context"><Icon size={15}/>{subject}</div>}

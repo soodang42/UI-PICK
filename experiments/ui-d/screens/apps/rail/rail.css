@@ -58,7 +58,7 @@
 .rl-root.rl-v1 .rl-board .rl-route{margin-top:18px}
 .rl-root .rl-mapmode,.rl-root .rl-selects{display:flex;gap:7px;margin:3px 19px 14px}
 .rl-root .rl-mapmode button,.rl-root .rl-selects button,.rl-root .rl-grid button{min-height:43px;flex:1;font-weight:640;font-size:14px;border:1px solid var(--rl-line);background:var(--rl-surface);border-radius:var(--rl-radius)}
-.rl-root .rl-map{position:relative;flex:1;min-height:0;isolation:isolate;overflow:hidden}
+.rl-root .rl-map{position:relative;flex:1 0 278px;min-height:278px;isolation:isolate;overflow:hidden}
 .rl-root .rl-map svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .rl-root .rl-station{position:absolute;transform:translate(-8px,-50%);min-height:44px;gap:5px;white-space:nowrap}
 .rl-root .rl-station.rl-west{transform:translate(calc(-100% + 8px),-50%);flex-direction:row-reverse}
@@ -67,6 +67,28 @@
 .rl-root .rl-station[aria-pressed=true] b{background:#183F37;color:white}
 .rl-root .rl-station[aria-pressed=true] i{background:#FBD671;outline:3px solid #fff}
 .rl-root .rl-foot .rl-day{padding:6px 1px 16px}
+.rl-root .rl-body:has(.rl-map){overflow-y:auto;scrollbar-width:none}
+.rl-root .rl-mapmode button,.rl-root .rl-map+.rl-foot .rl-day{min-height:44px}
+.rl-root .rl-station:focus-visible{outline:2px solid var(--rl-ink);outline-offset:1px;border-radius:12px}
+@container (max-height:560px){
+ .rl-root.rl-v2 .rl-top{min-height:48px}
+ .rl-root .rl-mapmode{margin:0 17px 9px}
+ .rl-root .rl-map+.rl-foot{padding:8px 17px 9px}
+ .rl-root .rl-map+.rl-foot .rl-primary{min-height:48px}
+ .rl-root .rl-map+.rl-foot .rl-hint{margin-top:5px}
+}
+@container (max-height:520px){
+ .rl-root .rl-map+.rl-foot{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5px 10px}
+ .rl-root .rl-map+.rl-foot .rl-day{display:grid;grid-template-columns:17px auto 14px;align-content:center;padding:0;gap:1px 7px;font-size:14px}
+ .rl-root .rl-map+.rl-foot .rl-day span{grid-column:1/-1;margin:0;font-size:13px;color:var(--rl-muted)}
+ .rl-root .rl-map+.rl-foot .rl-hint{grid-column:1/-1;font-size:12px;margin:0}
+}
+@container (max-height:475px){
+ .rl-root.rl-v2 .rl-top{min-height:44px}
+ .rl-root .rl-mapmode{margin:0 14px 5px}
+ .rl-root .rl-map+.rl-foot{padding:4px 14px 2px;gap:2px 8px}
+ .rl-root .rl-map+.rl-foot .rl-primary{min-height:44px}
+}
 .rl-root .rl-selects{margin:20px 0 14px}
 .rl-root .rl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 .rl-root .rl-grid button{min-height:59px}

@@ -89,6 +89,91 @@ function evidence(terms:string,query:string){
  return hit.filter((term,i)=>!hit.slice(0,i).some(other=>other.includes(term)))
 }
 
+// Short everyday expressions require two independent cues close together.
+// A paired hint can rank a suggestion but cannot select an app on its own.
+// All patterns below are fixed, without flags. Never compile a user expression.
+function near(noun:RegExp,action:RegExp){
+ const n='(?:'+noun.source+')',v='(?:'+action.source+')'
+ return new RegExp(n+'.{0,24}'+v+'|'+v+'.{0,24}'+n)
+}
+const speech:Partial<Record<string,RegExp>>={
+ film:near(/필름|필카|카메라|사진기/,/빌[려리릴]|대여|렌[털탈]|기종비교/),
+ stage:near(/무대|강당|공연장|공연팀|연습실|합주실|공연홀/,/대관|빈시간|리허설|겹[치칠쳐]|시간표|배정|연습시간|중복|스케줄|일정조정/),
+ walk:near(/강아지|강쥐|댕댕이|반려견|멍멍이|개를|데리고/,/한바퀴|산책|공원|몇바퀴|걷[는고기]|걸[을었어]|외출기록/),
+ clay:near(/도예|도자|가마|유약|점토|그릇/,/몇도|굽[는기고]|구웠|소성|배합|시유|섞[어고는]|갈라졌/),
+ campus:near(/공부|자습|스터디|도서관|열공/,/얼굴|화면공유|캠[을켜키]|카메라|화상|마이크/),
+ audio:near(/소리|음성|소음|녹음|오디오/,/채집|모아|모으|잘라|자르|담아|구간|저장|편집|다시듣|따[서놓두뒀]|녹음(?!해서)/),
+ book:near(/소설|에세이|읽은책|문고본|서적|만화책|도서/,/교환|맞바|바꾸|바꿀|바꿔|나눔|주고받/),
+ garden:near(/온실|텃밭|비닐하우스|화분|재배실|작물/,/온도|습도|고온|수분|더워|더운|뜨거워|습해|습한|건조|센서|물주/),
+ route:near(/길찾|경로|갈수있|지나갈|돌아가|가는길/,/경사|계단|유모차|휠체어|문턱|승강기|엘리베이터/),
+ dye:near(/원단|면직물|손수건|직물|천조각|스카프|비단|쪽물|염료|광목/,/물들[여이일인었]|염색|발색|매염|색입히|색을입|색감비교/),
+ press:near(/종이|엽서|판화|잉크|리소|인쇄|활자/,/조판|활자|잉크|문구|용지|인쇄|글자|활판|찍어내/),
+ orbit:near(/망원경|밤하늘|별자리|은하수|달이|행성|천체/,/관찰|관측|어디|위치|언제|몇시|찾기|뜰까|뜨는|뜬다/),
+ basket:near(/마트|생필품|장바구니|식료품|식재료|시장볼|장을보/,/살것|사야|사올|사러|구매|같이사|뭘살|담[은고아]|분담|목록/),
+ sail:near(/요트|배를|선박|바닷길|돛단배|보트/,/항구|항로|출항|입항|항해|방위|정박|뱃길/),
+ tide:near(/유리|시글라스|비치코밍/,/해변|파도|백사장|바닷가|해안|모래사장|바다에서|색별/),
+ night:near(/잠들|숙면|잠자|자기전|잘때|잠이/,/음량|소리|빗소리|바람소리|파도|타이머|자동종료|꺼지/),
+ closet:near(/옷을|상의|하의|스커트|티셔츠|바지|옷장|아우터/,/뭐입|어울리|걸칠|코디|매치|조합|입을|어떻게입|룩을/),
+ boulder:near(/암장|암벽|홀드|인공벽|클라이밍|볼더링/,/잡고|오르|올라|시도|완등|성공|루트|난이도|도전/),
+ rail:near(/열차|기차|ktx|srt|무궁화호|새마을호|고속철/,/예매|표를|승차권|좌석|출발|창가|자리|시간표|시간대|막차|첫차/),
+ split:near(/회비|경비|지출|식비|숙박비|밥값|돈을|금액|냈고|결제한|비용|얼마씩/,/나[누눌눠]|각자|분담|정산|더치|엔빵|보내야|누구한테|누가냈/),
+ post:near(/편지|엽서|메시지|쓴글|쓴말|타임캡슐/,/내년|년후|년뒤|미래|생일|기념일|나중에|예약발송|봉[해인]|열어볼/),
+ ramen:near(/식당|맛집|식사|음식점|라멘/,/줄을?[서선설]|차례|기다리|대기|몇팀|순번|번호표|웨이팅/),
+ vinyl:near(/레코드|바이닐|lp|엘피|음반|턴테이블/,/수록|곡을|감상|트랙|몇번째|컬렉션|모으|듣[고는기]/),
+ mission:near(/할일|해야할일|체크리스트|도전과제|투두|퀘스트|하루목표/,/완료|깨면|달성|보상|경험치|레벨|키우|포인트|체크/),
+ bouquet:near(/꽃다발|생화|꽃을|꽃이|화병|꽃바구니/,/배달|배송|받고|정기|구독|매주|매달|한달마다/),
+ car:near(/내차|자동차|승용차|차량|타이어|와이퍼|엔진오일|브레이크/,/수리|갈[아았]|교[환체]|정비|점검|주행거리|고장|견적/),
+ cardcase:near(/여행가방|캐리어|배낭|비행기|출장|해외여행|기내반입/,/준비물|짐을|챙[기길겨]|빠뜨린|무게|몇키로|싸야|넣을것/),
+ choir:near(/합창|성가대|알토|소프라노|테너|베이스파트|성부/,/연습|합주|음정|악보|파트|화음|목소리|부르|따로듣/),
+ cinema:near(/영화|상영관|극장|시네마/,/티켓|관람|표를|상영시간|자리|좌석|예매|남은표/),
+ circle:near(/친구|단체|그룹|멤버|대화방|단톡/,/수다|메시지|메세지|프사|답장|읽음|채팅|쪽지/),
+ court:near(/테니스|라켓|경기장|코트/,/예약|대관|빌[리려릴]|비[어는었]|빈시간|자리잡/),
+ crew:near(/알바|아르바이트|사장님|직원|파트타임|근무/,/대타|대신나|교대|바꿔|교환|스케줄|근무표|주말근무|근무시간/),
+ ferry:near(/따릉이|자전거|자전차|공유바이크/,/대여|거치대|빌[리려릴]|자물쇠|잠금|반납|갖다놓/),
+ garage:near(/주차|차를?세[우울워]|차를?댈|차를?대[고는]|자동차/,/시간당|얼마|남은자리|자리|빈곳|주차비|요금|나갈때|차량번호/),
+ kiosk:near(/카페|아메리카노|아아|샷추가|라떼|아이스티|음료|커피/,/주문|포장|픽업|원격주문|시[켜킬키]|테이크아웃|받아[오갈]|샷추가/),
+ laundry:near(/세탁|드라이클리닝|빨래|빨아|이불|옷가지/,/수거|맡기|맡겨|비대면|찾아오|찾으러|현관|문앞|가져가[서면]|배달/),
+ lens:near(/새의|새가|새를|조류|철새|참새|새소리|깃털|날개/,/무슨새|부리|울음|지저귀|관찰|어떤종|서식지|도감|종류/),
+ locker:near(/택배|물품|무인함|보관함|사물함|우편함/,/비밀번호|인증번호|열[어고]|찾아가|반품|반송|수령|찾을때/),
+ loop:near(/피아노|기타연습|드럼|악기|연주|템포|리듬/,/첫박|박자|박을|강세|박씩|쿵짝|똑딱|bpm|템포|비트/),
+ lost:near(/가방|지갑|우산|이어폰|휴대폰|핸드폰|분실|물건|열쇠/,/놓고[내왔갔]|두고[내왔갔]|주워|주웠|주운|잃어|잃었|찾아주|잃은|습득|주인찾/),
+ paddle:near(/노젓|카약|카누|패들|래프팅/,/파도|바람|코스|난이도|바다|예약|투어|신청|탑승/),
+ perks:near(/회사|사내|구내|사옥|학생식당|학교|학식|사원증|직원식당/,/밥|오늘메뉴|점심메뉴|급식|식권|식단|끼니|식사권|배식/),
+ petcam:near(/고양이|강아지|댕댕이|반려동물|반려견|반려묘|냥이/,/실시간|홈캠|지켜[보볼]|움직임알림|모니터링|카메라|cctv/),
+ podcast:near(/라디오|팟캐스트|에피소드|방송|오디오채널/,/이어[서듣]|배속|되감|구독|재생|듣[고는기던]|자동종료/),
+ pour:near(/원두|커피|드립|필터/,/뜸[을들]|물[을붓]|추출|몇그램|내려|내리|부[어을]|붓[고기]/),
+ rally:near(/달리|달릴|뛸|뛰[고는러기어]|조깅|런닝|러닝/,/크루|키로|킬로|km|사람[을들모]|모임|멤버|함께|같이|페이스/),
+ resale:near(/카메라|중고품|중고렌즈|필카/,/경매|입찰|최고가|상한가|가격제시|낙찰|써내/),
+ scanner:near(/유인물|인쇄물|문서|서류|여러장|프린트물|종이|영수증/,/모서리|흑백|원근|병합|합치|파일[로에]|한파일|반듯하게|스캔|pdf/),
+ shelf:near(/책장|책상|가구|침대|장롱|식탁|쇼파|소파|의자|수납장/,/공짜|무료|나눔|운반|이사|드려요|가져갈|가져가실/),
+ shelter:near(/도서관|열람실|독서실|스터디카페/,/비[어었는]|콘센트|창가|자리|좌석|반납|연장/),
+ sign:near(/사진|프레임|피사체|촬영/,/구도|삼분할|수평선|안내선|구성법/),
+ sky:near(/빨래|이불|옷감|널어|빨아서|세탁물/,/마를|마르|널면|널어|말릴|잘마|건조|습도|일조량|날씨/),
+ sortit:near(/종이|비닐|쓰레기|우유팩|일회용|포장재|유리병|종이팩|캔을|페트병|고철|스티로폼|음식물|플라스틱/,/버[려리릴렸]|재활용|분리|배출|수거일|폐기/),
+ stadium:near(/야구|직관|구장|경기장/,/좌석|시야|앉았|응원|몇대몇|이겼|경기결과|홈런|점수|이닝|승패|관람기록/),
+ stay:near(/객실|숙소|호텔|모텔|방을|빈방|묵[고을는]|게스트하우스|펜션/,/숙박|자고|연박|이틀|하룻밤|빈방|묵[을고는]|[0-9일이삼사]박|체크인|남은방|박[에당]/),
+ stitch:near(/뜨개|실타래|뜨[는다던고기]|코바늘|대바늘|니팅/,/단수|몇단|몇코|도안|떴[는던]|뜨던|이어뜨|남은실|실을|코수/),
+ studio:near(/가죽|공예|목공|도자기|비즈|라탄|수예|공방|취미|핸드메이드/,/수업|영상강의|강좌|구독|수강|레슨|클래스|배[우울워]/),
+ tailor:near(/옷을|의류|바지|셔츠|치마|소매|밑단|기장/,/고치|수선|줄[이여일]|늘[리려릴]|치수|품을|핏을|피팅/),
+ volunteer:near(/봉사|일손|재능기부|배식|자원활동/,/모집|돕[고기]|참가|신청|활동시간|증명|확인서|인증/),
+ ward:near(/반려견|반려동물|댕댕이|반려묘|강아지|고양이|냥이/,/병원약|투약|복약|밥[을주줬이랑]|사료|약먹|밥먹|물주|약을|돌보/)
+}
+
+// A word can describe when, where or how another task happens.
+// Downweight such mentions only in the absence of a supporting task.
+const background:Partial<Record<string,RegExp>>={
+ crew:/(?:출퇴근|출근|퇴근)(?:길|전|후|하면|하고|하면서|할때|하는길|하자마자|중)/,
+ walk:/산책(?:길에|하며|하면서|중|하다|할때|나가서)/,
+ circle:/(?:단톡|카톡|채팅)(?:방)?(?:에서|에있는|대신|안[보열뒤]|없이)/,
+ audio:/녹음(?:해서|한뒤|한음성으로|한목소리로|해서보내)/,
+ stadium:/(?:야구장|경기장|구장)(?:근처|앞|주변|가는길|옆)/,
+ sign:/(?:사진|이미지|카메라)(?:으로|로|보[고면]|[을를]?찍|[을를]?올|[을를]?보내|[을를]?첨부)/,
+ petcam:/(?:강의|수업|소개|체험|만드는법|뮤직|요리)영상|영상(?:강의|강좌|으로배)/,
+ studio:/강의(?:자료|유인물|노트|필기|록)/,
+ stay:/숙박비|숙박료/,
+ shelter:/(?:기차|열차|ktx|srt|버스|영화|극장|항공|비행기).{0,18}(?:자리|좌석|창가)/
+}
+
 // A subject and an operation must occur together when neither identifies the app alone.
 // For instance, friends on a trip do not imply splitting an expense.
 const contextPairs:Record<string,[RegExp,RegExp]>={
@@ -122,7 +207,8 @@ const contextPairs:Record<string,[RegExp,RegExp]>={
  resale:[/카메라|기종|필카/,/중고|경매|희귀|판매|낙찰|입찰|최고가/],
  scanner:[/문서|파일|종이|여러장/,/촬영|병합|합쳐|종이|과제|스캔/],
  shelf:[/가구|책상|의자|소파|식탁/,/무료|이사|이웃|나눔/],
- sign:[/사진|촬영/,/구도|퀴즈|연습/],
+ sign:[/사진|촬영/,/구도|삼분할|수평선/],
+ shelter:[/열람실|도서관|독서실|스터디카페|자료실/,/좌석|자리|예약|반납|창가|연장/],
  sky:[/빨래|옷감|이불|건조/,/건조|기온|날씨|널기|널시간|습도|예보/],
  sortit:[/배출|재질|페트병|유리병|재활용품|플라스틱|종량제/,/버리|버려|분리|수거|배출|처리/],
  stay:[/여행|휴가|잘곳|머물|여행지/,/잘곳|잠잘곳|머물|숙박/],
@@ -154,11 +240,14 @@ export function searchApps(apps:CatalogApp[],request:string):Match[]{
  if(query.length<2)return []
  const qbits=bits(request)
  const uncertain=negated(query)
+ const multiple=/둘다|두가지(?:다|모두|를모두)|동시에|모두지원|다함께지원/.test(query)
+ let subjects=0
+ const pairedTopics=new Set<string>()
  const comparison=query.split(/처럼|같은|비슷[한하]/)
  // Ignore product boilerplate, then check whether the request contains any other
  // useful vocabulary from the app. A single name in a long, unrelated sentence is weak.
  const content=words(request).filter(x=>x.length>=2&&!/^(앱|서비스|어플|만들|싶|하는|해주|해줘|시켜|같은|같이|보고|필요|있|어떤|쓰는|되는|한다|하면|안에|저는|우리|내가|나도|좋겠|사용|기능|홈에|홈화면|처음|먼저|주로|위한|사람)/.test(x)).map(bits)
- return apps.map(app=>{
+ const matches=apps.map(app=>{
    const [meaning,context]=topics[app.key]??['','']
    const anchors=evidence(meaning,query)
    const clues=evidence(context,query).filter(x=>!anchors.some(y=>y.includes(x)))
@@ -168,16 +257,28 @@ export function searchApps(apps:CatalogApp[],request:string):Match[]{
    const pair=contextPairs[app.key]
    const [domain,task]=pair?.map(re=>query.match(re)?.[0])??[]
    const operation=pair?!!(domain&&task&&domain!==task):clues.length>=2
+   const paired=speech[app.key]?.test(query)===true
+   if(paired)pairedTopics.add(app.key)
+   if(!exact&&!paired&&background[app.key]?.test(query))
+     return {app,score:0,kind:'related' as const}
+   if(multiple&&(exact||anchors.length||operation||paired))subjects++
    const referenceOnly=comparison.length>1&&comparison.at(-1)!.length>3&&
      anchors.every(term=>!comparison.at(-1)!.includes(term))&&!clues.some(term=>comparison.at(-1)!.includes(term))
-   const sparse=!operation&&anchors.length===1&&!clues.length&&content.length>=5&&
+   const sparse=!operation&&!paired&&anchors.length===1&&!clues.length&&content.length>=5&&
      content.filter(parts=>overlap(parts,support)>0).length<2&&matchHomes(app,request).ask
    const strong=!uncertain&&!referenceOnly&&(exact||!sparse&&(anchors.length>0||operation))
    const score=(exact?22:0)+anchors.reduce((sum,x)=>sum+4+Math.min(6,x.length),0)+clues.length*2+
-     (operation?4:0)+Math.min(10,explained)*.55
+     (operation?4:0)+(paired?6:0)+Math.min(10,explained)*.55
    const kind:Match['kind']=strong?'close':'related'
-   return {app,score:strong||anchors.length||clues.length||operation?score:0,kind}
- }).filter(x=>x.score>0).sort((a,b)=>a.kind===b.kind?b.score-a.score:a.kind==='close'?-1:1)
+   return {app,score:strong||anchors.length||clues.length||operation||paired?score:0,kind}
+ }).filter(x=>x.score>0)
+ // Different apps may each cover part of a compound request. Let the user choose.
+ const competing=matches.some(m=>m.kind==='close'&&!pairedTopics.has(m.app.key))
+ if(subjects>1||pairedTopics.size>0&&competing&&!matches.some(m=>query.includes(compact(m.app.title)))){
+   // Ask when the apparent topic and the requested task point in different directions.
+   for(const m of matches)m.kind='related'
+ }
+ return matches.sort((a,b)=>a.kind===b.kind?b.score-a.score:a.kind==='close'?-1:1)
 }
 
 const synonyms=[

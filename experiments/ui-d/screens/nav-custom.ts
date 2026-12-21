@@ -10,7 +10,7 @@ const search:Record<string,string>={rule:'밑줄 한 줄',pill:'둥근 검색창
 // These screens own the original controls themselves, including buttons that act as the search entry.
 const ownDock=new Set(['cardcase','lost','perks','podcast','resale','shelter','stay','tide'])
 const ownField=new Set([...ownDock,'audio','basket','circle','loop','stitch'])
-function native(key:string,v:number,control:Control){
+export function native(key:string,v:number,control:Control){
  return (key==='stage'&&v===0)||(control==='dock'?ownDock:ownField).has(key)
 }
 // Additional options are chosen for the task. Keep the three sibling designs closest to the original.

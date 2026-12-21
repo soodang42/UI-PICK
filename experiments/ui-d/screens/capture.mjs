@@ -2,7 +2,8 @@ import {chromium} from 'playwright'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 import sharp from 'sharp'
-import {mkdirSync,readFileSync,writeFileSync,renameSync,existsSync} from 'node:fs'
+import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs'
+import {replaceFile} from './replace-file.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const url=pathToFileURL(resolve('preview.html')).href
 const {apps}=JSON.parse(readFileSync('manifest.json','utf8'))
@@ -30,5 +31,7 @@ try{
  }
  const content=readFileSync('preview.html','utf8').replace(/<script id="home-shots">[\s\S]*?<\/script>/,'')
  const html=content.replace('<div id="root">','<script id="home-shots">window.homeShots='+JSON.stringify(thumbs)+'</script><div id="root">')
- writeFileSync('preview.next.html',html);renameSync('preview.next.html','preview.html')
+ const next='preview.next-'+process.pid+'.html'
+ writeFileSync(next,html)
+ await replaceFile(next,'preview.html')
 }finally{await browser.close()}

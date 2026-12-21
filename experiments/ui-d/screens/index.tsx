@@ -1,4 +1,4 @@
-import {useState,useLayoutEffect,useEffect,useRef,type CSSProperties} from 'react'
+import {useState,useLayoutEffect,useEffect,useRef,type Ref,type CSSProperties} from 'react'
 import {createRoot} from 'react-dom/client'
 import {entries, Part} from 'studio:registry'
 import {Pref,Slot,Families,list} from './parts'
@@ -10,6 +10,7 @@ import {Wifi,Signal,BatteryFull,RotateCcw,ChevronDown,ChevronLeft,ChevronRight,A
 import './styles.css'
 import {SceneMenu} from './SceneMenu'
 import {scenes} from './stories'
+import type {OpenPart} from './Member'
 import type {SceneRequest} from './account'
 import {AppFrame} from './AppNav'
 import {Member} from './Member'
@@ -39,17 +40,18 @@ const previews:Record<string,string>=(window as any).homeShots||{}
 const fallback=entries[0].key
 const initial=apps.find(a=>a.key===(project||get('app','')))?.key||fallback
 const theme=(t:Record<string,string>)=>Object.fromEntries(Object.entries(t).map(([k,v])=>['--ui-'+k.replace('onAccent','on-accent'),v])) as CSSProperties
-function Phone({app,index,os,scale,w,h,settings,trigger,request}:{request?:SceneRequest,app:any,index:number,os:string,scale:number,w:number,h:number,settings:any,trigger:number}){
+function Phone({app,index,os,scale,w,h,settings,trigger,request,partRef}:{partRef?:Ref<OpenPart>,request?:SceneRequest,app:any,index:number,os:string,scale:number,w:number,h:number,settings:any,trigger:number}){
  const spec=app.specs[index],Device=app.default,ios=os==='ios'
  return <div className="fitbox" style={{width:w*scale,height:h*scale}}>
   <div style={{...theme({...spec.theme,radius:shapeValue(settings.shape)||spec.theme.radius}),width:w,height:h,transform:'scale('+scale+')'}} className={'phone '+os} data-id={spec.id} data-part-viewport data-button-size={settings.buttonSize}>
    <div className="system-bar" aria-hidden="true"><span>9:41</span><i/><div><Signal size={15} strokeWidth={3}/><Wifi size={15} strokeWidth={2.6}/><BatteryFull size={19}/></div></div>
-   <div className="device-body"><Pref.Provider value={{os,selected:settings,screenId:spec.id}}><Member app={app} v={index} trigger={trigger} request={request}><AppFrame app={app} v={index}><Device variant={index} os={os} slot={Slot}/></AppFrame></Member></Pref.Provider></div>
+   <div className="device-body"><Pref.Provider value={{os,selected:settings,screenId:spec.id}}><Member partRef={partRef} app={app} v={index} trigger={trigger} request={request}><AppFrame app={app} v={index}><Device variant={index} os={os} slot={Slot}/></AppFrame></Member></Pref.Provider></div>
    <div className="system-home"><div/></div>
   </div>
  </div>
 }
 function App(){
+ const partRef=useRef<OpenPart|null>(null)
  const [explore,browse]=useState(false),[word,search]=useState(''),[copied,mark]=useState('')
  const gallery=useRef<HTMLDialogElement>(null)
  function menu(){search('');browse(true);gallery.current?.showModal()}
@@ -87,12 +89,30 @@ function App(){
   if(id==='home')url.searchParams.delete('screen');else url.searchParams.set('screen',id)
   window.history.replaceState(null,'',url.href)
  }
- function switchApp(key:string){
+ function switchApp(key:string,variant=-1){
  const preserve=new URLSearchParams(location.search).get('screen')
  if(preserve&&Object.hasOwn(scenes,preserve))jump(preserve,key)
  else if(requests[key])jump('home',key)
  else if(params.has('login')||params.has('start'))launch(last=>({...last,...Object.fromEntries(apps.find(a=>a.key===key)!.variants.map((id:string)=>[id,(params.has('login')?-1:1)*(Math.abs(last[id]||0)+1)]))}))
- setApp(key);visit(v=>Array.from(new Set([...v,key])));focus(-1);toggle(false);put('app',key);active.current=apps.find(a=>a.key===key)!.variants[0];window.history.replaceState(null,'',location.pathname+location.search+'#'+key)}
+ const variants=apps.find(a=>a.key===key)!.variants
+ setApp(key);visit(v=>Array.from(new Set([...v,key])));focus(variant);toggle(false);put('app',key)
+ active.current=variants[variant]||variants[0]
+ window.history.replaceState(null,'',location.pathname+location.search+'#'+(variants[variant]||key))
+ }
+ useEffect(()=>{
+  function followSharedLink(){
+   const tag=location.hash.slice(1)
+   const target=apps.find(a=>a.key===tag||a.variants.includes(tag))
+   if(!target)return
+   gallery.current?.close()
+   interview(false)
+   const variant=target.variants.indexOf(tag)
+   if(target.key===appkey)pick(variant)
+   else switchApp(target.key,variant)
+  }
+  window.addEventListener('hashchange',followSharedLink)
+  return()=>window.removeEventListener('hashchange',followSharedLink)
+ })
  function pick(i:number){focus(i);toggle(false);const id=app.specs[i]?.id;active.current=id||app.specs[0].id;window.history.replaceState(null,'',location.pathname+location.search+('#'+(id||appkey)))}
  function save(i:number){const f={...fav,[appkey]:fav[appkey]===i?null:i};choose(f);put('picks',f)}
  function back(){const screen=document.querySelector('.phone[data-id="'+(solo?sid:active.current)+'"]')
@@ -158,13 +178,13 @@ function App(){
  <button aria-pressed={edit} aria-label="요소 바꾸기" onClick={()=>{if(!solo)focus(Math.max(0,app.specs.findIndex((s:any)=>s.id===active.current)));toggle(!edit)}}><SlidersHorizontal size={15}/>요소<span className="ui-extra-label"> 바꾸기</span></button></div></div>
  <section className="showcase">{entries.filter(a=>visited.includes(a.key)).map(a=>a.specs.map((s:any,i:number)=>
  <article key={s.id} hidden={a.key!==appkey||(solo&&i!==visible)} className="stage-wrap" onPointerDownCapture={()=>active.current=s.id} onFocusCapture={()=>active.current=s.id}>
-  <div className="phone-wrap"><Phone key={reset[s.id]||0} app={a} index={i} trigger={run[s.id]||0} request={requests[a.key]} scale={scale} w={w} h={h} os={os} settings={prefs[s.id]||{}}/></div>
+  <div className="phone-wrap"><Phone partRef={edit&&sid===s.id?partRef:undefined} key={reset[s.id]||0} app={a} index={i} trigger={run[s.id]||0} request={requests[a.key]} scale={scale} w={w} h={h} os={os} settings={prefs[s.id]||{}}/></div>
   <div className="ui-caption"><button className="ui-title" onClick={()=>pick(solo?-1:i)}><b>{'ABC'[i]}</b>{blind?'시안 '+(i+1):s.title}</button>
   <div><button className="try-app" title="처음부터 실행" aria-label={s.title+' 처음부터 실행'} onClick={()=>{active.current=s.id;launch(l=>({...l,[s.id]:Math.abs(l[s.id]||0)+1}))}}><Play size={12} fill="currentColor"/><span>앱 시작</span></button><button title="체험 초기화" aria-label={s.title+' 체험 초기화'} onClick={()=>restart({...reset,[s.id]:(reset[s.id]||0)+1})}><RotateCcw size={15}/></button>
   {!small&&<button onClick={()=>pick(solo?-1:i)} title={solo?'전체 비교':'크게 보기'}>{solo?<Columns3 size={16}/>:<Maximize2 size={16}/>}</button>}
   <button onClick={()=>save(i)} title="내 선택 저장" aria-pressed={fav[appkey]===i}><Bookmark size={17} fill={fav[appkey]===i?'currentColor':'none'}/></button></div></div>
  </article>))}</section>
- {edit&&<EditPanel key={sid} app={app} v={visible} os={os} input={briefs[appkey]?{request:briefs[appkey].request,notes:briefs[appkey].notes,reason:briefs[appkey].home===sid?briefs[appkey].reason:''}:undefined} look={look} locked={locked} change={swap} undo={undo} canUndo={canUndo} lock={lockField} close={()=>toggle(false)}/>}
+ {edit&&<EditPanel reveal={key=>partRef.current?partRef.current(key):'앱이 열리면 다시 시도해 주세요.'} key={sid} app={app} v={visible} os={os} input={briefs[appkey]?{request:briefs[appkey].request,notes:briefs[appkey].notes,reason:briefs[appkey].home===sid?briefs[appkey].reason:''}:undefined} look={look} locked={locked} change={swap} undo={undo} canUndo={canUndo} lock={lockField} close={()=>toggle(false)}/>}
  {intake&&<Interview apps={entries} previews={previews} onSelect={recommended} onClose={()=>interview(false)}/>}
  </main>
 }

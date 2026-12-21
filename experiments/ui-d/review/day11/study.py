@@ -5,6 +5,7 @@ import hashlib
 import itertools
 import json
 import math
+import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -311,6 +312,28 @@ def final_hashes(folder):
             "ratings_sha256": sorted(fingerprint(p) for p in (folder / "final-ratings").glob("*.csv"))}
 
 
+def check_training_votes(folder, groups, index, catalog_path):
+    # Legacy reviewer CSVs do not require Node. Newly issued forms must also
+    # match this version when someone goes straight to the training command.
+    folder_ratings = folder / "ratings"
+    report = audit(folder_ratings, groups, index)
+    if not report["complete"]:
+        return report
+    versioned = (folder / "ballots").exists()
+    for path in folder_ratings.glob("*.csv"):
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            if any(name.strip() == "version" for name in next(csv.reader(stream), [])):
+                versioned = True
+                break
+    if not versioned:
+        return report
+    if __package__:
+        from . import ballot_check
+    else:
+        import ballot_check
+    return ballot_check.check(folder, catalog_path)
+
+
 def run(folder, mode, catalog_path=CATALOG):
     if mode == "catalog":
         return catalog_check(catalog_path)
@@ -374,7 +397,7 @@ def run(folder, mode, catalog_path=CATALOG):
 
     groups = candidates(read(training), index, "train", catalog)
     ballots = rating_hashes(folder)
-    report = audit(folder / "ratings", groups, index)
+    report = check_training_votes(folder, groups, index, catalog_path)
     if mode == "audit":
         return report
     require(report["complete"], "독립 평가 누락·중복 또는 오류")
@@ -399,5 +422,5 @@ if __name__ == "__main__":
         parser.error("평가 자료 폴더가 필요합니다")
     try:
         print(json.dumps(run(args.folder, args.mode), ensure_ascii=False, indent=2))
-    except (KeyError, TypeError, ValueError, OSError) as exc:
+    except (KeyError, TypeError, ValueError, OSError, csv.Error, subprocess.SubprocessError) as exc:
         parser.error(str(exc))
