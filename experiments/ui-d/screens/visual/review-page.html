@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+ <title>UI PICK · 화면 미감 평가</title>
+ <style>{{css}}</style>
+</head>
+<body>
+ <header><div class="bar">
+  <div class="brand"><span>{{icon:PanelsTopLeft}}</span>UI PICK <b>화면 미감 평가</b></div>
+  <nav aria-label="평가 방식">
+   <button id="soloTab" aria-pressed="true" aria-controls="solo">{{icon:SquarePen}}개별 평가</button>
+   <button id="teamTab" aria-pressed="false" aria-controls="team">{{icon:ChartColumn}}팀 집계</button>
+  </nav>
+ </div></header>
+ <main>
+  <section id="solo" aria-label="개별 평가">
+   <div class="stage">
+    <button id="zoom" aria-label="캡처 크게 보기"><img id="capture" alt=""><span>{{icon:ZoomIn}}</span></button>
+   </div>
+   <div class="sheet">
+    <div class="reviewer">
+     <div><b>평가자 선택</b><small>세 분이 서로 다른 글자를 골라 주세요.</small></div>
+     <div id="people" role="group" aria-label="평가자 선택">
+      <button aria-pressed="false">A</button><button aria-pressed="false">B</button><button aria-pressed="false">C</button>
+     </div>
+    </div>
+    <div class="intro" aria-live="polite">
+     <div class="kicker"><span id="counter"></span><span id="kind"></span></div>
+     <h1 id="appName"></h1>
+     <p id="context"></p>
+    </div>
+    <fieldset id="ballot" disabled>
+     <legend>이 화면의 디자인을 그대로 써도 될까요?</legend>
+     <p>글자의 가독성, 색과 여백의 조화, 버튼의 위치를 살펴보세요.</p>
+     <div class="choices">
+      <label><input type="radio" name="vote" value="usable"><span>{{icon:CheckCircle2}}그대로 사용</span></label>
+      <label><input type="radio" name="vote" value="revise"><span>{{icon:Wrench}}수정 필요</span></label>
+      <label><input type="radio" name="vote" value="skip"><span>{{icon:MinusCircle}}판단 보류</span></label>
+     </div>
+     <label class="note" for="note">이유 <span>선택 사항</span></label>
+     <textarea id="note" maxlength="240" rows="2" placeholder="눈에 띈 점을 남겨 주세요. 이름이나 연락처는 제외해 주세요."></textarea>
+    </fieldset>
+    <div class="work">
+     <div class="progress"><strong id="completion"></strong><small id="autosave" role="status"></small></div>
+     <div id="jump" aria-label="화면으로 이동" role="group"></div>
+     <div class="actions">
+      <button id="prev">{{icon:ChevronLeft}}이전</button>
+      <button id="next">다음 화면{{icon:ArrowRight}}</button>
+      <button id="export" disabled>{{icon:Download}}답변 내보내기</button>
+     </div>
+     <p id="hint" role="status">평가자 선택 후 10개 화면에 모두 답하면 JSON 파일을 받을 수 있어요.</p>
+    </div>
+   </div>
+  </section>
+  <section id="team" hidden aria-label="팀 집계">
+   <div class="team-heading">
+    <div class="kicker">UI PICK · 팀 집계</div>
+    <h1>세 사람의 평가 모으기</h1>
+    <p>같은 화면 세트에서 내보낸 A, B, C의 JSON 파일을 하나씩 불러오세요. 세 파일을 한 번에 선택해도 돼요.</p>
+   </div>
+   <section class="imports" aria-label="답변 파일 불러오기">
+    <div class="files" id="files"></div>
+    <input type="file" id="picker" accept=".json,application/json" multiple hidden>
+    <div class="upload">
+     <button class="primary" id="load">{{icon:FolderOpen}}답변 파일 선택</button>
+     <small>집계용으로 불러온 파일은 이 창을 닫거나 새로고침하면 사라집니다.</small>
+    </div>
+    <p id="fileStatus" role="status"></p>
+   </section>
+   <div class="rules">{{icon:Info}}<p>한 화면에 <b>‘그대로 사용’이 2표 이상</b>이면 통과입니다. 전체 10개 중 8개 이상이 통과하면 목표를 달성합니다. ‘판단 보류’는 찬성에 포함하지 않고, 평가 대상은 항상 10개로 유지합니다.</p></div>
+   <section id="results" hidden aria-label="평가 결과">
+    <div class="result-heading">
+     <div><strong id="score"></strong><span id="status"></span></div>
+     <button id="report">{{icon:Download}}집계 내보내기</button>
+    </div>
+    <p>각 화면을 누르면 세 사람의 답변과 이유를 볼 수 있어요.</p>
+    <div id="records"></div>
+   </section>
+  </section>
+ </main>
+ <footer>
+  <div>{{icon:Monitor}}<span>기존 앱 10종에 서로 다른 UI 요소를 적용한 실제 캡처입니다. 평가 범위는 화면의 시각적 완성도이며, 새 앱 생성이나 기능 동작은 포함하지 않습니다.</span></div>
+  <small id="set"></small>
+ </footer>
+ <dialog id="viewer" aria-label="화면 확대 보기">
+  <button id="close" aria-label="확대 보기 닫기">{{icon:X}}</button>
+  <img id="large" alt="">
+ </dialog>
+ <script id="dataset" type="application/json">{{payload}}</script>
+ <script>{{script}}</script>
+ <template id="licenses">{{licenses}}</template>
+</body>
+</html>

@@ -1,0 +1,211 @@
+import {normalize} from './features'
+import {aliases,byName,names} from './multi-names'
+import {skipSuggestion} from './guard'
+import {suggest} from './index'
+import {boundaryFeatures,linked,scoreCut} from './multi-features'
+import {boundaryWeights} from './multi-model'
+
+type Match=NonNullable<ReturnType<typeof suggest>>
+export type SuggestionGroup=Match&{text:string}
+
+const unsupported=/날씨(?:를)?알려|오늘몇시|아침메뉴|맛집추천|토스트(?:를|가|는|도)?(?:만들기|레시피|먹|굽|구워)|차이(?:가|는)?뭐|차이점|코드짜|번역|오류해결|버그수정|서버(?:구축|연결|설치|구동|코드)|데이터베이스|이메일보내|문법검사/
+const reject=/(?:말고|빼고|제외하고|대신에?|없이|않고|필요없|제거하고|없애고|지우고|숨기고|빼고싶|삭제하고|끄고|꺼두고|빼|아니라|안쓸래|안할래|싫어|제외해|없애|빼주세요|안넣어|넣지마|두지마|넣지말아줘|쓰지마|안보여줘|안보이게해줘|그대로둬|유지해줘|유지하고|그대로두고|그대로두자|건드리지마|그대로둘래|(?:거|것|요청|건|는|은)취소|없어도돼|하지마)(?:요|줘|세요|주세요)?$/
+const styleOnly=/(?:폰트|글자|간격|크기|배경색|글씨|색상|색깔|여백|모서리|색|테두리)(?:만|을|를|은|는)?(?:더|좀|조금)?(?:변경|바꾸|바꿔|늘리|넓히|줄이|크게|작게|굵게|빨갛|파랗|되게|조정|키우|키워|수정|통일)|(?:빨간|파란|하얀|검은|노란|초록|보라|파랑|하늘|분홍)색으로/
+const nonRequest=/(?:였지|였나|였더라|했더라|하더라|몇시지|몇시야|언제지|얼마야|몇일이야|궁금해|뭐였어|뭐야|어디였지|하지않았나)(?:요|죠|까)?$|(?:될까|뭐지|어디야|어디지)$/
+function omit(q:string){
+ // Don't let a positional noun look like a request to restyle a control.
+ const target=q.replace(/(?:모서리|가장자리|테두리|글자|아이콘)(?=(?:를|을|에|에서)?(?:누르|눌러|클릭|탭|터치|건드|쓸어|밀어))/g,'')
+  .replace(/아이콘만(?=.{0,6}(?:세로|한줄|일렬|정렬|나란히))/g,'아이콘')
+  .replace(/테두리(?=.{0,12}(?:빛|돌|반짝|별))/g,'외곽')
+ // Text input that narrows a result list is not a request to resize type.
+ const lookup=/검색|후보|결과|선택지|항목|입력|이름을?치/.test(target)&&/찾|걸러|좁|줄|추려|남겨/.test(target)
+ const cleaned=(lookup?target.replace(/글자/g,'키워드'):target)
+  .replace(/(팔로우|구독|단골|하트|좋아요)(?:를|을)?(?:켜고끄기|켜고끄는|켰다껐다)/g,'$1토글')
+ const preserveOnCancel=/(?:취소하|닫으|닫아|적용전|적용하|고르다)/.test(q)&&/(?:조건|선택|필터|옵션)/.test(q)
+ if(/(?:쓰|사용하|넣|보이|보여주|추가하|표시하|띄우|만들|원하|선택하)지(?:는)?(?:말|않|마)|못하게해|안쓸|안넣|없었으면/.test(q))return true
+ if(/(?:저녁|점심|아침|야식)메뉴추천|(?:토스트|음식).{0,10}(?:요리법|레시피|만드는법)|(?:만나지|만나더라|모이더라|계산해줘|계산해주세요)$|(?:연동|연결|표시|알림|기능)(?:을|를)?(?:끄기|끄고싶어|해제해줘|비활성화)|투명도.{0,8}(?:변경|바꿔|낮춰|높여|조정)/.test(q))return true
+ if(unsupported.test(q)||styleOnly.test(cleaned)||skipSuggestion(cleaned))return true
+ if(reject.test(q)&&!(preserveOnCancel&&/그대로두고$/.test(q)))return true
+ if(/(?:배경|색상|색깔|글씨|테두리)(?:만|을|은|를|는)?.{0,8}(?:색|컬러|아이보리|베이지|민트|보라|핑크)(?:으?로)(?:하|바꾸|변경|칠하|맞추|바꿔)/.test(q))return true
+ if(/추천하지마|추가할.{0,4}없|할필요없/.test(q))return true
+ const factual=/(?:언제|누구|몇시|얼마|몇팀|가격|비용|배송비|어디).{0,8}(?:알려줘|확인해줘|찾아줘|뭐지|이야)$/
+ return (nonRequest.test(q)||factual.test(q))&&!/버튼|메뉴|목록|안내|알림|위치|대기|내앞|차례|남았|몇팀|누르|만들|고르|선택|추가|바꿔|화면|직접|설계|보이게|표시|띄워|입력|칸|시트|필터/.test(q)
+}
+const weak=/^(?:알림|버튼|단추|목록|리스트|검색|검색창|메뉴|필터|지도|옵션|카드|창|선택|상세|사진|이미지|선택지|완료|결과|가격|단계|화면|설명|정보|한줄|적용|처리|아이콘|홈|제목)(?:만|은|는|도|이|가|을|를|으로)?(?:좀|하나|새로)?(?:주고|두고|추가|넣어|만들어|보여|해|추천해|달아|보여주고|추가해|필요해|만들고|넣고)?(?:줘|줘요|주세요|요)?$/
+
+function resolve(text:string,context=''):Match|null{
+ const q=normalize(text+context)
+ if(weak.test(q)||omit(q))return null
+ const named=names.find(n=>q.includes(n.key))
+ const base=suggest(text+context)
+ const alias=aliases.find(([pattern])=>pattern.test(q))?.[1]
+ // A named control should not disappear when the legacy intent tie-breaker
+ // abstains. Keep the legacy behavior match when a generic name is qualified.
+ const staged=/(날짜|달력|예약일|방문일|날을).{0,12}(고른뒤|고른다음|정한후|고르고|선택한후|선택한뒤|선택하고).{0,8}(시간|몇시|시각)/.test(q)
+ const filters=/(?:여러|다중|몇가지|여러가지)조건.{0,12}(?:적용|고르|선택)/.test(q)
+ const specific=staged?'단계별 선택':filters?'여러 조건 필터':undefined
+ const item=(specific&&byName.get(specific))||named?.entry||(alias&&byName.get(alias))
+ if(!item)return base
+ if(!named&&!specific&&base){
+  const top=base.items[0].name
+  if(top===item.name)return base
+  if(!/^(?:플로팅 버튼|검색형 시트|하단 내비게이션|로딩 버튼|주요 버튼|보조 버튼|진행 막대|회전 표시|토스트|정보 카드|대기 순번|단계 진행 표시|인라인 안내|스낵바|여러 조건 필터|한 주 달력|월간 달력|두 열 상품 격자|격자 목록)$/.test(item.name))return base
+  if(/중복|연타|두번|회전|화살표|분할|별이|키캡|로딩버튼|떠있|동그|부채|한번만|테두리|플러스|입체|다른방법|다른방식|제일중요/.test(q)&&item.name==='주요 버튼')return base
+  if(item.name==='하단 내비게이션'&&/가운데|세줄|왼쪽|중앙|길어지|둥근|필터|선택|화살표|손잡이/.test(q))return base
+  if(item.name==='플로팅 버튼'&&/중앙|펼|부채|여러|열려/.test(q))return base
+  if(item.name==='정보 카드'&&/펼|카드|지도|제목|접|한장|뒤집|티켓/.test(q))return base
+  if(item.name==='격자 목록'&&/비율|벽돌|길이|두열|가격|세로|가로|키큰|잡지|좌우/.test(q))return base
+ }
+ if(named&&!specific&&base&&/^(?:바텀시트|날짜 선택|격자 목록)$/.test(item.name)&&item.actions.includes(base.action)&&/검색|단계|한꺼번|여러|주간|월간|이번달|이번주|한달|일주일|시간표|키보드|숫자|합계|공유|손잡이|필터|높이|비율/.test(q))return base
+ const action=item.actions[0]
+ const other=(base?.action===action?base:suggest(item.name))?.items??[]
+ return {action,items:[{id:item.id,name:item.name,reason:item.description},...other.filter(i=>i.id!==item.id)].slice(0,3)}
+}
+
+// Korean endings also occur inside a single predicate. Keep dependent
+// complements and named menu options attached to the containing clause.
+function continuation(kind:string,a:string,b:string,ll:string,rr:string){
+ if(kind==='break')return false
+ // Negative constraints about the contents should stay with the component.
+ if(kind==='except'&&/(?:자르지|잘리지|늘이지|찌그러뜨리지|왜곡하지)말고$/.test(a))return true
+ if(linked(a,b))return true
+ if(/^(?:그안에|그곳에서|그옆에서|그자리에서|그안에서|그밑에서)/.test(b)&&kind!=='also')return true
+ if(/합계|총액|요약|금액/.test(ll)&&/^(?:펴면|펼치면|펼쳐|열면|누르면|아래로당기면)/.test(b)&&/항목|상세|내역|세부/.test(rr))return true
+ if(/그림|사진|썸네일|표지|이미지/.test(ll)&&/^(?:누르|눌러|탭해|터치해)/.test(b)&&/확대|크게|자세히|원본/.test(rr))return true
+ if(/완료|성공|마치|접수됐/.test(ll)&&/내역|다음단계|돌아가기|뒤로가기/.test(b)&&/보기|이동|바로|함께|버튼|열어/.test(rr)&&kind==='join')return true
+ if(/받는|받을|보내|보낼|공유|친구|상대|대상/.test(ll)&&/미리보|미리볼|보낼내용|전송될|갈내용/.test(b)&&!/목록|넘기/.test(b))return true
+ if(/^(?:join|list)$/.test(kind)&&/(?:가격|금액|상품명|별점|할인율|리뷰|후기|찜|하트)$/.test(a)&&/^(?:가격|금액|상품명|별점|할인율|리뷰|후기|찜|하트)(?!버튼|하기|목록|보관함)/.test(b))return true
+ if(kind==='if')return !/버튼|단추|메뉴|선택/.test(a)
+ if(kind==='also')return /^(?:넣어|보여|띄워|추가해|배치해|추천해|해줘|해주)(?:줘|주세요|요)?$/.test(b)
+ if(kind==='list'||kind==='join'){
+  // One menu with several destinations, a single profile with several
+  // attributes, and an image paired with text each describe a single UI.
+  if(a.length<=8&&b.length<=4&&/메뉴|탭|오가|고정/.test(rr)&&/위|아래|밑|상단|하단/.test(a))return true
+  if(/한데|한묶음|한덩어리|한곳에|한장에|하나에/.test(ll)&&/^(?:사진|소개|이름|닉네임|주소|번호|얼굴|아바타|연락처)$/.test(b))return true
+  if(/(?:표지|사진|이미지)$/.test(a)&&/^.{0,6}(?:글|기사|수필|설명|본문|이야기|문장)/.test(b)&&/읽|넘기|한편|옆|묶/.test(rr))return true
+ }
+ if(kind==='list'){
+  if(/부터/.test(a)&&/까지/.test(b)&&!/(?:부터|까지).{1,8}(?:넣고|보고|하고)$/.test(a))return true
+  if(/가로/.test(a)&&/세로/.test(b)&&/(?:요일|월화수|시간|시각|빈칸)/.test(ll+rr))return true
+  if(!/(?:고|며|줘|요|필요|싶어)$/.test(a)&&!/(?:버튼|단추|달력|시트|알림|목록|대기|진행|표시|격자|메뉴|공지|배너|카드|토스트|스낵바)/.test(a)){
+   if(/^(?:.{0,8})(?:같은|등을|같이|중에서)/.test(b))return true
+   if(a.length<=5&&/(?:메뉴|탭으로|고정|묶어|한데|한장에)/.test(b)&&ll.length>a.length)return true
+  }
+ }
+ if(kind==='join'||kind==='and'){
+  if(/(?:날|날은|날을|날짜|달력|요일)(?:하고)?$/.test(a)&&/^(?:시각|시간(?!표)|교시)/.test(b))return true
+ }
+ if(!/^(?:verb|and|weak|end)$/.test(kind))return false
+ if(/^(?:요|죠|하고|해주고|주고|또)$/.test(b)||/^(?:다시접|적용|반영|닫고|거기서|그대로|각각|다같이|그걸)/.test(b))return true
+ if(/(?:다고|라고|려면|면서|아서|해서|어서)$/.test(a)&&!/(?:버튼|달력|토스트|알림|메뉴|하단|목록|시트|진행|대기)/.test(b))return true
+ if(/(?:입력|치고|적고|숫자)/.test(a)&&/^(?:틀리|틀린|잘못|오류)/.test(b))return true
+ if(/^(?:바로|조금|또|한번|한쪽|거기서|화살표)?(?:수정하|고치|복구하|되돌리|해제하|구독을취소|다시누르|내려서|올려서|퍼지|접히|나오|골라서)/.test(b))return true
+ if(/^(?:좌우|양옆|옆|오른쪽|오른편|화살표)/.test(b)&&/(?:주로|넘기|화살표|방법|방식|해당|바뀌|실행)/.test(rr))return true
+ return false
+}
+
+function split(raw:string,independent?:(a:string,b:string)=>boolean){
+ const parts:{text:string,kind:string}[]=[]
+ let from=0
+ function push(to:number,kind:string){
+  const text=raw.slice(from,to).trim()
+  if(text)parts.push({text,kind})
+ }
+ for(const {start,end,x,kind,a,b,ll,rr} of boundaryFeatures(raw)){
+  const dash=kind==='list'&&/^[-—–]+$/.test(raw.slice(start,end))&&/\s/.test(raw[start-1]??'')&&/\s/.test(raw[end]??'')
+  if(!dash&&continuation(kind,a,b,ll,rr))continue
+  const separateSearch=/^(?:검색창|검색바|검색필드)/.test(b)&&/버튼|달력|알림|메뉴|탭|진행|토스트/.test(a)||
+   /(?:검색창|검색바|검색필드)$/.test(a)&&/^(?:하단|토스트|달력|진행|저장|알림|[가-힣]{1,5}버튼)/.test(b)
+  const controlResult=kind==='if'&&/버튼|단추/.test(a)&&/성공|알림|메시지|결과|토스트|처리단계/.test(b)
+  const contrast=kind==='except'&&/(?:말고|대신에?|빼고|제외하고)$/.test(a)
+  const separateTarget=kind==='verb'&&/(?:도록|게|수있게)하고$/.test(a)&&/(?:버튼|달력|메뉴|토스트|시트|알림|목록)/.test(b)
+  const separateNegative=(kind==='and'||kind==='verb')&&/(?:보이게|뜨게|없어지게|붙여|띄워|보여|보여주|두게|넣어|추가|해)(?:하고|고)$/.test(a)&&/^.{1,10}(?:은|는|만|을|를)(?:빼|제외|없애|넣지마)/.test(b)
+  const afterNavigation=(kind==='and'||kind==='verb')&&/(고정|붙이|붙여|붙여두|옮기|이동|배치|오가)(?:하고|고)$/.test(a)&&/홈|탭|메뉴|설정|마이페이지|찜/.test(ll)&&/^(진행|대기|저장|완료|달력|날짜|토스트)/.test(b)
+  const score=scoreCut(x,boundaryWeights)
+  // On borderline cuts, avoid carrying the previous picker into a later
+  // request about loading, progress, or submission feedback.
+  const transition=score>=-.7&&/^(?:verb|and|list)$/.test(kind)&&
+   /달력|시각|예약|시간|신청|제출|접수|결제|날짜|칸|단계|선택|찍고|누르고/.test(ll)&&
+   /로딩|완료화면|성공화면|처리중|퍼센트|진행률|진행막대|대기번호|대기순번|완료알림/.test(b)
+  // A comma or conjunction between two clear UI predicates is better
+  // evidence than the same punctuation between fields of a single card.
+  const pairCue=score>=-1.25&&/^(?:join|verb|and|list)$/.test(kind)&&
+   /메뉴|달력|검색|고르|특정|골라|목록|선택|사진|옵션|적용|날짜|넘기|단추|버튼|카드|대기|차례|화면|알림|픽커|보여|항목|탭/.test(ll)&&
+   /로딩|막대|잠깐|잠시|도는원|빈틀|뼈대|빙글|순번|공지|상단배너|여러메뉴|하단메뉴|동그란버튼|가운데탭|검색창|한줄씩|처리중|달력|퍼센트|단계별|메뉴고정|내비게이션|손잡이|공유|보낼친구/.test(b+(/누르면$/.test(b)?rr:''))&&
+   !/여러개|합계|여러조건/.test(a)&&!/^(?:다시|그걸|제자리|적용|한꺼번에)/.test(b)
+  const distinct=independent&&score>=-1.9&&score<0&&/^(?:list|and|join|verb)$/.test(kind)&&independent(a,b)
+  if(!distinct&&!pairCue&&!transition&&!dash&&!separateSearch&&!separateNegative&&!afterNavigation&&kind!=='break'&&!controlResult&&!contrast&&!separateTarget&&score<0)continue
+  push(start,dash?'break':kind)
+  from=end
+ }
+ push(raw.length,'')
+ return parts
+}
+
+export type Enhance=(clauseText:string,base:SuggestionGroup|null)=>SuggestionGroup|null
+
+export function suggestEnhanced(text:string,enhance:Enhance,independent?:(a:string,b:string)=>boolean):SuggestionGroup[]{
+ return suggestMany(text,enhance,independent)
+}
+
+export function suggestMany(text:string,enhance?:Enhance,independent?:(a:string,b:string)=>boolean):SuggestionGroup[]{
+ function rank(text:string,context=''){
+  const match=resolve(text,context)
+  const group=match?{text,...match}:null
+  return enhance?enhance(text,group):group
+ }
+ const raw=text.normalize('NFKC').trim()
+  // In casual lists, '에' can connect a named control to a separate noun
+  // phrase. Don't split '달력에 일정을 표시' or '카드에 제목을 넣어'.
+  .replace(/(달력|시간표|토스트|스낵바|내비게이션|드로어|시트|버튼|탭바)에\s+(?=[가-힣 ]{0,12}(?:목록|리스트|검색창|알림창|진행바|플로팅|토스트|스낵바|하단\s*메뉴)(?:은|는|도|을|를|이랑|랑|하나))/g,'$1, ')
+ if(!raw||/(차이(?:가|는)?\s*뭐|차이점|어떻게\s*달라)/.test(raw))return []
+ const parts=split(raw,independent)
+ const groups:SuggestionGroup[]=[]
+ const handled=new Set<string>()
+ const taken=new Set<string>()
+ const keys=parts.map(p=>normalize(p.text))
+ const excluded=keys.map(omit)
+ // A shared postposition can scope a single removal or style change over an
+ // entire list. Stop at the previous independent predicate or sentence.
+ for(let i=parts.length-2;i>=0;i--){
+  if(excluded[i+1]&&/^(?:join|list|and|space)$/.test(parts[i].kind)&&
+    !/(고|게|줘|주세요|싶어|요|넣어|추가|표시해|만들어|보여|필요|붙여|바꿔)$/.test(keys[i]))excluded[i]=true
+ }
+ for(let i=0;i<parts.length;i++){
+  if(!excluded[i])continue
+  const key=keys[i]
+  const name=names.find(n=>key.includes(n.key))?.entry.name??aliases.find(([pattern])=>pattern.test(key))?.[1]
+  if(name){
+   const item=byName.get(name)
+   if(item)taken.add(item.id)
+  }
+ }
+ for(let i=0;i<parts.length;i++){
+  const {text}=parts[i]
+  const key=keys[i]
+  if(excluded[i]||handled.has(key))continue
+  handled.add(key)
+  const next=keys[i+1]??''
+  const context=/^(?:저장|확인|신청|취소|결제|등록|전송|제출)$/.test(key)&&/버튼|단추/.test(next)?' 버튼':''
+  const result=rank(text,context)
+  if(!result?.items.length||taken.has(result.items[0].id))continue
+  taken.add(result.items[0].id)
+  groups.push({...result,items:[...result.items]})
+ }
+ // If a list of details was divided without producing independent controls,
+ // recover the whole query and its original ranking (e.g. menu labels).
+ if(groups.length<=1&&!excluded.includes(true)&&parts.length>1&&raw.length<=512&&!parts.some(p=>p.kind==='break')){
+  const whole=omit(normalize(raw))?null:rank(raw)
+  if(whole)return [whole]
+ }
+ // Reserve all first choices before presenting alternatives for any group.
+ for(const g of groups){
+  g.items=g.items.filter(({id},i)=>{
+   if(i===0)return true
+   if(taken.has(id))return false
+   taken.add(id)
+   return true
+  })
+ }
+ return groups
+}

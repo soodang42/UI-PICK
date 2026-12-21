@@ -1,21 +1,19 @@
 import {createPortal} from 'react-dom'
 import {widgets,widgetFor,widgetName} from './widget'
-import {Activity,useContext,useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {ArrowLeft,Columns3,ChartPie,ArrowUpDown,Bell,CalendarDays,ChartColumn,Check,ChevronRight,Circle,Contact,CreditCard,Crown,Files,Images,LayoutGrid,ListChecks,MapPin,MessagesSquare,MessageSquareText,NotebookPen,Pause,Play,Plus,RotateCcw,Star,Table2,Timer,Trash2,Truck,Users,Video,X,CalendarCheck,LifeBuoy,type LucideIcon} from 'lucide-react'
+import {Activity,useContext,useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from 'react'
+import {ArrowLeft,ArrowUpDown,Check,ChevronRight,Circle,LayoutGrid,Pause,Play,Plus,RotateCcw,Trash2,X} from 'lucide-react'
 import {Pref} from './parts'
 import {useFlow} from './account'
 import {Demo} from './kit/Demo'
 import {Chart} from './kit/Chart'
 import {Board} from './kit/Board'
 import {pinned,sampleInfo,unpack,getBlock,type Block,type SimpleBlock} from './assembly'
+import {iconFor} from './kitIcons'
+import {presentation} from './visual'
 import './home-kit.css'
+import './visual/kit.css'
 
-const icons:Record<SimpleBlock,LucideIcon>={chart:ChartPie,board:Columns3,sheet:Table2,check:ListChecks,note:NotebookPen,timer:Timer,rooms:MessagesSquare,agenda:CalendarDays,teamSpace:Users,editMe:Contact,inbox:Bell,insights:ChartColumn,collections:Files,gallery:Images,mapSearch:MapPin,date:CalendarCheck,reviews:Star,feed:MessageSquareText,plans:Crown,checkout:CreditCard,tracking:Truck,callLobby:Video,support:LifeBuoy}
-function iconFor(id:Block){
- const sample=sampleInfo(id)
- if(!sample)return icons[id as SimpleBlock]
- return ({'진행 표시':Timer,'결과 알림':Bell,'날짜 선택':CalendarDays,'목록 탐색':ListChecks,'상세 보기':Files,'화면 이동':LayoutGrid,'하단 선택':ArrowUpDown,'버튼 실행':Plus} as Record<string,LucideIcon>)[sample.actions[0]]
-}
+
 const own:readonly string[]=widgets
 type Page=Block|'all'
 export function HomeKit({app,v,home}:{app:any,v:number,home:boolean}){
@@ -28,7 +26,12 @@ export function HomeKit({app,v,home}:{app:any,v:number,home:boolean}){
  const active=!!page&&current&&home
  const previousKit=useRef(selected.kit)
  useLayoutEffect(()=>{
-  if(previousKit.current!==selected.kit&&chosen[0]&&sampleInfo(chosen[0])&&!unpack(previousKit.current).includes(chosen[0])&&home)open(chosen[0])
+  if(previousKit.current!==selected.kit&&home){
+   const old=unpack(previousKit.current)
+   const added=chosen.filter(id=>!old.includes(id))
+   if(added.length>1)open(undefined)
+   else if(added[0]===chosen[0]&&chosen[0]&&sampleInfo(chosen[0]))open(chosen[0])
+  }
   previousKit.current=selected.kit
  },[selected.kit,home])
  const main=useRef<HTMLElement>(null),button=useRef<HTMLButtonElement|null>(null)
@@ -53,24 +56,29 @@ export function HomeKit({app,v,home}:{app:any,v:number,home:boolean}){
  }
  if(!chosen.length&&!widget)return null
  const short=chosen.length>3?chosen.slice(0,2):chosen
- const style=selected.kitStyle||['pill','line','icon'][v]
+ const craft=presentation(app.specs[v].theme)
+ const style=selected.kitStyle||craft.links
+ const label=(id:Block)=>{
+  const name=getBlock(id)![1]
+  return chosen.filter(k=>getBlock(k)![1]===name).length>1?sampleInfo(id)?.name||name:name
+ }
  const expanded=page==='all'
  return <>
-  <div className="hk-bar" data-widget={widget} data-links={chosen.length>0} data-hk-pos={selected.kitPos==='bottom'?'bottom':'top'} data-hk-look={style} inert={active||!home} aria-label="홈 바로가기">
+  <div className="hk-bar" data-craft={selected.kitStyle?undefined:craft.style} style={craft.contrast as CSSProperties} data-widget={widget} data-links={chosen.length>0} data-hk-pos={selected.kitPos==='bottom'?'bottom':'top'} data-hk-look={style} inert={active||!home} aria-label="홈 바로가기">
    {widget&&<div className="hk-widget">
     <button type="button" aria-label={widgetName(widget)+' 크게 열기'} onClick={e=>visit(widget,e.currentTarget)}><b>{widgetName(widget)}</b><span>전체 보기<ChevronRight size={14}/></span></button>
     <div className="hk-slot" ref={mount}/>
    </div>}
    {!!chosen.length&&<div className="hk-links">
-   {short.map(id=>{const Icon=iconFor(id);return <button key={id} data-open-block={id} onClick={e=>visit(id,e.currentTarget)}><Icon size={16}/>{getBlock(id)![1]}</button>})}
+   {short.map(id=>{const Icon=iconFor(id);return <button key={id} title={sampleInfo(id)?.name||label(id)} data-open-block={id} onClick={e=>visit(id,e.currentTarget)}><Icon size={16}/><span>{label(id)}</span></button>})}
    {short.length!==chosen.length&&<button aria-label="전체 바로가기" onClick={e=>visit('all',e.currentTarget)}><LayoutGrid size={16}/>전체 {chosen.length}</button>}
    </div>}
   </div>
-  <section className="hk-page" data-hk-page={active?page:undefined} ref={main} hidden={!active} tabIndex={-1} aria-label={expanded?'전체 바로가기':getBlock(page||'')?.[1]} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();back()}}}>
+  <section className="hk-page" data-craft={craft.style} style={craft.contrast as CSSProperties} data-hk-page={active?page:undefined} ref={main} hidden={!active} tabIndex={-1} aria-label={expanded?'전체 바로가기':getBlock(page||'')?.[1]} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();back()}}}>
    <header><button data-qa={active?'back':undefined} aria-label="홈으로 돌아가기" onClick={back}><ArrowLeft size={22}/></button><b>{app.specs[v].title}</b>{page===first&&<small>첫 화면</small>}</header>
    <div className="hk-content">
     <h2>{expanded?'바로가기':sampleInfo(page||'')?.name||getBlock(page||'')?.[1]}</h2>
-    {expanded&&<div className="hk-options">{chosen.map(id=>{const Icon=iconFor(id),block=getBlock(id)!;return <button key={id} data-open-block={id} onClick={e=>visit(id,e.currentTarget)}><Icon/><span><b>{block[1]}</b><small>{block[2]}</small></span><ChevronRight size={16}/></button>})}</div>}
+    {expanded&&<div className="hk-options">{chosen.map(id=>{const Icon=iconFor(id),block=getBlock(id)!;return <button key={id} data-open-block={id} onClick={e=>visit(id,e.currentTarget)}><Icon/><span><b>{sampleInfo(id)?block[2]:block[1]}</b><small>{sampleInfo(id)?block[1]:block[2]}</small></span><ChevronRight size={16}/></button>})}</div>}
   {chosen.map(key=>{
    const sample=sampleInfo(key)
    if(!sample)return null

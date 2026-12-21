@@ -13,7 +13,7 @@ try{
  const p=await browser.newPage({viewport:{width:1460,height:958},reducedMotion:'reduce',offline:true})
  await p.goto(url)
  await p.evaluate(()=>document.fonts.ready)
- await p.screenshot({path:'shots/studio.png'})
+ await p.screenshot({path:'shots/_overview.png'})
  await p.goto(url+'?board&os=ios')
  for(const a of apps){
  if(process.argv[2]&&!process.argv.slice(2).includes(a.key))continue
@@ -27,7 +27,7 @@ try{
  const thumbs={}
  for(const a of apps){
   const shot='shots/'+a.key+'.png'
-  if(existsSync(shot))thumbs[a.key]='data:image/webp;base64,'+(await sharp(shot).resize({width:670}).webp({quality:83}).toBuffer()).toString('base64')
+  if(existsSync(shot))thumbs[a.key]='data:image/webp;base64,'+(await sharp(shot).resize({width:552}).webp({quality:81,effort:5}).toBuffer()).toString('base64')
  }
  const content=readFileSync('preview.html','utf8').replace(/<script id="home-shots">[\s\S]*?<\/script>/,'')
  const html=content.replace('<div id="root">','<script id="home-shots">window.homeShots='+JSON.stringify(thumbs)+'</script><div id="root">')

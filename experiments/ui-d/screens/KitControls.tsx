@@ -1,12 +1,14 @@
 import {useMemo,useState} from 'react'
 import {ArrowDown,ArrowUp,Check,ChevronDown,LockKeyhole,LockKeyholeOpen,Plus,X} from 'lucide-react'
 import {blocks,canPin,pinned,getBlock,sampleInfo,unpack,type Block} from './assembly'
-import {suggest} from './ranker'
+import {planKit,replaceable} from './recommendKit'
+import {PlanPicks} from './PlanPicks'
 import {widgets,widgetName,widgetFor,firstViews} from './widget'
 import './kit-controls.css'
 type Props={value:string,onChange:(next:string)=>void}
-export function RequestBlocks({value,onChange,query}:Props&{query:string}){
- const result=useMemo(()=>suggest(query),[query])
+export function RequestBlocks({value,onChange,query,app,v}:Props&{query:string,app:any,v:number}){
+ const groups=useMemo(()=>planKit(query),[query])
+ const result=groups.length===1?groups[0]:null
  const [expand,show]=useState(false)
  const selected=unpack(value)
  const toggle=(id:Block)=>onChange((selected.includes(id)?selected.filter(k=>k!==id):[...selected,id]).join())
@@ -14,10 +16,14 @@ export function RequestBlocks({value,onChange,query}:Props&{query:string}){
    <button type="button" onClick={()=>show(!expand)} aria-expanded={expand}><strong>홈에 바로가기 추가 {selected.length||''}</strong><span>{expand?'접기':'수정'}<ChevronDown size={14}/></span></button>
    {selected.length>0||expand?<div>{(expand?[...blocks,...selected.filter(k=>sampleInfo(k)).map(k=>getBlock(k)!)]:selected.map(id=>getBlock(id)!)).map(([id,name,detail])=>
     <button type="button" title={detail} key={id} data-choose-block={id} aria-pressed={selected.includes(id)} onClick={()=>toggle(id)}>{selected.includes(id)?<Check size={13}/>:<Plus size={13}/>}{sampleInfo(id)?.name||name}</button>)}</div>:null}
+   {groups.length>1&&<details className="iv-multiple" open><summary>기능별 추천 · {groups.length}개</summary>
+    <PlanPicks key={query} interview app={app} v={v} groups={groups} selected={selected} onChange={onChange}/>
+   </details>}
    {result&&<details className="kr-picks"><summary>팀 학습 추천 · {result.action}</summary>
     {result.items.map(item=>{
       const value='ui:'+item.id as Block,active=selected.includes(value)
-      const options=selected.filter(key=>!sampleInfo(key))
+      const previous=active?value:replaceable(selected,result.action)
+      const options=selected.filter(key=>key!==previous)
       return <button key={value} aria-pressed={active} onClick={()=>onChange((active?options:[...options,value]).join())}>
        {active?<Check size={14}/>:<Plus size={14}/>}<span>{item.name}<small>{item.reason}</small></span>
       </button>
@@ -48,7 +54,8 @@ export function KitControls({value,onChange,locked,lock,change,look}:EditorProps
     </select>
    </label>)}
   {selected.map((id,i)=>{
-   const [,label,detail]=getBlock(id)!
+   const [,action,detail]=getBlock(id)!
+   const label=sampleInfo(id)?.name||action
    return <div key={id} className="kit-item" data-kit-item={id} draggable={!locked}
     onDragStart={e=>{e.dataTransfer.setData('application/x-pick-order',id);e.dataTransfer.effectAllowed='move'}}
     onDragOver={e=>{if(!locked&&e.dataTransfer.types.includes('application/x-pick-order'))e.preventDefault()}}

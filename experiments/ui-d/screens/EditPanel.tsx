@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,type FormEvent} from 'react'
+import {useMemo,useEffect,useRef,useState,type FormEvent} from 'react'
 import {ArrowUp,Check,Copy,Download,FileCode2,LockKeyhole,LockKeyholeOpen,MessageCircle,Undo2,X} from 'lucide-react'
 import {KitControls} from './KitControls'
 import {widgetCommand} from './widget'
@@ -8,7 +8,7 @@ import {selectedOption,choices,brief,interpret,type Look} from './styling'
 import './edit-panel.css'
 import './home-actions.css'
 import {exportStudio} from './portable'
-import {suggest} from './ranker'
+import {planKit} from './recommendKit'
 import {KitLab} from './KitLab'
 const hints:Look={
  film:'기종 비교에서 표를 바꾸면 고른 카메라와 금액이 유지돼요.',
@@ -37,7 +37,11 @@ export function EditPanel({reveal,app,v,os,look,locked,input,change,lock,undo,ca
  const widget=question?widgetCommand(question,look.kitWidget,locked('kit')):undefined
  const compose=widget??(question?editBlocks(question,look.kit,locked('kit')):undefined)
  const response=question?interpret(question,rows,look,locked):null
- const recommendation=response&&!compose&&!response.undo&&!response.option&&response.lock===undefined&&!(response.row&&locked(response.row.key))&&!/잠금|잠가|금지|말고|지마|하지\s*마/.test(question)?suggest(question):null
+ const plans=useMemo(()=>question?planKit(question):[],[question])
+ const batch=plans.length>1
+ const recommendation=response&&!response.undo&&response.lock===undefined&&!(response.row&&locked(response.row.key))&&
+  !/잠금|잠가|잠궈|금지/.test(question)&&(batch||(!compose&&!response.option))?plans[0]:null
+ const handledTogether=!!recommendation&&batch&&!(compose&&plans.every(g=>g.native))&&!widget&&!/(?:앞으로|맨\s*앞|빼줘|없애줘|제거해|삭제해|지워줘)/.test(question)
  function customize(k:string,value:string){send('');inform('');change(k,value)}
  useEffect(()=>{if(question)message.current?.scrollIntoView({block:'nearest'})},[question])
  function ask(e:FormEvent){
@@ -73,16 +77,20 @@ export function EditPanel({reveal,app,v,os,look,locked,input,change,lock,undo,ca
    <p className="edit-tip">{tip}</p>
    <form onSubmit={ask} className="edit-prompt">
     <label htmlFor="style-ask"><MessageCircle size={15}/>말로 바꾸기 <em>기기에서 처리</em></label>
-    <div><input id="style-ask" value={text} onChange={e=>set(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&e.nativeEvent.isComposing)e.preventDefault()}} placeholder={example} autoComplete="off"/><button type="submit" disabled={!text.trim()} aria-label="변경안 확인"><ArrowUp size={16}/></button></div>
-    <small>“표를 홈에 위젯으로 넣어줘”처럼 요청해 보세요.</small>
+    <div><textarea id="style-ask" rows={2} value={text} onChange={e=>set(e.target.value)} onKeyDown={e=>{
+     if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229){
+      e.preventDefault();e.currentTarget.form?.requestSubmit()
+     }
+    }} placeholder={example} autoComplete="off"/><button type="submit" disabled={!text.trim()} aria-label="변경안 확인"><ArrowUp size={16}/></button></div>
+    <small>여러 기능을 함께 적어도 돼요. 예) 예약 날짜를 고르고 완료 알림을 잠깐 띄워줘</small>
    </form>
    <div className="edit-reply" aria-live="polite" ref={message}>
-    {response?<><small>{question}</small><b>{response.undo&&!canUndo?'되돌릴 변경이 없거나 잠겨 있어요.':recommendation?recommendation.action+'에 어울리는 요소를 골라 보세요.':compose?.message??response.message}</b>
+    {response?<><small>{question}</small><b>{response.undo&&!canUndo?'되돌릴 변경이 없거나 잠겨 있어요.':handledTogether?plans.length+'가지 기능을 찾았어요. 필요한 것만 골라 보세요.':recommendation&&!batch?recommendation.action+'에 어울리는 요소를 골라 보세요.':compose?.message??response.message}</b>
      <span><button type="button" onClick={()=>send('')}>닫기</button>
-     {(compose?compose.value!==undefined:response.undo?canUndo:response.option||response.lock!==undefined)&&<button type="button" onClick={apply}><Check size={14}/>적용</button>}</span>
+     {!handledTogether&&(compose?compose.value!==undefined:response.undo?canUndo:response.option||response.lock!==undefined)&&<button type="button" onClick={apply}><Check size={14}/>적용</button>}</span>
     </>:status&&<small>{status}</small>}
    </div>
-   <KitLab app={app} v={v} shape={look.shape} prompt={recommendation?question:question?null:''} request={input?.request||''} value={look.kit||''} locked={locked('kit')} onChange={next=>customize('kit',next)}/>
+   <KitLab current={plans} app={app} v={v} shape={look.shape} prompt={recommendation?question:question?null:''} request={input?.request||''} value={look.kit||''} locked={locked('kit')} onChange={next=>customize('kit',next)}/>
    <KitControls value={look.kit||''} onChange={next=>customize('kit',next)} change={customize} locked={locked('kit')} lock={on=>{lock('kit',on);send('');inform('')}} look={look}/>
    {rows.map(r=>{
     const now=selectedOption(r,look),held=locked(r.key)

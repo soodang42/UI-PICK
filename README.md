@@ -1,8 +1,25 @@
 # UI PICK
 
-**[UI PICK 앱 스튜디오 실행 파일](experiments/ui-d/screens/preview.html)** · [팀 체험 방법](experiments/ui-d/README.md) · [추천 성능과 한계](experiments/ui-d/screens/ranker/README.md)
+만들고 싶은 앱을 한 문장으로 설명하고, 마음에 드는 홈과 기능을 직접 골라 편집하세요. **앱 63개 · 홈 189안**을 Chrome에서 비교할 수 있습니다.
 
-실행 파일에서 **Download raw file**을 눌러 저장하고 Chrome으로 여세요. 설치나 API 키 없이 앱 63개의 홈 189안을 비교하고 원하는 UI를 먼저 눌러 본 뒤 적용할 수 있어요. 편집한 설정은 HTML 한 파일로 저장할 수 있습니다.
+**[앱 스튜디오 내려받기](experiments/ui-d/screens/preview.html)**　·　[75초 시연 보기](experiments/ui-d/review/multi/UI-PICK-multi.mp4)　·　[팀 인계서](experiments/ui-d/NEXT.md)
+
+GitHub에서 **Download raw file**로 저장한 뒤 Chrome에서 여세요. 기본 HTML은 인터넷이나 API 키 없이 작동합니다. **말로 앱 찾기**에서 여러 기능을 한꺼번에 요청하고, 대안을 체험한 뒤 필요한 것만 선택해 추가하세요.
+
+| 어떤 일을 하시나요? | 시작할 곳 |
+| --- | --- |
+| 팀원이 앱을 처음 실행할 때 | [조작 안내](experiments/ui-d/README.md) · [실제 조작 화면과 내보낸 지시서](experiments/ui-d/review/multi/README.md) |
+| 새 요청을 독립적으로 평가할 때 | [개인 추천 평가](experiments/ui-d/review/multi/recommend.html) · [세 명의 추천 집계](experiments/ui-d/review/multi/summary.html) · [화면 미감 평가와 집계](experiments/ui-d/review/multi/design.html) |
+| 개발과 검증을 이어갈 때 | [작업 순서와 검사 명령](experiments/ui-d/NEXT.md) · [모델과 결과 해석](experiments/ui-d/screens/ranker/compound-report.md) |
+| 실제 생성형 AI 기획을 녹화할 때 | [별도 PC용 기획 서버](experiments/ui-d/assistant/README.md) · 동의 후 외부 API 사용료가 발생할 수 있습니다. |
+
+현재의 앱 전용 제출 후보는 **[experiments/ui-d](experiments/ui-d/)** 안에 있습니다. 생성형 AI는 선택적으로 기획을 돕고, 로컬 모델과 규칙은 팀이 준비한 디자인에서 어울리는 요소를 찾습니다. 오프라인 검토 영상에 유료 AI 실행 장면은 포함되지 않았습니다.
+
+---
+
+## 기존 실험과 별도 편집기
+
+아래 자료는 이전 시안과 별도 팀 작업실의 사용 기록입니다. 앱 전용 시연을 처음 실행하는 경우 위 안내를 따르세요.
 
 **[소리손·밤결 홈 시안 18장 직접 눌러보기](demo/UI-PICK-Homes.html)** · GitHub에서 **Download raw file**로 저장한 뒤 크롬에서 열어 보세요. 오르골과 야간 빵차 앱의 첫 홈을 각각 9장씩 볼 수 있어요. **자동 보정 후 보기**로 원화와 글자 배치가 어떻게 달라지는지도 비교해 보세요. 이 파일은 무료로 열리며 실제 녹음과 예약은 하지 않아요. [세 번의 시험과 한계](training/folio_results.md)
 

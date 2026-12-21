@@ -1,8 +1,9 @@
 import {useEffect,useId,useState} from 'react'
-import {ArrowRight,Bell,Bookmark,CalendarDays,Check,ChevronDown,ChevronLeft,ChevronRight,Clock3,FileCheck2,FolderOpen,Info,LoaderCircle,Pause,Play,RefreshCw,RotateCcw,Square,Ticket,Trash2,Undo2,X} from 'lucide-react'
+import {ArrowRight,Bell,CalendarCheck,CheckCircle2,Hourglass,RefreshCcw,SquarePen,Bookmark,CalendarDays,Check,ChevronDown,ChevronLeft,ChevronRight,Clock3,FileCheck2,FolderOpen,Info,LoaderCircle,Pause,Play,RefreshCw,RotateCcw,Square,Sparkles,Ticket,Trash2,Undo2,X} from 'lucide-react'
+import {Picture} from './Picture'
 import './milestones.css'
 
-type Context={id:string,title:string,action:string,features:string[],steps:string[]}
+type Context={app:any,id:string,title:string,action:string,features:string[],steps:string[]}
 const dates=['date-picker','pro-month','pro-dates','pro-week','pro-wizard','pro-direct']
 const seq=(n:number)=>Array.from({length:n},(_,i)=>i)
 const two=(n:number)=>String(n).padStart(2,'0')
@@ -59,7 +60,7 @@ function Calendar({id,title,action}:Context){
   <strong aria-live="polite">{weekly?span:titleMonth}</strong>
   <button aria-label={weekly?'다음 주':'다음 달'} onClick={()=>jump(1)}><ChevronRight size={20}/></button>
  </div>
- const calendar=<>
+ const calendar=<div className="ms-calendar">
   {heading}
   <div className={'ms-days'+(strip?' ms-strip':'')+(full?' ms-month':'')}>
    {!strip&&[...dow].map((d,i)=><span key={d} data-sunday={i===0}>{d}</span>)}
@@ -70,10 +71,10 @@ function Calendar({id,title,action}:Context){
    </button>)}
   </div>
   {!wizard&&<div className="ms-jumps">
-   {[0,1,7].map((n,i)=><button key={n} onClick={()=>pick(offset(base,n))}>{['오늘','내일','일주일 뒤'][i]}</button>)}
+   {[0,1,7].map((n,i)=><button key={n} aria-pressed={+picked===+offset(base,n)} onClick={()=>pick(offset(base,n))}>{['오늘','내일','일주일 뒤'][i]}</button>)}
   </div>}
- </>
- const grid=<>
+ </div>
+ const grid=<div className="ms-calendar">
   {heading}
   <div className="ms-week">
    <Clock3 size={15}/>
@@ -88,9 +89,9 @@ function Calendar({id,title,action}:Context){
   <div className="ms-line"><p>여러 시간을 함께 고를 수 있어요.</p>
    <button className="ms-link" onClick={()=>select([])} disabled={!entries.length}>선택 해제</button>
   </div>
- </>
+ </div>
  const summary=<div className="ms-summary" aria-live="polite">
-  <CalendarDays size={21}/><div>
+  {saved?<CalendarCheck size={21}/>:<CalendarDays size={21}/>}<div>
    <small>{saved?'저장한 일정':week?'선택한 시간 '+entries.length+'개':'선택한 일정'}</small>
    {labels.map((label,i)=><div key={label} className="ms-line"><b>{label}</b>
     {!saved&&week&&<button aria-label={label+' 선택 취소'} onClick={()=>toggle(entries[i])}><X size={16}/></button>}
@@ -111,14 +112,14 @@ function Calendar({id,title,action}:Context){
   {(saved||wizard||strip||direct)&&<h3>{saved?'일정을 저장했어요':wizard?['날짜를 골라 주세요','몇 시가 좋으세요?','일정을 확인해 주세요'][stage]:action}</h3>}
   {wizard&&!saved&&<div className="ms-wizard">{['날짜','시간','확인'].map((name,i)=>
    <button key={name} aria-current={i===stage?'step':undefined} disabled={i>stage} onClick={()=>next(i)}>
-    {i<stage?<Check size={14}/>:i+1} {name}
+    <i>{i<stage?<Check size={14} strokeWidth={2.6}/>:i+1}</i>{name}
    </button>)}</div>}
   {!saved&&(direct?inputsForm:week?grid:!wizard||stage===0?calendar:stage===1?
    <div className="ms-times">{times.map(t=><button key={t} aria-pressed={clock===t} onClick={()=>setClock(t)}>{t}</button>)}</div>:null)}
   {(!direct||!directValue.error)&&summary}
   {(saved||(wizard&&stage===2))&&<b>{action}</b>}
   <div className="ms-ops">
-   {saved?<button className="ms-main" onClick={()=>{next(0);save(false)}}>일정 변경</button>:<>
+   {saved?<button className="ms-main" onClick={()=>{next(0);save(false)}}><SquarePen size={17}/>일정 변경</button>:<>
     {wizard&&stage>0&&<button className="ms-alt" onClick={()=>next(stage-1)}>이전</button>}
     <button className="ms-main" disabled={(direct&&!!directValue.error)||(week&&!entries.length)}
      onClick={()=>wizard&&stage<2?next(stage+1):save(true)}>{wizard&&stage<2?(stage?'선택 확인':'시간 선택'):'일정 저장'}<ArrowRight size={17}/></button>
@@ -135,7 +136,7 @@ function WorkList({items}:{items:string[]}){
  </ol>
 }
 
-function Loading({id,title,action,features}:Context){
+function Loading({app,id,title,action,features}:Context){
  const button=id==='loading-button',ghost=id==='skeleton'
  const [phase,setPhase]=useState(button?'ready':'busy')
  const busy=phase==='busy',done=phase==='done'
@@ -160,7 +161,7 @@ function Loading({id,title,action,features}:Context){
     {busy?ghost?<div className="ms-ghost" aria-hidden>
       <i/>{features.map((_,i)=><div key={i}><i/><i/></div>)}
      </div>:<div className="ms-busy"><LoaderCircle className="ms-spin" size={54} strokeWidth={1.7}/></div>
-     :<><div className="ms-cover"><FileCheck2 size={44}/><b>{features.length}개 항목</b></div><WorkList items={features}/></>}
+     :<><div className="ms-cover"><Picture app={app} i={0}/><b><FileCheck2 size={19}/>{features.length}개 항목</b></div><WorkList items={features}/></>}
    </div>
    <div className="ms-line"><span role="status">{busy?'목록을 불러오는 중…':'목록을 불러왔어요.'}</span>
     <button className="ms-link" onClick={()=>setPhase(busy?'done':'busy')}>{!busy&&<RefreshCw size={15}/>}{busy?'바로 보기':'다시 불러오기'}</button>
@@ -169,7 +170,7 @@ function Loading({id,title,action,features}:Context){
  </>
 }
 
-function Progress({id,title,action,features,steps}:Context){
+function Progress({app,id,title,action,features,steps}:Context){
  const manual=id==='pro-steps',compact=id==='progress-toast'
  const items=compact?features:steps
  const [running,run]=useState(compact)
@@ -200,22 +201,24 @@ function Progress({id,title,action,features,steps}:Context){
   <div className="ms-bookmarks">
    {items.map((t,i)=><button key={i} aria-pressed={marked.includes(i)}
      onClick={()=>mark(prev=>prev.includes(i)?prev.filter(x=>x!==i):[...prev,i])}>
-     <b>{t}</b><Bookmark size={19} fill={marked.includes(i)?'currentColor':'none'}/>
+     <Picture app={app} i={i%3}/><b>{t}</b><Bookmark size={19} fill={marked.includes(i)?'currentColor':'none'}/>
    </button>)}
   </div>
   <p>목록을 정리하는 동안에도 관심 항목을 바꿀 수 있어요.</p>
-  {running?<div className="ms-floating"><div>
+  {running?<div className="ms-floating"><LoaderCircle className="ms-spin" size={19}/><div>
    <b role="status">정리 중 · {index} / {items.length}개 완료</b>{meter}
    </div><button onClick={stop}>중단</button>
-  </div>:<><div className="ms-summary" role="status"><Check size={20}/>{done?items.length+'개 항목 정리 완료':'목록 정리를 중단했어요.'}</div>{controls}</>}
+  </div>:<><div className="ms-summary" role="status">{done?<Check size={20}/>:<Square size={15}/>}{done?items.length+'개 항목 정리 완료':'목록 정리를 중단했어요.'}</div>{controls}</>}
  </>
  return <>
   {heading}<h3>{done?'모든 단계를 마쳤어요':action}</h3>
+  <div className="ms-progress">
   <div className="ms-line">
    <b role="status">{done?'완료':manual?(index+1)+'단계 진행 중':running?'진행 중':value?'일시정지':'시작 전'} · 총 {items.length}단계</b>
    <strong className="ms-count">{percent}<small>%</small></strong>
   </div>
   {meter}
+  </div>
   <div className="ms-stages">
    {items.map((t,i)=>{
     const state=index>i?'완료':index===i?manual||running?'진행 중':value?'일시정지':'준비':'예정'
@@ -233,12 +236,12 @@ function Queue({title,action}:Context){
  const [status,update]=useState('waiting')
  const waiting=status==='waiting'
  return <>
-  <div className="ms-caption"><Ticket size={18}/>{title}</div>
+  <div className="ms-caption"><Hourglass size={17}/>{title}</div>
   <h3>{action}</h3>
   <div className="ms-ticket">
-   <div className="ms-line"><b>내 대기표</b><strong>004</strong></div>
+   <div className="ms-line"><b><Ticket size={20}/>내 대기표</b><strong>004</strong></div>
    <div role="status">{waiting?<>{ahead?'내 앞에':'지금 입장할 수 있어요'}
-    <strong>{ahead||'내 차례'}{ahead>0&&<small>팀</small>}</strong>
+    <strong key={ahead}>{ahead||'내 차례'}{ahead>0&&<small>팀</small>}</strong>
     <div className="ms-line">{seq(4).map(i=><i key={i} data-called={i<3-ahead}>{i<3-ahead?<Check size={18}/>:i===3?'나':i+1}</i>)}</div>
     </>:status==='cancelled'?'대기를 취소했어요.':'입장을 마쳤어요.'}</div>
   </div>
@@ -248,14 +251,14 @@ function Queue({title,action}:Context){
     if(!waiting){set(3);update('waiting')}
     else if(ahead)set(ahead-1)
     else update('entered')
-   }}>{!waiting?'다시 대기':ahead?'순번 갱신':'입장하기'}<ArrowRight size={17}/></button>
+   }}>{!waiting?'다시 대기':ahead?'순번 갱신':'입장하기'}{waiting&&!ahead?<ArrowRight size={17}/>:<RefreshCcw size={17}/>}</button>
   </div>
   {waiting&&ahead>0&&<p>갱신할 때마다 한 팀씩 입장하는 체험이에요.</p>}
  </>
 }
 
 
-function Feedback({id,title,action,features}:Context){
+function Feedback({app,id,title,action,features}:Context){
  const undo=id==='snackbar',banner=id==='top-banner'
  const [hidden,hide]=useState<number[]>([])
  const [last,setLast]=useState<{i:number,text:string}>()
@@ -288,7 +291,7 @@ function Feedback({id,title,action,features}:Context){
   <div className="ms-bookmarks">
    {features.map((s,i)=>undo&&hidden.includes(i)?null:
     <button key={i} onClick={()=>change(i)} aria-label={s+(undo?' 삭제':' 관심 항목')} aria-pressed={undo?undefined:hidden.includes(i)}>
-     <b>{s}</b>{undo?<Trash2 size={19}/>:<Bookmark size={19} fill={hidden.includes(i)?'currentColor':'none'}/>}
+     <Picture app={app} i={i%3}/><b>{s}</b>{undo?<Trash2 size={19}/>:<Bookmark size={19} fill={hidden.includes(i)?'currentColor':'none'}/>}
     </button>)}
   </div>
   {undo&&hidden.length===features.length&&<p>저장한 항목이 없어요.</p>}
@@ -300,7 +303,7 @@ function Feedback({id,title,action,features}:Context){
   <div role="status" className="ms-feedback" aria-live="polite" aria-atomic="true">
    {last&&<div className={'ms-floating'+(undo?'':' ms-brief')} onMouseEnter={()=>pause(true)} onMouseLeave={()=>pause(false)}
     onFocus={()=>pause(true)} onBlur={()=>pause(false)}>
-    {!undo&&<Check size={18}/>}<b>{last.text}</b>
+    {undo?<Trash2 size={17}/>:<CheckCircle2 size={19}/>}<b>{last.text}</b>
     {undo&&<button onClick={()=>{hide(hidden.filter(i=>i!==last.i));pause(false);setLast(undefined)}}><Undo2 size={16}/>취소</button>}
    </div>}
   </div>
@@ -315,7 +318,7 @@ function RecordForm({id,title,action,features}:Context){
  const helper=useId()
  const valid=!!name.trim()
  return saved?<div className="ms-success" role="status">
-  <div className="ms-check"><Check strokeWidth={2.6} size={36}/></div>
+  <div className="ms-check"><Sparkles size={22}/><Check strokeWidth={2.8} size={36}/><Sparkles size={15}/></div>
   <h3>기록을 저장했어요</h3>
   <p>{title} · 이 화면에서만 볼 수 있어요.</p>
   <div className="ms-paper">
@@ -323,7 +326,7 @@ function RecordForm({id,title,action,features}:Context){
    <button className="ms-link" aria-expanded={open} onClick={()=>show(!open)}>저장한 항목 {features.length}개<ChevronDown size={17}/></button>
    {open&&<WorkList items={features}/>}
   </div>
-  <button className="ms-main" onClick={()=>{save(false);show(false)}}>기록 수정</button>
+  <button className="ms-main" onClick={()=>{save(false);show(false)}}><SquarePen size={17}/>기록 수정</button>
  </div>:<>
   <div className="ms-caption"><FileCheck2 size={17}/>{title}</div>
   <h3>{action}</h3>
@@ -339,14 +342,14 @@ function RecordForm({id,title,action,features}:Context){
    </div>
    <WorkList items={features}/>
   </div>
-  <button className="ms-main" disabled={!valid} onClick={()=>{save(true);show(false)}}>기록 저장</button>
+  <button className="ms-main" disabled={!valid} onClick={()=>{save(true);show(false)}}><FileCheck2 size={18}/>기록 저장</button>
  </>
 }
 
 export function Milestones({id,app,v}:{id:string,app:any,v:number}){
  const spec=app.specs[v]
  const features=app.features?.length?app.features:[spec.title]
- const props:Context={id,title:app.title,action:spec.action||spec.title,features,steps:spec.steps?.length?spec.steps:features}
+ const props:Context={app,id,title:app.title,action:spec.action||spec.title,features,steps:spec.steps?.length?spec.steps:features}
  return <div key={id} data-ui-demo={id} className="ms-demo">
   {dates.includes(id)?<Calendar {...props}/>:id==='waiting-queue'?<Queue {...props}/>:
    ['loading-button','spinner','skeleton'].includes(id)?<Loading {...props}/>:
