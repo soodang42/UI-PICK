@@ -24,14 +24,14 @@ const slots=screens.flatMap(s=>(Families[s.appId]||[]).map(family=>{
 const params=new URLSearchParams(location.search), match=screens.find(s=>s.id===location.hash.slice(1)), project=match?.appId||(apps.find(a=>a.key===location.hash.slice(1))?.key)||params.get('app')||''
 const get=(k:string,d:any)=>{try{return JSON.parse(localStorage.getItem('studio4.'+k)||'null')??d}catch{return d}}
 const put=(k:string,d:any)=>{try{localStorage.setItem('studio4.'+k,JSON.stringify(d))}catch{}}
-type BriefInput={request:string,reason:string,home:string}
+type BriefInput={request:string,reason:string,home:string,notes?:string[]}
 const storageKey='studio4.tabRequests'
 function readBriefs():Record<string,BriefInput>{
  try{
   const data=JSON.parse(sessionStorage.getItem(storageKey)||'{}')
   return Object.fromEntries(Object.entries(data).filter(([key,item])=>{
    const row=item as BriefInput
-   return apps.some(a=>a.key===key)&&row&&typeof row.request==='string'&&typeof row.reason==='string'&&typeof row.home==='string'
+   return apps.some(a=>a.key===key)&&row&&typeof row.request==='string'&&typeof row.reason==='string'&&typeof row.home==='string'&&(!row.notes||Array.isArray(row.notes)&&row.notes.every(n=>typeof n==='string'))
   })) as Record<string,BriefInput>
  }catch{return {}}
 }
@@ -122,10 +122,10 @@ function App(){
   const n={...locks,[sid+key]:on}
   lock(n);put('locks',n)
  }
- function recommended(key:string,v:number,request:string,reason:string){
+ function recommended(key:string,v:number,request:string,reason:string,notes?:string[]){
   const first=apps.find(a=>a.key===key)
   if(!first)return
-  const next={...briefs,[key]:{request,reason,home:first.variants[v]||''}}
+  const next={...briefs,[key]:{request,reason,notes,home:first.variants[v]||''}}
   assign(next)
   try{sessionStorage.setItem(storageKey,JSON.stringify(next))}
   catch{try{sessionStorage.removeItem(storageKey)}catch{}}
@@ -164,7 +164,7 @@ function App(){
   {!small&&<button onClick={()=>pick(solo?-1:i)} title={solo?'전체 비교':'크게 보기'}>{solo?<Columns3 size={16}/>:<Maximize2 size={16}/>}</button>}
   <button onClick={()=>save(i)} title="내 선택 저장" aria-pressed={fav[appkey]===i}><Bookmark size={17} fill={fav[appkey]===i?'currentColor':'none'}/></button></div></div>
  </article>))}</section>
- {edit&&<EditPanel key={sid} app={app} v={visible} os={os} input={briefs[appkey]?{request:briefs[appkey].request,reason:briefs[appkey].home===sid?briefs[appkey].reason:''}:undefined} look={look} locked={locked} change={swap} undo={undo} canUndo={canUndo} lock={lockField} close={()=>toggle(false)}/>}
+ {edit&&<EditPanel key={sid} app={app} v={visible} os={os} input={briefs[appkey]?{request:briefs[appkey].request,notes:briefs[appkey].notes,reason:briefs[appkey].home===sid?briefs[appkey].reason:''}:undefined} look={look} locked={locked} change={swap} undo={undo} canUndo={canUndo} lock={lockField} close={()=>toggle(false)}/>}
  {intake&&<Interview apps={entries} previews={previews} onSelect={recommended} onClose={()=>interview(false)}/>}
  </main>
 }

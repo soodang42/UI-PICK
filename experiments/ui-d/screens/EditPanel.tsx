@@ -10,7 +10,7 @@ const hints:Look={
  audio:'녹음 구간을 골라 저장 버튼을 확인해 보세요.'
 }
 interface Props{
- app:any;v:number;os:string;look:Look;locked:(k:string)=>boolean;input?:{request:string,reason:string}
+ app:any;v:number;os:string;look:Look;locked:(k:string)=>boolean;input?:{request:string,reason:string,notes?:string[]}
  change:(k:string,id:string)=>void;lock:(k:string,on:boolean)=>void;undo:()=>void;canUndo:boolean;close:()=>void
 }
 export function EditPanel({app,v,os,look,locked,input,change,lock,undo,canUndo,close}:Props){

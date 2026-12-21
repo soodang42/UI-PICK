@@ -78,12 +78,14 @@ export function interpret(text:string,rows:Choice[],look:Look,locked:(k:string)=
  return {row,option,message:title+' · '+chosen.name+' → '+option.name}
 }
 
-export function brief(app:any,v:number,os:string,look:Look,locked:(k:string)=>boolean,input?:{request:string,reason:string}){
+export function brief(app:any,v:number,os:string,look:Look,locked:(k:string)=>boolean,input?:{request:string,reason:string,notes?:string[]}){
  const s=app.specs[v],t=s.theme
+ const safe=(text:string)=>text.replace(/\s+/gu,' ').trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/([\\*`_\[\]])/g,'\\$1')
  const row=(k:string,val:string)=>'- '+k+' · '+val
  return ['# '+app.title+' · '+s.title,'',row('대상',os==='ios'?'iOS':'Android'),row('홈 ID',s.id),
- input?.request?row('최초 요청',input.request.replace(/\s+/gu,' ').trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/([\\*`_\[\]])/g,'\\$1')):row('예시 설명',app.prompt),
+ input?.request?row('최초 요청',safe(input.request)):row('예시 설명',app.prompt),
  row('선택한 홈','ABC'[v]+'안 · '+s.action+' · '+s.layout),...(input?.reason&&input.reason!==s.action+' · '+s.layout?[row('선택 기준',input.reason)]:[]),
+ ...(input?.notes?.length?['','## AI 기획 제안과 선택한 답변','','아래 목록은 개발 후보입니다. 미리보기에서 실제 제공하는 경로는 다음 절과 구분해 확인하세요.','',...input.notes.map(x=>'- '+safe(x))]:[]),
  '','## 홈에서 시작하는 사용 흐름','',s.action+' · '+s.layout,s.nav,s.steps.join(' → '),
  ...app.features.map((x:string)=>'- [ ] '+x),'','## 사용할 디자인','',
  row('글꼴',t.font),row('색상','배경 '+t.bg+' / 본문 '+t.ink+' / 강조 '+t.accent+' / 강조 위 '+t.onAccent),
