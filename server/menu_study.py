@@ -1,8 +1,11 @@
 """Vary only repetitive menu sketches, before generation and user editing."""
 import json
+import math
 import random
 import re
 from collections import Counter
+from functools import lru_cache
+from hashlib import sha256
 from pathlib import Path
 
 MODEL = json.loads(Path(__file__).with_suffix(".json").read_text(encoding="utf8"))
@@ -23,7 +26,7 @@ def _sample(sketch, rng, flags=()):
     return output[3:]
 
 
-def refine(req,plan):
+def baseline(req,plan):
     drafts, tabs = plan.sketches, plan.tabs
     if not drafts or not tabs or len(tabs)<2 or FIXED.search(req.text):
         return
@@ -36,7 +39,19 @@ def refine(req,plan):
     family = Counter((bool(s.bar[0]),any(d!=0 for d in s.display)) for s in drafts)
     if max(family.values()) < 6:
         return
-    rng = random.Random(req.text)
+    for i,row in enumerate(_draw(drafts,tabs,req.text)):
+        if row is not None:
+            _apply(drafts[i],row,len(tabs))
+    return True
+
+
+def _apply(draft,row,n):
+    draft.bar = [*row[:5],*draft.bar[5:]]
+    draft.display = [row[-1]]*n
+
+
+def _draw(drafts,tabs,seed):
+    rng = random.Random(seed)
     scores = [_sample(s,rng) for s in drafts]
     # Match the learned proportions, ranking by affinity rather than a fixed
     # slot. Keep text visible even when the references used icons alone.
@@ -51,6 +66,7 @@ def refine(req,plan):
     icons = choose(1,[i for i in range(len(drafts)) if i not in tops])
     for i,draft in enumerate(drafts):
         if len(set(draft.display))>1:
+            yield None
             continue
         flags = (int(i in tops),int(i in icons))
         _,_,height,inset,bottom,radius = (round(v) for v in _sample(draft,rng,flags))
@@ -64,5 +80,63 @@ def refine(req,plan):
         height = min(72,max(58 if display==2 else 48,height))
         bottom = max(0,min(14,bottom)) if inset and i not in tops else 0
         radius = max(0,min(height//2,radius)) if inset else 0
-        draft.bar = [flags[0],height,inset,bottom,radius,*draft.bar[5:]]
-        draft.display = [display]*len(tabs)
+        yield flags[0],height,inset,bottom,radius,display
+
+
+@lru_cache(maxsize=1)
+def _weights():
+    try:
+        path = Path(__file__)
+        base = path.with_suffix(".json").read_text(encoding="utf8")
+        data = json.loads(path.with_name("menu_distance.json").read_bytes())
+        weights = data["weights"]
+        if (data["version"] == 1 and data["approved"] is True
+                and data["source"] == sha256(base.encode("utf8")).hexdigest()
+                and len(weights) == 26 and 0 < sum(weights) < 4
+                and all(type(t) in (float,int) and 0 <= t <= 2 and math.isfinite(t) for t in weights)):
+            return tuple(weights)
+    except (KeyError, TypeError, OverflowError, ValueError, OSError):
+        pass
+    return None
+
+
+def _more_copies(rows, selected):
+    def pairs(items):
+        return sum(n*(n-1)//2 for n in Counter(items).values())
+    return any(pairs(selected[:n]) > pairs(rows[:n]) for n in (3,6,9))
+
+
+def refine(req,plan):
+    drafts,tabs = plan.sketches,plan.tabs
+    if not drafts or not tabs or getattr(req,"surface","app") not in ("app","both"):
+        return
+    if getattr(req,"continuity","") or getattr(req,"tasteHints",None):
+        return
+    # A raised action, symbols-only tabs or per-destination styling are
+    # intentional. Leave their relationship with the original sketch intact.
+    if any(d.bar[6] or 1 in d.display or len(set(d.display))!=1 for d in drafts):
+        return
+    if not baseline(req,plan):
+        return
+    if len(drafts)!=9 or len(tabs) not in (3,4):
+        return
+    labels = [tab.label for tab in tabs]
+    if any(not s.strip() or len(s)>5 for s in labels):
+        return
+    weights = _weights()
+    if weights is None:
+        return
+    # These two portable inference modules only depend on the standard library.
+    # Allow a server-only installation to keep using the original sampler.
+    try:
+        from training import strip_rank
+    except ImportError:
+        return
+    rows = [(*d.bar[:5], d.display[0]) for d in drafts]
+    candidates = [list(_draw(drafts,tabs,f"{req.text} | {j}"))
+                  for j in range(1,strip_rank.SAMPLES+1)]
+    selected = strip_rank.rank(rows,candidates,labels,weights)
+    if _more_copies(rows,selected):
+        return
+    for draft,row in zip(drafts,selected,strict=True):
+        _apply(draft,row,len(labels))
