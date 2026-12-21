@@ -250,6 +250,32 @@ class TestFolio(unittest.TestCase):
         refine_collection(req.model_copy(update={"text": "하단 탭 고정"}), locked)
         self.assertEqual(initial, locked)
 
+    def test_proof_respects_targets_and_explicit_requests(self):
+        def row(x, y, w, h, size, target="", photo=None):
+            return dict(label="관람 순서 42", items=[target] if target else [],
+                        plane=dict(x=x,y=y,w=w,h=h,size=size,fill="none",align="c",
+                                   icon="",paths=[],photo=photo))
+        req = request(text="공연 입장 안내")
+        art = row(70,10,215,182,0,"관람","art1")
+        label = row(188,60,41,56,44,"관람")
+        blocks = [art, label]
+        proof = folio.proof(req, blocks)
+        self.assertEqual(label["plane"]["w"], 41)
+        self.assertGreater(proof[1]["plane"]["w"], 75)
+        self.assertEqual(proof[1]["label"], label["label"])
+        self.assertEqual(proof[1]["items"], label["items"])
+        self.assertEqual(art, proof[0])
+        extra = blocks + [row(168,72,30,25,16,"일정")]
+        self.assertIs(folio.proof(req, extra), extra)
+        self.assertIs(folio.proof(request(text="위치 고정"), blocks), blocks)
+        isolated = [row(20, 16, 200, 22, 15)] + [row(20, 230+i*60, 180, 40, 18, "입장") for i in range(5)]
+        proof = folio.proof(req, isolated)
+        self.assertEqual(proof[0], isolated[0])
+        shifts = {a["plane"]["y"] - b["plane"]["y"] for a,b in zip(isolated[1:],proof[1:])}
+        self.assertEqual(len(shifts), 1)
+        self.assertGreater(shifts.pop(), 0)
+        self.assertIs(folio.proof(request(text="여백을 넓게"), isolated), isolated)
+
     def test_legacy(self):
         req = brief(freeCanvas=True)
         p = service.payload(req, service.OPENAI)

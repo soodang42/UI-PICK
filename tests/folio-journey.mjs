@@ -2,6 +2,7 @@
 // With UIPICK_TEST_PYTHON set, add --commission for a synthetic 3×3 JPEG
 // and offline Python contract checks including the actual home parser.
 // Add --skip to either mode to fail slots 2 and 6 once (no retries).
+// Add --resume for manual 3+3+3, leaving, stopping and switching homes.
 // Synthetic transport and editing test. Chrome is offline. No server, files
 // written, saved profiles, generated pictures, credentials or paid requests.
 import assert from 'node:assert/strict'
@@ -11,6 +12,8 @@ import {chromium} from 'playwright'
 import sharp from 'sharp'
 
 const commissioned=process.argv.includes('--commission')
+const resume=process.argv.includes('--resume')
+const selected=7,other=6
 const skipped=new Set(process.argv.includes('--skip')?[1,5]:[])
 const shown=Array.from({length:9},(_,i)=>i).filter(i=>!skipped.has(i))
 if(commissioned)assert.ok(process.env.UIPICK_TEST_PYTHON,'Set UIPICK_TEST_PYTHON to the server environment Python')
@@ -219,6 +222,8 @@ try{
   const ctx=await browser.newContext({offline:true,serviceWorkers:'block',acceptDownloads:false,
     viewport:{width:1480,height:980},locale:'ko-KR',reducedMotion:'reduce'})
   const failures=[],plans=[],renders=[],sessions=[]
+  const traffic=[],interrupted=new Set()
+  let holding
   const page=await ctx.newPage()
   page.setDefaultTimeout(process.env.UIPICK_TEST_PYTHON?35000:12000)
   page.on('pageerror',err=>failures.push(err.name))
@@ -263,6 +268,27 @@ try{
     }
     if(body.phase!=='render'||!plan.sketches[body.galleryIndex]||renders.length>14)return reject('unexpected render')
     const isHome=body.offset===home
+    traffic.push([body.galleryIndex,body.offset,body.batch])
+    if(resume){
+      if(traffic.length>16||body.repair)return reject('unexpected extra render')
+      // Pause an actual in-flight POST. It must not be attempted again on
+      // re-entry until the user explicitly asks for the two unfinished slots.
+      if(isHome&&traffic.length===8){
+        holding=route
+        return
+      }
+      if(!isHome&&body.offset===2&&!interrupted.has(body.galleryIndex)){
+        interrupted.add(body.galleryIndex)
+        return body.galleryIndex===selected?
+          route.fulfill({status:503,json:{message:'Unavailable'}}):
+          route.fulfill({status:200,json:{source:'rules',mode:'rules',error:'schema'}})
+      }
+      if(!isHome&&body.galleryIndex===other){
+        const answer=render(body)
+        answer.variants[0].pages[0].blocks[0].label='다른 홈의 시작 화면'
+        return respond(answer)
+      }
+    }
     let res
     if(commissioned){
       try{res=backend(req,isHome?providerHome(body.galleryIndex):render(body))}
@@ -305,13 +331,50 @@ try{
     assert.ok(!('artContact' in plans[0])&&!JSON.stringify(plans[0]).includes('base64'))
     assert.equal(renders.length,0)
     const nine=page.getByRole('group',{name:'받아볼 시안 수'}).getByRole('button',{name:'9개'})
-    await nine.click()
-    assert.equal(await nine.getAttribute('aria-pressed'),'true')
+    if(!resume){
+      await nine.click()
+      assert.equal(await nine.getAttribute('aria-pressed'),'true')
+    }
     assert.equal(await page.locator('.project-commission input').isChecked(),false)
     if(commissioned)await page.locator('.project-commission input').check()
     await button('홈 시안 만들기').click()
     const grid=page.locator('.cg-grid')
     const pick=grid.getByRole('button',{name:'이 홈으로 만들기',exact:true})
+    if(resume){
+      const more=async()=>{
+        await button('홈 시안 더 만들기').click()
+        assert.equal(await page.getByLabel('추가 시안 수').inputValue(),'3')
+        await button('추가 제작').click()
+      }
+      const check=async count=>{
+        const expected=shown.filter(i=>i<count)
+        await pick.nth(expected.length-1).waitFor()
+        assert.deepEqual(await grid.locator('.cg-name strong').allTextContents(),expected.map(i=>studies[i]))
+        assert.equal(traffic.length,count)
+        return expected.length
+      }
+      await check(3)
+      await more()
+      await button('홈 시안 더 만들기').waitFor()
+      const first=await check(6)
+      await button('기획으로 돌아가기').click()
+      await button('완성된 홈 '+first+'개 보기').click()
+      await check(6)
+      await grid.getByRole('button',{name:'직접 체험',exact:true}).last().click()
+      await button('전체 시안').click()
+      await check(6)
+      const eighth=page.waitForRequest(r=>r.url()===origin+'/api/compose'&&r.postDataJSON().galleryIndex===7)
+      await more()
+      await eighth
+      await button('멈추기').click()
+      await page.getByText(/제작을 멈췄어요/).waitFor()
+      await holding.abort()
+      await page.locator('dialog > header button[aria-label="닫기"]').click()
+      await button('완성된 홈 '+(first+1)+'개 보기').click()
+      await page.getByText('남은 시안 2개',{exact:true}).waitFor()
+      assert.equal(traffic.length,8)
+      await button('이어서 제작').click()
+    }
     await pick.nth(shown.length-1).waitFor()
     assert.equal(plates.length,Number(commissioned))
     if(commissioned){
@@ -358,11 +421,22 @@ try{
         assert.ok(error<5,'wrong artwork in home '+(i+1)+', MAE '+error.toFixed(2))
       }
     }
-    const selected=7 // an Explore proposal, not direction #1's original home
+    if(resume){
+      assert.deepEqual(traffic.map(t=>t[0]),[0,1,2,3,4,5,6,7,7,8])
+      for(const index of [selected,other]){
+        await pick.nth(shown.indexOf(index)).click()
+        await button('다른 홈 선택').waitFor()
+        await page.locator('.home-studio [role=alert]').waitFor()
+        await button('다른 홈 선택').click()
+        await pick.nth(shown.length-1).waitFor()
+      }
+      assert.deepEqual(traffic.slice(10),[[selected,0,1],[selected,2,2],[other,0,1],[other,2,2]])
+    }
     await pick.nth(shown.indexOf(selected)).click()
     const edit=page.locator('.ph-edit').first()
     await edit.waitFor()
     const rest=renders.slice(9)
+    if(resume)assert.deepEqual(traffic.slice(14),[[selected,2,2],[selected,4,1]])
     assert.deepEqual(rest.map(b=>[b.offset,b.batch]),[[0,1],[2,2],[4,1]])
     for(const b of rest){
       assert.equal(b.galleryIndex,selected)
@@ -375,10 +449,10 @@ try{
       const p=JSON.parse(localStorage.getItem('uipick.v1.projects'))[0]
       const v=p.composed.design.variants[p.composed.index]
       const layer=v.pages.find(s=>s.name==='홈').blocks.find(b=>b.plane?.photo).plane
-      return {names:v.pages.map(s=>s.name),title:v.title,photo:layer.photo,
+      return {names:v.pages.map(s=>s.name),title:v.title,photo:layer.photo,wrong:v.pages[0].blocks[0].label==='다른 홈의 시작 화면',
         expected:layer.artwork===expected,containsPreview:JSON.stringify(p).includes(contact)}
     },{expected:originals[shown.indexOf(selected)],contact:renders[selected].artContact})
-    assert.deepEqual(saved,{names,title:studies[selected],photo:group+'8',expected:true,containsPreview:false})
+    assert.deepEqual(saved,{names,title:studies[selected],photo:group+'8',wrong:false,expected:true,containsPreview:false})
     // Editing the selected layer is local. No thumbnail should be sent again.
     const photo=edit.locator('.ph-el').filter({has:page.locator('[data-plate="'+group+'"]')}).first()
     await photo.click()
@@ -398,7 +472,7 @@ try{
     assert.deepEqual(sessions,[{project_id:plans[0].project_id,completed:true}])
     assert.deepEqual(failures,[])
     console.log('PASS offline folio: 3 HomeStudio + 6 Explore, nine matching JPEGs, no previews on follow-ups, editable layer',
-      {commissioned,shown:shown.length,maxRequestBytes:Math.max(...bytes),maxCeiling:ceilings.length?Math.max(...ceilings):undefined})
+      {commissioned,resume,shown:shown.length,maxRequestBytes:Math.max(...bytes),maxCeiling:ceilings.length?Math.max(...ceilings):undefined})
   }catch(error){
     console.error('Mock flow',plans.length,renders.map(r=>[r.galleryIndex,r.offset,r.batch]),failures)
     throw error

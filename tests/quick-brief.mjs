@@ -26,6 +26,9 @@ try{
   ['typed','작은 동네를 위한 커뮤니티',320,640,['color','mood','focus','art']],
   ['auto','운동 앱 알아서 만들어줘',1280,850],
   ['delegated','도감 앱. 나머지는 AI에 맡길게요.',390,844],
+  ['objectColour','유리 조각의 색과 모양을 기록하는 맑고 세련된 앱',390,844,['color','art']],
+  ['multi','소리를 녹음하고 잘라 친구에게 선물하고 싶어',390,844,['color','mood','focus','art']],
+  ['decided','첫 화면은 녹음, 이후 편집하고 공유하는 앱. 대표색은 네이비. 포근한 일러스트.',390,844],
   ['close','쇼핑몰',390,844,['color','mood','focus','art']]
  ]){
   const page=await browser.newPage({viewport:{width,height},isMobile:width<600,hasTouch:width<600,

@@ -613,9 +613,12 @@ def compile_scene(req, value):
         ensure((actions or not routes) and len(reachable)>=min(2,len(routes)),"target")
         refine_controls(blocks)
         blocks=print_proof.protect(blocks)
-        directed=viewport.fit(home_craft.direct(blocks))
+        staged=folio.proof(req,blocks) if folio.enabled(req) else blocks
+        directed=viewport.fit(home_craft.direct(staged))
         try:
             audit(directed,bg)
+            if staged is not blocks and not req.repair:
+                ensure(not visibility_model.obscured(directed),"missing_layout")
             blocks=directed
         except Invalid:
             if directed is blocks:

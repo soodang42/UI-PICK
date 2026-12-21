@@ -1,4 +1,5 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useRef,useState,type ReactNode} from 'react'
+import {RenderedPair} from './RenderedPair'
 import {Heart,ChevronDown,Undo2,Check} from 'lucide-react'
 import type {Variant} from './schema'
 import {emptyPreference,preferences,remember,learnChoice,areas,type Area,visibleStyle,tastes,describe,nomination,type Preference,type Sample} from './taste'
@@ -20,7 +21,7 @@ async function analyze(scene:HTMLElement,v:Variant,web:boolean){
 }
 
 type Choice={base:Preference;index:number;focus:Area;group:Sample[]}
-export function useAppeal(variants:Variant[],web:boolean,visible:boolean){
+export function useAppeal(variants:Variant[],web:boolean,visible:boolean,compare?:{show:(i:number)=>ReactNode;open:(i:number)=>void}){
  const grid=useRef<HTMLDivElement>(null)
  const [profile,update]=useState(()=>preferences(web))
  const [previous,stash]=useState<{profile:Preference;choice:Choice|null}|null>(null)
@@ -95,10 +96,11 @@ export function useAppeal(variants:Variant[],web:boolean,visible:boolean){
     {previous&&<button onClick={()=>{save(previous.profile);setChoice(previous.choice);stash(null)}}><Undo2 size={14}/>초기화 취소</button>}
    </div>
   </details>
+  {!web&&compare&&variants.every(v=>v.canvas)&&<RenderedPair key={count} grid={grid} variants={variants} {...compare}/>}
   <span role="status">{issue?<button onClick={()=>refresh(retry+1)}>시안 분석 다시 시도</button>:
    similar?'시안이 비슷해 취향을 구분하기 어려워요':transient?'이 창에서만 반영돼요':choice?<><Check size={13}/>취향 반영됨</>:
    !ready?'시안 살펴보는 중':best?.personal?'내 취향과 가까운 시안을 찾았어요':
-   best?'웹 미감 추천을 확인해 보세요':'가장 마음에 드는 시안에 하트를 눌러 보세요'}</span>
+   best?(web?'웹 미감 추천을 확인해 보세요':'앱 구성 추천을 확인해 보세요'):'가장 마음에 드는 시안에 하트를 눌러 보세요'}</span>
  </div>
  // Recompute from the original comparison set, even after new designs arrive.
  const adjustments=choice?areas.map(([key,label,hint])=>({
@@ -121,7 +123,7 @@ export function useAppeal(variants:Variant[],web:boolean,visible:boolean){
   </div>}</>
  }
  function badge(i:number){
-  return picked===i?'내가 고른 시안':best?.index===i?best.personal?'내 취향 추천':'웹 미감 추천':undefined
+  return picked===i?'내가 고른 시안':best?.index===i?best.personal?'내 취향 추천':web?'웹 미감 추천':'앱 구성 추천':undefined
  }
  return {grid,heart,badge,controls}
 }

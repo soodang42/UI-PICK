@@ -42,6 +42,8 @@
 .ph-status p{font-size:14px;margin:12px 0;color:var(--p-ink);opacity:.85}
 .ph-person{display:flex;justify-content:space-between;gap:5px;padding-top:12px;font-size:14px}
 .ph-frame .ph-demo{min-height:162px;border-radius:var(--p-r);position:relative;overflow:hidden}
+.ph-frame.ph-run[data-composed]>.ph-info{z-index:21;pointer-events:none}
+.ph-frame.ph-run[data-composed]>.uip-dock:not([data-ribbon=top])~.ph-info{bottom:132px}
 .ph-info{position:absolute;bottom:28px;left:16px;right:16px;text-align:center;padding:13px 16px;font-size:14px;background:#20263df7;color:white;border-radius:13px;box-shadow:0 7px 19px #0002;line-height:1.4;animation:uAppear .22s var(--ease)}
 .ph-el[data-effect=페이드]{animation:phFade .55s both}.ph-el[data-effect=슬라이드]{animation:phSlide .55s both}.ph-el[data-effect=확대]{animation:phScale .55s both}
 @keyframes phFade{from{opacity:0}}@keyframes phSlide{from{opacity:0;translate:0 15px}}@keyframes phScale{from{opacity:.2;scale:.8}}

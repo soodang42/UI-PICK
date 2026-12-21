@@ -417,6 +417,63 @@ entry는 이 안의 홈에서 가장 선명하게 이어 갈 핵심 과업이다
     return hint
 
 
+def proof(req, blocks):
+    """Resolve severe first-paint defects, keeping all labels, links and ink.
+
+    Only new proposals are eligible. A failed proof falls back to the original
+    in the caller. No repositioning of saved or explicitly placed material.
+    """
+    if (scene_relation.FIXED.search(req.text) or req.tasteHints
+            or re.search(r"여백|크기|위치|작게|가운데|중앙|간격|negative space|fixed", req.text, re.I)):
+        return blocks
+    result = [dict(b, plane=dict(b["plane"])) for b in blocks]
+    photos = [b for b in result if b["plane"].get("photo")]
+    # A large size on a tiny text button can collapse to a few pixels after
+    # font fitting. Borrow free space over its own click-through photo only.
+    for b in result:
+        p = b["plane"]
+        if (not b["items"] or p["size"] < 24 or p["w"] >= 90 or p["icon"] or p["paths"]
+                or p["align"] != "c" or p["fill"] != "none" or p.get("edge") or p["h"] < 34):
+            continue
+        advance = sum(.32 if c.isspace() else .62 if ord(c) < 128 else 1 for c in b["label"])
+        if advance * 13 <= p["w"] or advance > 9:
+            continue
+        for art in photos:
+            q = art["plane"]
+            if (art["items"] != b["items"] or q["w"] < 120 or p["x"] < q["x"]
+                    or p["y"] < q["y"] or p["y"]+p["h"] > q["y"]+q["h"]
+                    or p["x"]+p["w"] > q["x"]+q["w"]):
+                continue
+            width = min(q["w"]-20, math.ceil(advance*19+6))
+            left = max(q["x"]+10, min(q["x"]+q["w"]-10-width, round(p["x"]+(p["w"]-width)/2)))
+            if any(r is not b and r is not art and (r["items"] or z["size"] or z["icon"] or z["paths"])
+                   and min(left+width,z["x"]+z["w"]) > max(left,z["x"])
+                   and min(p["y"]+p["h"],z["y"]+z["h"]) > max(p["y"],z["y"])
+                   for r in result for z in (r["plane"],)):
+                continue
+            if width >= advance*15:
+                p.update(x=left, w=width, size=min(19, int((width-3)/advance)))
+                break
+    # A lone caption separated from the entire task by over a quarter of the
+    # viewport. Move the *whole* lower group, including all rules and markers.
+    if not photos:
+        planes = [b["plane"] for b in result if not (
+            b["plane"]["x"] == b["plane"]["y"] == 0 and b["plane"]["w"] == 360
+            and b["plane"]["h"] >= 480 and not b["items"] and not b["plane"]["paths"]
+            and not b["plane"]["size"] and not b["plane"]["icon"])]
+        planes.sort(key=lambda p:p["y"])
+        if len(planes) > 4:
+            first, second = planes[:2]
+            gap = second["y"] - first["y"] - first["h"]
+            tail = 530 - max(p["y"]+p["h"] for p in planes)
+            if (gap > 144 and first["size"] and first["y"] <= 40
+                    and first["size"] < 21 and 0 <= tail <= 90):
+                shift = max(0, min((gap-tail)//2, 70))
+                for p in planes[1:]:
+                    p["y"] -= shift
+    return result if result != blocks else blocks
+
+
 def apply_picture(req, value):
     from .canvas import destinations, ensure, ints, layer, string
 

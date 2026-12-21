@@ -24,10 +24,19 @@ export function quickQuestions(idea:string){
  if(!text||/맡길|맡기|맡겨|마음대로|질문 ?(?:없이|생략|하지 ?마)|대충 ?해|상관 ?없|정한 ?(?:게|건|거|것이) ?없|(?:나머지|전부|모두|디자인)[는은를을]? ?(?:AI가? ?)?(?:정해|골라|추천해|자동)|\byou (?:decide|choose)\b/i.test(text))return
  // “알아서 정리해 주는 앱” describes the product, not a design hand-off.
  if(/알아서(?![^.!?]{0,24}(?:해 ?주는|하는|되는) ?(?:앱|웹|서비스))/.test(text))return
- const color=!/(?:색|컬러|팔레트|무채|흑백|모노톤|검정|검은|하얀|하양|빨강|빨간|주황|노랑|노란|연두|초록|민트|파랑|파란|하늘빛|보라|분홍|핑크|블랙|화이트|레드|오렌지|옐로|그린|블루|네이비|코랄|라벤더|로즈|차콜|베이지|아이보리|그레이|파스텔|#[\da-f]{3,8}|(?:rgb|hsl)a?\(|\b(?:red|blue|black|white|green|pink|navy|yellow|orange|purple|teal|palette|colou?rs?)\b)/i.test(text.replace(/검색|탐색|음색|모색|이색|특색/g,''))
+ // A colour can be data in the service, such as the colour recorded for a
+ // collected object. Do not silently interpret that as a choice of palette.
+ const paletteText=text.replace(/검색|탐색|음색|모색|이색|특색/g,'')
+  .replace(/(?:색상?|색깔|컬러)(?:과|이나|,|별|별로|에 따라) ?(?:모양|크기|형태|질감|소재|분류|구분|정리|찾|비교|나누|기록|수집)/g,'')
+  .replace(/(?:색상?|색깔|컬러)(?:을|를)? ?(?:기록|채집|수집|인식|측정|추출|구분|분류|판별|비교|저장|분석|감지)/g,'')
+ const color=!/(?:색|컬러|팔레트|무채|흑백|모노톤|검정|검은|하얀|하양|빨강|빨간|주황|노랑|노란|연두|초록|민트|파랑|파란|하늘빛|보라|분홍|핑크|블랙|화이트|레드|오렌지|옐로|그린|블루|네이비|코랄|라벤더|로즈|차콜|베이지|아이보리|그레이|파스텔|#[\da-f]{3,8}|(?:rgb|hsl)a?\(|\b(?:red|blue|black|white|green|pink|navy|yellow|orange|purple|teal|palette|colou?rs?)\b)/i.test(paletteText)
  const mood=!/분위기|스타일|느낌|처럼|같은|감성|깔끔|심플|미니멀|차분|포근|따뜻|활기|통통|힙한|세련|고급|귀엽|귀여|귀욤|귀여운|아기자기|시크|조용|시원|모던|다크|레트로|편안|빈티지|발랄|파스텔|정갈|단순|직관|아늑|상큼|부드|우아|화려|밝은|어두운|사랑스|minimal|modern|cute|dark/i.test(text)
   && !/참고|레퍼런스|참조|닮은|비슷|풍으로|감각적|담백|산뜻|절제된|힙하게|디자인 ?[:=]|reference|inspired by|style of|similar to|like (?:the )?\w+/i.test(text)
- const focus=!/첫 ?(?:화면|동작|작업|행동)|처음(?:에|으로| 들어)|홈(?: ?화면|에|은|에서)|메인 ?화면|우선|먼저|열자마자|켜자마자|들어가면|바로|기록|거래|예약|주문|검색|찾기|배달|관리|타이머|일지|일기|탐색|비교|채팅|저장|지도|공유|측정|확인|작곡|연습|정리|계산|알림|만나는|판매|보관|조회|재생|교환|등록|작성|추적|분석|결제|촬영|편집|대화|매칭|체크|리뷰|인증|일정|찍어|추천받|시작하기|home ?screen|first action/i.test(text)
+ // A list of independent tasks does not tell us which one should lead.
+ const activities=[/검색|찾기|탐색|찾아/,/예약|주문|결제/,/기록|찍어|촬영|녹음|저장/,/채팅|대화|매칭/,/편집|제작|작곡|잘라|조합/,/공유|선물|전송/,/시간표|도착|일정/,/교환|거래/]
+ const prioritize=activities.filter(re=>re.test(text)).length>=3
+  && !/첫 ?(?:화면|동작|행동)|홈(?: ?화면|에|은|에서)|메인 ?화면|우선|먼저|열자마자|켜자마자|들어가면|가장 중요|home ?screen|first action/i.test(text)
+ const focus=prioritize||!/첫 ?(?:화면|동작|작업|행동)|처음(?:에|으로| 들어)|홈(?: ?화면|에|은|에서)|메인 ?화면|우선|먼저|열자마자|켜자마자|들어가면|바로|기록|거래|예약|주문|검색|찾기|배달|관리|타이머|일지|일기|탐색|비교|채팅|저장|지도|공유|측정|확인|작곡|연습|정리|계산|알림|만나는|판매|보관|조회|재생|교환|등록|작성|추적|분석|결제|촬영|편집|대화|매칭|체크|리뷰|인증|일정|찍어|추천받|시작하기|home ?screen|first action/i.test(text)
  // A photo can be part of the task (e.g. uploading one) without specifying
  // how the app itself should look.
  const art=!/실사|일러스트|삽화|수채화|수묵화|유화|드로잉|펜화|선화|픽셀 ?아트|사진풍|포토리얼|(?:실제|실물|필름) ?사진|[23]D ?(?:그래픽|렌더|그림|캐릭터|이미지)|illustration|photoreal|no (?:images|photos)|watercolou?r/i.test(text)

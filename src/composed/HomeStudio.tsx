@@ -40,12 +40,17 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
  const [works,setWorks]=useState<Painting[]>()
  const requested=useRef(false)
  const omitted=useRef(new Set<number>())
+ // Keep completed work in the planning session, not in the transient gallery.
+ // A slot refers to the original brief, including any gaps in the gallery.
+ const completed=useRef(new Map<number,Map<number,Page>>())
+ const pausedExtra=useRef(0)
  const [artNote,note]=useState('')
- const subjects=status.plates&&project.surface!=='web'?subjectsFor(plan,brief,amount):undefined
- const canPaint=!!subjects&&!!status.plates_max_krw&&money.current>=status.plates_max_krw+amount*(status.detail_max_krw||0)
  const routes=plan.screens.map(s=>s.name),total=routes.length
  const at=Math.max(0,routes.indexOf('홈'))
  const anchor=routes[at]==='홈'?'홈':'대표 화면'
+ const singlePass=!!status.vision&&!!plan.sketches?.some(s=>s.beat)
+ const subjects=anchor==='홈'&&status.plates&&project.surface!=='web'?subjectsFor(plan,brief,amount):undefined
+ const canPaint=!!subjects&&!!status.plates_max_krw&&money.current>=status.plates_max_krw+amount*(status.detail_max_krw||0)
  const ceiling=status.detail_max_krw||0
  const working=!!loading
  const draft=(variants:Variant[]):Composition=>({design:{name:plan.name,variants},index:0,origin:'ai',model:status.model,prompt:brief,outline:plan})
@@ -62,6 +67,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
   describe('')
  }
  function leave(){stop();close()}
+ function returnToPlan(){amountTo(3);open(false);report('')}
  async function run(chosen?:Choice){
   if(controller.current)return
   const ctl=controller.current=new AbortController()
@@ -126,27 +132,26 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
        ...(!state&&status.printArt&&plan.sketches?.[slot]?.art&&!art?{printArt:true}:{}),
        projectPalette:!state&&needsPicture(plan.sketches?.[slot]?.art)?art?.[slot]?.palette:undefined,
        avoid:state?[]:[...avoid(list),...skip].slice(-12),continuity:state?outlineStyle(state.home):'',
-       ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{})},!state&&status.vision,plan,slot,art)})
+       ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{})},!state&&anchor==='홈'&&status.vision,plan,slot,art)})
      ok=response.ok
      data=response.status===413?{error:'size'}:await response.json()
     }finally{clearTimeout(timer)}
     if(ctl.signal.aborted)return
     money.current=typeof data.remaining_krw==='number'?data.remaining_krw:money.current-(data.cost_krw??ceiling)
     const result=data.design
-    let failure=(!ok||data.source!=='ai'||data.mode!=='ai'||!validDesign(result,routes,1))?data.error||'schema':''
+    let failure=!ok||data.source!=='ai'||data.mode!=='ai'?data.error||'network':validDesign(result,routes,1)?'':'schema'
     const variant:Variant|undefined=failure?undefined:withArt(result.variants[0],!state?art?.[slot]:undefined)
     if(variant){
      if(variant.pages.length!==batch||variant.pages.some((p,i)=>p.name!==titles[i]))failure='missing_flow'
      else if(!state&&list.some(other=>overlap(other,variant)))failure='repeat'
     }
     if(failure||!variant){
-     const visual=!state&&status.vision&&!!plan.sketches?.[slot]?.beat
-     if(visual&&ok&&skipInvalid(failure)){
+     if(!state&&singlePass&&ok&&skipInvalid(failure)){
       omitted.current.add(slot)
       attempt=undefined
       continue
      }
-     const retry=recovery(visual?false:status.adaptive,failure,attempt,failure==='repeat'?outlineStyle(variant):undefined)
+     const retry=recovery(singlePass?false:status.adaptive,failure,attempt,failure==='repeat'?outlineStyle(variant):undefined)
      if(!retry){
       report(failure==='repeat'?'다른 시안과 너무 비슷해요. 완성된 안을 먼저 보거나 새 구성을 요청해 보세요.':message(failure))
       return
@@ -157,6 +162,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
     if(state){
      const pages=new Map(state.pages)
      variant.pages.forEach((page,i)=>pages.set(offset+i,page))
+     completed.current.set(state.sourceIndex,pages)
      state={...state,pages}
      select(state)
     }else{
@@ -170,16 +176,19 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
    if(ctl===controller.current){controller.current=undefined;describe('')}
   }
  }
- function pick(home:Variant,i:number,web:boolean,all:Variant[]){
+ function pick(home:Variant,i:number,web:boolean){
   const sourceIndex=originalSlot(i,omitted.current)
-  const start={home,sourceIndex,direction:sourceIndex%3,web,pages:new Map([[at,home.pages[0]]])}
-  setHomes(all);select(start);amountTo(3)
+  const pages=completed.current.get(sourceIndex)??new Map([[at,home.pages[0]]])
+  const start={home,sourceIndex,direction:sourceIndex%3,web,pages}
+  select(start);amountTo(3)
   void run(start)
  }
  if(gallery&&homes.length&&!working)return <Choices omitted={omitted.current} art={works} note={artNote||undefined} p={project} draft={draft(homes)} homePick={pick} apply={apply}
-  close={leave} initialExtra={Math.max(0,amount-Math.max(3,homes.length+omitted.current.size))} revise={()=>{amountTo(3);open(false);report('')}}/>
+  homeSession={{append:v=>setHomes(previous=>[...previous,v]),paused:pausedExtra.current,
+   remember:n=>{pausedExtra.current=n},balance:n=>{money.current=n}}}
+  close={returnToPlan} initialExtra={Math.max(0,amount-Math.max(3,homes.length+omitted.current.size))} revise={returnToPlan}/>
  const done=choice?choice.pages.size:homes.length
- return <Dialog title={working?(choice?'선택한 디자인으로 만들고 있어요':anchor+'부터 디자인하고 있어요'):choice?'남은 화면 만들기':'이 화면들로 만들까요?'} width={610} close={leave}>
+ return <Dialog title={working?(choice?'선택한 디자인으로 만들고 있어요':anchor+'부터 디자인하고 있어요'):choice?'남은 화면 만들기':'이 화면들로 만들까요?'} width={610} close={working?stop:leave}>
   <section className="co-compose home-studio">
    <div className="co-summary">{project.surface==='web'?<Monitor size={17}/>:<Smartphone size={17}/>}{plan.name}<span>· {total}개 화면</span></div>
    {working?<div className="co-wait" role="status">
@@ -209,9 +218,9 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
       <input type="checkbox" checked={illustrate} onChange={e=>setIllustrate(e.target.checked)}/>
       <span><b>이 앱만의 원화 만들기</b><small>AI가 정한 장면 설명 9개를 OpenAI에 보내 그림 한 세트를 만들어요. 유료 이미지 요청은 한 번만 해요.</small></span>
      </label>}
-     {status.vision&&plan.sketches?.some(s=>s.beat&&(s.asset||illustrate))&&<small>OpenAI가 시안마다 내장 그림이나 새로 만든 원화 한 장을 작게 받아 화면을 설계해요. 개인 사진은 보내지 않아요.</small>}
+     {anchor==='홈'&&status.vision&&plan.sketches?.some(s=>s.beat&&(s.asset||illustrate))&&<small>OpenAI가 시안마다 내장 그림이나 새로 만든 원화 한 장을 작게 받아 화면을 설계해요. 개인 사진은 보내지 않아요.</small>}
      {requested.current&&!works&&<small>{artNote||'원화 요청은 반복하지 않아요. 설계 AI가 직접 그림을 그려요.'}</small>}
-     <small>{amount>3?'먼저 3개를 보여주고 나머지는 차례대로 추가해요. ':''}{status.vision&&plan.sketches?.[0]?.beat?'한 번씩만 요청해요. 문제가 생기면 완성된 시안을 먼저 확인할 수 있어요.':'응답이 끊기거나 구성이 겹치면 해당 부분만 최대 두 번 다시 요청해요.'}</small>
+     <small>{amount>3?'먼저 3개를 보여주고 나머지는 차례대로 추가해요. ':''}{singlePass?'한 번씩만 요청해요. 문제가 생기면 완성된 시안을 먼저 확인할 수 있어요.':'응답이 끊기거나 구성이 겹치면 해당 부분만 최대 두 번 다시 요청해요.'}</small>
     </>}
     {issue&&<p role="alert">{issue}</p>}
     {homes.length>0&&<button className="btn" onClick={()=>{amountTo(3);open(true)}}>{choice?'다른 홈 선택':'완성된 '+anchor+' '+homes.length+'개 보기'}</button>}

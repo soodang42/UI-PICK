@@ -10,7 +10,7 @@ import {useAppeal} from './Appeal'
 import {MobileReview} from '../preference/mobileReviewPanel'
 import {hasServer,localLink,teamServer} from '../ai/connection'
 import {originalSlot,skippedNote} from './VisualRequest'
-import {Explore} from './Explore'
+import {Explore,type HomeSession} from './Explore'
 import './composer.css'
 import {CompareStudio} from '../recommendation/CompareStudio'
 
@@ -23,8 +23,8 @@ export function NewDraft({close}:{close:()=>void}){
 
 import type {Painting} from './Commission'
 type Props={omitted?:Set<number>;art?:Painting[];p:Project;initialExtra?:number;draft:Composition;apply:(next:Project)=>void;close:()=>void;revise?:()=>void;note?:string;partial?:boolean;
- homePick?:(v:Variant,index:number,web:boolean,all:Variant[])=>void}
-export function Choices({omitted,art,p,draft:base,apply,close,revise,note,initialExtra,partial,homePick}:Props){
+ homeSession?:HomeSession;homePick?:(v:Variant,index:number,web:boolean)=>void}
+export function Choices({omitted,art,p,draft:base,apply,close,revise,note,initialExtra,partial,homePick,homeSession}:Props){
  const [,refresh]=useState(0)
  const [added,add]=useState<Variant[]>([])
  const draft=useMemo(()=>!added.length?base:{...base,design:{...base.design,variants:[...base.design.variants,...added]}},[base,added])
@@ -33,8 +33,12 @@ export function Choices({omitted,art,p,draft:base,apply,close,revise,note,initia
  const [web,setWeb]=useState(p.activeSurface==='web'||p.surface==='web')
  const sample=useRef('preview-'+p.id+'-'+Date.now())
  const {design,origin,model}=draft
- const appeal=useAppeal(design.variants,web,active==null)
+ const appeal=useAppeal(design.variants,web,active==null,homePick?{show:i=>preview(i),open:choose}:undefined)
  const [homeRequests]=useState(()=>new AbortController())
+ function exitGallery(back:()=>void){
+  if(homePick)homeRequests.abort()
+  back()
+ }
  const planned=homePick&&draft.outline?.screens
  const current=homePick?undefined:p.composed?.index
  const candidates=useMemo(()=>design.variants.map((v,i)=>current===i?(added.length?{...p,composed:draft}:p):buildComposition(p,{...draft,index:i})),[p,draft,current,design])
@@ -44,7 +48,7 @@ export function Choices({omitted,art,p,draft:base,apply,close,revise,note,initia
   if(homePick){
    if(homeRequests.signal.aborted)return
    homeRequests.abort()
-   return homePick(design.variants[i],i,web,design.variants)
+   return homePick(design.variants[i],i,web)
   }
   if(i===current)return added.length?apply(candidates[i]):close()
   if(locked)return
@@ -61,7 +65,7 @@ export function Choices({omitted,art,p,draft:base,apply,close,revise,note,initia
  const theme=(i:number)=>({'--mat':'color-mix(in srgb, '+design.variants[i].accent+' 14%, #edf0f6)'} as CSSProperties)
  const comparative=useMemo(()=>candidates.map((project,i)=>({id:'composition-'+i,name:design.variants[i].title,reason:design.variants[i].reason,project})),[candidates,design])
  const width=variant||design.variants.length>=3?1200:design.variants.length===1?580:960
- return createPortal(<Dialog title={variant?'직접 체험':homePick?'홈 디자인 선택':origin==='ai'?'AI가 설계한 시안':'기기에서 조합한 시안'} width={width} close={variant?()=>choose(undefined):close}>
+ return createPortal(<Dialog title={variant?'직접 체험':homePick?'홈 디자인 선택':origin==='ai'?'AI가 설계한 시안':'기기에서 조합한 시안'} width={width} close={variant?()=>choose(undefined):()=>exitGallery(close)}>
   <div className="cg co-gallery" data-web={web} data-large={!!variant}>
    <div className="cg-intro">
     {variant?<button className="cg-back" onClick={()=>choose(undefined)}><ArrowLeft size={16}/>전체 시안</button>:
@@ -76,7 +80,7 @@ export function Choices({omitted,art,p,draft:base,apply,close,revise,note,initia
     {homePick?<span className="cg-tip" style={{display:'block',margin:0}}>홈 화면을 먼저 눌러 보세요. 화면 이동은 제작 후에 가능해요.</span>:
      design.variants.length>1&&<button className="btn" onClick={()=>compare(true)}>{design.variants.length}안 동시에 실행·비교·재추천</button>}
     {partial?<button className="btn" onClick={close}><ArrowLeft size={15}/>제작 화면으로 돌아가기</button>:
-     <Explore art={art} omitted={omitted} onSkip={()=>refresh(n=>n+1)} initialExtra={initialExtra} draft={draft} project={p} append={v=>add(previous=>[...previous,v])} hide={!!variant}
+     <Explore art={art} omitted={omitted} onSkip={()=>refresh(n=>n+1)} initialExtra={initialExtra} draft={draft} project={p} homeSession={homeSession} append={homeSession?.append??(v=>add(previous=>[...previous,v]))} hide={!!variant}
       homeOnly={!!homePick} stopSignal={homePick?homeRequests.signal:undefined}/>}
    </div>
    {appeal.controls}
@@ -106,7 +110,7 @@ export function Choices({omitted,art,p,draft:base,apply,close,revise,note,initia
    <div className="cg-notes">{planned?<div className="co-steps" aria-label="제작할 화면 순서"><b>전체 {planned.length}개 화면</b>{planned.map((s,i)=><span key={s.name}>{i>0&&<i>›</i>}{s.name}</span>)}</div>:
     <span>{partial?'지금 시작하면 완성된 시안만 저장돼요. 나머지도 만들려면 제작 화면으로 돌아가세요.':locked?'잠근 요소를 풀면 전체 시안을 교체할 수 있어요.':current!=null?'저장된 시안이에요. 변경하면 전체 화면 구성이 교체돼요.':'각 시안을 눌러 기능과 화면 이동을 확인하세요.'}</span>}
     {current!=null&&!variant&&<NewDraft close={close}/>}
-    {revise&&!variant&&(note==='저장된 결과'?(hasServer||localLink)&&<a href={localLink||'/'} target="_blank" rel="noreferrer">{teamServer?'새 AI 디자인 시작 ↗':'내 PC에서 새 AI 디자인 시작 ↗'}</a>:<button onClick={revise}><PenLine size={15}/>{homePick?'기획으로 돌아가기':'요청 수정'}</button>)}</div>
+    {revise&&!variant&&(note==='저장된 결과'?(hasServer||localLink)&&<a href={localLink||'/'} target="_blank" rel="noreferrer">{teamServer?'새 AI 디자인 시작 ↗':'내 PC에서 새 AI 디자인 시작 ↗'}</a>:<button onClick={()=>exitGallery(revise)}><PenLine size={15}/>{homePick?'기획으로 돌아가기':'요청 수정'}</button>)}</div>
    {!homePick&&comparing&&<CompareStudio p={p} screen={candidates[0].screens[0]} drafts={comparative} web={web} source={origin} scope="project" close={()=>compare(false)} apply={next=>{
     if(locked){compare(false);return}
     if(current!=null&&p.history.length&&!confirm('현재 편집한 화면을 이 시안으로 교체할까요? 실행 취소로 돌아올 수 있어요.'))return

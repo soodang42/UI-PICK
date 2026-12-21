@@ -1,0 +1,9 @@
+.ap-control .fp-button{padding:8px 11px;min-height:36px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text)}
+.fp-button:hover,.ap-control .fp-button[aria-expanded=true]{background:var(--soft);color:var(--blue)}
+.fp-wrap[data-open=true]{width:100%}
+.fp-wrap>p{margin:10px 0;word-break:keep-all}
+.fp-sides{max-width:720px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fp-sides>div{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;padding:14px 5px 16px;border-radius:14px;background:var(--bg);text-align:center}
+.fp-sides .cg-preview{width:min(100%,272px)}
+.fp-sides>div>b{font-size:15px;color:var(--text)}
+.fp-sides>div>b,.fp-sides .fp-button{word-break:keep-all;overflow-wrap:anywhere}
