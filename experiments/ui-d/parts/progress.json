@@ -3,7 +3,7 @@
   "owner": "seohyeon",
   "surface": "app",
   "baseCommit": "190d46f35190145a9214ad2d2b5ef6fadc566498",
-  "updatedAt": "2026-12-21T06:16:23.768Z",
+  "updatedAt": "2026-12-21T07:13:19.369Z",
   "passedIds": [
     "sh-button-01",
     "sh-button-02",
@@ -128,10 +128,11 @@
   ],
   "pendingIds": [],
   "blocked": [],
-  "nextTask": "physical-review",
+  "nextTask": "수진의 screens에 연결 후 실제 앱에서 상세 이동, 선택 유지와 뒤로 가기 확인",
   "lastCheck": {
     "narrowPreviews": 120,
-    "checkedCommit": "190d46f35190145a9214ad2d2b5ef6fadc566498",
+    "checkedCommit": "98242d50476c0d97f6cf698dfd488741e27ea79b",
+    "previewSha256": "5570a08d0d4121b176c2abb9e3c5c1efe7306bafa95451ca97c34ef9099fc962",
     "coreCount": 12,
     "extensionCount": 108,
     "coreLayouts": 288,
@@ -140,7 +141,13 @@
     "iOS": "simulated",
     "Android": "simulated",
     "physical": "untested",
-    "human": null
+    "human": null,
+    "day8": {
+      "button": 12,
+      "nav": 12,
+      "dialog": 36,
+      "table": 24
+    }
   },
   "preview": "experiments/ui-d/parts/preview.html"
 }

@@ -3,7 +3,7 @@ import {ChevronDown,Compass,House,Menu,Bookmark,MapPin,X,Check} from 'lucide-rea
 import type {PartProps} from '../index'
 type Props=PartProps & {variant:number}
 
-function Layer({kind,label,close,children}:{kind:string,label:string,close:()=>void,children:ReactNode}){
+export function Layer({kind,label,close,children}:{kind:string,label:string,close:()=>void,children:ReactNode}){
  const ref=useRef<HTMLDialogElement>(null)
  const y=useRef<number|null>(null)
  useLayoutEffect(()=>{
@@ -69,6 +69,13 @@ export function Navigation({variant,label,items=[],value,disabled,busy,onAction}
 }
 export function Confirmation({label,variant,items,value,disabled,busy,open,onAction}:Props){
  const ref=useRef<HTMLDivElement>(null)
+ const confirmed=useRef(false)
+ useLayoutEffect(()=>{if(!open)confirmed.current=false},[open])
+ function confirm(){
+   if(confirmed.current||busy||disabled)return
+   confirmed.current=true
+   onAction('confirm')
+ }
  useLayoutEffect(()=>{
    if(!open||variant!==3)return
    const old=document.activeElement
@@ -84,7 +91,7 @@ export function Confirmation({label,variant,items,value,disabled,busy,open,onAct
   <div className="up-text">{current?.label||value}{current?.detail&&<small>{current.detail}</small>}</div>
   <div className="up-decide">
     <button type="button" onClick={cancel}>취소</button>
-    <button type="button" className="up-action" disabled={busy||disabled} onClick={()=>onAction('confirm')}>{busy?'처리 중':label}</button>
+    <button type="button" className="up-action" disabled={busy||disabled} onClick={confirm}>{busy?'처리 중':label}</button>
   </div></>
  if(variant===3)return <div className="up-inline" role="dialog" aria-label={label} ref={ref} tabIndex={-1}
    onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();cancel()}}}><b>{label}</b>{body}</div>

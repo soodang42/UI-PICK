@@ -1,0 +1,518 @@
+{
+  "version": 1,
+  "surface": "app",
+  "host": "offline preview",
+  "devices": "simulated",
+  "counts": {
+    "button": 12,
+    "nav": 12,
+    "dialog": 36,
+    "table": 24
+  },
+  "checks": [
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-nav-02",
+      "action": "explore + id-2"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-nav-03",
+      "action": "explore + id-2"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-nav-01",
+      "action": "explore + id-2"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-dialog-01",
+      "action": "cancel + focus"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-dialog-01",
+      "action": "back + focus"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-dialog-01",
+      "action": "confirm + focus"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-dialog-02",
+      "action": "cancel + focus"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-dialog-02",
+      "action": "back + focus"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-dialog-02",
+      "action": "confirm + focus"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-dialog-03",
+      "action": "cancel + focus"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-dialog-03",
+      "action": "back + focus"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-dialog-03",
+      "action": "confirm + focus"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-table-01",
+      "action": "camera detail + return"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-table-02",
+      "action": "camera detail + return"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-table-03",
+      "action": "camera detail + return"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-table-01",
+      "action": "stage detail + return"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-table-02",
+      "action": "stage detail + return"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-table-03",
+      "action": "stage detail + return"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-button-01",
+      "action": "double input + id-2"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-button-02",
+      "action": "double input + id-2"
+    },
+    {
+      "width": 360,
+      "os": "Android",
+      "id": "sh-button-03",
+      "action": "double input + id-2"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-nav-02",
+      "action": "explore + id-2"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-nav-03",
+      "action": "explore + id-2"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-nav-01",
+      "action": "explore + id-2"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-dialog-01",
+      "action": "cancel + focus"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-dialog-01",
+      "action": "back + focus"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-dialog-01",
+      "action": "confirm + focus"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-dialog-02",
+      "action": "cancel + focus"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-dialog-02",
+      "action": "back + focus"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-dialog-02",
+      "action": "confirm + focus"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-dialog-03",
+      "action": "cancel + focus"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-dialog-03",
+      "action": "back + focus"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-dialog-03",
+      "action": "confirm + focus"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-table-01",
+      "action": "camera detail + return"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-table-02",
+      "action": "camera detail + return"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-table-03",
+      "action": "camera detail + return"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-table-01",
+      "action": "stage detail + return"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-table-02",
+      "action": "stage detail + return"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-table-03",
+      "action": "stage detail + return"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-button-01",
+      "action": "double input + id-2"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-button-02",
+      "action": "double input + id-2"
+    },
+    {
+      "width": 375,
+      "os": "iOS",
+      "id": "sh-button-03",
+      "action": "double input + id-2"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-nav-02",
+      "action": "explore + id-2"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-nav-03",
+      "action": "explore + id-2"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-nav-01",
+      "action": "explore + id-2"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-dialog-01",
+      "action": "cancel + focus"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-dialog-01",
+      "action": "back + focus"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-dialog-01",
+      "action": "confirm + focus"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-dialog-02",
+      "action": "cancel + focus"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-dialog-02",
+      "action": "back + focus"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-dialog-02",
+      "action": "confirm + focus"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-dialog-03",
+      "action": "cancel + focus"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-dialog-03",
+      "action": "back + focus"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-dialog-03",
+      "action": "confirm + focus"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-table-01",
+      "action": "camera detail + return"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-table-02",
+      "action": "camera detail + return"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-table-03",
+      "action": "camera detail + return"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-table-01",
+      "action": "stage detail + return"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-table-02",
+      "action": "stage detail + return"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-table-03",
+      "action": "stage detail + return"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-button-01",
+      "action": "double input + id-2"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-button-02",
+      "action": "double input + id-2"
+    },
+    {
+      "width": 390,
+      "os": "iOS",
+      "id": "sh-button-03",
+      "action": "double input + id-2"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-nav-02",
+      "action": "explore + id-2"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-nav-03",
+      "action": "explore + id-2"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-nav-01",
+      "action": "explore + id-2"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-dialog-01",
+      "action": "cancel + focus"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-dialog-01",
+      "action": "back + focus"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-dialog-01",
+      "action": "confirm + focus"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-dialog-02",
+      "action": "cancel + focus"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-dialog-02",
+      "action": "back + focus"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-dialog-02",
+      "action": "confirm + focus"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-dialog-03",
+      "action": "cancel + focus"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-dialog-03",
+      "action": "back + focus"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-dialog-03",
+      "action": "confirm + focus"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-table-01",
+      "action": "camera detail + return"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-table-02",
+      "action": "camera detail + return"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-table-03",
+      "action": "camera detail + return"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-table-01",
+      "action": "stage detail + return"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-table-02",
+      "action": "stage detail + return"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-table-03",
+      "action": "stage detail + return"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-button-01",
+      "action": "double input + id-2"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-button-02",
+      "action": "double input + id-2"
+    },
+    {
+      "width": 412,
+      "os": "Android",
+      "id": "sh-button-03",
+      "action": "double input + id-2"
+    }
+  ]
+}

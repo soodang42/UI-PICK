@@ -4,6 +4,23 @@
 
 2026-12-21 · 앱 전용 v1.1 · 전달 브랜치 `experiment/d-seohyeon` · 기준 190d46f35190145a9214ad2d2b5ef6fadc566498 · experiments/ui-d/parts/
 
+## [8일차](https://app.notion.com/p/4392923433898119bde4c8a4efeec9ca) 부품 교체 검사
+
+오프라인 미리보기의 같은 자리에서 3종을 교체했습니다. Chrome에서 360·375·390·412px로 모사한 [검사 기록 84건](captures/day8.json)은 다음과 같습니다. 각 동작 후 옆 두 시안에 실행 기록이 생기지 않는지도 검사합니다.
+
+| 기능 | 확인한 동작 | 건수 |
+|---|---|---:|
+| 버튼 | 같은 시각의 두 팀 중 두 번째 팀을 선택하고 연속 입력해도 해당 팀만 한 번 확정 | 12 |
+| 이동 메뉴 | 탐색 화면과 선택한 Luma X6 유지, 서랍과 상단 메뉴에서 뒤로 가기 | 12 |
+| 확인창 | 취소·뒤로 가기·확정 후 호출 버튼으로 초점 복귀, 중복 확정 방지 | 36 |
+| 비교표 | 대여료 정렬 후 기종 확인, 긴 팀명과 미정인 공간 표시, 상세에서 돌아온 뒤 선택과 초점 유지 | 24 |
+
+[카메라 상세](captures/day8-camera.png) · [리허설 상세](captures/day8-stage.png) · [PR #1](https://github.com/soodang42/UI-PICK/pull/1)
+
+저장소 루트에서 미리보기를 빌드한 뒤 `node experiments/ui-d/parts/day8.mjs`로 위 검사를 다시 실행할 수 있습니다. 전체 검사에도 포함됩니다. progress.json의 checkedCommit은 검사 시작 시점의 HEAD이고 previewSha256은 검사한 미리보기의 해시입니다.
+
+[10일차 통합](https://app.notion.com/p/43929234338981819c89d8483efcbce2) 때는 수진의 카메라 3안과 공연장 3안에서 실제 상세 화면 및 뒤로 가기를 확인해야 합니다. 이 폴더의 상세 화면은 미리보기용입니다. 각 시안에서 screenId와 slotId별로 선택을 관리하고, family가 같은 부품만 교체합니다. partId에 해당하는 baseId는 catalog.json에서 찾습니다.
+
 ## 본문 버튼 연결
 
 A안(sh-button-01)은 한 번 누르면 실행됩니다. items에서 value와 일치하는 항목의 detail이 있으면 버튼에 실행 문구와 함께 보입니다. 짧은 가격 또는 시작 시각을 넣고, 실행 문구만 필요하면 detail을 생략합니다. 처리 중에는 부모에서 busy를 유지하세요. 미리보기는 실행 결과를 별도로 표시하며 선택을 바꾸면 이전 결과를 지웁니다.
@@ -30,13 +47,18 @@ import {Part, type PartProps} from '../parts'
 const props: PartProps = {
   id: 'sh-table-02', label: '기종 비교', value: selectedId,
   columns: ['이름','하루 대여료'], rows: cameras,
-  onAction(type,key) { if (type === 'select' && key) setSelectedId(key) }
+  onAction(type,key) {
+    if (type !== 'select' || !key) return
+    setSelectedId(key)
+    openCameraDetail(key) // 부모 화면의 상세 이동 함수
+  }
 }
 return <Part {...props}/>
 ```
 
 - 선택값, 화면 이동, 처리 중 상태, 확인창 열림, 기록은 부모가 소유합니다. label은 주 행동 또는 영역의 이름입니다. 버튼은 activate, 메뉴는 navigate와 items[].id, 표는 select와 rows[].id, 확인창은 confirm 또는 cancel을 보냅니다. 실행 직후 부모가 busy를 켜고 응답 후 해제합니다. 표시 순서가 달라도 ID는 유지하세요.
-- 확인창의 open을 직접 제어하고 열기 버튼 아래에 Part를 둡니다. value에 맞는 items 항목의 label과 detail을 설명에 씁니다. 취소와 완료 때 부모가 open을 끄고 호출 위치로 초점을 돌립니다. 미리보기에서만 BackHandling이 시스템 뒤로가기를 모사합니다. 앱 라우터 연동 시 열린 대화상자의 취소를 화면 이동보다 먼저 처리하세요.
+- 비교표는 이름을 키보드로 선택하거나 이름·값을 누르면 같은 행 ID를 보냅니다. 정렬 후에도 행 ID로 상세 데이터를 찾습니다. 펼침 목록의 화살표는 추가 정보만 펼칩니다.
+- 확인창의 open을 직접 제어하고 열기 버튼 아래에 Part를 둡니다. value에 맞는 items 항목의 label과 detail을 설명에 씁니다. 열 때마다 한 번만 확정할 수 있습니다. 취소와 완료 때 부모가 open을 끄고 호출 위치로 초점을 돌립니다. 미리보기에서만 BackHandling이 시스템 뒤로가기를 모사합니다. 앱 라우터 연동 시 열린 대화상자의 취소를 화면 이동보다 먼저 처리하세요.
 - 고정 작업 바와 하단 메뉴는 스크롤 영역의 마지막 자식으로, 상단 메뉴는 처음에 둡니다. 아래 여백과 scroll-padding을 확보합니다. 기기별 화면에 data-part-viewport를 주면 해당 영역에 대화상자가 뜹니다. 기본은 브라우저 뷰포트입니다.
 - 부모가 --ui-bg, --ui-surface, --ui-ink, --ui-muted, --ui-accent, --ui-on-accent, --ui-line, --ui-radius, --ui-font, --ui-gap, --ui-duration을 제공합니다. 단독 실행 기본값이 있습니다. 긴 이름은 줄바꿈되며 열 개수가 틀린 표는 선택을 차단합니다.
 - 정민에게는 catalog.json의 12개 실험 ID, 구조·동작·검색어와 baseId를 전달합니다. baseId는 기능 비교용입니다. 수진의 연결 확인 전 sh- 번호를 기존 추천 후보로 쓰지 않습니다.
@@ -124,4 +146,4 @@ node --import tsx --test tests/day2-search.ts
 - mobile.mjs는 터치 입력을 켠 좁은 Chrome에서 탭으로 120개 ID에 접근해 화면과 부품의 가로 넘침을 검사하고 기본 12종의 주 행동을 탭합니다. [좁은 화면 기록](captures/mobile.json)을 확인하세요. contract.mjs는 미리보기와 별도인 React 렌더링에서 미등록 ID, 테마 속성, 열 누락을 확인합니다.
 - 다음 검토는 수진의 홈에 실제로 삽입하고, iOS·Android 실기기에서 뒤로가기와 키보드, 동작 중복, 터치 영역을 확인하는 일입니다. 서현과 팀원들의 미감 평가는 비워 두었습니다. 실기기 통과 수는 0, 미확인 수는 120입니다.
 
-배포와 외부 전송 없이 로컬에서만 작업했습니다. 최종 인계용 ZIP은 저장소 루트에서 `python -X utf8 -B experiments/ui-d/parts/package.py`로 다시 만들 수 있습니다.
+미리보기와 기능 검사는 로컬에서 실행합니다. 전달용 브랜치와 서비스 배포는 별도로 관리합니다. 최종 인계용 ZIP은 저장소 루트에서 `python -X utf8 -B experiments/ui-d/parts/package.py`로 다시 만들 수 있습니다.

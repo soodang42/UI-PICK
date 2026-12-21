@@ -7,7 +7,14 @@ export function Button({variant,label,items,value,busy,disabled,onAction}:PartPr
   const [x,setX]=useState(0)
   const drag=useRef<{id:number,start:number,max:number}|null>(null)
   const current=items?.find(i=>i.id===value)
-  function activate(){if(!locked)onAction('activate')}
+  const firing=useRef(false)
+  function activate(){
+    if(locked||firing.current)return
+    // Block re-entry until the parent can render busy, including synchronous clicks.
+    firing.current=true
+    queueMicrotask(()=>{firing.current=false})
+    onAction('activate')
+  }
   function reset(){drag.current=null;setX(0)}
   function end(e:PointerEvent){
     const d=drag.current

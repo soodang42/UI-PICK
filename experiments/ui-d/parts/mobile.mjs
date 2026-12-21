@@ -48,6 +48,9 @@ try{
      if(name==='table'){
        await card.locator('.up-choose').last().tap()
        assert.deepEqual(JSON.parse(await card.getAttribute('data-events')),['select · id-2'])
+       await card.locator('.lab-detail [data-row="id-2"]').waitFor()
+       await card.locator('.lab-detail .up-action').tap()
+       await card.locator('.lab-detail').waitFor({state:'hidden'})
      }
    }
  }

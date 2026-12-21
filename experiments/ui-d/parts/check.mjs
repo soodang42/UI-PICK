@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
 const dir=fileURLToPath(new URL('.',import.meta.url))
 process.chdir(dir)
 const json=p=>JSON.parse(readFileSync(p,'utf8'))
@@ -163,6 +164,10 @@ try{
    }
    await part(i).locator('.up-choose').last().click()
    assert.deepEqual(await events(i),['select · id-2'])
+   const detail=card(i).locator('.lab-detail')
+   assert.match(await detail.innerText(),/Luma X6/)
+   await detail.getByText('비교표로 돌아가기').click()
+   await detail.waitFor({state:'hidden'})
    await swap(i,(i+1)%3)
    assert.match(await part(i).locator('[aria-pressed=true]').innerText(),/X6/)
  }
@@ -216,7 +221,10 @@ try{
      if(f==='button')await action(2).tap()
      if(f==='nav'){await last.locator('.up-trigger').tap();await last.locator('nav button').nth(1).tap()}
      if(f==='dialog'){await card(2).locator('.lab-launch').tap();await last.locator('.up-action').tap()}
-     if(f==='table')await last.locator('.up-choose').last().tap()
+     if(f==='table'){
+       await last.locator('.up-choose').last().tap()
+       await card(2).locator('.lab-detail .up-action').tap()
+     }
      assert.equal((await events(2)).length,1)
      if(k===0&&os===1)await card(2).locator('.lab-phone').screenshot({path:'captures/'+f+'-android.png'})
     }
@@ -369,6 +377,19 @@ try{
  const pendingIds=[]
  execFileSync(process.execPath,['contract.mjs'],{stdio:'inherit'})
  execFileSync(process.execPath,['mobile.mjs'],{stdio:'inherit'})
- const progress={version:1,owner:'seohyeon',surface:'app',baseCommit,updatedAt:new Date().toISOString(),passedIds:ids,pendingIds,blocked:[],nextTask:pendingIds[0]||({36:'sh-loading-01',60:'sh-profile-01',84:'sh-week-01',108:'sh-map-01'})[ids.length]||'physical-review',lastCheck:{narrowPreviews:json('captures/mobile.json').checked.length,checkedCommit,coreCount:catalog.length,extensionCount:extIds.length,coreLayouts:layouts.length*3,extensionLayouts:extIds.length*8,browser:browser.version(),iOS:'simulated',Android:'simulated',physical:'untested',human:null},preview:'experiments/ui-d/parts/preview.html'}
+ execFileSync(process.execPath,['day8.mjs'],{stdio:'inherit'})
+ const progress={
+   version:1,owner:'seohyeon',surface:'app',baseCommit,updatedAt:new Date().toISOString(),
+   passedIds:ids,pendingIds,blocked:[],
+   nextTask:'수진의 screens에 연결 후 실제 앱에서 상세 이동, 선택 유지와 뒤로 가기 확인',
+   lastCheck:{
+     narrowPreviews:json('captures/mobile.json').checked.length,checkedCommit,
+     previewSha256:createHash('sha256').update(readFileSync('preview.html')).digest('hex'),
+     coreCount:catalog.length,extensionCount:extIds.length,coreLayouts:layouts.length*3,
+     extensionLayouts:extIds.length*8,browser:browser.version(),iOS:'simulated',Android:'simulated',
+     physical:'untested',human:null,day8:json('captures/day8.json').counts
+   },
+   preview:'experiments/ui-d/parts/preview.html'
+ }
  writeFileSync('progress.json',JSON.stringify(progress,null,2)+'\n')
 }finally{await browser.close()}

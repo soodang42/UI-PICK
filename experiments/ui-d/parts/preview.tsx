@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {BatteryFull,Wifi,Signal,RotateCcw,ChevronDown,Check,ArrowLeftRight,Smartphone,Search,Camera,Music2,CheckCircle2,CircleAlert,Info,Aperture,AudioLines} from 'lucide-react'
 import {Part,type PartProps} from './index'
 import {Art} from './components/Art'
+import {Layer} from './components/Overlay'
 import catalog from './catalog.json'
 import './preview.css'
 
@@ -15,21 +16,29 @@ const heights=[800,812,844,915]
 const themes=['뉴트럴','나이트','페이퍼']
 function BackHandling(){
  useEffect(()=>{
-   let active:HTMLDialogElement|null=null
+   let active:HTMLElement|null=null
+   let unwinding=false
    function sync(){
-     const next=document.querySelector<HTMLDialogElement>('.up-layer[open]')
+     if(unwinding)return
+     const next=document.querySelector<HTMLElement>('.up-layer[open]')??
+       Array.from(document.querySelectorAll<HTMLElement>('.up-inline[role=dialog]')).filter(el=>el.getClientRects().length).at(-1)??null
      if(active===next)return
      active=next
-     if(next)history.pushState({layer:true},'')
-     else if(history.state?.layer)history.back()
+     if(next&&!history.state?.layer)history.pushState({layer:true},'')
+     else if(!next&&history.state?.layer){
+       unwinding=true
+       history.back()
+     }
    }
    function back(){
+     if(unwinding){unwinding=false;sync();return}
      const old=active
      active=null
-     if(old?.open)old.dispatchEvent(new Event('cancel',{cancelable:true}))
+     if(old instanceof HTMLDialogElement)old.dispatchEvent(new Event('cancel',{cancelable:true}))
+     else old?.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))
    }
    const observer=new MutationObserver(sync)
-   observer.observe(document.body,{childList:true,attributes:true,attributeFilter:['open'],subtree:true})
+   observer.observe(document.body,{childList:true,attributes:true,attributeFilter:['open','data-current'],subtree:true})
    window.addEventListener('popstate',back)
    return ()=>{observer.disconnect();window.removeEventListener('popstate',back)}
  },[])
@@ -77,7 +86,10 @@ function Phone({session,family,slot,variant,replace,scene,mode,os,size}:Model){
      status('busy')
      timer.current=window.setTimeout(()=>status(fail?'error':'done'),800)
    }
-   if(type==='select'&&key)set(key)
+   if(type==='select'&&key&&rows.some(row=>row.id===key)){
+     set(key)
+     toggle(true)
+   }
    if(type==='navigate'&&key)go(key)
    if(type==='cancel'||type==='confirm'){
      toggle(false); status(type==='confirm'?'done':'cancel')
@@ -127,10 +139,24 @@ function Phone({session,family,slot,variant,replace,scene,mode,os,size}:Model){
  }
  if(family==='table'){
    const columns=show?['팀명','시작','공간','소요']:['카메라','대여료','무게','필름']
+   const selected=rows.find(r=>r.id===choice)
    view=<><Art show={show} alt={choice==='id-2'}/><div className="lab-kicker">COMPARE</div>
-    <h3>{show?'리허설 비교':'기종 비교'}</h3><p>이름을 눌러 선택하세요.</p>
+    <h3>{show?'리허설 비교':'기종 비교'}</h3><p>이름이나 값을 누르면 상세 정보를 볼 수 있어요.</p>
     <Part {...props} label={title+' 비교'} columns={mode===7?columns.slice(1):columns} rows={rows}/>
-    {mode!==7&&current&&<p className="lab-selected"><b>{current.label}</b>{current.detail}</p>}</>
+    {mode!==7&&current&&<p className="lab-selected"><b>{current.label}</b>{current.detail}</p>}
+    {open&&selected&&<div className="uid-parts">
+     <Layer kind="lab-detail" label={show?'리허설 상세':'카메라 상세'} close={()=>toggle(false)}>
+      <article data-row={selected.id}>
+       <Art show={show} alt={selected.id==='id-2'} poster/>
+       <div className="lab-kicker">{show?'STAGE  /  12.21':'FILM RENTAL'}</div>
+       <h3>{selected.cells[0]}</h3>
+       <dl>{columns.slice(1).map((name,i)=><div key={name}>
+         <dt>{name}</dt><dd>{selected.cells[i+1].trim()||'미정'}</dd>
+       </div>)}</dl>
+      </article>
+      <button type="button" className="up-action" onClick={()=>toggle(false)}>비교표로 돌아가기</button>
+     </Layer>
+    </div>}</>
  }
  if(extended)view=<Playground {...{scene,mode,record,session}} id={info.id}/>
  return <section className="lab-card" data-slot={slot} data-events={JSON.stringify(events)}>

@@ -56,6 +56,8 @@
 .uid-parts thead th:first-child{left:0;z-index:3}
 .uid-parts thead button,.uid-parts .up-choose{padding:6px;text-align:left;gap:4px}
 .uid-parts .up-choose{min-width:106px;color:var(--p-ac);border:1px solid var(--p-line)}
+.uid-parts .up-clickable{cursor:pointer}
+.uid-parts .up-clickable:is(:hover,:active){background:var(--p-tint);color:var(--p-ac)}
 .uid-parts.up-table.up-v2 th:first-child{min-width:82px}
 .uid-parts.up-table.up-v2 td{min-width:142px}
 .uid-parts .up-list>div{padding:10px 0;border-bottom:1px solid var(--p-line)}
