@@ -1,0 +1,31 @@
+--- a/src/ai/Ranking.tsx
++++ b/src/ai/Ranking.tsx
+@@ -30,6 +30,6 @@
+   timeout:'AI 응답 시간이 길어 기본 순서를 유지했어요.',
+   budget:'설정한 사용 한도에 도달했어요.',
+-  budget_exceeded:'설정한 사용 한도에 도달했어요.',
+-  unavailable:'AI 연결을 확인해 주세요.',
++  budget_exceeded:'설정한 사용 한도에 도달해 기본 추천으로 돌아왔어요.',
++  unavailable:'AI 연결을 확인해 주세요. 기본 추천을 유지했어요.',
+   invalid_response:'AI 답변을 확인할 수 없어 기본 순서를 유지했어요.',
+   invalid_json:'AI 답변을 읽을 수 없어 기본 순서를 유지했어요.',
+@@ -74,5 +74,5 @@
+         const data:Status=await response.json()
+         if(!mounted)return
+-        if(data.available!==true||!data.token||!data.model){
++        if(data.remaining_krw<=0||data.available!==true||!data.token||!data.model){
+           setError(data.remaining_krw<=0?fallback.budget:'AI 연결이 아직 준비되지 않았어요. 서버 설정을 확인해 주세요.')
+         }else setStatus(data)
+@@ -144,7 +144,10 @@
+       if(running.current!==controller)return
+       if(reply.ok&&isRanking(data,context.options))setResult({scope,value:data})
+-      else setResult({scope,message:message(reply.status===413?'size':data?.fallback_reason||data?.error||(reply.ok?'invalid_response':'unavailable'))})
++      else {
++        const code=reply.status===413?'size':data?.fallback_reason||data?.error||(reply.ok?'invalid_response':'unavailable')
++        setResult({scope,message:message(code==='budget'?'budget_exceeded':code)})
++      }
+     }catch{
+-      if(running.current===controller)setResult({scope,message:controller.signal.aborted?fallback.timeout:fallback.unavailable})
++      if(running.current===controller)setResult({scope,message:controller.signal.aborted?fallback.timeout:fallback.network})
+     }finally{
+       clearTimeout(timer)

@@ -1,0 +1,46 @@
+{
+  "catalog_sha256": "5cb3068c17825028883a80419ccd6fd696c5564aa0d37de083364c3359cf3b3d",
+  "items": 140,
+  "actions": {
+    "버튼 실행": {
+      "candidates": 11,
+      "structures": 5,
+      "shortfall": 0
+    },
+    "화면 이동": {
+      "candidates": 7,
+      "structures": 5,
+      "shortfall": 0
+    },
+    "하단 선택": {
+      "candidates": 8,
+      "structures": 7,
+      "shortfall": 0
+    },
+    "결과 알림": {
+      "candidates": 6,
+      "structures": 6,
+      "shortfall": 0
+    },
+    "목록 탐색": {
+      "candidates": 7,
+      "structures": 7,
+      "shortfall": 0
+    },
+    "상세 보기": {
+      "candidates": 10,
+      "structures": 7,
+      "shortfall": 0
+    },
+    "날짜 선택": {
+      "candidates": 6,
+      "structures": 6,
+      "shortfall": 0
+    },
+    "진행 표시": {
+      "candidates": 7,
+      "structures": 7,
+      "shortfall": 0
+    }
+  }
+}

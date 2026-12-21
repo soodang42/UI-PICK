@@ -1,0 +1,17 @@
+{
+  "base": "190d46f35190145a9214ad2d2b5ef6fadc566498",
+  "patch": "ranking.patch",
+  "typescript": "pass",
+  "regressions_passed": [
+    "day5-editor",
+    "day6-editor",
+    "day6-edits",
+    "day7-browser",
+    "day4-routes",
+    "home-first",
+    "recover-variants"
+  ],
+  "study": "catalog + synthetic inputs only",
+  "holdout_opened": false,
+  "deployment": false
+}
