@@ -18,7 +18,7 @@ export function subjectsFor(plan:Plan,brief:string,count=9){
 }
 
 // Estimate highlight, dark and chromatic accents from the actual commission.
-// The text model sees three colours only. No camera, upload or pixel data.
+// Older backends and non-visual requests use these three colours only.
 async function tones(image:string){
  const img=new Image()
  img.src=image

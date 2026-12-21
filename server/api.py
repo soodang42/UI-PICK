@@ -66,7 +66,7 @@ def build_api(service, *, team_host=None, nonce=None):
         model = service.model()
         ledger = service.budget.status()
         return {"available": bool(model) and ledger["remaining_krw"] > 0,
-                "printArt": True,
+                "printArt": True, "vision": model == OPENAI,
                 "plates": image_requests_enabled() and model == OPENAI and ledger["remaining_krw"] >= MAX_KRW,
                 "plates_max_krw": MAX_KRW,
                 "token": nonce, "model": model, "compose": True, "staged": True, "independent": True, "explore": True, "adaptive": True, "homeFirst": True, "freeCanvas": True, "taste": True,

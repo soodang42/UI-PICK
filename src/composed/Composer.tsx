@@ -14,7 +14,7 @@ import {HomeStudio} from './HomeStudio'
 import {recovery,recoveryLabel,type Attempt} from './recovery'
 import {overlap,avoid,outlineStyle} from './distinct'
 type Work={plan:Plan;offset:number;design?:Design;cost:number;batch:number;independent?:boolean}
-type Status={freeCanvas?:boolean;homeFirst?:boolean;taste?:boolean;adaptive?:boolean;explore?:boolean;staged?:boolean;independent?:boolean;available:boolean;token:string;model:string;compose:boolean;compose_max_krw:number;detail_max_krw?:number;remaining_krw:number}
+type Status={vision?:boolean;freeCanvas?:boolean;homeFirst?:boolean;taste?:boolean;adaptive?:boolean;explore?:boolean;staged?:boolean;independent?:boolean;available:boolean;token:string;model:string;compose:boolean;compose_max_krw:number;detail_max_krw?:number;remaining_krw:number}
 // A direction may require smaller batches after a provider output limit. Keep
 // all successful pages and resume the first direction with the fewest pages.
 function progressFor(work:Work){
@@ -118,7 +118,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
        ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{}),
        ...(status.explore&&direction!==undefined&&current?.design?{
         avoid:[...avoid(current.design.variants,direction),...(attempt?.avoid?[attempt.avoid]:[])].slice(-12),
-        continuity:outlineStyle(current.design.variants[direction])}:{})}:{phase:'plan',...(status.homeFirst?{homeFirst:true,...(status.freeCanvas&&surface!=='web'?{freeCanvas:true}:{})}:{})}:{})})})
+        continuity:outlineStyle(current.design.variants[direction])}:{})}:{phase:'plan',...(status.homeFirst?{homeFirst:true,...(status.freeCanvas&&surface!=='web'?{freeCanvas:true,...(status.vision?{vision:true}:{})}:{})}:{})}:{})})})
     const data=response.status===413?{error:'size'}:await response.json()
     clearTimeout(timeout)
     if(ctl.signal.aborted)return

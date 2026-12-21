@@ -1,8 +1,15 @@
 import {photoId} from './CanvasModel'
 import {useLayoutEffect,useRef} from 'react'
 import {artId,validArtwork} from './ProjectArt'
+import {builtinFrame} from './ArtContact'
+import sea from '../media/sea.webp'
+import sport from '../media/sport.webp'
+import daily from '../media/daily.webp'
 import {fitPhotoInk} from './photoShade'
 import './Photo.css'
+
+// esbuild embeds each sheet once, shared with the single-cell preview.
+const sheets={sea,sport,daily}
 
 // Read just a small downsample of a validated local image, in the same
 // centre crop used by object-fit. Strong shadow is only needed where the
@@ -67,15 +74,15 @@ export function Photo({id,shade=[0,0],artwork}:{id:string;shade?:[number,number]
  if(!photoId(id))return null
  const custom=artId(id)
  if(custom&&!validArtwork(artwork))return null
- const group=id.replace(/\d+$/,'')
- const i=+id.slice(group.length)-1
- const n=group==='daily'?4:3
- const center=(row:number)=>100*((row+.5)/n)
+ const frame=builtinFrame(id)
+ const sheet=frame&&sheets[frame.group]
  const [t,b]=shade
  return <span className="uip-photo" aria-hidden>
    {custom?<img alt="" draggable={false} data-plate="art" src={artwork}
     style={{width:'100%',height:'100%',objectFit:'cover',left:0,top:0}}/>:
-    <span data-plate={group} style={{width:n*103+'cqmax',height:n*103+'cqmax',transform:'translate(-'+center(i%n)+'%,-'+center(Math.floor(i/n))+'%)'}}/>}
+    frame&&<span data-plate={frame.group} style={{width:frame.percent+'cqmax',height:frame.percent+'cqmax',
+     backgroundImage:typeof sheet==='string'&&sheet.startsWith('data:image/webp;base64,')?'url('+sheet+')':undefined,
+     transform:'translate(-'+100*frame.x+'%,-'+100*frame.y+'%)'}}/>}
    {!!(t||b)&&<Shadow top={t} bottom={b} artwork={custom?artwork:undefined}/>}
  </span>
 }

@@ -6,7 +6,7 @@ from typing import Annotated, Literal, get_args
 
 from pydantic import Field, ValidationError, model_validator
 
-from . import designer, menu_study
+from . import designer, menu_study, folio
 from .visual import profiles
 from .direction import frame_input, positions, PLAN as SPATIAL_PLAN, SPATIAL, render_guide
 from .palette import PALETTE_GUIDE, harmonize
@@ -67,8 +67,9 @@ class Compose(ConsentedBrief):
     homeFirst: bool = False
     freeCanvas: bool = False
     printArt: bool = False
-    # Three representative swatches measured on-device from a commissioned
-    # tile. Never put a photo or its encoded bytes into the design request.
+    # Temporary single artwork preview, separated from saved sketches and text.
+    vision: bool = False
+    artContact: str | None = Field(default=None,max_length=folio.MAX_LENGTH)
     projectPalette: list[Annotated[str,Field(pattern=r"^#[a-fA-F0-9]{6}$")]] | None = Field(default=None,min_length=3,max_length=3)
     tasteHints: list[str] = Field(default_factory=list, max_length=3)
 
@@ -117,6 +118,7 @@ class Compose(ConsentedBrief):
                 raise ValueError("invalid navigation")
         elif self.outline or self.offset or self.direction is not None:
             raise ValueError("unexpected plan")
+        folio.validate(self)
         return self
 
 
@@ -128,7 +130,7 @@ def check_outline(plan):
         raise ValueError("unsafe")
     if plan.sketches and [s.subject for s in plan.sketches]!=plan.studies:
         raise ValueError("sketch mismatch")
-    if any(line and (CODE.search(line) or PRIVATE.search(line)) for s in plan.sketches or [] for line in (s.art,s.snapshot)):
+    if any(line and (CODE.search(line) or PRIVATE.search(line)) for s in plan.sketches or [] for line in (s.art,s.snapshot,s.beat,s.asset)):
         raise ValueError("unsafe")
     if plan.studies and len(set(plan.studies)) != len(plan.studies):
         raise ValueError("duplicate study")
@@ -708,7 +710,10 @@ def parse(req, raw):
             plan = Outline.model_validate(value)
             check_outline(plan)
             if canvas.planning(req):
-                canvas.visual_brief.rebalance(req,plan)
+                if req.vision and plan.sketches and all(s.beat for s in plan.sketches):
+                    folio.curate(req,plan)
+                else:
+                    canvas.visual_brief.rebalance(req,plan)
             if req.homeFirst:
                 from .home_plan import plan_screens
                 normalized = plan_screens([s.model_dump() for s in plan.screens], req.text, req.surface)

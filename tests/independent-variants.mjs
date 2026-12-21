@@ -54,6 +54,7 @@ try{
   await page.goto('http://127.0.0.1:19191/')
   await page.locator('.ip-write textarea').fill('외계 토양의 높이를 기록하고 비교해요.')
   await btn('디자인 시작').click()
+  if(await btn('없어요, AI에 맡길게요').isVisible())await btn('없어요, AI에 맡길게요').click()
   await start.waitFor()
   if(test==='legacy')assert.equal(await opt.count(),0)
   else assert.ok(!await opt.isChecked())

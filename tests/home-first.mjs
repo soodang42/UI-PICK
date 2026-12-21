@@ -96,6 +96,7 @@ try{
     assert.equal(await page.locator('a[href^="http://127."]').count(),0)
     await page.locator('.ip-write textarea').press('Enter')
    }else await button('디자인 시작').click()
+   if(await button('없어요, AI에 맡길게요').isVisible())await button('없어요, AI에 맡길게요').click()
    await button('홈 시안 만들기').waitFor()
    assert.equal(plans.length,1)
    assert.equal(plans[0].surface,surface)

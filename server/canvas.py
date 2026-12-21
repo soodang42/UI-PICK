@@ -10,7 +10,7 @@ from pydantic import Field
 import re
 
 from .contracts import _object, Invalid, CODE, PRIVATE, Strict
-from . import scene_relation, visual_preference, visibility_model, study_prior, atelier
+from . import folio, scene_relation, visual_preference, visibility_model, study_prior, atelier
 from .canvas_media import apply_photo, photo_hint, art_inventory, project_key
 from . import home_craft, visual_brief, figure_study, ink_study, print_proof, viewport
 from .navigation import ICONS, NAV_HINT
@@ -43,6 +43,9 @@ def drawing(req):
 class Sketch(Strict):
     # Numeric art direction designed jointly by the model for this exact project.
     subject: str = Field(min_length=1,max_length=420)
+    studyIndex: int | None = Field(default=None,ge=0,le=8)
+    beat: str | None = Field(default=None,min_length=1,max_length=220)
+    asset: str | None = Field(default=None,max_length=14)
     snapshot: str | None = Field(default=None,min_length=1,max_length=290)
     art: str | None = Field(default=None,min_length=1,max_length=180)
     focus: list[int] = Field(min_length=4,max_length=4)
@@ -121,6 +124,8 @@ art에는 그림 모델이 다른 정보 없이 읽을 각 안의 독립적인 �
         prompt += """
 visualProfiles는 studio와 같은 순서로 학습 모델이 제안한 미감·매체와 조작의 관계다. 사용자 지정이 우선이며 각 안의 과업에 맞게 해석한다. 명도는 0 검정~100 흰색, 색차는 OKLab 색상면 거리×100이다. 탐색은 위치, 표시, 좌우 여백이다. 기존 사진 목록은 이미 보유한 자료에만 해당한다. 신규 원화 art에는 해당 안의 시각매체를 구체적인 제작 기법으로 명시한다. 정보 자체가 주인공이라면 art는 none으로 두고 편집할 수 있는 정보 요소를 설계한다.
 """
+    if req.vision:
+        prompt+=folio.require_direction(req,shape)
     return prompt,json.dumps(data, ensure_ascii=False, separators=(',',':')),shape
 
 
@@ -148,7 +153,7 @@ TECHNIQUES = ("gouache","risograph","porcelain","cutpaper","engraving","glass","
 
 
 def printed(req):
-    if not req.printArt or req.projectPalette or not sketch(req):
+    if not req.printArt or req.projectPalette or not sketch(req) or folio.allowed_image(req):
         return False
     if re.search(r"(사진|그림|일러스트|원화|이미지|삽화|그래픽).{0,4}(없이|빼|제외|금지|쓰지|없게)|텍스트만|글씨만|no (images|artwork|illustration)",req.text,re.I):
         return False
@@ -205,6 +210,20 @@ def prompt(req):
             ink=TEXT,selected=TEXT,type=array(INT,4,4),keys=array(array(INT,5,5),len(data["tabs"]),len(data["tabs"])),
             glyphs=array(TEXT,len(data["tabs"]),len(data["tabs"]))))
     draft=sketch(req)
+    if folio.enabled(req):
+        notes=folio.art_direction(req,draft,data,schema)
+        if printed(req):
+            data["artwork"]=draft.art
+            schema["properties"]["print"]=_object(box=array(INT,4,4),radius=INT,
+                   paper=TEXT,light=TEXT,technique=enum(available_media(req)),shade=array(INT,2,2),
+                   to=enum(["",*routes]),marks=array(TEXT,6,46))
+            schema["required"].append("print")
+            notes+=press_brief(req)+ink_study.guidance(req)
+        elif not folio.allowed_image(req):
+            notes+="\n그림 비지정. 앱의 정보·조작을 제품 고유의 읽을 수 있는 도형과 실제 데이터로 직접 그린다. 사진 표기는 쓰지 않는다."
+        if req.repair:
+            notes+="\n이전 안을 검토해 문제가 된 부분을 재설계한다. "+req.problem
+        return ART_DIRECTOR+notes,json.dumps(data,ensure_ascii=False,separators=(',',':')),schema
     data["quality"] = art_review(req,focus if index<len(ideas) else "")
     if index is not None:
         directions=visual_brief.study(req)
@@ -536,6 +555,11 @@ def compile_scene(req, value):
         blocks=[layer(row,routes) for row in value["layers"]]
         for b in blocks:
             b["label"]=apply_photo(b["plane"],b["label"],req)
+        if folio.enabled(req):
+            picture=folio.apply_picture(req,value)
+            if picture:
+                ensure(len(blocks)<64,"missing_layout")
+                blocks.insert(0,picture)
         if printed(req):
             scene=value["print"]
             ensure(isinstance(scene,dict) and scene["technique"] in TECHNIQUES)

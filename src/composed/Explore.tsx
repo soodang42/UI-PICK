@@ -1,4 +1,5 @@
 import {needsPicture,withArt,type Painting} from './Commission'
+import {visualRequest} from './VisualRequest'
 import {generationHints} from './taste'
 import {apiFetch,hasServer} from '../ai/connection'
 import {useEffect,useRef,useState} from 'react'
@@ -9,7 +10,7 @@ import {recovery,recoveryLabel,type Attempt} from './recovery'
 import {avoid,overlap,outlineStyle} from './distinct'
 import './explore.css'
 
-type Status={printArt?:boolean;taste?:boolean;adaptive?:boolean;available:boolean;token:string;detail_max_krw:number;remaining_krw:number;explore:boolean;model:string}
+type Status={vision?:boolean;printArt?:boolean;taste?:boolean;adaptive?:boolean;available:boolean;token:string;detail_max_krw:number;remaining_krw:number;explore:boolean;model:string}
 type Pending={until:number;partial?:Variant;batch:number;first:number;skip:string[]}
 type Props={art?:Painting[];initialExtra?:number;draft:Composition;project:Project;append:(v:Variant)=>void;hide:boolean;homeOnly?:boolean;stopSignal?:AbortSignal}
 const errors:Record<string,string>={
@@ -85,12 +86,12 @@ export function Explore({art,initialExtra=0,draft,project,append,hide,homeOnly=f
     timeout=setTimeout(()=>ctl.abort(),198000)
     const response=await apiFetch('/api/compose',{method:'POST',signal:ctl.signal,
      headers:{'X-UI-Pick':state.token,'Content-Type':'application/json'},
-     body:JSON.stringify({...generationHints(project.surface==='web',state.taste),project_id:project.id,text:draft.prompt,consent:true,surface:project.surface||'app',
+     body:await visualRequest({...generationHints(project.surface==='web',state.taste),project_id:project.id,text:draft.prompt,consent:true,surface:project.surface||'app',
       phase:'render',detailed:true,outline:plan,direction:all.length%3,offset:start+offset,batch:task.batch,
       ...(homeOnly&&state.printArt&&plan.sketches?.[all.length]?.art&&!art?{printArt:true}:{}),
       ...(homeOnly?{homeFirst:true,galleryIndex:all.length,projectPalette:needsPicture(plan.sketches?.[all.length]?.art)?art?.[all.length]?.palette:undefined}:{}),
       ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{}),
-      ...(homeOnly||state.adaptive?{adaptive:true}:{}),explore:true,avoid:[...avoid(all),...task.skip].slice(-12),continuity:outlineStyle(task.partial)})})
+      ...(homeOnly||state.adaptive?{adaptive:true}:{}),explore:true,avoid:[...avoid(all),...task.skip].slice(-12),continuity:outlineStyle(task.partial)},homeOnly&&state.vision,plan,all.length,art)})
     const data=response.status===413?{error:'size'}:await response.json()
     clearTimeout(timeout)
     if(ctl.signal.aborted)throw Error('timeout')
@@ -103,7 +104,7 @@ export function Explore({art,initialExtra=0,draft,project,append,hide,homeOnly=f
      !offset&&all.some(v=>overlap(v,next))?'repeat':''
     if(failure||!next){
      if(next&&failure==='repeat')task={...task,skip:[...task.skip,outlineStyle(next).slice(0,275)].slice(-2)}
-     const retry=recovery(homeOnly||state.adaptive,failure,attempt)
+     const retry=recovery(homeOnly&&state.vision&&plan.sketches?.[all.length]?.beat?false:homeOnly||state.adaptive,failure,attempt)
      if(retry||failure==='output_limit')task={...task,batch:1}
      stage(task)
      if(!retry)throw Error(failure)

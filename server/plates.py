@@ -79,7 +79,7 @@ def failure(response):
     return None
 
 
-def _square_jpeg(raw):
+def _square_jpeg(raw, *, side=1024, preview=False):
     # Check framing and the declared raster size before handing off to a
     # browser decoder. Don't accept a returned URL, SVG, or arbitrary MIME.
     if not raw.startswith(b"\xff\xd8") or not raw.endswith(b"\xff\xd9"):
@@ -94,8 +94,10 @@ def _square_jpeg(raw):
         end = offset + 2 + length
         if length < 2 or end >= len(raw) - 2:
             return False
+        if preview and code not in (0xe0,0xdb,0xc0,0xc4,0xdd,0xda):
+            return False
         if code in (0xc0, 0xc1, 0xc2):
-            if frame or length < 11 or raw[offset+4:offset+9] != b"\x08\x04\x00\x04\x00":
+            if frame or length < 11 or raw[offset+4:offset+9] != b"\x08"+side.to_bytes(2,"big")*2:
                 return False
             frame = True
         if code == 0xda:

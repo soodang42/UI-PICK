@@ -73,7 +73,9 @@ function cut(pixels:Uint8ClampedArray,vertical:boolean,index:number,band:number)
  return [seam[0].pos-5,seam[seam.length-1].pos+5]
 }
 
-export async function splitArtwork(image:string):Promise<string[]>{
+// One seam detector and JPEG encoder for both the editor and a single-cell
+// preview. In the latter case do not encode or retain the other eight cells.
+async function openSheet(image:string){
  if(typeof image!=='string'||jpegSize(image,4*1024*1024+jpeg.length)!==sheetSize)throw Error('artwork_sheet')
  const img=new Image()
  img.src=image
@@ -93,7 +95,7 @@ export async function splitArtwork(image:string):Promise<string[]>{
  const tile=document.createElement('canvas')
  const brush=tile.getContext('2d')
  if(!brush)throw Error('artwork_canvas')
- return Array.from({length:9},(_,i)=>{
+ return (i:number)=>{
   const row=Math.floor(i/3),column=i%3
   const [x,x2]=columns[row][column],[y,y2]=rows[column][row]
   const side=Math.min(x2-x,y2-y,348)
@@ -104,5 +106,16 @@ export async function splitArtwork(image:string):Promise<string[]>{
    if(validArtwork(data))return data
   }
   throw Error('artwork_encode')
- })
+ }
+}
+
+export async function splitArtwork(image:string):Promise<string[]>{
+ const read=await openSheet(image)
+ return Array.from({length:9},(_,i)=>read(i))
+}
+
+export async function artworkCell(image:string,index:number):Promise<string>{
+ if(!Number.isInteger(index)||index<1||index>9)throw Error('artwork_index')
+ const read=await openSheet(image)
+ return read(index-1)
 }

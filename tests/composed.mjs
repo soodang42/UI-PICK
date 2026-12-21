@@ -44,6 +44,7 @@ try{
   await q('.ip-write textarea').fill(brief)
   assert.equal(await q('.ip-surfaces [aria-pressed=true]').getAttribute('data-surface'),surface)
   await btn('디자인 시작').click()
+  if(await btn('없어요, AI에 맡길게요').isVisible())await btn('없어요, AI에 맡길게요').click()
   const detailed=true
   await q('.co-plan').waitFor()
   await snap('confirm')
@@ -110,6 +111,8 @@ try{
  await failure.goto(origin)
  await failure.locator('.ip-write textarea').fill('친구랑 카메라 켜고 공부')
  await failure.getByRole('button',{name:'디자인 시작',exact:true}).click()
+ const skip=failure.getByRole('button',{name:'없어요, AI에 맡길게요',exact:true})
+ if(await skip.isVisible())await skip.click()
 
  await failure.getByText(/카메라가 빠졌어요/).waitFor({timeout:5000})
  assert.equal(await failure.locator('.cg-grid').count(),0)

@@ -1,4 +1,5 @@
 import {commission,needsPicture,useDrawingOnly,subjectsFor,withArt,type Painting} from './Commission'
+import {visualRequest} from './VisualRequest'
 import {generationHints} from './taste'
 import {apiFetch} from '../ai/connection'
 import {useEffect,useRef,useState} from 'react'
@@ -14,7 +15,7 @@ import {recovery,recoveryLabel,type Attempt} from './recovery'
 import './home-studio.css'
 
 type Props={project:Project;brief:string;plan:Plan;apply:(p:Project)=>void;revise:()=>void;close:()=>void
- status:{printArt?:boolean;plates?:boolean;plates_max_krw?:number;token:string;model:string;remaining_krw:number;detail_max_krw?:number;taste?:boolean;adaptive?:boolean};message:(code:string)=>string}
+ status:{vision?:boolean;printArt?:boolean;plates?:boolean;plates_max_krw?:number;token:string;model:string;remaining_krw:number;detail_max_krw?:number;taste?:boolean;adaptive?:boolean};message:(code:string)=>string}
 type Choice={sourceIndex:number;home:Variant;direction:number;web:boolean;pages:Map<number,Page>}
 
 // The anchor can be in the middle. Never request it again, including on retry.
@@ -114,12 +115,12 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
     try{
      const response=await apiFetch('/api/compose',{method:'POST',signal:ctl.signal,
       headers:{'X-UI-Pick':status.token,'Content-Type':'application/json'},
-      body:JSON.stringify({...generationHints(project.surface==='web',status.taste),text:brief,project_id:project.id,surface:project.surface||'app',consent:true,
+      body:await visualRequest({...generationHints(project.surface==='web',status.taste),text:brief,project_id:project.id,surface:project.surface||'app',consent:true,
        detailed:true,phase:'render',homeFirst:true,adaptive:true,outline:plan,offset,batch,direction,galleryIndex:state?(state.home.canvas?state.sourceIndex:undefined):list.length,
        ...(!state&&status.printArt&&plan.sketches?.[list.length]?.art&&!art?{printArt:true}:{}),
        projectPalette:!state&&needsPicture(plan.sketches?.[list.length]?.art)?art?.[list.length]?.palette:undefined,
        avoid:state?[]:[...avoid(list),...skip].slice(-12),continuity:state?outlineStyle(state.home):'',
-       ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{})})})
+       ...(attempt?{repair:attempt.pass,problem:attempt.reason}:{})},!state&&status.vision,plan,list.length,art)})
      ok=response.ok
      data=response.status===413?{error:'size'}:await response.json()
     }finally{clearTimeout(timer)}
@@ -133,7 +134,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
      else if(!state&&list.some(other=>overlap(other,variant)))failure='repeat'
     }
     if(failure||!variant){
-     const retry=recovery(status.adaptive,failure,attempt,failure==='repeat'?outlineStyle(variant):undefined)
+     const retry=recovery(!state&&status.vision&&plan.sketches?.[list.length]?.beat?false:status.adaptive,failure,attempt,failure==='repeat'?outlineStyle(variant):undefined)
      if(!retry){
       report(failure==='repeat'?'다른 시안과 너무 비슷해요. 완성된 안을 먼저 보거나 새 구성을 요청해 보세요.':message(failure))
       return
@@ -195,8 +196,9 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
       <input type="checkbox" checked={illustrate} onChange={e=>setIllustrate(e.target.checked)}/>
       <span><b>이 앱만의 원화 만들기</b><small>AI가 정한 장면 설명 9개를 OpenAI에 보내 그림 한 세트를 만들어요. 유료 이미지 요청은 한 번만 해요.</small></span>
      </label>}
+     {status.vision&&plan.sketches?.some(s=>s.beat&&(s.asset||illustrate))&&<small>OpenAI가 시안마다 내장 그림이나 새로 만든 원화 한 장을 작게 받아 화면을 설계해요. 개인 사진은 보내지 않아요.</small>}
      {requested.current&&!works&&<small>{artNote||'원화 요청은 반복하지 않아요. 설계 AI가 직접 그림을 그려요.'}</small>}
-     <small>{amount>3?'먼저 3개를 보여주고 나머지는 차례대로 추가해요. ':''}응답이 끊기거나 구성이 겹치면 해당 부분만 최대 두 번 다시 요청해요.</small>
+     <small>{amount>3?'먼저 3개를 보여주고 나머지는 차례대로 추가해요. ':''}{status.vision&&plan.sketches?.[0]?.beat?'한 번씩만 요청해요. 문제가 생기면 완성된 시안을 먼저 확인할 수 있어요.':'응답이 끊기거나 구성이 겹치면 해당 부분만 최대 두 번 다시 요청해요.'}</small>
     </>}
     {issue&&<p role="alert">{issue}</p>}
     {homes.length>0&&<button className="btn" onClick={()=>{amountTo(3);open(true)}}>{choice?'다른 홈 선택':'완성된 '+anchor+' '+homes.length+'개 보기'}</button>}

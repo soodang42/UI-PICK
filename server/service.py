@@ -8,7 +8,7 @@ import httpx
 from .budget import Budget, BudgetExceeded, UNIT, _price
 from .contracts import CATALOG, NOTES, Invalid, schema, validate_answer
 from .keys import GEMINI, OPENAI, PRIVATE, VARIABLE, read_key
-from . import composition, plates, planning
+from . import composition, plates, planning, folio
 
 MAX_OUT = 1400
 INTAKE_MAX_OUT = 3000
@@ -75,8 +75,8 @@ def payload(req, model):
     if model == OPENAI:
         studio = (isinstance(req, composition.Compose) and req.detailed and
                   (composition.canvas.planning(req) or composition.canvas.drawing(req)))
-        return {"model": model, "input": text, "instructions": prompt, "store": False,
-                "reasoning": {"effort": ("low" if req.projectPalette or req.printArt else "medium") if studio else "none"}, "max_output_tokens": limit,
+        return {"model": model, "input": folio.user_input(req,text), "instructions": prompt, "store": False,
+                "reasoning": {"effort": ("low" if not req.artContact and (req.projectPalette or req.printArt) else "medium") if studio else "none"}, "max_output_tokens": limit,
                 "text": {"format": {"type": "json_schema", "name": "ui_pick", "strict": True,
                                     "schema": shape}}}
     return {"systemInstruction": {"parts": [{"text": prompt}]},
@@ -198,9 +198,11 @@ class Service:
             if len(data["prompt"].encode("utf-8")) + 256 > upper:
                 return self._result(req, model, error="size")
         else:
+            if getattr(req,"artContact",None) and model!=OPENAI:
+                return self._result(req,model,error="unavailable")
             data = payload(req, model)
             # UTF-8 bytes plus headroom for server-side wrapping and schema instructions.
-            upper = len(json.dumps(data, ensure_ascii=False).encode()) + 2048
+            upper = folio.input_ceiling(data)
             limit = _output_limit(req)
         if (isinstance(req, composition.Compose) and upper > COMPOSE_MAX_IN and
                 (req.freeCanvas or composition.canvas.drawing(req))):
@@ -210,7 +212,7 @@ class Service:
             marker = OMIT_EXTRA.set(True)
             try:
                 data = payload(req, model)
-                upper = len(json.dumps(data, ensure_ascii=False).encode()) + 2048
+                upper = folio.input_ceiling(data)
             finally:
                 OMIT_EXTRA.reset(marker)
         if isinstance(req, composition.Compose) and upper > COMPOSE_MAX_IN:

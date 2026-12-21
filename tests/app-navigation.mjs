@@ -76,6 +76,7 @@ try{
    await page.goto(origin)
    await page.locator('.ip-write textarea').fill('재활용품을 촬영한 뒤 소재에 맞는 배출 안내를 읽고 보관함에 모아두는 앱을 만들어 줘. 하단 메뉴에서 홈, 보관함, 마이페이지로 이동하고 싶어.')
    await click(button('디자인 시작'))
+   if(await button('없어요, AI에 맡길게요').isVisible())await click(button('없어요, AI에 맡길게요'))
    await click(button('홈 시안 만들기'))
    const phones=grid.locator('.ph-frame')
    await phones.nth(2).waitFor()

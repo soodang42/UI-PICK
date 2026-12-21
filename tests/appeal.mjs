@@ -55,7 +55,13 @@ function checkPayload(requests,expected){
     else assert.equal('tasteHints' in body,false)
     assert.doesNotMatch(JSON.stringify(body),/data:image|base64|"(?:weights|pixels|features|profile|snapshot|imageData|preference|image)"\s*:/i)
     const keys=['text','project_id','consent','detailed','phase','homeFirst','surface','tasteHints']
-    if(body.phase==='render')keys.push('adaptive','outline','offset','batch','direction','avoid','continuity','explore')
+    if(body.phase==='render'){
+      keys.push('adaptive','outline','offset','batch','direction','avoid','continuity','explore')
+      if('galleryIndex' in body){
+        assert.ok(Number.isSafeInteger(body.galleryIndex)&&body.galleryIndex>=0)
+        keys.push('galleryIndex')
+      }
+    }
     assert.deepEqual(Object.keys(body).filter(k=>!keys.includes(k)),[])
   }
 }
@@ -112,6 +118,7 @@ async function run(browser,width,surface){
     else await page.goto(origin)
     await page.locator('.ip-write textarea').fill('산책하며 들은 소리를 녹음하고 날짜별 보관함에서 다시 듣는 '+(web?'웹사이트':'앱')+'를 만들어 줘.')
     await click(button('디자인 시작'))
+    if(await button('없어요, AI에 맡길게요').isVisible())await click(button('없어요, AI에 맡길게요'))
     await click(button('홈 시안 만들기'))
     await page.locator('.cg-option .ap-heart:enabled').nth(2).waitFor()
     assert.deepEqual(await options.locator('.cg-name strong').allTextContents(),designs.map(d=>d.title))
