@@ -215,9 +215,18 @@ function cameraHint(p:Plane){
  return !p.photo&&!p.icon&&!p.paths.length&&p.fill==='none'&&p.end==='none'&&p.align==='c'&&
   p.size>=12&&p.size<=21&&p.w>=80&&p.h<=58&&light(rgb(p.color))>=.84
 }
-export function viewfinder(project:Project,el:El):'focus'|'caption'|undefined{
+// Short near-white annotations on a photo need only a highlight roll-off.
+// Exclude badges, icons, multi-line panels and drawings.
+function photoAnnotation(p:Plane){
+ return !p.photo&&!p.icon&&!p.paths.length&&p.fill==='none'&&p.end==='none'&&!p.edge&&
+  p.size>=11&&p.size<=38&&p.w>=36&&p.h>=p.size&&p.h<=Math.min(64,p.size*2.5)&&
+  rgb(p.color).every(c=>c>=248/255)
+}
+export function viewfinder(project:Project,el:El):'focus'|'caption'|'annotation'|undefined{
  const candidate=el.block?.plane,state=project.composed
- if(!candidate||!state||!el.id.startsWith('co-a-')||(!cameraHint(candidate)&&!focusFrame(candidate)))return
+ if(!candidate||!state||!el.id.startsWith('co-a-'))return
+ const fine=photoAnnotation(candidate)
+ if(!fine&&!cameraHint(candidate)&&!focusFrame(candidate))return
  const screen=project.screens.find(s=>s.elements.some(e=>e.id===el.id))
  const page=state.design.variants[state.index]?.pages.find(page=>page.name===screen?.name)
  if(!screen||!page)return
@@ -234,12 +243,22 @@ export function viewfinder(project:Project,el:El):'focus'|'caption'|undefined{
  const inside=(p:Plane,q:Plane)=>q.x>=p.x&&q.y>=p.y&&q.x+q.w<=p.x+p.w&&q.y+q.h<=p.y+p.h
  for(const photo of photos){
   const p=photo.block!.plane!
-  if(p.w<160||p.h<135||!inside(p,candidate)||!photoId(p.photo)||
+  if(p.w<80||p.h<64||!inside(p,candidate)||!photoId(p.photo)||
      (artId(p.photo)&&!validArtwork(p.artwork))||!untouched(photo))continue
-  const layers=screen.elements.slice(screen.elements.indexOf(photo)+1)
-    .filter(e=>e.block?.plane&&inside(p,e.block.plane))
+  const above=screen.elements.slice(screen.elements.indexOf(photo)+1)
+  const layers=above.filter(e=>e.block?.plane&&inside(p,e.block.plane))
   const frame=layers.find(e=>focusFrame(e.block!.plane!))
-  if(!frame||!untouched(frame))continue
+  if(!frame){
+   if(!fine||!untouched(el)||!layers.some(e=>e.id===el.id)||el.label.includes('\n')||
+      (rowFor(el)[0].textUnits||0)*candidate.size>candidate.w)continue
+   // A second surface or illustration could be the actual background.
+   if(above.some(e=>{
+    const r=e.block?.plane
+    return e.id!==el.id&&r&&(r.photo||r.fill!=='none'||r.paths.length)&&overlap(rect(r),rect(candidate))
+   }))continue
+   return 'annotation'
+  }
+  if(p.w<160||p.h<135||!untouched(frame))continue
   const q=frame.block!.plane!
   const hint=layers.find(e=>{
    const r=e.block!.plane!

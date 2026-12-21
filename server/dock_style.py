@@ -38,7 +38,7 @@ def options(req):
     labeled = re.search(r"어르신|고령|노년|저시력|큰\s*글[씨자]|가독성|시니어|senior",req.text,re.I)
     icons = [t.icon for t in tabs]
     ambiguous = len(set(icons)) < len(icons) or "grid" in icons
-    prominent = bool(set(icons) & {"camera","play","edit","plus","search","map"})
+    prominent = bool(set(icons) & {"camera","mic","play","edit","plus","search","map"})
     names = list(STYLES)
     if labeled or (ambiguous and req.galleryIndex is None):
         names = [name for name in names if STYLES[name][0] >= .9]

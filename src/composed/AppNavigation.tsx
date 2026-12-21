@@ -28,7 +28,7 @@ export function AppNavigation({tabs,current,open,compact,mode,nav,dock,tabIcons}
  if(menu.length<2)return null
  // Keep the primary entry fixed when switching screens, including task pages
  // without a selected tab. The order of the other destinations never changes.
- const primary=['camera','plus','edit','play','search','map','calendar','chat','music','activity']
+ const primary=['camera','mic','plus','edit','play','search','map','calendar','chat','music','activity']
    .map(icon=>menu.find(t=>t.icon===icon)).find(Boolean)
  const special=dock==='split'?primary||menu[Math.floor(menu.length/2)]:dock==='ribbon'?menu[0]:undefined
  const featured=dock==='split'&&menu.length>=3&&special

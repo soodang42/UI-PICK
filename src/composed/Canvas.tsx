@@ -127,7 +127,53 @@ function Copy({label,style,shield}:{label:string;style:El['style'];shield?:strin
  }:undefined}>{label}</span>
 }
 
-type Props={el:El;flat?:boolean;layer:Plane;live:boolean;move?:()=>void;guard?:'focus'|'caption'}
+// Clamp luminance, not individual channels. Under near-white ink (>=248),
+// 0.16 leaves a small margin above 4.5:1; 0.26 above 3:1 for large type.
+// Black mask opacity is max(0,1-limit/Y) in 0.02 linear-light increments.
+const [smallTone,largeTone]=[8,13].map(k=>Array.from({length:51},(_,i)=>
+ i<=k?0:(1-k/i).toFixed(5)).join(' '))
+
+// Limit only highlights directly behind a small photo annotation.
+// Preserve the native fitted text box and the darker part of the image.
+// This operates on the final backdrop, including the existing photo mask.
+function Annotation({label}:{label:string}){
+ const id='annotation'+useId().replace(/[^a-z0-9]/gi,'')
+ const tone=useRef<HTMLSpanElement>(null)
+ const table=useRef<SVGFEFuncAElement>(null)
+ useLayoutEffect(()=>{
+  const node=tone.current,curve=table.current,copy=node?.nextElementSibling
+  if(!node||!curve||!copy)return
+  const update=()=>{
+   // Recheck fitted type. Existing contrast rules can select dark ink.
+   const css=getComputedStyle(copy),px=parseFloat(css.fontSize)
+   const color=css.color.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/)
+   node.hidden=!color||color.slice(1).some(c=>+c<248)
+   const large=px>=24||px>=18.67&&Number(css.fontWeight)>=700
+   const values=large?largeTone:smallTone
+   if(curve.getAttribute('tableValues')!==values)curve.setAttribute('tableValues',values)
+  }
+  const observer=new ResizeObserver(update)
+  observer.observe(copy)
+  document.fonts?.addEventListener('loadingdone',update)
+  update()
+  return ()=>{observer.disconnect();document.fonts?.removeEventListener('loadingdone',update)}
+ })
+ return <span style={{position:'relative',isolation:'isolate',minWidth:0,height:'100%'}}>
+  <svg aria-hidden width="0" height="0" style={{position:'absolute',pointerEvents:'none'}}>
+   <defs><filter id={id} colorInterpolationFilters="linearRGB">
+    <feColorMatrix type="luminanceToAlpha"/>
+    <feComponentTransfer><feFuncA type="table" ref={table} tableValues={smallTone}/></feComponentTransfer>
+    <feComposite operator="over" in2="SourceGraphic"/>
+   </filter></defs>
+  </svg>
+  <span aria-hidden ref={tone} style={{position:'absolute',pointerEvents:'none',inset:'0 -7px',
+   zIndex:-1,backdropFilter:'url(#'+id+')',maskComposite:'intersect',
+   maskImage:'linear-gradient(to right, transparent, black 7px, black calc(100% - 7px), transparent), linear-gradient(transparent, black 3px, black calc(100% - 3px), transparent)'}}/>
+  <Copy label={label} style={undefined}/>
+ </span>
+}
+
+type Props={el:El;flat?:boolean;layer:Plane;live:boolean;move?:()=>void;guard?:'focus'|'caption'|'annotation'}
 export function CanvasLayer({el,layer,live,move,flat,guard}:Props){
  const {style={},label}=el
  const scale=(style.scale??100)/100
@@ -157,7 +203,8 @@ export function CanvasLayer({el,layer,live,move,flat,guard}:Props){
    {layer.photo&&(!artId(layer.photo)||layer.artwork)?
     <Photo id={layer.photo} shade={layer.shade} artwork={layer.artwork}/>:!!layer.paths.length&&<Drawing layer={layer} flat={flat} focus={guard==='focus'}/>}
    {icon&&<span style={{width:units(mark*scale),height:units(mark*scale),flex:'none',display:'flex'}}><CraftGlyph fixed name={icon} size="100%"/></span>}
-   {show&&<Copy label={label} style={el.style} shield={guard==='caption'?layer.color:undefined}/>}
+   {show&&(guard==='annotation'?<Annotation label={label}/>:
+    <Copy label={label} style={el.style} shield={guard==='caption'?layer.color:undefined}/>)}
    {!!layer.edge&&layer.stroke!=='none'&&<span aria-hidden className="canvas-edge" style={{boxShadow:'inset 0 0 0 '+units(layer.edge)+' '+layer.stroke}}/>}
  </>
  return move?<button type="button" className="canvas-layer" aria-label={label} inert={!live} style={box}

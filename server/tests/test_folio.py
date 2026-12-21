@@ -144,6 +144,39 @@ class TestFolio(unittest.TestCase):
             folio.curate(req, req.outline)
             self.assertEqual(original, {s.subject: (s.focus, s.typeBox) for s in req.outline.sketches})
 
+    def test_new_product_does_not_evolve_to_match_stock(self):
+        req = request(text="현악기 줄마다 장력을 측정해 차이를 듣는 앱")
+        self.assertFalse(folio.inventory(req))
+        req = request(text="바다 유리 조각으로 만드는 스테인드글라스")
+        self.assertIn("sea1=", folio.inventory(req))
+        self.assertNotIn("daily", folio.inventory(req))
+
+    def test_repeated_motive_and_frame(self):
+        from server.composition import TaskPage
+        for fixed in ("", "홈에서 가장 먼저 관측"):
+            req = request(text="관측 기록을 골라 두 지점의 온도를 비교 분석한다. " + fixed)
+            tasks = [TaskPage(name=s, goal="기록을 골라 비교 분석한다") for s in ["로그인","온도 비교","설정"]]
+            req.outline.screens.extend(tasks)
+            for s in req.outline.sketches:
+                s.entry = "관측"
+            folio.curate(req, req.outline)
+            entries = [s.entry for s in req.outline.sketches]
+            self.assertNotIn("설정", entries)
+            self.assertNotIn("로그인", entries)
+            if fixed:
+                self.assertEqual(set(entries), {"관측"})
+            else:
+                self.assertGreaterEqual(len(set(entries[:3])), 2)
+        prior = "메뉴 상 14 46 기호글 그림,0,0,360,268 동작,10,404,340,48"
+        req = request(avoid=[prior + " 그림,0,0,360,380", prior])
+        req.outline.sketches[0].entry = "관측"
+        p = service.payload(req, service.OPENAI)
+        info = json.loads(p["input"][0]["content"][0]["text"])
+        self.assertEqual(info["entry"], "관측")
+        self.assertEqual(info["observed"]["구성"]["화면폭을 채운 대형 그림"], 2)
+        self.assertEqual(info["observed"]["구성"]["가로로 긴 버튼"], 2)
+        self.assertLess(folio.input_ceiling(p), service.COMPOSE_MAX_IN)
+
     def test_layers(self):
         for key, req in [
             ("daily1", request()),
@@ -169,6 +202,53 @@ class TestFolio(unittest.TestCase):
             self.assertEqual(images[0]["plane"]["photo"], key)
             self.assertEqual(images[0]["items"], ["관측"])
             self.assertNotIn("base64", json.dumps(result))
+
+    def test_generated_crops_follow_scene_and_do_not_edit_the_final_box(self):
+        found = set()
+        for i in range(9):
+            req = request(i, projectPalette=["#113355", "#f5ffee", "#457833"])
+            s = req.outline.sketches[i]
+            s.entry = "관측"
+            p = service.payload(req, service.OPENAI)
+            schema = p["text"]["format"]["schema"]
+            props = schema["properties"]
+            box = props["picture"]["properties"]["box"]
+            self.assertEqual(box["type"], "string")
+            self.assertLess(list(props).index("picture"), list(props).index("layers"))
+            self.assertLess(folio.input_ceiling(p), service.COMPOSE_MAX_IN)
+            frame = box["enum"][0]
+            found.add(frame)
+            data = example()
+            data["picture"] = dict(box=frame, label="관측 창", radius=12, shade=[0,10], to="관측")
+            result = parse(req, json.dumps(data))
+            rows = result["design"]["variants"][0]["pages"][0]["blocks"]
+            image = next(r["plane"] for r in rows if r["plane"].get("photo"))
+            self.assertEqual([image[k] for k in ("x","y","w","h")], list(map(int, frame.split(","))))
+            data["picture"]["box"] = "99,98,9,90"
+            with self.assertRaises(Invalid):
+                parse(req, json.dumps(data))
+        self.assertGreaterEqual(len(found), 7)
+        req = request(text="사진을 배경으로 가득 채운 달력")
+        req.outline.sketches[0].entry = "관측"
+        self.assertFalse(folio.picture_studies(req, req.outline.sketches[0]))
+
+    def test_bespoke_menu_does_not_freeze_the_others(self):
+        from server.menu_study import refine_collection
+        req = request(text="직접 합주를 준비하고 연습할 수 있는 앱")
+        plan = req.outline
+        for s in plan.sketches:
+            s.bar = [0, 58, 8, 0, 8, 0, 0]
+            s.display = [2] * 3
+        plan.sketches[3].display = [1, 2, 3]
+        plan.sketches[6].bar[-1] = 10
+        initial = plan.model_copy(deep=True)
+        refine_collection(req, plan)
+        self.assertNotEqual(plan, initial)
+        self.assertEqual(plan.sketches[3], initial.sketches[3])
+        self.assertEqual(plan.sketches[6], initial.sketches[6])
+        locked = initial.model_copy(deep=True)
+        refine_collection(req.model_copy(update={"text": "하단 탭 고정"}), locked)
+        self.assertEqual(initial, locked)
 
     def test_legacy(self):
         req = brief(freeCanvas=True)

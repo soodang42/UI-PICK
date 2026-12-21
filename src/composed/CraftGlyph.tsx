@@ -8,6 +8,7 @@ const glyphs:Record<string,readonly [string,string,string?]>={
  search:['M18 10.4A7.6 7.6 0 1 1 2.8 10.4A7.6 7.6 0 1 1 18 10.4ZM16 16L21.5 21.5','M7 10Q7.5 7.5 10 7','M3 6L7 2H14L18 6V14L14 18H7L3 14ZM16 16L22 22'],
  compass:['M21.7 12A9.7 9.7 0 1 1 2.3 12A9.7 9.7 0 1 1 21.7 12Z','M16.6 7.4L13.7 13.7 7.4 16.6 10.3 10.3Z','M12 1L22 12L12 23L2 12Z'],
  camera:['M2 10Q2 7 5 7H6L8 4H15L17 7H19Q22 7 22 10V17Q22 20 19 20H5Q2 20 2 17Z','M15.5 13A3.5 3.5 0 1 1 8.5 13A3.5 3.5 0 1 1 15.5 13ZM18 10h.2','M2 7H7L9 4H15L17 7H22V20H2Z'],
+ mic:['M8.5 5.5A3.5 3.5 0 0 1 15.5 5.5V10A3.5 3.5 0 0 1 8.5 10ZM5 10A7 7 0 0 0 19 10A7 7 0 0 1 5 10M12 17V22M9 22H15','M11 6H13','M8.5 4L10.5 2H13.5L15.5 4V11L13.5 13H10.5L8.5 11ZM5 10V13L9 17H15L19 13V10L19 13L15 17H9L5 13V10M12 17V22M9 22H15'],
  bookmark:['M5 6Q5 3 8 3H16Q19 3 19 6V21L12 16.7L5 21Z','M9 7.5H15','M4 3H20V21L12 16 4 21Z'],
  user:['M16 6.7A4 4 0 1 1 8 6.7A4 4 0 1 1 16 6.7ZM4 18Q6 13.5 12 13.5Q18 13.5 20 18Q21 21 18 21H6Q3 21 4 18Z','M9 17.8h6','M8 3H16V11H8ZM3 21V18L8 14H16L21 18V21Z'],
  chat:['M2 11C2 5 7 3 12 3S22 5.5 22 11S17 19 12 19H10L5 22V17Q2 15 2 11Z','M8 11h.2M12 11h.2M16 11h.2','M2 3H22V18H10L4 22V18H2Z'],
@@ -64,7 +65,7 @@ export function semanticIcon(name:string,label:string){
 }
 
 export const iconNames:Record<string,string>={
- home:'홈',search:'검색',compass:'탐색',camera:'카메라',image:'앨범',scan:'스캔',bookmark:'보관함',user:'프로필',chat:'대화',map:'지도',location:'위치',calendar:'달력',clock:'시계',timer:'타이머',chart:'통계',bag:'쇼핑백',heart:'하트',star:'별',bell:'알림',edit:'작성',play:'재생',grid:'모음',book:'책',settings:'설정',music:'음악',activity:'활동',list:'목록',wallet:'지갑',plus:'추가',compare:'비교',video:'영상',box:'상자',leaf:'잎사귀',moon:'달',sun:'해',bolt:'번개',shield:'보호',check:'체크',send:'전송',
+ home:'홈',search:'검색',compass:'탐색',camera:'카메라',mic:'마이크',image:'앨범',scan:'스캔',bookmark:'보관함',user:'프로필',chat:'대화',map:'지도',location:'위치',calendar:'달력',clock:'시계',timer:'타이머',chart:'통계',bag:'쇼핑백',heart:'하트',star:'별',bell:'알림',edit:'작성',play:'재생',grid:'모음',book:'책',settings:'설정',music:'음악',activity:'활동',list:'목록',wallet:'지갑',plus:'추가',compare:'비교',video:'영상',box:'상자',leaf:'잎사귀',moon:'달',sun:'해',bolt:'번개',shield:'보호',check:'체크',send:'전송',
 }
 
 type Props={name:string;fixed?:boolean;label?:string;active?:boolean;size?:number|string;fallback?:LucideIcon}

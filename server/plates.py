@@ -49,8 +49,13 @@ class Plates(Strict):
         data = json.dumps(self.subjects, ensure_ascii=False, separators=(",", ":"))
         style = (" Render all nine as original illustrations, no photographic images. "
                  "Respect the specified medium. Vary perspective, composition and visual emphasis." if self.illustrated else "")
-        if any(s.strip().lower()=="none" for s in self.subjects):
-            style += " For a none cell leave just the plain paper background. Keep all nine positions."
+        cells = ["blank" if s.strip().lower() in ("none", "없음", "") else f"art {i+1}"
+                 for i, s in enumerate(self.subjects)]
+        if "blank" in cells:
+            style += " Use this exact placement. Leave blank cells as unmarked plain paper."
+            for i, row in enumerate(("TOP", "MIDDLE", "BOTTOM")):
+                style += f" {row} row left to right: " + ", ".join(cells[i*3:i*3+3]) + "."
+            style += " Art numbers are positions in the following list. Never print them."
         return {"model": PLATE_MODEL, "prompt": PROMPT + style + "\n" + data, "n": 1,
                 "size": "1024x1024", "quality": "low", "output_format": "jpeg",
                 "output_compression": 92, "moderation": "auto"}

@@ -1,6 +1,6 @@
 // Local-only stress test. From the repository root, e.g.
 // node training/folio_condition.mjs .local/glass/editorial-sea 2
-// node training/folio_condition.mjs <round directory> <1-based slot> [1-based plane] [--baseline|--proposal]
+// node training/folio_condition.mjs <round directory> <1-based slot> [1-based plane] [--baseline|--proposal|--labels]
 // Prints aggregates and writes PNGs and a numeric report in a new private directory.
 // The source is read only. Never opens a camera or loads project code from the input.
 import assert from 'node:assert/strict'
@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const labels = process.argv.includes('--labels')
 const proposal = process.argv.includes('--proposal')
 const baseline = process.argv.includes('--baseline')
-assert(!(proposal && baseline),'Use only one comparison mode')
+assert([proposal,baseline,labels].filter(Boolean).length<=1,'Use only one comparison mode')
 const [src, index, layer] = process.argv.slice(2).filter(s=>!['--proposal','--baseline','--labels'].includes(s))
 assert(src && /^[1-9]$/.test(index) && (layer == null || /^[1-9]\d*$/.test(layer)),
   'Expected a local round directory, display number 1..9, and optional layer number')
@@ -47,7 +47,7 @@ const bundle = await build({
   define:{'process.env.NODE_ENV':'"production"'},
   // Compare the exact same local build, disabling only the camera guard in
   // memory. The application sources and the captured designs are not changed.
-  plugins:proposal||baseline?[{name:'before-camera-guard',setup(b){
+  plugins:proposal||baseline||labels?[{name:'before-camera-guard',setup(b){
     b.onLoad({filter:/[\\/]composed[\\/]Block\.tsx$/},({path})=>{
       const current=readFileSync(path,'utf8')
       const prev=current.replace('guard={viewfinder(p,el)}','')
@@ -157,9 +157,12 @@ function annotate({proposal,labels}){
   if(labels){
     const root=document.createElement('div')
     root.style.position='absolute'
-    root.innerHTML='<svg width="0" height="0"><filter id="testtone" color-interpolation-filters="sRGB">'+
-      '<feComponentTransfer>'+['R','G','B'].map(ch=>'<feFunc'+ch+' type="table" tableValues="0 .125 .25 .36 .4 .42 .43 .435 .44"/>').join('')+
-      '</feComponentTransfer></filter></svg>'
+    root.innerHTML='<svg width="0" height="0">'+[8,13].map(limit=>{
+      const levels=Array.from({length:51},(_,i)=>i<=limit?0:(1-limit/i).toFixed(5)).join(' ')
+      return '<filter id="testtone'+limit+'" color-interpolation-filters="linearRGB">'+
+        '<feColorMatrix type="luminanceToAlpha"/><feComponentTransfer><feFuncA type="table" tableValues="'+levels+'"/>'+
+        '</feComponentTransfer><feComposite operator="over" in2="SourceGraphic"/></filter>'
+    }).join('')+'</svg>'
     document.body.append(root)
   }
   const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number)
@@ -195,12 +198,13 @@ function annotate({proposal,labels}){
       const ordinal=Number(el.dataset.ordinal)
       const copy=el.querySelector('.canvas-copy')
       if(copy){
-        if(labels && area(intersect(box(copy),art)) && parseFloat(getComputedStyle(copy).fontSize)<16 &&
-          rgb(getComputedStyle(copy).color).every(v=>v>=235)){
+        if(labels && area(intersect(box(copy),art)) && rgb(getComputedStyle(copy).color).every(v=>v>=248)){
+          const px=parseFloat(getComputedStyle(copy).fontSize)
+          const limit=px>=24||px>=18.67&&Number(getComputedStyle(copy).fontWeight)>=700?13:8
           Object.assign(copy.style,{position:'relative',isolation:'isolate'})
           const layer=document.createElement('span')
           Object.assign(layer.style,{position:'absolute',inset:'0 -7px',pointerEvents:'none',zIndex:-1,
-            backdropFilter:'url(#testtone)',maskComposite:'intersect',
+            backdropFilter:'url(#testtone'+limit+')',maskComposite:'intersect',
             maskImage:'linear-gradient(to right, transparent, black 7px, black calc(100% - 7px), transparent), linear-gradient(transparent,black 3px,black calc(100% - 3px),transparent)'})
           copy.prepend(layer)
         }

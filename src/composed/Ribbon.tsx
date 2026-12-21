@@ -1,6 +1,6 @@
 import {useLayoutEffect,useRef,useState,type CSSProperties,type ComponentProps,type KeyboardEvent} from 'react'
 import {House,UserRound,Bookmark,History,CalendarDays,Compass,Search,Map,Plus,PenLine,Image,
- Settings2,MessageCircle,Heart,ChartNoAxesColumn,ClipboardList,LayoutGrid,Camera,ScanLine,Clock3,
+ Settings2,MessageCircle,Heart,ChartNoAxesColumn,ClipboardList,LayoutGrid,Camera,Mic,ScanLine,Clock3,
  type LucideIcon} from 'lucide-react'
 import type {AppNavigation} from './AppNavigation'
 import {CraftGlyph,iconNames,semanticIcon} from './CraftGlyph'
@@ -13,7 +13,7 @@ type Props=ComponentProps<typeof AppNavigation>&{recipe:Ribbon;paper?:string}
 const controls:Partial<Record<string,LucideIcon>>={
  home:House,user:UserRound,settings:Settings2,bookmark:Bookmark,edit:PenLine,chat:MessageCircle,compass:Compass,
  calendar:CalendarDays,search:Search,map:Map,image:Image,plus:Plus,heart:Heart,chart:ChartNoAxesColumn,
- list:ClipboardList,grid:LayoutGrid,camera:Camera,scan:ScanLine,clock:Clock3,history:History,
+ list:ClipboardList,grid:LayoutGrid,camera:Camera,mic:Mic,scan:ScanLine,clock:Clock3,history:History,
 }
 
 // Protect familiar controls (for instance an arbitrary path for settings could
@@ -85,7 +85,7 @@ export function RibbonNav({recipe:r,tabs,current,mode,open,tabIcons,paper='#ffff
  const markerPad=activeSlot?Math.min(format==='inline'?3:6,Math.max(3,(activeSlot.width-42)/2)):0
  const ring=activeSlot?Math.min((height-selectedInset*2)/2,Math.max(radius-4,px(r.corners[activeSlot.index]||0))):0
  const accent=slots.find(({index:i})=>!top&&stack&&r.lifts[i]>=12&&
-   ['plus','camera','edit','play','scan'].includes(names[i]))
+   ['plus','camera','mic','edit','play','scan'].includes(names[i]))
  const lift=accent?Math.min(6,px(r.lifts[accent.index])):0
  const stroke=r.stroke==='none'||r.stroke.toLowerCase()===base.toLowerCase()?'transparent':r.stroke
  const gapY=Math.max(floating?5:0,Math.min(px(r.bottom),12))

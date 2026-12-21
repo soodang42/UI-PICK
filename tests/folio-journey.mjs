@@ -83,6 +83,11 @@ else:
         brief=json.loads(text["text"])
         sketch=req.outline.sketches[req.galleryIndex]
         assert brief["firstMove"]==sketch.beat
+        assert brief["entry"] == sketch.entry
+        assert "crops" in brief
+        choices=schema["properties"]["picture"]["properties"]["box"]["enum"]
+        assert choices==brief["crops"]
+        mock["picture"]["box"]=choices[-1]
         assert brief["artwork"]=={"scene":sketch.art,"dominantColors":req.projectPalette}
         answer=composition.parse(req,json.dumps(mock))
         blocks=answer["design"]["variants"][0]["pages"][0]["blocks"]
@@ -125,7 +130,7 @@ const plan={
   screens:names.map(name=>({name,goal:name+' 열기'})),
   tabs:['홈','채집','보관함'].map((label,i)=>({label,target:label,icon:['home','camera','bookmark'][i]})),
   sketches:studies.map((subject,i)=>({
-    subject,asset:'sea'+(i+1),beat:'검증용 관찰 기록 '+(i+1),art:'채집 장면 '+(i+1),snapshot:'저장 대기',
+    subject,...(commissioned?{entry:i%2?'채집':'보관함'}:{}),asset:'sea'+(i+1),beat:'검증용 관찰 기록 '+(i+1),art:'채집 장면 '+(i+1),snapshot:'저장 대기',
     focus:[16+i%3*110,24+Math.floor(i/3)*164,104,90],typeBox:[14,120,16],
     bar:[0,60,0,0,0,0,0],display:[2,2,2]
   }))

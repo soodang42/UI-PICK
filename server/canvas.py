@@ -13,7 +13,7 @@ from .contracts import _object, Invalid, CODE, PRIVATE, Strict
 from . import folio, scene_relation, visual_preference, visibility_model, study_prior, atelier
 from .canvas_media import apply_photo, photo_hint, art_inventory, project_key
 from . import home_craft, visual_brief, figure_study, ink_study, print_proof, viewport
-from .navigation import ICONS, NAV_HINT
+from .navigation import ICONS, NAV_HINT, generated_icon
 from .home_plan import HOME_PLAN_HINT
 
 TEXT = {"type": "string"}
@@ -45,6 +45,7 @@ class Sketch(Strict):
     # Numeric art direction designed jointly by the model for this exact project.
     subject: str = Field(min_length=1,max_length=420)
     studyIndex: int | None = Field(default=None,ge=0,le=8)
+    entry: str | None = Field(default=None,max_length=120)
     beat: str | None = Field(default=None,min_length=1,max_length=220)
     asset: str | None = Field(default=None,max_length=14)
     snapshot: str | None = Field(default=None,min_length=1,max_length=290)
@@ -101,7 +102,7 @@ def plan_prompt(req, subjects=False):
     shape=_object(name=TEXT, screens={"type":"array","minItems":1,"items":_object(name=TEXT,goal=TEXT)},
                   bindings=TEXT,tabs=array(_object(label=TEXT,target=TEXT,icon=enum(ICONS)),0,5),
                   sketches=array(_object(subject=TEXT,snapshot=TEXT,art=TEXT,focus=array(INT,4,4),typeBox=array(INT,3,3),bar=array(INT,7,7),display=array(enum_int(),1,5)),9,9))
-    prompt=STRATEGY+HOME_PLAN_HINT+NAV_HINT+visual_brief.DIRECTION+art_inventory(req)+home_craft.principles()
+    prompt=STRATEGY+HOME_PLAN_HINT+NAV_HINT+visual_brief.DIRECTION+(folio.inventory(req) if req.vision else art_inventory(req))+home_craft.principles()
     prompt += """
 사용자는 앞에서부터 원하는 수만 본다. 첫 두 안부터 다른 사용 장면을 보여준다. 세 번째, 여섯 번째, 아홉 번째까지 새 안이 더해질 때마다 앞의 안들과 비교한다. 색·그림·문구를 가려도 무엇을 먼저 보고 어디서 어떻게 시작하는지가 새로운지 판단한다. 같은 기능을 두고도 실제로 쓰는 순간에 따라 주된 조작과 정보의 순서를 다르게 설계한다. 공통으로 요구한 기능이나 지정된 스타일은 버리지 않는다.
 """
@@ -448,7 +449,7 @@ def layer(row, routes):
     plane=dict(x=x,y=y,w=w,h=h,fill=fill,end=end[0] if end else "none",
                radius=bounded(row["radius"],0,180),stroke=stroke,edge=int(stroke!="none"),
                color=color(row["color"]),size=size,weight=bounded(row["weight"],300,950),
-               align=align,icon=icon,paths=paths)
+               align=align,icon=generated_icon(icon,text,to),paths=paths)
     # A pictorial CTA may consist of a background hit area and foreground
     # text drawn as independent editable layers. Check visibility jointly.
     return dict(kind="button" if to else "text",label=text or to or ("그림" if paths else "배경"),

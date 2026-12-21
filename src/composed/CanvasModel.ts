@@ -64,7 +64,7 @@ export function paintOrder(lines:string[],w:number,h:number,origin={x:0,y:0}){
  return [lines[lines.length-1],...lines.slice(0,-1)]
 }
 
-const icons=new Set(['','home','search','compass','camera','bookmark','user','chat','map',
+const icons=new Set(['','home','search','compass','camera','mic','bookmark','user','chat','map',
  'calendar','chart','bag','heart','bell','edit','play','clock','grid','book','settings',
  'music','activity','list','wallet','plus','compare','image','scan','location','video','box',
  'leaf','moon','star','sun','bolt','shield','check','send','timer'])

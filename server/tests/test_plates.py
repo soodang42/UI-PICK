@@ -124,6 +124,8 @@ class PlateTests(unittest.TestCase):
         self.assertEqual(self.post(subjects=descriptions,illustrated=True).status_code,200)
         request=json.loads(self.calls[0].content)
         self.assertIn("no photographic images",request["prompt"])
+        self.assertIn("TOP row left to right: blank, art 2, art 3.",request["prompt"])
+        self.assertIn("BOTTOM row left to right: art 7, art 8, art 9.",request["prompt"])
         self.assertEqual(json.loads(request["prompt"].splitlines()[-1]),descriptions)
 
     def test_untrusted_image_fails_closed_and_records_consumption(self):

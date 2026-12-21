@@ -33,7 +33,7 @@ export const crafts=['line','solid','duo','cut'] as const
 export type Craft=typeof crafts[number]
 export type Variant={canvas?:{height:number;nav:Ribbon};compositionId?:number;artEdition?:number;tabIcons?:Record<string,string>;craft?:Craft;suggestedCraft?:Craft;dock?:Dock;suggestedDock?:Dock;title:string;reason:string;bg:string;ink:string;accent:string;round:number;font:'sans'|'serif'|'mono';nav:'rail'|'tabs'|'bar';pages:Page[]}
 export type Design={name:string;variants:Variant[]}
-export type Plan={sketches?:{art?:string;asset?:string;beat?:string;studyIndex?:number}[];studies?:string[];tabs?:MenuTab[];subjects?:{name:string;detail:string}[];name:string;directions:string[];bindings:string;screens:{name:string;goal:string}[]}
+export type Plan={sketches?:{art?:string;asset?:string;entry?:string;beat?:string;studyIndex?:number}[];studies?:string[];tabs?:MenuTab[];subjects?:{name:string;detail:string}[];name:string;directions:string[];bindings:string;screens:{name:string;goal:string}[]}
 export type Composition={design:Design;outline?:Plan;index:number;origin:'ai'|'local';model?:string;prompt?:string}
 const description=(v:unknown)=>typeof v==='string'&&!!v.trim()
 const text=(v:unknown,n:number)=>typeof v==='string'&&!!v.trim()&&[...v].length<=n

@@ -106,6 +106,43 @@ def _more_copies(rows, selected):
     return any(pairs(selected[:n]) > pairs(rows[:n]) for n in (3,6,9))
 
 
+def refine_collection(req, plan):
+    """Leave a designer's bespoke bars alone while treating identical siblings.
+
+    The original all-or-none gate keeps legacy saved studies unchanged. For
+    new folios a special menu should not lock eight other options in place.
+    """
+    drafts, tabs = plan.sketches, plan.tabs
+    if (not drafts or len(drafts) != 9 or not tabs or len(tabs) < 2
+            or FIXED.search(req.text) or req.tasteHints or req.continuity):
+        return
+    def family(s):
+        return (int(bool(s.bar[0])), s.display[0])
+    plain = [i for i, s in enumerate(drafts) if not s.bar[6] and len(set(s.display)) == 1]
+    freq = Counter(family(drafts[i]) for i in plain)
+    if max(freq.values(), default=0) < 5:
+        return
+    dominant = freq.most_common(1)[0][0]
+    seen = set()
+    options = [list(_draw(drafts, tabs, req.text + str(j))) for j in range(6)]
+    for i, draft in enumerate(drafts):
+        current = family(draft)
+        if (i in plain and current == dominant and freq[current] > 3 and current in seen):
+            candidates = [rows[i] for rows in options if rows[i] is not None]
+            def cost(row):
+                kind = (row[0], row[-1])
+                return (kind in seen, freq[kind])
+            if candidates:
+                best = min(candidates, key=cost)
+                if cost(best)[1] < freq[current] - 1:
+                    freq[current] -= 1
+                    _apply(draft, best, len(tabs))
+                    freq[family(draft)] += 1
+        seen.add(family(draft))
+        if (i + 1) % 3 == 0:
+            seen.clear()
+
+
 def refine(req,plan):
     drafts,tabs = plan.sketches,plan.tabs
     if not drafts or not tabs or getattr(req,"surface","app") not in ("app","both"):

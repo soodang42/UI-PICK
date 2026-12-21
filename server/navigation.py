@@ -5,7 +5,7 @@ from .home_plan import _normalized, _role, _SEPARATOR, _SINGLE, _SKIP_AFTER, _SK
 
 
 ICONS = (
-    "home", "search", "compass", "camera", "bookmark", "user", "chat", "map",
+    "home", "search", "compass", "camera", "mic", "bookmark", "user", "chat", "map",
     "calendar", "chart", "bag", "heart", "bell", "edit", "play", "clock",
     "grid", "book", "settings", "music", "activity", "list", "wallet", "plus", "compare", "image", "scan", "location", "video",
     "box", "leaf", "moon", "star", "sun", "bolt", "shield", "check", "send", "timer",
@@ -15,6 +15,7 @@ NAV_HINT = """
 앱 또는 앱+웹은 반복 방문할 최상위 목적지를 서비스에 맞게 골라 tabs에 {label, target, icon} 목록으로 준다.
 홈을 맨 앞에 둔다. label은 한눈에 읽히는 짧은 메뉴명(한글 2~5자 권장), target은 screens의 정확한 화면 이름,
 icon은 목적지를 가장 잘 설명하는 허용 키 하나다. 서로 다른 목적지에 같은 기호를 반복하지 않는다. 메뉴마다 다른 목적지를 지정한다. 보통 3~5개를 고르되 목적지가 부족하면 억지로 채우지 않는다.
+소리를 녹음하는 동작은 mic, 사진 촬영은 camera, 동영상 촬영은 video, 듣기는 play로 구분한다.
 시작·소개·로그인·권한·상세·결과·완료 같은 경유지는 탭에서 제외하고 관련 기능에서 연결한다.
 홈의 goal에는 핵심 작업으로 바로 진입하는 동작과 다시 왔을 때 이어 볼 실제 내용, 각 탭과의 역할 차이를 담는다.
 다시 꺼내 볼 자료가 쌓이면 보관함에 해당하는 화면을, 개인의 최근 활동·선호·설정을 관리할 필요가 있으면
@@ -100,7 +101,37 @@ def _preferences(brief):
     return wanted - omitted, omitted
 
 
+# An action must actually start a capture. "녹음 파일 삭제", "녹음 다시 듣기"
+# and an unqualified English "record" can all mean something else.
+_RECORD = re.compile(
+    r"(?:녹음|(?:소리|음성|오디오|목소리)(?:를)?(?:기록|채집|담기)|마이크(?:켜기|열기)?)"
+    r"(?:시작|하기|시작하기|화면|실)?[!→]?$"
+)
+_EN_RECORD = re.compile(
+    r"(?:record (?:audio|sound|voice)|(?:new |start )?(?:audio|sound|voice) record(?:ing)?|"
+    r"start recording|microphone|voice input)"
+)
+
+
+def _recording(label):
+    label = _normalized(label)
+    if re.search(r"영상|촬영|카메라|사진|녹화|비디오|재생|듣기|중지|정지|종료|취소|video|camera|photo", label):
+        return False
+    return bool(_RECORD.search(_key(label)) or _EN_RECORD.fullmatch(label))
+
+
+def generated_icon(icon, label, target=""):
+    """Only repair a mismatched generated symbol. Never insert one into text-only content."""
+    if icon not in {"camera", "video", "image", "scan", "grid", "activity", "compass"}:
+        return icon
+    if _recording(label) or (_key(label) in {"", "시작", "시작하기", "추가", "새로만들기", "start"} and _recording(target)):
+        return "mic"
+    return icon
+
+
 def _task_tab(name):
+    if _recording(name):
+        return "mic", "녹음"
     key = _key(name)
     short = re.split(r"[·/\s,]+", name)[0]
     for pattern, icon, word in _ICONS:
@@ -179,6 +210,8 @@ def plan_navigation(screens: list[dict], text: str, surface: str,
                 return
             if tab.get("icon") in ICONS and tab["icon"] != "home":
                 icon = tab["icon"]
+            if kind == "task":
+                icon = generated_icon(icon, label, name)
         tabs.append({"label": label, "target": name, "icon": icon})
         labels.add(_key(label))
 

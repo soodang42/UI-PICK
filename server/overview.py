@@ -7,6 +7,7 @@ import re
 from typing import Literal, get_args
 from pydantic import Field
 from .contracts import Strict, Invalid, CODE, PRIVATE, _object
+from .navigation import generated_icon
 from .workspace_normalize import normalize_artwork
 
 Role = Literal["headline", "feature", "poster", "stat", "shortcut", "story", "recent", "section", "search", "action"]
@@ -99,6 +100,7 @@ def unpack(data, req, valid_art):
                 if cjk not in req.text:
                     copy=re.sub(cjk+r"(?=하|해|할|한|된|되|을|만)",ko,copy)
             setattr(p,attr,copy)
+        p.icon = generated_icon(p.icon, p.action or p.title, p.target or p.title)
         meta.append({**p.model_dump(exclude={"target","title","span","art"}),"art":paths})
         plain.append(dict(kind="button" if p.target else "text",span=p.span,label=p.title,
                           items=[p.target] if p.target else [],look="plain"))

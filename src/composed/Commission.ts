@@ -2,6 +2,7 @@ import {paintPrint,type Print} from './Printmaking'
 import type {Plan,Variant} from './schema'
 import {apiFetch} from '../ai/connection'
 import {splitArtwork,artId} from './ProjectArt'
+import {artOrder,cellContent} from './ArtPlacement'
 
 export type Painting={image:string;palette:string[]}
 export function useDrawingOnly(brief:string){
@@ -44,7 +45,8 @@ async function tones(image:string){
   }
   centers=sums.map(([r,g,b,n],i)=>n?[r/n,g/n,b/n]:centers[i])
  }
- return centers.map(c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''))
+ const palette=centers.map(c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''))
+ return {palette,content:cellContent(raw)}
 }
 export async function commission(project_id:string,token:string,subjects:string[],signal:AbortSignal,account:(remaining:number)=>void,illustrated=false){
  const response=await apiFetch('/api/plates',{method:'POST',signal,
@@ -57,7 +59,9 @@ export async function commission(project_id:string,token:string,subjects:string[
  )
  const images=await splitArtwork(data.image)
  if(images.length!==9)throw Error('art')
- return Promise.all(images.map(async image=>({image,palette:await tones(image)})))
+ const samples=await Promise.all(images.map(tones))
+ const order=artOrder(subjects.map(needsPicture),samples.map(s=>s.content))
+ return order.map(i=>({image:images[i],palette:samples[i].palette}))
 }
 export function withArt(v:Variant,painting?:Painting){
  return {...v,pages:v.pages.map(page=>({...page,blocks:page.blocks.map(b=>{
