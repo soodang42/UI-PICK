@@ -1,0 +1,92 @@
+{
+  "host": "offline Chrome",
+  "counts": {
+    "historyAndLock": 20,
+    "timerContinuity": 1,
+    "initialSearch": 1,
+    "lockedSearch": 1,
+    "zeroBar": 1
+  },
+  "checks": [
+    {
+      "width": 360,
+      "family": "button"
+    },
+    {
+      "width": 360,
+      "family": "nav"
+    },
+    {
+      "width": 360,
+      "family": "dialog"
+    },
+    {
+      "width": 360,
+      "family": "table"
+    },
+    {
+      "width": 360,
+      "family": "time"
+    },
+    {
+      "width": 375,
+      "family": "button"
+    },
+    {
+      "width": 375,
+      "family": "nav"
+    },
+    {
+      "width": 375,
+      "family": "dialog"
+    },
+    {
+      "width": 375,
+      "family": "table"
+    },
+    {
+      "width": 375,
+      "family": "time"
+    },
+    {
+      "width": 390,
+      "family": "button"
+    },
+    {
+      "width": 390,
+      "family": "nav"
+    },
+    {
+      "width": 390,
+      "family": "dialog"
+    },
+    {
+      "width": 390,
+      "family": "table"
+    },
+    {
+      "width": 390,
+      "family": "time"
+    },
+    {
+      "width": 412,
+      "family": "button"
+    },
+    {
+      "width": 412,
+      "family": "nav"
+    },
+    {
+      "width": 412,
+      "family": "dialog"
+    },
+    {
+      "width": 412,
+      "family": "table"
+    },
+    {
+      "width": 412,
+      "family": "time"
+    }
+  ]
+}

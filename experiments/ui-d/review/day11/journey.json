@@ -1,0 +1,28 @@
+{
+  "chrome": "145.0.7632.117",
+  "transport": "mock",
+  "results": [
+    {
+      "device": "iOS",
+      "idea": "해양 관측 부표 점검자가 손상 여부를 기록하고 다음 방문 날짜를 정해 수리 접수 내역을 조회하는 앱",
+      "home": "점검 신청대",
+      "screens": 5,
+      "from": "primary-button",
+      "to": "link",
+      "editedSize": 18,
+      "restored": true,
+      "exportLength": 7246
+    },
+    {
+      "device": "Android",
+      "idea": "산악 대피소 비상등 점검자가 손상 여부를 기록하고 다음 방문 날짜를 정해 수리 접수 내역을 조회하는 앱",
+      "home": "방문 일정판",
+      "screens": 5,
+      "from": "primary-button",
+      "to": "link",
+      "editedSize": 18,
+      "restored": true,
+      "exportLength": 7570
+    }
+  ]
+}

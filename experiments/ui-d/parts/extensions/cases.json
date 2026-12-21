@@ -1,0 +1,504 @@
+{
+  "actions": {
+    "list": [
+      [
+        ".row!1"
+      ],
+      [
+        "button!2",
+        "button!0"
+      ],
+      [
+        "button!1",
+        "button!2"
+      ]
+    ],
+    "detail": [
+      [
+        ".tall!1",
+        ".strong"
+      ],
+      [
+        "summary!1",
+        ".strong!1"
+      ],
+      [
+        ".strong!1"
+      ]
+    ],
+    "photo": [
+      [
+        ".rail button!1",
+        ".strong"
+      ],
+      [
+        "button!1"
+      ],
+      [
+        "button!1",
+        ".strong"
+      ]
+    ],
+    "search": [
+      [
+        "input=Luma"
+      ],
+      [
+        "input=Luma",
+        "button!0"
+      ],
+      [
+        ".pill!0"
+      ],
+      [
+        ".up-initial!0"
+      ],
+      [
+        "input=Luma",
+        ".up-match button!1"
+      ]
+    ],
+    "filter": [
+      [
+        "button!2"
+      ],
+      [
+        "input!2",
+        "button"
+      ],
+      [
+        "summary",
+        "button!2"
+      ]
+    ],
+    "sort": [
+      [
+        "select:reverse"
+      ],
+      [
+        "button",
+        "button"
+      ],
+      [
+        "button!1"
+      ]
+    ],
+    "date": [
+      [
+        "button!1"
+      ],
+      [
+        "button!1",
+        ".strong"
+      ],
+      [
+        "input=2026-12-22"
+      ]
+    ],
+    "time": [
+      [
+        "button!1"
+      ],
+      [
+        "button!1",
+        ".strong"
+      ],
+      [
+        "input=14:30"
+      ],
+      [
+        "input=1"
+      ],
+      [
+        ".between!1"
+      ]
+    ],
+    "loading": [
+      [
+        "button"
+      ],
+      [
+        "button"
+      ],
+      [
+        "button"
+      ]
+    ],
+    "feedback": [
+      [
+        "button"
+      ],
+      [
+        "button"
+      ],
+      [
+        "summary",
+        "button"
+      ]
+    ],
+    "recovery": [
+      [
+        "button"
+      ],
+      [
+        "summary",
+        "button"
+      ],
+      [
+        "button!1"
+      ]
+    ],
+    "empty": [
+      [
+        "button"
+      ],
+      [
+        "button"
+      ],
+      [
+        "button!1"
+      ]
+    ],
+    "permission": [
+      [
+        "button!0"
+      ],
+      [
+        "button!1"
+      ],
+      [
+        "button",
+        "button!0"
+      ]
+    ],
+    "multi": [
+      [
+        "input!1"
+      ],
+      [
+        ".pill!1"
+      ],
+      [
+        ".row!1"
+      ]
+    ],
+    "steps": [
+      [
+        "input=테스트",
+        "button",
+        "input=메모",
+        ".strong"
+      ],
+      [
+        "summary!0",
+        "input!0=테스트",
+        "summary!1",
+        "input!1=메모",
+        ".strong"
+      ],
+      [
+        "input!0=테스트",
+        "input!1=메모",
+        ".strong"
+      ]
+    ],
+    "file": [
+      [
+        "input@"
+      ],
+      [
+        "input@",
+        ".strong"
+      ],
+      [
+        "input@"
+      ]
+    ],
+    "profile": [
+      [
+        "button!1"
+      ],
+      [
+        "button!1"
+      ],
+      [
+        "button!1",
+        "button!2"
+      ]
+    ],
+    "chat": [
+      [
+        "button!1"
+      ],
+      [
+        "button!0"
+      ],
+      [
+        "button!1"
+      ]
+    ],
+    "message": [
+      [
+        "input=확인했어요",
+        "button"
+      ],
+      [
+        "textarea=확인했어요",
+        "button"
+      ],
+      [
+        ".pill!0",
+        ".strong"
+      ]
+    ],
+    "inbox": [
+      [
+        "button!0"
+      ],
+      [
+        ".strong"
+      ],
+      [
+        "summary!0",
+        "button!0"
+      ]
+    ],
+    "settings": [
+      [
+        "button"
+      ],
+      [
+        "button!0"
+      ],
+      [
+        "input",
+        "button"
+      ]
+    ],
+    "like": [
+      [
+        "button!1"
+      ],
+      [
+        "button!1"
+      ],
+      [
+        "summary",
+        "button!1"
+      ]
+    ],
+    "bookmark": [
+      [
+        "button!1"
+      ],
+      [
+        "button!1"
+      ],
+      [
+        "summary",
+        "button!1"
+      ]
+    ],
+    "invite": [
+      [
+        "button!1"
+      ],
+      [
+        "input=하루",
+        "button!0"
+      ],
+      [
+        "button!1",
+        ".strong"
+      ]
+    ],
+    "week": [
+      [
+        "button!1"
+      ],
+      [
+        "button!1"
+      ],
+      [
+        "button!1",
+        ".strong"
+      ]
+    ],
+    "goal": [
+      [
+        ".strong"
+      ],
+      [
+        ".strong"
+      ],
+      [
+        ".strong"
+      ]
+    ],
+    "timer": [
+      [
+        ".strong",
+        ".line button!0"
+      ],
+      [
+        ".strong",
+        ".line button!0"
+      ],
+      [
+        ".strong",
+        ".line button!0"
+      ]
+    ],
+    "checklist": [
+      [
+        "button!0"
+      ],
+      [
+        ".strong"
+      ],
+      [
+        "button!0"
+      ]
+    ],
+    "stats": [
+      [
+        "button!1"
+      ],
+      [
+        "button!1"
+      ],
+      [
+        "select:avg"
+      ]
+    ],
+    "chart": [
+      [
+        "button!1"
+      ],
+      [
+        "button!1"
+      ],
+      [
+        "input=1"
+      ]
+    ],
+    "quantity": [
+      [
+        "button!1"
+      ],
+      [
+        "button!1"
+      ],
+      [
+        "input=1"
+      ]
+    ],
+    "range": [
+      [
+        "input!0=1"
+      ],
+      [
+        "select!0:1"
+      ],
+      [
+        ".cols button!1"
+      ]
+    ],
+    "map": [
+      [
+        ".up-map button!1"
+      ],
+      [
+        ".row!1"
+      ],
+      [
+        ".between button!1",
+        "button.strong!3"
+      ]
+    ],
+    "cam": [
+      [
+        "button"
+      ],
+      [
+        "input",
+        ".strong"
+      ],
+      [
+        "button"
+      ]
+    ],
+    "audio": [
+      [
+        "input!0=1"
+      ],
+      [
+        "select!0:1"
+      ],
+      [
+        ".between button!1"
+      ]
+    ],
+    "before-after": [
+      [
+        "button!1"
+      ],
+      [
+        "input=25",
+        "button!1"
+      ],
+      [
+        "button!0",
+        ".strong"
+      ]
+    ]
+  },
+  "expected": {
+    "list": "b",
+    "detail": "b",
+    "photo": "b",
+    "search": [
+      "Luma",
+      "Luma",
+      "Luma M35",
+      "L",
+      "Luma"
+    ],
+    "filter": "b",
+    "sort": "reverse",
+    "date": "2026-12-22",
+    "time": "14:30",
+    "loading": "stop",
+    "feedback": "undo",
+    "recovery": "retry",
+    "empty": "create",
+    "permission": "skip",
+    "multi": "[\"b\"]",
+    "steps": "[\"테스트\",\"메모\"]",
+    "file": "sample.txt",
+    "profile": "b",
+    "chat": "b",
+    "message": "확인했어요",
+    "inbox": [
+      "[\"a\"]",
+      "[\"a\",\"b\"]",
+      "[\"a\"]"
+    ],
+    "settings": "on",
+    "like": "[\"b\"]",
+    "bookmark": "[\"b\"]",
+    "invite": "b",
+    "week": "2026-12-22",
+    "goal": "1",
+    "timer": "ready",
+    "checklist": "[\"a\"]",
+    "stats": "avg",
+    "chart": "d1",
+    "quantity": "1",
+    "range": "1-10",
+    "map": "park",
+    "cam": "on",
+    "audio": "1-60",
+    "before-after": "after"
+  }
+}

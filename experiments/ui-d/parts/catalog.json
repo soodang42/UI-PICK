@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "sh-button-01",
+      "family": "button",
+      "baseId": "primary-button",
+      "name": "본문 버튼",
+      "easyName": "글을 읽고 바로 누르기",
+      "use": "안내 뒤에 행동이 이어질 때",
+      "pro": "본문과 함께 읽힌다",
+      "con": "길면 아래로 내려야 한다",
+      "caution": "버튼 앞에 실행 조건을 적는다",
+      "structure": "본문 흐름 속 한 줄 실행 영역",
+      "interaction": "누르거나 Enter로 실행한다",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "tags": [
+        "실행 버튼",
+        "주요 버튼",
+        "바로 실행"
+      ],
+      "surface": "app",
+      "origin": "개선"
+    },
+    {
+      "id": "sh-button-02",
+      "family": "button",
+      "baseId": "primary-button",
+      "name": "고정 작업 바",
+      "easyName": "선택과 실행을 한곳에",
+      "use": "긴 설명을 확인하고 신청할 때",
+      "pro": "대상과 금액을 확인할 수 있다",
+      "con": "화면 하단 공간이 줄어든다",
+      "caution": "스크롤 컨테이너 끝에 둔다",
+      "structure": "선택 요약과 고정 실행 영역",
+      "interaction": "내용을 넘기다가 하단에서 실행한다",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "tags": [
+        "실행 버튼",
+        "고정",
+        "하단 바",
+        "예약"
+      ],
+      "surface": "app",
+      "origin": "신규"
+    },
+    {
+      "id": "sh-button-03",
+      "family": "button",
+      "baseId": "primary-button",
+      "name": "밀어서 실행",
+      "easyName": "손잡이를 끝까지 밀기",
+      "use": "실수로 누르기 쉬운 작업",
+      "pro": "놓으면 다시 시작할 수 있다",
+      "con": "한 손으로 밀기 어려울 수 있다",
+      "caution": "아래 한 번 누르기 대안을 유지한다",
+      "structure": "손잡이 레일과 대체 버튼",
+      "interaction": "오른쪽 끝에 놓거나 대체 버튼으로 실행한다",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "tags": [
+        "실행 버튼",
+        "스와이프",
+        "밀기",
+        "확정"
+      ],
+      "surface": "app",
+      "origin": "개선"
+    },
+    {
+      "id": "sh-nav-01",
+      "family": "nav",
+      "baseId": "bottom-navigation",
+      "name": "하단 탭",
+      "easyName": "아래에서 바로 이동",
+      "use": "자주 오가는 목적지",
+      "pro": "위치를 바로 안다",
+      "con": "목적지가 많으면 복잡하다",
+      "caution": "짧고 분명한 이름을 쓴다",
+      "structure": "항상 보이는 하단 탭 묶음",
+      "interaction": "목적지를 눌러 이동한다",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "tags": [
+        "이동 메뉴",
+        "하단",
+        "탭",
+        "메뉴"
+      ],
+      "surface": "app",
+      "origin": "개선"
+    },
+    {
+      "id": "sh-nav-02",
+      "family": "nav",
+      "baseId": "bottom-navigation",
+      "name": "사이드 메뉴",
+      "easyName": "옆으로 열리는 목록",
+      "use": "목적지 설명도 필요한 경우",
+      "pro": "설명과 이름을 함께 본다",
+      "con": "한 번 더 열어야 한다",
+      "caution": "가장자리 제스처를 가로채지 않는다",
+      "structure": "아래 호출 버튼과 왼쪽 패널",
+      "interaction": "메뉴를 열고 고르거나 바깥을 눌러 닫는다",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "tags": [
+        "이동 메뉴",
+        "서랍",
+        "햄버거",
+        "옆"
+      ],
+      "surface": "app",
+      "origin": "개선"
+    },
+    {
+      "id": "sh-nav-03",
+      "family": "nav",
+      "baseId": "bottom-navigation",
+      "name": "상단 전환",
+      "easyName": "현재 위치를 눌러 바꾸기",
+      "use": "작은 화면에서 이동할 때",
+      "pro": "본문 공간을 아낀다",
+      "con": "상단까지 손을 뻗어야 한다",
+      "caution": "펼침 표시를 유지한다",
+      "structure": "제목과 연결된 상단 목록",
+      "interaction": "현재 위치를 눌러 목록을 열고 이동한다",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "tags": [
+        "이동 메뉴",
+        "목록",
+        "위치",
+        "드롭다운"
+      ],
+      "surface": "app",
+      "origin": "신규"
+    },
+    {
+      "id": "sh-dialog-01",
+      "family": "dialog",
+      "baseId": "modal",
+      "name": "중앙 확인창",
+      "easyName": "가운데서 결정하기",
+      "use": "중요한 선택을 확정할 때",
+      "pro": "결정에 집중한다",
+      "con": "배경을 가린다",
+      "caution": "취소와 확인을 구분한다",
+      "structure": "중앙 대화상자",
+      "interaction": "확정하거나 취소하고 돌아간다",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "tags": [
+        "확인창",
+        "팝업",
+        "가운데",
+        "모달"
+      ],
+      "surface": "app",
+      "origin": "개선"
+    },
+    {
+      "id": "sh-dialog-02",
+      "family": "dialog",
+      "baseId": "modal",
+      "name": "하단 확인판",
+      "easyName": "아래에서 올려 확인하기",
+      "use": "대상을 보며 작업할 때",
+      "pro": "엄지로 닿기 쉽다",
+      "con": "긴 설명은 넘겨야 한다",
+      "caution": "손잡이로만 아래로 쓸어 닫는다",
+      "structure": "아래에서 나타나는 시트",
+      "interaction": "승인하거나 아래로 쓸어 취소한다",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "tags": [
+        "확인창",
+        "바텀시트",
+        "닫기",
+        "쓸기"
+      ],
+      "surface": "app",
+      "origin": "개선"
+    },
+    {
+      "id": "sh-dialog-03",
+      "family": "dialog",
+      "baseId": "modal",
+      "name": "펼침 확인",
+      "easyName": "누른 자리에서 결정하기",
+      "use": "맥락이 필요한 확인",
+      "pro": "원래 위치가 보인다",
+      "con": "아래 내용이 밀린다",
+      "caution": "결정 뒤 초점을 복구한다",
+      "structure": "실행 위치 다음의 삽입 영역",
+      "interaction": "펼친 내용을 확인하고 결정한다",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "tags": [
+        "확인창",
+        "인라인",
+        "펼치기",
+        "취소"
+      ],
+      "surface": "app",
+      "origin": "신규"
+    },
+    {
+      "id": "sh-table-01",
+      "family": "table",
+      "baseId": "pro-compare-table",
+      "name": "정렬 표",
+      "easyName": "항목별로 순서 바꾸기",
+      "use": "가격이나 시간 순서가 중요할 때",
+      "pro": "열 기준 정렬이 빠르다",
+      "con": "좁으면 좌우 이동이 필요하다",
+      "caution": "단위가 같은 열을 쓴다",
+      "structure": "열 제목과 선택 가능한 행",
+      "interaction": "제목으로 정렬하고 행을 선택한다",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "tags": [
+        "비교표",
+        "순서",
+        "정렬",
+        "행"
+      ],
+      "surface": "app",
+      "origin": "개선"
+    },
+    {
+      "id": "sh-table-02",
+      "family": "table",
+      "baseId": "pro-compare-table",
+      "name": "대조표",
+      "easyName": "나란히 놓고 비교하기",
+      "use": "조건을 하나씩 대조할 때",
+      "pro": "같은 기준이 한 줄에 모인다",
+      "con": "대상이 많으면 화면을 넘겨야 한다",
+      "caution": "첫 열과 머리글을 고정한다",
+      "structure": "대상이 열인 전치 표",
+      "interaction": "옆으로 넘겨 열 머리에서 선택한다",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "tags": [
+        "비교표",
+        "나란히",
+        "기준",
+        "가로"
+      ],
+      "surface": "app",
+      "origin": "신규"
+    },
+    {
+      "id": "sh-table-03",
+      "family": "table",
+      "baseId": "pro-compare-table",
+      "name": "펼침 목록",
+      "easyName": "중요한 정보부터 보기",
+      "use": "폭이 좁고 정보가 많을 때",
+      "pro": "한눈에 이름을 읽는다",
+      "con": "나머지 조건을 펼쳐야 한다",
+      "caution": "선택과 펼침을 분리한다",
+      "structure": "요약과 펼침 상세 쌍",
+      "interaction": "세부 값을 열어 보고 별도로 선택한다",
+      "devices": [
+        "iOS",
+        "Android"
+      ],
+      "tags": [
+        "비교표",
+        "더보기",
+        "목록",
+        "상세"
+      ],
+      "surface": "app",
+      "origin": "신규"
+    }
+  ]
+}
