@@ -7,11 +7,11 @@ import {parseArgs} from 'node:util'
 import {build} from 'esbuild'
 import {entries} from './model.ts'
 
-const {values:flags}=parseArgs({options:{'baseline-only':{type:'boolean'},details:{type:'boolean'},final:{type:'boolean'},unseen:{type:'boolean'}}})
-assert.ok(!(flags.unseen&&flags.final))
-const raw=readFileSync(new URL(flags.unseen?'./compound-unseen.json':flags.final?'./compound-final.json':'./compound-blind.json',import.meta.url),'utf8').replaceAll('\r\n','\n')
-assert.equal(createHash('sha256').update(raw).digest('hex'),flags.unseen?'f802b5c06beb5dcc2485bca16ace8bcb9c65081e58fdb7e844f4cc21e5ec1a24':flags.final?'d2f796b5b777fd451b2ca125444c8cfcf84714ef4e5c7bc351fc650f62049f20':'e4f5362549e180469e2cda3066b997e3a17038f35b6b237b35567eca06901918')
-const categories=flags.unseen?[['two',24,2],['three',12,3],['four',6,4],['same-action',6,2]]:flags.final?[['two',20,2],['three',12,3],['four',4,4],['same-action',4,2]]:[
+const {values:flags}=parseArgs({options:{'baseline-only':{type:'boolean'},details:{type:'boolean'},final:{type:'boolean'},unseen:{type:'boolean'},holdout:{type:'boolean'}}})
+assert.ok([flags.final,flags.unseen,flags.holdout].filter(Boolean).length<=1)
+const raw=readFileSync(new URL(flags.holdout?'./compound-holdout.json':flags.unseen?'./compound-unseen.json':flags.final?'./compound-final.json':'./compound-blind.json',import.meta.url),'utf8').replaceAll('\r\n','\n')
+assert.equal(createHash('sha256').update(raw).digest('hex'),flags.holdout?'74509735d6f8b314cfd4b67df95c1dbffc5536a5ed24c174e1bc3c161446200e':flags.unseen?'f802b5c06beb5dcc2485bca16ace8bcb9c65081e58fdb7e844f4cc21e5ec1a24':flags.final?'d2f796b5b777fd451b2ca125444c8cfcf84714ef4e5c7bc351fc650f62049f20':'e4f5362549e180469e2cda3066b997e3a17038f35b6b237b35567eca06901918')
+const categories=flags.holdout?[['two',32,2],['three',16,3],['four',8,4],['same-action',8,2]]:flags.unseen?[['two',24,2],['three',12,3],['four',6,4],['same-action',6,2]]:flags.final?[['two',20,2],['three',12,3],['four',4,4],['same-action',4,2]]:[
  ['two',24,2],['three',10,3],['four',4,4],['same-action',6,2],
  ['single',8,1],['mixed',6,1],['negative',6,0]
 ]

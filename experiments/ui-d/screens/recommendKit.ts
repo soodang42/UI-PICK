@@ -28,6 +28,8 @@ function assemble(text:string){
    if(!hit&&!c.includes(name))return false
    const after=c.slice(hit?(hit.index||0)+hit[0].length:c.indexOf(name)+name.length).replace(/\s/g,'')
    if(!directive.test(after))return false
+   if(groups.some(g=>g.action==='버튼 실행'&&g.text.includes(hit?.[0]||name))&&/버튼|단추/.test(hit?.[0]||''))return false
+   if(id==='check'&&/다음\s*할\s*일|남은\s*할\s*일/.test(c)&&!c.includes(name)&&groups.some(g=>g.action==='결과 알림'))return false
    if(!after&&menuLabels.some(s=>s.includes(hit?.[0]||name)&&/(홈|마이|설정|탭|프로필).{0,16}(메뉴|고정|오가|이동|탭)/.test(s)))return false
    return true
   })

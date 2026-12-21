@@ -136,6 +136,22 @@ function data(test){
   if(!natural)append(pick(ends))
   add(text,gaps)
  }
+ if(!test){
+  // Include conversational requests for two independently actionable controls.
+  // Sample both a compact noun list and paired descriptions, including controls
+  // at the beginning of a clause and descriptions with no UI label.
+  const extra=JSON.parse(readFileSync(here('paraphrases.json'),'utf8'))
+  const casual=entries.flatMap(({id})=>split(extra[id]))
+  for(const t of casual)add(t)
+  const short=casual.map(t=>t.replace(/(해요|어요|아요|예요|여요|돼요|요)$/,''))
+  for(let i=0;i<5400;i++){
+   const a=pick(i%2?nouns:short)
+   const b=pick(i%3?casual:nouns)
+   if(a===b)continue
+   const sep=pick([', ', ' / ', ' 그리고 ', '이랑 ', '하고 ', '와 ', '랑 ', '과 ', '도 넣고 ', '도 추가하고 '])
+   add(a+sep+b,[[a.length,a.length+sep.length]])
+  }
+ }
  return rows
 }
 function examples(rows){
