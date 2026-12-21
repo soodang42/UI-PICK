@@ -2,7 +2,7 @@
 
 [영상 내려받기](./UI-PICK-demo.mp4) · [녹화 중 내보낸 개발 지시서](./sample-brief.md) · [재생 확인 기록](./playback.json)
 
-자막이 있는 1분 18초 영상입니다. Chrome에서 [팀 통합본](../../screens/preview.html)을 오프라인으로 열고 실제로 진행한 조작 29회를 장면별로 캡처했습니다. 휴대폰 기기 화면은 브라우저 미리보기입니다. 내레이션과 오디오는 없습니다. 1600×900 H.264 MP4를 FFmpeg로 변환하고 Chrome과 VLC에서 확인했습니다.
+자막이 있는 1분 18초 영상입니다. Chrome에서 [촬영 당시 팀 통합본](https://github.com/soodang42/UI-PICK/blob/fae8d32/experiments/ui-d/screens/preview.html)을 오프라인으로 열고 실제로 진행한 조작 29회를 장면별로 캡처했습니다. 휴대폰 기기 화면은 브라우저 미리보기입니다. 내레이션과 오디오는 없습니다. 1600×900 H.264 MP4를 FFmpeg로 변환하고 Chrome과 VLC에서 확인했습니다.
 
 | 순서 | 영상에서 확인할 내용 |
 |---|---|

@@ -116,7 +116,7 @@ export default function Circle({variant:v}:{variant:number,os:'ios'|'android',sl
    {card%groups.length+1} / {groups.length}
    <button aria-label="다음 모임" onClick={()=>turn((card+1)%groups.length)}><ChevronRight size={18}/></button></div>}</div>
    {selected?<button data-qa="start" className="cq-cover" onClick={()=>open(selected)}>
-    <img alt="" src={pics[selected.pic]}/><div><span className="cq-stack">{selected.peers.slice(0,4).map(i=><Face n={i} key={i}/>)}</span>
+    <img alt="" src={pics[selected.pic]} style={selected.pic===0?{objectPosition:'50% 25%'}:undefined}/><div><span className="cq-stack">{selected.peers.slice(0,4).map(i=><Face n={i} key={i}/>)}</span>
     <strong>{tag(selected)}</strong><small>{last(selected)||'모임 대화 시작하기'}</small><b><ArrowUpRight size={21}/></b></div>
    </button>:<button data-qa="start" className="cq-primary" onClick={()=>push('new')}>새 모임 만들기</button>}
    <div className="cq-title"><strong>개인 메시지</strong>{create}</div>

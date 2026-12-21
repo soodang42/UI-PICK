@@ -54,15 +54,17 @@
 .bo-home nav button{font-weight:680;flex:1}
 .bo-home nav [aria-pressed=true]{border-radius:14px;background:#E9F0FF;color:var(--ui-accent)}
 .bo-v2 .bo-home header b{font-family:Georgia,serif;font-style:italic;letter-spacing:-1px;font-size:24px}
-.bo-art{position:relative;margin:0 -20px 18px}
+.bo-app.bo-v2{container-type:size}
+.bo-art{position:relative;margin:0 -20px 11px}
 .bo-art div{position:absolute;top:22px;left:21px;font:900 15px/.98 Arial,sans-serif;letter-spacing:-.04em;color:#471A15}
 .bo-art div b{color:#AE3418}
-.bo-item{min-height:76px!important;justify-content:flex-start!important;border-top:1px solid var(--ui-line)!important;gap:20px!important;text-align:left}
+.bo-item{flex:1 0 auto;min-height:58px!important;max-height:76px;justify-content:flex-start!important;border-top:1px solid var(--ui-line)!important;gap:20px!important;text-align:left}
 .bo-item em{font:italic bold 29px Georgia,serif;width:38px;color:var(--ui-accent)}
 .bo-item span{flex:1}
 .bo-item small{display:block;font-size:13px;margin-top:3px}
 .bo-item strong{font-size:17px}
-.bo-v2 .bo-home .bo-row:nth-child(3){margin-bottom:10px}
+.bo-v2 .bo-home .bo-row:nth-child(3){margin-bottom:5px}
+@container (max-height:630px){.bo-item{min-height:73px!important}}
 .bo-route .bo-primary{margin:13px 0}
 .bo-try .bo-rock{height:min(76cqw,32vh)}
 .bo-try .bo-wall{height:100%}
