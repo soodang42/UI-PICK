@@ -38,14 +38,18 @@ export function directions(text:string){
  for(let i=0;i<9;i++){
   let best=-Infinity,index=0
   ranked.forEach(({ref,score},j)=>{
-   let closest=1.3, repeat=0
+   let closest=1.3, controls=.90, repeat=0
    for(const r of results){
     const distance=Math.sqrt(ref.form.z.reduce((v,x,i)=>v+(x-r.form.z[i])**2,0))/100
     closest=Math.min(closest,distance)
+    // Keep the first match. Resolve close alternatives using where the
+    // actual controls and text sit, even if the colours or imagery differ.
+    const interaction=Math.sqrt(ref.structure.reduce((v,x,i)=>v+(x-r.structure[i])**2,0))/100
+    controls=Math.min(controls,interaction)
     repeat+=(r.family===ref.family?1.1:0)+(r.style===ref.style&&!requested.length?.27:0)+
       (r.accent.toLowerCase()===ref.accent.toLowerCase()?1.8:0)+(r.key===ref.key?.45:0)
    }
-   repeat+=Math.max(0,1.15-closest)*2.3
+   repeat+=Math.max(0,1.15-closest)*2.3+(.90-controls)*1.1
    if(score-repeat>best){best=score-repeat;index=j}
   })
   results.push(ranked.splice(index,1)[0].ref)

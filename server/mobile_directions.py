@@ -61,13 +61,15 @@ def recommend(text, limit=9):
     def utility(entry):
         score, ref = entry
         nearest = 1.3
+        controls = .90
         for r in chosen:
             nearest = min(nearest, math.dist(r["form"]["z"], ref["form"]["z"])/100)
+            controls = min(controls, math.dist(r["structure"],ref["structure"])/100)
             score -= (1.1*(r["family"] == ref["family"]) +
                       .27*(not request and r["style"] == ref["style"]) +
                       1.8*(r["accent"].lower() == ref["accent"].lower()) +
                       .45*(r["key"] == ref["key"]))
-        return score - max(0, 1.15-nearest)*2.3
+        return score - max(0, 1.15-nearest)*2.3 - (.90-controls)*1.1
 
     for _ in range(min(limit, len(candidates))):
         entry = max(candidates, key=utility)

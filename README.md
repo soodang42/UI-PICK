@@ -2,7 +2,7 @@
 
 만들고 싶은 **모바일 앱**을 설명하고, 여러 홈을 써 본 뒤 고른 화면에서 바로 편집합니다.
 
-**[UI PICK 앱 편집기 받기](demo/UI-PICK.html?raw=1)**　·　[49초 시연](docs/mobile/studio.mp4)　·　[작업 인계서](docs/MOBILE-STUDIO-HANDOFF.md)　·　[새 홈 10장 평가](docs/mobile/UI-PICK-review.html)
+**[UI PICK 앱 편집기 받기](demo/UI-PICK.html?raw=1)**　·　[49초 시연](docs/mobile/studio.mp4)　·　[작업 인계서](docs/MOBILE-STUDIO-HANDOFF.md)　·　[홈 전후 비교](docs/mobile/UI-PICK-compare.html?raw=1)　·　[추가 학습 결과와 남은 11건](docs/MOBILE-LEARNING-DEC22.md)　·　[이전 버전 10장 평가](docs/mobile/UI-PICK-review.html)
 
 1. [단일 HTML](demo/UI-PICK.html)을 **Download raw file**로 저장하고 Chrome에서 엽니다. **화면 설계**에서 만들 앱을 설명하세요. 새 프로젝트는 아이폰과 안드로이드를 지원합니다.
 2. **기기에서 시안 비교**로 세 가지 홈을 써 보세요. **시안 3개 더 보기**를 두 번 누르면 [아홉 장](docs/mobile/nine.png)까지 비교할 수 있습니다. 이 과정은 기기에서 실행됩니다.

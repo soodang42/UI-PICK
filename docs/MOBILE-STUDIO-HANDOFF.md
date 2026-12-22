@@ -2,6 +2,12 @@
 
 **2026.12.22 · 팀 검토용**　[편집기](../demo/UI-PICK.html) · [49초 조작 영상](mobile/studio.mp4) · [새 홈 평가 파일](mobile/UI-PICK-review.html) · [서버 설정](day3.md)
 
+## 12월 22일 오후 인계
+
+[추가 학습 결과와 남은 11건](MOBILE-LEARNING-DEC22.md) · [15개 앱의 전후 시안 270장](mobile/UI-PICK-compare.html?raw=1)
+
+처음 보는 복합 요청 30개 중 아홉 안 모두 필수 기능과 제외 조건, 지정 스타일을 지킨 요청은 15개에서 19개로 늘었다. 화면 미감은 별도 사람 평가가 필요하다. 이 문서의 기존 영상, 예시 이미지, 10장 평가판과 하단의 이전 실험 결과는 해당 버전의 기록이다.
+
 ## 처음 실행하는 사람
 
 1. GitHub에서 편집기 파일의 **Download raw file**을 눌러 저장하고 Chrome에서 연다. 모바일 앱을 설계한다. 새 웹사이트 제작은 막았고 기존 프로젝트는 유지한다.
@@ -103,7 +109,11 @@ TypeScript 단위 검사 240개 통과. 서버 검사는 353개 중 352개 통�
 node training/visual_homes/capture.mjs
 python training/visual_homes/fit.py
 python training/visual_homes/balance.py
+python -m training.mobile_structure.train
 python -m training.mobile_directions
+python training/mobile_actions/train.py
+python training/home_contrast/train.py
+python training/mobile_collections/fit.py
 node training/visual_homes/blocks.mjs
 python training/visual_homes/height.py
 python training/visual_homes/folds.py
