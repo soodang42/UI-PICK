@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import type {Project} from '../types'
 import {apiFetch,teamServer} from '../ai/connection'
 import {changes,coverageLines} from './versions'
+import {requireMobileProject} from '../intake/mobile'
 import {readProject} from './model'
 import './versions.css'
 import {ScreenCheck} from './ScreenCheck'
@@ -42,10 +43,10 @@ export function Versions({current,close,open,apply}:{current?:Project;close:()=>
  }
  function list(rows:Entry[],online=false){
   return rows.map(row=>{
-   const get=()=>readProject(JSON.parse(localStorage.getItem(prefix+row.key)!).design)
+   const get=()=>requireMobileProject(readProject(JSON.parse(localStorage.getItem(prefix+row.key)!).design))
    return <article key={row.key}>
     <div><strong>{row.label}</strong><br/>{row.name} · {new Date(row.at).toLocaleString('ko-KR')}</div>
-    <button className="btn small" onClick={()=>run(async()=>{setOld(online?readProject(await remote({key:row.key})):get())})}>살펴보기</button>
+    <button className="btn small" onClick={()=>run(async()=>{setOld(online?requireMobileProject(readProject(await remote({key:row.key}))):get())})}>살펴보기</button>
     {!online&&teamServer&&<button className="btn small" onClick={()=>run(async()=>{
      if(!confirm('기획 원문, 첨부와 이력을 포함한 전체 설계를 내 팀 계정 저장소에 올릴까요?'))return
      await remote({key:row.key,label:row.label,design:get()})

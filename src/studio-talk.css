@@ -1,0 +1,46 @@
+.studio-talk{display:flex;flex-direction:column;min-height:0;flex:none;container-type:inline-size;--st-pad:clamp(13px,5cqw,25px);color:var(--text)}
+.studio-talk[data-active=true]{flex:1}
+.st-history{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:23px var(--st-pad) 16px;line-height:1.65;font-size:14px}
+.st-banner,.st-compose footer,.st-preview footer,.st-diff,.st-result{display:flex;align-items:center;gap:6px}
+.st-banner{justify-content:space-between;color:var(--muted);font-size:13px;font-weight:540}
+.st-banner button{display:flex;align-items:center;gap:5px;color:var(--muted);padding:5px;white-space:nowrap}
+.st-banner button:hover,.st-attach:hover,.st-ai:hover{color:var(--blue)}
+.st-bubble{background:var(--soft);color:var(--text);padding:13px 16px;border-radius:18px 18px 4px 18px;margin:10px 0 22px 20px;white-space:pre-wrap;max-height:34vh;overflow:auto;scrollbar-width:thin;overflow-wrap:anywhere}
+.st-answer{display:flex;align-items:flex-start;gap:11px;margin:14px 0 18px;overflow-wrap:anywhere}
+.st-answer>span{width:29px;height:29px;display:grid;place-items:center;color:white;background:var(--blue);border-radius:9px;flex:none;box-shadow:0 3px 10px #265aff24}
+.st-answer>div{padding-top:3px;word-break:keep-all}
+.st-entry-controls{padding:10px var(--st-pad) 15px;flex:none}
+.studio-talk[data-active=false] .st-entry-controls{border-top:1px solid var(--line)}
+.st-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:10px}
+.st-chips button{padding:7px 10px;border:1px solid var(--line);border-radius:24px;font-size:12px;color:var(--muted);white-space:nowrap;font-weight:560}
+.st-chips button:hover{border-color:var(--blue);background:var(--soft);color:var(--blue)}
+.st-compose{background:var(--panel);padding:12px 12px 10px;border:1px solid color-mix(in srgb,var(--blue) 35%,var(--line));border-radius:18px;box-shadow:0 5px 18px #315eff0b}
+.st-compose:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 8%,transparent)}
+.st-compose textarea{padding:1px 2px;resize:none;display:block;outline:none;width:100%;color:var(--text);font:inherit;line-height:1.5;min-height:43px;max-height:13vh;field-sizing:content;background:transparent;border:none}
+.st-compose textarea::placeholder{color:var(--muted)}
+.st-compose footer{gap:4px;margin-top:9px;font-size:12px;color:var(--muted);font-weight:550}
+.st-compose footer>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-compose small{margin-right:auto;font-size:inherit;white-space:nowrap}
+.st-compose button{height:32px;width:30px;flex:none;display:grid;place-items:center;border-radius:10px}
+.st-compose button:hover{background:var(--soft)}
+.st-compose .st-send{width:35px;height:35px;background:var(--blue);color:white}
+.st-compose .st-send:enabled:hover{background:var(--blue);filter:brightness(1.1)}
+.st-compose .st-send:disabled{color:var(--blue);background:var(--soft);opacity:.82}
+.st-preview{border:1px solid var(--line);padding:10px 12px;border-radius:14px;background:var(--panel)}
+.st-preview .st-banner b{color:var(--text)}
+.st-preview .st-banner button{font-size:12px;color:var(--blue)}
+.st-preview small{color:var(--muted);font-size:12px}
+.st-changes{max-height:min(30dvh,285px);overflow:auto;scrollbar-width:thin;margin:6px 0 10px;border-block:1px solid var(--line)}
+.st-changes label{display:flex;gap:8px;align-items:flex-start;padding:10px 2px;cursor:pointer;font-size:13px}
+.st-changes input{margin:3px 0;flex:none}
+.st-changes label+label{border-top:1px solid var(--line)}
+.st-changes label>span{min-width:0;overflow-wrap:anywhere}
+.st-changes b{font-weight:600}
+.st-diff{color:var(--muted);font-size:12px;flex-wrap:wrap}
+.st-diff i{width:12px;height:12px;border-radius:50%;border:1px solid #868a982e}
+.st-preview footer .primary{flex:1}
+.st-result{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;gap:10px}
+.st-result .st-open{display:flex;flex:1;min-width:0;align-items:center;gap:9px;text-align:left;font-size:13px;line-height:1.4}
+.st-result .pick-picture{height:54px;width:75px;flex:none;border-radius:8px}
+@container(max-width:310px){.st-history{font-size:13px}.st-chips button{padding:6px 8px;font-size:11px}.st-result .pick-picture{width:54px}}
+@media(max-height:680px){.st-compose textarea{min-height:24px}.st-compose footer{margin-top:4px}.st-entry-controls{padding-block:7px}.st-history{padding-block:13px}.st-chips{padding-bottom:5px}}

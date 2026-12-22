@@ -45,3 +45,21 @@ test('invalid shapes and unrecognized pages never become interactive',()=>{
  bad.variants[0].pages[0].blocks[2].items=['없는 화면']
  assert.equal(validDesign(bad),false)
 })
+test('app transfer preserves visible control names and drops the old label, full brief and edit history',async()=>{
+ const {appData}=await import('../src/export/package')
+ const request='관측 대상 또는 시야 기록하기를 포함해줘. 비공개 메모 EXTRA-369'
+ const p=buildComposition(startDesign(makeProject(request),'app'),{design:example(),index:0,origin:'ai'})
+ const page=p.screens[0]
+ const field=page.elements.find(e=>e.label==='관측 대상')!
+ assert.ok(field)
+ const change=page.elements.find(e=>e.label==='시야 기록하기')!
+ change.label='기록 남기기'
+ const out=appData(p)
+ const packed=JSON.stringify(out)
+ assert.match(packed,/관측 대상/)
+ assert.match(packed,/기록 남기기/)
+ assert.doesNotMatch(packed,/시야 기록하기|EXTRA-369/)
+ assert.equal(out.screens[0].elements.find(e=>e.id===field.id)?.label,'관측 대상')
+ assert.equal(change.block?.label,'시야 기록하기')
+ assert.ok(!out.attachments?.length&&!out.history.length)
+})

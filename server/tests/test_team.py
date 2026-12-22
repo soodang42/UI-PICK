@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -5,7 +6,7 @@ from pathlib import Path
 import httpx
 from fastapi.testclient import TestClient
 
-from server.budget import Budget
+from server.budget import Budget, TERRA
 from server.keys import OPENAI
 from server.team_budget import TeamBudget
 from server.tests.test_service import request, answer, success
@@ -32,8 +33,11 @@ class TeamTests(unittest.TestCase):
         def provider(r):
             self.assertEqual(r.url.host, "api.openai.com")
             self.assertEqual(r.headers["authorization"], "Bearer sk-fixture-only")
+            self.assertEqual(json.loads(r.content)["model"], TERRA)
             self.assertNotIn(b"__Host-uipick", r.content)
             self.calls += 1
+            if json.loads(r.content).get("text", {}).get("format", {}).get("name") == "standalone_html_file":
+                return success(OPENAI, json.dumps({"html": "<html><body>홈</body></html>"}))
             return success(OPENAI, answer(request()))
 
         def client(ledger):
@@ -74,6 +78,18 @@ class TeamTests(unittest.TestCase):
                 self.assertNotIn(hidden, response.text)
         self.assertEqual(self.calls, 0)
 
+    def test_direct_only_through_team_gate(self):
+        body = dict(project_id="team", consent=True, text="우리 앱의 홈", model="gpt-6.1-terra")
+        path = "/api/direct"
+        self.assertEqual(self.site.post(path, json=body).status_code, 401)
+        self.login(self.codes[0])
+        headers = {"X-UI-Pick": self.site.get("/api/status").json()["token"]}
+        self.assertEqual(self.site.post(path, json=body).status_code, 403)
+        res = self.site.post(path, headers=headers, json=body)
+        self.assertEqual(res.json()["html"], "<html><body>홈</body></html>")
+        self.assertNotIn("sk-fixture", res.text)
+        self.assertEqual(self.calls, 1)
+
     def test_login_consent_provider_logout_and_revocation(self):
         site = self.site
         body = request().model_dump(mode="json")
@@ -81,6 +97,8 @@ class TeamTests(unittest.TestCase):
             self.login(code)
             status = site.get("/api/status").json()
             self.assertTrue(status["available"])
+            self.assertEqual(status["model"], TERRA)
+            self.assertEqual(status["direct_models"], [TERRA])
             headers = {"X-UI-Pick": status["token"]}
             path = "/api/recommend"
             self.assertEqual(site.post(path, json=body).status_code, 403)
@@ -89,6 +107,8 @@ class TeamTests(unittest.TestCase):
             self.assertEqual(site.post(path, json=body | {"consent":False}, headers=headers).status_code, 422)
             result = site.post(path, json=body, headers=headers).json()
             self.assertEqual(result["source"], "ai")
+            self.assertEqual(result["model"], TERRA)
+            self.assertEqual(result["cost_krw"], .522)
             self.assertNotIn("sk-fixture", str(result))
             self.assertEqual(site.post("/team/logout", data={"submit": "1"}).status_code, 303)
             self.assertEqual(site.get("/api/status").status_code, 401)

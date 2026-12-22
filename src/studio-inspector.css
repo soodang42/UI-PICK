@@ -1,0 +1,49 @@
+.si-inspector{container:side-inspector/inline-size}
+.si-inspector .ins-title{padding-block:6px;min-height:50px;font-size:15px;border-bottom:none}
+.si-inspector .ins-tabs{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0;gap:3px}
+.si-inspector .ins-tabs button{padding:8px 2px;white-space:nowrap}
+.si-inspector .ins-quick .ins-line,.si-inspector .si-field{display:grid;grid-template-columns:minmax(56px,23%) minmax(0,1fr);gap:8px;min-height:42px;margin-top:1px}
+.si-inspector .ins-quick .ins-line>.ins-text,.si-inspector .ins-quick .ins-line>select,.si-inspector .si-field>select{width:100%;padding-inline:11px}
+.si-inspector .si-swatches{display:grid;grid-template-columns:1.2fr repeat(8,minmax(0,1fr));gap:clamp(3px,1cqi,8px);align-items:center}
+.si-swatches :is(button,label){position:relative;cursor:pointer;width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #7685a328}
+.si-swatches button.si-default{background:var(--bg);font-size:clamp(9px,2.9cqi,11px);letter-spacing:-.035em;font-weight:650;white-space:nowrap}
+.si-swatches :is(button:hover,button[aria-pressed=true],label:focus-within,label:hover){outline:1px solid var(--blue);outline-offset:1px}
+.si-swatches button.si-default[aria-pressed=true]{outline-offset:0;outline-color:var(--muted)}
+.si-swatches label{background:var(--panel);color:var(--muted)}
+.si-swatches input[type=color]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.si-count,.si-align{height:34px;display:flex;align-items:stretch;border:var(--edge);border-radius:9px;font-variant-numeric:tabular-nums;font-size:13px}
+.si-count:focus-within{border-color:var(--blue)}
+.si-count button,.si-align button{display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--muted)}
+.si-count button{width:32px}
+.si-count label{display:flex;align-items:center;justify-content:center;flex:1;font-weight:600}
+.si-count input{height:100%;width:5ch;padding:0;appearance:textfield;outline:none;text-align:center;color:var(--text);font-weight:620}
+.si-count input::-webkit-inner-spin-button,.si-count input::-webkit-outer-spin-button{appearance:none;margin:0}
+.si-align{padding:2px}
+.si-align button{flex:1;gap:4px;font-size:12px;font-weight:580;letter-spacing:-.025em;white-space:nowrap;border-radius:6px}
+.si-align button[aria-pressed=true],.si-align button:hover,.si-count button:enabled:hover{background:var(--soft);color:var(--blue)}
+.si-effects .si-preview{margin:12px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;border:var(--edge);border-radius:12px;padding:12px;overflow:hidden}
+.si-effects .si-preview .pick-live{display:block;min-height:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px;padding:9px 12px;font-weight:650;background:var(--soft);color:var(--blue);font-size:13px}
+.si-preview button{flex:none}
+.si-overlay{padding-block:16px 0;border-top:var(--edge)}
+.si-inspector .si-secondary,.si-inspector .si-placement{padding-block:12px}
+.si-inspector .si-pad{margin-block:10px}
+.si-inspector .si-placement .se-owner{justify-content:space-between;font-size:13px}
+.si-placement .se-owner select{border:var(--edge);border-radius:8px;padding:8px}
+.si-inspector .se-locks{padding:15px var(--pad)}
+.si-inspector .si-placement .ins-heading{margin-top:10px}
+@container side-inspector (max-width:322px){
+ .si-inspector .ins-quick .ins-line,.si-inspector .si-field{grid-template-columns:54px minmax(0,1fr);gap:5px}
+ .si-inspector .si-swatches{gap:3px;grid-template-columns:25px repeat(8,minmax(0,1fr))}
+ .si-inspector .si-align button{gap:2px;font-size:11px}
+}
+@container side-inspector (max-width:282px){
+ .si-inspector .si-align svg{display:none}
+ .si-inspector .si-swatches{gap:2px}
+ .si-inspector .si-swatches>label>svg{width:10px;height:10px}
+}
+@media (prefers-reduced-motion:reduce){
+ .si-preview .pick-live{animation:none!important}
+}
+.si-inspector .ins-quick .si-type>summary{margin:8px 0 4px;color:var(--muted);font-size:12px;font-weight:560}
+.si-inspector .ins-quick .si-type .ins-line>.u-switch{justify-self:end}
+.si-inspector .ins-quick .si-type .ins-line:has([role=switch]){display:flex}

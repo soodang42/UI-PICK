@@ -19,7 +19,8 @@ try{
  }
  assert.equal(server.exitCode,null)
  browser=await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
- for(const [width,surface] of [[1370,'web'],[1240,'both'],[390,'app'],[320,'web']]){
+ for(const width of [1370,1240,390,320]){
+  const surface='app'
   const page=await browser.newPage({viewport:{width,height:860},reducedMotion:'reduce'})
   page.setDefaultTimeout(6000)
   const errors=[],calls=[]
@@ -40,9 +41,10 @@ try{
    await route.fulfill({response,json:{...await response.json(),homeFirst:false}})
   })
   await page.goto(origin)
-  const brief='친구랑 캠을 키고 공부하는 열품타 같은 '+(surface==='web'?'웹':surface==='app'?'앱':'앱과 웹')+'을 만들고 싶어'
+  const brief='친구랑 캠을 키고 공부하는 열품타 같은 앱을 만들고 싶어'
   await q('.ip-write textarea').fill(brief)
-  assert.equal(await q('.ip-surfaces [aria-pressed=true]').getAttribute('data-surface'),surface)
+  assert.equal(await q('.ip-mobile-only select').inputValue(),'both')
+  assert.equal(await q('.ip-surfaces').count(),0)
   await btn('디자인 시작').click()
   if(await btn('없어요, AI에 맡길게요').isVisible())await btn('없어요, AI에 맡길게요').click()
   const detailed=true
@@ -59,18 +61,13 @@ try{
   assert.deepEqual(calls[0],{project_id:calls[0].project_id,surface,consent:true,text:brief,...(detailed?{detailed:true,phase:'plan'}:{})})
   assert.equal(await q('.cg-grid article[data-current]').count(),3)
   await snap('compare')
-  if(surface==='both'){
-   await btn('웹',q('.cg-switch')).click()
-   await q('.cg-grid .wb-site').first().waitFor()
-   await btn('앱',q('.cg-switch')).click()
-  }
   await q('.cg-hit').first().click()
   const box=q('.cg-try')
   if(detailed){
    await box.getByLabel('오전',{exact:true}).fill('45')
    assert.match(await box.locator('.free-sum').innerText(),/75분/)
   }
-  await btn('그림으로 체험',box).click()
+  await btn('예시로 체험',box).click()
   await btn('체험 종료',box).click()
   await btn('시작',box).click()
   await btn('일시정지',box).click()
@@ -83,7 +80,7 @@ try{
   await btn('친구 더 부르기',box).click()
   await btn('집중실로 돌아가기',box).click()
   await btn('이걸로 시작',box).click()
-  await q(surface==='web'?'.wb-editor':'.ph-edit').first().waitFor()
+  await q('.ph-edit').first().waitFor()
   await snap('edited')
   await page.reload()
   await q('[data-composed] .co-block[data-kind=camera]').first().waitFor()
@@ -103,9 +100,11 @@ try{
  const offline=await browser.newPage()
  await offline.goto(pathToFileURL('dist/index.html').href)
  await offline.locator('.ip-write textarea').fill('친구랑 캠 키고 공부하는 웹')
- await offline.getByRole('button',{name:'디자인 시작',exact:true}).click()
+ assert.equal(await offline.getByRole('button',{name:'디자인 시작',exact:true}).isDisabled(),true)
+ await offline.locator('.ip-write textarea').fill('친구랑 캠 키고 공부하는 앱')
+ await offline.getByRole('button',{name:'기기에서 시안 비교',exact:true}).click()
  await offline.locator('.co-gallery').waitFor({timeout:5000})
- assert.match(await offline.locator('.co-gallery').innerText(),/로컬 조합/)
+ assert.match(await offline.locator('.co-gallery').innerText(),/기기에서 추천/)
  const failure=await browser.newPage()
  await failure.route('**/api/compose',r=>r.fulfill({json:{error:'missing_camera',design:null,mode:'rules'}}))
  await failure.goto(origin)
@@ -118,6 +117,6 @@ try{
  assert.equal(await failure.locator('.cg-grid').count(),0)
  await failure.getByRole('button',{name:'기기에서만 조합'}).click()
  await failure.locator('.co-gallery').waitFor({timeout:5000})
- assert.match(await failure.locator('.co-gallery').innerText(),/로컬 조합/)
+ assert.match(await failure.locator('.co-gallery').innerText(),/기기에서 추천/)
  console.log('offline and no silent fallback ok')
 }finally{if(browser)await browser.close();server.kill()}

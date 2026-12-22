@@ -1,3 +1,4 @@
+import {localComposition} from './local'
 import {createContext,useContext,useMemo,useRef,useState,type CSSProperties} from 'react'
 import {createPortal} from 'react-dom'
 import {ArrowLeft,ArrowRight,Check,Monitor,Smartphone,Play,PenLine} from 'lucide-react'
@@ -69,7 +70,7 @@ export function Choices({omitted,art,p,draft:base,apply,close,revise,note,initia
   <div className="cg co-gallery" data-web={web} data-large={!!variant}>
    <div className="cg-intro">
     {variant?<button className="cg-back" onClick={()=>choose(undefined)}><ArrowLeft size={16}/>전체 시안</button>:
-     <div className="cg-summary"><b>{candidates[0].name}</b><span>{planned?'홈을 고르면 이 디자인으로 전체 '+planned.length+'개 화면을 만들어요.':origin==='ai'?'AI 생성 · '+model:'로컬 조합 · AI를 사용하지 않았어요'}{note?' · '+note:''}</span></div>}
+     <div className="cg-summary"><b>{candidates[0].name}</b><span>{planned?'홈을 고르면 이 디자인으로 전체 '+planned.length+'개 화면을 만들어요.':origin==='ai'?'AI 생성 · '+model:'기기에서 추천 · 외부 AI 호출 없음'}{note?' · '+note:''}</span></div>}
     {!variant&&!!omitted?.size&&<span className="cg-tip" role="status" style={{display:"block"}}>{skippedNote(omitted)}</span>}
     {p.surface==='both'&&<div className="cg-switch">
      <button aria-pressed={!web} onClick={()=>setWeb(false)}><Smartphone size={15}/>앱</button>
@@ -79,6 +80,12 @@ export function Choices({omitted,art,p,draft:base,apply,close,revise,note,initia
    <div className="co-compare-tools" hidden={!!variant}>
     {homePick?<span className="cg-tip" style={{display:'block',margin:0}}>홈 화면을 먼저 눌러 보세요. 화면 이동은 제작 후에 가능해요.</span>:
      design.variants.length>1&&<button className="btn" onClick={()=>compare(true)}>{design.variants.length}안 동시에 실행·비교·재추천</button>}
+    {origin==='local'&&!web&&!variant&&!homePick&&!partial&&!!p.idea&&design.variants.length<9&&
+      design.variants.every(v=>v.proportions)&&<button className="btn" onClick={()=>{
+       const count=design.variants.length
+       const variants=localComposition(draft.prompt||p.idea,'app',count<=3?6:9).variants
+       add(prev=>[...prev,...variants.slice(count,count+3)])
+      }}>시안 3개 더 보기</button>}
     {partial?<button className="btn" onClick={close}><ArrowLeft size={15}/>제작 화면으로 돌아가기</button>:
      <Explore art={art} omitted={omitted} onSkip={()=>refresh(n=>n+1)} initialExtra={initialExtra} draft={draft} project={p} homeSession={homeSession} append={homeSession?.append??(v=>add(previous=>[...previous,v]))} hide={!!variant}
       homeOnly={!!homePick} stopSignal={homePick?homeRequests.signal:undefined}/>}

@@ -8,7 +8,7 @@ import httpx
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from server.app import create_app
-from server.budget import Budget
+from server.budget import Budget, TERRA
 from server.planning import Analysis, parse
 from server.contracts import CATALOG, Invalid
 from server.keys import OPENAI, GEMINI
@@ -181,16 +181,17 @@ class PlanningTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             budget = Budget(Path(temp) / "test.sqlite")
             service = Service(budget, lambda _: "fake", httpx.MockTransport(reply))
-            service.model = lambda: OPENAI
             with TestClient(create_app(service), base_url="http://localhost") as browser, \
                     patch.object(budget, "reserve", wraps=budget.reserve) as reserve:
                 h = {"X-UI-Pick": browser.get("/api/status").json()["token"]}
-                req = brief().model_dump()
+                req = brief(surface="app").model_dump()
                 private = browser.post("/api/analyze", headers=h, json={**req, "text": "bad@example.org"})
                 self.assertEqual(private.status_code, 422)
                 self.assertEqual(len(received), 0)
                 good = browser.post("/api/analyze", headers=h, json=req).json()
                 self.assertEqual(good["source"], "ai")
+                self.assertEqual((received[0]["model"], reserve.call_args.args[1], good["model"]), (TERRA,)*3)
+                self.assertEqual(good["cost_krw"], .522)
                 self.assertEqual(good["blueprint"], sample()["blueprint"])
                 self.assertEqual(reserve.call_args.args[4], received[0]["max_output_tokens"])
                 bad = browser.post("/api/analyze", headers=h, json=req).json()

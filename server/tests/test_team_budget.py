@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
-from server.budget import BudgetExceeded
+from server.budget import BudgetExceeded, TERRA
 from server.keys import OPENAI
 from server.team_budget import BOOTSTRAP_SQL, TeamBudget, initialize
 
@@ -71,7 +71,7 @@ class TeamBudgetTests(TestCase):
         self.team = TeamBudget(URL, 3)
 
     def reserve(self, team=None):
-        return (team or self.team).reserve("never-store-id", OPENAI, "never-store-task", 1000, 800)
+        return (team or self.team).reserve("never-store-id", TERRA, "never-store-task", 100, 80)
 
     def test_disabled_or_invalid_config_never_connects(self):
         limits = [0, -1, False, True, None, "0", 1.5, 2**63]
@@ -83,6 +83,22 @@ class TeamBudgetTests(TestCase):
                 self.reserve(team)
         self.assertEqual(self.driver.connections, 0)
 
+    def test_terra_only_for_editor_and_single_direct_call(self):
+        self.assertTrue(initialize(URL))
+        ledger = TeamBudget(URL, 60)
+        for task, options in [("direct", {"retry": True}), ("direct", {"media": "image"})]:
+            with self.assertRaises(BudgetExceeded):
+                ledger.reserve("p", TERRA, task, 1000, 7600, **options)
+        for task in ("compose", "direct", "intake", "recommend"):
+            with self.assertRaises(BudgetExceeded):
+                ledger.reserve("p", OPENAI, task, 1000, 7600)
+        ticket = ledger.reserve("p", TERRA, "direct", 1000, 7600)
+        self.assertEqual(ledger.status()["remaining_krw"], 1.5)
+        with self.assertRaises(BudgetExceeded):
+            ledger.reserve("p", OPENAI, "direct", 1000, 7600)
+        self.assertEqual(ledger.settle(ticket, 500, 100, 45, "ok")["cost_krw"], 1.5)
+        self.assertEqual(ledger.status()["remaining_krw"], 58.5)
+
     def test_requires_explicit_initialization_and_preserves_balance(self):
         self.assertEqual(self.team.status(), OFFLINE)
         with self.assertRaises(BudgetExceeded):
@@ -92,7 +108,7 @@ class TeamBudgetTests(TestCase):
         self.assertTrue(initialize(URL))
         reopened = TeamBudget(URL, 3)
         self.assertEqual(reopened.status()["remaining_krw"], 2.25)
-        self.assertEqual(reopened.settle(ticket, 500, 100, 45, "ok")["cost_krw"], .15)
+        self.assertEqual(reopened.settle(ticket, 50, 10, 45, "ok")["cost_krw"], .15)
         self.assertEqual(self.team.status()["remaining_krw"], 2.85)
         self.assertEqual(self.team.settle(ticket, 0, 0, 1, "other")["cost_krw"], .15)
         self.assertEqual(reopened.status()["remaining_krw"], 2.85)
@@ -130,12 +146,12 @@ class TeamBudgetTests(TestCase):
 
     def test_no_bypass_or_accidental_provider_switch(self):
         self.assertTrue(initialize(URL))
-        for model, free, media in [(OPENAI, True, "text"), ("unknown", False, "text"), (OPENAI, False, "image")]:
+        for model, free, media in [(TERRA, True, "text"), ("unknown", False, "text"), (TERRA, False, "image")]:
             with self.assertRaises(BudgetExceeded):
                 self.team.reserve("id", model, "task", 1, 1, free=free, media=media)
         for n in (False, -1, 2**31, 1.5):
             with self.assertRaises(BudgetExceeded):
-                self.team.reserve("id", OPENAI, "task", n, 2)
+                self.team.reserve("id", TERRA, "task", n, 2)
         self.assertEqual(self.team.status()["remaining_krw"], 3)
 
     def test_concurrent_workers_cannot_exceed_ceiling(self):

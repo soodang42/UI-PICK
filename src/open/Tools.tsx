@@ -6,8 +6,8 @@ import {
 } from 'lucide-react'
 import './Tools.css'
 
-type Props={kind:string;subject:string;accent:string;sessionId:string;live:boolean}
-type Details={kind:string;subject:string;id:string;live:boolean}
+type Props={month?:boolean;locations?:string[];kind:string;subject:string;accent:string;sessionId:string;live:boolean}
+type Details={month?:boolean;locations?:string[];kind:string;subject:string;id:string;live:boolean}
 
 // Shared between the home preview and the corresponding task, scoped to this
 // browser tab. No user-entered text is written into the exported design.
@@ -212,12 +212,31 @@ function ListTool(p:Details){
 }
 function MapTool(p:Details){
   const [s,write]=useSession(p,{pin:1,saved:[false,false,false]})
-  const locations=['솔빛 공원','강변 광장','숲길 입구']
-  const selected=s.saved[s.pin]
+  const defaults=['솔빛 공원','강변 광장','숲길 입구']
+  const locations=p.locations?.length?p.locations.slice(0,6).map(s=>s.split('|')[0]||s):defaults
+  const pin=Math.min(s.pin,locations.length-1)
+  const spots=[[23,36],[65,65],[81,42],[43,56],[33,80],[61,19]]
+  const saved=locations.map((_,i)=>!!s.saved[i])
+  const single=locations.length===1
+  const indoor=p.subject.includes('실내 지도')
+  const selected=saved[pin]
   return <>
-    <Heading icon={Compass} aside={<small>예시 지도</small>}>{p.subject} 위치</Heading>
+    <Heading icon={Compass} aside={<small>예시 지도</small>}>{/(?:위치|지도|약도|길찾기)$/.test(p.subject)?p.subject:p.subject+' 위치'}</Heading>
     <div className="op-map">
       <svg viewBox="0 0 320 150" preserveAspectRatio="none" aria-hidden="true">
+        {indoor?<g>
+          <rect width="320" height="150" fill="#eeeee9"/>
+          <g stroke="#fff" strokeWidth="5" fill="#d9d9cf">
+            <path d="M7 8H114V90H7ZM123 8H193V73H123ZM202 8H312V100H240V65H202Z"/>
+            <path d="M7 102H98V142H7ZM248 110H312V142H248Z"/>
+            <path d="M113 82H230V142H113Z" fill="var(--op-color)" fillOpacity=".15"/>
+          </g>
+          <g fill="none" stroke="#b2b2a5" strokeWidth="1.5">
+            <path d="M17 32H48V19M19 43H50V75H18M150 15V39H177V62M208 16H245V49H230M299 17V85H281M27 111V133H76"/>
+            <path d="M255 115V138M261 115V138M267 115V138M273 115V138M279 115V138M285 115V138M291 115V138M297 115V138"/>
+          </g>
+          <path d="M74 54V96H206V64H260" fill="none" stroke="var(--op-color)" strokeWidth="2" strokeDasharray="3 5"/>
+        </g>:<>
         <rect width="320" height="150" fill="#ecebe5"/>
         <path d="M-5 34L63 7l22 54L12 87ZM245 40l83-25v72l-58 13ZM7 117l96-19 11 56H3Z" fill="#b5dfbd"/>
         <path d="M-5 95L322 12M55 -5l28 85 36 85M91 -8l39 75 18 94M138 -8l39 79M181 -8l-12 185M216 -7l-14 162M242 -8l23 80 37 93M13 22l41 127M0 54l146-42M10 122l185-43 125 41M115 137l205 9" fill="none" stroke="#fff" strokeWidth="4"/>
@@ -225,13 +244,14 @@ function MapTool(p:Details){
         <path d="M-3 113L92 87 212 98 334 57M-15 139L45 100 109 -9" fill="none" stroke="white" strokeWidth="9"/>
         <path d="M77 53L91 87 210 98 255 67" fill="none" stroke="var(--op-color)" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="3 7"/>
         <g fill="#7bb98f">{[[18,54],[35,65],[22,45],[312,40],[294,52],[46,132],[262,29],[66,125]].map(([x,y])=><circle key={x} cx={x} cy={y} r={4}/>)}</g>
+        </>}
       </svg>
-      {[[23,36],[65,65],[81,42]].map(([x,y],i)=><button type="button" key={i}
-        className="op-pin" style={{left:x+'%',top:y+'%'}} aria-label={locations[i]} aria-pressed={s.pin===i} onClick={()=>write({...s,pin:i})}>
+      {(single?[[50,50]]:spots.slice(0,locations.length)).map(([x,y],i)=><button type="button" key={i}
+        className="op-pin" style={{left:x+'%',top:y+'%'}} aria-label={locations[i]} aria-pressed={pin===i} onClick={()=>write({...s,pin:i})}>
         <MapPin size={18} fill={s.saved[i]?'currentColor':'none'}/></button>)}
     </div>
-    <div className="op-line"><b className="op-cut" aria-live="polite">{locations[s.pin]}</b>
-      <button type="button" aria-pressed={selected} className={selected?'':'op-em'} onClick={()=>write({...s,saved:s.saved.map((v,i)=>s.pin===i?!v:v)})}>
+    <div className="op-line"><b className="op-cut" aria-live="polite">{locations[pin]}</b>
+      <button type="button" aria-pressed={selected} className={selected?'':'op-em'} onClick={()=>write({...s,saved:saved.map((v,i)=>pin===i?!v:v)})}>
         <Bookmark size={14} fill={selected?'currentColor':'none'}/>{selected?'저장됨':'위치 저장'}</button></div>
   </>
 }
@@ -254,6 +274,29 @@ function Log(p:Details){
     {pages>1&&<Pager page={cursor} count={pages} select={select}/>}
   </>
 }
+function MonthGrid({value,min,select}:{value:string;min:string;select:(date:string)=>void}){
+  const [shown,set]=useState(value)
+  useEffect(()=>set(value),[value])
+  const start=new Date(shown.slice(0,7)+'-01T12:00:00')
+  const year=start.getFullYear(),month=start.getMonth()
+  const days=new Date(year,month+1,0).getDate()
+  const turn=(offset:number)=>set(dateValue(new Date(year,month+offset,1,12)))
+  return <div className="op-month">
+   <div className="op-line">
+    <button type="button" aria-label="이전 달" disabled={shown.slice(0,7)<=min.slice(0,7)} onClick={()=>turn(-1)}><ChevronLeft size={18}/></button>
+    <b aria-live="polite">{year}년 {month+1}월</b>
+    <button type="button" aria-label="다음 달" onClick={()=>turn(1)}><ChevronRight size={18}/></button>
+   </div>
+   <div className="op-days">
+    {weekdays.map(w=><small key={w}>{w}</small>)}
+    {Array.from({length:days},(_,i)=>{
+      const key=dateValue(dayAt(start,i))
+      return <button type="button" key={key} style={i?undefined:{gridColumnStart:start.getDay()+1}}
+       aria-pressed={key===value} disabled={key<min} aria-label={key} onClick={()=>select(key)}>{i+1}</button>
+    })}
+   </div>
+  </div>
+}
 function Schedule(p:Details){
   const today=new Date(),min=dateValue(today)
   const [s,write]=useSession(p,{date:min,time:'14:00',end:'',saved:''})
@@ -264,12 +307,12 @@ function Schedule(p:Details){
   const valid=(input:HTMLInputElement)=>input.validity.valid&&/^\d{4}-\d\d-\d\d$/.test(input.value)
   return <>
     <Heading icon={CalendarDays} aside={<button type="button" className="op-ghost" aria-pressed={!!s.end} onClick={toggle}>
-      {s.end?'하루로 변경':'기간 선택'}</button>}>{p.subject} 일정</Heading>
-    <div className="op-week">{Array.from({length:5},(_,i)=>{
+      {s.end?'하루로 변경':'기간 선택'}</button>}>{/(?:일정|달력|예약|캘린더)$/.test(p.subject)?p.subject:p.subject+' 일정'}</Heading>
+    {p.month?<MonthGrid value={s.date} select={select} min={min}/>:<div className="op-week">{Array.from({length:5},(_,i)=>{
       const d=dayAt(list,i),value=dateValue(d)
       return <button type="button" key={value} aria-pressed={value===s.date} onClick={()=>select(value)}>
         <small>{dateValue(today)===value?'오늘':weekdays[d.getDay()]}</small>{d.getDate()}</button>
-    })}</div>
+    })}</div>}
     <div className="op-line op-date">
       <input type="date" aria-label="일정 날짜" min={min} value={s.date} onChange={e=>{if(valid(e.target))select(e.target.value)}}/>
       {s.end?<><span>~</span><input type="date" aria-label="종료 날짜" min={s.date} value={s.end}
@@ -381,7 +424,7 @@ function PlayTool(p:Details){
     }catch{setError(true)}
   }
   return <>
-    <Heading icon={Disc3} aside={<small>샘플 음원</small>}>{p.subject} 재생</Heading>
+    <Heading icon={Disc3} aside={<small>샘플 음원</small>}>{/(?:듣기|재생|음악|소리)$/.test(p.subject)?p.subject:p.subject+' 재생'}</Heading>
     <div className="op-player">
       <div className="op-art" data-playing={playing}><Disc3 size={39}/></div>
       <div><b>{melodies[s.track].title}</b><small>{error?'오디오를 확인하세요':clock(playing?time:s.at)+' / '+clock(duration)}</small></div>
@@ -431,10 +474,10 @@ function palette(accent:string){
   }
   return {'--op-tone':tone,'--op-brand':'rgb('+rgb.join(',')+')'} as CSSProperties
 }
-export function OpenTool({kind,subject,accent,sessionId,live}:Props){
+export function OpenTool({kind,subject,accent,sessionId,live,locations,month}:Props){
   if(!Object.hasOwn(views,kind))return null
-  const View=views[kind],id=JSON.stringify([sessionId,kind])
+  const View=views[kind],id=JSON.stringify(locations?.length?[sessionId,kind,locations]:[sessionId,kind])
   return <div className="op-tool" data-kind={kind} inert={!live} style={palette(accent)}>
-    <View key={id+'-'+live} id={id} kind={kind} subject={subject.trim()||'나의'} live={live}/>
+    <View month={month} locations={locations} key={id+'-'+live} id={id} kind={kind} subject={subject.trim()||'나의'} live={live}/>
   </div>
 }

@@ -46,7 +46,7 @@
 .mt-face progress::-webkit-progress-bar{background:var(--co-line)}
 .mt-face progress::-webkit-progress-value{background:var(--co-accent)}
 .mt-timer[data-look=horizon] .mt-face,.mt-timer[data-look=bloom] .mt-face,.mt-timer[data-look=print] .mt-face,.mt-timer[data-look=contour] .mt-face{height:clamp(210px,109cqw,410px);justify-content:start;padding:10% 6% 0;gap:5px;border-radius:min(var(--co-r),32px);overflow:hidden}
-.mt-timer[data-look=horizon] .mt-face{color:#162d39}
+.mt-timer[data-look=horizon] .mt-face{color:#162d39;background-color:#ffdebd}
 .mt-timer[data-look=horizon] .mt-face b{font-weight:500;font-size:min(24cqw,98px)}
 .mt-timer[data-look=horizon] .mt-controls{padding:12px 2px 4px}
 .mt-timer:is([data-look=horizon],[data-look=print],[data-look=contour],[data-look=bloom]) .mt-face>span{position:static}

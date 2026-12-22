@@ -1,0 +1,246 @@
+{
+  "fingerprint": "3a4522dc74201362b90db0bf21b585146c232ea56870cf1e1fcabd47fa59a6e5",
+  "development": {
+    "visual": {
+      "screens": 823,
+      "apps": 726,
+      "pairs": 290132,
+      "sameAppPairs": 100,
+      "sameAppCount": 68,
+      "mean": {
+        "rmse": 0.6484260001465575,
+        "rho": -0.0676693547708185,
+        "ordered": 0.4749820771235162,
+        "sameAppOrdered": 0.5
+      },
+      "previous": {
+        "rmse": 0.6441870891785122,
+        "rho": 0.09751885437683841,
+        "ordered": 0.5378879268746639,
+        "sameAppOrdered": 0.6433823529411765
+      },
+      "candidate": {
+        "rmse": 0.6488078047543717,
+        "rho": 0.08508274455342589,
+        "ordered": 0.5328109274399239,
+        "sameAppOrdered": 0.5973039215686274
+      },
+      "ratings": 2455,
+      "passes": false,
+      "settings": {
+        "candidate": {
+          "key": "full/ridge/4",
+          "outer": [
+            "full/ridge/4",
+            "full/ridge/16",
+            "derived/ridge/1",
+            "full/trees",
+            "full/ridge/4"
+          ]
+        },
+        "previous": {
+          "key": "base/kernel/16",
+          "outer": [
+            "base/kernel/16",
+            "base/kernel/16",
+            "base/kernel/16",
+            "base/kernel/16",
+            "base/kernel/16"
+          ]
+        }
+      }
+    },
+    "visualOnMatched": {
+      "screens": 371,
+      "apps": 343,
+      "pairs": 58998,
+      "sameAppPairs": 23,
+      "sameAppCount": 20,
+      "mean": {
+        "rmse": 0.6520141791375895,
+        "rho": -0.019759948587992862,
+        "ordered": 0.4926522932980779,
+        "sameAppOrdered": 0.5
+      },
+      "previous": {
+        "rmse": 0.6496739004460539,
+        "rho": 0.06869654486973202,
+        "ordered": 0.5271026136479202,
+        "sameAppOrdered": 0.7333333333333333
+      },
+      "candidate": {
+        "rmse": 0.6533728077434537,
+        "rho": 0.08092323423611401,
+        "ordered": 0.5309502017017526,
+        "sameAppOrdered": 0.5833333333333333
+      }
+    },
+    "boxes": {
+      "screens": 371,
+      "apps": 343,
+      "pairs": 58998,
+      "sameAppPairs": 23,
+      "sameAppCount": 20,
+      "mean": {
+        "rmse": 0.6507353835421128,
+        "rho": -0.05989852199787883,
+        "ordered": 0.47799077934845247,
+        "sameAppOrdered": 0.5
+      },
+      "previous": {
+        "rmse": 0.650562747585483,
+        "rho": 0.015110140562692833,
+        "ordered": 0.5060341028509441,
+        "sameAppOrdered": 0.5333333333333333
+      },
+      "candidate": {
+        "rmse": 0.6632671710650273,
+        "rho": -0.014987169867916513,
+        "ordered": 0.494381165463236,
+        "sameAppOrdered": 0.5916666666666667
+      },
+      "ratings": 1107,
+      "passes": false,
+      "settings": {
+        "candidate": {
+          "key": "derived/ridge/16",
+          "outer": [
+            "derived/ridge/16",
+            "derived/ridge/16",
+            "full/trees",
+            "derived/ridge/16",
+            "derived/ridge/16"
+          ]
+        },
+        "previous": {
+          "key": "base/mobile/5000",
+          "outer": [
+            "base/mobile/5000",
+            "base/mobile/5000",
+            "base/mobile/5000",
+            "base/mobile/5000",
+            "base/mobile/5000"
+          ]
+        }
+      }
+    }
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "sklearn": "1.10.0"
+  },
+  "holdout": {
+    "visual": {
+      "screens": 177,
+      "apps": 159,
+      "pairs": 13319,
+      "sameAppPairs": 14,
+      "sameAppCount": 12,
+      "mean": {
+        "rmse": 0.6188610047284548,
+        "rho": 0.0,
+        "ordered": 0.5,
+        "sameAppOrdered": 0.5
+      },
+      "previous": {
+        "rmse": 0.6136214812168709,
+        "rho": 0.12018440139461062,
+        "ordered": 0.5452361288385014,
+        "sameAppOrdered": 0.6944444444444443
+      },
+      "candidate": {
+        "rmse": 0.6138239122231784,
+        "rho": 0.1278735087697391,
+        "ordered": 0.549065245138524,
+        "sameAppOrdered": 0.611111111111111
+      },
+      "ratings": 526,
+      "passes": false,
+      "gainIntervals975": {
+        "vsMean": [
+          -0.008288244016525184,
+          0.019131196518523408
+        ],
+        "vsPrevious": [
+          -0.006422559905346172,
+          0.006302733519441194
+        ],
+        "orderedVsHalf": [
+          -0.017810965640645805,
+          0.11340135182804373
+        ]
+      }
+    },
+    "visualOnMatched": {
+      "screens": 72,
+      "apps": 67,
+      "pairs": 2221,
+      "sameAppPairs": 5,
+      "sameAppCount": 5,
+      "mean": {
+        "rmse": 0.6585283599226348,
+        "rho": 0.0,
+        "ordered": 0.5,
+        "sameAppOrdered": 0.5
+      },
+      "previous": {
+        "rmse": 0.6617676912937147,
+        "rho": 0.007789629160917707,
+        "ordered": 0.5029266096352994,
+        "sameAppOrdered": 0.6
+      },
+      "candidate": {
+        "rmse": 0.6615056549006485,
+        "rho": 0.011481165318596871,
+        "ordered": 0.5029266096352994,
+        "sameAppOrdered": 0.8
+      }
+    },
+    "boxes": {
+      "screens": 72,
+      "apps": 67,
+      "pairs": 2221,
+      "sameAppPairs": 5,
+      "sameAppCount": 5,
+      "mean": {
+        "rmse": 0.6595485781018078,
+        "rho": 0.0,
+        "ordered": 0.5,
+        "sameAppOrdered": 0.5
+      },
+      "previous": {
+        "rmse": 0.6578949162095729,
+        "rho": 0.09232092848962385,
+        "ordered": 0.5339936965330933,
+        "sameAppOrdered": 0.6
+      },
+      "candidate": {
+        "rmse": 0.6580454643048677,
+        "rho": 0.06604109399266557,
+        "ordered": 0.5240882485366952,
+        "sameAppOrdered": 0.4
+      },
+      "ratings": 214,
+      "passes": false,
+      "gainIntervals975": {
+        "vsMean": [
+          -0.002591685994512212,
+          0.0057578964697778505
+        ],
+        "vsPrevious": [
+          -0.006544779195678518,
+          0.006590816362944387
+        ],
+        "orderedVsHalf": [
+          -0.07984919925439937,
+          0.12505997970297555
+        ]
+      }
+    }
+  },
+  "eligible": {
+    "visual": false,
+    "boxes": false
+  }
+}

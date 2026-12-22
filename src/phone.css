@@ -138,3 +138,33 @@
 .ph-app .ph-el[data-ghost=true]{outline-offset:-2px}
 
 
+
+
+/* In a generated app the library supplies the interaction and the project supplies its skin.
+   Form controls and modal demos still get room for their own interaction states. */
+.ph-frame .ph-demo[data-app-tone]{min-height:0;background:transparent}
+.ph-frame .ph-demo[data-app-tone] .ld[data-variant]{
+ --ld-pop:var(--co-accent);--ld-contrast:var(--co-on);--ld-paper:var(--co-card);--ld-paper-2:var(--co-bg);
+ --ld-hint:var(--co-muted);--ld-ink:var(--override-fg,var(--co-ink));--ld-line:var(--co-line);
+ --ld-soft:var(--p-soft);--ld-fill:color-mix(in srgb,var(--co-ink) 6%,var(--co-card));
+ --ld-blue:color-mix(in srgb,var(--co-accent) 28%,var(--co-ink));--ld-glow:var(--p-soft);
+ --ld-round:var(--override-radius,var(--p-r));--ld-shadow:inset 0 0 0 1px var(--co-line);
+ min-height:0;padding:0;background:transparent;color:var(--ld-ink);color-scheme:light;
+}
+.ph-frame .ph-demo[data-app-tone=dark] .ld[data-variant]{color-scheme:dark;--ld-blue:color-mix(in srgb,var(--co-accent) 40%,var(--co-ink))}
+.ph-frame .ph-demo[data-app-tone] .ld[data-variant] :is(.ld-btn:not(.ld-round),.ldx-box,.ld-find,.ld-field input,.ld-group,.ld-list,.ld-box){border-radius:var(--ld-round)}
+.ph-frame .ph-demo[data-app-tone] .ld .ldx-box{width:100%;padding:16px;gap:11px}
+.ph-frame .ph-demo[data-app-tone] .ld .ldx-box.ldx-banner{padding-right:38px}
+.ph-frame .ph-demo[data-app-tone] .ld .ldx-box:not(.ldx-banner):has(>.ldx-close)>:is(strong,.ldx-total):first-child{margin-right:22px;padding-right:0}
+.ph-frame .ph-demo[data-app-tone] .ld :is(.ld-swipe,.ld-pull){border-radius:var(--ld-round)}
+.ph-frame .ph-demo[data-app-tone] .ld :is(.ld-swipe,.ld-pull)>.ld-grab{border-radius:inherit}
+.ph-frame .ph-demo[data-app-tone] .ld-kind-primary-button[data-variant=Sport]{padding-inline:6px}
+.ph-frame .ph-demo[data-app-tone] .ld .ldx-chips button{min-height:34px;padding-inline:12px;border-radius:min(var(--ld-round),17px)}
+.ph-frame .ph-demo[data-app-tone] .ld .ld-btn.ld-primary{
+ background:var(--ld-pop);color:var(--override-fg,var(--ld-contrast));border:0;box-shadow:none;
+}
+.ph-frame .ph-demo[data-app-tone] .ld-kind-primary-button .ld-btn{
+ width:100%;min-height:46px;font-size:var(--override-size,15px);font-weight:var(--override-weight,700)
+}
+.ph-frame .ph-demo[data-app-tone] .ld:has(.ld-cover){min-height:200px}
+.ph-frame .ph-demo[data-app-tone] .ld:has(.ld-stack,.ld-guide,.ld-overlay,.ldx-tour-copy){min-height:158px}

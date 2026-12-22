@@ -221,7 +221,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
     {status===null&&localLink&&<a href={localLink} target="_blank" rel="noreferrer">이 PC의 AI 서버에서 열기 ↗</a>}
     {issue&&<p role="alert">{issue}</p>}
     <footer>
-     <button className="btn" onClick={()=>{projectClosed(p.id);show({draft:{design:localComposition(textForLocal,surface),origin:'local',index:0}})}}>기기에서만 조합</button>
+     <button className="btn" onClick={()=>{projectClosed(p.id);show({draft:{design:localComposition(textForLocal,surface),origin:'local',prompt:textForLocal,index:0}})}}>기기에서만 조합</button>
      <button className="btn primary" disabled={!canPay||!excerpt} onClick={create}>AI로 시안 만들기<ArrowRight size={17}/></button>
     </footer>
    </>}
