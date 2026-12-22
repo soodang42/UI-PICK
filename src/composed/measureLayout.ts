@@ -1,3 +1,4 @@
+import {crowding} from './homeContrast'
 import model from './heights.json'
 import compactLimits from './limits.json'
 import {pictureFor} from './mediaTopics'
@@ -47,29 +48,32 @@ export function footprint(blocks:Block[],ctx:Context){
 
 // Sequence of predicted boundaries in the first viewport. Preserve useful
 // content and the primary action; compare shapes, not colours or nav names.
-type Fold={edges:number[];action:number;dominant:number}
-function fold(blocks:Block[],ctx:Context):Fold{
+type Band={kind:Kind;top:number;height:number;image:boolean;style?:string;items:number}
+export type Fold={edges:number[];action:number;dominant:number;bands:Band[];center:boolean;head:number;nav:Context['nav'];form:Proportions}
+export function fold(blocks:Block[],ctx:Context):Fold{
  const gap=parseFloat(rhythm(blocks)['--co-gap'])
  const lead=blocks.findIndex(b=>b.kind!=='text'&&b.kind!=='button')
  let bottom=0,action=0,dominant=0
- const edges:number[]=[]
+ const edges:number[]=[],bands:Band[]=[]
  for(const [i,b] of blocks.entries()){
   const h=estimateBlock(b,ctx,lead===i)
+  bands.push({kind:b.kind,top:bottom,height:h,image:hasImage(b,ctx.brief),items:b.items.length,
+   style:b.month?'month':b.look})
   if(b.kind==='button')action=bottom
   if(i===lead)dominant=h
   bottom+=h
   if(bottom<500)edges.push(bottom)
   bottom+=gap
  }
- return {edges,action,dominant}
+ return {edges,action,dominant,bands,center:ctx.form.center,head:ctx.form.head,nav:ctx.nav,form:ctx.form}
 }
-function distance(a:Fold,b:Fold){
+export function distance(a:Fold,b:Fold){
  const near=(x:Fold,y:Fold)=>x.edges.reduce((s,edge)=>s+Math.min(100,...y.edges.map(bound=>Math.abs(edge-bound))),0)
  const shape=(near(a,b)+near(b,a))/Math.max(1,a.edges.length+b.edges.length)
  return shape+Math.abs(a.action-b.action)*.35+Math.abs(a.dominant-b.dominant)*.22
 }
 export function supportingBlock(head:Block[],primary:Block,candidates:Block[],cta:Block,ctx:Context,prior:Variant[]=[]){
- const previous=prior.slice(-5).flatMap(v=>v.proportions?[fold(v.pages[0].blocks,{...ctx,nav:v.nav,form:v.proportions})]:[])
+ const previous=prior.flatMap(v=>v.proportions?[fold(v.pages[0].blocks,{...ctx,nav:v.nav,form:v.proportions})]:[])
  if(!candidates.length)return
  const alone=footprint([...head,primary,cta],ctx)
  if(alone>464||primary.kind==='timer'||primary.kind==='camera')return
@@ -93,7 +97,7 @@ export function supportingBlock(head:Block[],primary:Block,candidates:Block[],ct
    return primary.kind===content[0]?.kind&&block.kind===content[1]?.kind
   })
   const sameSupport=prior.slice(-2).filter(v=>v.pages[0].blocks.filter(b=>!['text','button'].includes(b.kind))[1]?.kind===block.kind).length
-  const score=cost+Math.max(0,65-match)*2.5+(repeated?215:0)+sameSupport*74
+  const score=cost+Math.max(0,65-match)*2.5+(repeated?215:0)+sameSupport*74+crowding(plan,previous)*.8
   if(score<budget){
    budget=score
    baseCost=cost
@@ -116,14 +120,21 @@ export function leadWithContent(blocks:Block[],ctx:Context,prior:Variant[]){
  const delta=(a:Fold,b:Fold)=>a.edges.length!==b.edges.length?Infinity:
   Math.max(...a.edges.map((y,i)=>Math.abs(y-b.edges[i])),Math.abs(a.dominant-b.dominant))
  const history=prior.flatMap(v=>v.proportions?[fold(v.pages[0].blocks,{...ctx,nav:v.nav,form:v.proportions})]:[])
- if(Math.min(...history.map(b=>delta(before,b)))<58&&Math.min(...history.map(b=>delta(after,b)))>58)blocks.shift()
+ const similar=Math.min(...history.map(b=>delta(before,b)))<58
+ const room=Math.min(...history.map(b=>delta(after,b)))>58
+ const gain=crowding(before,history)-crowding(after,history)
+ if(same.some(b=>b.map(x=>x.kind).join()===blocks.map(x=>x.kind).join())){
+  blocks.shift()
+  return
+ }
+ if(room&&(similar&&gain>=-24||gain>76))blocks.shift()
 }
 
 export function arrangeAction(blocks:Block[],ctx:Context,prior:Variant[]=[]){
  const at=blocks.findIndex(b=>b.kind==='button')
  const lead=blocks[0]?.kind==='text'?1:0
  if(at<=lead)return
- const previous=prior.slice(-5).flatMap(v=>v.proportions?[fold(v.pages[0].blocks,{...ctx,nav:v.nav,form:v.proportions})]:[])
+ const previous=prior.flatMap(v=>v.proportions?[fold(v.pages[0].blocks,{...ctx,nav:v.nav,form:v.proportions})]:[])
  const peak=ctx.form.balance?.[0]??3
  const cap=peak<3?426:peak>5?483:454
  const cta=blocks.splice(at,1)[0]
@@ -146,8 +157,11 @@ export function arrangeAction(blocks:Block[],ctx:Context,prior:Variant[]=[]){
   const nearest=Math.min(116,...previous.map(view=>distance(plan,view)))
   const repeat=Math.max(0,110-nearest)
   const penalty=Math.max(0,end-safeEnd)*48+Math.max(0,end-cap)*1.65
-  const echo=prior.some(v=>v.pages[0].blocks.map(b=>b.kind).join()===proposal.map(b=>b.kind).join())
-  const cost=penalty+repeat*1.8+(index===lead?96:0)+(blocks.length-index)*19+(echo?180:0)
+  // localComposition supplies the project title above an initial shortcut.
+  const order=proposal.map(b=>b.kind)
+  if(order[0]==='button')order.unshift('text')
+  const echo=prior.some(v=>v.pages[0].blocks.map(b=>b.kind).join()===order.join())
+  const cost=penalty+repeat*1.8+(index===lead?96:0)+(blocks.length-index)*19+(echo?450:0)+crowding(plan,previous)
   if(cost<best){best=cost;target=index}
  }
  blocks.splice(target,0,cta)

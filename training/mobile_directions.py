@@ -41,7 +41,9 @@ def fit():
     intents = json.loads(Path(__file__).with_name("mobile_intents.json").read_text(encoding="utf8"))
     visual = json.loads((ROOT / "training/visual_homes/profiles.json").read_text(encoding="utf8"))
     balance = json.loads((ROOT / "training/visual_homes/balance.json").read_text(encoding="utf8"))["profiles"]
-    assert set(balance) == set(visual)
+    structure = json.loads((ROOT / "training/mobile_structure/profiles.json").read_text(encoding="utf8"))
+    assert set(balance) == set(visual) == set(structure)
+    assert all(len(v)==8 and all(isinstance(n,int) for n in v) for v in structure.values())
     for key, profile in visual.items():
         profile["balance"] = balance[key]
     assert set(intents) == {a["key"] for a in content["apps"]}
@@ -59,7 +61,7 @@ def fit():
             for line in [s["action"], s["layout"], s["nav"], *s["steps"]]:
                 terms.update(set(grams(line)))
             theme = s["theme"]
-            ref = dict(form=visual[key], style=styles[app["key"]][slot], family=family(s["layout"]+" "+s["action"]),
+            ref = dict(form=visual[key], structure=structure[key], style=styles[app["key"]][slot], family=family(s["layout"]+" "+s["action"]),
                        bg=theme["bg"], accent=theme["accent"], ink=theme["ink"], round=int(theme["radius"][:-2]))
             assert ref["style"] in "csedb" and all(re.fullmatch("#[a-fA-F0-9]{6}",ref[k]) for k in ("bg","accent","ink"))
             refs.append(ref)
@@ -94,7 +96,7 @@ def fit():
             if c:
                 weights[token].extend([idx,c])
     result = dict(version=2, groups=groups, weights=dict(sorted(weights.items())))
-    MODEL.write_text(json.dumps(result,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
+    MODEL.write_text(json.dumps(result,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8",newline="\n")
     from server.mobile_directions import rank
     # Descriptions are excluded from fitting but come from the same authors and app identities.
     ranks = []

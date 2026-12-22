@@ -1,3 +1,4 @@
+import {columnsFor} from './collectionFit'
 import {Goal,Trend} from './Measures'
 import {useState,useEffect,type CSSProperties,type ReactNode} from 'react'
 import {ArrowRight,ArrowUpRight,Check,Plus,Minus,Send,Search,ChevronRight} from 'lucide-react'
@@ -104,7 +105,8 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
  // With no appropriate image, use the real titles as the visual material.
  const indexRows=local&&['list','cards','search'].includes(kind)&&!hasIcons&&(!look||look==='plain')&&items.length>1&&items.length<=5
  const feature=indexRows&&lead&&!value&&kind!=='search'&&items.length<5
- const emphasis=feature?(power>=117||wide>=5&&peak<3?'feature':mid<47?'spine':'folio'):indexRows?'index':undefined
+ const split=feature&&kind==='cards'&&look==='plain'&&columnsFor(items)
+ const emphasis=split?'spread':feature?(power>=117||wide>=5&&peak<3?'feature':mid<47?'spine':'folio'):indexRows?'index':undefined
  const notebook=kind==='field'&&lead&&!/수량|배합|금액|코드|검색|횟수/.test(label)
  const swatches:Record<string,string>={'비취':'#56ac98','호박색':'#c56515','코발트':'#305bcc','파랑':'#4e89cf','초록':'#33925c','분홍':'#ed8b9c','보라':'#8d72ce','노랑':'#f3bc43','빨강':'#d9493c'}
  const swatchRow=kind==='choice'&&items.length>0&&items.every(t=>Object.hasOwn(swatches,t))

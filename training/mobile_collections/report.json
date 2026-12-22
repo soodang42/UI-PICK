@@ -1,0 +1,32 @@
+{
+  "groups": 61,
+  "examples": 128,
+  "side": 60,
+  "thresholds": [
+    9,
+    9,
+    9,
+    9,
+    6,
+    9
+  ],
+  "baselines": {
+    "prevalence": {
+      "brier": 0.25102166231434647,
+      "balanced_accuracy": 0.5
+    },
+    "lengths": {
+      "brier": 0.10523511765792895,
+      "balanced_accuracy": 0.8754901960784314
+    },
+    "content": {
+      "brier": 0.10863895769011098,
+      "balanced_accuracy": 0.8431372549019608
+    },
+    "style": {
+      "brier": 0.10463398100152055,
+      "balanced_accuracy": 0.857843137254902
+    }
+  },
+  "balanced_accuracy": 0.8818627450980392
+}

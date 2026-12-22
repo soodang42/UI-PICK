@@ -1,0 +1,860 @@
+{
+  "before": {
+    "sha": "5023df2fef155a82941868335d264bf496d4fd291448641b9b145d6b6324b096",
+    "chrome": "159.0.8154.113",
+    "fixture": "1935ee8605243ec8e8ff803054a9befb0bfb87a1657c05e3d133caf9b4cc2832",
+    "layout": {
+      "probe3": {
+        "briefs": 15,
+        "pairs": 45,
+        "meanEdges": 0.6321,
+        "meanClosest": 0.698,
+        "sameOrder": 0,
+        "sameFrame": 1,
+        "repeated": 0,
+        "withRepeats": 0
+      },
+      "probe9": {
+        "briefs": 15,
+        "pairs": 540,
+        "meanEdges": 0.6443,
+        "meanClosest": 0.814,
+        "sameOrder": 1,
+        "sameFrame": 24,
+        "repeated": 3,
+        "withRepeats": 3
+      },
+      "team3": {
+        "briefs": 63,
+        "pairs": 189,
+        "meanEdges": 0.6169,
+        "meanClosest": 0.6953,
+        "sameOrder": 0,
+        "sameFrame": 4,
+        "repeated": 0,
+        "withRepeats": 0
+      },
+      "team9": {
+        "briefs": 63,
+        "pairs": 2268,
+        "meanEdges": 0.6259,
+        "meanClosest": 0.7906,
+        "sameOrder": 2,
+        "sameFrame": 76,
+        "repeated": 7,
+        "withRepeats": 7
+      }
+    },
+    "fresh": {
+      "snapshot": "before12",
+      "sha": "684535b9928765183969bb2a4e5f0d0bd8d98bd2b1001aa2ad51ac66644efbd1",
+      "briefs": {
+        "total": 30,
+        "all9": 15,
+        "functions9": 15,
+        "noMissing": 28,
+        "noLeaks": 16,
+        "explicitStyle": 7,
+        "styleMiss": 0
+      },
+      "drafts": {
+        "total": 270,
+        "valid": 270,
+        "functions": 135,
+        "all": 135,
+        "eligible": 260,
+        "opened": 216
+      }
+    },
+    "by_request": [
+      {
+        "id": "01",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "02",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "03",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "timer"
+        ],
+        "styleMiss": [],
+        "eligible": 7,
+        "opened": 7
+      },
+      {
+        "id": "04",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 7
+      },
+      {
+        "id": "05",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "06",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "invite"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "07",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "stats"
+        ],
+        "styleMiss": [],
+        "eligible": 7,
+        "opened": 7
+      },
+      {
+        "id": "08",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "09",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [
+          "choice"
+        ],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 8,
+        "opened": 8
+      },
+      {
+        "id": "10",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "11",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 8,
+        "opened": 3
+      },
+      {
+        "id": "12",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "photo"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "13",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "people"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "14",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "15",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "photo"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "16",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 6
+      },
+      {
+        "id": "17",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [
+          "counter"
+        ],
+        "leaked": [
+          "audio"
+        ],
+        "styleMiss": [],
+        "eligible": 6,
+        "opened": 6
+      },
+      {
+        "id": "18",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "19",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 1
+      },
+      {
+        "id": "20",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "invite"
+        ],
+        "styleMiss": [],
+        "eligible": 8,
+        "opened": 8
+      },
+      {
+        "id": "21",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "22",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "vote",
+          "photo"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "23",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "map"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 6
+      },
+      {
+        "id": "24",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "chat"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 3
+      },
+      {
+        "id": "25",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "map"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 7
+      },
+      {
+        "id": "26",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "camera"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 1
+      },
+      {
+        "id": "27",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "28",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "people"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 6
+      },
+      {
+        "id": "29",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 5
+      },
+      {
+        "id": "30",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      }
+    ]
+  },
+  "current": {
+    "sha": "370706ae25bcfdb3be1ea7160caa0a4aa3eaf156508b3445ea4e2aed382e94b9",
+    "chrome": "159.0.8154.113",
+    "fixture": "1935ee8605243ec8e8ff803054a9befb0bfb87a1657c05e3d133caf9b4cc2832",
+    "layout": {
+      "probe3": {
+        "briefs": 15,
+        "pairs": 45,
+        "meanEdges": 0.627,
+        "meanClosest": 0.6854,
+        "sameOrder": 0,
+        "sameFrame": 0,
+        "repeated": 0,
+        "withRepeats": 0
+      },
+      "probe9": {
+        "briefs": 15,
+        "pairs": 540,
+        "meanEdges": 0.6172,
+        "meanClosest": 0.7834,
+        "sameOrder": 0,
+        "sameFrame": 16,
+        "repeated": 0,
+        "withRepeats": 0
+      },
+      "team3": {
+        "briefs": 63,
+        "pairs": 189,
+        "meanEdges": 0.6152,
+        "meanClosest": 0.6802,
+        "sameOrder": 0,
+        "sameFrame": 4,
+        "repeated": 0,
+        "withRepeats": 0
+      },
+      "team9": {
+        "briefs": 63,
+        "pairs": 2268,
+        "meanEdges": 0.6142,
+        "meanClosest": 0.7879,
+        "sameOrder": 0,
+        "sameFrame": 53,
+        "repeated": 5,
+        "withRepeats": 5
+      }
+    },
+    "fresh": {
+      "snapshot": "working copy",
+      "sha": "684535b9928765183969bb2a4e5f0d0bd8d98bd2b1001aa2ad51ac66644efbd1",
+      "briefs": {
+        "total": 30,
+        "all9": 19,
+        "functions9": 19,
+        "noMissing": 28,
+        "noLeaks": 20,
+        "explicitStyle": 7,
+        "styleMiss": 0
+      },
+      "drafts": {
+        "total": 270,
+        "valid": 270,
+        "functions": 171,
+        "all": 171,
+        "eligible": 257,
+        "opened": 246
+      }
+    },
+    "by_request": [
+      {
+        "id": "01",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "02",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "03",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 7,
+        "opened": 7
+      },
+      {
+        "id": "04",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "05",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "06",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "invite"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 8
+      },
+      {
+        "id": "07",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "stats"
+        ],
+        "styleMiss": [],
+        "eligible": 8,
+        "opened": 7
+      },
+      {
+        "id": "08",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "09",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [
+          "choice"
+        ],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 7,
+        "opened": 7
+      },
+      {
+        "id": "10",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 7,
+        "opened": 7
+      },
+      {
+        "id": "11",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 7,
+        "opened": 7
+      },
+      {
+        "id": "12",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "photo"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "13",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "people"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "14",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "15",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "16",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "17",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [
+          "counter"
+        ],
+        "leaked": [
+          "audio"
+        ],
+        "styleMiss": [],
+        "eligible": 7,
+        "opened": 5
+      },
+      {
+        "id": "18",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "19",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "20",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "invite"
+        ],
+        "styleMiss": [],
+        "eligible": 7,
+        "opened": 6
+      },
+      {
+        "id": "21",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "22",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "vote",
+          "photo"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "23",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "24",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "chat"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "25",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "map"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 6
+      },
+      {
+        "id": "26",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "27",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "28",
+        "valid": true,
+        "functions": 0,
+        "all": 0,
+        "missing": [],
+        "leaked": [
+          "people"
+        ],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      },
+      {
+        "id": "29",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 6
+      },
+      {
+        "id": "30",
+        "valid": true,
+        "functions": 9,
+        "all": 9,
+        "missing": [],
+        "leaked": [],
+        "styleMiss": [],
+        "eligible": 9,
+        "opened": 9
+      }
+    ]
+  }
+}

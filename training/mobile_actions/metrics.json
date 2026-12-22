@@ -1,0 +1,18 @@
+{
+  "source": "learning/catalog/flows.tsv",
+  "sha256": "20832cb57257ed257f0cfd9d3ff06bdfa41936e7ac0206ee9df443b60b5e7bc4",
+  "rows": 108,
+  "groups": 70,
+  "masked": 214,
+  "validation": "leave out every copy of an action set, mask one member",
+  "popularity": {
+    "first": 31,
+    "top3": 123,
+    "mrr": 0.3807
+  },
+  "conditional": {
+    "first": 69,
+    "top3": 125,
+    "mrr": 0.5008
+  }
+}
