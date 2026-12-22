@@ -1,38 +1,22 @@
 import {useState} from 'react'
-import {Check,ChevronDown,Columns2,Smartphone,Monitor,MonitorSmartphone} from 'lucide-react'
-import type {Project,Screen,Commit,Surface} from '../types'
+import {Check,ChevronDown,Columns2,Smartphone} from 'lucide-react'
+import type {Project,Screen,Commit} from '../types'
 import {Dialog} from '../Home'
 import Dual from './Dual'
 import {both,platforms,withTargets,type OS} from './model'
 import './intake.css'
 
-const surfaces=[
- {id:'app',label:'앱',icon:Smartphone},
- {id:'web',label:'웹사이트',icon:Monitor},
- {id:'both',label:'앱 + 웹',icon:MonitorSmartphone},
-] as const
-
-export function ProjectTargets({surface,setSurface,targets,setTargets}:{
- surface:Surface;setSurface:(v:Surface)=>void;targets:OS[];setTargets:(v:OS[])=>void
-}){
- return <div className="ip-project-targets">
-  <div className="ip-surfaces" role="group" aria-label="제작 대상">
-   {surfaces.map(({id,label,icon:Icon})=>
-    <button type="button" key={id} data-surface={id} aria-pressed={surface===id} onClick={()=>setSurface(id)}>
-     <Icon size={16}/>{label}
-    </button>
-   )}
-  </div>
-  {surface==='web'
-   ? <span className="ip-web-widths">PC · 태블릿 · 휴대폰</span>
-   : <label className="ip-phone-choice">
+export function ProjectTargets({targets,setTargets}:{targets:OS[];setTargets:(v:OS[])=>void}){
+ return <div className="ip-project-targets ip-mobile-only" role="group" aria-label="제작 대상">
+  <span><Smartphone size={16} aria-hidden="true"/>모바일 앱</span>
+  <label className="ip-phone-choice">
      <select aria-label="사용할 휴대폰" value={targets.length===2?'both':targets[0]}
       onChange={e=>{const os=e.currentTarget.value;setTargets(os==='both'?both:[os as OS])}}>
       <option value="both">아이폰 + 안드로이드</option>
       <option value="iOS">아이폰만</option>
       <option value="Android">안드로이드만</option>
      </select><ChevronDown size={14}/>
-    </label>}
+    </label>
  </div>
 }
 

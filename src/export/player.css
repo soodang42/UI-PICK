@@ -1,0 +1,6 @@
+html,body,#app{margin:0;height:100%;width:100%;overflow:hidden}
+body{background:var(--paper,#f6f6f6)}
+#app{display:grid;place-items:center}
+#app>.ph-frame{width:min(100vw,520px);height:100%;border:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#app>.ph-frame>.ph-stats,#app>.ph-frame>.ph-line{display:none}
+@media(min-width:650px){#app>.ph-frame{box-shadow:0 0 0 1px #101b2c0c,0 20px 90px #17294314}}

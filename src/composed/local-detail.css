@@ -1,0 +1,65 @@
+.ph-frame[data-reference] .ph-scroll>.ph-el:first-child .co-block[data-kind=text] .co-story{
+ padding:8px 1px 4px; border:none; border-radius:0; background:transparent; gap:5px; box-shadow:none;align-items:var(--ref-align,flex-start);
+}
+.ph-frame[data-reference] .ph-scroll>.ph-el:first-child .co-story strong{
+ font-size:var(--ref-heading,23px); line-height:1.22; font-weight:var(--ref-weight,790); letter-spacing:-.055em; text-wrap:balance;
+}
+.ph-frame[data-reference] .ph-scroll>.ph-el:first-child .co-story span{color:var(--co-muted);font-size:13px}
+.ph-frame[data-reference=rail] .ph-scroll>.ph-el:first-child .co-block[data-kind=text] .co-story{border-bottom:1px solid var(--co-ink);padding-bottom:13px;flex-direction:row;align-items:baseline;justify-content:space-between}
+.ph-frame[data-reference=bar] .ph-scroll>.ph-el:first-child .co-block[data-kind=text] .co-story{align-items:center;gap:4px;padding-block:10px}
+.ph-frame[data-reference=bar] .ph-scroll>.ph-el:first-child .co-story strong{font-size:min(var(--ref-heading,20px),26px)}
+.ph-frame[data-reference=tabs] .ph-scroll>.ph-el:first-child .co-block[data-kind=text] .co-story strong{display:flex;align-items:center;gap:9px}
+.ph-frame[data-reference] .co-home-symbol{
+ display:inline-grid;place-items:center;flex:none;background:var(--co-accent);color:var(--co-on);
+ width:1.32em;height:1.32em;border-radius:clamp(5px,var(--co-r),40%);
+}
+.ph-frame[data-reference] .co-home-symbol svg{color:inherit;width:72%;height:72%}
+.ph-frame[data-reference] .co-block[data-kind=button] .co-cta{
+ min-height:var(--ref-cta,46px);border-radius:var(--ref-round,var(--co-r));
+ font-size:max(15px,var(--ref-body,15px));
+}
+.ph-frame[data-reference] .co-block[data-kind=photo] .co-lens[data-example]:not([data-compact]){
+ min-height:var(--ref-media,210px);
+}
+.cg.co-gallery .cg-hit span{display:none}
+.cg.co-gallery .cg-hit:focus-visible{outline:3px solid var(--primary,#375dfd);outline-offset:-4px}
+.ph-frame[data-reference] .co-block .co-tool>small{padding:4px 1px}
+.ph-frame[data-reference] .ph-scroll{scrollbar-width:none}
+
+/* Densely composed app homes use the full control, even in the small
+   comparison phone. Full-size previews keep natural proportions. */
+.ph-frame[data-reference] .co-block[data-standard][data-kind=cards] .co-options:has(>button:nth-child(3):last-child){
+ &>button:first-child{grid-column:1/-1}
+ &>button:has(.co-poster){gap:6px}
+ &>button:first-child .co-poster{aspect-ratio:2.7}
+ &>button:nth-child(n+2) .co-poster{aspect-ratio:1.48}
+ & .co-poster img{object-position:50% 54%}
+}
+.ph-frame[data-reference] .co-block[data-standard][data-kind=choice] .co-options:has(.co-swatch){
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:7px;
+ & button{padding:8px 5px;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:68px;border-radius:12px;font-size:13px}
+ & button .co-choice-check{display:none}
+ & button[aria-pressed=true] .co-swatch{outline:2px solid currentColor;outline-offset:3px}
+ & i.co-swatch{flex-shrink:0;display:block;width:26px;height:26px;border-radius:50%}
+}
+.ph-frame[data-reference] .co-block[data-kind=timer] .co-meeting .mt-timer[data-look=horizon] .mt-face{
+ height:clamp(180px,64cqw,258px);padding-top:6%;gap:5px;
+}
+.ph-frame[data-reference] .co-block[data-kind=timer] .co-meeting .mt-timer[data-look=orbit] .mt-face{
+ height:clamp(180px,68cqw,270px);
+}
+.ph-frame[data-reference] .co-block[data-kind=timer] .co-meeting .mt-timer[data-look=orbit] .mt-face b{font-size:clamp(32px,14cqw,50px)}
+.ph-frame[data-reference] .co-block[data-kind=timer] .co-meeting .mt-timer[data-look=orbit] .mt-face strong{top:21%}
+.ph-frame[data-reference=rail] .co-block[data-kind=stats] .co-options[data-compact-stats]{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+ &>div{padding-block:8px;align-items:start;gap:4px;flex-direction:column}
+ &>div:first-child{grid-column:1/-1;flex-direction:row;align-items:center;border-top:none}
+ &>div:first-child small{font-size:clamp(25px,8.5cqw,36px);letter-spacing:-.065em;font-weight:800;line-height:1.1;color:var(--co-ink)}
+}
+
+
+.ph-frame[data-reference][data-screen=home] .ph-scroll>.ph-el:first-child
+.co-block[data-standard]:not([data-custom]) .co-box>strong:not(:has(.co-completed)){
+ font-size:var(--ref-heading,23px);font-weight:var(--ref-weight,720);line-height:1.24;
+ letter-spacing:-.045em;text-wrap:balance;margin-block:6px;
+}

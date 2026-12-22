@@ -1,0 +1,73 @@
+/* Use the title and order already present in the sheet. Keep real imagery,
+   custom colours and individually edited typography under the user's control. */
+.ph-frame[data-reference] .co-block[data-standard] .co-options[data-collection] {
+ --entry-mark:color-mix(in srgb,var(--co-accent) 42%,var(--co-ink));
+ & button .co-entry-number{
+  font:650 max(12px,.84em)/1.1 var(--co-font);font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+  color:var(--entry-mark);flex-shrink:0;text-align:center;min-width:1.5em;
+ }
+ & button[aria-pressed=true] .co-entry-number{color:inherit}
+ & button small{display:block;font-weight:500;font-size:12px;line-height:1.45}
+ & button span{line-height:1.35;overflow-wrap:anywhere}
+}
+.ph-frame[data-reference] .co-block[data-standard]:not([data-custom]) .co-options[data-collection]:not([data-collection=index]){
+ display:flex;flex-flow:column;gap:7px;
+ & button{
+  min-height:var(--ref-entry);box-shadow:none;font-size:var(--ref-body);font-weight:620;display:flex;flex-flow:row nowrap;align-items:center;
+  justify-content:space-between;gap:12px;min-width:0;padding:11px;border-radius:min(var(--co-r),20px)
+ }
+ & button:first-child{
+  font-weight:var(--ref-weight);font-size:var(--ref-emphasis);letter-spacing:-.04em;
+  min-height:var(--ref-leading);
+ }
+ & button .co-entry-number{width:var(--ref-index)}
+ & button>svg{position:static}
+ & button span{flex:1}
+ & button:first-child>svg{height:21px;width:21px}
+ &[data-collection=feature] button:first-child{
+  align-items:flex-end;position:relative;background:var(--co-accent);color:var(--co-on);
+  padding:41px 17px 15px;box-shadow:none;border:0;
+ }
+ &[data-collection=feature] button:first-child .co-entry-number{
+  position:absolute;left:17px;top:13px;text-align:left;font-size:13px;color:inherit;
+  border-top:2px solid currentColor;padding-top:4px;
+ }
+ &[data-collection=feature] button:first-child small{color:inherit}
+ &[data-collection=feature] button:first-child>svg{position:absolute;right:15px;top:14px}
+ &[data-collection=feature] button:first-child[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--co-ink)}
+ &[data-collection=spine]{
+  gap:0;overflow:hidden;border:1px solid var(--co-line);border-radius:min(22px,var(--co-r));background:var(--co-card)
+ }
+ &[data-collection=spine] button{
+  position:relative;border-radius:0;background:transparent;border:0;border-bottom:1px solid var(--co-line);
+  padding:14px 12px 14px 17px;
+ }
+ &[data-collection=spine] .co-entry-number{font-size:12px;text-align:left;padding-block:4px;border-right:1px solid var(--co-line)}
+ &[data-collection=spine] button:first-child{box-shadow:inset 4px 0 var(--co-accent)}
+ &[data-collection=spine] button:last-child{border-bottom:0}
+ &[data-collection=folio] button{
+  border-radius:0;background:transparent;border:0;border-bottom:1px solid var(--co-line);padding-inline:3px
+ }
+ &[data-collection=folio] button:first-child{border-block:1px solid var(--co-ink)}
+ &[data-collection=folio] button:first-child .co-entry-number{
+  font-size:1.08em;font-weight:500;letter-spacing:-.045em;color:var(--co-muted)
+ }
+ & button[aria-pressed=true]:not(:first-child),&:not([data-collection=feature]) button[aria-pressed=true]{
+  background:var(--p-soft);color:var(--co-ink)
+ }
+}
+.ph-frame[data-reference] .co-block[data-standard] .co-input[data-notebook]{
+ padding:15px;display:grid;grid-template-columns:1fr;justify-items:end;
+ gap:9px;border:1px solid var(--co-line);border-radius:var(--row-radius,var(--co-r));
+ background:var(--row-bg,var(--co-card));
+ & textarea{
+  width:100%;margin:0;padding:0;font:inherit;letter-spacing:inherit;resize:none;
+  font-size:var(--row-size,max(16px,var(--ref-body)));line-height:1.85;scrollbar-width:thin;
+  background:repeating-linear-gradient(transparent 0 calc(1.85em - 1px),var(--co-line) calc(1.85em - 1px) 1.85em);
+  color:inherit;border:0;border-radius:0;
+ }
+ & textarea::placeholder{color:var(--co-muted);opacity:1}
+ & button{width:auto;font:inherit;font-size:13px;font-weight:660;min-width:78px;min-height:37px;gap:3px}
+ & button:disabled{opacity:1;background:var(--p-soft);color:var(--co-ink)}
+}
+.ph-frame[data-reference] .co-box .co-mine{white-space:pre-wrap;overflow-wrap:anywhere}

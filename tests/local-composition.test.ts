@@ -6,18 +6,24 @@ import {validDesign,type Variant} from '../src/composed/schema'
 const kinds=(v:Variant)=>v.pages.flatMap(p=>p.blocks.map(b=>b.kind))
 const layouts=(variants:Variant[])=>new Set(variants.map(v=>v.pages.map(p=>p.blocks.map(b=>b.kind).join(',')).join('/')))
 const brief='친구랑 캠을 키고 공부하는 열품타 같은 웹을 만들고 싶어'
-test('co-study leads with a real camera block and a timer for every target and layout',()=>{
+test('co-study offers distinct starting actions, preserving real camera, timer and participant controls',()=>{
  for(const surface of ['app','web','both'] as const){
   const design=localComposition(brief,surface)
   assert.ok(validDesign(design))
   assert.equal(new Set(design.variants.map(v=>v.nav)).size,3)
   assert.equal(layouts(design.variants).size,3)
   assert.equal(new Set(design.variants.map(v=>v.title)).size,3)
+  const homes=design.variants.map(v=>v.pages[0].blocks)
+  assert.ok(homes[0].some(b=>b.kind==='camera'))
+  assert.ok(homes.some(h=>!h.some(b=>b.kind==='camera')))
+  assert.equal(new Set(homes.map(h=>h.find(b=>b.kind!=='text')?.kind)).size,3)
   for(const v of design.variants){
-   const camera=v.pages[0].blocks.find(b=>b.kind==='camera')
-   assert.ok(camera&&camera.items.length>0)
-   assert.ok(v.pages[0].blocks.some(b=>b.kind==='timer'))
    const blocks=v.pages.flatMap(p=>p.blocks)
+   const camera=blocks.find(b=>b.kind==='camera')
+   assert.ok(camera&&camera.items.length>0)
+   assert.ok(blocks.some(b=>b.kind==='timer'))
+   assert.equal(new Set(v.pages.map(page=>page.name)).size,v.pages.length)
+   for(const link of blocks.filter(b=>b.kind==='button'))assert.ok(v.pages.some(page=>page.name===link.items[0]))
    assert.deepEqual(blocks.find(b=>b.kind==='people')?.items,camera.items)
    assert.ok(blocks.find(b=>b.kind==='invite')?.items.every(person=>!camera.items.includes(person)))
   }
@@ -43,7 +49,7 @@ test('negated controls stay absent even when standard for the topic',()=>{
  }
  for(const v of localComposition('혼자 캠을 켜고 공부. 타이머랑 채팅은 빼고 메모만').variants){
   assert.ok(!kinds(v).some(k=>['timer','chat','people','invite'].includes(k)))
-  assert.deepEqual(v.pages[0].blocks.find(b=>b.kind==='camera')?.items,['나'])
+  assert.deepEqual(v.pages.flatMap(p=>p.blocks).find(b=>b.kind==='camera')?.items,['나'])
   assert.ok(kinds(v).includes('field'))
  }
 })
@@ -57,8 +63,8 @@ test('honors a chosen name, duration, participant count and style across variant
   assert.equal(v.round,2)
   assert.equal(v.font,'mono')
   assert.equal(v.ink,'#f8f9fe')
-  assert.equal(v.pages[0].blocks.find(b=>b.kind==='timer')?.items[0],'45')
-  assert.equal(v.pages[0].blocks.find(b=>b.kind==='camera')?.items.length,1)
+  assert.equal(v.pages.flatMap(p=>p.blocks).find(b=>b.kind==='timer')?.items[0],'45')
+  assert.equal(v.pages.flatMap(p=>p.blocks).find(b=>b.kind==='camera')?.items.length,1)
  }
 })
 

@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from server.app import create_app
 from server.benchmark import DATA
-from server.budget import Budget
+from server.budget import Budget, TERRA
 from server.contracts import CATALOG, NOTES, Request, Invalid, validate_answer
 from server.keys import OPENAI, GEMINI
 from server.service import Service, payload
@@ -28,7 +28,7 @@ def answer(req, **changes):
 
 
 def success(model, text):
-    if model == OPENAI:
+    if model in (OPENAI, TERRA):
         return httpx.Response(200, json={"usage": {"input_tokens": 123, "output_tokens": 45},
             "output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}],
             "status": "completed"})
@@ -154,7 +154,6 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.budget.report()["total"]["uncertain"], 2)
 
     def test_local_http_and_measurement(self):
-        self.service.model = lambda: OPENAI
         with TestClient(create_app(self.service), base_url="http://localhost") as browser:
             token = browser.get("/api/status").json()["token"]
             h = {"X-UI-Pick": token}
@@ -169,7 +168,9 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(error.status_code, 422)
             self.assertNotIn("private", error.text)
             self.assertFalse(self.calls)
-            self.assertEqual(post(h).json()["source"], "ai")
+            result = post(h).json()
+            self.assertEqual((result["source"], result["model"], result["cost_krw"]), ("ai", TERRA, .522))
+            self.assertEqual(json.loads(self.calls[-1].content)["model"], TERRA)
             self.assertEqual(browser.post("/api/session/finish", headers=h, json={
                 "project_id":self.q.project_id, "completed":True}).status_code, 200)
             report = browser.get("/api/report", headers=h).json()

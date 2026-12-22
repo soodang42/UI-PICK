@@ -9,8 +9,7 @@ from typing import NamedTuple
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from .budget import BudgetExceeded, PLATE_MODEL, UNIT, _price
-from .keys import OPENAI
+from .budget import BudgetExceeded, PLATE_MODEL, TERRA, UNIT, _price
 
 
 # Run as one transaction under the deployment's bootstrap flag. No UPSERT,
@@ -144,7 +143,7 @@ class TeamBudget:
                 free=False, media="text", retry=False):
         # All attempts, including retries, have to reserve independently. Never
         # persist the task, client, prompt, project, or other request attributes.
-        text = model == OPENAI and media == "text"
+        text = media == "text" and model == TERRA and not (task == "direct" and retry)
         image = model == PLATE_MODEL and media == "image" and task == "plates" and not retry
         if self._limit and free is False and (text or image):
             try:

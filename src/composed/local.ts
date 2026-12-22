@@ -1,8 +1,14 @@
+import {readings} from './reading'
+import {harmonize,type Palette,type Style} from '../../training/mobile_palette'
+import {arrangeAction,supportingBlock,leadWithContent} from './measureLayout'
+import {topicCopy} from './topicCopy'
+import {nouns} from './briefNouns'
+import {directions,ornaments,type Direction} from './directions'
 import {briefName} from '../intake/model'
 import {predictActions} from '../learned/actions'
 import {lookupCatalog} from '../learned/catalog'
 import type {Surface} from '../types'
-import type {Block,Design,Kind,Page,Variant} from './schema'
+import type {Block,Design,Kind,Page,Variant,Look,Dock} from './schema'
 
 // Offline composition uses the brief, explicit exclusions and the on-device
 // action model. It emits the same data as the network path, never JSX or code.
@@ -47,24 +53,24 @@ export function prefersComposition(input:string){
 }
 
 const cues:Partial<Record<Kind,RegExp>>={
- timer:/타이머|스톱워치|카운트다운|뽀모도로|포모도로|시간(?:을)?\s*(?:측정|재기|재고|잴)|분\s*(?:단위|집중|동안|씩)|timer|pomodoro|countdown/i,
+ timer:/시간을?\s*재[고는기]|타이머|스톱워치|카운트다운|뽀모도로|포모도로|시간(?:을)?\s*(?:측정|재기|재고|잴)|분\s*(?:단위|집중|동안|씩)|timer|pomodoro|countdown/i,
  invite:/초대|공유|링크\s*보내|invite|share/i,
  people:/참여자|참가자|참여\s*현황|출석|멤버|참석자|접속\s*상태|participants/i,
  chat:/채팅|대화|메시지|문의|댓글|메신저|쪽지|토론|chat|message/i,
  checklist:/할\s*일|체크(?:리스트)?|점검|과목|숙제|준비물|완료|미션|퀘스트|목표|투두|checklist|to-?do|tasks?/i,
- field:/기록|일지|남기|글쓰기|일기|메모|노트|등록|입력|작성|적어|journal|write|notes?|log\b/i,
- chart:/통계|추이|그래프|차트|분석|변화|추세|추적|히스토리|statistics|trends?|chart/i,
- stats:/순위|랭킹|리더보드|요약|누적|합계|현황|정산|총액|순공|ranking|leaderboard/i,
+ field:/기록|일지|남기|글쓰기|일기|메모|노트|등록|입력|작성|적어|저널|등록|체험기|관찰일지|적고|적는|남겨|journal|write|notes?|log\b/i,
+ chart:/추이|그래프|차트|분석|변화|추세|추적|히스토리|statistics|trends?|chart/i,
+ stats:/통계|순위|랭킹|리더보드|요약|누적|합계|현황|정산|총액|순공|ranking|leaderboard/i,
  counter:/수량|세기|개수|얼마나|몇\s*개|카운터|재고|횟수|카운트(?!다운)|counter/i,
  calendar:/캘린더|달력|플래너|일정|예약|날짜|시간표|스케줄|calendar|date|schedule|booking/i,
  map:/지도(?!록)|근처|주변|위치|핀\s*찍|위도|경도|경로|길찾기|동선|좌표|\b(?:map|nearby|gps|route)\b/i,
- search:/검색|탐색|조회|찾(?:아|고|는|기|을)|필터|search|find|filter/i,
+ search:/검색|탐색|조회|찾(?:아|고|는|기|을)|찾아보|필터|search|find|filter/i,
  cards:/추천|갤러리|비교|카드|나란히|장바구니|주문|구매|상품|products?|compare/i,
  list:/목록|저장|찜|즐겨찾기|이력|내역|최근|피드|보관|리스트|list|favorites?/i,
  audio:/음악|소리|음원|재생|오디오|백색\s*소음|듣(?:기|고|는)|music|audio|sounds?/i,
  photo:/사진|이미지|찍어|촬영|첨부|스캔|업로드|photo|upload/i,
  vote:/투표|설문|다수결|의견\s*모으|vote|poll/i,
- choice:/선택|필터|설정|옵션|평가|별점|review|select|choose/i,
+ choice:/선택|분류|필터|설정|옵션|평가|별점|review|select|choose/i,
  progress:/진척|진행|달성|경험치|레벨|성장|진도|진행률|progress|level/i
 }
 const learned:Record<string,Kind>={
@@ -80,49 +86,66 @@ function vocabulary(text:string,focus:boolean,video:boolean,shared:boolean,refer
  if(focus)return {name:video?'옆자리':shared?'같은시간':'한칸집중',subject:'공부',examples:['경제학 3장 복습','영어 단어 30개','기출문제 한 세트'],support:['timer','checklist','chart'],accent:'#5365d9'}
  if(/배달|배민|요기요|음식\s*주문|delivery/i.test(text))return {name:'한끼도착',subject:'배달',examples:['들기름 막국수','바삭한 치킨 덮밥','두부 샐러드'],support:['search','cards','choice','map','list'],accent:'#008576'}
  if(/미션|퀘스트|레벨업|게이미피|게임처럼|quest/i.test(text))return {name:'레벨로그',subject:'미션',examples:['아침 산책 +20 XP','책 한 장 읽기 +10 XP','한 줄 회고 +15 XP'],support:['checklist','progress','field','stats'],accent:'#7945d2'}
+ if(/바다\s*유리|씨글라스|시글라스|해변.*조각|sea\s*glass/i.test(text))return {name:'물빛',subject:'바다 유리',examples:['파도에 닳은 비취','코발트 블루','햇살을 담은 호박색'],support:['photo','list','field','choice'],accent:'#11675b'}
+ if(/공방|공예|도예|도자기/.test(text)&&/예약|체험|수업|클래스/.test(text))return {name:'손끝',subject:'공방',examples:['연남 도예실','다정한 도자기 공방','서촌 유약 연구소'],support:['cards','search','calendar','list'],accent:'#a13f2b'}
+ if(/도자|유약|소성|가마/.test(text))return {name:'가마 일지',subject:'소성',examples:['청자유 시편','청록 사발','초벌 그릇'],support:['photo','field','list','chart'],accent:'#765539'}
  if(/식물|화분|반려목|가드닝|물\s*주기|plant/i.test(text))return {name:'잎사이',subject:'식물',examples:['몬스테라','페페로미아','아레카야자'],support:['photo','field','calendar','list'],accent:'#307554'}
  if(/포토\s*카드|포카/.test(text))return {name:'포켓폴더',subject:'포토카드',examples:['봄날 콘서트 한정판','첫 앨범 A 버전','미공개 셀카'],support:['cards','search','photo','chat'],accent:'#be4473'}
+ if(/요가|필라테스|아사나|yoga|pilates/i.test(text))return {name:'고른 숨',subject:/필라테스|pilates/i.test(text)?'필라테스':'요가',examples:['복식 호흡','한 다리 균형','앉아 앞으로 굽히기'],support:['timer','checklist','list'],accent:'#644774'}
  if(/운동|홈트|스트레칭|요가|피트니스|헬스|workout|yoga/i.test(text))return {name:'모션랩',subject:'운동',examples:['전신 스트레칭','스쿼트 15회','호흡 정리'],support:['timer','checklist','counter','chart'],accent:'#ce4e27'}
  if(/악기|피아노|기타\s*연습|합주|보컬|음악|연주|music/i.test(text))return {name:'온음',subject:'음악',examples:['느린 왈츠','비 오는 밤','오후의 재즈'],support:['audio','list','field'],accent:'#8548b5'}
- if(/독서|책\s*읽|도서|서평|북클럽/.test(text))return {name:'갈피',subject:'독서',examples:['단편소설 모임','이번 달 에세이','과학 분야 신간'],support:['field','progress','list'],accent:'#98512e'}
+ if(/독서|책\s*읽|도서(?!관)|서평|북클럽/.test(text))return {name:'갈피',subject:'독서',examples:['단편소설 모임','이번 달 에세이','과학 분야 신간'],support:['field','progress','list'],accent:'#98512e'}
+ if(/면접|인터뷰|interview/i.test(text))return {name:'첫마디',subject:'면접',examples:['1분 자기소개','지원한 이유','기억에 남는 협업'],support:['cards','timer','field'],accent:'#264c84'}
  if(/회의|화상\s*미팅|면접|상담|회의실|meeting/i.test(text))return {name:'모인',subject:'회의',examples:['안건 정리','진행 상황 공유','다음 일정 결정'],support:['people','field','checklist','calendar'],accent:'#285cd6'}
- const subject=extractSubject(text,reference)|| (video?'라이브':'오늘')
- return {name:subject==='라이브'?'온에어':subject==='오늘'?'오늘의 조각':subject+' 노트',subject,
-  examples:[subject+' 첫 기록',subject+' 두 번째 기록',subject+' 새 아이디어'],support:['field','list','calendar'],accent:'#4262ae'}
-}
-function extractSubject(text:string,reference?:string){
- const words=text.replace(reference||'','').replace(/(?:앱|웹사이트|사이트|웹|서비스|프로젝트)\s*(?:이름|명)[^\n.,]*/g,'')
-   .replace(/(?:[가-힣]+\s*)?(?:같은|처럼|비슷한)\s+/g,' ').match(/[가-힣A-Za-z0-9]+/g)||[]
- const candidates:string[]=[]
- for(const raw of words){
-  const noun=raw.replace(/(?:이랑|하고|에서|으로|마다|의|은|는|을|를|과|와|로|에|도|랑)$/,'')
-  if(noun.length<2||noun.length>12||/^\d|^(?:저는|나는|내가|우리|나만|나의|나와|친구|같이|함께|혼자|사람|여러|매일|매주|원하|하고|싶|예쁘|감성|파스텔|차분|따뜻|다크|미니멀|깔끔|귀여|세련|모던|보라|분홍|파란|어두|밝은|디자인|스타일|만들|새로운|어플|사이트|모바일|서비스|안드로이드|아이폰|웹|화면|기능|실시간|카메라|켜고|키고|the$|with$|like$|for$|app$|web|build$|make$)/i.test(raw))continue
-  if(Object.values(cues).some(re=>re.test(noun))){if(candidates.length)break;continue}
-  candidates.push(noun)
-  if(candidates.length===2||/(?:을|를|에서|마다)$/.test(raw))break
+ const names=nouns(text,reference).filter(noun=>!Object.values(cues).some(re=>re.test(noun)))
+ const subject=names[0]||(video?'라이브':'오늘')
+ const copy=topicCopy(text,subject)
+ if(copy?.subject==='생육'){
+  const crop=/벌통|양봉|과수원|과실나무|농작물|농장|시비|파종/.exec(text)?.[0]
+  if(crop)copy.subject=crop
  }
- return candidates.join(' ').slice(0,12).trim()
+ if(copy?.subject==='전시')copy.subject=/미술관|박물관|전시실|전시장|전시회/.exec(text)?.[0]||copy.subject
+ if(copy?.subject==='글감')copy.subject=/구절|필사|시집|낱말|문장/.exec(text)?.[0]||copy.subject
+ if(copy)return copy
+ const collection=subject==='오늘'?'오늘의 기록':subject+' 기록'
+ const entries=unique(names.slice(1,5).filter(n=>n!==subject&&!/(?:기에|중인|하고|하는|했을|해줘|으로|번째)$/.test(n)).map(n=>n))
+ const initial=entries.length>=2?entries.slice(0,3):[entries[0]||collection,'최근 항목','즐겨찾기']
+ const measure=readings(subject,text)
+ return {name:subject==='라이브'?'온에어':subject==='오늘'?'오늘의 조각':subject+(!/(?:기록|일지|메모|노트|수첩)$/.test(subject)&&/노트|메모|일지|기록/.test(text)?' 노트':''),subject,
+  examples:initial,support:measure?['field','chart','stats','list']:['field','list','calendar'],accent:'#4262ae'}
 }
 
-function style(text:string,topic:Topic,i:number):Pick<Variant,'accent'|'bg'|'ink'|'font'|'round'>{
+function pickTones({surface,muted,line,onAccent}:Palette){
+ return {surface,muted,line,onAccent}
+}
+function style(text:string,topic:Topic,i:number,ref:Direction):Pick<Variant,'accent'|'bg'|'ink'|'font'|'round'|'tones'>{
  const night=/(다크|어두|검은|검정|블랙|밤|야간|네온|dark|black|night)/i.test(text)
  const warm=/따뜻|감성|종이|아날로그|포근|크림|빈티지|책방|vintage|cozy|warm/i.test(text)
  const soft=/아기자기|귀여|파스텔|말랑|둥[글근]|아늑|부드러|cute|pastel|soft/i.test(text)
  const sharp=/각진|직각|모서리\s*없|네모|사각|sharp/i.test(text)
  const tech=/테크|터미널|개발자|기계|사이버|네온|미래|고정폭|mono|tech|cyber/i.test(text)
  const plain=/미니멀|최소한|모노톤|심플|깔끔|간결|minimal|simple/i.test(text)
- const dark=night||i===2&&!warm&&!soft&&!plain&&!/밝|라이트|화이트|하얀|흰색|light/i.test(text)
+ const light=/밝|라이트|화이트|하얀|흰색|백자색|light/i.test(text)
+ const dark=night||ref.style==='d'&&!warm&&!soft&&!plain&&!light
  const choices:[RegExp,string,string][]=[
   [/민트|청록|mint|teal/i,'#087e77','#5aeacb'],[/보라|라벤더|퍼플|바이올렛|purple|lavender/i,'#7e58ce','#c7a6ff'],
   [/분홍|핑크|로즈|pink/i,'#c3427b','#ffa3c5'],[/오렌지|주황|살구|orange/i,'#c64d14','#ffb281'],
   [/빨강|빨간|레드|red\b/i,'#c43542','#ff868c'],[/파랑|파란|블루|푸른|하늘색|blue/i,'#285fca','#8ab5ff'],
   [/초록|녹색|연두|그린|green/i,'#217e45','#77e3a9'],[/노랑|노란|옐로|yellow/i,'#986400','#fada70']
  ]
- const accent=text.match(/#[a-f0-9]{6}(?![a-f0-9])/i)?.[0]||choices.find(([re])=>re.test(text))?.[dark?2:1]||
-  (warm?'#a6542c':soft?'#9260be':tech?'#14ad96':plain?(dark?'#acd3ed':'#26415a'):topic.accent)
- const bg=dark?['#121627','#15171c','#10151e'][i]:warm?['#fcf8ee','#f7f1e5','#fffaf4'][i]:soft?['#faf6ff','#fff4f8','#f0f7ff'][i]:['#f4f6fb','#fafaf9','#f0f4f5'][i]
- const font:Variant['font']=/고딕|sans/i.test(text)?'sans':tech?'mono':warm||/명조|세리프|serif/i.test(text)?'serif':'sans'
- return {accent,bg,ink:dark?'#f8f9fe':warm?'#37271f':'#19233a',round:sharp?2:soft?[24,32,20][i]:plain?[6,10,4][i]:[18,12,22][i],font}
+ const chosen=text.match(/#[a-f0-9]{6}(?![a-f0-9])/i)?.[0]||choices.find(([re])=>re.test(text))?.[dark?2:1]
+ const accent=chosen||(warm?['#a6542c','#84513a','#a73d2e'][i]:soft?['#7553ac','#b44a71','#345ab4'][i]:
+  tech?'#148674':plain?(dark?'#acd3ed':'#26415a'):night&&ref.style!=='d'?'#bfd3ff':ref.accent)
+ const font:Variant['font']=/고딕|sans/i.test(text)?'sans':tech?'mono':/명조|세리프|serif/i.test(text)?'serif':'sans'
+ const mood:Style=soft?'s':warm?'e':plain?'c':tech?'b':ref.style as Style
+ const companion=harmonize(accent,dark,mood)
+ const guided=!chosen&&!night&&!warm&&!soft&&!plain&&!tech&&!light
+ // Leave the art director's original paper and ink together. Harmonize new
+ // combinations only. Respect explicit dark-mode and custom type settings.
+ const bg=guided?ref.bg:companion.bg
+ const ink=guided?ref.ink:night?'#f8f9fe':companion.ink
+ const tones=guided?undefined:pickTones(companion)
+ return {accent,bg,ink,tones,round:sharp?2:soft?Math.max(18,ref.round):plain?Math.min(10,ref.round):Math.min(30,ref.round),font}
 }
 
 function parse(input:string){
@@ -141,7 +164,8 @@ function parse(input:string){
  const essentials:Kind[]=[]
  if(video)essentials.push('camera')
  if(focus)essentials.push('timer')
- const inferred=(known?.actions||predictActions(text)).map(k=>learned[k]).filter(Boolean)
+ const inferred=(known?.actions||predictActions(text)).map(k=>learned[k]).filter(k=>
+  k&&(k!=='vote'||direct.includes(k))&&(!['chat','invite'].includes(k)||shared||direct.includes(k)))
  const extras:Kind[]=shared?['people','invite']:[]
  // Learned hints can fill a gap, but never erase an explicit action or
  // reintroduce a forbidden one. Prefer the brief when it is already specific.
@@ -158,37 +182,45 @@ function parse(input:string){
  const headcount=text.match(/([2-6])\s*(?:명|인용)/)?.[1]
  const guests=shared?['다은','우진','지윤','려원','승재'].slice(0,headcount?+headcount-1:/둘이|단둘|1\s*[:대]\s*1/.test(text)?1:3):['나']
  const name=(briefName(text)||topic.name).slice(0,24).trim()
- return {name,text,video,focus,shared,topic,kinds,minutes,guests}
+ return {name,text,video,focus,shared,topic,kinds,minutes,guests,direct}
 }
 type Intent=ReturnType<typeof parse>
 
 function content({topic,focus,shared,guests,text,minutes,video}:Intent){
  const {subject:s,examples}=topic
  const quest=s==='미션',delivery=s==='배달'
- const meeting=focus?'집중':s==='운동'?'운동':s==='회의'?'회의':'세션'
- const option=delivery?['배달','포장']:focus?['국어','영어','수학']:quest?['매일','평일','주말']:['오늘','이번 주','한 달']
+ const meeting=focus?'집중':/^(운동|요가|면접|필라테스)$/.test(s)?s:s==='회의'?'회의':'세션'
+ const option=s==='바다 유리'?['비취','코발트','호박색']:s==='공방'?['도예','유리','목공']:delivery?['배달','포장']:focus?['국어','영어','수학']:quest?['매일','평일','주말']:['오늘','이번 주','한 달']
+ const measured=!focus&&!quest?readings(s,text):undefined
+ const log=topic.name==='여린 문장'
+ const places=/실내|전시실|전시장|전시관|미술관|학교|박물관|강의실|도서관|공연장|매장|건물|회의실/.test(text)
+ const locations=delivery?['가게 · 연남동','도착지 · 연희동']:s==='바다 유리'?['협재 해변','금능 해변','곽지 해변']:
+  places?['1층 안내 데스크','중앙 홀','2층 휴게실']:/등산|산책|운동|자전거|코스|달리기/.test(text)?
+  ['시작 지점','강변 쉼터','코스 입구']:[s+' 지점 1',s+' 지점 2',s+' 지점 3']
  const labels:Record<Kind,[string,string[]?]>={
   camera:[focus?shared?'함께 공부하는 방':'내 책상':shared?s+' 라이브':'내 카메라',guests],
   timer:[meeting+' 타이머',unique([minutes,'25','50','5']).slice(0,3)],
   people:[focus?'함께 공부 중':'참여자',guests],
   invite:[focus?'친구 초대':s+' 초대',['지원','윤호','유리']],
-  checklist:[focus?'오늘의 공부':quest?'도전할 미션':s+' 할 일',examples],
-  chart:[focus?'일주일 공부 시간':s+' 변화',focus?['월|40분','화|80분','수|65분','목|95분','금|70분','토|60분']:['월|42%','화|53%','수|61%','목|72%','금|90%','토|82%']],
-  stats:[/순위|랭킹|리더보드/.test(text)?s+' 순위':s+' 요약',
+  checklist:[focus?'오늘의 공부':quest?'도전할 미션':s==='식물'?'오늘 물 줄 화분':s==='소성'?'건조 상태':s+' 할 일',
+    s==='소성'?['표면 습기 확인','굽과 모서리 확인','시편 번호 붙이기']:examples],
+  chart:measured?[measured.label,measured.items]:[focus?'이번 주 공부 시간':s==='바다 유리'?'이번 주 수집량':s+' 변화',
+   focus?['월|40분','화|80분','수|65분','목|95분','금|70분','토|60분']:['월|2건','화|5건','수|4건','목|8건','금|7건','토|11건']],
+  stats:measured&&!/순위|랭킹|리더보드/.test(text)?[measured.label.replace(/ 변화$/,'')+' 요약',measured.summary]:[/순위|랭킹|리더보드/.test(text)?s+' 순위':s+(/통계/.test(text)?' 통계':' 요약'),
    /순위|랭킹|리더보드/.test(text)?['1위|다은','2위|나','3위|우진']:quest?['레벨|4','경험치|320 XP','연속|5일']:focus?['오늘|92분','이번 주|8시간','연속|5일']:['오늘|3건','이번 주|8건','전체|32건']],
-  photo:[s+' 사진',[]],
-  field:[focus?'공부 메모':quest?'새 미션':s+' 기록',[focus?'오늘 복습할 부분은?':quest?'달성하고 싶은 미션은?':s+' 내용을 적어 주세요']],
-  progress:[quest?'다음 레벨까지':s+' 달성률',['65%']],
+  photo:[s==='바다 유리'?'발견한 조각':s==='식물'?'오늘의 잎':s==='소성'?'시편 사진':s+' 사진',[]],
+  field:[focus?'공부 메모':log?'한 줄 쓰기':quest?'새 미션':s==='소성'&&/유약|배합/.test(text)?'유약 배합 메모':s+(/메모/.test(text)?' 메모':' 기록'),[focus?'오늘 복습할 부분은?':quest?'달성하고 싶은 미션은?':log?'떠오른 문장을 적어 보세요':measured?measured.label.replace(/ 변화$/,'')+'와 관찰한 내용을 적어 보세요':'어떤 내용을 남길까요?']],
+  progress:[quest?'다음 레벨까지':s==='식물'?'이달의 돌봄 목표':s+' 달성률',['65%']],
   vote:[s+' 투표',examples],
-  calendar:[focus?'공부 일정':/예약/.test(text)?s+' 예약':s+' 달력'],
+  calendar:[focus?'공부 일정':/예약/.test(text)?s+' 예약':s==='식물'?'물 주기':s+' 일정'],
   chat:[focus?'공부방 대화':s+' 대화',focus?['다은|오늘도 같이 힘내자!','우진|이번 시간은 영어 복습할게.']:['다은|오늘 같이 해요!','우진|저도 준비됐어요.']],
   audio:[focus?'집중을 돕는 소리':s+' 듣기',focus?['숲에 내리는 비','조용한 도서관']:examples],
-  map:[delivery?'배달 위치':s+' 지도',delivery?['가게 · 연남동','도착지 · 연희동']:['북쪽 산책로','중앙 광장','공원 입구']],
-  list:[delivery?'지난 주문':s+' 모아보기',examples],
+  map:[delivery?'배달 위치':s+(places?' 실내 지도':' 지도'),locations],
+  list:[delivery?'지난 주문':log?'문장 서랍':s+' 모아보기',examples],
   cards:[delivery?'지금 주문하기':s+' 둘러보기',delivery?examples.map((item,i)=>item+'|'+['10,000원','9,500원','8,500원'][i]):examples],
   counter:[/횟수|운동/.test(text)?s+' 횟수':s+' 수량',['1']],
   search:[delivery?'가게와 메뉴 검색':s+' 검색',examples],
-  choice:[delivery?'수령 방법':focus?'공부 과목':quest?'반복 주기':'기간 선택',option],
+  choice:[s==='바다 유리'?'색으로 분류':s==='공방'?'수업 종류':delivery?'수령 방법':focus?'공부 과목':quest?'반복 주기':'기간 선택',option],
   hero:[focus?'집중할 시간':video?'함께하는 시간':s+' 시작하기',[examples[0]]],
   text:[s+' 안내',[examples[0]]],
   button:['완료'],scene:[s],layout:[s],illustration:['그림',['#4087ED|none|0|M 40 100 Q 90 0 160 100 Z']]
@@ -204,10 +236,28 @@ function content({topic,focus,shared,guests,text,minutes,video}:Intent){
 const social:Kind[]=['chat','people','invite','vote']
 const history:Kind[]=['chart','list','stats','progress']
 const compose:Kind[]=['field','photo','counter','audio','checklist','choice']
+function nextStep(target:Page,intent:Intent,preferred?:Kind){
+ const {focus,text,topic}=intent
+ const has=(kind:Kind)=>target.blocks.some(b=>b.kind===kind)
+ const steps:Partial<Record<Kind,string>>={
+  camera:focus?'공부방 입장하기':'카메라 열기',timer:focus?'집중 시작하기':'타이머 열기',
+  photo:topic.subject==='바다 유리'?'발견한 조각 남기기':'사진으로 기록하기',invite:'친구 초대하기',
+  field:topic.subject==='미션'?'새 미션 만들기':topic.name==='여린 문장'?'한 줄 남기기':'기록 남기기',checklist:'할 일 확인하기',
+  calendar:/예약/.test(text)?'예약 날짜 고르기':'일정 확인하기',list:topic.subject==='배달'?'주문 내역 보기':'보관함 열기',
+  map:'지도로 보기',search:'검색하기',cards:'더 둘러보기',vote:'투표하기',counter:'수량 조절하기',
+  people:'참여자 보기',audio:'소리 듣기',chat:'대화 시작하기',choice:'옵션 선택하기',chart:'그래프 보기',
+  stats:'통계 보기',progress:'진행 상황 보기'
+ }
+ if(preferred&&has(preferred)&&steps[preferred])return steps[preferred]!
+ for(const kind of ['camera',...intent.direct,'timer','calendar','photo','invite',...target.blocks.map(b=>b.kind)] as Kind[]){
+  if(has(kind)&&steps[kind])return steps[kind]!
+ }
+ return target.name
+}
 const browse:Kind[]=['map','search','cards','calendar']
 function groupPages(rest:Kind[],intent:Intent,i:number){
  const groups=[social,history,compose,browse]
- const titles=['함께하기',intent.focus?'공부 기록':intent.topic.subject+' 기록','추가하기','둘러보기']
+ const titles=['함께하기',intent.focus?'공부 기록':'보관함','새 기록','둘러보기']
  const buckets:Kind[][]=groups.map(()=>[])
  for(const kind of rest){
   const target=groups.findIndex(group=>group.includes(kind))
@@ -217,12 +267,17 @@ function groupPages(rest:Kind[],intent:Intent,i:number){
  const pages:Page[]=[]
  for(const idx of [[0,2,3,1],[2,3,1,0],[1,3,0,2]][i]){
   const kinds=buckets[idx]
-  if(kinds.length)pages.push({name:kinds.length===1?block(kinds[0]).label:titles[idx],
+  const label=kinds.includes('camera')?(intent.focus?'공부방':'카메라'):
+   kinds.includes('timer')?'타이머':kinds.includes('photo')?'사진 기록':
+   kinds.includes('field')?'기록하기':kinds.includes('chat')?'대화':
+   kinds.includes('calendar')&&/예약/.test(intent.text)?'예약':titles[idx]
+  if(kinds.length)pages.push({name:kinds.length===1?block(kinds[0]).label:label,
    blocks:kinds.map((kind,j)=>block(kind,j%2===0&&j===kinds.length-1?'full':'half'))})
  }
  return pages
 }
-function variant(intent:Intent,surface:Surface,i:number):Variant{
+function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previous:Kind[],usedButtons:Look[],usedDocks:Dock[],prior:Variant[]):Variant{
+ const i=slot%3,round=Math.floor(slot/3)
  const {text,kinds,focus,video,shared,topic}=intent
  const desktop=surface!=='app'
  const block=content(intent)
@@ -230,35 +285,90 @@ function variant(intent:Intent,surface:Surface,i:number):Variant{
  const grid=/격자|그리드|바둑판|한눈에|나란히|모두\s*같은\s*크기|갤러리|grid/i.test(text)
  const rail=/옆\s*메뉴|사이드\s*바|왼쪽\s*메뉴|좌측|한\s*명만\s*크게|발표자|sidebar/i.test(text)
  const firstNav=rail?'rail':strip?'bar':grid?'tabs':desktop?'rail':'tabs'
- const nav=unique<Variant['nav']>([firstNav,desktop?'rail':'tabs','tabs','rail','bar'])[i]
+ const nav=unique<Variant['nav']>([firstNav,desktop?'rail':'tabs','tabs','rail','bar'])[(i+round)%3]
+ const details=ornaments(ref,slot)
+ const ctx={form:ref.form,brief:text,nav}
+ const docks:Dock[]=[details.suggestedDock,'island','classic','focus','underline','split','ribbon','segment','stack']
+ details.suggestedDock=docks.find(d=>!usedDocks.slice(-Math.min(6,slot||1)).includes(d))||details.suggestedDock
+ usedDocks.push(details.suggestedDock)
  const minimal=/최소한|미니멀|간결|심플|깔끔|몰입|집중\s*모드|minimal|simple/i.test(text)
  const analytical=/데이터|통계\s*(?:중심|위주)|분석\s*(?:중심|위주)|대시보드|dashboard/i.test(text)
- const timer=kinds.includes('timer')
- const pivot:Kind[]=[]
- if(video)pivot.push('camera')
- if(timer&&(focus||video))pivot.push('timer')
- if(!pivot.length)pivot.push(kinds[0])
- const next=kinds.filter(kind=>!pivot.includes(kind))
- const priority=analytical?[[...history,...next],next,[...compose,...social,...browse]][i]:
-  [next,[...compose,...browse,...social,...history],[...social,...history,...browse,...compose]][i]
- const other=unique([...priority.filter(kind=>next.includes(kind)),...next])
- const count=minimal&&i===0?pivot.length===2?0:1:desktop?[2,1,2][i]:[1,2,1][i]
- const extras=other.slice(0,Math.min(other.length-1,count))
- if(!extras.length&&pivot.length===1&&next.length)extras.push(next[0])
- const lead=i===1&&pivot.length>1?pivot.slice().reverse():pivot
- const layout=i===2?video?[lead[0],extras[0],...lead.slice(1),...extras.slice(1)]:[extras[0],...lead,...extras.slice(1)]
-  :i===1&&!video?[...extras,...lead]:[...lead,...extras]
- const remaining=kinds.filter(kind=>!layout.includes(kind))
+
+ // Each direction gets its own first interaction. Keep all the other requested
+ // tools accessible via real pages even when they would crowd the first viewport.
+ const affinity:Record<string,Kind[]>={
+  spatial:['map','search'],control:['timer','counter','audio','choice','photo'],
+  compare:['choice','cards','stats'],schedule:['calendar','checklist','list'],
+  index:['search','list','cards','choice'],progress:['people','checklist','progress','chart','stats'],
+  collection:['camera','photo','cards','list'],action:['search','field','invite','checklist','calendar'],
+  editorial:['cards','list','hero','audio','photo']
+ }
+ const requested=intent.direct.filter(kind=>kinds.includes(kind))
+ const priority=analytical&&slot===0?history:affinity[ref.family]
+ const options=unique([...priority,...requested,...kinds]).filter(k=>kinds.includes(k))
+ const ranked=options.map((k,index)=>({k,score:-(previous.filter(x=>x===k).length*10)
+   +(requested.includes(k)?1.5:0)+(priority.includes(k)?2:0)-index*.14}))
+ const primary:Kind=(slot===0&&video?'camera':slot===0&&topic.subject==='미션'?'checklist':
+    ranked.sort((a,b)=>b.score-a.score)[0]?.k)||kinds[0]
+ previous.push(primary)
+ const pairs:Partial<Record<Kind,Kind[]>>={
+  camera:['people','timer','invite'],timer:['checklist','stats','people','choice'],people:['invite','chat','timer'],
+  search:['cards','list','map','choice'],map:['search','list','photo'],photo:['choice','field','checklist','list'],
+  choice:['photo','list','cards','stats'],cards:['calendar','choice','search'],calendar:['choice','list','checklist'],
+  checklist:['progress','stats','timer','photo'],stats:['chart','list','progress'],progress:['checklist','stats'],
+  chart:['stats','calendar','field','list'],field:['photo','list','chart','map','calendar'],invite:['people','chat'],list:['search','choice','field','photo']
+ }
+ const collection:Kind[]=['list','cards','search','checklist','vote']
+ const companions=prior.flatMap(v=>{
+  const content=v.pages[0].blocks.filter(b=>b.kind!=='text'&&b.kind!=='button')
+  return content[0]?.kind===primary&&content[1]?[content[1].kind]:[]
+ })
+ const others=unique([...(pairs[primary]||[]),...kinds]).sort((a,b)=>Number(companions.includes(a))-Number(companions.includes(b))).filter(k=>k!==primary&&kinds.includes(k)&&
+  k!=='camera'&&k!=='timer'&&!(primary==='people'&&k==='invite'&&video)&&!(collection.includes(primary)&&collection.includes(k)))
  const topical=topic.subject
  const room=focus?(shared?'같이 공부':'집중실'):video?'라이브룸':topical==='배달'?'오늘의 메뉴':topical==='미션'?'오늘의 도전':topical+' 홈'
+ const sectionTitles:Partial<Record<Kind,string>>={
+  camera:focus?'함께 공부하는 시간':'지금 연결하기',map:'내 주변',search:'무엇을 찾으세요?',calendar:/예약/.test(text)?'가능한 날짜':'오늘부터',
+  progress:'목표까지 한 걸음',chart:'한눈에 보는 흐름',timer:focus?'나만의 집중 시간':'지금 시작하기',
+  stats:'오늘의 요약',checklist:'오늘 할 일',chat:'이어지는 대화',photo:'오늘의 한 장',cards:'지금 둘러보기',
+  list:'나의 보관함',people:'지금 함께하는 사람들',invite:'누구와 함께할까요?',choice:'나에게 맞게',
+  field:'오늘 남길 이야기',vote:'어떤 게 좋을까요?',audio:'지금 듣기'
+ }
+ const taskHeading=sectionTitles[primary]||topical
+ const showName=i===0&&round===0||nav==='tabs'&&round===1||taskHeading===block(primary).label
+ const heading=showName?intent.name:taskHeading
+ const sameLead=prior.filter(v=>v.pages[0].blocks.find(b=>!['button','text'].includes(b.kind))?.kind===primary)
+ const omitHeading=sameLead.length?!!sameLead.at(-1)?.pages[0].blocks.some(b=>b.kind==='text'):
+  round>0&&ref.form.media>=27&&i!==0
+ const head:Block[]=primary==='hero'||minimal&&i===0||omitHeading?[]:
+   [{kind:'text',label:heading,span:'full',items:!showName&&nav==='rail'&&heading.length+intent.name.length<=16?[intent.name]:[]}]
+ const shape=ref.form.curve
+ const looks:Look[]=[ref.style==='e'?'orbit':shape>=22?'bloom':shape<4?'plain':ref.style==='b'?'horizon':'plain',
+  'horizon','bloom','plain','orbit','contour']
+ const ctaStyle=looks.find(l=>!usedButtons.slice(-4).includes(l))||looks[0]
+ usedButtons.push(ctaStyle)
+ const draftButton:Block={kind:'button',label:'다음 화면',items:['다음'],span:'full',look:ctaStyle}
+ const calendarMonth=(/월간|한\s*달(?:치)?\s*(?:달력|일정)|달력형|달력\s*(?:전체|모양)/.test(text)||
+  (primary==='calendar'&&sameLead.length%2===1))&&!/주간|한\s*주만|월간\s*(?:제외|빼고)/.test(text)
+ const original=block(primary)
+ if(original.kind==='calendar'&&calendarMonth)original.month=true
+ const support=desktop||minimal&&i===0||original.month?undefined:
+  supportingBlock(head,original,others.map(k=>block(k)),draftButton,ctx,prior)
+ const layout=[primary,...(desktop?others.slice(0,2):support?[support.kind]:[])]
+ const remaining=kinds.filter(kind=>!layout.includes(kind))
  const blocks=layout.map((kind,j)=>{
   const wide=!desktop||nav==='tabs'&&(kind==='camera'||j===0)||j===layout.length-1&&layout.length%2===1
   const item=block(kind,wide?'full':'half')
-  if(kind==='timer'&&!video)item.look=nav==='bar'?'horizon':nav==='rail'?'orbit':'print'
+  if(kind==='calendar'&&calendarMonth)item.month=true
+  if(kind==='chart'&&sameLead.length%2===1)item.look='plain'
+  if(kind==='chart'&&sameLead.length%2===0&&(i!==0||ref.style==='e'||ref.style==='d'))item.look='contour'
+  if(kind==='progress'&&j===0)item.look='orbit'
+  if(kind==='timer')item.look=nav==='bar'?'horizon':nav==='rail'?'orbit':'print'
   if(kind==='hero')item.look=nav==='tabs'?'bloom':nav==='rail'?'contour':'print'
   return item
  })
  const pages=groupPages(remaining,intent,i)
+ if(calendarMonth)for(const page of pages)for(const b of page.blocks)if(b.kind==='calendar')b.month=true
  const first:Page={name:room,blocks}
  const all=[first,...pages]
  // Avoid collisions caused by user-provided subject names.
@@ -267,23 +377,53 @@ function variant(intent:Intent,surface:Surface,i:number):Variant{
   if(seen.has(page.name))page.name+=' 보기'
   seen.add(page.name)
  }
- const target=pages[0]
- if(target)first.blocks.push({kind:'button',label:target.name+' 열기',items:[target.name],span:'full'})
+ // Offer a next action connected to the first one. Explicit actions stay
+ // ahead of inferred extras even when multiple actions share a page.
+ const follows=pairs[primary]||[]
+ const preferred=unique<Kind>([...(video?['camera' as Kind]:[]),...follows.filter(k=>requested.includes(k)),
+  ...requested,...follows,...kinds]).find(k=>remaining.includes(k))
+ const target=pages.find(p=>p.blocks.some(b=>b.kind===preferred))||pages[0]
+ if(target){
+  const cta=nextStep(target,intent,preferred)
+  first.blocks.push({kind:'button',look:ctaStyle,label:cta,items:[target.name],span:'full'})
+ }
  const leadLabel=blocks[0].label
- const partner=blocks[1]?.label||target?.name||topical
- const title=video&&focus?(shared?
-   {rail:'나란히 앉은 공부방',tabs:'한눈에 보는 독서실',bar:'오늘의 공부 메이트'}:
-   {rail:'혼자 쓰는 스터디 데스크',tabs:'내 책상 미리보기',bar:'집중 리듬'})[nav]:
-   video?[topical+' 스튜디오',topical+' 라이브 노트',topical+' 라운지'][i]:
-   [leadLabel+' 중심',partner+' 한눈에',topical+' 보드'][i]
- const reason=video?{
-  rail:'내 화면을 크게 보면서 '+(timer?'남은 시간을 확인하고 바로 시작해요.':partner+'도 바로 확인해요.'),
-  tabs:(shared?'참여자 화면을 같은 크기로 배치해요.':'카메라 화면을 넓게 배치해요.')+' '+(timer?'집중 시간도 같은 곳에서 조절해요.':partner+'도 같은 곳에 있어요.'),
-  bar:(shared?'친구들과 함께하는 활동':'내 카메라')+' 옆에 '+partner+' 기능을 두어 화면 이동을 줄였어요.'
- }[nav]:leadLabel+'부터 시작해 '+partner+'까지 한 화면에서 이용해요.'
- return {title:title.slice(0,28),reason,nav,pages:all,...style(text,topic,i)}
+ const partner=layout.length>1?blocks[1].label:target?.name||topical
+ const focusTitles:Partial<Record<Kind,string>>={camera:'같이 공부하는 방',timer:'몰입 타이머',people:'친구들의 공부방',invite:'스터디 초대장',checklist:'오늘의 공부 계획',chart:'공부 리듬'}
+ const directionTitle:Partial<Record<Kind,string>>={
+  field:'기록부터 남기기',map:'지도에서 발견',choice:'조건별로 둘러보기',list:'한눈에 보는 목록',cards:'한 장씩 둘러보기',
+  photo:'사진으로 남기기',calendar:/예약/.test(text)?'날짜부터 고르기':'달력에서 시작',search:'검색에서 시작',
+  stats:'숫자로 보는 오늘',chart:'시간에 따른 변화',people:'함께하는 사람들',checklist:'하나씩 완료하기',
+  progress:'목표까지 한눈에',chat:'대화부터 시작',audio:'바로 듣기',vote:'투표로 정하기'
+ }
+ const title=(focus&&focusTitles[primary])||(['stats','chart','checklist'].includes(primary)?leadLabel:directionTitle[primary])||leadLabel
+ const reason=primary==='camera'&&shared?'친구들의 접속 화면을 보고 바로 참여해요.':
+   primary==='timer'?'시간부터 정하고 집중을 시작해요.':
+   primary==='people'?'함께할 친구를 확인한 뒤 방에 들어가요.':
+   leadLabel===partner?leadLabel+'부터 확인해요.':[leadLabel,partner].filter(Boolean).join(' · ')+' 순서로 확인해요.'
+ if(head.length)first.blocks.unshift(...head)
+ if(!desktop){
+  arrangeAction(first.blocks,ctx,prior)
+  if(!showName)leadWithContent(first.blocks,ctx,prior)
+  // Never open on an out-of-context link. Keep the app identity when the
+  // first control is itself a shortcut to a different screen.
+  if(first.blocks[0].kind==='button')first.blocks.unshift({kind:'text',label:intent.name,span:'full',items:[]})
+ }
+ return {title:title.slice(0,28),reason,nav,pages:all,...style(text,topic,i,ref),...details}
 }
-export function localComposition(input:string,surface:Surface='app'):Design{
+export function localComposition(input:string,surface:Surface='app',count:3|6|9=3):Design{
  const intent=parse(input)
- return {name:intent.name,variants:[0,1,2].map(i=>variant(intent,surface,i))}
+ const refs=directions(intent.text),previous:Kind[]=[],usedButtons:Look[]=[],usedDocks:Dock[]=[]
+ const variants:Variant[]=[]
+ for(const [i,ref] of refs.slice(0,count).entries())variants.push(variant(intent,surface,i,ref,previous,usedButtons,usedDocks,variants))
+ const seen=new Set<string>()
+ for(const v of variants){
+  const name=v.title
+  if(seen.has(name)){
+   const feature=v.pages[0].blocks.find(b=>!['text','button'].includes(b.kind)&&b.label!==name)?.label
+   v.title=feature&&!seen.has(feature)?feature:(name.slice(0,21)+' · '+(seen.size+1))
+  }
+  seen.add(v.title)
+ }
+ return {name:intent.name,variants}
 }

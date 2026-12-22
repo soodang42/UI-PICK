@@ -8,11 +8,14 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .contracts import Finish, Request
-from .keys import OPENAI, ROOT
+from .app_intent import requests_web
+from .budget import TERRA
+from .keys import ROOT
 from .plates import MAX_KRW, Plates
 from .service import compose_max_krw
 from .planning import Analysis
 from .composition import Compose
+from .direct import DIRECT_MODELS, Direct
 
 
 def build_api(service, *, team_host=None, nonce=None):
@@ -66,8 +69,9 @@ def build_api(service, *, team_host=None, nonce=None):
         model = service.model()
         ledger = service.budget.status()
         return {"available": bool(model) and ledger["remaining_krw"] > 0,
-                "printArt": True, "vision": model == OPENAI,
-                "plates": image_requests_enabled() and model == OPENAI and ledger["remaining_krw"] >= MAX_KRW,
+                "direct": model in DIRECT_MODELS, "direct_models": list(DIRECT_MODELS) if model in DIRECT_MODELS else [],
+                "printArt": True, "vision": model == TERRA,
+                "plates": image_requests_enabled() and model == TERRA and ledger["remaining_krw"] >= MAX_KRW,
                 "plates_max_krw": MAX_KRW,
                 "token": nonce, "model": model, "compose": True, "staged": True, "independent": True, "explore": True, "adaptive": True, "homeFirst": True, "freeCanvas": True, "taste": True,
                 "compose_max_krw": compose_max_krw(model), "detail_max_krw": compose_max_krw(model, True), **ledger}
@@ -76,13 +80,24 @@ def build_api(service, *, team_host=None, nonce=None):
     def recommend(req: Request):
         return service.run(req, service.model())
 
+    def create(req: Analysis | Compose | Direct):
+        # Keep legacy surfaces available to saved work and offline renderers.
+        # Reject new web requests before looking up a provider or reserving funds.
+        if (not isinstance(req, Direct) and req.surface != "app") or requests_web(req.text):
+            return JSONResponse({"error": "app_only", "fallback_reason": "app_only"}, 422)
+        return service.run(req, req.model if isinstance(req, Direct) else service.model())
+
     @app.post("/api/analyze")
     def analyze(req: Analysis):
-        return service.run(req, service.model())
+        return create(req)
 
     @app.post("/api/compose")
     def compose(req: Compose):
-        return service.run(req, service.model())
+        return create(req)
+
+    @app.post("/api/direct")
+    def direct(req: Direct):
+        return create(req)
 
     @app.post("/api/plates")
     def plates(req: Plates):

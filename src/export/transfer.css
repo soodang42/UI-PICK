@@ -1,0 +1,25 @@
+.pick-export-heading .app-transfer{margin-left:auto;align-self:center;flex:none;gap:7px;font-size:14px}
+.transfer-pane{display:grid;gap:15px;text-align:left;word-break:keep-all;line-height:1.55}
+.transfer-pane header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.transfer-pane header b{font-size:16px;overflow-wrap:anywhere}
+.transfer-pane header span{background:var(--bg);padding:5px 9px;color:var(--muted);font-size:12px;border-radius:9px}
+.transfer-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.transfer-modes button{display:grid;text-align:left;padding:16px;gap:4px;align-content:start;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.transfer-modes button[aria-pressed=true]{background:var(--soft);border-color:var(--blue);color:var(--blue)}
+.transfer-modes svg{margin-bottom:8px}
+.transfer-modes strong{font-weight:700;font-size:15px}
+.transfer-pane small{font-size:12.5px;color:var(--muted)}
+.transfer-pane p{font-size:14px;margin:0}
+.transfer-pane [role=alert]{color:var(--danger)}
+.transfer-pane>.btn{min-height:47px}
+.transfer-render{position:fixed;top:0;left:-9999px;opacity:0;pointer-events:none;width:320px;max-height:100dvh;overflow:hidden;contain:strict;visibility:visible}
+.transfer-render *{transition:none!important;animation:none!important}
+.transfer-spin{animation:transferSpin .85s infinite linear}
+@keyframes transferSpin{to{transform:rotate(360deg)}}
+@media(max-width:660px){
+ .pick-export-heading{flex-wrap:wrap}
+ .pick-export-heading .app-transfer{width:100%;min-height:41px}
+ .transfer-modes button{padding:12px;gap:1px}
+ .transfer-modes strong{font-size:14px}
+ .transfer-modes small{font-size:11.5px}
+}

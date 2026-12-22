@@ -1,3 +1,4 @@
+import {blend,contrast,compositionCard} from './composed/colors'
 import type { Project, Kind } from './types'
 import pet from './assets/pet.webp'
 import study from './assets/study.webp'
@@ -37,7 +38,12 @@ export function setLook(p:Project,name:string,shape=name):Project{
 }
 export function palette(p:Project){
  const v=basePalette(p)
- return p.design.canvas&&/^#[0-9a-f]{6}$/i.test(p.design.canvas)?{...v,bg:p.design.canvas}:v
+ const bg=p.design.canvas
+ if(!bg||!/^#[0-9a-f]{6}$/i.test(bg))return v
+ const home=p.composed?.design.variants[p.composed.index]
+ if(!home||!/^#[0-9a-f]{6}$/i.test(v.accent))return {...v,bg}
+ const tones=bg===home.bg&&v.accent===home.accent?home.tones:undefined
+ return {...v,bg,ink:contrast(bg,home.ink),card:compositionCard(bg,tones?.surface),soft:blend(bg,v.accent,.115)}
 }
 function basePalette(p:Project){
  const {shape,palette,accent,dark}=p.design

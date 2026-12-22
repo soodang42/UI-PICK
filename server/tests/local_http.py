@@ -46,7 +46,6 @@ def mock(request):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         service = Service(Budget(Path(directory) / "test.sqlite"), lambda _: "test-secret", httpx.MockTransport(mock))
-        service.model = lambda: OPENAI
         port = 18767 if "--compose" in sys.argv else 18766 if "--planning" in sys.argv else 18765
         uvicorn.run(create_app(service), host="127.0.0.1", port=port,
                     access_log=False, log_level="warning")

@@ -1,3 +1,5 @@
+import {appOnlyMessage,requestsWebsite} from './intake/mobile'
+import {useDirect} from './direct/Direct'
 import {useAttachments} from './intake/Attachments'
 import {hasServer,localLink,teamServer} from './ai/connection'
 import {ProjectTargets} from './intake/Targets'
@@ -5,7 +7,7 @@ import {QuickBrief,quickQuestions} from './intake/QuickBrief'
 import {platforms,type OS,type BriefFile} from './intake/model'
 import {useRef,useState,useEffect} from 'react'
 import {CalendarCheck, Coffee, ArrowRight, Maximize2, ArrowUpRight, Upload, Pencil, Copy, RotateCcw, Trash2, Plus, Check, Clock3, ChevronRight, X} from 'lucide-react'
-import type {Kind, Project, Surface} from './types'
+import type {Kind, Project} from './types'
 import {content,samples} from './data'
 import {art} from './visual'
 import './home.css'
@@ -25,34 +27,18 @@ export function Switch({checked,onChange,label}:{checked:boolean,onChange:()=>vo
 const diaryIdea='운동 기록 앱을 만들고 싶어. 운동한 날을 달력에 표시하고 달성률을 보고 싶어.'
 const cafeIdea='주변 카페를 지도에서 찾고 마음에 드는 곳을 저장하는 앱을 만들고 싶어.'
 const photoIdea='좋아하는 아티스트의 포토카드를 찾아보고 내 카드와 교환을 제안하고 채팅하는 앱을 만들고 싶어.'
-const targetNames={app:'앱',web:'웹사이트',both:'앱과 웹사이트'}
-function adaptIdea(text:string,surface:Surface){
- if(surface==='app')return text
- return text.replace(/ 앱(을)?/,(_,particle)=>' '+targetNames[surface]+(particle?'를':''))
-}
 const recentFirst=(projects:Project[])=>[...projects].sort((a,b)=>b.updated-a.updated)
-export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets,surface,setSurface}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,surface:Surface,setSurface:(v:Surface)=>void,blank:()=>void,start:(compare?:boolean|'quick'|'local')=>void,plan:()=>void,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
+export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,blank:()=>void,start:(compare?:boolean|'quick'|'local')=>void,plan:()=>void,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
  const [error,setError]=useState(false),[expanded,expand]=useState(false)
  const intake=useAttachments(files,f=>{setFiles(f);setError(false)})
  const total=files.reduce((n,f)=>n+f.text.length,idea.length)
  const input=useRef<HTMLTextAreaElement>(null)
- const manual=useRef(surface!=='app')
  const offline=!hasServer
- const update=(value:string)=>{
-  setIdea(value);setError(false)
-  if(manual.current)return
-  const web=/웹(?:사이트|페이지|으로|을|이|도|에서|\s|$)|홈페이지|\bwebsite\b/i.test(value)
-  const app=/앱|어플|\bapp\b/i.test(value)
-  if(web||app)setSurface(web&&app?'both':web?'web':'app')
- }
- const hint='누가 쓰는지, 꼭 필요한 기능과 원하는 분위기를 자세히 적을수록 더 잘 맞는 디자인이 나와요.'
- const canSuggest=!idea.trim()||[photoIdea,diaryIdea,cafeIdea].some(t=>idea===adaptIdea(t,surface))
- const switchSurface=(target:Surface)=>{
-  manual.current=true
-  const preset=[photoIdea,diaryIdea,cafeIdea].find(text=>idea===adaptIdea(text,surface))
-  if(preset)setIdea(adaptIdea(preset,target))
-  setSurface(target)
- }
+ const direct=useDirect(idea,files.length>0)
+ const update=(value:string)=>{setIdea(value);setError(false)}
+ const webRequest=requestsWebsite(idea)||files.some(file=>requestsWebsite(file.text))
+ const hint='누가 쓰는 앱인지, 필요한 기능과 원하는 분위기를 자세히 적어 주세요.'
+ const canSuggest=!idea.trim()||[photoIdea,diaryIdea,cafeIdea].includes(idea)
  const pickIdea=(text:string)=>{setError(false);setIdea(text);input.current?.focus()}
  const [questions,ask]=useState<ReturnType<typeof quickQuestions>>()
  const pending=useRef<string|undefined>(undefined)
@@ -60,8 +46,10 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
   if(pending.current===idea){pending.current=undefined;start()}
  },[idea,start])
  const submit=()=>{
-  if(intake.busy)return
+  if(intake.busy||webRequest)return
   if(!idea.trim()&&!files.length){setError(true);input.current?.focus();return}
+  if(direct.pending||direct.blocked)return
+  if(direct.free)return direct.launch()
   const missing=!offline&&!files.length&&quickQuestions(idea)
   if(missing)ask(missing)
   else start()
@@ -73,6 +61,7 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
   setIdea(pending.current)
  }
  return <main className="home">
+  {direct.dialog}
   {questions&&<Dialog title="디자인 방향을 정해 볼까요?" width={540} close={()=>ask(undefined)}>
    <QuickBrief idea={idea} ask={questions} finish={confirmBrief}/>
   </Dialog>}
@@ -80,10 +69,12 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
    <div className="home-sky"/><div className="home-dots"/>
    <div className="home-inner">
     <img className="home-cursor" alt="" src={art('other')}/>
-    <h1>무엇을 만들고 싶으세요?</h1>
-    <p>{offline?<>오프라인 버전 · 기기에서만 조합해요. {localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'AI는 HTTPS 팀 주소에서 사용할 수 있어요.'}</>:teamServer?'Enter로 시작 · Shift + Enter로 줄바꿈 · 설명과 제작 대상은 팀 서버를 거쳐 AI에 보내요.':'Enter로 시작 · Shift + Enter로 줄바꿈 · 작성한 설명과 제작 대상을 AI에 보내요.'}</p>
-    <div {...intake.drop} className={'home-compose'+(error?' invalid':'')}>
-     <ProjectTargets surface={surface} setSurface={switchSurface} targets={targets} setTargets={setTargets}/>
+    <h1>어떤 앱을 만들고 싶으세요?</h1>
+    <p>{direct.free?'앱 화면 한 장을 만들어요. 여러 화면을 연결하려면 화면 설계를 선택하세요.':offline?<>오프라인 버전 · 기기에서만 조합해요. {localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'AI는 HTTPS 팀 주소에서 사용할 수 있어요.'}</>:teamServer?'단일 화면 · 문구와 색을 간단히 수정해요 · 앱 설명은 팀 서버를 거쳐 AI에 보내요.':'단일 화면 · 문구와 색을 간단히 수정해요 · 작성한 앱 설명을 AI에 보내요.'}</p>
+    <div {...(direct.free?{onDrop:(e:React.DragEvent)=>{e.preventDefault();setError(true)},onDragOver:(e:React.DragEvent)=>e.preventDefault()}:intake.drop)} className={'home-compose'+(error?' invalid':'')}>
+     {direct.mode}
+     {direct.error}
+     {!direct.free&&<ProjectTargets targets={targets} setTargets={setTargets}/>}
      <div className="ip-write"><textarea ref={input} value={idea} onChange={e=>update(e.target.value)} aria-label="서비스 아이디어" placeholder={files.length?'첨부한 기획서만으로도 시작할 수 있어요. 추가 요청이 있다면 적어 주세요.':hint} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229&&!e.repeat){e.preventDefault();submit()}}}/>
       <button type="button" className="ip-enlarge" aria-label="아이디어 크게 입력" title="넓은 창에서 작성" onClick={()=>expand(true)}><Maximize2 size={16}/></button>
      </div>
@@ -92,32 +83,32 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
        <div><span>{idea.length.toLocaleString('ko-KR')}자{files.length?' · 첨부 '+files.length+'개':''}</span><button type="button" className="btn primary" onClick={()=>expand(false)}>작성 완료</button></div>
       </div></Dialog>}
      {intake.list}
-     {error&&<div role="alert" className="ip-issue">아이디어를 입력하거나 기획서를 첨부해 주세요.</div>}
-     <div className="home-tools">
-      {intake.button}
+      {webRequest?<div role="alert" className="ip-issue">{appOnlyMessage}</div>:error&&<div role="alert" className="ip-issue">{direct.free?'아이디어를 입력해 주세요. 파일을 첨부하려면 화면 설계를 선택하세요.':'아이디어를 입력하거나 기획서를 첨부해 주세요.'}</div>}
+     <div className={'home-tools'+(direct.free?' fd-tools':'')}>
+      {direct.free?<span className="fd-help">단일 화면 · 문구와 색을 간단히 수정해요</span>:intake.button}
       <span className="u-spacer"/>{!!total&&<span className="home-count">{total.toLocaleString('ko-KR')}자</span>}
-      <button className="btn pl-home" disabled={intake.busy} onClick={()=>{if(idea.trim()||files.length)plan();else submit()}}>
+      {!direct.free&&<button className="btn pl-home" disabled={webRequest||intake.busy} onClick={()=>{if(idea.trim()||files.length)plan();else submit()}}>
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="currentColor">
           <path d="M10 1.5c5 0 9 3.45 9 7.9s-4 7.9-9 7.9c-1.22 0-2.39-.2-3.46-.59l-3.6 1.73a.65.65 0 0 1-.91-.78l.96-3.32A7.25 7.25 0 0 1 1 9.4c0-4.45 4-7.9 9-7.9Z"/>
           {[6,10,14].map(cx=><circle key={cx} cx={cx} cy="9.5" r="1.15" fill="var(--panel)"/>)}
         </svg>
-        {offline?'기획 다듬기':'AI와 기획하기'}</button>
-      <button className="btn primary large" disabled={intake.busy} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={submit}>디자인 시작<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
+        {offline?'기획 다듬기':'AI와 기획하기'}</button>}
+      <button className="btn primary large" disabled={webRequest||intake.busy||direct.pending||direct.blocked} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={submit}>디자인 시작<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
      </div>
     </div>
-    {!!(idea.trim()||files.length)&&<div className="co-links">
-     {offline?<button disabled={intake.busy} onClick={()=>start('local')}>기기에서 시안 비교</button>:
-       <button disabled={intake.busy} onClick={()=>start('quick')}>AI 없이 빠른 초안</button>}
+    {!webRequest&&!direct.free&&!!(idea.trim()||files.length)&&<div className="co-links">
+     <button disabled={intake.busy} onClick={()=>start('local')}>기기에서 시안 비교</button>
      <button disabled={intake.busy} onClick={()=>start(true)}>기본 스타일 4개 보기</button>
     </div>}
     {canSuggest&&!files.length&&<div className="home-chips" role="group" aria-label="체험용 아이디어">
-     <button className={idea===adaptIdea(diaryIdea,surface)?'active':''} onClick={()=>pickIdea(adaptIdea(diaryIdea,surface))}><CalendarCheck size={16}/>운동 기록</button>
-     <button className={idea===adaptIdea(cafeIdea,surface)?'active':''} onClick={()=>pickIdea(adaptIdea(cafeIdea,surface))}><Coffee size={16}/>카페 찾기</button>
-     <button className={'pk-photo-idea'+(idea===adaptIdea(photoIdea,surface)?' active':'')} onClick={()=>pickIdea(adaptIdea(photoIdea,surface))}><img src={photos[0]} alt=""/>포토카드 교환</button>
+     <button className={idea===diaryIdea?'active':''} onClick={()=>pickIdea(diaryIdea)}><CalendarCheck size={16}/>운동 기록</button>
+     <button className={idea===cafeIdea?'active':''} onClick={()=>pickIdea(cafeIdea)}><Coffee size={16}/>카페 찾기</button>
+     <button className={'pk-photo-idea'+(idea===photoIdea?' active':'')} onClick={()=>pickIdea(photoIdea)}><img src={photos[0]} alt=""/>포토카드 교환</button>
     </div>}
    </div>
   </section>
   <div className="home-content">
+   {direct.shelf}
    <section className="home-examples">
     <header><h2>바로 체험하기</h2><button onClick={blank}><Plus size={17}/>빈 화면에서 시작<ChevronRight size={16}/></button></header>
     <div className="home-cards">{samples.map((k,i)=>

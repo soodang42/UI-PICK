@@ -1,0 +1,120 @@
+{
+  "stamp": "8600c9a33981f3abfe5dc5b142c72058a071ec74302d9c5297fde057a70c5b9e",
+  "screens": 189,
+  "apps": 63,
+  "candidates": 120,
+  "retained": 53,
+  "retainedApps": 39,
+  "light": {
+    "all": {
+      "screens": 43,
+      "apps": 34,
+      "fixed": 4.02884,
+      "guarded": 3.89971,
+      "tuned": 3.64581,
+      "learned": 4.05969
+    },
+    "large": {
+      "screens": 25,
+      "apps": 21,
+      "fixed": 3.79721,
+      "guarded": 3.75334,
+      "tuned": 3.50504,
+      "learned": 3.83438
+    },
+    "small": {
+      "screens": 18,
+      "apps": 16,
+      "fixed": 4.24562,
+      "guarded": 3.77358,
+      "tuned": 3.53109,
+      "learned": 4.21852
+    },
+    "gains": {
+      "fixed": {
+        "gain": -0.03084,
+        "lo95": -0.55939,
+        "hi95": 0.48559,
+        "positive": 16
+      },
+      "guarded": {
+        "gain": -0.15997,
+        "lo95": -0.70031,
+        "hi95": 0.37116,
+        "positive": 15
+      },
+      "tuned": {
+        "gain": -0.41387,
+        "lo95": -0.77351,
+        "hi95": -0.07048,
+        "positive": 12
+      }
+    },
+    "baselineDiagnostics": {
+      "fixedToTuned": {
+        "gain": 0.38303,
+        "lo95": 0.06031,
+        "hi95": 0.74183,
+        "positive": 23
+      },
+      "guardedToTuned": {
+        "gain": 0.2539,
+        "lo95": -0.00586,
+        "hi95": 0.50216,
+        "positive": 23
+      }
+    },
+    "byStyle": {
+      "e": {
+        "screens": 4,
+        "apps": 4,
+        "fixed": 4.17641,
+        "guarded": 4.17641,
+        "tuned": 3.15097,
+        "learned": 2.37555
+      },
+      "s": {
+        "screens": 22,
+        "apps": 19,
+        "fixed": 3.71193,
+        "guarded": 3.66344,
+        "tuned": 3.42066,
+        "learned": 3.63451
+      },
+      "b": {
+        "screens": 1,
+        "apps": 1,
+        "fixed": 9.74763,
+        "guarded": 2.19491,
+        "tuned": 2.09813,
+        "learned": 7.87776
+      },
+      "d": null,
+      "c": {
+        "screens": 16,
+        "apps": 16,
+        "fixed": 3.5679,
+        "guarded": 3.5679,
+        "tuned": 3.45802,
+        "learned": 4.28322
+      }
+    },
+    "mixRange": [
+      0.09,
+      0.095
+    ],
+    "checks": {
+      "count": 20523,
+      "minContrast": 9.4671,
+      "maxChroma": 0.03867,
+      "minDifference": 0.50777
+    },
+    "eligible": false
+  },
+  "dark": {
+    "apps": 10,
+    "screens": 10,
+    "eligible": false,
+    "reason": "insufficient_apps"
+  }
+}

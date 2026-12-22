@@ -1,3 +1,4 @@
+import { AppTransfer } from './AppTransfer'
 import {forSharing, projectJSON, typedBrief} from './privacy'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -16,10 +17,11 @@ const platformIcon = {
 const toolIcon = { Codex: SquareTerminal, 'Claude Code': Asterisk, Cursor: MousePointer2, Gemini: Sparkles }
 type Prefs = { platform: Platform; custom: string; tool: Tool; webPlatform: 'React'|'HTML/CSS/JavaScript' }
 
+const mobilePlatforms=platformNames.filter(p=>p!=='React'&&p!=='HTML/CSS/JavaScript')
 function loadPrefs(key: string, project:Project): Prefs {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || 'null')
-    if (saved && platformNames.includes(saved.platform) && toolNames.includes(saved.tool) && typeof saved.custom === 'string'
+    if (saved && mobilePlatforms.includes(saved.platform) && toolNames.includes(saved.tool) && typeof saved.custom === 'string'
       && (project.surface!=='web' || saved.platform!=='React Native')) {
       return {...saved,webPlatform:saved.webPlatform==='HTML/CSS/JavaScript'?saved.webPlatform:'React'}
     }
@@ -196,6 +198,7 @@ function ExportPane({ project, onBack }: Props) {
           </button>}
         </p>
       </div>
+      <AppTransfer project={project}/>
     </div>
     <div className="pick-export-grid">
       <aside className="pick-export-options" aria-label="지시서 설정">
@@ -222,7 +225,7 @@ function ExportPane({ project, onBack }: Props) {
               <span className="pick-export-select">
                 <Icon size={18} aria-hidden="true"/>
                 <select value={platform} aria-label="개발 환경" onChange={e => change({ platform:e.target.value as Platform })}>
-                  {platformNames.filter(p=>project.surface!=='web' || p!=='React Native').map(p => <option key={p}>{p}</option>)}
+                  {mobilePlatforms.map(p => <option key={p}>{p}</option>)}
                 </select>
                 <ChevronDown size={16} aria-hidden="true"/>
               </span>

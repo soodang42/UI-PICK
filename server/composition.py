@@ -389,6 +389,13 @@ def alternate_focus(descriptions):
 
 
 def prompt(req, *, compact=False):
+    from .atelier import OMIT_EXTRA
+    from .mobile_directions import advise
+    result = _prompt(req, compact=compact)
+    return result if OMIT_EXTRA.get() or compact else advise(req, result)
+
+
+def _prompt(req, *, compact=False):
     if canvas.planning(req):
         return canvas.plan_prompt(req,preview_data.visual_lookup(req.text))
     if canvas.drawing(req):

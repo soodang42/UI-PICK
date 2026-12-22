@@ -1,14 +1,14 @@
-"""Local, consent-only requests. No automatic retry, tool use or executable output."""
+"""Consent-only requests. No automatic retry, tool use or server-side execution."""
 import json
 import os
 import time
 
 import httpx
 
-from .budget import Budget, BudgetExceeded, UNIT, _price
+from .budget import Budget, BudgetExceeded, TERRA, UNIT, _price
 from .contracts import CATALOG, NOTES, Invalid, schema, validate_answer
 from .keys import GEMINI, OPENAI, PRIVATE, VARIABLE, read_key
-from . import composition, plates, planning, folio
+from . import composition, direct, plates, planning, folio
 
 MAX_OUT = 1400
 INTAKE_MAX_OUT = 3000
@@ -43,9 +43,17 @@ def _catalog_prompt(req):
 
 
 def _output_limit(req):
+    if isinstance(req, direct.Direct):
+        return direct.MAX_OUT
     if isinstance(req, composition.Compose):
         return DETAIL_MAX_OUT if req.detailed else COMPOSE_MAX_OUT
     return INTAKE_MAX_OUT if isinstance(req, planning.Analysis) else MAX_OUT
+
+
+def _provider(model):
+    # Keep the existing OpenAI credential slot and protocol shared with benchmarks.
+    # The wire model and all budget calculations use the actual model ID.
+    return OPENAI if model == TERRA else model
 
 
 def _free(model):
@@ -53,12 +61,14 @@ def _free(model):
 
 
 def compose_max_krw(model, detailed=False):
-    if model not in VARIABLE:
+    if _provider(model) not in VARIABLE:
         return None
     return 0 if _free(model) else _price(model, COMPOSE_MAX_IN, DETAIL_MAX_OUT if detailed else COMPOSE_MAX_OUT) / UNIT
 
 
 def payload(req, model):
+    if isinstance(req, direct.Direct):
+        return req.payload()
     if isinstance(req, composition.Compose):
         from . import atelier_release
         from .design_learning import CURRENT
@@ -72,7 +82,7 @@ def payload(req, model):
     else:
         prompt, text, shape = _catalog_prompt(req)
     limit = _output_limit(req)
-    if model == OPENAI:
+    if _provider(model) == OPENAI:
         studio = (isinstance(req, composition.Compose) and req.detailed and
                   (composition.canvas.planning(req) or composition.canvas.drawing(req)))
         return {"model": model, "input": folio.user_input(req,text), "instructions": prompt, "store": False,
@@ -136,14 +146,6 @@ def _failure(response, *, sheet=False):
     return "provider"
 
 
-def _selected():
-    try:
-        selected = json.loads((PRIVATE / "selected.json").read_text("utf-8")).get("model")
-        return selected if selected in VARIABLE else None
-    except (ValueError, OSError, AttributeError, TypeError):
-        return None
-
-
 class Service:
     def __init__(self, budget=None, key_reader=read_key, transport=None, reranker=None):
         self.budget = budget or Budget(PRIVATE / "usage.sqlite")
@@ -152,15 +154,15 @@ class Service:
         self.reranker = reranker
 
     def model(self):
-        # A saved choice never silently sends a request to a different provider.
-        selected = _selected()
-        if selected:
-            return selected if self.key_reader(selected) else None
-        return next((m for m in VARIABLE if self.key_reader(m)), None)
+        # A benchmark selection does not change the editor's model or provider.
+        return TERRA if self.key_reader(OPENAI) else None
 
     def _result(self, req, model, answer=None, error=None, **stats):
         source = "rules" if error else "ai"
-        if isinstance(req, plates.Plates):
+        if isinstance(req, direct.Direct):
+            if error:
+                source, answer = None, {"html": None}
+        elif isinstance(req, plates.Plates):
             answer = {"image": None} if error else answer
             model = plates.PLATE_MODEL
         elif isinstance(req, composition.Compose):
@@ -187,18 +189,22 @@ class Service:
 
     def run(self, req, model, retry=False):
         sheet = isinstance(req, plates.Plates)
-        if sheet and (model != OPENAI or retry):
+        standalone = isinstance(req, direct.Direct)
+        provider = _provider(model)
+        if sheet and (provider != OPENAI or retry):
             return self._result(req, model, error="unavailable")
-        if model not in VARIABLE or not (key := self.key_reader(model)):
+        if standalone and (retry or model != req.model or model not in direct.DIRECT_MODELS):
+            return self._result(req, model, error="unavailable")
+        if provider not in VARIABLE or not (key := self.key_reader(provider)):
             return self._result(req, model, error="missing_key")
-        headers = ({"Authorization": "Bearer " + key} if model == OPENAI else {"x-goog-api-key": key})
+        headers = ({"Authorization": "Bearer " + key} if provider == OPENAI else {"x-goog-api-key": key})
         if sheet:
             data = req.payload()
             upper, limit = plates.INPUT_LIMIT, plates.OUTPUT_LIMIT
             if len(data["prompt"].encode("utf-8")) + 256 > upper:
                 return self._result(req, model, error="size")
         else:
-            if getattr(req,"artContact",None) and model!=OPENAI:
+            if getattr(req,"artContact",None) and provider!=OPENAI:
                 return self._result(req,model,error="unavailable")
             data = payload(req, model)
             # UTF-8 bytes plus headroom for server-side wrapping and schema instructions.
@@ -224,7 +230,7 @@ class Service:
             limit = headroom // _price(model, 0, 1)
             if limit < DETAIL_MIN_OUT:
                 return self._result(req, model, error="size")
-            if model == OPENAI:
+            if provider == OPENAI:
                 data["max_output_tokens"] = limit
             else:
                 data["generationConfig"]["maxOutputTokens"] = limit
@@ -241,13 +247,15 @@ class Service:
         inputs = outputs = answer = error = None
         try:
             read_timeout = 32 if isinstance(req, planning.Analysis) else 24
-            if sheet:
+            if standalone:
+                read_timeout = 245
+            elif sheet:
                 read_timeout = 180
             elif isinstance(req, composition.Compose):
                 read_timeout = 180 if req.detailed else 42
             with httpx.Client(transport=self.transport, trust_env=False, follow_redirects=False,
                               timeout=httpx.Timeout(read_timeout, connect=5, write=4, pool=2)) as client:
-                response = client.post(plates.URL if sheet else URLS[model], headers=headers, json=data)
+                response = client.post(plates.URL if sheet else URLS[provider], headers=headers, json=data)
             if response.status_code != 200:
                 # A 400 image response can represent output moderation after
                 # rendering. Keep its hold rather than assuming it was free.
@@ -255,14 +263,20 @@ class Service:
                     inputs = outputs = 0
                 raise Invalid(_failure(response, sheet=sheet))
             body = response.json()
-            inputs, outputs = _usage(body, model)
+            inputs, outputs = _usage(body, provider)
             if sheet:
                 answer = plates.parse(body)
             else:
-                raw = _content(body, model, distinguish_limit=isinstance(req, composition.Compose))
+                if model == TERRA:
+                    returned = body.get("model", model)
+                    if not isinstance(returned, str) or not (returned == model or returned.startswith(model + "-")):
+                        raise Invalid("provider")
+                raw = _content(body, provider, distinguish_limit=standalone or isinstance(req, composition.Compose))
                 if not raw:
                     raise Invalid("empty")
-                if isinstance(req, composition.Compose):
+                if standalone:
+                    answer = direct.parse(raw)
+                elif isinstance(req, composition.Compose):
                     answer = composition.parse(req, raw)
                 elif isinstance(req, planning.Analysis):
                     answer = planning.parse(req, raw)

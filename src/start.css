@@ -140,3 +140,9 @@
  .sk-focus .fl-tools .fl-looks,.sk-focus .fl-tools .fl-edit{grid-row:2;grid-column:span 3;padding-inline:3px;font-size:12px}
  .sk-focus .fl-tools:not(:has(.fl-looks)) .fl-edit{grid-column:1/-1}
 }
+
+.home .ip-mobile-only{flex-direction:row;align-items:center;gap:6px}
+.ip-mobile-only>span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;color:var(--text);white-space:nowrap}
+.ip-mobile-only>span svg{color:var(--primary,currentColor)}
+.home .ip-mobile-only .ip-phone-choice{align-self:center;min-width:0}
+.home .ip-mobile-only select{max-width:100%}

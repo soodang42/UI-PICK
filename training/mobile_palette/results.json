@@ -1,0 +1,219 @@
+{
+  "source": "2502f5d4185c0b3086fc206ca7801135f059d0df7f68a588aacbfe6c95b84d6e",
+  "total": {
+    "n": 189,
+    "apps": 63,
+    "neutral": 3.79823,
+    "median": 3.16487,
+    "style": 2.85283,
+    "anchor": 2.41542
+  },
+  "light": {
+    "n": 133,
+    "apps": 63,
+    "neutral": 3.44161,
+    "median": 2.71795,
+    "style": 2.30065,
+    "anchor": 1.76974
+  },
+  "dark": {
+    "n": 56,
+    "apps": 52,
+    "neutral": 4.64521,
+    "median": 4.22628,
+    "style": 4.16426,
+    "anchor": 3.9489
+  },
+  "byRole": {
+    "bg": {
+      "neutral": 3.06232,
+      "median": 2.74107,
+      "style": 2.48351,
+      "anchor": 2.40568
+    },
+    "ink": {
+      "neutral": 6.06678,
+      "median": 4.36868,
+      "style": 3.86848,
+      "anchor": 2.69433
+    },
+    "surface": {
+      "neutral": 2.35511,
+      "median": 2.26826,
+      "style": 2.13565,
+      "anchor": 2.0821
+    },
+    "muted": {
+      "neutral": 5.06622,
+      "median": 4.15122,
+      "style": 3.69085,
+      "anchor": 2.80078
+    },
+    "line": {
+      "neutral": 4.49573,
+      "median": 3.71674,
+      "style": 3.19524,
+      "anchor": 2.7664
+    },
+    "onAccent": {
+      "neutral": 1.74323,
+      "median": 1.74323,
+      "style": 1.74323,
+      "anchor": 1.74323
+    }
+  },
+  "withoutOnAccent": {
+    "neutral": 4.20923,
+    "median": 3.44919,
+    "style": 3.07475,
+    "anchor": 2.54986
+  },
+  "groups": [
+    {
+      "dark": false,
+      "styleKey": "e",
+      "n": 39,
+      "apps": 32,
+      "neutral": 3.78216,
+      "median": 2.46458,
+      "style": 2.16701,
+      "anchor": 1.82728
+    },
+    {
+      "dark": false,
+      "styleKey": "s",
+      "n": 52,
+      "apps": 38,
+      "neutral": 3.51833,
+      "median": 2.46127,
+      "style": 2.39799,
+      "anchor": 1.55233
+    },
+    {
+      "dark": false,
+      "styleKey": "b",
+      "n": 7,
+      "apps": 7,
+      "neutral": 6.85716,
+      "median": 6.0052,
+      "style": 5.0718,
+      "anchor": 4.57172
+    },
+    {
+      "dark": false,
+      "styleKey": "c",
+      "n": 35,
+      "apps": 31,
+      "neutral": 2.26505,
+      "median": 2.72419,
+      "style": 1.75071,
+      "anchor": 1.46825
+    },
+    {
+      "dark": true,
+      "styleKey": "b",
+      "n": 11,
+      "apps": 11,
+      "neutral": 7.03044,
+      "median": 6.75544,
+      "style": 6.57952,
+      "anchor": 6.59381
+    },
+    {
+      "dark": true,
+      "styleKey": "d",
+      "n": 45,
+      "apps": 42,
+      "neutral": 4.06215,
+      "median": 3.60804,
+      "style": 3.57386,
+      "anchor": 3.30236
+    }
+  ],
+  "improvement": {
+    "neutral": {
+      "mean": 1.38281,
+      "lo95": 1.22105,
+      "hi95": 1.54521,
+      "appsBetter": 62
+    },
+    "median": {
+      "mean": 0.74945,
+      "lo95": 0.64406,
+      "hi95": 0.85333,
+      "appsBetter": 61
+    },
+    "style": {
+      "mean": 0.43741,
+      "lo95": 0.35619,
+      "hi95": 0.51856,
+      "appsBetter": 58
+    }
+  },
+  "byModeApp": {
+    "light": {
+      "apps": 63,
+      "neutral": 3.45619,
+      "median": 2.72234,
+      "style": 2.31083,
+      "anchor": 1.78771,
+      "appsBetterThanMedian": 61,
+      "gainVsMedian95": [
+        0.80621,
+        1.05827
+      ]
+    },
+    "dark": {
+      "apps": 52,
+      "neutral": 4.3735,
+      "median": 3.91844,
+      "style": 3.85573,
+      "anchor": 3.6472,
+      "appsBetterThanMedian": 39,
+      "gainVsMedian95": [
+        0.13253,
+        0.40305
+      ]
+    }
+  },
+  "distribution": {
+    "neutral": {
+      "p50": 3.40059,
+      "p95": 7.2832,
+      "worst": 38.35616
+    },
+    "median": {
+      "p50": 2.61933,
+      "p95": 5.55993,
+      "worst": 38.89735
+    },
+    "style": {
+      "p50": 2.30004,
+      "p95": 4.98652,
+      "worst": 38.69933
+    },
+    "anchor": {
+      "p50": 1.76521,
+      "p95": 5.38271,
+      "worst": 38.56651
+    }
+  },
+  "mixedSurfaces": {
+    "n": 1,
+    "apps": 1,
+    "neutral": 38.35616,
+    "median": 38.89735,
+    "style": 38.69933,
+    "anchor": 38.56651
+  },
+  "checks": {
+    "n": 10299,
+    "ink": 11.52042,
+    "muted": 4.77539,
+    "line": 1.16022,
+    "onAccent": 4.50012,
+    "boundary": 3.00003,
+    "maxChroma": 0.06318
+  },
+  "eligible": true
+}

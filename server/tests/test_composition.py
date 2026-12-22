@@ -9,7 +9,7 @@ import httpx
 from fastapi.testclient import TestClient
 
 from server.app import create_app
-from server.budget import Budget
+from server.budget import Budget, TERRA
 from server.composition import Compose, camera_policy, parse
 from server.contracts import Invalid
 from server.keys import OPENAI, GEMINI
@@ -251,7 +251,7 @@ class CompositionTests(unittest.TestCase):
 
     def test_budget_ceiling_and_no_key(self):
         with patch.dict("os.environ", UIPICK_GEMINI_FREE="0"):
-            for model, price in [(OPENAI, 8.1), (GEMINI, 21.6)]:
+            for model, price in [(OPENAI, 8.1), (GEMINI, 21.6), (TERRA, 81)]:
                 req = request("캠 공부" + "🌱" * 5996, "both")
                 wire = json.dumps(payload(req, model), ensure_ascii=False).encode()
                 self.assertLessEqual(len(wire) + 2048, COMPOSE_MAX_IN)
@@ -269,7 +269,7 @@ class CompositionTests(unittest.TestCase):
             self.assertEqual((result["design"], result["error"]), (None, "budget"))
 
     def test_http_consent_and_no_retry_on_invalid_or_timeout(self):
-        for model in (OPENAI, GEMINI):
+        for model in (TERRA, GEMINI):
             sent = []
 
             def reply(req):
@@ -278,7 +278,7 @@ class CompositionTests(unittest.TestCase):
                     raise httpx.ReadTimeout("timeout")
                 if len(sent) == 4:
                     limited = success(model, "partial content").json()
-                    if model == OPENAI:
+                    if model == TERRA:
                         limited.update(status="incomplete", incomplete_details={"reason": "max_output_tokens"})
                     else:
                         limited["candidates"][0]["finishReason"] = "MAX_TOKENS"
@@ -289,12 +289,13 @@ class CompositionTests(unittest.TestCase):
                     patch.dict("os.environ", UIPICK_GEMINI_FREE="0"):
                 budget = Budget(Path(folder) / "test.sqlite")
                 service = Service(budget, lambda _: "offline", httpx.MockTransport(reply))
-                service.model = lambda: model
+                if model == GEMINI:
+                    service.model = lambda: model
                 with TestClient(create_app(service), base_url="http://localhost") as browser:
                     status = browser.get("/api/status").json()
                     self.assertTrue(status["compose"])
                     headers = {"X-UI-Pick": status["token"]}
-                    req = request().model_dump(exclude={"task"})
+                    req = request(BRIEF.replace("웹", "앱"), "app").model_dump(exclude={"task"})
                     self.assertEqual(browser.post("/api/compose", json=req).status_code, 403)
                     for changes in ({"text": "person@example.org"}, {"text": "x"*6001+"<script>"}, {"consent": False},
                                     {"model": model}, {"surface": "unknown"}, {"task": "recommend"}):
@@ -302,6 +303,11 @@ class CompositionTests(unittest.TestCase):
                         self.assertEqual(out.status_code, 422)
                     self.assertFalse(sent)
                     good = browser.post("/api/compose", headers=headers, json=req).json()
+                    if model == TERRA:
+                        self.assertEqual((status["compose_max_krw"], status["detail_max_krw"]), (81, 159))
+                        self.assertEqual(sent[0]["model"], TERRA)
+                        self.assertEqual(good["cost_krw"], .522)
+                        self.assertEqual(budget.report()["by_model"][TERRA]["calls"], 1)
                     self.assertEqual(good["design"], sample_design())
                     self.assertEqual((good["mode"], good["source"], good["model"]), ("ai", "ai", model))
                     self.assertGreater(good["cost_krw"], 0)
@@ -312,4 +318,4 @@ class CompositionTests(unittest.TestCase):
                         self.assertGreater(bad["cost_krw"], 0)
                         self.assertLessEqual(bad["cost_krw"], status["compose_max_krw"])
                     self.assertEqual(len(sent), 4)
-                    self.assertNotIn(BRIEF, json.dumps(budget.report(), ensure_ascii=False))
+                    self.assertNotIn(req["text"], json.dumps(budget.report(), ensure_ascii=False))

@@ -1,5 +1,6 @@
 import {deviceElement} from './edits/platform'
 import {elementProject,propertyLocked} from './edits/locks'
+import './composed/local-detail.css'
 import {AppNavigation} from './composed/AppNavigation'
 import {RibbonNav} from './composed/Ribbon'
 import {layerStyle,units} from './composed/Canvas'
@@ -170,7 +171,8 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  function render(el:El){
   const view=elementProject(p,el)
   const look=palette(view)
-  if(generated(el))return <BuiltBlock p={view} el={el} live={live} navigate={name=>{
+  const LayerIcon=el.style?.icon?extraIcons[el.style.icon as keyof typeof extraIcons]:undefined
+  if(generated(el))return <BuiltBlock p={view} el={el} mark={LayerIcon?<LayerIcon className="co-user-icon" aria-hidden size="1em"/>:undefined} live={live} navigate={name=>{
    const dest=p.screens.find(s=>s.name===name)
    if(dest)openPage(dest.id)
    else setInfo(p.screens.length===1&&p.composed?.outline?.screens.some(s=>s.name===name)?name+' 화면은 이 홈을 선택하면 함께 만들어요.':'이동할 화면의 이름이 바뀌었거나 삭제됐어요.')
@@ -193,7 +195,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
     }}/>
   if(el.type.startsWith('app-'))return <ScreenBlock parts={partEdit(el)} book={onBook} live={live} p={p} el={el} go={id=>{if(id==='app-collection'&&el.type==='app-cards-cta'||replay.current||el.action==='demo'||el.action==='navigate'&&!el.overlay)openPage(id);else if(el.action!=='none')act(el)}} info={setInfo}/>
   if(el.type.startsWith('fix-'))return <Remedy p={p} el={el}/>
-  const Icon=s.icon&&extraIcons[s.icon as keyof typeof extraIcons]
+  const Icon=LayerIcon
   const icon=Icon&&<Icon size={17}/>
   const css:CSSProperties={color:s.color||(s.bg?contrast(s.bg):undefined),background:s.bg,borderRadius:s.radius,fontWeight:s.weight,fontFamily:s.font,fontSize:s.size,textAlign:s.align,padding:s.pad,minHeight:s.height,boxShadow:s.shadow==null?undefined:s.shadow?'0 6px 13px #121c3828':'none',justifyContent:s.align?({left:'flex-start',right:'flex-end',center:'center'} as const)[s.align]:undefined}
   const common={style:css,className:'ph-'+el.type}
@@ -201,7 +203,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
   css.letterSpacing=s.tracking
   const handle=()=>{if(el.overlay||el.action!=='none'&&el.action!=='demo')act(el,subject)}
   if(el.type.startsWith('pro-'))return <Extra p={view} el={el} onAction={handle} booking={booking} onBooking={onBook}/>
-  if(items.some(i=>i.id===el.type))return <div style={{...css,'--override-font':s.font||p.design.font,'--override-fg':s.color,'--override-radius':s.radius!=null?s.radius+'px':undefined,'--override-size':s.size?s.size+'px':undefined,'--override-weight':s.weight} as CSSProperties} className="ph-demo" onClick={e=>{e.stopPropagation();if((e.target as HTMLElement).closest('button'))handle()}}><Demo id={el.type} label={el.label} variant={el.variant||view.design.shape} motion={s.motion} speed={s.speed} position={el.placement} accent={s.bg} showcase={!live}/></div>
+  if(items.some(i=>i.id===el.type))return <div style={{...css,'--override-font':s.font||p.design.font,'--override-fg':s.color,'--override-radius':s.radius!=null?s.radius+'px':undefined,'--override-size':s.size?s.size+'px':undefined,'--override-weight':s.weight} as CSSProperties} className="ph-demo" data-app-tone={view.composed?(view.design.dark?'dark':'light'):undefined} onClick={e=>{e.stopPropagation();if((e.target as HTMLElement).closest('button'))handle()}}><Demo id={el.type} label={el.label} variant={el.variant||view.design.shape} motion={s.motion} speed={s.speed} position={el.placement} accent={s.bg} showcase={!live}/></div>
   if(el.type==='hero')return <div {...common}><div className="ph-image">{p.kind==='cafe'?<Coffee size={92} strokeWidth={1.3}/>:<img draggable={false} src={art(p.kind)} alt=""/>}<span>{d.price}</span></div>
     <strong>{icon}{el.label}</strong><small>{p.kind==='pet'||p.kind==='study'?<CalendarDays size={15}/>:<MapPin size={15}/>}{p.kind==='pet'?booking.date+' · '+booking.time:d.info}</small></div>
   if(el.type==='times')return <div {...common}><b>{el.label}</b><div>{t.map((v,i)=><button key={v} aria-pressed={booking.time===v} onClick={()=>onBook?.({...booking,time:v})}>{v}</button>)}</div></div>
@@ -229,7 +231,21 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  const variant=selectedVariant(p)
  const blueprint=p.composed?.outline
  const previewHome=p.screens.length===1&&screen.name==='홈'&&(blueprint?.screens.length??0)>1
- const plannedTabs=blueprint?.tabs?.filter(t=>previewHome||p.screens.some(s=>s.name===t.target))||[]
+ const local=p.composed?.origin==='local'&&!!variant?.suggestedDock&&!blueprint?.tabs
+ const plannedTabs=blueprint?.tabs?.filter(t=>previewHome||p.screens.some(s=>s.name===t.target))||
+  (local&&p.screens.length<=5&&new Set(p.screens.map(s=>s.name)).size===p.screens.length?p.screens.map(s=>{
+   const options:Record<string,[string,string]>={
+    camera:['공부방','video'],timer:['타이머','timer'],photo:['사진','image'],people:['친구','user'],invite:['초대','send'],
+    checklist:['할 일','check'],chat:['대화','chat'],chart:['통계','chart'],progress:['진행','activity'],list:['모아보기','bookmark'],
+    cards:['둘러보기','compass'],calendar:['일정','calendar'],field:['기록','edit'],choice:['분류','grid'],map:['지도','map'],
+    audio:['소리','mic'],search:['검색','search'],stats:['요약','chart'],counter:['수량','plus'],vote:['투표','check']
+   }
+   const kind=s.elements.find(e=>e.block?.kind&&e.block.kind!=='text'&&e.block.kind!=='button')?.block?.kind
+   const [short,icon]=s.id==='home'?['홈','home']:kind==='camera'&&!/공부|스터디|열품타/.test(p.idea)?['카메라','camera']:
+     options[kind||'']||[s.name.slice(0,4),'grid']
+   return {label:s.id!=='home'&&s.name.length<=4?s.name:short,target:s.name,icon}
+  }):[])
+
  const tabbed=plannedTabs.length>1
  const canvas=screen.elements.some(e=>generated(e)?.plane)?variant?.canvas:undefined
  const hints=canvas?legibility(screen.elements,p.design.canvas||variant!.bg):undefined
@@ -241,12 +257,12 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  const launch=p.composed&&p.screens.some(s=>s.name==='홈')&&screen.name==='시작 화면'
  const launchLinked=launch&&screen.elements.some(e=>e.action==='navigate'||e.block?.kind==='layout'&&e.block.items.some(line=>line.includes('|button|')&&line.includes('target=홈')))
  const menu=p.composed&&!launch&&p.screens.some(s=>s.name==='홈')?p.screens.filter(s=>s.name!=='시작 화면'):p.screens
- return <div data-launch={launch||undefined} data-screen={screen.id} data-trial={trial} className={'ph-frame ph-'+mode+(scene?' ph-app':'')+(p.device==='Android'?' ph-android':'')} data-look={p.design.shape} data-night={p.design.dark}
+ return <div data-reference={local?variant.nav:undefined} data-launch={launch||undefined} data-screen={screen.id} data-trial={trial} className={'ph-frame ph-'+mode+(scene?' ph-app':'')+(p.device==='Android'?' ph-android':'')} data-look={p.design.shape} data-night={p.design.dark}
    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion} data-plan-home={plannedHome===screen.id||undefined}
    data-concept={p.concept} data-oh={p.concept?undefined:homeLayout} data-open={open?'yes':undefined}
-   data-home-layout={screen.elements.some(e=>e.block?.panel?.zone)?variant?.compositionId:undefined} data-composed={variant?.nav} data-craft={visualCraft(variant)} style={{...style,...compositionVars(p,screen.elements.map(e=>e.block)),...(p.taste?{'--taste-gap':p.taste.spacing+'px'}:{})} as CSSProperties}>
+   data-home-layout={screen.elements.some(e=>e.block?.panel?.zone)?variant?.compositionId:undefined} data-composed={variant?.nav} data-craft={visualCraft(variant)} style={{...style,...compositionVars(p,screen.elements.map(e=>e.block),look),...(p.taste?{'--taste-gap':p.taste.spacing+'px'}:{})} as CSSProperties}>
    {tabbed&&!launch&&(variant?.canvas&&!variant.dock?
-    <RibbonNav recipe={variant.canvas.nav} paper={p.design.canvas||variant.bg} tabs={plannedTabs} tabIcons={variant.tabIcons} current={screen.name} mode={mode} nav={variant.nav} open={openTab}/>:
+    <RibbonNav recipe={variant.canvas.nav} paper={p.design.canvas||look.bg} tabs={plannedTabs} tabIcons={variant.tabIcons} current={screen.name} mode={mode} nav={variant.nav} open={openTab}/>:
     <AppNavigation tabs={plannedTabs} tabIcons={variant?.tabIcons} current={screen.name} mode={mode} nav={variant?.nav||'bar'} dock={variant?.dock??variant?.suggestedDock} open={openTab}/>)}
    {!tabbed&&p.composed&&menu.length>1&&!launchLinked&&<div className="co-nav">
     <nav aria-label="앱 화면">{menu.length>4?<select aria-label="화면 이동" value={screen.id} onChange={e=>live?openPage(e.target.value):onPage?.(e.target.value)}>
@@ -265,7 +281,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
      const size=(el.style?.scale??100)/100
      const width=(el.style?.width??100)*Math.min(1,size)
      const view=elementProject(p,el),colors=palette(view)
-     const frozen=el.frozen?{...compositionVars(view),fontFamily:view.design.font||'Pretendard','--p-bg':colors.bg,'--p-card':colors.card,'--p-ink':colors.ink,'--p-soft':colors.soft,'--p-accent':colors.accent,'--p-contrast':contrast(colors.accent),'--p-r':colors.radius+'px','--taste-gap':view.taste?.spacing+'px'}:{}
+     const frozen=el.frozen?{...compositionVars(view,undefined,colors),fontFamily:view.design.font||'Pretendard','--p-bg':colors.bg,'--p-card':colors.card,'--p-ink':colors.ink,'--p-soft':colors.soft,'--p-accent':colors.accent,'--p-contrast':contrast(colors.accent),'--p-r':colors.radius+'px','--taste-gap':view.taste?.spacing+'px'}:{}
      const plane=canvas&&generated(el)?.plane
      const pass=live&&el.block?.kind==='text'&&!el.overlay&&['none','demo'].includes(el.action)
      return <div data-plane={plane?(pass?'pass':'active'):undefined} key={el.id+mode+el.type} className={'ph-el'+(hover===i?' ph-drop':hover===i+.5?' ph-drop-end':'')} style={{...frozen,...hints?.get(el.id),...(plane?layerStyle(plane,el.style,drag?.id===el.id?drag:undefined):{width:width+'%',left:drag?.id===el.id?drag.x:el.style?.x,marginTop:drag?.id===el.id?drag.y:el.zone==='top'||el.zone==='bottom'?undefined:el.style?.y}),zIndex:selected===el.id?4:undefined} as CSSProperties}

@@ -21,7 +21,7 @@ function validFrame(f:any):f is Frame{
 }
 export type MenuTab={label:string;target:string;icon:string}
 export type HomePanel={ordinal?:number;zone?:'lead'|'title'|'control'|'item'|'secondary';customIcon?:string;role:string;eyebrow:string;detail:string;icon:string;action:string;tone:string;art:string[]}
-export type Block={plane?:Plane;panel?:HomePanel;frame?:Frame;look?:Look;kind:Kind;label:string;items:string[];span:'full'|'half'}
+export type Block={month?:boolean;plane?:Plane;panel?:HomePanel;frame?:Frame;look?:Look;kind:Kind;label:string;items:string[];span:'full'|'half'}
 export type Journey={action:string;why:string;recovery:string;external:string}
 export type Page={name:string;blocks:Block[];journey?:Journey}
 function validJourney(j:Journey){
@@ -31,7 +31,8 @@ export const dockStyles=['classic','focus','split','island','underline','ribbon'
 export type Dock=typeof dockStyles[number]
 export const crafts=['line','solid','duo','cut'] as const
 export type Craft=typeof crafts[number]
-export type Variant={canvas?:{height:number;nav:Ribbon};compositionId?:number;artEdition?:number;tabIcons?:Record<string,string>;craft?:Craft;suggestedCraft?:Craft;dock?:Dock;suggestedDock?:Dock;title:string;reason:string;bg:string;ink:string;accent:string;round:number;font:'sans'|'serif'|'mono';nav:'rail'|'tabs'|'bar';pages:Page[]}
+export type Proportions={balance?:number[];head:number;body:number;weight:number;button:number;curve:number;center:boolean;media:number;menu:string}
+export type Variant={tones?:{surface:string;muted:string;line:string;onAccent:string};proportions?:Proportions;canvas?:{height:number;nav:Ribbon};compositionId?:number;artEdition?:number;tabIcons?:Record<string,string>;craft?:Craft;suggestedCraft?:Craft;dock?:Dock;suggestedDock?:Dock;title:string;reason:string;bg:string;ink:string;accent:string;round:number;font:'sans'|'serif'|'mono';nav:'rail'|'tabs'|'bar';pages:Page[]}
 export type Design={name:string;variants:Variant[]}
 export type Plan={sketches?:{art?:string;asset?:string;entry?:string;beat?:string;studyIndex?:number}[];studies?:string[];tabs?:MenuTab[];subjects?:{name:string;detail:string}[];name:string;directions:string[];bindings:string;screens:{name:string;goal:string}[]}
 export type Composition={design:Design;outline?:Plan;index:number;origin:'ai'|'local';model?:string;prompt?:string}
@@ -47,7 +48,7 @@ export function validArt(items:string[]){
  return layers.length>0&&items.length<=44&&layers.every(s=>text(s,220)&&/^(?:(?:none|#[0-9a-fA-F]{6})\|){2}[0-8]\|M[0-9 .MLCQZ,-]+$/.test(s))
 }
 export function validBlock(b:any):b is Block{
- return !!b&&(b.plane===undefined||['button','text'].includes(b.kind)&&b.panel===undefined&&validPlane(b.plane))&&(b.panel===undefined||b.panel&&(b.panel.ordinal===undefined||Number.isInteger(b.panel.ordinal)&&b.panel.ordinal>=1&&b.panel.ordinal<=8)&&(b.panel.zone===undefined||['title','lead','control','item','secondary'].includes(b.panel.zone))&&(b.panel.customIcon===undefined||text(b.panel.customIcon,24))&&['role','eyebrow','detail','icon','action','tone'].every(k=>typeof b.panel[k]==='string'&&b.panel[k].length<=200)&&Array.isArray(b.panel.art)&&(!b.panel.art.length||validArt(b.panel.art)))&&(b.frame===undefined||validFrame(b.frame))&&(b.look===undefined||Object.hasOwn(looks,b.look))&&typeof b.kind==='string'&&Object.hasOwn(pattern,b.kind)&&text(b.label,64)&&['full','half'].includes(b.span)
+ return !!b&&(b.plane===undefined||['button','text'].includes(b.kind)&&b.panel===undefined&&validPlane(b.plane))&&(b.panel===undefined||b.panel&&(b.panel.ordinal===undefined||Number.isInteger(b.panel.ordinal)&&b.panel.ordinal>=1&&b.panel.ordinal<=8)&&(b.panel.zone===undefined||['title','lead','control','item','secondary'].includes(b.panel.zone))&&(b.panel.customIcon===undefined||text(b.panel.customIcon,24))&&['role','eyebrow','detail','icon','action','tone'].every(k=>typeof b.panel[k]==='string'&&b.panel[k].length<=200)&&Array.isArray(b.panel.art)&&(!b.panel.art.length||validArt(b.panel.art)))&&(b.frame===undefined||validFrame(b.frame))&&(b.look===undefined||Object.hasOwn(looks,b.look))&&(b.month===undefined||b.kind==='calendar'&&typeof b.month==='boolean')&&typeof b.kind==='string'&&Object.hasOwn(pattern,b.kind)&&text(b.label,64)&&['full','half'].includes(b.span)
   &&Array.isArray(b.items)&&(b.kind==='illustration'?validArt(b.items):b.kind==='layout'?b.items.length>=2&&b.items.length<=44&&b.items.every((s:string)=>text(s,typeof s==='string'&&/^[0-6]\|(?:mark|save|log|derive)\|/.test(s)?600:220)&&/^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum|date|time|switch|set|reset|calc|meter|plot|icon|pad|stage|mark|derive|button|photo)\|[^|\n]*\|[^|\n]*$/.test(s)):b.items.length<=6&&b.items.every((s:unknown)=>text(s,90)))
   &&(b.kind!=='scene'||b.items.length>0&&b.items.every(validShape))
 }
@@ -57,6 +58,11 @@ export function validDesign(d:any,routes?:string[],count:number=3):d is Design{
    !['sans','serif','mono'].includes(v.font)||!['rail','tabs','bar'].includes(v.nav)||!Array.isArray(v.pages)||!v.pages.length)return false
   if(v.canvas!==undefined&&(!v.canvas||!Number.isInteger(v.canvas.height)||v.canvas.height<360||v.canvas.height>1800||!validRibbon(v.canvas.nav)))return false
   if([v.compositionId,v.artEdition].some(k=>k!==undefined&&(!Number.isInteger(k)||k<0||k>8)))return false
+  const t=v.tones
+  if(t!==undefined&&(!t||![t.surface,t.muted,t.line,t.onAccent].every(color)))return false
+  const p=v.proportions
+  if(p!==undefined&&(!p||![p.head,p.body,p.weight,p.button,p.curve,p.media].every(Number.isFinite)||typeof p.center!=='boolean'))return false
+  if(p?.balance!==undefined&&(!Array.isArray(p.balance)||p.balance.length!==4||!p.balance.every(Number.isFinite)))return false
   if(v.tabIcons!==undefined&&(!v.tabIcons||typeof v.tabIcons!=='object'||Array.isArray(v.tabIcons)||Object.keys(v.tabIcons).length>5||Object.entries(v.tabIcons).some(([label,name])=>!text(label,28)||!text(name,24))))return false
   if([v.craft,v.suggestedCraft].some(c=>c!==undefined&&!crafts.includes(c)))return false
   if([v.dock,v.suggestedDock].some(d=>d!==undefined&&!dockStyles.includes(d)))return false

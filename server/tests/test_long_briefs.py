@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from server.app import create_app
-from server.budget import Budget, _price
+from server.budget import Budget, TERRA, _price
 from server.keys import GEMINI, OPENAI
 from server.service import COMPOSE_MAX_IN, DETAIL_MAX_OUT, DETAIL_MIN_OUT, Service
 from server.tests.test_composition import request as compose
@@ -84,12 +84,12 @@ class LongBriefTests(unittest.TestCase):
     def test_complete_multiline_request_goes_to_each_provider(self):
         text = "소성 온도를 비교해요.\n" * 510 + "마지막 조건은 무광 유약 분류"
         self.assertGreater(len(text), 6000)
-        for model in (GEMINI, OPENAI):
+        for model in (GEMINI, OPENAI, TERRA):
             self.model = model
             for endpoint, req in [
-                ("analyze", brief(text=text)),
-                ("compose", compose(text)),
-                ("compose", compose(text).model_copy(update={"phase": "plan", "detailed": True})),
+                ("analyze", brief(text=text, surface="app")),
+                ("compose", compose(text, "app")),
+                ("compose", compose(text, "app").model_copy(update={"phase": "plan", "detailed": True})),
                 ("recommend", request(text=text, answered=[text])),
                 ("recommend", request("edit", text=text)),
             ]:
@@ -100,7 +100,9 @@ class LongBriefTests(unittest.TestCase):
                     self.assertEqual(result.json()["error"], "rate_limit")
                     self.assertEqual(len(self.sent), 1)
                     sent = self.sent[0]
-                    data = json.loads(sent["input"] if model == OPENAI
+                    if model == TERRA:
+                        self.assertEqual(sent["model"], TERRA)
+                    data = json.loads(sent["input"] if model != GEMINI
                                       else sent["contents"][0]["parts"][0]["text"])
                     self.assertEqual(data["text" if endpoint == "recommend" else "brief"], text)
                     if req.task == "recommend":
@@ -108,10 +110,10 @@ class LongBriefTests(unittest.TestCase):
 
     def test_long_render_keeps_full_prompt_and_original_cost_ceiling(self):
         text = "나무마다 가지 모양을 기록하고 관찰 날짜별로 비교해요.\n" * 250 + "마지막 조건은 발아 분류"
-        body = {**compose(text).model_dump(), "detailed": True, "phase": "render",
+        body = {**compose(text, "app").model_dump(), "detailed": True, "phase": "render",
                 "outline": dict(name="숲", directions=["가지", "열매", "잎"], bindings="count",
                                 screens=[dict(name=f"관찰{i}", goal="성장 비교") for i in range(31)])}
-        for model in (OPENAI, GEMINI):
+        for model in (OPENAI, GEMINI, TERRA):
             self.model = model
             self.sent.clear()
             with self.subTest(model=model), patch.object(self.budget, "reserve", wraps=self.budget.reserve) as reserve:
@@ -124,14 +126,14 @@ class LongBriefTests(unittest.TestCase):
                 self.assertLessEqual(_price(model, inputs, outputs), _price(model, COMPOSE_MAX_IN, DETAIL_MAX_OUT))
                 self.assertEqual(len(self.sent), 1)
                 sent = self.sent[0]
-                limit = sent["max_output_tokens"] if model == OPENAI else sent["generationConfig"]["maxOutputTokens"]
+                limit = sent["max_output_tokens"] if model != GEMINI else sent["generationConfig"]["maxOutputTokens"]
                 self.assertEqual(outputs, limit)
-                data = json.loads(sent["input"] if model == OPENAI else sent["contents"][0]["parts"][0]["text"])
+                data = json.loads(sent["input"] if model != GEMINI else sent["contents"][0]["parts"][0]["text"])
                 self.assertEqual(data["brief"], text)
 
     def test_size_errors_precede_reservation_and_network(self):
         with patch.object(self.budget, "reserve", wraps=self.budget.reserve) as reserve:
-            body = compose("가" * 14000).model_dump()
+            body = compose("가" * 14000, "app").model_dump()
             limited = self.browser.post("/api/compose", json=body)
             self.assertEqual(limited.json()["error"], "size")
             self.assertEqual(limited.json()["cost_krw"], 0)

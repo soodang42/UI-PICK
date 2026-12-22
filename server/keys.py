@@ -75,11 +75,11 @@ def configure():
                  fg="#142045" if large else "#47546b").pack(anchor="w", pady=4)
 
     label("UI PICK   /   AI 연결 준비", True)
-    label("각 사이트에서 발급한 API 키를 여기에만 붙여넣으세요.\n키는 현재 Windows 계정으로 암호화해 이 PC에 보관합니다.")
+    label("앱을 설계하려면 OpenAI 키만 입력하세요.\n키는 현재 Windows 계정으로 암호화해 이 PC에 보관합니다.")
     inputs = {}
     for model, title, url in [
-        (OPENAI, "OpenAI  ·  GPT-6 Luna", "https://platform.openai.com/api-keys"),
-        (GEMINI, "Google AI Studio  ·  무료 등급 프로젝트", "https://aistudio.google.com/apikey"),
+        (OPENAI, "OpenAI  ·  앱 설계용 GPT-6.1 Terra", "https://platform.openai.com/api-keys"),
+        (GEMINI, "Google AI Studio  ·  비교 실험용", "https://aistudio.google.com/apikey"),
     ]:
         row = tk.Frame(body, bg="white")
         row.pack(fill="x", pady=(13, 4))
@@ -108,10 +108,10 @@ def configure():
         except OSError:
             status.set("암호화 저장을 완료하지 못했습니다. Windows 계정을 확인해 주세요.")
             return
-        if not all(read_key(m) for m in VARIABLE):
-            status.set("입력한 키만 보관했어요. 두 모델을 비교하려면 나머지 키도 필요해요.")
+        if not read_key(OPENAI):
+            status.set("앱을 설계하려면 OpenAI 키가 필요해요.")
             return
-        messagebox.showinfo("UI PICK", "두 키를 이 PC에 보관했어요. 대화에 ‘준비됐어’라고만 알려 주세요.")
+        messagebox.showinfo("UI PICK", "OpenAI 키를 확인했어요. 앱 설계에 GPT-6.1 Terra를 사용해요.")
         root.destroy()
     tk.Button(body, text="이 PC에 안전하게 저장", command=save, relief="flat", bg="#285aff", fg="white",
               cursor="hand2", pady=9).pack(fill="x")

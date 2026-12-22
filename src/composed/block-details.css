@@ -1,0 +1,174 @@
+/* Charts share the same scale across all columns. Values stay as text so a
+   narrow split view can show the same data in rows. */
+.co-block[data-standard][data-kind=chart] .co-options.co-columns{
+  --plot-height:clamp(84px,32cqw,154px);
+  --plot-bottom:28px;
+  display:flex;flex-direction:row;gap:2px;position:relative;
+  padding:23px 0 0;isolation:isolate;
+}
+.co-columns::before{
+  content:'';position:absolute;inset:auto 0 var(--plot-bottom);height:var(--plot-height);
+  z-index:-1;background:linear-gradient(var(--co-line) 1px,transparent 1px) 0 0/100% 33.333%;
+  border-bottom:1px solid var(--co-line)
+}
+.co-block[data-standard] .co-columns>.co-column{
+  display:flex;flex:1;flex-flow:column-reverse nowrap;align-items:center;gap:0;
+  position:relative;min-width:0;padding:0;
+  height:calc(var(--plot-height) + var(--plot-bottom));
+  line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums
+}
+.co-columns .co-column>span{
+  display:grid;place-items:center;height:var(--plot-bottom);color:var(--co-muted);
+  font-size:clamp(11px,4cqw,14px);order:-1
+}
+.co-columns .co-column>b{
+  font-weight:610;position:absolute;bottom:calc(var(--plot-bottom) + 5px + var(--plot-height) * var(--column-ratio));
+  font-size:clamp(11px,3.9cqw,15px)
+}
+.co-columns .co-column>i{
+  display:block;width:clamp(14px,53%,42px);height:calc(var(--plot-height) * var(--column-ratio));
+  border-radius:min(6px,var(--row-corner)) min(6px,var(--row-corner)) 0 0;
+  background:color-mix(in srgb,var(--row-mark) 50%,var(--co-bg))
+}
+.co-columns .co-column[data-peak]>i{background:var(--row-fill)}
+.co-columns .co-column[data-peak]>:is(span,b){color:var(--row-mark);font-weight:780}
+[data-composed=bar] .co-columns .co-column>i{border-radius:32px;width:38%}
+
+.co-block[data-standard][data-kind=progress] .co-box.co-progress-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;
+  gap:10px;padding:clamp(13px,5cqw,23px);background:var(--row-surface);
+  border-radius:var(--row-corner);box-shadow:var(--row-shadow)
+}
+.co-progress-row>b{
+  font-size:clamp(22px,7.8cqw,36px);letter-spacing:-.045em;line-height:1.1;
+  color:var(--row-mark);font-weight:750;font-variant-numeric:tabular-nums;
+}
+.co-block[data-standard] .co-box.co-progress-row .co-bar{
+  grid-column:1/-1;margin:0;height:max(7px,var(--row-bar))
+}
+
+.co-block[data-standard][data-kind=checklist] .co-box>strong{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
+}
+.co-block[data-standard] .co-box small.co-completed{
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--row-mark);font-size:12px;line-height:1.3;white-space:nowrap;
+  font-weight:680;font-variant-numeric:tabular-nums;letter-spacing:0;
+  padding:4px 9px;background:var(--row-tint);border-radius:20px
+}
+.co-block[data-standard][data-kind=checklist] .co-options button{
+  min-height:49px;gap:12px;padding-block:12px
+}
+.co-block[data-standard][data-kind=checklist] .co-options button[aria-pressed=false]>i{
+  width:22px;height:22px;border:1.5px solid color-mix(in srgb,var(--co-ink) 35%,var(--co-bg));
+  background:var(--co-card)
+}
+.co-block[data-standard][data-kind=checklist] .co-options button[aria-pressed=true]>i{
+  width:22px;height:22px
+}
+.co-block[data-standard][data-kind=checklist] .co-options button[aria-pressed=true]>span{
+  text-decoration-color:color-mix(in srgb,currentColor 55%,transparent)
+}
+
+.co-block[data-standard] .co-options button>.co-row-photo{
+  width:clamp(45px,17cqw,68px);height:auto;aspect-ratio:1;flex:none;
+  overflow:hidden;border-radius:min(13px,var(--row-corner));border:0;background:var(--row-tint)
+}
+.co-options button :is(.co-row-photo,.co-poster)>img{
+  display:block;width:100%;height:100%;object-fit:cover;pointer-events:none
+}
+.co-block[data-standard] .co-options button:has(.co-row-photo){
+  padding-block:9px;gap:12px;min-height:55px
+}
+.co-block[data-standard] .co-options button:has(.co-row-photo)>span{font-weight:var(--row-label)}
+.co-block[data-standard] .co-options button:has(.co-row-photo)>span small{
+  font-weight:480;line-height:1.4;letter-spacing:-.016em
+}
+.co-block[data-standard] .co-options button[aria-pressed=true]>.co-row-photo{
+  outline:2px solid var(--row-mark);outline-offset:2px
+}
+[data-composed=bar] .co-options button>.co-row-photo{aspect-ratio:1.25}
+
+.co-block[data-standard][data-kind=stats] .co-options>div{
+  padding:clamp(12px,4.4cqw,22px);background:var(--row-surface)
+}
+.co-block[data-standard][data-kind=stats] .co-options>div>b:has(+small){
+  font-size:clamp(12px,4.3cqw,15px);font-weight:590
+}
+.co-block[data-standard][data-kind=stats] .co-options>div>small{
+  display:block;margin:4px 0 0;line-height:1.15;font-variant-numeric:tabular-nums
+}
+@container (min-width:250px){
+  [data-composed=tabs] .co-block[data-standard][data-kind=stats] .co-options[data-compact-stats]{
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:7px
+  }
+  [data-composed=tabs] .co-block[data-standard][data-kind=stats] .co-options[data-compact-stats]>div{
+    padding:16px 5px;gap:6px;text-align:center
+  }
+  [data-composed=tabs] .co-block[data-standard][data-kind=stats] .co-options[data-compact-stats] small{
+    font-size:clamp(16px,6cqw,24px);margin:0;font-weight:760
+  }
+}
+@container (max-width:245px){
+  .co-block[data-standard][data-kind=chart] .co-options.co-columns{flex-direction:column;padding:0;gap:8px}
+  .co-columns::before{display:none}
+  .co-block[data-standard] .co-columns>.co-column{
+    height:auto;display:grid;grid-template-columns:auto 1fr auto;gap:9px
+  }
+  .co-columns .co-column>span{height:auto}
+  .co-columns .co-column>b{position:static;order:1}
+  .co-columns .co-column>i{width:calc(100% * var(--column-ratio));height:6px;border-radius:5px}
+  .co-block[data-standard][data-kind=progress] .co-box.co-progress-row{display:flex;align-items:stretch}
+  .co-block[data-standard] .co-options button>.co-row-photo{width:34px}
+}
+
+/* The inspector edits the main label and surface, leaving smaller captions,
+   badges, live camera tiles and nested controls on their native scale.
+   Explicit layer choices take priority over individual concept selectors. */
+.ph-frame .co-block[data-custom] {
+  & :is(.co-story>strong,.co-box>strong,.mt-heading>strong,.co-cta,.co-tool .op-head>strong,.co-lens .lens-action,.up-copy>strong) {
+    &:is([data-custom~="size"] *) {font-size:var(--row-size)!important}
+    &:is([data-custom~="weight"] *) {font-weight:var(--row-weight)!important}
+    &:is([data-custom~="tracking"] *) {letter-spacing:var(--row-tracking)!important}
+    &:is([data-custom~="color"] *) {color:var(--row-ink)!important}
+    &:is([data-custom~="font"] *) {font-family:var(--row-font)!important}
+    &:is([data-custom~="align"] *) {text-align:var(--row-align)!important}
+  }
+  &[data-custom~="align"] {
+    & :is(.co-story>strong,.mt-heading>strong,.co-tool .op-head>strong,.up-copy) {
+      flex:1 1 auto;min-width:0
+    }
+    & .co-story>strong {width:100%;max-width:100%;flex-grow:0}
+    & .co-meeting .mt-heading {flex-wrap:wrap}
+    & .co-meeting .mt-heading strong {min-width:min(7em,100%);white-space:normal}
+    & :is(.co-story>strong,.co-cta,.co-lens .lens-action) {justify-content:var(--row-justify)!important}
+  }
+  &[data-custom~="radius"] :is(.co-story,.co-cta,.co-photo,.op-tool,.up-home-cell,.co-box,.co-meeting) {
+    border-radius:var(--row-radius)!important
+  }
+  &[data-custom~="shadow"] :is(.co-story,.co-cta,.co-photo,.op-tool,.up-home-cell,.co-box,.co-meeting) {
+    box-shadow:var(--row-elevation)!important
+  }
+  &[data-custom~="bg"] {
+    & :is(.co-story,.co-cta,.co-photo,.op-tool,.up-home-cell,.co-box,.co-meeting) {
+      background:var(--row-bg)!important
+    }
+    & :is(.co-story>strong,.co-story>span,.co-box>strong,.up-copy>strong,
+          .up-caption,.up-kicker,.co-cta,.mt-person b,.mt-person small,.mt-presence,.mt-help,.mt-heading,.mt-heading>span,
+          .co-tool .op-head>strong,.co-lens:not([data-example]) .lens-action) {
+      color:var(--row-on-bg)!important
+    }
+    & .co-meeting[data-kind=camera][data-layout=bar] :is(.mt-heading,.mt-heading>span) {
+      color:var(--row-ink,white)!important
+    }
+    & .co-meeting[data-kind=camera][data-layout=tabs] .mt-shell,
+    & .co-story:not([data-cover]) {padding-inline:13px!important}
+    & .co-cta[data-form] {padding-inline:14px}
+    & .co-box {padding-inline:max(12px,4cqw)}
+    & .co-story>strong:before {background:currentColor!important}
+  }
+}
+
+.ph-frame .co-block strong>.co-user-icon {margin-inline-end:.4em;vertical-align:-.1em}
+.ph-frame .co-block strong:has(>.co-user-icon)::before {display:none}
+.ph-frame .co-block .co-cta>.co-user-icon {flex:none}

@@ -1,0 +1,23 @@
+.ph-frame .co-block .measure-trend,.ph-frame .co-block .measure-goal{
+ --measure-ink:color-mix(in srgb,var(--co-accent) 83%,var(--co-ink));
+ font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:var(--co-ink);
+}
+.ph-frame .co-block .measure-trend{
+ display:grid;gap:5px;min-width:0;
+ &>div:first-child{display:flex;align-items:baseline;gap:10px;font-size:14px;font-weight:640}
+ &>div:first-child b{font-size:27px;letter-spacing:-.055em;font-weight:var(--ref-weight,750)}
+ &>svg{width:100%;height:clamp(88px,28cqw,126px);overflow:visible}
+ & .measure-axis{display:flex;align-items:center;justify-content:space-between;gap:1px}
+ & .measure-axis button{
+  font-family:inherit;min-height:37px;flex:auto;color:inherit;padding:2px;border:0;cursor:pointer;
+  font-size:13px;font-weight:600;border-radius:var(--co-r);background:none;line-height:1.25;
+ }
+ & .measure-axis button[aria-pressed=true]{background:var(--co-accent);color:var(--co-on);font-weight:760}
+}
+.ph-frame .co-block .measure-goal{
+ display:grid;place-items:center;width:min(60%,190px);margin:7px auto;
+ & b,& svg{grid-area:1/1}
+ & svg{width:100%;height:auto}
+ & b{display:flex;align-items:baseline;font-size:clamp(22px,10cqw,40px);font-weight:var(--ref-weight,790);letter-spacing:-.07em}
+ & small{font-size:.5em;letter-spacing:-.02em;margin-left:3px}
+}

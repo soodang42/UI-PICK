@@ -12,7 +12,7 @@ import httpx
 from fastapi.testclient import TestClient
 
 from server.api import build_api
-from server.budget import Budget, BudgetExceeded, PLATE_MODEL
+from server.budget import Budget, BudgetExceeded, PLATE_MODEL, TERRA
 from server.keys import OPENAI, GEMINI
 from server.plates import MAX_KRW, Plates
 from server.service import Service
@@ -45,7 +45,6 @@ class PlateTests(unittest.TestCase):
 
         self.transport = httpx.MockTransport(respond)
         self.service = Service(self.budget, lambda _: "dummy-private", self.transport)
-        self.service.model = lambda: OPENAI
         self.site = self.enterContext(TestClient(build_api(self.service), base_url="http://localhost"))
         self.status = self.site.get("/api/status").json()
         self.headers = {"X-UI-Pick": self.status["token"]}
@@ -193,7 +192,7 @@ class PlateTests(unittest.TestCase):
         ledger = TeamBudget(URL, 100)
         key = Fernet.generate_key()
         sealed = [Fernet(key).encrypt(b"sk-fixture-only").decode()]
-        with patch("server.service._selected", return_value=None):
+        with patch.dict("os.environ", {"UIPICK_ENABLE_IMAGE_API": "1"}):
             app = team_app(HOST, sealed, "local-only"*5, ledger, transport=self.transport)
             with TestClient(app, base_url=ORIGIN, headers={"origin": ORIGIN}, follow_redirects=False) as site:
                 self.assertEqual(site.post("/api/plates", json=BODY).status_code, 401)
@@ -213,5 +212,5 @@ class PlateTests(unittest.TestCase):
                 for invalid in ({"retry": True}, {"free": True}, {"media": "text"}):
                     with self.assertRaises(BudgetExceeded):
                         ledger.reserve("project", PLATE_MODEL, "plates", 10, 10, **{"media": "image", **invalid})
-                ticket = ledger.reserve("project", OPENAI, "compose", 1000, 400)
-                self.assertEqual(ledger.settle(ticket, 1000, 400, 3, "ok")["cost_krw"], .45)
+                ticket = ledger.reserve("project", TERRA, "compose", 1000, 400)
+                self.assertEqual(ledger.settle(ticket, 1000, 400, 3, "ok")["cost_krw"], 4.5)
