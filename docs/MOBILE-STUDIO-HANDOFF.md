@@ -59,6 +59,21 @@
 
 이전 [복합 요청 실험](../experiments/ui-d/screens/ranker/compound-report.md)의 결과는 기존 추천기의 개발용 수치다. 이 편집기의 미감이나 Terra의 성능으로 인용하지 않는다.
 
+## 비교 카드의 실제 크기까지 확인한 결과
+
+아래 수치는 **버튼 면적이 95% 넘게 보이고 하단 메뉴가 덮는 면적이 5% 미만**인 횟수다. 버튼을 선택하기 쉬운지, 문구가 적절한지, 디자인이 마음에 드는지는 별도 판단이 필요하다.
+
+| 검사 | 이전 | 보정 후 |
+| --- | ---: | ---: |
+| 팀 63개 앱과 도예 요청 1개 × 홈 9장, PC 갤러리 | 542 / 576 | 576 / 576 |
+| 높이 보정에 넣지 않은 개발용 문장 15개 × 홈 9장, PC 1440×1000 | 129 / 135 | 135 / 135 |
+| 같은 135장, PC 1240×800 | 129 / 135 | 135 / 135 |
+| 같은 135장, 모바일 390×844 | 128 / 135 | 135 / 135 |
+
+[높이 보정 모델](../training/visual_homes/FOLDS.md)은 제목이 별도로 있는지와 첫 구성 요소에 따라 버튼을 놓을 공간을 추정한다. 내부 실험의 홈 순서 합계 574/576은 보정 전후 같았다. 별도 개발 문장의 순서 합계는 134/135다. 향수 기록 요청에서 두 안의 요소 순서가 겹쳤고 일부 행동 문구가 일정 확인처럼 지나치게 일반적이었다. 다음에는 기능 이름과 목적지를 함께 살펴야 한다.
+
+[제목 크기·굵기를 예측한 실험](../training/visual_homes/hierarchy/README.md)은 55개 앱에서 중앙값보다 종합 오차가 1.8% 커져 채택하지 않았다. 사람에게 전달할 평가 파일은 18de0bedbafd 버전이다. 높이 보정 후 다시 캡처한 첫 홈 10장의 이미지가 모두 같아 응답 호환을 유지했다.
+
 ## 개발자 재현 절차
 
 Node 24, 프로젝트 의존성, Chrome을 준비한다. 저장소 루트에서 아래를 실행한다. Python 학습 패키지는 서버 환경과 분리해 설치한다.
@@ -71,6 +86,10 @@ node --import tsx tests/mobile-decks.mjs
 node tests/mobile-only.mjs
 node tests/mobile-nine.mjs
 node tests/mobile-design-audit.mjs release
+node tests/mobile-fold.mjs
+node tests/mobile-fold.mjs 1440
+node tests/mobile-fold.mjs 1240
+node tests/mobile-fold.mjs 390
 node tests/studio-edit-transfer.mjs
 node tests/studio-insert.mjs
 node tests/direct-flow.mjs
@@ -87,6 +106,7 @@ python training/visual_homes/balance.py
 python -m training.mobile_directions
 node training/visual_homes/blocks.mjs
 python training/visual_homes/height.py
+python training/visual_homes/folds.py
 node training/mobile_palette/train.mjs
 node training/mobile_palette/test.mjs
 node build.mjs --demo

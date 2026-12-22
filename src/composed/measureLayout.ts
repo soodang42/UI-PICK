@@ -1,4 +1,5 @@
 import model from './heights.json'
+import compactLimits from './limits.json'
 import {pictureFor} from './mediaTopics'
 import {rhythm} from './spacing'
 import type {Block,Variant,Proportions,Kind} from './schema'
@@ -127,6 +128,11 @@ export function arrangeAction(blocks:Block[],ctx:Context,prior:Variant[]=[]){
  const cap=peak<3?426:peak>5?483:454
  const cta=blocks.splice(at,1)[0]
  const first=blocks[lead]
+ // Reserve a small gap above the dock. This is fitted to the actual
+ // gallery, including its device border, CSS zoom and wrapped headings.
+ const limits:Record<string,number>=compactLimits
+ const heading=lead?'t':'n'
+ const safeEnd=(limits[heading+'-'+first.kind]??limits[heading]??limits['*'])-10
  let target=lead,best=Infinity
  // Compare every useful insertion point against earlier homes. Never
  // push the only next action under the dock to make a new arrangement.
@@ -139,7 +145,7 @@ export function arrangeAction(blocks:Block[],ctx:Context,prior:Variant[]=[]){
   const end=plan.action+estimateBlock(cta,ctx)
   const nearest=Math.min(116,...previous.map(view=>distance(plan,view)))
   const repeat=Math.max(0,110-nearest)
-  const penalty=Math.max(0,end-495)*12+Math.max(0,end-cap)*1.65
+  const penalty=Math.max(0,end-safeEnd)*48+Math.max(0,end-cap)*1.65
   const echo=prior.some(v=>v.pages[0].blocks.map(b=>b.kind).join()===proposal.map(b=>b.kind).join())
   const cost=penalty+repeat*1.8+(index===lead?96:0)+(blocks.length-index)*19+(echo?180:0)
   if(cost<best){best=cost;target=index}

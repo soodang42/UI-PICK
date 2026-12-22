@@ -3,13 +3,13 @@
 import assert from 'node:assert/strict'
 import {copyFile,mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
+import {pottery as prompt} from './fixtures/mobile-fold.mjs'
 
 const dir=new URL('../.local/mobile-nine/',import.meta.url)
 const url=new URL('index.html',dir)
 await mkdir(dir,{recursive:true})
 if(!process.argv.includes('--pinned'))await copyFile(new URL('../dist/index.html',import.meta.url),url)
 
-const prompt='도예가가 유약 시편을 가마에 굽기 전후로 사진을 남기고, 소성 온도 변화를 그래프로 비교하고 싶어. 유약 배합별 메모, 건조 체크리스트, 다음 소성 일정이 있는 앱. 따뜻한 백자색과 짙은 청록으로.'
 const edited='우리 가마의 소성 일지'
 const project=()=>JSON.parse(localStorage.getItem('uipick.v1.projects')||'[]')[0]
 const options={offline:true,serviceWorkers:'block',reducedMotion:'reduce',locale:'ko-KR',timezoneId:'Asia/Seoul'}
