@@ -27,6 +27,8 @@ function assemble(text:string){
   const unit=clauses.find(c=>{
    const hit=c.match(id==='note'?/메모장?/:id==='rooms'?/채팅방?|단톡방?|대화방|메신저|실시간\s*대화/:pattern!)
    if(!hit&&!c.includes(name))return false
+   if(id==='agenda'&&/티켓|승차권|입장권|초대장/.test(c)&&/모양|형태|처럼|한장|디자인/.test(c))return false
+   if(id==='mapSearch'&&/핀|약도|지도/.test(c)&&/길\s*(?:찾|안내|설명)|찾아오는\s*길|찾아가는\s*길|오는\s*길/.test(c))return false
    if(id==='mapSearch'&&/(?:공|편|까|하|일|물|할|을|볼|는|한|된|인지|될|가)지도/.test(c)&&!/(?<![가-힣])지도/.test(c))return false
    // Names of actions in a menu are the menu's content. A nominal list of
    // actions must not create a second set of independent shortcut screens.

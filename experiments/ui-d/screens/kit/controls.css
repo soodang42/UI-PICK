@@ -49,6 +49,7 @@
 .kd-apply[aria-expanded=true] svg{transform:rotate(45deg)}
 :is(.kd-speed-dial,.kd-pro-fab) .kd-pop{padding:0;background:none;box-shadow:none;border:0;gap:9px}
 .hk-page .kd-speed-dial .kd-pop button{border-radius:24px;box-shadow:var(--kd-float);background:var(--ui-surface);margin-left:auto;padding:0 18px}
+.hk-page[data-craft=dark] .kd-speed-dial .kd-pop button{background:var(--kd-tint);box-shadow:inset 0 0 0 1px var(--kd-accent-edge),0 4px 14px #0006}
 .hk-page .kd-pro-fab .kd-pop{bottom:0}
 .hk-page .kd-pro-fab .kd-pop button{position:absolute;background:var(--ui-surface);border:1px solid var(--kd-edge);border-radius:30px;box-shadow:var(--kd-float);width:48px;height:48px;justify-content:center}
 .kd-pro-fab .kd-pop span,.kd-menu-pro-dock .kd-links button[aria-pressed=false] span,.kd-menu-pro-rail .kd-links button span{display:none}

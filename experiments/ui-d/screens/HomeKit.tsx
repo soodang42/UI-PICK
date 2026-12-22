@@ -108,6 +108,43 @@ function EditableSheet({app,v,slot}:Slot&{app:any,v:number}){
  const [index,selectRow]=useState(1)
  const line=Math.min(index,rows.length-1)||1
  const [saved,stash]=useState<string[][]>()
+ const table=useRef<HTMLDivElement>(null)
+ const focusNew=useRef<'row'|'column'|null>(null)
+ const [edges,setEdges]=useState({left:false,right:false})
+ const tabular=editing||layout==='table'
+ function measure(){
+  const el=table.current
+  if(!el)return
+  const left=el.scrollLeft>1,right=el.scrollWidth-el.clientWidth-el.scrollLeft>1
+  setEdges(old=>old.left===left&&old.right===right?old:{left,right})
+ }
+ useLayoutEffect(()=>{
+  const el=table.current
+  if(!el)return
+  const observer=new ResizeObserver(measure)
+  observer.observe(el)
+  return ()=>observer.disconnect()
+ },[tabular])
+ useLayoutEffect(()=>{
+  const el=table.current
+  const target=focusNew.current
+  focusNew.current=null
+  if(!el)return
+  if(target){
+   el.scrollLeft=target==='column'?el.scrollWidth:0
+   const cell=el.querySelector<HTMLTextAreaElement>(target==='column'?'tr:first-child td:last-child textarea':'tr:last-child textarea')
+   cell?.focus({preventScroll:true})
+   cell?.select()
+   cell?.scrollIntoView({block:'nearest',inline:'nearest'})
+  }
+  measure()
+ },[rows.length,rows[0].length,tabular,editing])
+ function insert(kind:'row'|'column'){
+  edit(false)
+  if(kind==='column')layoutAs('table')
+  if(tabular||kind==='column')focusNew.current=kind
+  change(kind==='column'?rows.map((row,i)=>[...row,i?'':'새 항목']):[...rows,rows[0].map(()=> '')])
+ }
  function change(next:string[][]){stash(rows);set(next)}
  function sort(){
   const lines=rows.slice(1).sort((x,y)=>x[column].localeCompare(y[column],'ko',{numeric:true})*(asc?1:-1))
@@ -129,16 +166,21 @@ function EditableSheet({app,v,slot}:Slot&{app:any,v:number}){
    </>}
   </div>,slot)}
   <div className="hk-controls"><span>{rows.length-1}행 · {rows[0].length}열</span>
-   <button onClick={()=>layoutAs(layout==='cards'?'table':'cards')}>{layout==='cards'?'표로 보기':'카드로 보기'}</button>
+   {!editing&&<button onClick={()=>layoutAs(layout==='cards'?'table':'cards')}>{layout==='cards'?'표로 보기':'카드로 보기'}</button>}
    <button aria-pressed={editing} onClick={()=>edit(!editing)}>{editing?'완료':'행·열 삭제'}</button></div>
   <div className="hk-toolbar"><select aria-label="정렬할 열" value={column} onChange={e=>{pick(Number(e.target.value));direction(true)}}>{rows[0].map((x,i)=><option key={i} value={i}>{x||'열 '+(i+1)}</option>)}</select>
   <button onClick={sort}><ArrowUpDown size={15}/>{asc?'오름차순':'내림차순'}</button></div>
-  {layout==='table'||editing?<div className="hk-table"><table style={{minWidth:rows[0].length*94+(editing?48:0)}}><colgroup>{editing&&<col style={{width:48}}/>}{rows[0].map((_,i)=><col key={i}/>)}</colgroup><tbody>{rows.map((row,i)=><tr key={i}>
+  {tabular&&(edges.left||edges.right)&&<div className="hk-paging">
+   <button aria-label="이전 열 보기" disabled={!edges.left} onClick={()=>table.current?.scrollBy({left:-188})}><ArrowLeft size={16}/></button>
+   <span>옆으로 밀어 다른 열 보기</span>
+   <button aria-label="다음 열 보기" disabled={!edges.right} onClick={()=>table.current?.scrollBy({left:188})}><ArrowLeft size={16} style={{transform:'rotate(180deg)'}}/></button>
+  </div>}
+  {tabular?<div className="hk-table" ref={table} onScroll={measure}><table style={{minWidth:rows[0].length*94+(editing?48:0)}}><colgroup>{editing&&<col style={{width:48}}/>}{rows[0].map((_,i)=><col key={i}/>)}</colgroup><tbody>{rows.map((row,i)=><tr key={i}>
    {editing&&<td>{i>0&&<button aria-label={i+'행 삭제'} onClick={()=>change(rows.filter((_,r)=>i!==r))}><Trash2 size={15}/></button>}</td>}
    {row.map((_,j)=><td key={j}>{cell(i,j)}{editing&&i===0&&<button disabled={row.length<=1} aria-label={j+1+'열 삭제'} onClick={()=>{pick(0);change(rows.map(line=>line.filter((_,c)=>c!==j)))}}><X size={15}/></button>}</td>)}</tr>)}</tbody></table></div>:
    rows.slice(1).map((row,i)=><article key={i}>{row.map((_,c)=><label key={c}><span>{rows[0][c]||'열 '+(c+1)}</span>{cell(i+1,c)}</label>)}</article>)}
-  <div className="hk-ops"><button onClick={()=>change([...rows,rows[0].map(()=> '')])}><Plus size={16}/>행 추가</button>
-   <button onClick={()=>change(rows.map((row,i)=>[...row,i?'':'새 항목']))}><Plus size={16}/>열 추가</button>
+  <div className="hk-ops"><button onClick={()=>insert('row')}><Plus size={16}/>행 추가</button>
+   <button onClick={()=>insert('column')}><Plus size={16}/>열 추가</button>
    {saved&&<button aria-label="표 변경 취소" onClick={()=>{pick(0);set(saved);stash(undefined)}}><RotateCcw size={17}/></button>}</div>
   <p>칸을 눌러 편집하세요. 입력값은 체험 중에만 유지돼요.</p>
  </div>
