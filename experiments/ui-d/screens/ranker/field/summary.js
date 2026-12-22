@@ -1,4 +1,4 @@
-import {aggregate} from './aggregate-core.mjs'
+import {aggregateRanks} from './aggregate-core.mjs'
 const el=id=>document.getElementById(id)
 const inputs=['A','B','C'].map((member,i)=>{
  const label=document.createElement('label')
@@ -43,8 +43,9 @@ el('run').onclick=async()=>{
    try{return JSON.parse(await input.files[0].text())}
    catch{throw new Error(n+'번 파일을 읽지 못했습니다.')}
   }))
-  const r=aggregate(records)
+  const {counts:r,firstPassed}=aggregateRanks(records)
   current=r
+  metric('first',firstPassed,r.sentences,'문장')
   metric('sentence',r.passed,r.sentences,'문장')
   metric('features',r.matched,r.expected,'개')
   el('info').textContent='누락 기능 '+(r.expected-r.matched)+'개 · 추가 그룹 '+r.extraGroups+'개 · 중복 제외 '+r.duplicates+'건'

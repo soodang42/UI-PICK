@@ -11,12 +11,58 @@
 .kp-inner :is(header,.kp-heading,footer)>button,.kp-inner>footer>div>button{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;border-radius:13px}
 .kp-heading{padding:2px 0 14px;text-align:center}
 .kp-heading small{color:#365fe7;font-weight:700;font-size:12px}
-.kp-heading h2{font-size:22px;margin:2px 0 0;letter-spacing:-.05em}
+.kp-heading h2{font-size:clamp(18px,5.6vw,22px);margin:2px 0 0;letter-spacing:-.05em;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .kp-inner .kp-heading>button,.kp-inner>footer>div>button{background:#f0f3fa}
-.kit-preview .kp-viewport{position:relative;inset:auto;height:auto;flex:1;min-height:0;border:1px solid var(--hk-line);border-radius:18px;container-type:inline-size}
+.kit-preview .kp-viewport{position:relative;inset:auto;height:auto;flex:1;min-height:0;border:1px solid var(--hk-line);border-radius:18px;container-type:size}
 .kit-preview .hk-content{padding:18px 15px 24px}
 .kp-inner>p{font-size:14px;line-height:1.45;margin:13px 0 4px;word-break:keep-all}
 .kp-inner>footer>small{display:block;color:#65718a;font-size:12px;margin-bottom:12px;line-height:1.4}
 .kp-inner>footer>div>button{flex:1;min-height:46px;font-weight:690;gap:7px}
 .kp-inner>footer>div>button.kp-apply{color:white;background:#2854ed}
-@media(max-height:580px){.kp-inner{padding:5px 10px 9px}.kp-heading{padding:0 0 5px}.kp-heading h2{font-size:16px}.kp-inner>p{display:none}.kp-inner>footer>small{margin:5px 0}.kp-inner>header{display:none}}
+@media(max-height:700px){
+ .kp-inner{padding:5px 10px 9px}
+ .kp-heading{padding:0 0 7px}
+ .kp-heading h2{font-size:18px}
+ .kp-inner>p{font-size:13px;margin:7px 0 0}
+ .kp-inner>footer>small{margin:5px 0 8px;word-break:keep-all}
+}
+@media(max-height:580px){.kp-heading h2{font-size:16px}.kp-inner>p,.kp-inner>header{display:none}}
+
+/* Fit the live controls to the space left after the title and explanation. */
+.kit-preview .kd-pro-aurora .kd-cover .ex-pic{max-height:49cqh}
+.kit-preview .ex-gallery{--gallery-height:max(130px,100cqh - 200px)}
+.kit-preview .ex-gallery .ex-item:nth-child(1)>.ex-pic{max-height:calc(var(--gallery-height) + 54px)}
+.kit-preview .ex-gallery .ex-item:nth-child(2)>.ex-pic{max-height:calc(var(--gallery-height) * .4)}
+.kit-preview .ex-gallery .ex-item:nth-child(3)>.ex-pic{max-height:calc(var(--gallery-height) * .6)}
+@container (max-height:540px){
+ .kit-preview .hk-content:has(.kd-action,.kd-choice){padding:12px}
+ .kit-preview .kd-cover .ex-pic{max-height:clamp(74px,100cqh - 342px,168px)}
+ .kit-preview .kd-choice .kd-cover .ex-pic{max-height:clamp(86px,100cqh - 234px,42cqh)}
+ .kit-preview .kd-title{padding:12px 12px 0}
+ .kit-preview .kd-choice .kd-title{padding-inline:0}
+ .kit-preview .kd-title h3{font-size:21px;margin:4px 0}
+ .kit-preview .kd-title p{margin-bottom:10px}
+ .kit-preview .kd-tags{padding:0 12px}
+ .kit-preview .kd-ticket>span{margin:10px 12px 0;padding:10px 0}
+ .kit-preview .kd-action-row{margin-top:10px}
+ .kit-preview .kd-pro-aurora .kd-cover .ex-pic{max-height:40cqh}
+ .kit-preview .kd-pro-aurora .kd-title{padding:45px 12px 12px}
+ .kit-preview .kd-pro-aurora .kd-tags{padding:10px 0 0}
+ .kit-preview :is(.kd-share-sheet,.kd-summary-sheet) .kd-sheet{max-height:96%;padding:10px 12px;gap:7px}
+ .kit-preview .kd-share-sheet .kd-sheet::before{display:none}
+ .kit-preview .kd-preview{gap:10px;padding:8px}
+ .kit-preview .kd-preview .ex-pic{width:44px;height:44px}
+ .kit-preview .kd-share-sheet .kd-sheet-list button{min-height:46px;padding-block:5px}
+}
+@container (max-height:432px){
+ .kit-preview .kd-tags{display:none}
+ .kit-preview .kd-action .kd-cover .ex-pic{max-height:clamp(74px,100cqh - 250px,40cqh)}
+ .kit-preview .kd-pro-aurora .kd-cover .ex-pic{max-height:52cqh}
+}
+@container (max-height:380px){
+ .kit-preview .kd-share-sheet .kd-sheet{max-height:100%;gap:4px;padding-block:8px}
+ .kit-preview .kd-share-sheet .kd-preview{padding:5px}
+ .kit-preview .kd-preview .ex-pic{width:36px;height:36px}
+ .kit-preview .kd-share-sheet .kd-preview div span{display:none}
+ .kit-preview :is(.kd-share-sheet,.kd-summary-sheet) .kd-sheet-list button{min-height:44px;padding-block:4px}
+}

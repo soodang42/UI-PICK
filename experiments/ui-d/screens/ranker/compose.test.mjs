@@ -9,6 +9,20 @@ const bundle=await build({stdin:{
 },write:false,bundle:true,format:'esm',platform:'browser',metafile:true})
 const {planKit,entries,blocks,blockFor,initialKit}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
 function ids(t){return planKit(t).map(g=>blockFor(g,g.items[0].id))}
+test('한 요소의 세부 동작과 별도의 결과를 구별하고, 취소 요청은 추가하지 않음',()=>{
+ for(const [text,expected] of [
+  ['긴급 점검 공지는 상단에 붙이고 누르면 전문이 펼쳐지게 해줘. 파일 전송률은 가로 막대로 보여줘',['ui:top-banner','ui:progress-bar']],
+  ['전송 버튼은 주요 버튼으로 두고, 전송이 끝나면 알림을 잠시 띄웠다가 자동으로 지워 줘',['ui:primary-button','ui:toast']],
+  ['하단 메뉴에서 선택한 항목만 옆으로 늘어나고, 아래쪽에 둥근 버튼을 띄워 눌렀을 때 도구가 부채꼴로 퍼지게 해줘',['ui:pro-dock','ui:pro-fab']],
+  ['검색형 시트와 여러 개 선택 시트를 따로 추가해줘',['ui:searchable-sheet','ui:multi-select-sheet']],
+  ['보조 버튼은 빼고 주요 버튼만 넣어 줘',['ui:primary-button']],
+  ['상단 배너를 없애 줘. 토스트를 넣지 마. 주간 시간표만 추가해 줘',['ui:pro-week']],
+  ['대출 내역은 한 줄에 하나씩 아래로 쭉 보여 주면서, 책을 추가하는 동그란 버튼은 구석에 떠 있게 해 줘',['ui:list','ui:floating-action-button']],
+  ['배울 날짜는 이번 달 달력에서 고르게 하되 확정 버튼은 제일 크고 진하게 만들어 줘',['ui:pro-month','ui:primary-button']],
+  ['결제 후 친구한테 영수증을 보낼 상대를 고르고 보내질 내용을 미리 보게 해 줘',['ui:share-sheet']],
+  ['플로팅 버튼이랑 토스트는 빼고 입장 대기 순번을 보여 줘',['ui:waiting-queue']]
+ ])assert.deepEqual(ids(text),expected,text)
+})
 test('추천 번들에 평가 문장과 정답을 포함하지 않음',()=>{
  const files=Object.keys(bundle.metafile.inputs)
  assert.ok(!files.some(f=>/\.(?:csv|json)$|holdout|evaluate-|learn-/.test(f)))

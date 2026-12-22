@@ -4,7 +4,7 @@ import {entries} from './model'
 import {suggest} from './index'
 import {similar} from './terms'
 import {lexicon} from './expanded-model'
-import {readIntent,independentPair} from './context'
+import {readIntent,independentPair,predicateBreak} from './context'
 
 // Behavior constraints supplement the boundary and language models. A location or
 // a topic alone is not evidence that the user wants a component. Require a
@@ -38,6 +38,20 @@ const make=/추가|작성|글쓰기|만들기|새글|올리기|연필|등록|실
 // In particular, occupying a row, spinning and unfolding are distinct from
 // the subject (product, person, address) that occupies the row.
 const options: [string,...RegExp[]][]=[
+ ['loading-button',/버튼|단추/,/안에|안쪽|자체|누른곳|그자리|누른자리/,/빙글|도는|처리중|회전|로딩|원이나|돌아가/],
+ ['card',/한데|하나에|한장에|한칸에/,/묶|모아|같이/,/하기|시작|보기|버튼|내용|시간|이름/],
+ ['pro-filter-sheet',below,/적용|확정|반영/,/원래|기존|그대로|닫으|유지|되돌|눌러야/],
+ ['top-banner',top,/속보|긴급|알림|새소식|경고|공지/,/전문|글|펼|읽|자세/],
+ ['pro-wizard',day,/시간|시각|몇시/,/최종|요약|확인단계/],
+ ['pro-direct',/연월일|일시|년월일|날짜/,/숫자|직접/,/오류|입력|써|적고/],
+ ['pro-steps',timeline,/하나씩|어디쯤|지나온|각단계|단계마다/,/순서|절차|단계|과정|출발/],
+ ['floating-action-button',/버튼|단추/,/원형|동그란|둥근/,/띄워|떠있|공중에/],
+ ['pro-flip',photo,/뒤집|뒷면|반대면|앞뒤/,/앞에|앞면|앞쪽|사진을|그림을|이미지를/],
+ ['pro-go',/단추|버튼|알약|캡슐/,/화살표/,/확인|체크|완료/],
+ ['pro-dock',menu,/선택|누른|현재|켜진|고른/,/늘어나|늘어났|길어|넓어/],
+ ['pro-gallery',/세로|가로|비율|긴것|원본/,/높이|길이|사이즈|비율/,/섞|다르|다른|엇갈|유지|그대로/],
+ ['success-state',success,/안내|알려|표시|문구|말과|메시지/,/다음|이동|같이|함께|이어서|갈수/],
+ ['card',/카드/,/담아|묶어|하나로|한장에|한곳|같이보|한데|그안에/,/이름|시각|정보|길이|거리|시간|상태|버튼|하기|제목|장소|소개|한줄/],
  ['pro-studio',/쨍|진한|강렬|원색|선명|눈에띄/,/광고|이벤트|홍보|배너/,/색|가로|그림|사진/],
  ['action-sheet',/꾹누|오래누|길게누|롱프레스/,below,/처리|전달|보관|편집|복사|삭제|지우|손질|설정|숨김/],
  ['expanding-sheet',below,/끌|드래그|잡아|당기|손잡이|쓸어/,/만큼|더보|높이|넓어|더많|크게|절반/],
@@ -157,6 +171,7 @@ function withLearnedOptions(text:string,q:string,base:SuggestionGroup|null,const
  if(!observed.test(q)&&/(?:하는데|하려고하는데|앱인데|위한앱이야)$/.test(q)&&!base?.items.some(e=>q.includes(normalize(e.name))))return null
  if(!base&&!observed.test(q)&&/(?:동호회|모임|동아리|회사|우리반|학교|가게|서비스|앱|에서쓸거야|에서쓸거예요|에서쓸거에요|용이야|용이에요|하는중이야|모으고있어|만들려고해|만들고싶어)$/.test(q))return null
  const model=readIntent(q)
+ if(!base&&!observed.test(q)&&!report.test(q)&&model.entry.id==='toast')return null
  const name=base?.items[0].name
  const named=name&&q.includes(normalize(name))
  // Compare the suggested control itself, not just the strongest action.
@@ -210,4 +225,4 @@ function byChoice(id:string,text:string,base:SuggestionGroup|null){
  const choices=alternatives?.action===action?alternatives.items.filter(i=>i.id!==item.id):[]
  return {text,action,items:[item,...choices].slice(0,3)}
 }
-export const semanticMany=(text:string)=>suggestEnhanced(text,boost,independentPair)
+export const semanticMany=(text:string)=>suggestEnhanced(text,boost,independentPair,predicateBreak)

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {aggregate,report} from './aggregate.mjs'
+import {aggregateRanks} from './aggregate-core.mjs'
 import {match,summary} from './score.mjs'
 
 const at='2026-12-22T00:00:00.000Z',version='012345abcdef'
@@ -73,4 +74,27 @@ test('파일 개수, 빈 파일, 형식, 합계 검증 및 잘못된 JSON의 원
  }
  assert.throws(()=>report(['a','b','c'],()=>'{"query":"테스트 원문"'),e=>
   e.message.includes('1번 파일')&&!e.message.includes('테스트 원문'))
+})
+
+test('첫 후보만 재채점해 2위와 3위에서 맞힌 문장을 구분하고 기존 집계 형식을 유지한다',()=>{
+ const files=team()
+ files[2]=file(row('3','테스트 셋째 문장',[[note,timer,month],[timer]]))
+ const result=aggregateRanks(files)
+ assert.equal(result.firstPassed,0)
+ assert.equal(result.counts.passed,2)
+ assert.deepEqual(result.counts,aggregate(files))
+ assert.equal('firstPassed' in result.counts,false)
+})
+
+test('첫 후보 통과도 추가 그룹은 실패이며 중복 요청을 제외한다',()=>{
+ const files=team()
+ // These first choices match. A top-three assignment may still use two
+ // second choices, so filtering the saved rank-three matches is incorrect.
+ files[0]=file(row('1','새 문장',[[timer,month],[month,timer]],[timer,month]))
+ files[2]=file(row('3','새문장!',[[timer,month],[month,timer]],[month,timer]))
+ const {firstPassed,counts}=aggregateRanks(files)
+ assert.equal(firstPassed,1)
+ assert.equal(counts.duplicates,1)
+ assert.equal(counts.passed,1)
+ assert.equal(counts.sentences,2)
 })

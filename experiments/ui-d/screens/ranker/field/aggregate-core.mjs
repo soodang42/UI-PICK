@@ -33,6 +33,10 @@ function rescore(row,where){
 }
 
 export function aggregate(exports){
+ return aggregateRanks(exports).counts
+}
+
+export function aggregateRanks(exports){
  check(exports.length===3,'추천평가 JSON 파일 3개를 순서대로 지정하세요.')
  const ids=new Set(),byQuery=new Map()
  let version,duplicates=0
@@ -58,6 +62,12 @@ export function aggregate(exports){
   })
   check(equal(summary(rows),data.counts),file+'합계가 재계산 결과와 다릅니다.')
  }
- const {sentences,passed,expected,matched,extraGroups}=summary([...byQuery.values()])
- return {version,duplicates,sentences,passed,expected,matched,extraGroups}
+ const uniqueRows=[...byQuery.values()]
+ const {sentences,passed,expected,matched,extraGroups}=summary(uniqueRows)
+ // A valid top-three assignment can use lower ranks even if all first picks
+ // match. Re-run the matching using only the first candidate in each group.
+ const firstPassed=uniqueRows.filter(({labels,predictions})=>
+  match(labels,predictions.map(([key])=>({items:[{key}]}))).pass
+ ).length
+ return {firstPassed,counts:{version,duplicates,sentences,passed,expected,matched,extraGroups}}
 }

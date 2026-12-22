@@ -33,6 +33,11 @@
 .hk-toolbar,.hk-extra form{border-radius:var(--hk-r);border:1px solid var(--hk-line);background:var(--ui-surface);padding:5px}
 .hk-toolbar button{flex-shrink:0;border-left:1px solid var(--hk-line);font-size:13px}
 .hk-table{width:100%;overflow-x:auto;border:1px solid var(--hk-line);border-radius:var(--hk-r);background:var(--ui-surface)}
+.hk-paging{display:flex;align-items:center;justify-content:space-between;color:var(--hk-action);font-size:12px;font-weight:650;margin:-5px 0 6px}
+.hk-paging button{min-width:42px;border-radius:var(--hk-r);background:var(--hk-soft)}
+.hk-paging button:disabled{opacity:.36;cursor:default}
+.hk-table textarea:focus{outline:2px solid var(--hk-action);border-radius:5px;scroll-margin-block:60px 12px}
+.hk-extra .hk-table td textarea{min-width:0}
 .hk-table table{border-collapse:collapse;width:100%}
 .hk-table td{padding:0;border:1px solid var(--hk-line)}
 .hk-table td:first-child{border-left:0}

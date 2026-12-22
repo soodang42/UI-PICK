@@ -57,7 +57,8 @@ test('A private tryout can be dismissed, applied, compared, and locked without t
    await dialog.screenshot({path:resolve(process.env.SHOTS,name+'.png')})
    await btn('체험 닫기').click()
   }
-  await p.setViewportSize({width:320,height:694})
+  for(const height of [620,694]){
+  await p.setViewportSize({width:320,height})
   if(!await p.locator('.kl-open').isVisible())await btn('요소 바꾸기').click()
   if(!await p.locator('.kl select').isVisible())await p.locator('.kl-open').click()
   for(const action of new Set(entries.map(c=>c.actions[0]))){
@@ -67,15 +68,22 @@ test('A private tryout can be dismissed, applied, compared, and locked without t
     for(const item of items){
      const demo=dialog.locator('[data-ui-demo="'+item.id+'"]')
      await demo.waitFor()
+     if(item.id.endsWith('sheet')){
+       await demo.locator('.kd-choice-line button').click()
+       await demo.locator('.kd-sheet').waitFor()
+     }
      const fit=await dialog.evaluate(d=>{
        const content=d.querySelector('.kp-viewport')
        const bounds=d.getBoundingClientRect()
-       return [Math.max(d.scrollWidth-d.clientWidth,content.scrollWidth-content.clientWidth),bounds.right-innerWidth,bounds.bottom-innerHeight]
+       const action=content.querySelector('.kd-sheet .kd-apply,.kd-action-row>.kd-apply,.kd-choice-line button')
+       const clipped=action?action.getBoundingClientRect().bottom-content.getBoundingClientRect().bottom:0
+       return [Math.max(d.scrollWidth-d.clientWidth,content.scrollWidth-content.clientWidth),bounds.right-innerWidth,bounds.bottom-innerHeight,clipped]
      })
-     if(fit.some(x=>x>2))errors.push([item.id,fit])
+     if(fit.some(x=>x>2))errors.push([height,item.id,fit])
      await btn('다음 요소').click()
     }
     await btn('체험 닫기').click()
+  }
   }
  }finally{await browser.close()}
  assert.deepEqual(errors,[])

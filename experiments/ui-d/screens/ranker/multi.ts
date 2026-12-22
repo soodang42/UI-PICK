@@ -13,9 +13,12 @@ const reject=/(?:말고|빼고|제외하고|대신에?|없이|않고|필요없|�
 const styleOnly=/(?:폰트|글자|간격|크기|배경색|글씨|색상|색깔|여백|모서리|색|테두리)(?:만|을|를|은|는)?(?:더|좀|조금)?(?:변경|바꾸|바꿔|늘리|넓히|줄이|크게|작게|굵게|빨갛|파랗|되게|조정|키우|키워|수정|통일)|(?:빨간|파란|하얀|검은|노란|초록|보라|파랑|하늘|분홍)색으로/
 const nonRequest=/(?:였지|였나|였더라|했더라|하더라|몇시지|몇시야|언제지|얼마야|몇일이야|궁금해|뭐였어|뭐야|어디였지|하지않았나)(?:요|죠|까)?$|(?:될까|뭐지|어디야|어디지)$/
 function omit(q:string){
+ // A user may explain what was inconvenient before describing its replacement.
+ if(/(?:불편하|복잡하|번거롭|번거로|어려|헷갈리|싫)(?:더라|대요|대|워요?|다|네요?|더라고요?|는데|거든요?|잖아요?|어요?)$/.test(q))return true
  // Don't let a positional noun look like a request to restyle a control.
  const target=q.replace(/(?:모서리|가장자리|테두리|글자|아이콘)(?=(?:를|을|에|에서)?(?:누르|눌러|클릭|탭|터치|건드|쓸어|밀어))/g,'')
   .replace(/(아이콘|그림)만(?=.{0,10}(?:세로|한줄|한열|일렬|정렬|나란히|세워|세우|늘어놓))/g,'$1')
+  .replace(/바꿔(?=가?며?누[를르])/g,'번갈아')
   .replace(/테두리(?=.{0,12}(?:빛|돌|반짝|별))/g,'외곽')
  // Text input that narrows a result list is not a request to resize type.
  const lookup=/검색|후보|결과|선택지|항목|입력|이름을?치/.test(target)&&/찾|걸러|좁|줄|추려|남겨/.test(target)
@@ -23,13 +26,18 @@ function omit(q:string){
  // interaction request, not a command to remove the button.
  const guarded=/로딩|처리중|전송중|저장중|제출중|결제중|완료될때까지/.test(target)
  const cleaned=(lookup?target.replace(/글자/g,'키워드'):target)
+  // "잠깐 보여 줬다가 없애" describes the lifetime of a message.
+  .replace(/((?:잠깐|잠시|몇초|\d+초|짧게).{0,12}(?:다가|후에?|뒤에?))(?:자동으로)?(?:없애|지워|제거해|내려)/g,'$1사라지게')
+  .replace(/((?:버튼|메뉴|아이콘|단추)(?:으)?로)빼(?=고|주|줘|서|두)/g,'$1분리하')
+  .replace(/((?:높이|비율|너비)(?:를|을)?)(?:맞추|통일하|늘리|바꾸)지말고/g,'$1유지해서')
   .replace(/(?:다시|또|더|두번|중복으로)(?:는)?(?:누를수없|못누르|누르지못|클릭못)/g,w=>guarded?'연타차단중':w)
   .replace(/(팔로우|구독|단골|하트|좋아요)(?:를|을)?(?:켜고끄기|켜고끄는|켰다껐다)/g,'$1토글')
+  .replace(/((?:팔로우|관심|친구|구독|찜).{0,8})켜거나끄고$/,'$1토글하고')
  const preserveOnCancel=/(?:취소하|닫으|닫아|적용전|적용하|고르다)/.test(q)&&/(?:조건|선택|필터|옵션|결과|정렬|가격대)/.test(q)
  if(/(?:쓰|사용하|넣|보이|보여주|추가하|표시하|띄우|만들|원하|선택하)지(?:는)?(?:말|않|마)|못하게해|안쓸|안넣|없었으면/.test(q))return true
  if(/(?:저녁|점심|아침|야식)메뉴추천|(?:토스트|음식).{0,10}(?:요리법|레시피|만드는법)|(?:만나지|만나더라|모이더라|계산해줘|계산해주세요)$|(?:연동|연결|표시|알림|기능)(?:을|를)?(?:끄기|끄고싶어|해제해줘|비활성화)|투명도.{0,8}(?:변경|바꿔|낮춰|높여|조정)/.test(q))return true
  if(unsupported.test(q)||styleOnly.test(cleaned)||skipSuggestion(cleaned))return true
- if(reject.test(q)&&!(preserveOnCancel&&/그대로(?:두고|둬|둬줘|둬주세요)$/.test(q)))return true
+ if(reject.test(cleaned)&&!(preserveOnCancel&&/그대로(?:두고|둬|둬줘|둬주세요)$/.test(q)))return true
  if(/(?:배경|색상|색깔|글씨|테두리)(?:만|을|은|를|는)?.{0,8}(?:색|컬러|아이보리|베이지|민트|보라|핑크)(?:으?로)(?:하|바꾸|변경|칠하|맞추|바꿔)/.test(q))return true
  if(/추천하지마|추가할.{0,4}없|할필요없/.test(q))return true
  const factual=/(?:언제|누구|몇시|얼마|몇팀|가격|비용|배송비|어디).{0,8}(?:알려줘|확인해줘|찾아줘|뭐지|이야)$/
@@ -70,6 +78,16 @@ function resolve(text:string,context=''):Match|null{
 // complements and named menu options attached to the containing clause.
 function continuation(kind:string,a:string,b:string,ll:string,rr:string){
  if(kind==='break')return false
+ if(/적용|확정|필터/.test(ll)&&/^(?:그냥|도중에)?닫으/.test(b))return true
+ if(/앞엔|앞면|앞쪽에/.test(ll)&&/^(?:뒷면|뒤집)/.test(b))return true
+ if(/(?:주고|주시고|보여주고|하고|면서|되|다가|는데|뒤|다음|두고|놓고)$/.test(ll)&&
+  /^(?:verb|list|end|and)$/.test(kind)&&/^(?:마지막에|별도로|독립적|다른화면|반면|그와별개로)/.test(b))return false
+ if(/(?:메뉴|아이콘|탭)/.test(ll)&&/^(?:누르면|고르면|선택하면).{0,3}(?:옆|반대|오른)/.test(rr)&&/바뀌|열리|바꿔/.test(rr))return true
+ if(/잡지|표지|사진/.test(ll)&&/^(?:글|짧은|긴|기사|이야기|본문)/.test(b)&&/기사|본문|꼭지|한편|잡지/.test(rr))return true
+ if(/주간|한주|일주일|이번주|월간|한달|이번달|달력|캘린더/.test(ll)&&/^(?:다른|앞뒤|다음|이전|지난)(?:달|주|월)(?:로|도|를|에|씩)?(?:넘|넘어|옮|보|이동|바꿔)/.test(b))return true
+ if(kind==='list'&&/(?:고요|해요|줘요|주세요|싶어요|게요|돼요)$/.test(ll))return false
+ if(kind==='join'&&/^함께/.test(b)&&/카드|안내|묶어|갈수|한곳|모아|이어서/.test(rr))return true
+ if(kind==='except'&&/(?:높이|비율|너비)(?:를|을)?(?:맞추|통일하|늘리|바꾸)지말고$/.test(ll))return true
  if(/^(?:and|verb|list|join)$/.test(kind)){
   if(/사진|제목|글자|글씨|이미지/.test(a)&&/뜨기전|로딩|나오기전|불러오/.test(ll)&&/자리|윤곽|회색|빈틀|뼈대/.test(rr))return true
   if(/연월일|생년월일|날짜|년월일/.test(ll)&&/숫자|입력|써넣|직접/.test(ll)&&/^(?:말이안|없는날|틀리|틀렸|잘못|오타|유효)/.test(b))return true
@@ -77,6 +95,19 @@ function continuation(kind:string,a:string,b:string,ll:string,rr:string){
   if(kind==='list'&&!/고$/.test(a)&&/^.{0,10}(?:테두리|한곳|한데|한장|박스|한칸|묶어)/.test(b)&&/하나로|묶|한데|같이/.test(b))return true
  }
  if((kind==='list'||kind==='join')&&names.some(n=>a===n.key||b===n.key))return false
+ if(/^(?:and|verb|list|join|weak|end)$/.test(kind)){
+  // A reaction of the same control has no separate subject. Check its action
+  // too, so a separate result message, button or picker still starts a group.
+  if(/(?:메뉴|탭|내비|사이드바|아이콘)/.test(ll)&&
+   /^(?:고른|선택한|활성|현재|누른|선택된|옆에서|옆의|오른쪽에)/.test(b)&&
+   /길어|늘어|넓어|밑줄|선이|바뀌|내용.{0,4}바꿔/.test(rr)&&!/버튼|알림|토스트|팝업/.test(b))return true
+  if(/^(?:그걸|그곳|거기|이걸|직접)?(?:터치|누르|눌러|눌렀|탭하|클릭)/.test(b)){
+   if(/공지|배너|주의사항/.test(ll)&&/내용|자세|전체글|전문/.test(rr)&&/펼|열|읽/.test(rr)&&!/창|알림|버튼|시트/.test(b))return true
+   if(/버튼|단추|더하기|플러스|동그라미/.test(ll)&&/부채|퍼지|퍼져|체크로|별이돌|움푹/.test(rr)&&!/알림|메시지|토스트/.test(b))return true
+  }
+  if(/선택|고르|표시|체크|골라|담은/.test(ll)&&/^(?:일괄|동시에|한번에|모두|한꺼번에)(?:확정|담기|적용|반영|저장)/.test(b))return true
+  if(/한줄에|한행에|나란히|두열|격자|그리드/.test(ll)&&/^(?:각각|각칸에|제품|상품|사진|이미지|가격|할인)/.test(b)&&/가격|찜|구매|금액/.test(rr)&&!/목록|필터|메뉴|달력/.test(b))return true
+ }
  if(/사진|썸네일|삽화|이미지/.test(ll)&&/가로|좌우|한줄/.test(ll)&&/^(?:손가락|좌우로|옆으로|가로로)/.test(b)&&/넘|밀|스와이프|드래그/.test(rr))return true
  // Negative constraints about the contents should stay with the component.
  if(kind==='except'&&/(?:자르지|잘리지|늘이지|찌그러뜨리지|왜곡하지)말고$/.test(a))return true
@@ -162,7 +193,9 @@ function split(raw:string,independent?:(a:string,b:string)=>boolean){
    /확인|골라|누르|찍고|뜨고|나오고|보이|띄우|선택|정하고|저장|보여|놓고|체크|눌러|고르/.test(ll)&&
    /지도|버튼|세로|아이콘|알림|달력|시트|메뉴|저장|프로필|대기|단계|선택창/.test(rr)&&
    independent(ll,rr)
-  const distinct=spans||fullPair||independent&&score>=-1.9&&score<0&&/^(?:list|and|join|verb)$/.test(kind)&&independent(a,b)
+  const pause=kind==='list'&&/(?:고요|해요|줘요|주세요|싶어요|게요|돼요)$/.test(ll)
+  const newSubject=kind==='verb'&&/(?:주시고|해주고|해주시고|보여주고|두고|하면서|되|고싶은데)$/.test(a)&&/^[가-힣]{1,10}(?:은|는|에는|에서는)/.test(b)&&score>=-1.5
+  const distinct=pause||newSubject||spans||fullPair||independent&&score>=-1.9&&score<0&&/^(?:list|and|join|verb)$/.test(kind)&&independent(a,b)
   if(!separateFeedback&&!distinct&&!pairCue&&!transition&&!dash&&!separateSearch&&!separateNegative&&!afterNavigation&&kind!=='break'&&!controlResult&&!contrast&&!separateTarget&&score<0)continue
   push(start,dash?'break':kind)
   from=end
@@ -173,17 +206,18 @@ function split(raw:string,independent?:(a:string,b:string)=>boolean){
 
 export type Enhance=(clauseText:string,base:SuggestionGroup|null)=>SuggestionGroup|null
 
-export function suggestEnhanced(text:string,enhance:Enhance,independent?:(a:string,b:string)=>boolean):SuggestionGroup[]{
- return suggestMany(text,enhance,independent)
+export function suggestEnhanced(text:string,enhance:Enhance,independent?:(a:string,b:string)=>boolean,recheck?:(s:string)=>number):SuggestionGroup[]{
+ return suggestMany(text,enhance,independent,recheck)
 }
 
-export function suggestMany(text:string,enhance?:Enhance,independent?:(a:string,b:string)=>boolean):SuggestionGroup[]{
+export function suggestMany(text:string,enhance?:Enhance,independent?:(a:string,b:string)=>boolean,recheck?:(s:string)=>number):SuggestionGroup[]{
  function rank(text:string,context=''){
   const match=resolve(text,context)
   const group=match?{text,...match}:null
   return enhance?enhance(text,group):group
  }
  const raw=text.normalize('NFKC').trim()
+  .replace(/\+(?=가\s|를\s|모양|표시|기호|아이콘|마크)/g,'플러스')
   // In casual lists, '에' can connect a named control to a separate noun
   // phrase. Don't split '달력에 일정을 표시' or '카드에 제목을 넣어'.
   .replace(/((?:날|날짜|일자|요일)(?:을|를)?\s*(?:찍으|고르|정하|선택하)면)\s+(?=[^,.!?]{0,23}(?:한\s*줄|세로|바둑판|한\s*행|격자|카드\s*목록|리스트))/g,'$1. ')
@@ -191,7 +225,16 @@ export function suggestMany(text:string,enhance?:Enhance,independent?:(a:string,
   .replace(/(고정|배치|메뉴|달력|시트|검색창)에\s+(?=[가-힣 ]{0,12}(?:단추|버튼|메뉴|필터|달력|토스트|검색창)(?:은|는|도|을|를|이랑|랑|하나))/g,'$1, ')
   .replace(/(달력|시간표|토스트|스낵바|내비게이션|드로어|시트|버튼|탭바)에\s+(?=[가-힣 ]{0,12}(?:목록|리스트|검색창|알림창|진행바|플로팅|토스트|스낵바|하단\s*메뉴)(?:은|는|도|을|를|이랑|랑|하나))/g,'$1, ')
  if(!raw||/(차이(?:가|는)?\s*뭐|차이점|어떻게\s*달라)/.test(raw))return []
- const initial=split(raw,independent)
+ function reconsider(part:{text:string,kind:string},depth=0):{text:string,kind:string}[]{
+  if(!recheck||depth>=3||omit(normalize(part.text)))return [part]
+  const cut=recheck(part.text)
+  if(!cut)return [part]
+  const a=part.text.slice(0,cut).replace(/[,\s]+$/,'')
+  const b=part.text.slice(cut).trim()
+  if(omit(normalize(a))||omit(normalize(b)))return [part]
+  return [...reconsider({text:a,kind:'also'},depth+1),...reconsider({text:b,kind:part.kind},depth+1)]
+ }
+ const initial=split(raw,independent).flatMap(p=>reconsider(p))
  const parts:typeof initial=[]
  let offset=0
  for(const part of initial){

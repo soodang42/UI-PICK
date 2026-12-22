@@ -8,6 +8,8 @@ import {build} from 'esbuild'
 import {entries} from './model.ts'
 
 const suite={
+ mix28:['mix28','26079a1c2819fbe4ae3fe5cf8a241d34aba4a6af9fbfc936502077372fd97c55',[40,20,10,10]],
+ field27:['field27','bfce57432361a04aeb307a678a7853e07b1654fa207f531926690dc071cf65b8',[40,20,10,10]],
  dialog:['dialog','acc57d2e69c51417e7957c839ee8ba2d5630d1d98ccfd22d2a17106118b4d37a',[24,12,6,6]],
  field26:['field26','3e111202733933c3f5b7c4eea40692497615bb6dd03bd1dcab4a7cae3cb919bd',[40,20,10,10]],
  default:['blind','e4f5362549e180469e2cda3066b997e3a17038f35b6b237b35567eca06901918',[24,10,4,6,8,6,6]],
@@ -17,8 +19,10 @@ const suite={
  external:['external','ecf0520510a003f68913ffa24c3b915a53d29eb8c85dbd8f49e5d2ce927a33f3',[40,20,10,10]]
 }
 const names=Object.keys(suite).filter(name=>name!=='default')
-const options=[...names,'baseline-only','details','json','gate']
+const options=[...names,'baseline-only','details','json','gate','first']
 const {values:flags}=parseArgs({options:Object.fromEntries(options.map(k=>[k,{type:'boolean'}]))})
+assert.ok(!flags.first||flags.gate,'--first requires --gate')
+assert.ok(!flags.gate||!flags['baseline-only'],'--gate requires the full recommendation engine')
 const selected=names.filter(n=>flags[n])
 assert.ok(selected.length<=1)
 const [file,digest,sizes]=suite[selected[0]||'default']
@@ -108,6 +112,7 @@ function evaluate(label,predict){
  if(flags.gate&&label==='planKit'){
   const c=report.compound
   assert.ok(c.requests>0&&5*c['all@3']>=4*c.requests, file+' 전체 기능 일치가 80% 미만입니다.')
+  if(flags.first)assert.ok(5*c['all@1']>=4*c.requests,file+' 첫 후보만으로 전체 기능 일치가 80% 미만입니다.')
  }
 }
 
