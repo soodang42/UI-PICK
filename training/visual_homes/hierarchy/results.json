@@ -1,0 +1,50 @@
+{
+  "inputSha256": "f5c845db2d92acd862009adb1e3d8c4c49de8bf6e067aa7b0406d2f54d3c55a5",
+  "apps": 55,
+  "screens": 142,
+  "pageHeadings": 103,
+  "mae": {
+    "median": {
+      "joint": 1.026061,
+      "sizePx": 3.45303,
+      "weight": 32.560606,
+      "bodyPx": 2.008333,
+      "ratio": 0.396532
+    },
+    "level": {
+      "joint": 0.953636,
+      "sizePx": 3.24697,
+      "weight": 28.378788,
+      "bodyPx": 1.87197,
+      "ratio": 0.348542
+    },
+    "conditional": {
+      "joint": 0.967788,
+      "sizePx": 3.287818,
+      "weight": 29.166667,
+      "bodyPx": 2.009091,
+      "ratio": 0.361447
+    },
+    "ridge": {
+      "joint": 0.991413,
+      "sizePx": 3.348376,
+      "weight": 30.863778,
+      "bodyPx": 2.044704,
+      "ratio": 0.371038
+    },
+    "boost": {
+      "joint": 0.970799,
+      "sizePx": 3.263317,
+      "weight": 30.993967,
+      "bodyPx": 1.951459,
+      "ratio": 0.369611
+    }
+  },
+  "bestBaseline": "level",
+  "relativeGain": -0.017997,
+  "jointDifference95": [
+    -0.076913,
+    0.032067
+  ],
+  "eligible": false
+}
