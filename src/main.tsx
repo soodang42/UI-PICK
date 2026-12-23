@@ -53,10 +53,9 @@ import {Routes} from './routes/Routes'
 import './studioNav.css'
 import {Route, ListChecks,PenLine,X} from 'lucide-react'
 
-import {DraftRoom} from './studio/DraftRoom'
 import {MessageCircle, GitFork, CircleCheck, PanelsTopLeft as Desk, Grid2X2, PlusCircle} from 'lucide-react'
 import './studio/studio.css'
-type View='review'|'pick'|'screens'|'editor'|'home'|'projects'|'library'|'plan'|'styles'|'compare'|'simulation'|'export'|'loading'
+type View='pick'|'screens'|'editor'|'home'|'projects'|'library'|'plan'|'styles'|'compare'|'simulation'|'export'|'loading'
 function load(key:string,other:any){
  try{return JSON.parse(localStorage.getItem('uipick.v1.'+key)||'null')??other}catch{return other}
 }
@@ -156,7 +155,6 @@ function App(){
  const undo=useRef<Project[]>([]),redo=useRef<Project[]>([]),toastTimer=useRef(0)
  const last=useRef({reason:'',at:0})
  const go=(to:View,sectionId?:string)=>{
-  if(view==='review'&&to!=='review')setDraft(undefined)
   if(to==='export'&&view!=='export')setExportFrom(view)
   // A round trip to Export must not change a replacement into an insertion.
   if(to!=='export')setReplaceSection(to==='library'?(sectionId??(view==='export'?replaceSection:undefined)):undefined)
@@ -354,8 +352,8 @@ function App(){
   document.addEventListener('click',outside);document.addEventListener('keydown',key)
   return()=>{document.removeEventListener('click',outside);document.removeEventListener('keydown',key)}
  },[])
- const isHome=view==='review'||view==='home'||view==='projects'||view==='loading'||(!list.length&&['compare','library','screens'].includes(view))
- const nav=(v:View,title:string,I:any)=><button key={v} aria-current={view===v||v==='editor'&&view==='review'?'page':undefined} className={view===v||v==='editor'&&view==='review'||v==='screens'&&view==='pick'||v==='editor'&&view==='styles'||v==='library'&&view==='compare'?'on':''} onClick={()=>{if(v==='editor'&&view==='review')return;if(v==='editor'&&!list.length)blank();else go(v)}}><I size={17}/>{title}</button>
+ const isHome=view==='home'||view==='projects'||view==='loading'||(!list.length&&['compare','library','screens'].includes(view))
+ const nav=(v:View,title:string,I:any)=><button key={v} aria-current={view===v?'page':undefined} className={view===v||v==='screens'&&view==='pick'||v==='editor'&&view==='styles'||v==='library'&&view==='compare'?'on':''} onClick={()=>{if(v==='editor'&&!list.length)blank();else go(v)}}><I size={17}/>{title}</button>
  const back=()=>go('editor')
  const contentView=view==='export'?exportFrom:view
  const planning=()=>{setDraft(undefined);setMenu(false);setModal('planning')}
@@ -428,7 +426,6 @@ function App(){
     <button className="icon-btn" aria-label="추천 안내 닫기" onClick={()=>dismiss(p.id)}><X size={16}/></button>
   </div>}
   <div key={contentView+(contentView!=='projects'&&list.length?p.id:'')} className="u-screen" onClickCapture={e=>{if(toast&&!(e.target instanceof HTMLInputElement))setToast('')}}>
-   {view==='review'&&draft&&<DraftRoom p={draft} onBrief={setIdea} back={(text)=>{setDraft(undefined);setIdea(text);go('home')}} apply={next=>{setDraft(undefined);open(next);resetBrief()}}/>}
    {view==='home'&&<Home files={files} setFiles={setFiles} targets={targets} setTargets={setTargets} blank={blank} start={design} plan={()=>{setDraft(prepare());setModal('planning')}} sample={sample} projects={list.filter(x=>x.history.length||!x.sample)} open={x=>open(x)} all={()=>go('projects')} idea={idea} setIdea={setIdea}/>}
    {view==='projects'&&<Projects projects={list} rename={rename} open={x=>open(x)} copy={x=>open(summarize({...x,id:uid(),revision:1,name:x.name+' 사본',updated:Date.now()}))} remove={removeProject} restore={restoreProject} reset={resetProject} onImport={onImport} onNew={()=>go('home')}/>}
    {view==='loading'&&<div className="u-load" role="status"><img src={art('other')} alt=""/><h2>앱 화면을 만들고 있어요</h2><span className="u-sub">이 기기에서 만드는 미리보기</span><i className="u-load-line"/></div>}

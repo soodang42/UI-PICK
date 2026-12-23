@@ -22,7 +22,7 @@
 .project-tabs .active,.project-tabs button:hover,.dr-action:hover,.dr-webtabs [aria-pressed=true]{color:var(--blue);background:var(--soft)}
 .project-tabs button.active{font-weight:720}
 .project-nav .u-menu{top:39px;left:0}
-.u-screen:has(.editor,.dr-room,.wb-editor){animation:none}
+.u-screen:has(.editor,.wb-editor){animation:none}
 @media print{.project-nav{display:none}}
 /* Start */
 .home{background:var(--panel)}
@@ -53,24 +53,18 @@
 .home .home-sample{border-radius:20px;min-height:clamp(172px,20vh,222px)}
 .home .home-sample strong{font-size:clamp(17px,1.5vw,21px)}
 .home .home-sample img{width:43%;right:1%;bottom:4%}
-/* A single request thread on either side of the design choice. */
-.dr-room{display:grid;grid-template-columns:var(--side) minmax(0,1fr);height:calc(100dvh - var(--head));min-height:460px}
-.dr-room>aside,.thread-pane,.dr-thread,.wb-left[data-thread=true]{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
-.dr-room>aside{border-right:1px solid var(--line);background:var(--panel)}
-.dr-room>aside>header,.dr-caption,.dr-row,.dr-field>div,.dr-tools,.dr-webtabs{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.dr-room>aside>header{padding:17px 20px;border-bottom:1px solid var(--line);font-weight:590;font-size:13px;color:var(--muted)}
-.dr-room>aside>header span{font-size:12px}
-.dr-room>aside>header button,.dr-caption button,.dr-revise,.dr-row button,.dr-tools button,.dr-actions button{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
-.dr-room>aside>header button:hover,.dr-revise:hover,.dr-caption button:hover,.dr-actions button:not(.btn):hover,.dr-tools button:hover{color:var(--blue)}
-.dr-room>aside>header button svg,.dr-tools svg,.dr-page-link>svg{width:16px;height:16px;flex-shrink:0}
+.thread-pane,.dr-thread,.wb-left[data-thread=true]{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.dr-caption,.dr-row,.dr-field>div,.dr-tools,.dr-webtabs{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dr-caption button,.dr-row button,.dr-tools button,.dr-actions button{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+.dr-caption button:hover,.dr-actions button:not(.btn):hover,.dr-tools button:hover{color:var(--blue)}
+.dr-tools svg,.dr-page-link>svg{width:16px;height:16px;flex-shrink:0}
 .thread-pane,.dr-thread,.dr-log{flex:1}
 .dr-log{overflow:auto;scrollbar-width:thin;padding:21px 19px;overscroll-behavior:contain;font-size:14px;min-height:0;line-height:1.58}
 .dr-log h2{font-size:20px;letter-spacing:-.045em;padding-bottom:22px}
 .dr-caption{font-size:12.5px;font-weight:610;color:var(--muted);margin-bottom:13px}
-.dr-caption button,.dr-revise{font-size:12px;gap:5px}
+.dr-caption button{font-size:12px;gap:5px}
 .dr-ask{padding:12px 15px;max-width:94%;width:fit-content;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;border-radius:16px 16px 4px 16px;background:var(--soft);color:color-mix(in srgb,var(--text) 82%,var(--blue));margin:0 0 0 auto;font-weight:510}
 .dr-ask small,.dr-ask button{display:block;color:var(--blue);margin-top:6px;font-size:12px}
-.dr-revise{display:flex;margin:8px 0 0 auto}
 .dr-reply{display:flex;align-items:flex-start;gap:10px;margin:21px 0 18px}
 .dr-reply>span{display:grid;place-items:center;width:26px;height:26px;flex:none;background:#315ef5;color:#fff;border-radius:9px;box-shadow:0 3px 8px #3058f125}
 .dr-reply>div{min-width:0;flex:1;line-height:1.6;color:var(--text)}
@@ -81,7 +75,6 @@
 .dr-actions button.btn{color:white;margin-left:auto;min-width:64px}
 .dr-compose{flex:none;padding:12px 15px 18px;box-shadow:0 -10px 15px -10px #324c7608}
 .dr-field{padding:12px;background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 70%,var(--blue));border-radius:17px;box-shadow:0 3px 14px #2456b909}
-.dr-rewrite{margin-top:10px}
 .dr-field:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #365bff0d}
 .dr-field textarea{width:100%;display:block;min-height:48px;border:none;box-shadow:none;outline:none;resize:none;font-size:14px;line-height:1.55;background:none;color:var(--text);padding:0}
 .dr-field textarea::placeholder{color:var(--muted)}
@@ -97,17 +90,6 @@
 .dr-tools{gap:13px;padding:0 3px;margin-bottom:13px}
 .dr-tools button{font-size:12.5px;color:var(--text)}
 .dr-tools button svg{color:var(--blue)}
-.dr-choices{overflow:auto;padding:clamp(18px,3vw,46px);background:radial-gradient(var(--dot) .7px,transparent 1px) 50% 50%/21px 21px,var(--bg);min-width:0}
-.dr-gallery{max-width:1160px;margin:auto}
-.dr-gallery .cg-summary>b{font-size:25px;letter-spacing:-.035em}
-.dr-gallery .cg.co-gallery .cg-grid{gap:clamp(10px,1.25vw,22px)}
-.dr-gallery .cg.co-gallery .cg-grid>article{border-radius:20px;box-shadow:0 6px 20px #21396808}
-.dr-gallery .cg.co-gallery .cg-description .cg-buttons{display:flex;gap:6px}
-.dr-gallery .cg.co-gallery .cg-buttons button{flex:1;padding-inline:5px;border-radius:10px;font-size:13px;min-height:36px}
-.dr-gallery .cg-preview[data-web=false][data-live=false] .cg-window{max-width:clamp(158px,24vh,290px)}
-.dr-gallery .cg-grid .cg-scene{padding:17px 12px}
-.dr-gallery .cg-grid .cg-name strong{font-size:16px}
-.dr-open{display:none}
 /* Keep details out of the way until a user selects something. */
 @media(min-width:981px){
  .editor:not([data-preview=true]){grid-template-columns:var(--panel-left,var(--side)) minmax(0,1fr) var(--panel-right,clamp(286px,21.8vw,346px))}
@@ -221,9 +203,6 @@
  .studio-header .u-nav button{padding-inline:10px;font-size:13.5px}
  .u-bar.studio-header{gap:22px;padding-inline:20px}
  .studio-header .u-save{display:none}
- .dr-gallery .cg.co-gallery[data-web] .cg-description{padding:12px}
- .dr-choices{padding:23px 17px}
- .dr-room{grid-template-columns:292px minmax(0,1fr)}
  .dr-log{padding-inline:15px}
  .dr-compose{padding:10px 12px 13px}
  .dr-chips button{font-size:11.5px;padding:6px 8px}
@@ -242,17 +221,6 @@
  .editor .ed-options{position:static;display:flex;flex-direction:row;margin:0 auto 5px}
  .editor .ed-switch button{padding-inline:10px}
  .editor .ed-toolbar{gap:4px}
- .dr-room{display:flex;flex-direction:column;min-height:390px}
- .dr-room>aside{display:none}
- .dr-room[data-open=true]>aside{display:flex;flex:1;order:2}
- .dr-room[data-open=true] .dr-gallery{display:none}
- .dr-choices{padding:0 14px 20px;flex:1}
- .dr-room[data-open=true] .dr-choices{flex:none;padding-block:0}
- .dr-open{display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:12px;width:100%;font-size:13px;color:var(--blue);padding:11px 14px;margin:12px 0}
- .dr-open svg:last-child{margin-left:auto}
- .dr-room>aside>header{padding:10px 16px}
- .dr-room>aside .dr-log h2{display:none}
- .dr-gallery .cg-grid .cg-scene{padding:12px}
 }
 @media(max-width:840px){
  :root{--bar:100px;--head:100px;--row:43px}
@@ -302,17 +270,6 @@
  .home .home-compose .home-tools{gap:5px}
  .home .home-chips{gap:6px;margin-top:13px}
  .home .home-chips button{font-size:12px;padding-inline:10px;gap:5px}
- .dr-gallery .cg.co-gallery[data-web] .cg-grid{display:grid;grid-template-columns:1fr;gap:16px;overflow:visible}
- .dr-gallery .cg-grid>article{width:100%;max-width:465px;margin:auto}
- .dr-gallery .cg-grid .cg-preview[data-web=false][data-live=false] .cg-window{max-width:175px}
- .dr-gallery .cg-intro{flex-wrap:wrap}
- .dr-gallery .cg-summary>b{font-size:20px}
- .dr-gallery .cg.co-gallery .cg-description{padding:15px}
- .dr-gallery .cg.co-gallery .cg-buttons button{font-size:14px}
- .dr-gallery .cg-try{display:flex;flex-direction:column}
- .dr-gallery .cg-try .cg-preview{width:100%}
- .dr-gallery .cg-try .cg-aside{width:100%}
- .dr-gallery .co-compare-tools{flex-wrap:wrap}
  .editor:not([data-preview=true]) .dr-toolbar-end .dr-action:first-child{display:none}
  .editor .dr-toolbar-end .dr-action{font-size:11.5px;padding:8px}
  .editor .ed-center .ed-toolbar{padding-inline:8px;height:49px}
@@ -332,24 +289,6 @@
  .home .home-compose .home-tools .home-count{display:none}
  .home .home-tools .ip-attach{font-size:12px}
 }
-
-/* Keep the comparison actions and the design choices in view together. */
-.dr-choices{padding-block:clamp(18px,3vh,38px) 16px}
-.dr-gallery .cg-intro{margin-bottom:10px}
-.dr-gallery .cg-summary{max-width:100%;gap:10px}
-.dr-gallery .cg-summary>b{max-width:16em}
-.dr-comparebar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin:0 0 15px}
-.dr-comparebar:has(>.co-compare-tools[hidden]):not(:has(.ap-control)){display:none}
-.dr-comparebar .ap-control{order:-1;margin:0}
-.dr-comparebar .ap-control:has(details[open]){width:100%}
-.dr-comparebar .co-compare-tools{margin:0 0 0 auto}
-.dr-comparebar .co-compare-tools .btn{min-height:36px;border-radius:11px}
-.dr-gallery .cg-grid .cg-scene{padding-block:14px}
-.dr-gallery .cg-grid .cg-description .cg-name{min-height:unset}
-.dr-gallery .cg-grid .cg-scene .cg-hit span{transition:opacity .18s}
-.dr-gallery .cg-grid .cg-scene .cg-hit:not(:focus-visible) span{opacity:0}
-.dr-gallery .cg-grid .cg-scene .cg-hit:hover{background:#2c57d304}
-.dr-gallery .cg-try .cg-aside .btn.primary{display:flex;justify-content:center}
 .dr-webcheck,.wb-editor .wb-row .dr-lock{display:flex;align-items:center;gap:6px;color:var(--blue);font-size:12px;font-weight:615;border-radius:9px;min-height:31px;width:auto;padding-inline:10px;background:var(--soft)}
 .dr-webcheck{margin:14px 15px 0;width:calc(100% - 30px);justify-content:center;min-height:36px;font-size:13px}
 .dr-webcheck:hover,.wb-editor .wb-row .dr-lock:hover{box-shadow:inset 0 0 0 1px var(--blue)}
@@ -362,19 +301,9 @@
  .wb-editor[data-panel=pages] .wb-left[data-thread=true]{display:flex}
 }
 @media(min-width:981px) and (max-height:820px){
- .dr-gallery .cg.co-gallery[data-web] .cg-description{padding:12px 13px;gap:4px}
- .dr-gallery .cg-grid .cg-scene{padding-block:11px}
- .dr-gallery .cg-preview[data-web=false][data-live=false] .cg-window{max-width:clamp(148px,calc((100vh - 414px) / 1.93),202px)}
- .dr-gallery .cg-intro{margin-bottom:7px}
- .dr-comparebar{margin-bottom:12px}
- .dr-choices{padding-block:17px}
  .home .home-hero{padding-block:28px 33px}
  .home .home-inner>p{margin:9px auto 22px}
  .home .home-inner .home-cursor{margin-bottom:5px}
-}
-@media(max-width:980px){
- .dr-choices{padding-top:0}
- .dr-comparebar .ap-control>span{display:none}
 }
 @media(max-width:700px){
  .home .home-inner>p{max-width:100%}
@@ -385,11 +314,6 @@
  .home .home-compose .home-tools .home-count{display:none}
  .home .home-compose .home-tools .u-spacer{display:none}
  .home .home-tools .btn.primary.large{padding-inline:11px}
- .dr-gallery .cg-summary{display:flex;align-items:baseline;gap:6px 10px}
- .dr-gallery .cg-summary span{font-size:12px}
- .dr-comparebar{gap:6px;margin-bottom:11px}
- .dr-comparebar .ap-control summary,.dr-comparebar .co-compare-tools .btn{font-size:12.5px;padding:7px 10px;min-height:34px}
- .dr-gallery .cg-try .cg-preview{min-width:0}
  .project-tabs{gap:1px}
 }
 @media(max-width:550px){
@@ -407,7 +331,6 @@
  .home .home-compose .home-tools .ip-attach svg{display:none}
  .home .home-compose .home-tools .btn{padding-inline:6px;font-size:12px}
 }
-
 /* Review the edits in the conversation. The canvas changes on confirmation. */
 .dr-thread .dr-field{position:relative}
 .dr-thread .dr-field .ip-attach{margin-right:1px;min-height:31px;width:31px;flex:none;gap:0;display:grid;place-items:center;padding:0;border:none;font-size:0}
@@ -440,7 +363,6 @@
 .dr-resolution .dr-actions:first-child{margin-top:0}
 .dr-resolution .dr-actions .btn{min-height:38px;min-width:85px;justify-content:center}
 .dr-resolution .btn:disabled{opacity:.44;cursor:not-allowed}
-
 /* The editor has a text field. The catalog also offers image search. */
 .pick-tools .dr-search,.lib-tools .dr-search{
  display:flex;align-items:center;gap:4px;border-radius:13px;padding:0 5px 0 12px;
@@ -538,7 +460,6 @@
  .dr-find button{padding:0 9px}
  .dr-privacy{font-size:11.5px}
 }
-
 /* A cropped image stays in the composer until the user sends or removes it. */
 .dr-image .dr-attach-crop{min-height:43px;justify-content:center;gap:8px;border-radius:12px}
 .dr-field>.dr-crop{gap:10px;padding:7px 8px;margin:0 0 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
@@ -566,7 +487,6 @@
 .dr-pairs>div>button:after{content:"";position:absolute;inset:0;z-index:1}
 .dr-pairs>div>button>span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 .dr-pairs>div>button>svg{color:var(--blue);flex:none}
-
 /* The delete control is a sibling of the full preview link. */
 .dr-page:has(.dr-delete-screen) .dr-page-link{padding-right:38px}
 .dr-pages[data-view=grid] .dr-page:has(.dr-delete-screen) .dr-page-link{padding:0 31px 0 8px;justify-content:flex-start;gap:5px}
@@ -591,7 +511,6 @@
  .dr-delete-screen{width:34px;height:34px;bottom:calc((var(--label-height,39px) - 34px) / 2)}
  .dr-pages[data-view=grid] .dr-page:has(.dr-delete-screen) .dr-page-link{padding-right:36px}
 }
-
 /* Keep one composer mounted as the panel above it changes. */
 .thread-pane[data-compact=true],.dr-thread[data-compact=true]{flex:0 0 auto}
 .dr-thread[data-compact=true] .dr-compose{padding-top:13px;border-top:1px solid var(--line);background:var(--panel)}
@@ -643,7 +562,6 @@
  .dr-thread .dr-resolution{padding:8px 12px 1px}
  .dr-thread .dr-resolution .dr-actions{margin-top:4px}
 }
-
 .ed-right .ins-element>.se-owner{margin:13px var(--pad) 6px;justify-content:space-between;font-size:13px;font-weight:590}
 .ed-right .ins-element>.se-owner select{background:var(--bg);color:var(--text);border:1px solid var(--line);padding:7px 10px;border-radius:9px;font-size:12px;max-width:55%}
 .ed-right .ins-element>.se-owner+.u-sub{margin:0 var(--pad) 5px;font-size:12px;line-height:1.6}
@@ -655,7 +573,6 @@
  .ed-left .sub-return{flex:none;margin-top:6px;padding:7px 5px}
  .ed-left .pick-tools{padding-top:9px}
 }
-
 /* Combined layer list and property inspector */
 .editor .ed-right-scroll{padding:0;overflow:hidden}
 .ed-right-scroll>:is(.dr-overview,.dr-app-style){height:100%}
@@ -744,7 +661,6 @@
 .ly-properties .ins-title button:enabled:hover{color:var(--blue)}
 .ly-properties .ins-quick .ins-swatches>span{white-space:nowrap}
 .ly-bar:has(.ly-join):has(.ly-ungroup) button{padding-inline:5px}
-
 /* Keep the running phone mounted while the existing conversation is visible. */
 .editor[data-run-chat=true]{--chat-width:var(--panel-left,clamp(306px,25vw,380px));flex-direction:row}
 .editor[data-run-chat=true]>.ed-left{display:flex;position:relative;inset:auto;flex:0 0 var(--chat-width);border-right:var(--edge)}
@@ -764,7 +680,6 @@
  .editor[data-run-chat=true]>.ed-left{position:absolute;inset:auto 0 0;max-height:100%;height:clamp(410px,60%,570px);border-radius:18px 18px 0 0;border:var(--edge);box-shadow:0 -10px 32px #14265614}
  .run-chat-head{height:44px}
 }
-
 /* Resizing takes place on the canvas edge, leaving panel scrollbars usable. */
 .panel-resizer{position:absolute;inset-block:0;display:none;width:10px;place-items:center;cursor:col-resize;touch-action:none;user-select:none;z-index:5;color:color-mix(in srgb,var(--muted) 42%,var(--line))}
 .panel-resizer[data-side=left]{left:calc(var(--panel-left) - 3px)}
@@ -787,7 +702,6 @@
  .editor .ed-switch button{padding-inline:10px}
  .editor .ed-zoom button{padding-inline:5px}
 }
-
 /* Keep the editing canvas mounted so its scroll and selection survive a style comparison. */
 .editor[data-styling=true]>.ed-center>:not(.style-preview){visibility:hidden}
 .style-preview{
@@ -835,7 +749,6 @@
  .style-samples>figure>figcaption{font-size:12px;line-height:17px;padding:0;margin-bottom:5px}
  .style-samples>figure>figcaption span{font-size:11px;margin-right:4px}
 }
-
 /* Keep the current inspector controls visible when scrolling a block's content. */
 .ly-properties{container:properties / size}
 .ip-head{position:sticky;top:0;z-index:3;background:var(--panel);padding-bottom:6px}

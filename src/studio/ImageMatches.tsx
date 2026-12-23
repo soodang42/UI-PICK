@@ -1,5 +1,5 @@
 import {memo,useState} from 'react'
-import {Reply} from './DraftRoom'
+import {Reply} from './Reply'
 import {ChevronLeft,ChevronRight,Plus,X} from 'lucide-react'
 import type {El,Project,Screen} from '../types'
 import {catalog,makeEl,Tile} from '../Picker'
