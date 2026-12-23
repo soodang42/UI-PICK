@@ -28,7 +28,7 @@ export function ExportTabs({value,change}:{value:Destination;change:(v:Destinati
 }
 
 const formats={
-  html:{title:'바로 실행하는 HTML',detail:'한 파일에 화면과 스타일, 이미지를 담아요.',icon:Globe2},
+  html:{title:'바로 실행하는 HTML',detail:'앱처럼 버튼과 부품이 실제로 작동해요.',icon:Globe2},
   source:{title:'개발용 소스 ZIP',detail:'HTML, CSS, JavaScript와 이미지 파일을 나눠요.',icon:FileArchive},
   plugin:{title:'편집 가능한 레이어 ZIP',detail:'화면별 프레임 안에서 글자와 도형을 수정할 수 있어요.',icon:Layers},
   svg:{title:'화면별 SVG',detail:'플러그인 없이 디자인을 캔버스로 옮겨요.',icon:VectorSquare},
@@ -39,6 +39,9 @@ type Format=keyof typeof formats
 // Render from project data without mounting the editor, changing its active
 // screen or cloning a scaled preview. Work only on disposable, inert copies.
 async function makeFile(p:Project,items:DesignPage[],type:Format,name:string,signal:AbortSignal){
+  // The runnable HTML is the same app runtime the Android project carries, so
+  // switches, timers and other parts work; it always holds the whole app.
+  if(type==='html')return new Blob([appBundle(appData(p)).html],{type:'text/html;charset=utf-8'})
   if(type==='android'){
     const data=appData(p)
     return plainZip(androidFiles(data.name,appBundle({...data,device:'Android'}).html))
@@ -114,10 +117,11 @@ export function Deliver({p,mode}:{p:Project;mode:'code'|'figma'|'android'}){
   const controller=useRef<AbortController|undefined>(undefined)
   useLayoutEffect(()=>{setStatus(undefined);return ()=>controller.current?.abort()},[type,web,index,single,p])
   if(!item)return <p>저장할 화면을 먼저 만들어 주세요.</p>
-  // An Android project always carries the whole app.
-  const items=single&&!android?[item]:pages
+  // A runnable app (HTML or Android) always carries the whole app.
+  const whole=type==='android'||type==='html'
+  const items=single&&!whole?[item]:pages
   const ext=type==='html'?'html':type==='svg'&&items.length===1?'svg':'zip'
-  const name=safeName(p.name)+'-'+(web?'웹':'앱')+(single&&!android?'-'+safeName(item.name):'')
+  const name=safeName(p.name)+'-'+(web?'웹':'앱')+(single&&!whole?'-'+safeName(item.name):'')
   const filename=name+({html:'',source:'-소스',plugin:'-Figma',svg:'-SVG',android:'-Android'})[type]+'.'+ext
   const choices:Format[]=android?['android']:mode==='code'?['html','source']:['plugin','svg']
   async function save(){
@@ -147,7 +151,7 @@ export function Deliver({p,mode}:{p:Project;mode:'code'|'figma'|'android'}){
           <button aria-pressed={!web} onClick={()=>{setSelected(undefined);setWeb(false)}}><Smartphone size={15}/>앱</button>
           <button aria-pressed={web} onClick={()=>{setSelected(undefined);setWeb(true)}}><Monitor size={15}/>웹사이트</button>
         </div>}
-        {!android&&<><h2>저장 범위</h2>
+        {!whole&&<><h2>저장 범위</h2>
         <div className="deliver-switch">
           <button aria-pressed={!single} onClick={()=>setSingle(false)}>전체 {pages.length}개</button>
           <button aria-pressed={single} onClick={()=>setSingle(true)}>현재 화면만</button>
@@ -166,6 +170,7 @@ export function Deliver({p,mode}:{p:Project;mode:'code'|'figma'|'android'}){
               <li>Plugins → Development → Import plugin from manifest…에서 <b>manifest.json</b>을 선택해요.</li>
               <li>Development에서 <b>UI PICK Import</b>를 실행해요.</li></ol>
           </>:type==='svg'?<p>{items.length>1?'ZIP을 풀고 SVG 파일을':'SVG 파일을'} Figma 캔버스로 드래그하세요. 글자를 편집하려면 레이어 ZIP을 추천해요.</p>:
+          type==='html'?<p>저장한 HTML을 Chrome에서 열면 앱을 바로 체험할 수 있어요. 버튼, 스위치, 타이머 같은 부품이 실제로 작동하고 화면 사이를 이동할 수 있어요. 편집기와 AI 연결은 포함되지 않아요.</p>:
           <p>{type==='source'?'ZIP을 풀고 index.html을 여세요.':'저장한 HTML을 브라우저에서 여세요.'} {items.length>1?'연결된 화면을 눌러 이동하거나 상단 목록에서 고를 수 있어요.':'이 화면의 디자인을 확인할 수 있어요.'}</p>}
           <p>{mode!=='figma'?'화면 시연용 코드예요. 실제 로그인, 결제, 서버 처리 등은 별도 개발이 필요해요.':'화면 디자인만 저장돼요. 글꼴, 그라데이션, 일부 효과는 다르게 보일 수 있어요.'}</p>
         </div>

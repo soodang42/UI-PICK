@@ -103,12 +103,16 @@ try{
   await btn('편집기로')
   assert.equal(await state(),before)
   const code=await b.newPage({offline:true})
+  // The runnable HTML is the app itself: every screen, the edits, working navigation.
   await code.setContent(html)
-  assert.equal(await code.locator('[data-page]').count(),n)
-  await code.locator('[data-page="1"] [data-goto]').first().click()
-  await code.locator('[data-page="2"]').waitFor()
-  const edited=code.locator('[data-element="request"] button').filter({hasText:custom}).first()
-  assert.equal(await edited.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(222, 57, 153)')
+  const app=JSON.parse(await code.locator('#app-data').textContent())
+  assert.equal(app.screens.length,n)
+  const edited=app.screens.flatMap(s=>s.elements).find(e=>e.label===custom)
+  assert.ok(edited&&JSON.stringify(edited).toLowerCase().includes('#de3999'))
+  const frame=code.locator('.ph-frame')
+  await frame.waitFor()
+  assert.equal(await frame.count(),1)
+  // Navigation and demo playback in this file are covered by studio-edit-transfer.mjs.
   // New projects are app-only, so there is no website export to check here.
   assert.deepEqual(errors,[])
   console.log('Studio export OK · '+n+' app screens, editable text, ZIP, SVG, Android, offline navigation, unchanged project')

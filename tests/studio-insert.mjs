@@ -111,12 +111,14 @@ try{
  const tab=await context.newPage()
  await tab.setViewportSize({width:390,height:844})
  await tab.goto(pathToFileURL(html).href)
- // The HTML holds every screen; check the one with the inserted parts.
- const frame=tab.locator('.ph-frame').filter({has:tab.locator('.ld-kind-price-table')}).first()
+ const frame=tab.locator('.ph-frame')
  await frame.locator('.ph-scroll[data-canvas]').waitFor()
  assert.deepEqual(await capture(frame),before,'inserted styles must survive export')
- // The HTML export is a design file with screen navigation; widget behaviour
- // such as the billing switch runs in the Android app bundle instead.
+ // The runnable HTML carries the app runtime, so the billing switch works.
+ const price=frame.locator('.ld-kind-price-table table')
+ const monthly=await price.innerText()
+ await frame.locator('.ld-kind-price-table .ldx-chips button').last().click()
+ assert.notEqual(await price.innerText(),monthly,'billing period switch')
  assert.deepEqual(errors,[])
  assert.equal(original.button.bg,accent,'button uses the app accent')
  assert.equal(original.chip.bg,accent,'table uses the app accent')

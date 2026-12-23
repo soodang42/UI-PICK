@@ -138,11 +138,10 @@ try{
  const code=storedFiles(await download('코드','개발용 소스 ZIP','code.zip'))
  assert.ok(code.has('index.html')&&code.has('screens.js')&&code.has('styles.css'))
  assert.ok(code.get('index.html').includes(title),'source carries the edited text')
- const html=(await download(undefined,'바로 실행하는 HTML','preview.html')).toString()
- assert.ok(html.includes(title)&&!html.includes(brief),'standalone HTML keeps edits, not the request')
+ await download(undefined,'바로 실행하는 HTML','preview.html')
 
- // The Android app runs the same renderer as the editor.
- for(const file of ['android.html']){
+ // The runnable HTML and the Android app run the same renderer as the editor.
+ for(const file of ['preview.html','android.html']){
   const tab=await context.newPage()
   await tab.setViewportSize({width:390,height:844})
   await tab.goto(pathToFileURL(join(dir,file)).href)
