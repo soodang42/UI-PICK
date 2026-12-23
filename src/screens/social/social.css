@@ -22,7 +22,7 @@
 .so-art img{display:block;width:100%;height:100%;object-fit:contain}
 .so img.so-photo{display:block;object-fit:cover;object-position:50% 4%}
 .so .so-card-photo{display:block;width:33px;height:46px;object-fit:cover;object-position:50% 30%;border-radius:5px;box-shadow:0 2px 5px #10204d26;transform:rotate(-4deg);margin-inline:2px 4px}
-.so :is(.so-head,.so-eyebrow,.so-find,.so-tabs,.so-recent,.so-open,.so-topic-row,.so-entry,.so-replies,.so-bio,.so-bio>button,.so-actions,.so-actions button,.so-row,.so-account,.so-edit>div,.so-reset-dialog>div){
+.so :is(.so-head,.so-eyebrow,.so-find,.so-tabs,.so-recent,.so-open,.so-topic-row,.so-entry,.so-replies,.so-bio,.so-bio>button,.so-tile,.so-row,.so-account,.so-edit>div,.so-reset-dialog>div){
  display:flex;align-items:center;gap:9px
 }
 .so :is(.so-icon,.so-count,.so-open i,.so-recent button,.so-entry>button,.so-toggle i,.so-pin){
@@ -57,14 +57,17 @@
  white-space:nowrap;text-overflow:ellipsis;overflow:hidden
 }
 .so-open small,.so-account small,.so-topic-row small{margin-top:3px}
-.so-open i,.so-actions i,.so-head small i{display:inline-block;border-radius:50%;width:6px;height:6px;background:var(--so-ac)}
+.so-open i,.so-tile i,.so-head small i{display:inline-block;border-radius:50%;width:6px;height:6px;background:var(--so-ac)}
 .so-open time{flex-shrink:0;font-size:10px;color:var(--so-fade);align-self:flex-start;padding-top:1px}
 .so-thread .so-pin{width:27px;height:27px;position:absolute;right:0;bottom:5px;color:var(--so-fade);opacity:.42;border-radius:8px}
 .so-pin[aria-pressed=true]{color:var(--so-ac);opacity:1}
 .so-empty{padding:38px 8px;display:grid;justify-items:center;gap:11px;color:var(--so-fade)}
 .so-empty button{color:var(--so-ac);font-weight:680}
 .so-ornament{position:absolute;right:0;top:0;height:100%;width:42%;pointer-events:none;color:white}
-.so-banner{height:78px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:13px;position:relative;overflow:hidden;border-radius:var(--so-r);background:var(--so-ac);color:var(--so-on)}
+.so-banner{min-height:78px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:13px 42% 13px 13px;position:relative;overflow:hidden;border-radius:var(--so-r);background:var(--so-ac);color:var(--so-on)}
+.so-summary,.so-filterbar{letter-spacing:0}
+.so-filterbar{display:flow-root}
+.so-filterbar .so-tabs button{flex:1;overflow-wrap:anywhere}
 .so-banner small{color:inherit;font-size:9px;letter-spacing:.16em;opacity:.9}
 .so-banner b{font-size:18px;font-weight:750}
 .so-chat .so-head .so-title{font-size:14px}
@@ -100,14 +103,49 @@
 .so-bio{flex-direction:column;text-align:center;position:relative}
 .so-bio .so-avatar{position:relative}
 .so-avatar .so-face{width:74px;height:74px;outline:3px solid var(--so-tint);outline-offset:3px}
-.so-avatar svg:last-child{color:#f39a29;position:absolute;right:-6px;top:0;filter:drop-shadow(1px 1px 0 white)}
+.so-avatar svg:last-child{color:#f39a29;position:absolute;right:0;top:0;filter:drop-shadow(1px 1px 0 white)}
 .so-bio .so-title{font-size:21px;font-weight:785;letter-spacing:-.05em}
-.so-bio>span small{margin-top:1px}
-.so .so-bio>button{font-size:11px;border:1px solid var(--so-line);padding:7px 11px;gap:5px;border-radius:18px;background:var(--so-ca);color:var(--so-fg);font-weight:620}
-.so .so-actions{gap:7px;padding:10px 0 13px}
-.so-actions button{min-height:74px;flex:1;flex-direction:column;font-size:11px;justify-content:center;font-weight:610;background:var(--so-tint);border-radius:var(--so-r);text-align:center;position:relative}
-.so-actions button svg:first-child{color:var(--so-ac)}
-.so-actions i{position:absolute;top:12px;right:22%}
+.so-profile .so-item{color:inherit;text-align:inherit}
+.so-profile>.ph-el{min-width:0}
+.so-profile>.ph-el[data-layer-type="app-my-portrait"]{max-width:74px}
+.so-profile>.ph-el[data-layer-type="app-my-nickname"]+.ph-el[data-layer-type="app-my-caption"]{margin-top:-8px}
+.so-profile>.ph-el[data-layer-type="app-my-editprofile"]{max-width:max-content}
+.so-profile .so-profile-edit{display:flex;align-items:center;font-size:11px;border:1px solid var(--so-line);padding:7px 11px;gap:5px;border-radius:18px;background:var(--so-ca);color:var(--so-fg);font-weight:620}
+button.so-tile{min-height:74px;flex-direction:column;font-size:11px;justify-content:center;font-weight:610;background:var(--so-tint);border-radius:var(--so-r);text-align:center;position:relative}
+button.so-tile svg:first-child{color:var(--so-ac)}
+.so-tile i{position:absolute;top:12px;right:22%}
+.pn-section{display:grid;width:100%;flex:none;padding-inline:16px;min-width:0}
+.pn-section.so-v1{padding-inline:18px}
+.pn-section>.ph-el{min-width:0;justify-self:center;align-self:stretch}
+.pn-section>.ph-el:has(>.pn-content[data-forced=true]){align-self:start}
+.pn-section>.ph-el>.pn-content:not([data-forced=true]),.pn-section .pk-block,.pn-section .so-item{height:100%}
+.so.so-item{padding:0}
+.so.so-item button:is(.so-tile,.so-page-icon,.so-row){height:100%}
+.pn-section.so-header{display:flex;align-items:center;gap:6px;padding-block:5px 3px;min-height:55px}
+.pn-section.so-header>.ph-el{flex:0 1 32px;align-self:center}
+.pn-section.so-header>.ph-el[data-layer-type="app-my-title"]{flex:1 1 0}
+.so-page-title{font-size:20px;font-weight:785;letter-spacing:-.05em}
+.so-page-title b{display:block;font-weight:inherit}
+.so-v1 .so-page-title{font-size:24px}
+.so-v2 .so-page-title{font-size:19px}
+.so button.so-page-icon{display:grid;place-items:center;width:100%;min-height:32px;border-radius:50%;background:var(--so-cloud)}
+.so-v1 button.so-page-icon{background:none}
+.so-section-title,.so-menu-row{padding-inline:16px}
+.so-v1 :is(.so-section-title,.so-menu-row){padding-inline:18px}
+.so-v1 .so-section-title b{font-size:12px;font-weight:640}
+.so-item-environment .so-section-title{padding-top:15px}
+.pn-section.so-activity{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding-block:10px 13px}
+.pn-section.so-activity.so-v1{grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:0}
+.pn-section.so-activity.so-v2{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pn-section.so-activity.so-v2[data-count="3"]>.ph-el:first-child{grid-row:span 2}
+.pn-section.so-activity[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+.pn-section.so-activity[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.so button.so-tile{width:100%;min-width:0}
+.so button.so-tile svg,.so-menu-row .so-row svg{flex:none}
+.so-menu-row .so-row{font-weight:570}
+.so-menu-row .so-row span{flex:1;min-width:0}
+.pn-section.so-preferences{padding-top:10px;grid-template-columns:minmax(0,1fr)}
+.pn-section.so-preferences.so-v2{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .so .so-row{width:100%;min-height:47px;gap:11px;font-weight:550;text-align:left;padding:8px 2px;border-top:1px solid var(--so-line)}
 .so-row>svg:last-child{margin-left:auto;opacity:.6}
 .so-row .so-title{font-size:13px;font-weight:570}
@@ -117,8 +155,6 @@
 .so-edit input{margin-block:12px;border-radius:10px;padding:10px;background:var(--so-ca)}
 .so-edit>div:last-child button,.so-reset-dialog button{background:var(--so-ca);padding:8px;min-height:34px;flex:1;border-radius:9px;font-size:12px;font-weight:650;text-align:center}
 .so-edit>div:last-child button:last-child,.so-reset-dialog button:last-child{background:var(--so-ac);color:var(--so-on)}
-.so-switches{padding-top:15px}
-.so-switches>.so-title{margin-bottom:10px}
 .so .so-account{width:100%;min-height:76px;background:var(--so-tint);border-radius:var(--so-r);padding:12px}
 .so-account .so-face{height:48px;width:48px}
 .so-preferences .so-row{min-height:51px}
@@ -152,20 +188,18 @@
 .so-v1 .so-message.own>div{color:var(--so-fg);border-left:0;border-right:2px solid var(--so-ac);background:var(--so-tint)}
 .so-v1 .so-entry{border:0;border-top:1.5px solid currentColor;border-radius:0;background:none;padding:8px 0}
 .so.so-v1 .so-bio{display:grid;grid-template-columns:94px 1fr;text-align:left;column-gap:14px;row-gap:6px;border-top:1px solid currentColor;padding-top:14px}
-.so-v1 .so-avatar{grid-row:1/3}
+.so-v1 .so-profile>.ph-el[data-layer-type="app-my-portrait"]{grid-row:1/4;max-width:94px}
+.so-v1 .so-profile>.ph-el[data-layer-type="app-my-nickname"]+.ph-el[data-layer-type="app-my-caption"]{margin-top:-5px}
 .so-v1 .so-avatar .so-face{border-radius:3px;width:94px;height:102px;outline:0}
-.so-v1 .so-bio>button{justify-self:start;border-radius:4px}
-.so-v1.so-links>.so-title{font-size:12px;font-weight:640}
-.so-v1 .so-actions{flex-direction:column;gap:0;padding-bottom:0}
-.so-v1 .so-actions button{width:100%;flex-direction:row;justify-content:flex-start;min-height:39px;font-size:13px;border-radius:0;border-top:1px solid var(--so-line);background:transparent}
-.so.so-v1 .so-actions{gap:0}
-.so-v1 .so-actions button svg{width:16px;color:inherit}
-.so-v1 .so-actions button svg:last-child{margin-left:auto}
-.so-v1 .so-actions i{position:relative;top:auto;right:auto}
+.so-v1 .so-profile-edit{border-radius:4px}
+.so-v1 button.so-tile{width:100%;flex-direction:row;justify-content:flex-start;min-height:39px;font-size:13px;border-radius:0;border-top:1px solid var(--so-line);background:transparent}
+.so-v1 button.so-tile svg{width:16px;color:inherit}
+.so-v1 button.so-tile svg:last-child{margin-left:auto}
+.so-v1 .so-tile i{position:relative;top:auto;right:auto}
 .so-v1 .so-account .so-face{border-radius:3px}
-.so-v1 .so-preferences .so-row{min-height:55px}
-.so-v1 .so-preferences .so-toggle{border-radius:5px}
-.so-v1 .so-preferences .so-toggle i{border-radius:3px}
+.so-v1.so-preferences .so-row{min-height:55px}
+.so-v1.so-preferences .so-toggle{border-radius:5px}
+.so-v1.so-preferences .so-toggle i{border-radius:3px}
 .so-v2 .so-head>.so-title{font-size:19px}
 .so-v2 .so-tabs{margin-block:4px}
 .so-v2 .so-tabs button{flex:1;text-align:center;border-radius:10px}
@@ -187,19 +221,22 @@
 .so-v2 .so-bio small{color:inherit;opacity:.9}
 .so-v2 .so-bio .so-face{outline:0;width:54px;height:54px;border-radius:16px}
 .so-v2 .so-bio .so-title{font-size:23px}
-.so-v2 .so-bio>button{position:absolute;right:12px;top:12px}
-.so.so-v2 .so-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.so-v2 .so-actions button{min-height:52px;flex-direction:row;font-size:12px}
-.so-v2 .so-actions button:first-child{grid-row:1/3;height:100%;flex-direction:column;background:#d7f777;color:#1b2d24}
-.so-v2 .so-actions button:first-child svg{width:28px;height:28px;color:inherit}
-.so-v2 .so-actions i{right:10%;top:29%}
+.so-v2 .so-profile>.ph-el{align-self:flex-start}
+.so-v2 .so-profile>.ph-el[data-layer-type="app-my-portrait"]{max-width:54px}
+.so-v2 .so-profile>.ph-el[data-layer-type="app-my-editprofile"]{position:absolute;right:12px;top:12px}
+.so-profile>.ph-el[data-layer-type="app-my-editprofile"] .pn-content{min-width:0}
+.so-profile .so-profile-edit{max-width:100%;overflow-wrap:anywhere}
+.so-v2 button.so-tile{min-height:52px;flex-direction:row;font-size:12px}
+.so-v2.so-item-history button.so-tile{flex-direction:column;background:#d7f777;color:#1b2d24}
+.so-v2.so-item-history button.so-tile svg{width:28px;height:28px;color:inherit}
+.so-v2 .so-tile i{right:10%;top:29%}
 .so-v2 .so-account{background:var(--so-ac);color:var(--so-on)}
 .so-v2 .so-account small{color:inherit;opacity:.91}
-.so-v2 .so-preferences{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.so-v2 .so-preferences .so-row{min-height:91px;border:1px solid var(--so-line);border-radius:var(--so-r);background:var(--so-ca);flex-direction:column;align-items:flex-start;gap:12px;padding:13px 10px;position:relative}
-.so-v2 .so-preferences .so-row>svg{margin-top:3px;color:inherit}
-.so-v2 .so-preferences .so-row[aria-checked=true]{background:var(--so-tint);border-color:transparent}
-.so-v2 .so-preferences .so-row span{font-weight:660;font-size:12px}
+.so-v2.so-preferences .so-row{min-height:91px;border:1px solid var(--so-line);border-radius:var(--so-r);background:var(--so-ca);flex-direction:column;align-items:flex-start;gap:12px;padding:13px 10px;position:relative}
+.so-v2.so-preferences .so-row>svg{margin-top:3px;color:inherit}
+.so-v2.so-preferences .so-row[aria-checked=true]{background:var(--so-tint);border-color:transparent}
+.so-v2.so-preferences .so-row{font-weight:660;font-size:12px}
+.so-v2.so-preferences .so-row span{width:100%}
 .so-v2 .so-toggle{position:absolute;right:10px;top:11px}
 @keyframes so-in{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 @keyframes so-chat-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}

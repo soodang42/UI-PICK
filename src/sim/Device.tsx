@@ -3,11 +3,12 @@ import type {CSSProperties} from 'react'
 import {BatteryFull, Bell, BookOpen, Check, Clock3, Crown, GraduationCap, MousePointer2, PawPrint, Signal, Store, UserRound, Wifi, WifiOff} from 'lucide-react'
 import type {Actor, El, Project, Role, Step} from '../types'
 import {art,palette} from '../visual'
+import {entranceFor} from '../studio/entrance'
 import {content} from '../data'
 import {Extra} from '../visuals'
 import {Demo} from '../library/Demo'
 import {items} from '../library/catalog'
-import {contrast,extraIcons} from '../Phone'
+import {contrast} from '../Phone'
 import type {State, Status} from './engine'
 import {customers,statusText,vocabulary,who} from './engine'
 import {transactional} from './flows'
@@ -47,17 +48,19 @@ export function Device({p,state:s,role,selected,playing,run}:Props) {
   const action=(el:El,subject?:Actor,disabled=false,subdued=false)=>{
     const activeTarget=active && el.id===latest?.step.elementId && (subject===undefined||subject===subjectRole)
     const style=el.style
-    const Icon=style?.icon&&extraIcons[style.icon as keyof typeof extraIcons]
     const trigger=()=>run({actor,elementId:el.id,subject,expected:el.label+' 동작과 상태 규칙 확인'})
     const pointer=activeTarget&&<span key={latest.id} className="sim-pointer"><MousePointer2 fill="currentColor" size={20} strokeWidth={2}/></span>
     const pro=el.type.startsWith('pro-')
-    if(!subject&&(pro||items.some(i=>i.id===el.type))) return <div key={el.id} className={'sim-insert'+(activeTarget?' sim-touch':'')}
+    if(!subject&&(pro||items.some(i=>i.id===el.type))){
+     const {motion,duration}=entranceFor(p,el)
+     return <div key={el.id} data-effect={motion} className={'sim-insert'+(activeTarget?' sim-touch':'')}
       data-current={activeTarget?'true':undefined} data-sim-element={el.id} inert={playing||disabled} data-disabled={disabled||undefined}
-      style={{width:style?.width?style.width+'%':undefined}}>
+      style={{width:style?.width?style.width+'%':undefined,animationDuration:duration?duration+'ms':undefined}}>
       {pro?<Extra p={p} el={el} compact onAction={trigger}/>:<div className="ph-demo" onClick={e=>{if((e.target as HTMLElement).closest('button'))trigger()}}>
-        <Demo id={el.type} label={el.label} variant={el.variant||p.design.shape} motion={style?.motion} position={el.placement} accent={style?.bg}/>
+        <Demo id={el.type} label={el.label} variant={el.variant||p.design.shape} motion={motion} position={el.placement} accent={style?.bg}/>
       </div>}{pointer}
-    </div>
+     </div>
+    }
     const adjusted:CSSProperties={
       ...(style?.bg?{background:style.bg}:{}),
       color:style?.color||(style?.bg?contrast(style.bg):subdued?undefined:contrast(app.accent)),
@@ -75,7 +78,7 @@ export function Device({p,state:s,role,selected,playing,run}:Props) {
       className={'sim-action'+(subdued?' sim-action-quiet':'')+(activeTarget?' sim-touch':'')}
       style={adjusted} disabled={playing||disabled}
       onClick={trigger}>
-      {Icon&&<Icon size={14}/>} {el.label}{pointer}
+      {el.label}{pointer}
     </button>
   }
   const actions=els.filter(el=>el.action!=='none')

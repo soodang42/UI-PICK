@@ -124,7 +124,7 @@ try{
  for(const {id,text} of prompts){
   assert.match(id,/^[a-zA-Z0-9_-]+$/)
   await page.getByLabel('서비스 아이디어',{exact:true}).fill(text)
-  await page.getByText('기기에서 시안 비교',{exact:true}).evaluate(e=>e.click())
+  await page.getByText('시안 만들기',{exact:true}).evaluate(e=>e.click())
   const grid=page.locator('.cg-grid')
   for(const n of [3,6]){
    await grid.locator('.ph-frame').nth(n-1).waitFor()
@@ -147,7 +147,8 @@ try{
   pairs.sort((a,b)=>b.edges-a.edges)
   cases.push({id,homes,pairs})
   if(cases.length%15===0)console.log('Measured',cases.length)
-  await page.keyboard.press('Escape')
+  // The deck opens in place of the home; go back to the request field.
+  await page.getByRole('button',{name:'입력 화면으로'}).evaluate(e=>e.click())
   await grid.waitFor({state:'detached'})
  }
 }finally{await browser.close()}

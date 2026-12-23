@@ -87,15 +87,15 @@ export function TradeBlock({p,el,go,info}:BlockProps){
  const Action=k==='exchanges'?MessageCircle:k==='offer'?Send:k==='carddetail'?ArrowLeftRight:ArrowRight
  const heading=<div className="pc-nav">
   <button aria-label="이전 화면" onClick={()=>go(back)}><ArrowLeft size={19}/></button>
-  <b>{el.label}</b>
+  <b data-edit-label="label">{el.label}</b>
   {k==='carddetail'?like(i):<button aria-label={k==='exchanges'?'내 앨범':'교환 현황'} onClick={()=>go(k==='exchanges'?'app-collection':'app-exchanges')}>{k==='exchanges'?<Album size={19}/>:<Repeat2 size={19}/>}</button>}
  </div>
  return <div className={'pc pc-'+k+' pc-'+part} data-layout={v} style={style}>
   {cta?<>{k==='cards'&&<button className="pc-album" onClick={()=>go('app-collection')}><Album size={17}/>내 앨범</button>}
-   <button className="pc-main" aria-label={el.label||label} onClick={proceed}>{el.label}<Action size={17}/></button>
+   <button data-edit-label="label" className="pc-main" aria-label={el.label||label} onClick={proceed}>{el.label}<Action size={17}/></button>
   </>:k==='cards'?<>
    <div className="pc-bar">
-    <div><small>FAN COLLECTION</small><b>{el.label}</b></div>
+    <div><small>FAN COLLECTION</small><b data-edit-label="label">{el.label}</b></div>
     <button aria-expanded={search} aria-label="포토카드 검색" onClick={()=>{show(!search);query('')}}>{search?<X size={19}/>:<Search size={19}/>}</button>
     <button aria-label="교환 현황" onClick={()=>go('app-exchanges')}><Repeat2 size={20}/></button>
    </div>

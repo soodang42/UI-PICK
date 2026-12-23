@@ -42,7 +42,7 @@ async function bench(){
   const {key,prompt}=item
   try{
    await input.fill(prompt)
-   await page.getByText('기기에서 시안 비교',{exact:true}).evaluate(el=>el.click())
+   await page.getByText('시안 만들기',{exact:true}).evaluate(el=>el.click())
    for(const i of [3,6])await more.evaluate(el=>el.click())
    await grid.locator('.ph-frame').nth(8).waitFor({state:'attached'})
    const applied=await page.addStyleTag({content:mat})
@@ -85,7 +85,8 @@ async function bench(){
    if(rows.length%90===0)console.log({n:rows.length,bad:rows.filter(r=>!r.visible).length,seconds:(Date.now()-start)/1000})
    writeFileSync(new URL('report.json',out),JSON.stringify({sha,rows,errors},null,1))
    await applied.evaluate(e=>e.remove())
-   await page.keyboard.press('Escape')
+   // The deck opens in place of the home; go back to the request field.
+   await page.getByRole('button',{name:'입력 화면으로'}).click()
    await grid.waitFor({state:'detached',timeout:900})
   }catch(e){
    errors.push([key,e.message.slice(0,150)])

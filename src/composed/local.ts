@@ -79,6 +79,8 @@ const cues:Partial<Record<Kind,RegExp>>={
  choice:/선택|분류|필터|설정|옵션|평가|별점|review|select|choose/i,
  progress:/진척률?|진행률?|달성률?|경험치|레벨|성장|진도|progress|level/i
 }
+// Feature words shared with the coverage check, which reads exclusions separately.
+export const featureCues:Partial<Record<Kind,RegExp>>={...cues,camera:device}
 const learned:Record<string,Kind>={
  record:'field',track:'chart',search:'search',map:'map',schedule:'calendar',compare:'cards',
  capture:'photo',share:'invite',discuss:'chat',checklist:'checklist',vote:'vote',timer:'timer',

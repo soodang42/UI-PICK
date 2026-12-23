@@ -16,7 +16,7 @@ try{
   await page.route(/^https?:/,route=>{errors.push(route.request().url());return route.abort()})
   const button=(name,within=page)=>within.getByRole('button',{name,exact:true})
   const input=page.getByLabel('서비스 아이디어')
-  const start=button('디자인 시작')
+  const start=button('시안 만들기')
   const os=page.getByLabel('사용할 휴대폰')
   const webControls=page.getByRole('button',{name:/^(웹사이트|웹 편집|앱 \+ 웹|웹)$/})
   try{
@@ -53,15 +53,15 @@ try{
    assert.ok(await start.isEnabled())
    if(mobile){
     await input.fill(allowed[target==='iOS'?0:1])
-    await button('기기에서 시안 비교').click()
-    await button('이걸로 시작').first().waitFor()
+    await button('시안 만들기').click()
+    await button('편집하기').first().waitFor()
     assert.equal(await webControls.count(),0)
-    await button('이걸로 시작').first().click()
+    await button('편집하기').first().click()
    }else{
     await input.fill('')
     await button('운동 기록').click()
     await input.press('Enter')
-    await button('홈 화면 편집').click()
+    await button('편집하기').first().click()
    }
    await page.locator('.editor').waitFor()
    assert.equal(await webControls.count(),0)
@@ -89,10 +89,12 @@ try{
     await button('Android',page.locator('.ip-preview')).click()
     await button('적용',page.locator('.ip-settings')).click()
     await page.locator('.editor .ph-android').first().waitFor()
-    await button('화면',page.locator('.ed-right .ed-tabs')).click()
-    await button('빈 화면',page.locator('.sd-add')).click()
-    await page.getByPlaceholder('화면 이름').fill('운동 시간 설정')
-    await button('추가',page.getByRole('dialog')).click()
+    // A blank screen is made from the screen library.
+    await button('앱 화면').click()
+    await button('화면 추가').first().click()
+    await button('직접 만들기').click()
+    await page.getByLabel('새 화면 이름').fill('운동 시간 설정')
+    await page.getByRole('dialog').locator('button.btn.primary').click()
     await page.waitForFunction(()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0].screens
      .some(screen=>screen.name==='운동 시간 설정'))
     const [edited,...saved]=await page.evaluate(projects)
@@ -101,6 +103,7 @@ try{
     assert.equal(edited.screens.length,app.screens.length+1)
     assert.deepEqual(saved,archive)
     await button('내보내기').click()
+    await button('개발 지시서 · 백업').click()
     await button('지시서 설정 변경').click()
     const env=page.getByLabel('개발 환경',{exact:true})
     assert.ok(['Flutter','React Native'].includes(await env.inputValue()))

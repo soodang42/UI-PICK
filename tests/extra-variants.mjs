@@ -77,7 +77,8 @@ try{
   const titles=()=>gallery.locator('.cg-name strong').allTextContents()
   const offsets=()=>extra.map(x=>x.offset)
   await page.goto('http://127.0.0.1:19191/')
-  await page.locator('.ip-write textarea').fill('외계 토양의 높이를 기록하고 비교해요.')
+  // The device composes covered requests itself; this one names no feature it knows, so AI designs it.
+  await page.locator('.ip-write textarea').fill('외계 토양 표본의 높이를 안내해요.')
   await btn('디자인 시작').click()
   if(await btn('없어요, AI에 맡길게요').isVisible())await btn('없어요, AI에 맡길게요').click()
   await btn('전체 화면 만들기').waitFor()

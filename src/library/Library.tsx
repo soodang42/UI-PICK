@@ -8,8 +8,10 @@ import {easyName} from './directory'
 import {describePattern,searchCatalog} from './search'
 import {useRanking} from '../ai/Ranking'
 import {rankPatterns,recommendationContext} from '../recommendation/model'
-import {Screenshot,type ImageFeatures} from '../recommendation/Screenshot'
+import {Screenshot,ImageSearchTrigger,type ImageFeatures} from '../recommendation/Screenshot'
 import {Demo,variants,positions,motions} from './Demo'
+import {entranceFor} from '../studio/entrance'
+import EntranceSelect from '../studio/EntranceSelect'
 import {styles} from '../visual'
 import {catalog,labelFor} from '../Picker'
 import {Extra} from '../visuals'
@@ -52,10 +54,12 @@ function Favorite({item,saved,onClick}:{item:Pattern;saved:boolean;onClick:()=>v
 }
 export function Stage({item,options,project,guide}:{item:Pattern;options:Options;project:Project;guide?:boolean}){
   const [cycle,setCycle]=useState(0)
-  return <div className={'lib-stage lib-tint-'+catalog.indexOf(item)%6}>
-    {isExtra(item)?<div key={cycle+options.motion} className="lib-extra" data-motion={options.motion}>
-      <Extra compact p={project} el={asElement(item,options,project)}/>
-    </div>:<Demo key={cycle} id={item.id} showcase {...options} guide={guide}/>}
+  const el=asElement(item,options,project)
+  const {motion}=entranceFor(project,el)
+  return <div className={'lib-stage lib-tint-'+catalog.indexOf(item)%6} data-effect={motion}>
+    {isExtra(item)?<div key={cycle} className="lib-extra">
+      <Extra compact p={project} el={el}/>
+    </div>:<Demo key={cycle} id={item.id} showcase {...options} motion={motion} guide={guide}/>}
     <button className="lib-again" onClick={()=>setCycle(v=>v+1)} aria-label={item.name+' 초기화'} title="처음부터 다시 체험"><RotateCcw size={14}/></button>
   </div>
 }
@@ -100,7 +104,7 @@ function Details({item,options,change,onClose,onApply,saved,toggle,project,reaso
         <div>
           <Stage item={item} options={options} key={cycle} project={project} guide={guide}/>
           <div className="lib-config">
-            <label>등장 효과<select value={options.motion} onChange={e=>change({...options,motion:e.currentTarget.value})}>{motions.map(m=><option key={m}>{m}</option>)}</select></label>
+            <label>등장 효과<EntranceSelect value={entranceFor(project,asElement(item,options,project))} onChange={motion=>change({...options,motion})}/></label>
             {item.category===0&&<label>위치<select value={options.position} onChange={e=>change({...options,position:e.currentTarget.value})}>{positions.map(m=><option key={m}>{m}</option>)}</select></label>}
             {item.category===6&&<label>속도<select value={options.speed||1} onChange={e=>change({...options,speed:+e.currentTarget.value})}>{[0.5,1,1.5,2].map(n=><option key={n} value={n}>{n}×</option>)}</select></label>}
             <button className="btn small" onClick={()=>{setGuide(true);play(c=>c+1)}}><RotateCcw size={14}/>다시 보기</button>
@@ -228,7 +232,7 @@ function Board({project,chosen,close,name,save,apply,applyAll,replacing}:BoardPr
           const style=styles.find(s=>s.name===variant)?.ko||variant
           return <section key={item.id} className="lib-column">
             <Stage item={item} options={c.options} project={project}/>
-            <header><div><h3>{item.name}</h3><small>{style} · {c.options.motion==='기본'?'기본 효과':c.options.motion}</small></div>
+            <header><div><h3>{item.name}</h3><small>{style} · {entranceFor(project,asElement(item,c.options,project)).motion}</small></div>
               <button className="btn small" onClick={()=>apply(c)}>{replacing?'교체':'적용'}</button>
             </header>
             <dl>
@@ -422,12 +426,12 @@ export default function Library({project,onApply,onCompare,favorites,onFavorite,
         const count=i===2?favoriteCount:i===4?available.length:0
         return <button key={name} aria-pressed={mode===i} onClick={()=>reset(i)}><I size={16}/>{name}{count>0&&<small>{count}</small>}</button>
       })}</div>
-      <label className="lib-search"><Search size={18}/>
+      <div className="lib-search dr-search"><label><Search size={18}/>
         <input ref={search} value={query} type="search" aria-label="UI 검색" onChange={e=>{showResults();setQuery(e.target.value);setCategory(-1)}}
-          placeholder={mode===4?'조합 이름이나 포함된 UI 검색':'이름이나 동작 검색 · 아래에서 올라오는 창'}/>
+          placeholder={mode===4?'조합 이름이나 포함된 UI 검색':'이름이나 동작으로 요소 검색'}/></label>
         {!query?<kbd>/</kbd>:<button onClick={()=>{showResults();setQuery('');search.current?.focus()}} aria-label="검색 지우기"><X size={16}/></button>}
-      </label>
-      <button className="btn small" onClick={()=>showImageSearch(true)}>스크린샷으로 UI 찾기</button>
+        <ImageSearchTrigger open={()=>showImageSearch(true)}/>
+      </div>
       {scrolled&&<button className="icon-btn lib-return" aria-label="맨 위로" title="맨 위로" onClick={()=>window.scrollTo(0,0)}><ArrowUp size={18}/></button>}
     </div>
     {imageSearch&&<Screenshot close={()=>showImageSearch(false)} search={(text,features)=>{reset();ask(text);setImageFeatures(features)}}/>}

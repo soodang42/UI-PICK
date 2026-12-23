@@ -1,12 +1,14 @@
-import {useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react'
+import {createContext,useContext,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react'
 import type {CSSProperties, ReactNode} from 'react'
 import {ArrowLeft,ArrowUp,ArrowUpRight,Bell,BellOff,Bookmark,Check,CheckCheck,ChevronRight,Clock3,Coffee,Eye,MessageCircle,MessageSquareText,Pencil,Pin,RotateCcw,Search,Settings,ShieldCheck,Sparkles,UserRound,X} from 'lucide-react'
 import type {BlockProps} from '../shared'
 import {photoNames,photos,useCards} from '../photos'
 import type {Project,El} from '../../types'
-import {art} from '../../visual'
+import {art,contrast} from '../../visual'
 import {content} from '../../data'
 import './social.css'
+import {filterLabels,summaryLabel} from './inbox'
+import {accountParts,activityParts,headerParts,menuLayers,photoApp,preferenceNames,preferenceParts} from './menuLayers'
 
 type Text={mine:boolean;body:string}
 type State={
@@ -16,7 +18,6 @@ type State={
 }
 type Store={get:()=>State;update:(patch:Partial<State>)=>void;reset:()=>void;subscribe:(fn:()=>void)=>()=>void;generation:number}
 const stores=new Map<string,Store>()
-const photoApp=(p:Project)=>p.kind==='other'&&/포토\s*카드|포카|photocard/i.test(p.idea)
 const toggle=(items:number[],i:number)=>items.includes(i)?items.filter(n=>n!==i):[...items,i]
 const withEntry=<T,>(items:T[],index:number,value:T)=>items.map((x,i)=>i===index?value:x)
 function contacts(p:Project){
@@ -102,11 +103,15 @@ export function socialBlocks(p:Project,kind:string,v:number):El[]{
     const type='app-'+name+'-'+part
     return {id:type+'-'+crypto.randomUUID(),type,variant:String(v),label,action:target?'navigate':'demo',...(target?{target}:{})}
   }
-  if(name==='inbox')return [block('heading','메시지'),block('filters',v===0?'최근 대화':'전체'),block('threads','대화 목록','app-chat')]
+  if(name==='inbox')return [
+    block('heading','메시지'),
+    ...(v===2?[block('summary',summaryLabel)]:[]),
+    block('filterbar',v===0?'최근 대화':'전체'),block('threads','대화 목록','app-chat')
+  ]
   if(name==='chat'&&photoApp(p))return [block('heading',contacts(p)[0].name,'app-inbox'),block('topic','Blue Hour · 포토카드','app-carddetail'),block('messages','교환 메시지 보내기')]
   if(name==='chat')return [block('heading',p.name,'app-inbox'),block('topic',content[p.kind].item,'home'),block('messages','메시지 보내기')]
-  if(name==='my')return [block('heading','마이페이지','app-settings'),block('identity','소담'),block('links',photoApp(p)?'나의 포토카드':'내 활동',photoApp(p)?'app-exchanges':'records'),block('more','계정 설정','app-settings')]
-  if(name==='settings')return [block('heading','설정','app-my'),block('account','내 프로필','app-my'),block('switches','대화 환경'),block('reset','체험 정보 초기화')]
+  if(name==='my')return [block('heading','마이페이지','app-settings'),block('identity','소담'),block('links',photoApp(p)?'나의 포토카드':'내 활동',photoApp(p)?'app-exchanges':'records'),block('more','계정 설정','app-settings')].flatMap(el=>menuLayers(p,el,()=>crypto.randomUUID()))
+  if(name==='settings')return [block('heading','설정','app-my'),block('account','내 프로필','app-my'),block('switches','대화 환경'),block('reset','체험 정보 초기화')].flatMap(el=>menuLayers(p,el,()=>crypto.randomUUID()))
   return []
 }
 
@@ -148,7 +153,8 @@ function Ornament(){
     <path d="M98 72Q109 87 119 68M101 61V66M112 60V65" stroke="#272d39" strokeWidth="3" strokeLinecap="round" fill="none"/>
   </svg>
 }
-const prefs=[['새 메시지 알림',Bell],['목록에서 내용 미리보기',Eye],['빠른 답장 제안',MessageSquareText],['내 이름 숨기기',ShieldCheck]] as const
+const preferenceIcons=[Bell,Eye,MessageSquareText,ShieldCheck]
+const activityIcons=[Clock3,Bookmark,MessageCircle]
 function Chat({p,store,s,live,label}:{p:Project;store:Store;s:State;live:boolean;label:string}){
   const i=s.active,messages=s.messages[i],draft=s.draft[i]
   const scroll=useRef<HTMLDivElement>(null)
@@ -173,14 +179,40 @@ function Chat({p,store,s,live,label}:{p:Project;store:Store;s:State;live:boolean
   </div>
 }
 
+const EditProfile=createContext<(()=>void)|undefined>(undefined)
+
+function displayName(p:Project,s:State){
+  const name=p.screens.find(screen=>screen.id==='app-my')?.elements.find(el=>el.type==='app-my-nickname')?.label
+  return s.nickname==='소담'?name??s.nickname:s.nickname
+}
+
+function ProfileForm({p,info,close}:{p:Project;info:(text:string)=>void;close:()=>void}){
+  const store=session(p)
+  const [name,rename]=useState(()=>displayName(p,store.get()).slice(0,12))
+  const [avatar,setAvatar]=useState(()=>store.get().avatar)
+  return <div className="so-edit">
+      <div>{[1,2,3,4,5].map(i=><button key={i} aria-label={'프로필 그림 '+i} aria-pressed={avatar===i} onClick={()=>setAvatar(i)}><Portrait p={p} i={i}/></button>)}</div>
+      <input aria-label="체험 닉네임" value={name} placeholder="닉네임 12자 이내" maxLength={12} autoComplete="off" onChange={e=>rename(e.target.value)}/>
+      <div><button onClick={close}>취소</button><button disabled={!name.trim()} onClick={()=>{store.update({nickname:name.trim(),avatar});close();info('체험 프로필을 저장했어요.')}}>저장</button></div>
+    </div>
+}
+
+export function ProfileSection({p,variant,live,info,children}:{p:Project;variant?:string;live:boolean;info:(text:string)=>void;children:ReactNode}){
+  const [editing,edit]=useState(false)
+  const wrap=(node:ReactNode)=><div className={'so so-my so-identity so-v'+(variant||'0')}>{node}</div>
+  if(live&&editing)return wrap(<ProfileForm p={p} info={info} close={()=>edit(false)}/>)
+  return wrap(<EditProfile.Provider value={()=>edit(true)}>
+    <div className="so-bio so-profile">{children}{variant==='2'&&<Ornament/>}</div>
+  </EditProfile.Provider>)
+}
+
 export function SocialBlock({p,el,live,go,info}:BlockProps){
+  const openProfile=useContext(EditProfile)
   const store=session(p)
   const s=useSyncExternalStore(store.subscribe,store.get,store.get)
   const peers=contacts(p),v=Number(el.variant)||0
   const [,kind,part]=el.type.split('-')
   const [editing,edit]=useState(false)
-  const [name,rename]=useState('')
-  const [avatar,setAvatar]=useState(1)
   const current=s.active
   const style=el.style||{}
   const overrides:CSSProperties={
@@ -188,7 +220,7 @@ export function SocialBlock({p,el,live,go,info}:BlockProps){
     letterSpacing:style.tracking,textAlign:style.align,borderRadius:style.radius,minHeight:style.height,
     boxShadow:style.shadow?'0 5px 16px #11182720':undefined
   }
-  const title=(label=el.label)=><b className="so-title" style={{fontSize:style.size,fontWeight:style.weight}}>{label}</b>
+  const title=(label=el.label)=><b className="so-title" data-edit-label={label===el.label?'label':undefined} style={{fontSize:style.size,fontWeight:style.weight}}>{label}</b>
   const wrap=(node:ReactNode)=><div inert={!live} className={'so so-'+kind+' so-'+part+' so-v'+v} style={overrides}
     onClick={e=>{if(live)e.stopPropagation()}}>{node}</div>
   const jump=(to:string)=>{if(live)go(to)}
@@ -200,7 +232,7 @@ export function SocialBlock({p,el,live,go,info}:BlockProps){
   const togglePref=(i:number)=>{
     const on=!s.preferences[i]
     store.update({preferences:withEntry(s.preferences,i,on)})
-    info(prefs[i][0]+(on?' 켜짐':' 꺼짐'))
+    info((kind==='settings'&&el.label||preferenceNames[i])+(on?' 켜짐':' 꺼짐'))
   }
   const back=icon('뒤로 가기',<ArrowLeft size={19}/>,()=>jump(el.target||(kind==='chat'?'app-inbox':'app-my')))
   if(part==='heading'){
@@ -209,26 +241,36 @@ export function SocialBlock({p,el,live,go,info}:BlockProps){
       <span>{title(current===0?el.label:peers[current].name)}<small><i/>체험 계정</small></span>
       {icon(s.preferences[0]?'알림 끄기':'알림 켜기',s.preferences[0]?<Bell size={18}/>:<BellOff size={18}/>,()=>togglePref(0))}
     </div>)
-    const inbox=kind==='inbox',my=kind==='my'
+    const inbox=kind==='inbox'
     return wrap(<>
-      {v===1&&<div className="so-eyebrow">{inbox?'INBOX':my?'PROFILE':'PREFERENCES'}<i/>0{inbox?1:my?2:3}</div>}
+      {v===1&&<div className="so-eyebrow">{inbox?'INBOX':'PREFERENCES'}<i/>0{inbox?1:3}</div>}
       <div className="so-head">
-        {!inbox&&!my&&back}
+        {!inbox&&back}
         {title()}
         {inbox?<>{!!s.unread.length&&<span className="so-count">{s.unread.length}</span>}
-          {icon(s.search?'검색 닫기':'대화 검색',s.search?<X size={19}/>:<Search size={19}/>,()=>store.update({search:!s.search,query:''}))}</>:my?<>
-            {icon('알림 목록',<Bell size={17}/>,()=>jump('app-alerts'))}
-            {icon('설정',<Settings size={18}/>,()=>jump(el.target||'app-settings'))}
-          </>:<ShieldCheck size={20}/>}
+          {icon(s.search?'검색 닫기':'대화 검색',s.search?<X size={19}/>:<Search size={19}/>,()=>store.update({search:!s.search,query:''}))}</>:<ShieldCheck size={20}/>}
       </div>
       {inbox&&s.search&&<div className="so-find"><Search size={15}/><input aria-label="대화 검색어" placeholder="이름 또는 대화 내용" value={s.query} maxLength={30} onChange={e=>store.update({query:e.target.value})}/></div>}
     </>)
   }
-  if(kind==='inbox'&&part==='filters'){
+  if(kind==='inbox'&&part==='summary'){
+    if(live&&s.search)return null
+    const {background,color,borderRadius,boxShadow,...layout}=overrides
+    return <div className="so so-inbox so-summary" style={layout}>
+      <div className="so-banner" style={{background,color,borderRadius,boxShadow}}>
+        <small>INBOX</small>
+        <b data-edit-label={s.unread.length?'label':undefined} style={{fontSize:style.size,fontWeight:style.weight}}>{s.unread.length?el.label+' '+s.unread.length+'개':'모두 읽었어요'}</b>
+        <Ornament/>
+      </div>
+    </div>
+  }
+  if(kind==='inbox'&&(part==='filterbar'||part==='filters')){
+    const tabStyle:CSSProperties={textAlign:style.align??'center',fontSize:style.size,fontWeight:style.weight,letterSpacing:style.tracking}
     return wrap(<>
       {v===0&&!s.search&&<div className="so-recent">{peers.map((person,i)=><button key={i} onClick={()=>openChat(i)}><Portrait p={p} i={i}/><span>{person.name}</span></button>)}</div>}
-      {v===2&&!s.search&&<div className="so-banner"><small>INBOX</small><b>{s.unread.length?'안 읽은 대화 '+s.unread.length+'개':'모두 읽었어요'}</b><Ornament/></div>}
-      <div className="so-tabs">{[el.label,'안 읽음','고정'].map((t,i)=><button key={i} aria-pressed={s.tab===i} onClick={()=>store.update({tab:i})}>{i===0?title():t}</button>)}</div>
+      <div className="so-tabs">{filterLabels(el).map((t,i)=>
+        <button key={i} data-edit-label={i} style={tabStyle} aria-pressed={s.tab===i} onClick={()=>store.update({tab:i})}>{t}</button>
+      )}</div>
     </>)
   }
   if(kind==='inbox'){
@@ -250,41 +292,64 @@ export function SocialBlock({p,el,live,go,info}:BlockProps){
     <Portrait p={p} i={0}/><span>{title()}<small>{p.booking?p.booking.date+' · '+p.booking.time:content[p.kind].info}</small></span><ArrowUpRight size={16}/>
   </button>)
   if(kind==='chat')return wrap(<Chat p={p} store={store} live={live} s={s} label={el.label}/>)
-  const hidden=s.preferences[3]
-  const nickname=hidden?'익명':s.nickname==='소담'&&part==='identity'?el.label:s.nickname
-  if(kind==='my'&&part==='identity'){
-    if(editing)return wrap(<div className="so-edit">
-      <div>{[1,2,3,4,5].map(i=><button key={i} aria-label={'프로필 그림 '+i} aria-pressed={avatar===i} onClick={()=>setAvatar(i)}><Portrait p={p} i={i}/></button>)}</div>
-      <input aria-label="체험 닉네임" value={name} placeholder="닉네임 12자 이내" maxLength={12} autoComplete="off" onChange={e=>rename(e.target.value)}/>
-      <div><button onClick={()=>edit(false)}>취소</button><button disabled={!name.trim()} onClick={()=>{store.update({nickname:name.trim(),avatar});edit(false);info('체험 프로필을 저장했어요.')}}>저장</button></div>
+  const nickname=s.preferences[3]?'익명':displayName(p,s)
+  const activate=()=>{if(live&&el.action!=='none'&&(el.action!=='demo'||el.target))go(el.target||'')}
+  const rowStyle:CSSProperties={...overrides,color:style.color??(style.bg?contrast(style.bg):undefined),fontSize:style.size,fontWeight:style.weight}
+  const flow=style.align&&({left:'flex-start',center:'center',right:'flex-end'} as const)[style.align]
+  const item=(node:ReactNode)=><div inert={!live} className={'so so-item so-'+kind+' so-item-'+part+' so-v'+v}
+    onClick={e=>{if(live)e.stopPropagation()}}>{node}</div>
+  if(kind==='my'&&part==='portrait')return item(<div role="img" aria-label={el.label} className="so-avatar" style={rowStyle} onClick={activate}>
+    <Portrait p={p} i={s.avatar}/><Sparkles size={18}/>
+  </div>)
+  if(kind==='my'&&part==='nickname')return item(<b className="so-title" style={rowStyle} data-edit-label="label" onClick={activate}>{live?nickname:el.label}</b>)
+  if(kind==='my'&&part==='caption')return item(<small style={rowStyle} data-edit-label="label" onClick={activate}>{el.label}</small>)
+  if(kind==='my'&&part==='editprofile'&&live&&editing)return wrap(<ProfileForm p={p} info={info} close={()=>edit(false)}/>)
+  if(kind==='my'&&part==='editprofile')return item(<button className="so-profile-edit" aria-label={el.label} title={el.label}
+    style={rowStyle} data-edit-label={v!==2?'label':undefined} onClick={()=>el.action!=='demo'?activate():openProfile?openProfile():edit(true)}>
+    <Pencil size={14}/>{v!==2&&el.label}
+  </button>)
+  if(kind==='my'&&headerParts.includes(part)){
+    if(part==='title')return item(<div className="so-page-title" style={rowStyle} onClick={activate}>
+      {v===1&&<div className="so-eyebrow">PROFILE<i/>02</div>}
+      <b data-edit-label="label">{el.label}</b>
     </div>)
-    return wrap(<div className="so-bio">
-      <div className="so-avatar"><Portrait p={p} i={s.avatar}/><Sparkles size={18}/></div>
-      <span>{title(nickname)}<small>{p.name} · 체험 계정</small></span>
-      <button aria-label="프로필 편집" onClick={()=>{setAvatar(s.avatar);rename(s.nickname);edit(true)}}><Pencil size={14}/>{v!==2&&'프로필 편집'}</button>
-      {v===2&&<Ornament/>}
+    const Icon=part==='alerts'?Bell:Settings
+    return item(<button className="so-page-icon" style={rowStyle} title={el.label} aria-label={el.label} onClick={activate}><Icon size={style.size??(part==='alerts'?17:18)}/></button>)
+  }
+  if(kind==='my'&&part==='activity'||kind==='settings'&&part==='environment'){
+    return item(<div className="so-section-title">
+      <b className="so-title" data-edit-label="label" style={rowStyle} onClick={activate}>{el.label}</b>
     </div>)
   }
-  if(kind==='my'&&part==='links'){
-    const card=photoApp(p)
-    const items=[[card?'교환 현황':content[p.kind].primary+' 내역',Clock3,el.target||(card?'app-exchanges':'records')],[card?'내 앨범':'저장한 항목',Bookmark,card?'app-collection':'app-saved'],['메시지',MessageCircle,'app-inbox']] as const
-    return wrap(<>{title()}<div className="so-actions">
-      {items.map(([label,Icon,target],i)=><button key={target} onClick={()=>jump(target)}><Icon size={19}/><span>{label}</span>
-        {i===2&&s.unread.length>0&&<i/>}{v===1&&<ArrowUpRight size={15}/>}</button>)}
-    </div></>)
+  const activity=activityParts.indexOf(part)
+  if(kind==='my'&&activity>=0){
+    const Icon=activityIcons[activity]
+    const column=v===0||v===2&&part==='history'
+    return item(<button className="so-tile" style={{...rowStyle,...(column?{alignItems:flow}:{justifyContent:flow})}}
+      data-edit-label="label" onClick={activate}>
+      <Icon size={19} style={rowStyle.color?{color:'inherit'}:undefined}/><span data-edit-anchor>{el.label}</span>
+      {part==='messages'&&s.unread.length>0&&<i/>}{v===1&&<ArrowUpRight size={15}/>}
+    </button>)
   }
-  if(kind==='my')return wrap(<>
-    <button className="so-row" onClick={()=>jump(el.target||'app-settings')}><Settings size={17}/>{title()}<ChevronRight size={16}/></button>
-    <button className="so-row" onClick={()=>jump('app-login')}><UserRound size={17}/>계정 전환<ChevronRight size={16}/></button>
-  </>)
+  if(kind==='my'&&accountParts.includes(part)){
+    const Icon=part==='settings'?Settings:UserRound
+    return item(<div className="so-menu-row">
+      <button className="so-row" style={rowStyle} data-edit-label="label" onClick={activate}>
+        <Icon size={17}/><span>{el.label}</span><ChevronRight size={16}/>
+      </button>
+    </div>)
+  }
   if(part==='account')return wrap(<button className="so-account" onClick={()=>jump(el.target||'app-my')}>
     <Portrait p={p} i={s.avatar}/><span>{title()}<small>{nickname} · 체험 계정</small></span><ChevronRight size={17}/>
   </button>)
-  if(part==='switches')return wrap(<>{title()}<div className="so-preferences">{prefs.map(([label,Icon],i)=>
-    <button className="so-row" role="switch" key={i} aria-checked={s.preferences[i]} onClick={()=>togglePref(i)}>
-      <Icon size={17}/><span>{label}</span><i className="so-toggle"><i>{s.preferences[i]&&<Check size={10}/>}</i></i>
-    </button>
-  )}</div></>)
+  const preference=preferenceParts.indexOf(part)
+  if(kind==='settings'&&preference>=0){
+    const Icon=preferenceIcons[preference]
+    return item(<button className="so-row" role="switch" data-edit-label="label" aria-checked={s.preferences[preference]}
+      style={rowStyle} onClick={()=>el.action==='demo'?togglePref(preference):activate()}>
+      <Icon size={17}/><span>{el.label}</span><i className="so-toggle"><i>{s.preferences[preference]&&<Check size={10}/>}</i></i>
+    </button>)
+  }
   return wrap(editing?<div className="so-reset-dialog"><b>이 프로젝트의 대화와 체험 프로필을 초기화할까요?</b>
     <div><button onClick={()=>edit(false)}>유지하기</button><button onClick={()=>{store.reset();edit(false);info('체험 정보를 초기화했어요.')}}>초기화</button></div>
   </div>:<><button className="so-row" onClick={()=>edit(true)}><RotateCcw size={16}/>{title()}<ChevronRight size={16}/></button>

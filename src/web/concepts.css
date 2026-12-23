@@ -19,7 +19,7 @@
 .ws-page>article{padding-inline:var(--ws-edge)}
 .ws-page>article[data-locked=true]{background:white;color:#15213a}
 .ws-page>article[data-ws-kind]{background:transparent;color:var(--ws-tone)}
-.wb-site[data-taste] .ws-page>article[data-locked=false]{animation:var(--taste-intro,none) .38s cubic-bezier(.22,.72,.28,1)}
+.wb-site[data-taste] .ws-page>article[data-locked=false]:not(:has(.wb-pattern[data-effect])){animation:var(--taste-intro,none) .38s cubic-bezier(.22,.72,.28,1)}
 .ws-page>article[data-ws-kind] .wb-copy{position:relative;z-index:1}
 .ws-page .wb-badge{z-index:3}
 .ws-page>article[data-ws-kind] .wb-copy p{color:var(--ws-sub);text-wrap:pretty}

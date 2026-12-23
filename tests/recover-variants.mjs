@@ -72,7 +72,8 @@ try{
   const gallery=page.locator('.co-gallery')
   try{
    await page.goto('http://127.0.0.1:19191/')
-   await page.locator('.ip-write textarea').fill('실험실에서 높이를 측정하고 관찰 기록을 보관하고 비교해요.')
+   // The device composes covered requests itself; this one names no feature it knows, so AI designs it.
+   await page.locator('.ip-write textarea').fill('실험실 표본을 안내하는 앱을 만들어 줘.')
    await button('디자인 시작').click()
    if(await button('없어요, AI에 맡길게요').isVisible())await button('없어요, AI에 맡길게요').click()
    await button('전체 화면 만들기').waitFor()

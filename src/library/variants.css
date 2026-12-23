@@ -110,9 +110,11 @@
 .ld[data-motion="슬라이드"]{--ld-effect:ld-glide .48s cubic-bezier(.18,.79,.28,1)}
 .ld[data-motion="바운스"]{--ld-effect:ld-bounce .63s cubic-bezier(.23,.7,.43,1)}
 .ld[data-motion="확대"]{--ld-effect:ld-zoom .36s cubic-bezier(.2,.84,.29,1.07)}
-.ld:not([data-motion="기본"]) :is(.ld-box,.ld-message,.ld-hint,.ld-palette,.ld-swap,.ld-drawer nav,.ld-large span,.ld-list svg,.ld-item span,.ld-carousel img,.ld-symbol:not(.ld-spin),.ld-loved svg){animation:var(--ld-effect)}
-.ld:not([data-motion="기본"])>:is(.ld-btn,.ld-fab,.ld-navbar,.ld-sidebar,.ld-field,.ld-group,.ld-switch,.ld-upload,.ld-order,.ld-list,.ld-accord,.ld-item){animation:var(--ld-effect)}
-.ld[data-motion="없음"],.ld[data-motion="없음"] *,.ld[data-motion="없음"] *:before,.ld[data-motion="없음"] *:after{animation:none!important;transition:none!important}
+/* Standalone dialogs still own their animation. In the editor the parent
+   controls entrance only, leaving interaction feedback available. */
+.ld:not([data-effect] *,[data-motion="기본"]) :is(.ld-box,.ld-message,.ld-hint,.ld-palette,.ld-swap,.ld-drawer nav,.ld-large span,.ld-list svg,.ld-item span,.ld-carousel img,.ld-symbol:not(.ld-spin),.ld-loved svg){animation:var(--ld-effect)}
+.ld:not([data-effect] *,[data-motion="기본"])>:is(.ld-btn,.ld-fab,.ld-navbar,.ld-sidebar,.ld-field,.ld-group,.ld-switch,.ld-upload,.ld-order,.ld-list,.ld-accord,.ld-item){animation:var(--ld-effect)}
+.ld[data-motion="없음"]:not([data-effect] *),.ld[data-motion="없음"]:not([data-effect] *) *,.ld[data-motion="없음"]:not([data-effect] *) *:before,.ld[data-motion="없음"]:not([data-effect] *) *:after{animation:none!important;transition:none!important}
 @keyframes ld-glide{from{transform:translateX(70%);opacity:.1}}
 @keyframes ld-bounce{0%{transform:translateY(65%) scale(.8);opacity:.3}47%{transform:translateY(-6%) scale(1.025)}75%{transform:translateY(4%) scale(.985)}100%{transform:none}}
 @keyframes ld-zoom{from{transform:scale(.45);opacity:.25}}

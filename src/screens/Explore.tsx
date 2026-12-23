@@ -40,16 +40,16 @@ export function ExploreBlock({p,el,live,go,info}:BlockProps){
  return <div className={'xp xp-'+k} data-layout={v}>
   {part==='head'?<div className="xp-head">
    {['alerts','review'].includes(k)&&<button aria-label="홈으로" onClick={()=>go('app-feed')}><ArrowLeft size={20}/></button>}
-   <b>{el.label}</b>
+   <b data-edit-label="label">{el.label}</b>
    <button aria-label={k==='saved'?'새로 찾기':k==='alerts'?'알림 설정':'알림 보기'} onClick={()=>go(k==='saved'?'app-search':k==='alerts'?'app-settings':'app-alerts')}>{k==='saved'?<Search size={20}/>:k==='alerts'?<Settings2 size={19}/>:<Bell size={19}/>}</button>
   </div>:k==='alerts'?<div className="xp-wrap">
-   <div className="xp-toolbar"><b>{el.label}</b><button onClick={()=>unread(!only)}>{only?'전체 보기':'안 읽음 '+(news.length-read.length)}</button><button onClick={()=>seen([0,1,2,3])}>모두 읽기</button></div>
+   <div className="xp-toolbar"><b data-edit-label="label">{el.label}</b><button onClick={()=>unread(!only)}>{only?'전체 보기':'안 읽음 '+(news.length-read.length)}</button><button onClick={()=>seen([0,1,2,3])}>모두 읽기</button></div>
    {news.map(({icon:I,...n},i)=>(only&&read.includes(i))?null:<button key={i} className="xp-notice" data-new={!read.includes(i)} onClick={()=>{seen([...new Set([...read,i])]);go(n.to)}}><i style={{background:swatches[i]}}><I size={17}/></i><span><b>{n.title}</b><small>{n.detail}</small><small>{n.when}</small></span>{!read.includes(i)&&<em/>}</button>)}
    {only&&read.length===4&&<div className="xp-empty"><CheckCheck/>새 알림을 모두 읽었어요.</div>}
   </div>:k==='review'?<div className="xp-wrap xp-review">
    {done?<div className="xp-empty"><PartyPopper size={40}/><b>후기를 남겼어요</b><span>시연 중에만 표시돼요.</span><button className="xp-action" onClick={()=>go('app-my')}>MY로 이동</button></div>:<>
     <div className="xp-target">{image(0)}<span><b>{names[0]}</b><small>{p.name}</small></span></div>
-    <h3>{el.label}</h3>
+    <h3 data-edit-label="label">{el.label}</h3>
     {v===1&&<div className="xp-chips">{['친절해요','깔끔해요','정확해요','또 올래요'].map(t=><button key={t} aria-pressed={tags.includes(t)} onClick={()=>tag(tags.includes(t)?tags.filter(x=>x!==t):[...tags,t])}>{t}</button>)}</div>}
     <div className="xp-stars">{[Frown,Meh,Smile,Laugh,PartyPopper].map((Face,i)=><button key={i} aria-label={(i+1)+'점'} aria-pressed={rating===i+1} onClick={()=>rate(i+1)}>{v===2?<Face size={31}/>:<Star size={30} fill={i<rating?'#ffb92a':'none'} color={i<rating?'#ffac17':'currentColor'}/>}</button>)}</div>
     <textarea aria-label="후기 문구" maxLength={120} placeholder="짧은 후기를 적어 보세요" value={note} onChange={e=>write(e.target.value)}/>
@@ -57,9 +57,9 @@ export function ExploreBlock({p,el,live,go,info}:BlockProps){
     <button className="xp-action" onClick={()=>{store.review=rating+'점 · '+[...tags,note].filter(Boolean).join(' ');sent(true)}}><PenLine size={16}/>후기 등록</button>
    </>}
   </div>:<div className="xp-wrap">
-    {k==='search'?<><label className="xp-input"><Search size={16}/><input placeholder={el.label} aria-label="앱 검색어" value={q} onChange={e=>query(e.target.value)}/>{q&&<button aria-label="검색 초기화" onClick={()=>query('')}><X size={16}/></button>}</label>
+    {k==='search'?<><label className="xp-input"><Search size={16}/><input data-edit-label="label" placeholder={el.label} aria-label="앱 검색어" value={q} onChange={e=>query(e.target.value)}/>{q&&<button aria-label="검색 초기화" onClick={()=>query('')}><X size={16}/></button>}</label>
      <div className="xp-chips">{['전체',...terms[p.kind]].map((t,i)=><button key={t} aria-pressed={q===(i?t:'')} onClick={()=>query(i?t:'')}>{t}</button>)}</div>
-    </>:<div className="xp-toolbar"><Bookmark size={16}/><b>{el.label} · {items.length}</b><button onClick={()=>go('app-review')}>후기 쓰기 <ChevronRight size={12}/></button></div>}
+    </>:<div className="xp-toolbar"><Bookmark size={16}/><b data-edit-label="label">{el.label} · {items.length}</b><button onClick={()=>go('app-review')}>후기 쓰기 <ChevronRight size={12}/></button></div>}
     <div className={'xp-items '+(v===2?(k==='saved'?'tiles':'rank'):v===Number(k==='search')?'grid':'rows')}>
      {items.map(({i,name})=><div key={name} className="xp-item">
       <button onClick={()=>go('home')}><i>0{i+1}</i>{image(i)}<span><b>{name}</b><small><Star size={11} fill="#ffba34" stroke="none"/> {(4.98-.06*i).toFixed(2)} · {p.kind==='pet'?[45,39,15,27,32,20][i]+',000원':p.kind==='book'?(12-i)+',000원':(35-i*3)+'명이 저장'}</small></span></button>

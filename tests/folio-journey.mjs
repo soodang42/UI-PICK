@@ -321,7 +321,8 @@ try{
     await page.goto(origin)
     await page.getByText(/팀 서버를 거쳐/).first().waitFor()
     const brief=page.locator('.ip-write textarea')
-    await brief.fill('해변에서 찾은 물건을 사진과 함께 기록하고 종류별로 보관함에서 찾는 앱을 만들어 줘. 흰 배경에 어두운 남색 글씨를 사용해 줘.')
+    // The device composes covered requests itself; this one names no feature it knows, so AI designs it.
+    await brief.fill('해변에서 주운 물건을 안내하는 앱을 만들어 줘. 흰 배경에 어두운 남색 글씨를 사용해 줘.')
     await button('디자인 시작').click()
     const delegate=page.getByRole('button',{name:/^(없어요, AI에 맡길게요|AI에게 맡기기)$/})
     if(await delegate.isVisible())await delegate.click()

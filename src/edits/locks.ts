@@ -1,7 +1,7 @@
 import type {El,LockProperty,Project} from '../types'
 
 export const lockNames:Record<LockProperty,string>={position:'위치',size:'크기',color:'색상',font:'글꼴',spacing:'여백',action:'동작',motion:'애니메이션'}
-export const lockFields:Record<LockProperty,(keyof NonNullable<El['style']>)[]>={position:['x','y','align'],size:['width','height','boxH','scale','size'],color:['color','bg','radius','shadow','icon'],font:['font','size','weight','tracking'],spacing:['pad'],action:[],motion:['motion','speed']}
+export const lockFields:Record<LockProperty,(keyof NonNullable<El['style']>)[]>={position:['x','y','align'],size:['width','height','boxH','scale','size'],color:['color','bg','radius','shadow','icon'],font:['font','size','weight','tracking'],spacing:['pad'],action:[],motion:['motion','speed','entrySpeed','pressEffect','pressSpeed','exitEffect','exitSpeed']}
 export function propertyLocked(el:El,key:string){
  return !!el.locked||Object.entries(lockFields).some(([group,fields])=>el.locks?.[group as LockProperty]&&(fields as string[]).includes(key))||key==='action'&&(!!el.locks?.action||!!el.overlay&&!!el.locks?.motion)
 }

@@ -6,10 +6,9 @@
 [data-t-motion=슬라이드]{--taste-intro:preferenceSlide}
 [data-t-motion=확대]{--taste-intro:preferenceGrow}
 [data-t-motion=없음]{--taste-intro:none}
-.wb-site[data-taste]>article[data-locked=false],.ph-frame[data-taste] .ph-el:is(:not([data-effect]),[data-effect=기본]):not(:has(.ph-lock))>.pn-content{
+.wb-site[data-taste]>article[data-locked=false]:not(:has(.wb-pattern[data-effect])){
   animation:var(--taste-intro,none) .38s cubic-bezier(.22,.72,.28,1)
 }
-.ph-frame.ph-app[data-taste] .ph-scroll[data-live=true]{animation:none}
 .ph-frame[data-taste][data-look]>.ph-scroll{gap:var(--taste-gap)}
 .ph-frame.ph-app[data-taste][data-look]>.ph-scroll{gap:calc(var(--taste-gap) * .55)}
 .ph-frame[data-taste=cards] .pn-content>:is(.ph-hero,.ph-times,.ph-status,.ph-detail,.pk-block:not(:has(.xp-head))){

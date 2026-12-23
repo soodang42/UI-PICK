@@ -6,7 +6,7 @@ import {ArrowRight,ArrowUpRight,Bell,BookOpen,Check,ChevronLeft,ChevronRight,Cof
 import type {El,Project} from '../../types'
 import type {BlockProps} from '../shared'
 import {content,uid} from '../../data'
-import {art} from '../../visual'
+import {art,contrast} from '../../visual'
 import {isCardProject,themeFor} from './themes'
 import {photos,photoNames,useCards} from '../photos'
 import {Illustration} from './Illustration'
@@ -141,42 +141,45 @@ export function EntryBlock({p,el,live,go,info}:BlockProps){
   const label=el.label
   const route=(target:string)=>{if(live)go(el.target||target)}
   const css=el.style||{}
+  const ink=css.color??(css.bg&&(kind==='splash'||part==='start')?contrast(css.bg):undefined)
   const styling={
-    '--enx-main':css.bg||'var(--p-accent)','--enx-button':css.bg,'--enx-text':css.color,'--enx-size':css.size?css.size+'px':undefined,
+    '--enx-main':css.bg||'var(--p-accent)','--enx-button':css.bg,'--enx-text':ink,'--enx-size':css.size?css.size+'px':undefined,
     '--enx-radius':css.radius!=null?css.radius+'px':undefined,'--enx-weight':css.weight,
-    fontFamily:css.font,textAlign:css.align,color:css.color,letterSpacing:css.tracking===undefined?undefined:css.tracking+'px',
+    fontFamily:css.font,textAlign:css.align,color:ink,letterSpacing:css.tracking===undefined?undefined:css.tracking+'px',
     minHeight:css.height,padding:css.pad,borderRadius:css.radius,background:part==='start'?undefined:css.bg,
     boxShadow:css.shadow?'0 6px 16px #12234424':undefined
   } as CSSProperties
-  const title=(text:string)=><h2 className="enx-title" data-long={text.length>9}>{text}</h2>
+  const title=(text:string)=><h2 className="enx-title" data-edit-label="label" data-long={text.length>9}
+    style={{width:css.align?'100%':undefined,textAlign:css.align,letterSpacing:css.tracking}}>{text}</h2>
   const stamp=<div className="enx-stamp"><Icon size={15} strokeWidth={2.4}/>{p.kind==='other'&&!isCardProject(p)?p.name:c.name}</div>
   let body:ReactNode
   if(part==='start'){
     const next=kind==='splash'?'app-onboard':kind==='onboard'?'app-login':'app-feed'
-    body=<button className="enx-action" onClick={()=>{if(kind==='login'&&live)info('데모 계정으로 체험 중이에요.');route(next)}}>
-      {kind==='login'&&<UserRound size={18}/>}<span>{label}</span>{v===1?<ArrowUpRight size={21}/>:<ArrowRight size={19}/>}</button>
+    body=<button className="enx-action" style={{textAlign:css.align??(v===1?'left':undefined),justifyContent:css.align}}
+      onClick={()=>{if(kind==='login'&&live)info('데모 계정으로 체험 중이에요.');route(next)}}>
+      {kind==='login'&&<UserRound size={18}/>}<span data-edit-label="label">{label}</span>{v===1?<ArrowUpRight size={21}/>:<ArrowRight size={19}/>}</button>
   }else if(kind==='splash'){
     if(part==='poster')body=<>{stamp}{title(label)}<Artwork p={p} v={v}/></>
-    else body=<><span>{label}</span><div className="enx-loader" aria-hidden="true"><i/><i/><i/></div></>
+    else body=<><span data-edit-label="label" style={{flex:v===1?1:undefined}}>{label}</span><div className="enx-loader" aria-hidden="true"><i/><i/><i/></div></>
   }else if(kind==='onboard'){
-    body=part==='top'?<>{stamp}<button onClick={()=>route('app-login')}>{label}<ChevronRight size={14}/></button></>:<Story p={p} v={v} label={label}/>
+    body=part==='top'?<>{stamp}<button data-edit-label="label" onClick={()=>route('app-login')}>{label}<ChevronRight size={14}/></button></>:<Story p={p} v={v} label={label}/>
   }else if(kind==='login'){
     if(part==='welcome')body=<>{stamp}<Artwork p={p} v={v} welcome/><div>{title(label)}<p>개인정보 입력 없이 바로 체험하세요.</p></div></>
-    else if(part==='guest')body=<button onClick={()=>route('app-feed')}>로그인 없이 {label}<ChevronRight size={14}/></button>
+    else if(part==='guest')body=<button data-edit-label="label" onClick={()=>route('app-feed')}>로그인 없이 {label}<ChevronRight size={14}/></button>
     else body=<button className="enx-account" aria-expanded={expanded} onClick={()=>toggle(!expanded)}>
-      <span className="enx-avatar"><UserRound size={21}/></span><span><b>{label}</b><small>{expanded?'실제 계정과 연결되지 않아요.':d.user+' · 데모 계정'}</small></span>
+      <span className="enx-avatar"><UserRound size={21}/></span><span><b data-edit-label="label">{label}</b><small>{expanded?'실제 계정과 연결되지 않아요.':d.user+' · 데모 계정'}</small></span>
       <span className="enx-check"><Check size={14}/></span></button>
   }else if(kind==='feed'){
-    if(part==='top')body=<><div>{v===1&&<small>{c.name} / JOURNAL</small>}<b data-long={label.length>10} title={label}>{label}</b></div>
+    if(part==='top')body=<><div>{v===1&&<small>{c.name} / JOURNAL</small>}<b data-edit-label="label" data-long={label.length>10} title={label}>{label}</b></div>
       <button className="enx-bell" aria-label="알림" onClick={()=>live&&go('app-alerts')}><Bell size={18}/><i/></button></>
-    else if(part==='search')body=<button className="enx-search" onClick={()=>route('app-search')}><Search size={17}/><span>{label}</span>{v===2&&<ArrowRight size={16}/>}</button>
+    else if(part==='search')body=<button className="enx-search" onClick={()=>route('app-search')}><Search size={17}/><span data-edit-label="label">{label}</span>{v===2&&<ArrowRight size={16}/>}</button>
     else if(part==='feature'&&p.concept&&!el.locked)body=<ConceptFeature p={p} el={el} text={c} photo={isCardProject(p)?<PhotoPack slide={0}/>:undefined} open={()=>route('home')} go={id=>{if(live)go(id)}}/>
     else if(part==='feature')body=<button className="enx-feature" onClick={()=>route('home')}>
       <div className="enx-feat-image"><Burst star={v===2}/><Picture p={p}/><Sparkles size={19}/></div>
-      <div className="enx-feat-caption"><small>{c.pill}</small><b>{label}</b><span>{c.detail}</span><strong>{c.price} <ArrowUpRight size={16}/></strong></div>
+      <div className="enx-feat-caption"><small>{c.pill}</small><b data-edit-label="label">{label}</b><span>{c.detail}</span><strong>{c.price} <ArrowUpRight size={16}/></strong></div>
     </button>
     else body=<><button className="enx-note" aria-expanded={expanded} onClick={()=>toggle(!expanded)}>
-      <span className="enx-note-icon">{p.kind==='cafe'?<MapPin/>:<Icon/>}</span><span><b>{label}</b><small>{expanded?c.tip:c.info}</small></span>
+      <span className="enx-note-icon">{p.kind==='cafe'?<MapPin/>:<Icon/>}</span><span><b data-edit-label="label">{label}</b><small>{expanded?c.tip:c.info}</small></span>
       <ChevronRight className="enx-chevron" size={17}/></button>
       {isCardProject(p)?<CardHeart p={p} info={info}/>:<button className="enx-heart" aria-label="관심 목록" aria-pressed={saved} onClick={()=>{save(!saved);info(saved?'관심 표시를 해제했어요.':'체험 화면에서 관심 표시를 했어요.')}}><Heart size={20} fill={saved?'currentColor':'none'}/></button>}</>
   }

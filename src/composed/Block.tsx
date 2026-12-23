@@ -143,11 +143,11 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
   }
   if(kind==='button'){
    const treatment=look?buttonLooks[look]:!move?'fill':peers?.some(b=>b?.kind==='layout')?'link':peers?.some(b=>b?.kind==='hero')?'arrow':layout==='rail'?'split':layout==='bar'?'pill':'outline'
-   return <button type="button" className="co-cta" aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} onClick={()=>move?move():finish(!done)}>
+   return <button type="button" data-edit-label="label" className="co-cta" style={{background:style.bg,color:style.color||(style.bg?contrast(style.bg):undefined),borderColor:style.bg,borderRadius:style.radius}} aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} onClick={()=>move?move():finish(!done)}>
    {done?<><Check aria-hidden size={17}/>완료 · {label}</>:<>{mark}{label}{!mark&&move&&(treatment==='arrow'?<ArrowUpRight aria-hidden size={17}/>:<ArrowRight aria-hidden size={17}/>)}</>}</button>
   }
   if(kind==='hero'||kind==='text')return <div className="co-story" data-cover={kind==='hero'?look||'plain':undefined}>
-   {kind==='hero'&&look&&look!=='plain'&&<ArtSurface look={look}/>}<strong>{mark}{brand&&<i className="co-home-symbol" aria-hidden><CraftGlyph name={brand} size={22} fixed active/></i>}{label}</strong>{items.map((s,i)=><span key={i}>{s}</span>)}</div>
+   {kind==='hero'&&look&&look!=='plain'&&<ArtSurface look={look}/>}<strong data-edit-label="label">{mark}{brand&&<i className="co-home-symbol" aria-hidden><CraftGlyph name={brand} size={22} fixed active/></i>}{label}</strong>{items.map((s,i)=><span key={i}>{s}</span>)}</div>
   if(kind==='map'||kind==='calendar'||kind==='audio')return <div className="co-tool"><OpenTool kind={({map:'map',calendar:'schedule',audio:'play'} as const)[kind]} live={live} subject={label} sessionId={p.id} accent={color} month={month} locations={kind==='map'?items:undefined}/>{!!items.length&&kind!=='map'&&<small>{items.join(' · ')}</small>}</div>
   if(kind==='chart'){
    const plot=columns(items,look==='contour')
@@ -162,7 +162,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
    </div>
   }
   const checked=kind==='checklist'?picked.filter(n=>n<items.length).length:0
-  return <div className="co-box"><strong>{mark}{label}
+  return <div className="co-box"><strong data-edit-label="label">{mark}{label}
    {kind==='checklist'&&!!items.length&&<small className="co-completed" aria-live="polite">
     {checked===items.length?'모두 완료':checked+' / '+items.length}
    </small>}

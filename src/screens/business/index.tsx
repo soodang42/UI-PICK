@@ -70,7 +70,7 @@ function Continue({el,go,state,update,info,p}:Props){
   go(el.target||paths[kind][2])
  }
  const Icon=kind==='join'?UserRoundPlus:kind==='sell'?Check:ArrowRight
- return <button className="bx-next" onClick={submit}>{tags[kind]&&<small>{tags[kind]}</small>}<b>{el.label}</b><Icon size={17}/></button>
+ return <button className="bx-next" onClick={submit}>{tags[kind]&&<small>{tags[kind]}</small>}<b data-edit-label="label">{el.label}</b><Icon size={17}/></button>
 }
 const screens:Record<string,(props:Props)=>React.ReactNode>={
  salon:Collection,services:Collection,schedule:Schedule,ticket:Ticket,
@@ -99,7 +99,7 @@ export function BusinessBlock(args:BlockProps){
   {cta?<Continue {...props}/>:<>
    <div className="bx-head">
     <button aria-label="이전 화면" onClick={()=>go(previous)}><ChevronLeft size={21}/></button>
-    <strong>{el.label}</strong>
+    <strong data-edit-label="label">{el.label}</strong>
     {kind==='market'?<button onClick={()=>go('app-sell')} className="bx-sell-link"><PackagePlus size={15}/>판매</button>:
      <button aria-label="앱 홈" onClick={()=>go('app-feed')}><House size={18}/></button>}
    </div>

@@ -48,15 +48,18 @@ function TestDrive({p,close,save}:{p:Project;close:()=>void;save:()=>void}){
 }
 const normal=['여백이 넉넉하고 하늘색인 차분한 앱','검은 배경에 강렬한 네온 포인트로','파스텔톤에 둥글고 귀여운 느낌']
 const photos=['차분한 하늘색에 사진은 크게, 하트는 왼쪽 아래로','검정 배경에 핑크 하트, 제목은 위쪽 가운데 작게','한눈에 비교하는 그리드로, 따뜻한 베이지색']
-function Studio({p,screen,commit,finish,close}:Props&{close:()=>void}){
+export function Studio({p,screen,commit,finish,close,initialText}:Props&{close:()=>void;initialText?:string}){
  const flow=ordered(p)
- const preferred=screen||flow.find(s=>s.id===p.selectedScreen)||flow.find(s=>s.id==='app-feed')||flow[0]||p.screens[0]
+ const request=initialText?.replace(/\s+/g,'')
+ const named=request&&!/현재화면|이화면/.test(request)?[...p.screens].sort((a,b)=>b.name.length-a.name.length)
+  .find(s=>s.name.trim()&&request.includes(s.name.replace(/\s+/g,''))):undefined
+ const preferred=named||screen||flow.find(s=>s.id===p.selectedScreen)||flow.find(s=>s.id==='app-feed')||flow[0]||p.screens[0]
  const [sid,choose]=useState(preferred.id)
  const source=p.screens.find(s=>s.id===sid)||preferred
  const photo=source.elements.some(e=>!!cardOption(e.type)&&!e.locked)
- const [files,setFiles]=useState(p.attachments||[])
+ const [files,setFiles]=useState<NonNullable<Project['attachments']>>(initialText?[]:p.attachments||[])
  const intake=useAttachments(files,setFiles)
- const [text,edit]=useState(originalText(p)),[query,submit]=useState(p.idea.trim()),[round,set]=useState(0),[selected,select]=useState(0),[preview,test]=useState<Project>()
+ const [text,edit]=useState(initialText||originalText(p)),[query,submit]=useState(initialText||p.idea.trim()),[round,set]=useState(0),[selected,select]=useState(0),[preview,test]=useState<Project>()
  const [comparing,showCompare]=useState(false)
  const examples=photo?photos:normal
  const {options,brief}=useMemo(()=>makeOptions(p,source,query,round),[p,source,query,round])
@@ -73,12 +76,12 @@ function Studio({p,screen,commit,finish,close}:Props&{close:()=>void}){
  const hints=brief.labels.length?brief.labels:['프로젝트 분위기','화면 목적']
  const pending=intake.busy||merged!==query
  const avatar=wantsAvatar(merged)?parseAvatar(merged,p.avatar):undefined
- return <Dialog title="말로 디자인 만들기" close={close} width={1000}>
+ return <Dialog title={source.name+' · 다른 시안 비교'} close={close} width={1000}>
   <div className="bf" {...intake.drop}>
    {avatar&&<div className="av-brief"><Avatar spec={avatar}/><b>요청한 캐릭터</b>
     <button className="btn primary small" onClick={()=>{commit(placeAvatar(p,avatar),'캐릭터 적용');close()}}>캐릭터만 적용</button></div>}
    <div className="bf-input"><textarea rows={2} value={text} onChange={e=>edit(e.target.value)}  aria-label="디자인 요청" placeholder={files.length?"첨부한 내용에 더할 요청이 있다면 적어 주세요.":examples[0]} onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.nativeEvent.isComposing){e.preventDefault();send(merged)}}}/>
-    {intake.button}<button className="btn primary" disabled={intake.busy||!merged} onClick={()=>send(merged)}><WandSparkles size={15}/>시안 3개 만들기</button>
+    {intake.button}<button className="btn primary" disabled={intake.busy||!merged} onClick={()=>send(merged)}><WandSparkles size={15}/>{pending?'시안 만들기':'다시 만들기'}</button>
    </div>
    {intake.list}<div className="bf-ideas">{examples.map(ex=><button key={ex} disabled={intake.busy} onClick={()=>{edit(ex);send(combine(ex,files).trim())}}>{ex}</button>)}</div>
    <div className="bf-line">

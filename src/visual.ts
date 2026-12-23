@@ -1,4 +1,4 @@
-import {blend,contrast,compositionCard} from './composed/colors'
+import {blend,contrast as toneOn,compositionCard} from './composed/colors'
 import type { Project, Kind } from './types'
 import pet from './assets/pet.webp'
 import study from './assets/study.webp'
@@ -43,7 +43,7 @@ export function palette(p:Project){
  const home=p.composed?.design.variants[p.composed.index]
  if(!home||!/^#[0-9a-f]{6}$/i.test(v.accent))return {...v,bg}
  const tones=bg===home.bg&&v.accent===home.accent?home.tones:undefined
- return {...v,bg,ink:contrast(bg,home.ink),card:compositionCard(bg,tones?.surface),soft:blend(bg,v.accent,.115)}
+ return {...v,bg,ink:toneOn(bg,home.ink),card:compositionCard(bg,tones?.surface),soft:blend(bg,v.accent,.115)}
 }
 function basePalette(p:Project){
  const {shape,palette,accent,dark}=p.design
@@ -57,4 +57,17 @@ function basePalette(p:Project){
  return {bg:dark?'#161823':palette==='Modern Dark'?'#f6f6ff':scheme.base,ink:dark?'#fcfcff':'#202538',card:dark?'#252837':palette==='Neumorphism'?scheme.base:'#fff',accent,soft,radius}
 }
 export const uxName={modal:'중앙 모달',sheet:'바텀시트',toast:'실행 취소 토스트',page:'확인 화면'}
+
+function luminance(input:string){
+ const hex=input.length===4?input.replace(/[^#]/g,v=>v+v):input
+ const c=hex.match(/[a-f\d]{2}/gi)?.map(s=>parseInt(s,16)/255).map(v=>v<.04?v/12.92:Math.pow((v+.055)/1.055,2.4))
+ return c?.length===3?c[0]*.2126+c[1]*.7152+c[2]*.0722:0
+}
+export function ratio(a:string,b:string){
+ const x=luminance(a),y=luminance(b)
+ return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)
+}
+export function contrast(bg:string){
+ return ratio('#ffffff',bg)>=4.5?'#ffffff':ratio('#111827',bg)>=4.5?'#111827':'#000000'
+}
 

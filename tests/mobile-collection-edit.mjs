@@ -11,9 +11,9 @@ try{
  page.setDefaultTimeout(5500)
  await page.goto(url.href)
  await page.getByLabel('서비스 아이디어',{exact:true}).fill('내가 좋아하는 소스를 비교하는 앱, 간장과 고추장과 된장의 맛을 비교하고 일기로 남겨줘')
- await page.getByRole('button',{name:'기기에서 시안 비교'}).click()
+ await page.getByRole('button',{name:'시안 만들기'}).click()
  const card=page.locator('.cg-option').filter({has:page.locator('[data-collection=spread]')}).first()
- await card.getByRole('button',{name:'이걸로 시작'}).click()
+ await card.getByRole('button',{name:'편집하기'}).click()
  const el=page.locator('.ed-center .ed-phone-wrap .ph-el:has(.co-options[data-collection])').first()
  const buttons=el.locator('.co-options button')
  const boxes=async()=>buttons.evaluateAll(items=>items.map(b=>{

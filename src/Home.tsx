@@ -28,7 +28,7 @@ const diaryIdea='운동 기록 앱을 만들고 싶어. 운동한 날을 달력�
 const cafeIdea='주변 카페를 지도에서 찾고 마음에 드는 곳을 저장하는 앱을 만들고 싶어.'
 const photoIdea='좋아하는 아티스트의 포토카드를 찾아보고 내 카드와 교환을 제안하고 채팅하는 앱을 만들고 싶어.'
 const recentFirst=(projects:Project[])=>[...projects].sort((a,b)=>b.updated-a.updated)
-export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,blank:()=>void,start:(compare?:boolean|'quick'|'local')=>void,plan:()=>void,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
+export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,blank:()=>void,start:(compare?:false|'quick')=>void,plan:()=>void,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
  const [error,setError]=useState(false),[expanded,expand]=useState(false)
  const intake=useAttachments(files,f=>{setFiles(f);setError(false)})
  const total=files.reduce((n,f)=>n+f.text.length,idea.length)
@@ -37,7 +37,7 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
  const direct=useDirect(idea,files.length>0)
  const update=(value:string)=>{setIdea(value);setError(false)}
  const webRequest=requestsWebsite(idea)||files.some(file=>requestsWebsite(file.text))
- const hint='누가 쓰는 앱인지, 필요한 기능과 원하는 분위기를 자세히 적어 주세요.'
+ const hint='예) 책을 읽고 기억에 남는 문장을 모으는 따뜻한 느낌의 독서 앱을 만들고 싶어요.'
  const canSuggest=!idea.trim()||[photoIdea,diaryIdea,cafeIdea].includes(idea)
  const pickIdea=(text:string)=>{setError(false);setIdea(text);input.current?.focus()}
  const [questions,ask]=useState<ReturnType<typeof quickQuestions>>()
@@ -69,8 +69,8 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
    <div className="home-sky"/><div className="home-dots"/>
    <div className="home-inner">
     <img className="home-cursor" alt="" src={art('other')}/>
-    <h1>어떤 앱을 만들고 싶으세요?</h1>
-    <p>{direct.free?'앱 화면 한 장을 만들어요. 여러 화면을 연결하려면 화면 설계를 선택하세요.':offline?<>오프라인 버전 · 기기에서만 조합해요. {localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'AI는 HTTPS 팀 주소에서 사용할 수 있어요.'}</>:teamServer?'단일 화면 · 문구와 색을 간단히 수정해요 · 앱 설명은 팀 서버를 거쳐 AI에 보내요.':'단일 화면 · 문구와 색을 간단히 수정해요 · 작성한 앱 설명을 AI에 보내요.'}</p>
+    <h1>어떤 <span>화면</span>을 만들까요?</h1>
+    <p>{direct.free?'앱 화면 한 장을 만들어요. 여러 화면을 연결하려면 화면 설계를 선택하세요.':offline?<>시안 3개를 비교하고 대화로 다듬어 보세요. {localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'AI는 HTTPS 팀 주소에서 사용할 수 있어요.'}</>:teamServer?'기기에서 시안 3개를 먼저 만들어요. 기기로 만들기 어려운 요청만 팀 서버를 거쳐 AI에 보내요.':'기기에서 시안 3개를 먼저 만들어요. 기기로 만들기 어려운 요청만 AI에 보내요.'}</p>
     <div {...(direct.free?{onDrop:(e:React.DragEvent)=>{e.preventDefault();setError(true)},onDragOver:(e:React.DragEvent)=>e.preventDefault()}:intake.drop)} className={'home-compose'+(error?' invalid':'')}>
      {direct.mode}
      {direct.error}
@@ -93,12 +93,12 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
           {[6,10,14].map(cx=><circle key={cx} cx={cx} cy="9.5" r="1.15" fill="var(--panel)"/>)}
         </svg>
         {offline?'기획 다듬기':'AI와 기획하기'}</button>}
-      <button className="btn primary large" disabled={webRequest||intake.busy||direct.pending||direct.blocked} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={submit}>디자인 시작<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
+      <button className="btn primary large" disabled={webRequest||intake.busy||direct.pending||direct.blocked} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={submit}>{offline?'시안 만들기':'디자인 시작'}<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
      </div>
     </div>
     {!webRequest&&!direct.free&&!!(idea.trim()||files.length)&&<div className="co-links">
-     <button disabled={intake.busy} onClick={()=>start('local')}>기기에서 시안 비교</button>
-     <button disabled={intake.busy} onClick={()=>start(true)}>기본 스타일 4개 보기</button>
+     {offline?<button disabled={intake.busy} onClick={()=>start('quick')}>빠른 초안으로 시작</button>:
+       <button disabled={intake.busy} onClick={()=>start('quick')}>AI 없이 빠른 초안</button>}
     </div>}
     {canSuggest&&!files.length&&<div className="home-chips" role="group" aria-label="체험용 아이디어">
      <button className={idea===diaryIdea?'active':''} onClick={()=>pickIdea(diaryIdea)}><CalendarCheck size={16}/>운동 기록</button>
@@ -110,7 +110,7 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
   <div className="home-content">
    {direct.shelf}
    <section className="home-examples">
-    <header><h2>바로 체험하기</h2><button onClick={blank}><Plus size={17}/>빈 화면에서 시작<ChevronRight size={16}/></button></header>
+    <header><h2>예제로 시작하기</h2><button onClick={blank}><Plus size={17}/>빈 화면에서 시작<ChevronRight size={16}/></button></header>
     <div className="home-cards">{samples.map((k,i)=>
      <button key={k} className={'home-sample art-'+k} onClick={()=>sample(k)}>
       <span className="home-kind">{['예약','쇼핑','커뮤니티'][i]}</span><strong>{content[k].title}</strong>

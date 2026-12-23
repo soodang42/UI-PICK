@@ -102,9 +102,10 @@ try{
  await offline.locator('.ip-write textarea').fill('친구랑 캠 키고 공부하는 웹')
  assert.equal(await offline.getByRole('button',{name:'디자인 시작',exact:true}).isDisabled(),true)
  await offline.locator('.ip-write textarea').fill('친구랑 캠 키고 공부하는 앱')
- await offline.getByRole('button',{name:'기기에서 시안 비교',exact:true}).click()
- await offline.locator('.co-gallery').waitFor({timeout:5000})
- assert.match(await offline.locator('.co-gallery').innerText(),/기기에서 추천/)
+ // Offline, the start button composes on the device and opens the deck in place.
+ await offline.getByRole('button',{name:'시안 만들기',exact:true}).click()
+ await offline.locator('.dr-room .cg-grid .cg-option').nth(2).waitFor({timeout:5000})
+ assert.equal(await offline.locator('.dr-room .cg-option').count(),3)
  const failure=await browser.newPage()
  await failure.route('**/api/compose',r=>r.fulfill({json:{error:'missing_camera',design:null,mode:'rules'}}))
  await failure.goto(origin)
