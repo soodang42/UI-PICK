@@ -60,7 +60,7 @@ function columns(items:string[],trend=false){
  </div>
 }
 // States that need no attention stay neutral; the others take the accent.
-const quietState=/^(?:사용 중|납부|출석|복용함|반납 완료|충분|보통|낮음|대기|.*완료)$/
+const quietState=/^(?:사용 중|납부|출석|영업 종료|복용함|반납 완료|충분|보통|낮음|대기|.*완료)$/
 type Props={p:Project;el:El;live:boolean;mark?:ReactNode;move?:()=>void;navigate?:(name:string)=>void;accent?:string}
 export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}:Props){
  const {kind,items,look,frame,panel,span,plane,month}=generated(el)!
@@ -105,10 +105,12 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
  const lead=local&&p.screens.find(s=>s.id==='home')?.elements.find(e=>e.block&&!['text','button'].includes(e.block.kind))?.id===el.id
  const [peak,wide,mid,power]=form?.balance||[]
  // With no appropriate image, use the real titles as the visual material.
- const indexRows=local&&['list','cards','search'].includes(kind)&&!hasIcons&&(!look||look==='plain')&&items.length>1&&items.length<=5
+ const indexRows=local&&['list','cards','search'].includes(kind)&&!hasIcons&&(!look||look==='plain'||kind==='list'||items.some(s=>s.includes('|')))&&items.length>1&&items.length<=5
  const feature=indexRows&&lead&&!value&&kind!=='search'&&items.length<5
  const split=feature&&kind==='cards'&&look==='plain'&&columnsFor(items)
- const emphasis=split?'spread':feature?(power>=117||wide>=5&&peak<3?'feature':mid<47?'spine':'folio'):indexRows?'index':undefined
+ // New homes state which form their leading rows take; older ones follow the type.
+ const arranged=local&&lead&&(kind==='list'||kind==='cards')&&look&&items.some(s=>s.includes('|'))?({bloom:'feature',print:'figure',horizon:'spine',orbit:'folio'} as Partial<Record<string,string>>)[look]:undefined
+ const emphasis=arranged&&indexRows?arranged:split?'spread':feature?(power>=117||wide>=5&&peak<3?'feature':mid<47?'spine':'folio'):indexRows?'index':undefined
  const notebook=kind==='field'&&lead&&!/수량|배합|금액|코드|검색|횟수/.test(label)
  const swatches:Record<string,string>={'비취':'#56ac98','호박색':'#c56515','코발트':'#305bcc','파랑':'#4e89cf','초록':'#33925c','분홍':'#ed8b9c','보라':'#8d72ce','노랑':'#f3bc43','빨강':'#d9493c'}
  const swatchRow=kind==='choice'&&items.length>0&&items.every(t=>Object.hasOwn(swatches,t))
@@ -174,7 +176,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
     const [x,y,w,h,bg,shape,caption]=item.split('|')
     return <button key={i} aria-label={caption||label+' '+(i+1)} aria-pressed={picked.includes(i)} onClick={()=>single(i)} style={{left:x+'%',top:y+'%',width:w+'%',height:h+'%',background:bg,color:contrast(bg),borderRadius:shape==='oval'?'50%':shape==='pill'?999:4}}>{caption}</button>
    })}</div>}
-   {kind==='counter'&&<div className="co-counter"><button aria-label="줄이기" onClick={()=>setCount(count-1)}><Minus size={17}/></button><b aria-live="polite">{count}</b><button aria-label="늘리기" onClick={()=>setCount(count+1)}><Plus size={17}/></button></div>}
+   {kind==='counter'&&<div className="co-counter" data-large={local&&lead&&look==='print'||undefined}><button aria-label="줄이기" onClick={()=>setCount(count-1)}><Minus size={17}/></button><b aria-live="polite">{count}</b><button aria-label="늘리기" onClick={()=>setCount(count+1)}><Plus size={17}/></button></div>}
    {(kind==='field'||kind==='chat')&&<>
     {kind==='chat'&&items.map((s,i)=>{
      const split=s.indexOf('|')
@@ -200,7 +202,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
       }
       if(kind==='stats')return <div key={i}><b>{title}</b>{detail&&<small>{detail}</small>}</div>
       return <button type="button" key={i} aria-pressed={active} onClick={()=>kind==='checklist'?pick(active?picked.filter(k=>k!==i):[...picked,i]):single(i)}>
-       {kind==='cards'&&look&&look!=='plain'&&<i className="co-poster"><ArtSurface look={look} variant={i}/></i>}
+       {kind==='cards'&&look&&look!=='plain'&&!arranged&&<i className="co-poster"><ArtSurface look={look} variant={i}/></i>}
        {indexRows&&<b className="co-entry-number" aria-hidden>{String(i+1).padStart(2,'0')}</b>}
        {pictures[i]?<i className={kind==='cards'?'co-poster':'co-row-photo'} aria-hidden>
         <img src={pictures[i].src} draggable={false} alt=""/>
@@ -211,7 +213,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
        <span>{title}{detail&&<small>{detail}</small>}</span>
        {state&&<em className="co-state" data-quiet={quietState.test(state)||undefined}>{state}</em>}
        {kind==='choice'?<Check size={14} className="co-choice-check" aria-hidden/>:
-        active&&kind!=='checklist'&&kind!=='vote'?<Check size={16}/>:feature&&i===0?<ArrowUpRight size={20} aria-hidden/>:kind==='list'?<ChevronRight size={16}/>:null}</button>
+        active&&kind!=='checklist'&&kind!=='vote'?<Check size={16}/>:feature&&i===0&&arranged!=='figure'?<ArrowUpRight size={20} aria-hidden/>:kind==='list'?<ChevronRight size={16}/>:null}</button>
     })}
     {kind==='search'&&value&&!items.some(s=>s.toLowerCase().includes(value.toLowerCase()))&&<small>검색 결과가 없어요.</small>}
    </div>}

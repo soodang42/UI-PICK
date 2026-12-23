@@ -19,14 +19,19 @@ function hasImage(b:Block,brief:string){
 
 // The height model was fitted on rows with a name only. Estimate the names,
 // then add the measured height of the detail line under each one.
-const detailLine:Partial<Record<Kind,[lead:number,support:number]>>={list:[15,18],search:[22,20],cards:[15,18],vote:[15,18]}
+const detailLine:Partial<Record<Kind,[lead:number,support:number]>>={list:[15,18],search:[22,20],cards:[15,38],vote:[15,18],checklist:[18,18]}
 export function estimateBlock(b:Block,ctx:Context,first=false,width=306):number{
  const line=detailLine[b.kind]
  const detailed=line?b.items.filter(item=>item.split('|')[1]).length:0
  if(line&&b.items.some(item=>item.includes('|')))
   return estimateBlock({...b,items:b.items.map(item=>item.split('|')[0])},ctx,first,width)+detailed*line[first?0:1]
+   // Measured difference of each form of the leading rows.
+   +(first&&(b.kind==='list'||b.kind==='cards')?({bloom:-6,print:28,horizon:-18,orbit:-10} as Partial<Record<string,number>>)[b.look||'']||0:0)
+   +(first&&(b.kind==='list'||b.kind==='cards')&&b.look&&b.items.some(item=>item.split('|')[2])?20:0)
    // A state badge narrows the name, so a long one wraps to a second line.
    +b.items.filter(item=>{const [name,,state]=item.split('|');return state&&name.length>(first?8:10)}).length*20
+ // The large counter that opens a screen: number, two buttons and a label.
+ if(b.kind==='counter'&&first&&b.look==='print')return 290
  // Month grids include up to six week rows and their own header.
  if(b.kind==='calendar'&&b.month)return 421
  let node=trees[b.kind]
@@ -139,7 +144,7 @@ export function leadWithContent(blocks:Block[],ctx:Context,prior:Variant[]){
  if(room&&(similar&&gain>=-24||gain>76))blocks.shift()
 }
 
-export function arrangeAction(blocks:Block[],ctx:Context,prior:Variant[]=[]){
+export function arrangeAction(blocks:Block[],ctx:Context,prior:Variant[]=[],below=false){
  const at=blocks.findIndex(b=>b.kind==='button')
  const lead=blocks[0]?.kind==='text'?1:0
  if(at<=lead)return
@@ -156,7 +161,7 @@ export function arrangeAction(blocks:Block[],ctx:Context,prior:Variant[]=[]){
  let target=lead,best=Infinity
  // Compare every useful insertion point against earlier homes. Never
  // push the only next action under the dock to make a new arrangement.
- for(let index=lead;index<=blocks.length;index++){
+ for(let index=below?lead+1:lead;index<=blocks.length;index++){
   if(index===lead&&first.kind==='camera')continue
   if(index>lead&&first.month)continue
   const proposal=blocks.slice()
@@ -174,4 +179,9 @@ export function arrangeAction(blocks:Block[],ctx:Context,prior:Variant[]=[]){
   if(cost<best){best=cost;target=index}
  }
  blocks.splice(target,0,cta)
+ // With a tall main part above the button, the part's own label is title enough.
+ if(below&&lead&&blocks[1].kind!=='button'){
+  const end=fold(blocks,ctx).action+estimateBlock(cta,ctx)
+  if(end>safeEnd-22)blocks.shift()
+ }
 }

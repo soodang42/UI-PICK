@@ -110,3 +110,33 @@
 .co-block .co-options[data-collection=feature] button:first-child>.co-state{
  color:inherit;background:color-mix(in srgb,currentColor 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 50%,transparent)
 }
+/* The leading row answers the request, so its details read at a glance. */
+.ph-frame[data-reference] .co-block[data-standard]:not([data-custom]) .co-options[data-collection]:is([data-collection=feature],[data-collection=spine],[data-collection=folio]) button:first-child{
+ & small{font-size:15px;font-weight:620;letter-spacing:-.02em;margin-top:3px}
+ &>.co-state{font-size:13px;padding:5px 11px}
+}
+/* Beside a state badge the name keeps to one line. */
+.ph-frame[data-reference] .co-block[data-standard]:not([data-custom]) .co-options[data-collection]:is([data-collection=spine],[data-collection=folio]) button:first-child:has(>.co-state){
+ font-size:min(var(--ref-emphasis),19px);gap:9px;
+ &>svg{display:none}
+}
+/* The number, date or minutes left is the headline; the name labels it. */
+.ph-frame[data-reference] .co-block[data-standard]:not([data-custom]) .co-options[data-collection=figure]:not([data-collection=index]){
+ & button,& button:first-child{
+  min-height:0;padding:15px 16px;border:1px solid var(--co-line);background:var(--co-card);color:var(--co-ink);
+  font-size:14px;font-weight:600;letter-spacing:-.02em
+ }
+ & .co-entry-number{display:none}
+ & button small{font-size:21px;font-weight:720;line-height:1.3;letter-spacing:-.045em;color:var(--co-ink);margin-top:2px;white-space:nowrap}
+ & button:first-child{background:var(--co-accent);color:var(--co-on);border-color:transparent}
+ & button:first-child small{font-size:27px;color:inherit}
+ & button:first-child>.co-state{color:inherit;background:color-mix(in srgb,currentColor 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 50%,transparent)}
+}
+/* A counter that opens the screen is tapped again and again without looking. */
+.ph-frame[data-reference] .co-block[data-standard]:not([data-custom]) .co-counter[data-large]{
+ display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:14px;max-width:none;border-radius:min(26px,calc(var(--co-r) + 6px));
+ & b{grid-column:1/3;grid-row:1;font-size:min(38cqw,124px);line-height:1.25;font-weight:720}
+ & button{width:100%;height:76px;border-radius:min(20px,var(--co-r))}
+ & button svg{width:28px;height:28px}
+ & button:last-child{color:var(--co-on)}
+}

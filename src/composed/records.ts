@@ -32,6 +32,7 @@ const entities:Entity[]=[
  {cue:/부원|단원/,subject:'부원',titles:people,people:true},
  {cue:/회비/,subject:'회비',titles:people,people:true},
  {cue:/참여자|참가자|참석자|신청자/,subject:'참여자',titles:people,people:true},
+ {cue:/카페(?!\s*(?:메뉴|원두|음료|주문))/,subject:'카페',titles:['골목 끝 카페','역 앞 로스터리','공원 옆 찻집'],place:true},
  {cue:/헬스장|피트니스|필라테스\s*(?:센터|학원)|체육관/,subject:'헬스장',titles:['역 앞 피트니스','한강 짐','동네 체육관'],place:true},
  {cue:/월세(?!로|를?\s*비교)|관리비|공과금|고정\s*(?:비|지출)/,subject:'고정비',titles:['월세','관리비','인터넷 요금'],bill:true},
  {cue:/통장|계좌/,subject:'통장',titles:['생활비 통장','비상금 통장','여행 적금']},
@@ -75,6 +76,7 @@ const fields:Field[]=[
  // States
  {key:'free',state:true,cue:/비었|비어\s*있|비는|빈\s*(?:자리|좌석|방|곳|시간)|사용\s*(?:가능|중)|이용\s*가능\s*(?:여부|한지)|예약\s*가능/,
   values:['비어 있음','사용 중','사용 중'],filter:['사용 여부',['전체','비어 있음','사용 중']]},
+ {key:'open',state:true,cue:/열었|열려\s*있|문을?\s*(?:열|연)|영업\s*(?:중|여부|하는지|시간)/,values:['영업 중','영업 중','영업 종료'],filter:['영업 여부',['전체','영업 중','영업 종료']]},
  {key:'deposit',state:true,cue:/입금/,values:['입금 완료','입금 전','입금 완료'],filter:['입금 여부',['전체','입금 완료','입금 전']]},
  {key:'paid',state:true,cue:/회비.{0,12}(?:냈|낸|납부|미납)|납부\s*(?:여부|했|확인|상태)|미납/,
   values:['납부','미납','납부'],filter:['납부 여부',['전체','납부','미납']]},
@@ -93,7 +95,7 @@ const fields:Field[]=[
  {key:'rank',state:true,cue:/중요도|우선\s*순위|중요한\s*(?:일|순)/,values:['높음','보통','낮음'],filter:['중요도',['전체','높음','보통','낮음']]},
  // Details
  {key:'remain',cue:/몇\s*분\s*(?:뒤|후|남|있)|남은\s*시간|끝나는\s*(?:시간|시각)|언제\s*끝나는지(?!.*(?:이용권|회원권|구독))|대기\s*시간|얼마나\s*(?:기다|걸리는지\s*대기)|기다려야/,values:['12분 남음','35분 남음','48분 남음']},
- {key:'seats',cue:/남은\s*(?:자리|좌석)|빈자리|잔여석|정원|모집\s*인원/,values:['3자리 남음','8자리 남음','1자리 남음']},
+ {key:'seats',cue:/남은\s*(?:자리|좌석)|빈자리|(?<![가-힣])자리가?\s*(?:있는지|남았는지|있나)|잔여석|정원|모집\s*인원/,values:['3자리 남음','8자리 남음','1자리 남음']},
  {key:'pass-end',cue:/(?:이용권|회원권|멤버십|계약|보험).{0,14}(?:언제|끝나|만료|기간)|만료일/,values:['1월 15일까지','3월 2일까지','12월 28일까지']},
  {key:'arrive',cue:/(?:언제|도착)\s*(?:도착|오는지|예정|올지)/,values:['오늘 도착','내일 도착','12월 26일 도착']},
  {key:'return',cue:/반납\s*(?:일|날|기한)/,values:['12월 26일 반납','12월 30일 반납','1월 4일 반납']},
@@ -139,10 +141,10 @@ export function readRows(text:string,currentSubject:string,familiar:'none'|'samp
   if(at<0||entity.unit&&!unit)continue
   // A gym is a place to compare or the setting of a member list; a bill needs
   // a day or an amount.
-  if(entity.place&&!['price','rate','far'].some(has)||entity.bill&&(!has('pay-day')&&!has('price')||/매물|비교|자취방/.test(text)))continue
+  if(entity.place&&!(entity.subject==='카페'?['open','seats','far','rate']:['price','rate','far']).some(has)||entity.bill&&(!has('pay-day')&&!has('price')||/매물|비교|자취방/.test(text)))continue
   // Keep examples already written for this very topic; replace them only with
   // the units, people or sessions the brief actually asks to check.
-  const session=/^(?:수업|근무|진료|접종|지원|공모전|기념일|중고차|사료|헬스장|고정비|화장품|준비물|빌려준 물건)$/.test(entity.subject)
+  const session=/^(?:수업|근무|진료|접종|지원|공모전|기념일|중고차|사료|카페|헬스장|고정비|화장품|준비물|빌려준 물건)$/.test(entity.subject)
   if(!entity.unit&&!entity.people&&!session&&(familiar==='topic'||familiar==='sample'&&entity.broad)&&!(entity.subject==='책'&&/^(?:독서|책)$/.test(currentSubject)))continue
   // A setting ("쇼핑몰 주문") gives way to the thing inside it.
   const rank=entity.broad?at+1e6:at
@@ -175,6 +177,8 @@ export function readRows(text:string,currentSubject:string,familiar:'none'|'samp
   rows[0]=[chosen.map((v,k)=>details[k].field.key==='remain'?'지금 사용 가능':v[0])].flat().join(' · ')
   rows[1]=rows[1].replace(minutes[1],minutes[0]);rows[2]=rows[2].replace(minutes[2],minutes[1])
  }
+ // A closed place has no seats to offer.
+ if(state?.field.key==='open'&&has('seats'))rows[2]=rows[2].replace('1자리 남음','내일 9시 오픈')
  const lifts=!entity&&(has('weight')||has('sets'))&&/운동|헬스|근력|웨이트/.test(text)
  // An unknown thing with a price or a status is an object to compare, not a
  // diary entry: "세차장 A · 25,000원".

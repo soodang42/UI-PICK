@@ -12,6 +12,7 @@ import {lookupCatalog} from '../learned/catalog'
 import type {Surface} from '../types'
 import {readClauses,wanted} from './exclusions'
 import {readRows,detailRows,type Rows} from './records'
+import {prioritize,tool,collections,headline} from './priority'
 import {neutral,neutralPlaces,sampleFor} from './samples'
 import type {Block,Design,Kind,Page,Variant,Look,Dock} from './schema'
 
@@ -62,7 +63,7 @@ export function prefersComposition(input:string){
 }
 
 const cues:Partial<Record<Kind,RegExp>>={
- timer:/시간을?\s*재[고는기면며]|타이머|스톱워치|카운트다운|뽀모도로|포모도로|시간(?:을)?\s*(?:측정|재기|재고|잴)|분\s*(?:단위|집중|동안|씩)|timer|pomodoro|countdown/i,
+ timer:/시간을?\s*재[고는기면며]|타이머|스톱워치|카운트다운|뽀모도로|포모도로|시간(?:을)?\s*(?:측정|재기|재고|잴)|분\s*(?:단위|집중|동안|씩)|시간\s*\d{1,3}\s*(?:초|분)(?:를|을)?\s*(?:재|잴)|timer|pomodoro|countdown/i,
  invite:/초대|공유|링크\s*보내|invite|share/i,
  people:/참여자|참가자|참여\s*현황|출석|멤버|참석자|접속\s*상태|participants/i,
  chat:/채팅|대화|메시지|문의|댓글|메신저|쪽지|토론|chat|message/i,
@@ -80,7 +81,7 @@ const cues:Partial<Record<Kind,RegExp>>={
  photo:/사진|이미지|찍어|촬영|첨부|스캔|업로드|photo|upload/i,
  vote:/투표|설문|다수결|의견\s*모으|vote|poll/i,
  choice:/선택|분류|필터|설정|옵션|평가|별점|고르|골라|고를|고른|review|select|choose/i,
- progress:/진척률?|진행률?|달성률?|경험치|레벨|성장|진도|progress|level/i
+ progress:/진척률?|진행률?|달성률?|경험치|레벨|성장|진도|얼마나\s*(?:채웠|달성|모았)|progress|level/i
 }
 // Feature words shared with the coverage check, which reads exclusions separately.
 export const featureCues:Partial<Record<Kind,RegExp>>={...cues,camera:device}
@@ -193,7 +194,7 @@ function parse(input:string){
  if(solo){blocked.add('people');blocked.add('invite')}
  // "시간을 재고" measures time; it only names a counter when another counter
  // word ("카운터", "횟수", "세고") is there too.
- if(/시간(?:을)?\s*재고/.test(text)&&!/개수|수량|몇\s*개|재고\s*관리/.test(text)&&
+ if(/시간(?:을)?\s*(?:\d{1,3}\s*(?:초|분)(?:를|을)?\s*)?재고/.test(text)&&!/개수|수량|몇\s*개|재고\s*관리/.test(text)&&
     !cues.counter!.test(text.replace(/재고/g,'')))blocked.add('counter')
  // Read exclusions clause by clause as well. A negation the object check
  // above misses ("초대하는 기능은 뺄래", "통계까지 낼 필요는 없어") still
@@ -212,13 +213,27 @@ function parse(input:string){
  const primary=topic.subject==='배달'?['search','cards'] as Kind[]:topic.subject==='미션'?['checklist','progress'] as Kind[]:[]
  // Details need rows to live on. Add a list when the brief names no other one.
  const holder:Kind[]=topic.rows&&!blocked.has('list')&&!direct.some(k=>['list','cards','search'].includes(k))?['list']:[]
+ const rich=text.length>=40
+ const told=!!topic.rows&&(topic.rows.details.some(Boolean)||topic.rows.states.length>0)
+ // Choosing a train needs the trains. Sort chips alone offer nothing to pick.
+ const pick=!told&&!focus&&!video&&direct.includes('choice')&&!tool.choice!.test(text.replace(/선택/g,''))&&
+  !direct.some(k=>collections.includes(k)||['photo','map','audio','checklist','vote'].includes(k))&&!blocked.has('list')
+ if(pick)direct.unshift('list')
  const kinds=unique([...essentials,...primary,...holder,...direct,...extras,
-  ...(!focus&&!video&&direct.length<2?inferred.slice(0,2):[]),...topic.support])
+  ...(!focus&&!video&&(rich?direct.length<4:direct.length<2&&!topic.rows)?inferred.slice(0,2):[])])
   .filter(kind=>!blocked.has(kind))
+ // State chips narrow the rows, so they belong to the request.
+ if(topic.rows?.filter&&!blocked.has('choice')&&!kinds.includes('choice'))kinds.push('choice')
+ // Typical tools for the topic only round out a request that names little.
+ const enough=focus||video||/^(?:미션|배달)$/.test(topic.subject)?6:rich?4:told?0:2
+ for(const kind of topic.support)if(kinds.length<enough&&!blocked.has(kind)&&!kinds.includes(kind))kinds.push(kind)
  const relevant=kinds.slice()
- const fill:Kind[]=topic.open?localTools(kinds):['list','field','choice','stats']
+ const rank=prioritize({text:wanted(text),rows:topic.rows,direct:direct.filter(k=>!blocked.has(k)),essentials,primary,
+  inferred:inferred.filter(k=>kinds.includes(k)),support:topic.support,kinds:pick?kinds.filter(k=>k!=='choice'):kinds,rich})
+ // Leave at least one tool for the page behind the main button.
+ const fill:Kind[]=told?['list','search','field']:topic.open?localTools(kinds):['list','field','choice','stats']
  for(const kind of [...fill,'text','hero'] as Kind[]){
-  if(kinds.length>=4)break
+  if(kinds.length>=3||kinds.length>=2&&kinds.some(k=>!rank.asked.includes(k)))break
   if(!blocked.has(kind)&&!kinds.includes(kind))kinds.push(kind)
  }
  const duration=text.match(/(?:^|[^\d])(\d{1,3})\s*(?:분|min(?:ute)?s?)/i)
@@ -226,7 +241,7 @@ function parse(input:string){
  const headcount=text.match(/([2-6])\s*(?:명|인용)/)?.[1]
  const guests=shared?['다은','우진','지윤','려원','승재'].slice(0,headcount?+headcount-1:/둘이|단둘|1\s*[:대]\s*1/.test(text)?1:3):['나']
  const name=(briefName(text)||topic.name).slice(0,24).trim()
- return {name,text,video,focus,shared,topic,kinds,minutes,guests,direct:[...holder,...direct],relevant}
+ return {name,text,video,focus,shared,topic,kinds,minutes,guests,direct:unique([...holder,...direct]),relevant,rank,rich,blocked,named:hits.filter(h=>h.yes).map(h=>h.kind)}
 }
 type Intent=ReturnType<typeof parse>
 
@@ -242,7 +257,8 @@ function content({topic,focus,shared,guests,text,minutes,video}:Intent){
  const {subject:s,examples}=topic
  // Lists, cards and search show the details the brief asked about.
  const rows=detailRows(examples,topic.rows)
- const tasks=topic.tasks||(topic.rows?.titles?neutral('checklist',s):examples)
+ const due=/^(?:할 일|프로젝트)$/.test(s)&&!!topic.rows?.details.some(Boolean)
+ const tasks=due?rows:topic.tasks||(topic.rows?.titles?neutral('checklist',s):examples)
  const quest=s==='미션',delivery=s==='배달'
  const meeting=focus?'집중':/^(운동|요가|면접|필라테스)$/.test(s)?s:s==='회의'?'회의':'세션'
  const option=s==='바다 유리'?['비취','코발트','호박색']:s==='공방'?['도예','유리','목공']:delivery?['배달','포장']:focus?['국어','영어','수학']:quest?['매일','평일','주말']:['오늘','이번 주','한 달']
@@ -273,7 +289,7 @@ function content({topic,focus,shared,guests,text,minutes,video}:Intent){
   map:[delivery?'배달 위치':s+(places?' 실내 지도':' 지도'),locations],
   list:[delivery?'지난 주문':log?'문장 서랍':s+' 모아보기',rows],
   cards:[delivery?'지금 주문하기':s+(comparison.test(text)?' 비교':' 둘러보기'),delivery?examples.map((item,i)=>item+'|'+['10,000원','9,500원','8,500원'][i]):rows],
-  counter:[/횟수|운동/.test(text)?s+' 횟수':s+' 수량',['1']],
+  counter:[/(단|코|걸음|잔|페이지|바퀴|세트)\s*수(?![가-힣]{2})/.test(text)?s+' '+/(단|코|걸음|잔|페이지|바퀴|세트)\s*수/.exec(text)![1]+' 수':/횟수|운동/.test(text)?s+' 횟수':s+' 수량',['1']],
   search:[delivery?'가게와 메뉴 검색':s+' 검색',rows],
   choice:topic.rows?.filter?[topic.rows.filter[0],topic.rows.filter[1]]:topic.open?selection(s,text):[s==='바다 유리'?'색으로 분류':s==='공방'?'수업 종류':delivery?'수령 방법':focus?'공부 과목':quest?'반복 주기':'기간 선택',option],
   hero:[focus?'집중할 시간':video?'함께하는 시간':s+' 시작하기',[examples[0]]],
@@ -304,7 +320,7 @@ function nextStep(target:Page,intent:Intent,preferred?:Kind){
   field:subject==='미션'?'새 미션 만들기':topic.name==='여린 문장'?'한 줄 남기기':subject==='일기'?'일기 쓰기':subject==='할 일'?'할 일 추가하기':lead+(/메모/.test(text)?'메모 남기기':'기록 남기기'),checklist:'할 일 확인하기',
   calendar:/예약/.test(text)?'예약 날짜 고르기':/날짜/.test(text)?'날짜 선택하기':'일정 확인하기',list:subject==='배달'?'주문 내역 보기':lead?lead+'모아보기':'보관함 열기',
   map:'지도로 보기',search:lead+'검색하기',cards:subject==='배달'?'메뉴 보기':comparison.test(text)?lead+'비교하기':'더 둘러보기',vote:'투표하기',counter:'수량 조절하기',
-  people:'참여자 보기',audio:'소리 듣기',chat:'대화 시작하기',choice:topic.rows?.filter?topic.rows.filter[0]+' 고르기':topic.open?selection(subject,text)[0]:'옵션 선택하기',chart:'그래프 보기',
+  people:'참여자 보기',audio:'소리 듣기',chat:'대화 시작하기',choice:topic.rows?.filter?topic.rows.filter[0]+' 고르기':topic.open?selection(subject,text)[0].replace(/^내 평가$/,'내 평가 남기기'):'옵션 선택하기',chart:'그래프 보기',
   stats:'통계 보기',progress:'진행 상황 보기'
  }
  if(preferred&&has(preferred)&&steps[preferred])return steps[preferred]!
@@ -337,7 +353,8 @@ function groupPages(rest:Kind[],intent:Intent,i:number){
 }
 function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previous:Kind[],usedButtons:Look[],usedDocks:Dock[],prior:Variant[],alternate=0):Variant{
  const i=slot%3,round=Math.floor(slot/3)
- const {text,kinds,focus,video,shared,topic}=intent
+ const {text,focus,video,shared,topic}=intent
+ const kinds=intent.kinds.slice()
  const desktop=surface!=='app'
  const block=content(intent)
  const strip=/아래\s*메뉴|하단\s*(?:탭|바)|청중|관객|강연|바텀/i.test(text)
@@ -363,14 +380,30 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
   editorial:['cards','list','hero','audio','photo']
  }
  const requested=intent.direct.filter(kind=>kinds.includes(kind))
+ const {rank}=intent,{main,asked}=rank
  const priority=analytical&&slot===0?history:affinity[ref.family]
  const options=unique([...priority,...requested,...kinds]).filter(k=>kinds.includes(k))
- const ranked=options.map((k,index)=>({k,score:-(previous.filter(x=>x===k).length*10)
+ const ranked=options.map((k,index)=>({k,score:-(previous.filter(x=>x===k).length*(rank.few&&!main.includes(k)?34:10))
    +(requested.includes(k)?1.5:0)+(priority.includes(k)?2:0)-index*.14
-   -(topic.open&&!intent.relevant.includes(k)?k==='choice'?8:4:0)}))
- const primary:Kind=(slot===0&&video?'camera':slot===0&&topic.subject==='미션'&&kinds.includes('checklist')?'checklist':
+   -(topic.open&&!intent.relevant.includes(k)?k==='choice'?8:4:0)
+   // What the brief is about opens the screen. With one or two such parts
+   // most homes share the lead and differ in form instead.
+   +(main.includes(k)?rank.few?60-main.indexOf(k)*7:14:asked.includes(k)?rank.few?26:0:-90)}))
+ let primary:Kind=(slot===0&&video?'camera':slot===0&&topic.subject==='미션'&&kinds.includes('checklist')?'checklist':
     ranked.sort((a,b)=>b.score-a.score)[alternate]?.k)||kinds[0]
  previous.push(primary)
+ // When only the rows answer the brief, some homes show them as cards or under
+ // a search box. It is the same content, not another tool.
+ if(primary==='list'&&rank.few&&!desktop&&!intent.named.includes('list')&&main.filter(k=>collections.includes(k)).length===1){
+  const turn=previous.filter(k=>k==='list').length
+  const swap:Kind|undefined=turn%4===3?'cards':turn%4===0?'search':undefined
+  if(swap&&!intent.blocked.has(swap)){
+   if(kinds.includes(swap))kinds.splice(kinds.indexOf('list'),1)
+   else kinds[kinds.indexOf('list')]=swap
+   if(kinds.length<2)kinds.push(swap==='search'?'cards':'search')
+   primary=swap
+  }
+ }
  const pairs:Partial<Record<Kind,Kind[]>>={
   camera:['people','timer','invite'],timer:['checklist','stats','people','choice'],people:['invite','chat','timer'],
   search:['cards','list','map','choice'],map:['search','list','photo'],photo:['choice','field','checklist','list'],
@@ -384,7 +417,7 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
   return content[0]?.kind===primary&&content[1]?[content[1].kind]:[]
  })
  const others=unique([...(pairs[primary]||[]),...kinds]).sort((a,b)=>Number(companions.includes(a))-Number(companions.includes(b))).filter(k=>k!==primary&&kinds.includes(k)&&
-  k!=='camera'&&k!=='timer'&&!(primary==='people'&&k==='invite'&&video)&&!(collection.includes(primary)&&collection.includes(k)))
+  k!=='camera'&&k!=='timer'&&(rank.few&&!main.includes(primary)?main:topic.rows&&!collections.includes(primary)&&main.some(m=>collections.includes(m))?collections:asked).includes(k)&&!(primary==='people'&&k==='invite'&&video)&&!(collection.includes(primary)&&collection.includes(k)))
  const topical=topic.subject
  const room=focus?(shared?'같이 공부':'집중실'):video?'라이브룸':topical==='배달'?'오늘의 메뉴':topical==='미션'?'오늘의 도전':topical+' 홈'
  const sectionTitles:Partial<Record<Kind,string>>={
@@ -394,14 +427,19 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
   list:'나의 보관함',people:'지금 함께하는 사람들',invite:'누구와 함께할까요?',choice:'나에게 맞게',
   field:'오늘 남길 이야기',vote:'어떤 게 좋을까요?',audio:'지금 듣기'
  }
- const taskHeading=sectionTitles[primary]||topical
+ // Say what this screen answers, or name the app. "오늘 남길 이야기" above a
+ // washing machine list says neither.
+ const answer=[...collections,'choice'].includes(primary)?headline(topical,topic.rows,comparison.test(text)):undefined
+ const stock=primary==='choice'||primary==='list'||primary==='field'&&!/일기|글|문장|이야기/.test(topical)||
+  primary==='search'&&!intent.direct.includes('search')||primary==='checklist'&&!/할 일|미션|공부/.test(topical)
+ const taskHeading=answer||(stock?intent.name:sectionTitles[primary]||topical)
  const showName=i===0&&round===0||nav==='tabs'&&round===1||taskHeading===block(primary).label
  const heading=showName?intent.name:taskHeading
  const sameLead=prior.filter(v=>v.pages[0].blocks.find(b=>!['button','text'].includes(b.kind))?.kind===primary)
  const omitHeading=sameLead.length?!!sameLead.at(-1)?.pages[0].blocks.some(b=>b.kind==='text'):
   round>0&&ref.form.media>=27&&i!==0
  const head:Block[]=primary==='hero'||minimal&&i===0||omitHeading?[]:
-   [{kind:'text',label:heading,span:'full',items:!showName&&nav==='rail'&&heading.length+intent.name.length<=16?[intent.name]:[]}]
+   [{kind:'text',label:heading,span:'full',items:!showName&&nav==='rail'&&heading!==intent.name&&heading.length+intent.name.length<=16?[intent.name]:[]}]
  const shape=ref.form.curve
  const looks:Look[]=[ref.style==='e'?'orbit':shape>=22?'bloom':shape<4?'plain':ref.style==='b'?'horizon':'plain',
   'horizon','bloom','plain','orbit','contour']
@@ -416,12 +454,24 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
   supportingBlock(head,original,others.map(k=>block(k)),draftButton,ctx,prior)
  const layout=[primary,...(desktop?others.slice(0,2):support?[support.kind]:[])]
  const remaining=kinds.filter(kind=>!layout.includes(kind))
+ // Both requested parts can fit on the home; the button still needs a page.
+ if(!remaining.length){
+  const next=(['search','list','field','stats'] as Kind[]).find(k=>!layout.includes(k)&&!intent.blocked.has(k))
+  if(next)remaining.push(next)
+ }
  const blocks=layout.map((kind,j)=>{
   const wide=!desktop||nav==='tabs'&&(kind==='camera'||j===0)||j===layout.length-1&&layout.length%2===1
   const item=block(kind,wide?'full':'half')
   if(kind==='calendar'&&calendarMonth)item.month=true
   // Mark new local decks only. Existing saved designs keep their old treatment.
   if(!desktop&&j===0&&kind==='cards')item.look='plain'
+  // When most homes open on the same rows, each shows them in another form.
+  if(!desktop&&j===0&&collections.includes(kind)&&kind!=='search'&&topic.rows&&rank.few){
+   const details=item.items.map(row=>row.split('|')[1]||'')
+   const forms:Look[]=details.every(d=>d&&d.length<=14)?['bloom','print','horizon','orbit']:['bloom','horizon','orbit']
+   item.look=forms[sameLead.length%forms.length]
+  }
+  if(!desktop&&j===0&&kind==='counter')item.look='print'
   if(kind==='chart'&&sameLead.length%2===1)item.look='plain'
   if(kind==='chart'&&sameLead.length%2===0&&(i!==0||ref.style==='e'||ref.style==='d'))item.look='contour'
   if(kind==='progress'&&j===0)item.look='orbit'
@@ -432,8 +482,8 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
  // Keep the next action in the highest eligible tier. Among equivalent
  // destinations, let the learned fit choose first. A run of two matching
  // buttons can rotate to another explicitly requested tool in the same tier.
- const eligible=unique([...(pairs[primary]||[]),...kinds]).filter(k=>remaining.includes(k))
- const explicit=rankCompanions(layout,eligible.filter(k=>requested.includes(k)))
+ const eligible=unique([...(pairs[primary]||[]),...kinds,...remaining]).filter(k=>remaining.includes(k))
+ const explicit=rankCompanions(layout,eligible.filter(k=>requested.includes(k))).sort((a,b)=>Number(asked.includes(b))-Number(asked.includes(a)))
  const recent=prior.slice(-2).map(v=>{
   const route=v.pages[0].blocks.find(b=>b.kind==='button')?.items[0]
   return v.pages.find(p=>p.name===route)?.blocks[0]?.kind
@@ -476,7 +526,8 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
    leadLabel===partner?leadLabel+'부터 확인해요.':[leadLabel,partner].filter(Boolean).join(' · ')+' 순서로 확인해요.'
  if(head.length)first.blocks.unshift(...head)
  if(!desktop){
-  arrangeAction(first.blocks,ctx,prior)
+  // Only an action the brief is about may stand above the main part.
+  arrangeAction(first.blocks,ctx,prior,rank.few&&!(preferred&&main.includes(preferred)))
   if(!showName)leadWithContent(first.blocks,ctx,prior)
   // Never open on an out-of-context link. Keep the app identity when the
   // first control is itself a shortcut to a different screen.
@@ -512,7 +563,8 @@ export function localComposition(input:string,surface:Surface='app',count:3|6|9=
     const other=propose(n)
     // No unrelated fill-in tools, visible content swapped for an intro,
     // or loss of a newly requested lead just to score higher for variety.
-    if(!intent.relevant.includes(other.lead)||['text','hero'].includes(other.lead)||
+    if(!intent.rank.asked.includes(other.lead)||intent.rank.few&&!intent.rich&&!intent.rank.main.includes(other.lead)||
+       !intent.relevant.includes(other.lead)||['text','hero'].includes(other.lead)||
        countOf(other.lead)>limit||direct&&!intent.direct.includes(other.lead)&&limit===0)continue
     const next=penalty(other.view)+n*23+(direct&&!intent.direct.includes(other.lead)?45:0)
     if(next<score){chosen=other;score=next}
