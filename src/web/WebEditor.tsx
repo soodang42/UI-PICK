@@ -1,3 +1,7 @@
+import {DesignThread} from '../studio/DesignThread'
+import {PanelResizers} from '../studio/PanelResizers'
+import {hasServer as aiAvailable} from '../ai/connection'
+import {MessageCircle} from 'lucide-react'
 import {Consistency} from '../edits/DesignReview'
 import {Locks} from '../edits/LockControls'
 import {useEffect, useLayoutEffect, useRef, useState} from 'react'
@@ -22,6 +26,9 @@ import {PatternSettings, buttonText, isLinkPattern, patternName} from './WebPatt
 import './web.css'
 
 type Props = {
+  planning:()=>void
+  chat:boolean
+  onChat:(v:boolean)=>void
   p:Project
   commit:Commit
   copyProject?:(p:Project)=>void
@@ -80,9 +87,10 @@ function Metric({label,value,min,max,change}:{
   </label>
 }
 
-export default function WebEditor({p,commit,copyProject,go,focusSection,notify,canUndo,canRedo,revert}:Props) {
+export default function WebEditor({p,planning,chat,onChat,commit,copyProject,go,focusSection,notify,canUndo,canRedo,revert}:Props) {
   // Testing a link, device or zoom must leave the saved workspace untouched.
   const [preview,setPreview] = useState<Preview>()
+  const [instruction,setInstruction]=useState('')
   const [aiEdit,showAIEdit]=useState(false)
   const [simulation,simulate]=useState<State>()
   const web = preview?{...p.web!,viewport:preview.viewport}:p.web!
@@ -293,8 +301,9 @@ export default function WebEditor({p,commit,copyProject,go,focusSection,notify,c
   },[dialog,running,revert])
 
   return <main className={'wb-editor'+(running?' wb-running':'')} data-panel={panel}>
+    {!running&&<PanelResizers mode="web"/>}
     <header className="wb-toolbar">
-      {!running&&<button className="icon-btn wb-mobile" title="페이지와 섹션" aria-label="페이지와 섹션" onClick={()=>showPanel('pages')}><PanelLeft size={18}/><span>구성</span></button>}
+      {!running&&<button className="icon-btn wb-mobile" title="페이지와 섹션" aria-label="대화와 페이지 구성" onClick={()=>showPanel('pages')}><PanelLeft size={18}/><span>대화 · 구성</span></button>}
       {preview?.actor?<select className="wb-actor" aria-label="웹 실행 역할" value={preview.actor} onChange={e=>launch(e.target.value as Actor)}>
         {p.roles.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}
       </select>:<div className="wb-heading">
@@ -317,8 +326,7 @@ export default function WebEditor({p,commit,copyProject,go,focusSection,notify,c
         <button className="icon-btn" disabled={!canRedo} title="다시 실행" aria-label="다시 실행" onClick={()=>revert(true)}><Redo2 size={17}/></button>
       </div>}
       {!running&&<button className="icon-btn wb-mobile" title="디자인 속성" aria-label="디자인 속성" onClick={()=>showPanel('settings')}><SlidersHorizontal size={17}/><span>수정</span></button>}
-      {!running&&<button className="icon-btn" title="디자인 일관성 확인" aria-label="디자인 일관성 확인" onClick={()=>showConsistency(true)}><Check size={17}/></button>}
-      {!running&&<button className="icon-btn" title="선택 속성 AI 수정" aria-label="선택 속성 AI 수정" onClick={()=>showAIEdit(true)}><MousePointerClick size={17}/></button>}
+
       <button className="btn primary small wb-play" onClick={()=>{
         showPanel('')
         if(running)setPreview(undefined)
@@ -328,13 +336,16 @@ export default function WebEditor({p,commit,copyProject,go,focusSection,notify,c
       </button>
     </header>
     {consistency&&<Consistency p={p} commit={commit} close={()=>showConsistency(false)}/>}
-    {aiEdit&&<ScopedEdit p={p} surface="web" owner={page.id} selected={section?.pattern?.id} commit={commit} copy={copyProject} close={()=>showAIEdit(false)}/>}
+    {aiEdit&&<ScopedEdit initialText={instruction} p={p} surface="web" owner={page.id} selected={section?.pattern?.id} commit={commit} copy={copyProject} close={()=>showAIEdit(false)}/>}
     {panel&&<button className="wb-scrim" aria-label="패널 닫기" onClick={()=>showPanel('')}/>}
-    {!running&&<aside className="wb-left" ref={outline} aria-label="사이트 구성">
+    {!running&&<aside className="wb-left" data-thread={chat} ref={outline} aria-label="사이트 구성">
+      <div className="dr-webtabs"><button aria-pressed={chat} onClick={()=>onChat(true)}><MessageCircle size={15}/>대화</button>
+       <button aria-pressed={!chat} onClick={()=>onChat(false)}><PanelLeft size={15}/>페이지 구성</button>
+       <button className="wb-mobile" aria-label="왼쪽 패널 닫기" onClick={()=>showPanel('')}><X size={15}/></button></div>
+      <div className="dr-web-outline" hidden={chat}>
       <div className="wb-group">
         <div className="wb-row"><h2>페이지 <small>{pages.length}</small></h2>
           <button className="icon-btn" title="페이지 추가" aria-label="페이지 추가" onClick={()=>{setName('');setDialog('create')}}><Plus size={17}/></button>
-          <button className="icon-btn wb-mobile" aria-label="구성 패널 닫기" onClick={()=>showPanel('')}><X size={16}/></button>
         </div>
         <div className="wb-pages">{pages.map(item=><div className="wb-page-row" key={item.id}>
           <button title={item.name} aria-current={item.id===page.id?'page':undefined} onClick={()=>navigate(item.id)}>
@@ -365,6 +376,12 @@ export default function WebEditor({p,commit,copyProject,go,focusSection,notify,c
         })}
         <button className="btn small wb-add" aria-label="섹션 추가" onClick={()=>setDialog('section')}><Plus size={15}/>내용 추가</button>
       </div>
+      </div>
+      <DesignThread compact={!chat} openChat={()=>onChat(true)} key={p.id} add={el=>{
+       add({kind:'pattern',id:uid(),title:patternName(el),body:'',pattern:el})
+       showPanel('');notify('현재 페이지에 추가했어요.')
+      }} p={p} screen={p.screens[0]} webPart={section} planning={planning} commit={commit}
+       tools={(_,q)=>{setInstruction(q);showAIEdit(true)}} after={()=>showPanel('')}/>
     </aside>}
     <div className="wb-canvas" ref={canvas}>
       <div className="wb-frame" style={{width:layout.width,zoom} as CSSProperties}>
@@ -381,14 +398,15 @@ export default function WebEditor({p,commit,copyProject,go,focusSection,notify,c
           <button className="icon-btn wb-mobile" aria-label="속성 닫기" onClick={()=>showPanel('')}><X size={16}/></button>
         </div>
       </div>
+      <button className="dr-webcheck" onClick={()=>showConsistency(true)}><Check size={16}/>디자인 일관성 검사</button>
       {section&&<div className="wb-group wb-section">
         <div className="wb-row">
           <h2>{blocks[section.kind].label}</h2>
           <button className="icon-btn" aria-label="섹션 위로" title="섹션 위로" disabled={!moveAllowed(index,index-1)} onClick={()=>move(index,index-1)}><ArrowUp size={16}/></button>
           <button className="icon-btn" aria-label="섹션 아래로" title="섹션 아래로" disabled={!moveAllowed(index,index+1)} onClick={()=>move(index,index+1)}><ArrowDown size={16}/></button>
-          <button className="icon-btn" aria-label={section.locked?'섹션 잠금 해제':'섹션 잠금'} title={section.locked?'잠금 해제':'섹션 잠금'}
+          <button className="icon-btn dr-lock" aria-label={section.locked?'섹션 잠금 해제':'섹션 잠금'} title={section.locked?'잠금 해제':'섹션 잠금'}
             aria-pressed={!!section.locked} onClick={()=>update({locked:!section.locked},section.locked?'웹 섹션 잠금 해제':'웹 섹션 잠금')}>
-            {section.locked?<Lock size={16}/>:<Unlock size={16}/>}
+            {section.locked?<><Lock size={15}/>해제</>:<><Unlock size={15}/>잠금</>}
           </button>
         </div>
         {section.locked&&<p className="wb-tip">편집하려면 잠금을 먼저 풀어 주세요.</p>}

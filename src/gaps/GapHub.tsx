@@ -12,7 +12,7 @@ import {screenFor} from '../screens/blocks'
 import {getScene,suggestScene,variantOf} from '../screens/spec'
 import Release from '../release/Release'
 import './hub.css'
-type Props={p:Project;commit:Commit;screen?:Screen;locate:(id:string,eid:string)=>void;compact?:boolean;undo:()=>void}
+type Props={dialog?:{close:()=>void;actions:React.ReactNode};p:Project;commit:Commit;screen?:Screen;locate:(id:string,eid:string)=>void;compact?:boolean;undo:()=>void}
 const label=(p:Project,id:string)=>p.screens.find(s=>s.id===id)?.name||getScene(id)?.label||'화면'
 function build(p:Project,g:Gap,choices:Record<string,number>,wire:boolean){
  let next=p
@@ -34,8 +34,8 @@ function build(p:Project,g:Gap,choices:Record<string,number>,wire:boolean){
  }
  return {...next,selectedScreen:g.pages[0]}
 }
-export function GapHub({p,screen,locate,commit,compact,undo}:Props){
- const [open,show]=useState(false),[tab,switchTab]=useState('기능 점검')
+export function GapHub({p,screen,locate,commit,compact,undo,dialog}:Props){
+ const [open,show]=useState(!!dialog),[tab,switchTab]=useState('기능 점검')
  const [chosen,choose]=useState(''),[options,select]=useState<Record<string,number>>({}),[page,view]=useState(''),[wire,connect]=useState(true)
  const [message,notice]=useState(''),[recent,done]=useState(''),[targets,pick]=useState<Record<string,string>>({})
  const content=useRef<HTMLDivElement>(null)
@@ -51,17 +51,18 @@ export function GapHub({p,screen,locate,commit,compact,undo}:Props){
  const enter=(s:string,e='')=>{show(false);locate(s,e)}
  const change=(n:Project,why:string,where:string)=>{commit(n,why);choose('');notice(why);done(where)}
  const patch=(sid:string,el:El,why:string)=>change({...p,screens:p.screens.map(s=>s.id!==sid?s:{...s,elements:s.elements.map(e=>e.id===el.id?el:e)})},why,sid)
- const close=()=>{show(false);choose('');notice('');done('');switchTab('기능 점검')}
+ const close=()=>{dialog?.close();show(false);choose('');notice('');done('');switchTab('기능 점검')}
  const start=(t='기능 점검')=>{switchTab(t);show(true)}
  const activeScreen=screen||p.screens.find(s=>s.id===p.selectedScreen)||flow[0]||p.screens[0]
  const apply=()=>{if(gap)change(build(p,gap,options,wire),gap.title+' · 화면 '+gap.pages.length+'개를 흐름에 추가했어요',gap.pages[0])}
  return <>
-  {compact?<button className="gh-compact" onClick={()=>start()}><ClipboardCheck size={17}/><span>빠진 기능과 추천 화면 <small>{amount?'확인 '+amount+'건 · ':''}추가 제안 {gaps.length-core}건</small></span><ChevronRight size={16}/></button>:
+  {dialog?null:compact?<button className="gh-compact" onClick={()=>start()}><ClipboardCheck size={17}/><span>빠진 기능과 추천 화면 <small>{amount?'확인 '+amount+'건 · ':''}추가 제안 {gaps.length-core}건</small></span><ChevronRight size={16}/></button>:
    <div className="gh-bar"><button onClick={()=>start()}><Sparkles size={16}/><b>기능 점검</b><span>{amount?'확인 '+amount+'건 · ':''}추천 {gaps.length-core}건</span><ChevronRight size={14}/></button>
    <button onClick={()=>start('출시 점검')}><ShieldCheck size={16}/><b>출시 점검</b><span>국내 법령 · Apple · Google Play</span><ChevronRight size={14}/></button></div>}
   {open&&<Dialog title={p.name+' · 앱 점검'} width={940} close={close}>
    <div className="gh" ref={content}>
     <div className="gh-tabs">{tabs.map(t=><button key={t} aria-pressed={current===t} onClick={()=>{switchTab(t);choose('');notice('');done('')}}>{t==='기능 점검'?<Sparkles size={15}/>:<ShieldCheck size={15}/>}{t}</button>)}</div>
+    {dialog?.actions}
     {current!=='기능 점검'?<div className="gh-release">
      <Release key={current} p={p} screen={activeScreen} commit={commit} locate={enter} notify={notice}/>
     </div>:gap?<div className="gh-detail">

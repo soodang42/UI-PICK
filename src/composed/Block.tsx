@@ -65,13 +65,13 @@ export function BuiltBlock({p,el,live,move,navigate,accent=p.design.accent}:Prop
   if(kind==='photo')return <Photo small={(peers?.filter(s=>s?.kind==='photo').length??0)>1} live={live} frame={frame} label={label}/>
   if(kind==='button'){
    const treatment=look?buttonLooks[look]:!move?'fill':peers?.some(b=>b?.kind==='layout')?'link':peers?.some(b=>b?.kind==='hero')?'arrow':layout==='rail'?'split':layout==='bar'?'pill':'outline'
-   return <button type="button" className="co-cta" aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} onClick={()=>move?move():finish(!done)}>
+   return <button type="button" data-edit-label="label" className="co-cta" style={{background:style.bg,color:style.color||(style.bg?contrast(style.bg):undefined),borderColor:style.bg,borderRadius:style.radius}} aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} onClick={()=>move?move():finish(!done)}>
    {done?<><Check aria-hidden size={17}/>완료 · {label}</>:<>{label}{move&&(treatment==='arrow'?<ArrowUpRight aria-hidden size={17}/>:<ArrowRight aria-hidden size={17}/>)}</>}</button>
   }
   if(kind==='hero'||kind==='text')return <div className="co-story" data-cover={kind==='hero'?look||'plain':undefined}>
-   {kind==='hero'&&look&&look!=='plain'&&<ArtSurface look={look}/>}<strong>{label}</strong>{items.map((s,i)=><span key={i}>{s}</span>)}</div>
+   {kind==='hero'&&look&&look!=='plain'&&<ArtSurface look={look}/>}<strong data-edit-label="label">{label}</strong>{items.map((s,i)=><span key={i}>{s}</span>)}</div>
   if(kind==='map'||kind==='calendar'||kind==='audio')return <div className="co-tool"><OpenTool kind={({map:'map',calendar:'schedule',audio:'play'} as const)[kind]} live={live} subject={label} sessionId={p.id} accent={color}/>{!!items.length&&<small>{items.join(' · ')}</small>}</div>
-  return <div className="co-box"><strong>{label}</strong>
+  return <div className="co-box"><strong data-edit-label="label">{label}</strong>
    {kind==='illustration'&&validArt(items)&&<Artwork items={items} label={label} p={p} live={live}/>}
    {kind==='scene'&&<div className="co-scene">{items.map((item,i)=>{
     const [x,y,w,h,bg,shape,caption]=item.split('|')

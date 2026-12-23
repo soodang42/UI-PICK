@@ -2,6 +2,7 @@ import {introduction} from '../intake/model'
 import {generated} from '../composed/schema'
 import {gapNotes} from '../gaps/checks'
 import {cardOption} from '../screens/blocks'
+import {filterLabels,filterType} from '../screens/social/inbox'
 import {partNames} from '../screens/cards/partNames'
 import {ordered} from '../screens/flow'
 import {getScene,variantOf} from '../screens/spec'
@@ -190,7 +191,6 @@ function elementDetail(el: El, p: Project) {
     s.radius != null && '모서리 ' + s.radius,
     s.align && ({left:'왼쪽',center:'가운데',right:'오른쪽'}[s.align]) + ' 정렬',
     s.shadow != null && (s.shadow ? '그림자 사용' : '그림자 없음'),
-    s.icon && '아이콘 ' + s.icon,
     el.zone && '배치 영역 '+el.zone,
     el.locked && '잠금 유지',
     Object.entries(el.locks??{}).some(([,value])=>value)&&'속성 잠금 유지 '+Object.entries(el.locks??{}).filter(([,value])=>value).map(([key])=>key).join(', '),
@@ -198,11 +198,14 @@ function elementDetail(el: El, p: Project) {
     o && '누르면 '+o.type+' 열기 · '+(o.layout||'기본')+' · '+(o.variant||p.design.shape)+' · '+(['toast','snackbar','top-banner'].includes(o.type)?'원래 동작 실행 후 결과 안내':'확인 후 원래 동작 실행'),
     o && [(o.duration??260)+'ms',o.easing||'ease-out',o.motion,o.direction,o.placement,'배경 가림 '+(o.shade??40)+'%','모서리 '+(o.radius??(o.type==='bottom-sheet'?24:20)),o.outside===false?'바깥 클릭 무시':'바깥 클릭으로 닫기',o.reverse?'확인 먼저':''].filter(Boolean).join(' · '),
     o&&(o.exitDuration!==undefined||o.exitDirection||o.exitEasing)&&'퇴장 '+(o.exitDuration??o.duration??260)+'ms · '+(o.exitDirection||o.direction||'기본')+' · '+(o.exitEasing||o.easing||'ease-out'),
-    s.speed != null && '효과 속도 '+s.speed+'배',
+    s.speed != null && '동작 속도 '+s.speed+'배',
+    s.motion!=='없음' && s.entrySpeed!=null && '등장 속도 '+s.entrySpeed+'배',
+    s.pressEffect && s.pressEffect!=='없음' && '클릭 효과 '+s.pressEffect+' '+(s.pressSpeed??1)+'배',
+    s.exitEffect && s.exitEffect!=='없음' && '사라지는 효과 '+s.exitEffect+' '+(s.exitSpeed??1)+'배',
     s.motion && '효과 ' + s.motion,
     ...partDetails(el),
   ].filter(Boolean)
-  const label=el.type==='status'&&p.kind==='pet'&&p.booking?p.booking.date+' · '+p.booking.time:el.label
+  const label=el.type===filterType?filterLabels(el).join(' / '):el.type==='status'&&p.kind==='pet'&&p.booking?p.booking.date+' · '+p.booking.time:el.label
   return [label, block?.kind??name, block&&el.action==='demo'?'요소 자체 동작':action, ...tokens].filter(Boolean).join(' · ')
 }
 

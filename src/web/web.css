@@ -1,7 +1,7 @@
 .wb-editor{
   --rule:1px solid var(--line);
   height:calc(100dvh - var(--head));display:grid;position:relative;
-  grid-template-columns:clamp(216px,18vw,286px) minmax(0,1fr) clamp(262px,21vw,320px);
+  grid-template-columns:var(--panel-left,clamp(216px,18vw,286px)) minmax(0,1fr) var(--panel-right,clamp(262px,21vw,320px));
   grid-template-rows:54px minmax(0,1fr);background:var(--bg);font-size:14px;
 }
 .wb-running{grid-template-columns:minmax(0,1fr)}
@@ -185,7 +185,7 @@
 }
 @media(max-width:1150px){
   .wb-canvas{padding:18px}
-  .wb-editor:not(.wb-running){grid-template-columns:196px minmax(0,1fr) 244px}
+  .wb-editor:not(.wb-running){grid-template-columns:var(--panel-left,196px) minmax(0,1fr) var(--panel-right,244px)}
   .wb-group{padding:12px}
 }
 @media(max-width:940px){

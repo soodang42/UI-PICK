@@ -142,11 +142,11 @@ export function ConceptGallery({p,close,apply,fresh}:Props){
   </div>
  </Dialog>,document.body)
 }
-export function ConceptPicker({p,commit,compact=false}:{p:Project;commit:Commit;compact?:boolean}){
+export function ConceptPicker({p,commit,compact=false,label}:{p:Project;commit:Commit;compact?:boolean;label?:string}){
  const [show,open]=useState(false)
  return <>
-  <button type="button" className="btn cg-pick" data-compact={compact} title="디자인 시안 비교" aria-label="디자인 시안 비교" onClick={()=>open(true)}>
-   {compact?<Columns2 size={16}/>:<LayoutGrid size={16}/>}<span>시안 비교</span>
+  <button type="button" className="btn cg-pick" data-compact={compact} title={label??'디자인 시안 비교'} aria-label={label??'디자인 시안 비교'} onClick={()=>open(true)}>
+   {compact?<Columns2 size={16}/>:<LayoutGrid size={16}/>}<span>{label??'시안 비교'}</span>
   </button>
   {show&&p.composed&&<Choices p={p} draft={p.composed} close={()=>open(false)} apply={next=>{
    if(next!==p)commit(next,'시안 전체 교체')

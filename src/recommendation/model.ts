@@ -47,7 +47,7 @@ export function preserve(base:Project,draft:Project,sid:string,keep:Keep[]=[]):P
    block:old.block?{...old.block,...e.block,items:old.block.items,label:old.block.label}:e.block}
   next.style={...e.style}
   for(const key of keep){
-   const fields:Record<Keep,(keyof NonNullable<El['style']>)[]>={color:['bg','color'],font:['font','size','weight'],radius:['radius'],layout:['x','y','pad','width','height','boxH','align'],motion:['motion','speed']}
+   const fields:Record<Keep,(keyof NonNullable<El['style']>)[]>={color:['bg','color'],font:['font','size','weight'],radius:['radius'],layout:['x','y','pad','width','height','boxH','align'],motion:['motion','speed','entrySpeed','pressEffect','pressSpeed','exitEffect','exitSpeed']}
    for(const field of fields[key]){delete next.style[field];if(old.style?.[field]!==undefined)Object.assign(next.style,{[field]:old.style[field]})}
   }
   if(keep.includes('layout')){next.type=old.type;next.variant=old.variant;next.parts=copy(old.parts)}

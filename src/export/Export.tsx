@@ -9,6 +9,7 @@ import type { Project } from '../types'
 import { makePrompt, platformNames, serializePrompt, toolNames } from './prompt'
 import type { Platform, Prompt, Tool } from './prompt'
 import './export.css'
+import {Deliver,ExportTabs,type Destination as Output} from './Deliver'
 
 const platformIcon = {
   React: Atom, Flutter: Layers, 'React Native': Smartphone, 'HTML/CSS/JavaScript': CodeXml, '기타': Braces,
@@ -97,6 +98,7 @@ export default function Export(props: Props) {
 }
 
 function ExportPane({ project, onBack }: Props) {
+  const [output,setOutput]=useState<Output>('code')
   const key = 'ui-pick.export.' + project.id + (project.surface==='web'?'.web':'')
   const [prefs, setPrefs] = useState(() => loadPrefs(key, project))
   const { platform, custom, tool, webPlatform } = prefs
@@ -179,15 +181,16 @@ function ExportPane({ project, onBack }: Props) {
     <div className="pick-export-heading">
       <button className="icon-btn" onClick={onBack} aria-label="이전 단계로" title="이전 단계로"><ArrowLeft size={19}/></button>
       <div>
-        <h1>AI에 전달할 개발 지시서</h1>
-        <p>{designCount} · {doc.targets.join(' · ')}
-          {included.size>0 && !markdown && <button className="pick-source-shortcut" onClick={()=>jumpTo(preview.current?.querySelector<HTMLElement>('.pick-materials'))}>
+        <h1>{output==='brief'?'AI에 전달할 개발 지시서':'디자인 내보내기'}</h1>
+        <p>{output==='brief'?designCount+' · '+doc.targets.join(' · '):reviewed.name+' · '+designCount}
+          {output==='brief' && included.size>0 && !markdown && <button className="pick-source-shortcut" onClick={()=>jumpTo(preview.current?.querySelector<HTMLElement>('.pick-materials'))}>
             <Paperclip size={13}/>첨부 {included.size}개 원문 보기
           </button>}
         </p>
       </div>
+      <ExportTabs value={output} change={setOutput}/>
     </div>
-    <div className="pick-export-grid">
+    {output!=='brief'?<Deliver p={reviewed} mode={output}/>:<div className="pick-export-grid">
       <aside className="pick-export-options" aria-label="지시서 설정">
         <div className="pick-export-fields">
           <div className="pick-target">
@@ -292,7 +295,7 @@ function ExportPane({ project, onBack }: Props) {
           {markdown && <pre>{md}</pre>}
         </div>
       </div>
-    </div>
+    </div>}
     <dialog className="pick-export-dialog pick-review-dialog" aria-label="원문 확인" ref={reviewDialog} onClose={()=>setReview(undefined)}>
       <button className="icon-btn" aria-label="닫기" onClick={()=>reviewDialog.current?.close()}><X size={18}/></button>
       <h2>{review?.name}</h2>

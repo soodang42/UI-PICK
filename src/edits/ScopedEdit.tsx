@@ -8,11 +8,11 @@ import {properties,scopedTargets,relatedOwners,stamp,validEdits,applyEdits,copyE
 import type {Commit,Project} from '../types'
 import './edits.css'
 
-type Props={p:Project;surface:'app'|'web';owner:string;selected?:string;commit:Commit;copy?:(p:Project)=>void;close:()=>void}
+type Props={initialText?:string;p:Project;surface:'app'|'web';owner:string;selected?:string;commit:Commit;copy?:(p:Project)=>void;close:()=>void}
 type Status={available:boolean;token:string;model:string;remaining_krw:number}
-export function ScopedEdit({p,surface,owner,selected,commit,copy,close}:Props){
+export function ScopedEdit({p,surface,owner,selected,commit,copy,close,initialText}:Props){
  const current=useRef(p);current.current=p
- const [status,setStatus]=useState<Status>(),[message,note]=useState(''),[query,write]=useState(surface==='app'?'글자 크기를 18px로 바꿔 줘.':'글자색을 #123a7c로 바꿔 줘.')
+ const [status,setStatus]=useState<Status>(),[message,note]=useState(''),[query,write]=useState(initialText||(surface==='app'?'글자 크기를 18px로 바꿔 줘.':'글자색을 #123a7c로 바꿔 줘.'))
  const [allowed,setAllowed]=useState<Property[]>(surface==='app'?['size']:['color'])
  const [owners,setOwners]=useState([owner])
  const related=relatedOwners(p,surface,owner)

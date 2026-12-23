@@ -52,3 +52,16 @@ function basePalette(p:Project){
 }
 export const uxName={modal:'중앙 모달',sheet:'바텀시트',toast:'실행 취소 토스트',page:'확인 화면'}
 
+function luminance(input:string){
+ const hex=input.length===4?input.replace(/[^#]/g,v=>v+v):input
+ const c=hex.match(/[a-f\d]{2}/gi)?.map(s=>parseInt(s,16)/255).map(v=>v<.04?v/12.92:Math.pow((v+.055)/1.055,2.4))
+ return c?.length===3?c[0]*.2126+c[1]*.7152+c[2]*.0722:0
+}
+export function ratio(a:string,b:string){
+ const x=luminance(a),y=luminance(b)
+ return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)
+}
+export function contrast(bg:string){
+ return ratio('#ffffff',bg)>=4.5?'#ffffff':ratio('#111827',bg)>=4.5?'#111827':'#000000'
+}
+

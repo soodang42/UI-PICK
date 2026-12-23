@@ -45,7 +45,7 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
   const app=/앱|어플|\bapp\b/i.test(value)
   if(web||app)setSurface(web&&app?'both':web?'web':'app')
  }
- const hint='누가 쓰는지, 꼭 필요한 기능과 원하는 분위기를 자세히 적을수록 더 잘 맞는 디자인이 나와요.'
+ const hint='예) 책을 읽고 기억에 남는 문장을 모으는 따뜻한 느낌의 독서 앱을 만들고 싶어요.'
  const canSuggest=!idea.trim()||[photoIdea,diaryIdea,cafeIdea].some(t=>idea===adaptIdea(t,surface))
  const switchSurface=(target:Surface)=>{
   manual.current=true
@@ -80,8 +80,8 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
    <div className="home-sky"/><div className="home-dots"/>
    <div className="home-inner">
     <img className="home-cursor" alt="" src={art('other')}/>
-    <h1>무엇을 만들고 싶으세요?</h1>
-    <p>{offline?<>오프라인 버전 · 기기에서만 조합해요. {localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'AI는 HTTPS 팀 주소에서 사용할 수 있어요.'}</>:teamServer?'Enter로 시작 · Shift + Enter로 줄바꿈 · 설명과 제작 대상은 팀 서버를 거쳐 AI에 보내요.':'Enter로 시작 · Shift + Enter로 줄바꿈 · 작성한 설명과 제작 대상을 AI에 보내요.'}</p>
+    <h1>어떤 <span>화면</span>을 만들까요?</h1>
+    <p>{offline?'시안 3개를 비교하고 대화로 다듬어 보세요.':teamServer?'설명과 제작 대상은 팀 서버를 거쳐 AI에 보내요.':'작성한 설명과 제작 대상을 AI에 보내요.'}</p>
     <div {...intake.drop} className={'home-compose'+(error?' invalid':'')}>
      <ProjectTargets surface={surface} setSurface={switchSurface} targets={targets} setTargets={setTargets}/>
      <div className="ip-write"><textarea ref={input} value={idea} onChange={e=>update(e.target.value)} aria-label="서비스 아이디어" placeholder={files.length?'첨부한 기획서만으로도 시작할 수 있어요. 추가 요청이 있다면 적어 주세요.':hint} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229&&!e.repeat){e.preventDefault();submit()}}}/>
@@ -102,11 +102,11 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
           {[6,10,14].map(cx=><circle key={cx} cx={cx} cy="9.5" r="1.15" fill="var(--panel)"/>)}
         </svg>
         {offline?'기획 다듬기':'AI와 기획하기'}</button>
-      <button className="btn primary large" disabled={intake.busy} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={submit}>디자인 시작<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
+      <button className="btn primary large" disabled={intake.busy} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={submit}>{offline?'시안 만들기':'디자인 시작'}<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
      </div>
     </div>
     {!!(idea.trim()||files.length)&&<div className="co-links">
-     {offline?<button disabled={intake.busy} onClick={()=>start('local')}>기기에서 시안 비교</button>:
+     {offline?<button disabled={intake.busy} onClick={()=>start('quick')}>빠른 초안으로 시작</button>:
        <button disabled={intake.busy} onClick={()=>start('quick')}>AI 없이 빠른 초안</button>}
      <button disabled={intake.busy} onClick={()=>start(true)}>기본 스타일 4개 보기</button>
     </div>}
@@ -119,7 +119,7 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
   </section>
   <div className="home-content">
    <section className="home-examples">
-    <header><h2>바로 체험하기</h2><button onClick={blank}><Plus size={17}/>빈 화면에서 시작<ChevronRight size={16}/></button></header>
+    <header><h2>예제로 시작하기</h2><button onClick={blank}><Plus size={17}/>빈 화면에서 시작<ChevronRight size={16}/></button></header>
     <div className="home-cards">{samples.map((k,i)=>
      <button key={k} className={'home-sample art-'+k} onClick={()=>sample(k)}>
       <span className="home-kind">{['예약','쇼핑','커뮤니티'][i]}</span><strong>{content[k].title}</strong>

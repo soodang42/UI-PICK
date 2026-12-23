@@ -12,7 +12,6 @@ export {extraLabel,extras} from './catalog'
 
 type Booking={date:string;time:string}
 type Props={p:Project;el:El;compact?:boolean;onAction?:()=>void;booking?:Booking;onBooking?:(next:Booking)=>void}
-const icons={화살표:ArrowRight,별:Star,체크:Check,시계:Clock3,하트:Heart,더하기:Plus,달력:CalendarDays,알림:Bell}
 const names={pet:'PET SALON',book:'BOOK SHOP',study:'STUDY CLUB',cafe:'CAFÉ WALK',other:'COLLECTION'}
 const filters={pet:['소형견','목욕','전체 미용','스파'],book:['직거래','필기 없음','택배','상태 좋음'],study:['평일','주말','온라인','오프라인'],cafe:['조용한','테라스','주차','디저트'],other:['가까운 곳','오늘','인기','신규']}
 function luminance(color:string){
@@ -32,8 +31,7 @@ export function Extra({p,el,compact,onAction,booking,onBooking}:Props) {
   const l1=luminance(s.bg||theme.card),l2=luminance(theme.accent)
   const selectedAccent=(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)<3?contrast(s.bg||theme.card):theme.accent
   const text=el.label||extraLabel(p,id)
-  const Icon=s.icon&&icons[s.icon as keyof typeof icons]
-  const title=<span className="vx-title">{Icon&&<Icon size={16}/>}{text}</span>
+  const title=<span className="vx-title">{text}</span>
   const picture=p.kind==='cafe'?<Coffee className="vx-illustration" strokeWidth={1.3}/>:<img draggable={false} alt="" className="vx-illustration" src={art(p.kind)}/>
   const custom:CSSProperties={
     ...{

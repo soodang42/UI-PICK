@@ -1,11 +1,11 @@
-import {useEffect,useRef,useState,type DragEvent} from 'react'
+import {useEffect,useRef,useState,type DragEvent,type ClipboardEvent} from 'react'
 import {FileText,Paperclip,X,LoaderCircle,FileUp} from 'lucide-react'
 import {Dialog} from '../Home'
 import {readBrief,readableTypes,fileTypes} from './read'
 import type {BriefFile} from './model'
 import './intake.css'
 
-export function useAttachments(files:BriefFile[],change:(next:BriefFile[])=>void) {
+export function useAttachments(files:BriefFile[],change:(next:BriefFile[])=>void,onImage?:(file:File)=>void) {
  const input=useRef<HTMLInputElement>(null)
  const [busy,read]=useState(false),[drag,highlight]=useState(false),[errors,report]=useState<string[]>([])
  const [view,preview]=useState<BriefFile>()
@@ -14,9 +14,13 @@ export function useAttachments(files:BriefFile[],change:(next:BriefFile[])=>void
  async function load(incoming:FileList|null){
   if(!incoming?.length||reading.current)return
   const batch=Array.from(incoming)
+  const images=onImage?batch.filter(f=>f.type.startsWith('image/')||/\.(?:png|jpe?g|webp)$/i.test(f.name)):[]
   reading.current=true;read(true);report([])
   const next=[...files],issues:string[]=[]
+  if(images.length>1)issues.push('이미지는 한 번에 한 장씩 첨부해 주세요.')
+  if(images.length===1)onImage?.(images[0])
   for(const f of batch){
+   if(images.includes(f))continue
    try{
     const text=await readBrief(f)
     if(!active.current)return
@@ -34,13 +38,18 @@ export function useAttachments(files:BriefFile[],change:(next:BriefFile[])=>void
  }
  const drop={
   'data-file-drag':drag||undefined,
+  onPaste:onImage?(e:ClipboardEvent)=>{
+   const files=e.clipboardData.files
+   if(!Array.from(files).some(f=>f.type.startsWith('image/')))return
+   e.preventDefault();e.stopPropagation();void load(files)
+  }:undefined,
   onDragEnter:(e:DragEvent)=>{if(stop(e)){depth.current++;highlight(true)}},
   onDragOver:(e:DragEvent)=>{if(stop(e))e.dataTransfer.dropEffect='copy'},
   onDragLeave:(e:DragEvent)=>{if(stop(e)&&--depth.current<=0){depth.current=0;highlight(false)}},
   onDrop:(e:DragEvent)=>{if(stop(e)){depth.current=0;highlight(false);load(e.dataTransfer.files)}}
  }
- const button=<><input hidden type="file" multiple accept={fileTypes} aria-label="기획 파일 선택" ref={input} disabled={busy} onChange={e=>{load(e.currentTarget.files);e.currentTarget.value=''}}/>
-  <button type="button" className="ip-attach" title={readableTypes+' 파일을 여러 개 선택하거나 끌어 놓으세요.'} onClick={()=>input.current?.click()} disabled={busy}>
+ const button=<><input hidden type="file" multiple accept={onImage?fileTypes+',image/png,image/jpeg,image/webp':fileTypes} aria-label={onImage?'이미지 또는 문서 선택':'기획 파일 선택'} ref={input} disabled={busy} onChange={e=>{load(e.currentTarget.files);e.currentTarget.value=''}}/>
+  <button type="button" className="ip-attach" aria-label={onImage?'이미지 또는 문서 첨부':undefined} title={onImage?'이미지를 잘라 비슷한 요소를 찾거나 문서를 첨부해요.':readableTypes+' 파일을 여러 개 선택하거나 끌어 놓으세요.'} onClick={()=>input.current?.click()} disabled={busy}>
    {busy?<LoaderCircle size={16}/>:<Paperclip size={16}/>}{busy?'읽는 중':'파일 첨부'}
   </button></>
  const list=<>
