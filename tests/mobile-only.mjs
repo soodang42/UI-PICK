@@ -54,14 +54,14 @@ try{
    if(mobile){
     await input.fill(allowed[target==='iOS'?0:1])
     await button('시안 만들기').click()
-    await button('편집하기').first().waitFor()
+    await button('이걸로 시작').first().waitFor()
     assert.equal(await webControls.count(),0)
-    await button('편집하기').first().click()
+    await button('이걸로 시작').first().click()
    }else{
     await input.fill('')
     await button('운동 기록').click()
     await input.press('Enter')
-    await button('편집하기').first().click()
+    await button('이걸로 시작').first().click()
    }
    await page.locator('.editor').waitFor()
    assert.equal(await webControls.count(),0)

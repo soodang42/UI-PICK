@@ -55,7 +55,7 @@ try{
  await page.goto(pathToFileURL(app).href)
  await page.getByLabel('서비스 아이디어',{exact:true}).fill(brief)
  await button(page,'시안 만들기').click()
- await button(page,'편집하기').first().click()
+ await button(page,'이걸로 시작').first().click()
  await page.locator('.editor').waitFor()
  await page.evaluate(()=>document.fonts.ready)
  assert.equal(await page.locator('.dr-log .dr-ask').first().textContent(),brief)

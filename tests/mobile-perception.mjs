@@ -147,8 +147,7 @@ try{
   pairs.sort((a,b)=>b.edges-a.edges)
   cases.push({id,homes,pairs})
   if(cases.length%15===0)console.log('Measured',cases.length)
-  // The deck opens in place of the home; go back to the request field.
-  await page.getByRole('button',{name:'입력 화면으로'}).evaluate(e=>e.click())
+  await page.keyboard.press('Escape')
   await grid.waitFor({state:'detached'})
  }
 }finally{await browser.close()}

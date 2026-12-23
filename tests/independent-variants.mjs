@@ -74,8 +74,8 @@ try{
    await page.waitForTimeout(120)
    assert.deepEqual(calls,[[0,0,3],[0,1,3]])
    // Closing the AI request returns to the device drafts, without AI results.
-   assert.equal(await page.locator('dialog .co-gallery').count(),0)
-   await page.locator('.dr-room .cg-option').first().waitFor()
+   await page.getByText('기기에서 조합한 시안',{exact:true}).waitFor()
+   assert.match(await page.locator('.co-gallery').innerText(),/기기에서 추천/)
   }else{
    if(test==='retry'){
     await page.getByText(/첫 화면 구성이/).waitFor()

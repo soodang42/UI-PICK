@@ -216,7 +216,8 @@ function App(){
   const base=withTargets({...makeProject(fields.idea),...fields},targets)
   return newDesign(summarize(generateFlow(base,suited(base))))
  }
- // Design start: compose on this device first (three homes, up to nine).
+ // Design start: compose on this device first (three homes, up to nine), shown
+ // in the comparison popup.
  // When a server is available and the device result misses the brief, hand
  // the brief to AI the way the start button always did: the screen plan is
  // drafted first and the full build still waits for the person's go-ahead.
@@ -229,7 +230,8 @@ function App(){
     notify(coverage.unrecognized?'요청한 기능을 기기에서 알아보기 어려워 AI 설계로 준비했어요.':'기기 시안이 요청을 다 반영하지 못해 AI 설계로 준비했어요.')
     return
    }
-   setDraft(base);go('review');return
+   // Show the device drafts in the comparison popup over the home; picking one opens the editor.
+   setDraft(base);setModal('local');return
   }
   const base=prepare()
   if(prefersComposition(base.idea)){setDraft(base);setModal('local');return}
@@ -446,7 +448,7 @@ function App(){
    {modal==='versions'&&<Versions current={isHome?undefined:p} close={()=>setModal('')} open={x=>{setModal('');open({...x,id:uid(),updated:Date.now()})}} apply={x=>{commit(x,'버전 부분 복원');setModal('');go('editor')}}/>}
   </div>
   {toast&&<div role="status" className="u-toast">{toast.endsWith('잠금 해제 완료')?<Unlock size={18}/>:toast.startsWith('잠긴 요소')||toast.endsWith('잠금 완료')?<Lock size={18}/>:<CheckCircle2 size={18}/>}{toast}</div>}
-  {modal==='compose'&&draft&&<Composer auto={autoPlan} p={draft} planBrief={planBrief} initial={shared?.project===draft?shared.composition:undefined} close={()=>{setModal('');setRouted(false);if(routed)go('review');else setDraft(undefined)}} apply={next=>{
+  {modal==='compose'&&draft&&<Composer auto={autoPlan} p={draft} planBrief={planBrief} initial={shared?.project===draft?shared.composition:undefined} close={()=>{setRouted(false);if(routed)setModal('local');else{setModal('');setDraft(undefined)}}} apply={next=>{
     setRouted(false);setDraft(undefined);open(next);resetBrief()
   }}/>}
   {modal==='alternatives'&&p.composed&&<Choices p={p} draft={p.composed} close={()=>setModal('')} apply={next=>{

@@ -85,8 +85,7 @@ async function bench(){
    if(rows.length%90===0)console.log({n:rows.length,bad:rows.filter(r=>!r.visible).length,seconds:(Date.now()-start)/1000})
    writeFileSync(new URL('report.json',out),JSON.stringify({sha,rows,errors},null,1))
    await applied.evaluate(e=>e.remove())
-   // The deck opens in place of the home; go back to the request field.
-   await page.getByRole('button',{name:'입력 화면으로'}).click()
+   await page.keyboard.press('Escape')
    await grid.waitFor({state:'detached',timeout:900})
   }catch(e){
    errors.push([key,e.message.slice(0,150)])
