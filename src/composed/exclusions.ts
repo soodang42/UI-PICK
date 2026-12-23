@@ -6,11 +6,19 @@ import type {Kind} from './schema'
 // 없어"); one that comes after it is still requested ("카메라 없이 사진을
 // 첨부하고"). The engine uses the exclusions as a final filter and the
 // coverage check uses both lists to judge the device drafts.
+// Verbs whose negation states a purpose rather than an exclusion: "잊지 않게"
+// (so I don't forget), "놓치지 않도록", "하루도 안 빠지고".
+const purpose='잊|놓치|까먹|빠뜨리|빼먹|빠지|늦|헷갈리|거르|지나치|미루|밀리|끊기'
 const negation=new RegExp([
+ // Words that exclude on their own.
  '빼(?!어나|앗)', '뺄', '제외', '(?<!빠짐|끊임|틀림|어김|변함|문제)없이', '없어도', '필요\\s*(?:는|가|도)?\\s*없', '생략', '없애',
- '말고', '말아', '금지', '싫', '원하지', '(?:은|는|도)\\s*없(?!이)',
- '안\\s*(?:되|돼|넣|해|하|쓰|쓸|써|켜|켤|키|보|붙|만들|둘|둬|띄|올리|올려|올릴)',
- '(?:넣|두|만들|켜|키|쓰|붙이|달|보여\\s*주|띄우|하|올리)(?:지|진|지는)\\s*(?:않|말|마)'
+ '말고', '말아', '금지', '싫', '(?:은|는|도)\\s*없(?!이)',
+ // Any verb + 지 않/말/마: "틀지 않을", "보여 주진 말고", "만들지 마".
+ '(?<=[가-힣])(?<!'+purpose+')(?:지|진|지는|지도)\\s*(?:않|말|마(?=$|[\\s.,!?~]|세요|요|라))',
+ // 안 + any verb as a separate word: "안 봐도", "안 틀어", "안 올려".
+ '(?<![가-힣])안\\s+(?!'+purpose+')[가-힣]',
+ // Common attached forms: "안돼", "안넣어", "안봐도".
+ '(?<![가-힣])안(?:되|돼|넣|해|하|쓰|써|켜|키|보|봐|붙|만들|둬|띄|올리|올려|틀)'
 ].join('|'))
 // Clause boundaries: sentence punctuation and the connective endings that
 // close a request ("~하고", "~하며", "~인데", "~지만", "~니까", "~서").
@@ -33,8 +41,10 @@ export function readClauses(input:string,cues:Partial<Record<Kind,RegExp>>):Read
   // A clause cut at a reason ending ("채팅은 따로 하니까 빼고요") may leave
   // its verb in the next one. When that next clause opens with a negation and
   // this one has none, the negation covers this clause too.
-  const next=clauses[i+1]?.trimStart()
-  if(stop<0&&next&&next.search(negation)===0)stop=clause.length
+  // A short verb stem may come first ("넣지 마세요") as long as it names no feature.
+  const next=clauses[i+1]?.trimStart()??''
+  const lead=next.search(negation)
+  if(stop<0&&lead>=0&&lead<=6&&!Object.values(cues).some(cue=>cue!.test(next.slice(0,lead))))stop=clause.length
   for(const [kind,cue] of Object.entries(cues) as [Kind,RegExp][]){
    for(const m of clause.matchAll(new RegExp(cue.source,'gi'))){
     const at=m.index!,end=at+m[0].length

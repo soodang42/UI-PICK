@@ -1,9 +1,9 @@
-// node --import tsx tests/mobile-heldout.mjs [dec23|dec23b]
-// Scores the device engine on held-out requests written after the Dec 23
-// exclusion fixes. dec23 (A01-A30) was measured once and then fixed, so it is
-// development data now; dec23b (B01-B30, the default) is the current
-// measurement set. Write a new set before the next measurement.
-const set=process.argv[2]==='dec23'?'mobile-fresh-dec23':'mobile-fresh-dec23b'
+// node --import tsx tests/mobile-heldout.mjs [dec23|dec23b|dec23c]
+// Scores the device engine on held-out requests written during the Dec 23
+// exclusion work. dec23 (A) and dec23b (B) were measured once and then used to
+// fix the engine, so they are development data now; dec23c (C, the default) is
+// the current measurement set. Write a new set before the next measurement.
+const set='mobile-fresh-'+(['dec23','dec23b','dec23c'].includes(process.argv[2])?process.argv[2]:'dec23c')
 const {prompts}=await import('./fixtures/'+set+'.mjs')
 import {localComposition} from '../src/composed/local.ts'
 

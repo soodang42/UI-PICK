@@ -42,3 +42,24 @@ test('words that only look like a feature do not count',()=>{
  // "빠짐없이" is not an exclusion.
  assert.deepEqual(readBrief('빠짐없이 기록하고 싶어').excluded,[])
 })
+
+test('any verb negated with 지 않/말/마 or 안 excludes the feature before it',()=>{
+ for(const [brief,kind] of [
+  ['음악은 틀지 않을 거야. 줄넘기 횟수를 세고 싶어','audio'],
+  ['통계는 안 봐도 돼요. 신간 목록을 보고 싶어요','stats'],
+  ['지도는 띄우지 말고 목록만 보여 줘','map'],
+  ['사진은 안 올려도 돼. 물 준 날짜를 달력에 남길래','photo'],
+ ] as const)assert.ok(readBrief(brief).excluded.includes(kind),brief)
+})
+
+test('a negated purpose verb does not exclude anything',()=>{
+ for(const [brief,kind] of [
+  ['약 먹을 시간을 잊지 않게 타이머로 알려 주는 앱','timer'],
+  ['하루도 안 빠지고 운동한 날을 달력에 표시하고 싶어','calendar'],
+  ['마감 일정을 놓치지 않도록 달력으로 보고 싶어','calendar'],
+ ] as const){
+  const reading=readBrief(brief)
+  assert.equal(reading.excluded.length,0,brief)
+  assert.ok(reading.requested.includes(kind),brief)
+ }
+})
