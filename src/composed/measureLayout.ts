@@ -17,7 +17,16 @@ function hasImage(b:Block,brief:string){
  return b.kind==='camera'||b.kind==='people'
 }
 
-export function estimateBlock(b:Block,ctx:Context,first=false,width=306){
+// The height model was fitted on rows with a name only. Estimate the names,
+// then add the measured height of the detail line under each one.
+const detailLine:Partial<Record<Kind,[lead:number,support:number]>>={list:[15,18],search:[22,20],cards:[15,18],vote:[15,18]}
+export function estimateBlock(b:Block,ctx:Context,first=false,width=306):number{
+ const line=detailLine[b.kind]
+ const detailed=line?b.items.filter(item=>item.split('|')[1]).length:0
+ if(line&&b.items.some(item=>item.includes('|')))
+  return estimateBlock({...b,items:b.items.map(item=>item.split('|')[0])},ctx,first,width)+detailed*line[first?0:1]
+   // A state badge narrows the name, so a long one wraps to a second line.
+   +b.items.filter(item=>{const [name,,state]=item.split('|');return state&&name.length>(first?8:10)}).length*20
  // Month grids include up to six week rows and their own header.
  if(b.kind==='calendar'&&b.month)return 421
  let node=trees[b.kind]

@@ -100,3 +100,13 @@
  &>button[aria-pressed=true]{outline:2px solid var(--co-ink);outline-offset:1px}
  &>button:not(:first-child)[aria-pressed=true]{background:var(--p-soft);color:var(--co-ink)}
 }
+/* A row's current state ("비어 있음", "사용 중"): text first, never colour alone. */
+.co-block .co-options button>.co-state{
+ flex:none;font-size:12px;font-weight:650;font-style:normal;letter-spacing:-.01em;white-space:nowrap;
+ padding:4px 9px;border-radius:99px;color:var(--co-ink);
+ background:color-mix(in srgb,var(--co-accent) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--co-accent) 55%,transparent);
+}
+.co-block .co-options button>.co-state[data-quiet]{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent)}
+.co-block .co-options[data-collection=feature] button:first-child>.co-state{
+ color:inherit;background:color-mix(in srgb,currentColor 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 50%,transparent)
+}

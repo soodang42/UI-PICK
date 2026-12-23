@@ -59,6 +59,8 @@ function columns(items:string[],trend=false){
   </div>)}
  </div>
 }
+// States that need no attention stay neutral; the others take the accent.
+const quietState=/^(?:사용 중|납부|출석|복용함|반납 완료|충분|보통|낮음|대기|.*완료)$/
 type Props={p:Project;el:El;live:boolean;mark?:ReactNode;move?:()=>void;navigate?:(name:string)=>void;accent?:string}
 export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}:Props){
  const {kind,items,look,frame,panel,span,plane,month}=generated(el)!
@@ -189,7 +191,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
      data-collection={emphasis} data-gallery={kind==='cards'&&allPictures||undefined} data-compact-stats={kind==='stats'&&items.length===3&&items.every(row=>row.split('|').every(s=>s.length<=5))||undefined}>
     {items.map((s,i)=>{
       if(kind==='search'&&!s.toLowerCase().includes(value.toLowerCase()))return null
-      const [title,detail]=s.split('|'),active=linkedTimer?minutes===parseInt(s,10):picked.includes(i)
+      const [title,detail,state]=s.split('|'),active=linkedTimer?minutes===parseInt(s,10):picked.includes(i)
       if(kind==='chart'||kind==='progress'){
        const reading=s.match(/(-?\d+(?:\.\d+)?)\s*%/)?.[1]??detail?.match(/^-?\d+(?:\.\d+)?$/)?.[0]
        const n=Math.max(0,Math.min(100,Number(reading)))
@@ -207,6 +209,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
        {kind==='vote'&&<i className="co-radio" aria-hidden/>}
        {swatchRow&&<i className="co-swatch" style={{background:swatches[title]}} aria-hidden/>}
        <span>{title}{detail&&<small>{detail}</small>}</span>
+       {state&&<em className="co-state" data-quiet={quietState.test(state)||undefined}>{state}</em>}
        {kind==='choice'?<Check size={14} className="co-choice-check" aria-hidden/>:
         active&&kind!=='checklist'&&kind!=='vote'?<Check size={16}/>:feature&&i===0?<ArrowUpRight size={20} aria-hidden/>:kind==='list'?<ChevronRight size={16}/>:null}</button>
     })}
