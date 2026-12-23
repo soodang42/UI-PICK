@@ -68,7 +68,7 @@ const cues:Partial<Record<Kind,RegExp>>={
  field:/기록|일지|남기|글쓰기|일기|메모|노트|등록|입력|작성|적어|저널|등록|체험기|관찰일지|적고|적는|남겨|journal|write|notes?|log\b/i,
  chart:/추이|그래프|차트|분석|변화|추세|추적|히스토리|statistics|trends?|chart/i,
  stats:/통계|순위|랭킹|리더보드|요약|누적|합계|현황|정산|총액|순공|ranking|leaderboard/i,
- counter:/수량|세기(?!로|와|를|가|에|의|별)|개수|몇\s*개|카운터|재고|횟수|카운트(?!다운)|counter/i,
+ counter:/수량|세기(?!로|와|를|가|에|의|별)|(?:수|개수|횟수|잔|번)(?:를|을)?\s*(?:세[고며는어]|셀)|개수|몇\s*개|카운터|재고|횟수|카운트(?!다운)|counter/i,
  calendar:/캘린더|달력|플래너|일정(?!한|하(?:게|다|며|면|지)|해(?:요|서))|예약|날짜|시간표|스케줄|\b(?:calendar|dates?|schedule|booking)\b/i,
  map:/지도(?!록)|근처|주변|위치|핀\s*찍|위도|경도|경로|길찾기|동선|좌표|\b(?:map|nearby|gps|route)\b/i,
  search:/검색|탐색|조회|(?<!즐겨)찾(?:아|고|는|기|을)|찾아보|필터|search|find|filter/i,

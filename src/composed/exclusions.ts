@@ -9,8 +9,8 @@ import type {Kind} from './schema'
 const negation=new RegExp([
  '빼(?!어나|앗)', '뺄', '제외', '(?<!빠짐|끊임|틀림|어김|변함|문제)없이', '없어도', '필요\\s*(?:는|가|도)?\\s*없', '생략', '없애',
  '말고', '말아', '금지', '싫', '원하지', '(?:은|는|도)\\s*없(?!이)',
- '안\\s*(?:되|돼|넣|해|하|쓰|쓸|써|켜|켤|키|보|붙|만들|둘|둬|띄)',
- '(?:넣|두|만들|켜|키|쓰|붙이|달|보여\\s*주|띄우|하)(?:지|진|지는)\\s*(?:않|말|마)'
+ '안\\s*(?:되|돼|넣|해|하|쓰|쓸|써|켜|켤|키|보|붙|만들|둘|둬|띄|올리|올려|올릴)',
+ '(?:넣|두|만들|켜|키|쓰|붙이|달|보여\\s*주|띄우|하|올리)(?:지|진|지는)\\s*(?:않|말|마)'
 ].join('|'))
 // Clause boundaries: sentence punctuation and the connective endings that
 // close a request ("~하고", "~하며", "~인데", "~지만", "~니까", "~서").
@@ -27,8 +27,14 @@ export type Reading={requested:Kind[];excluded:Kind[]}
 export function readClauses(input:string,cues:Partial<Record<Kind,RegExp>>):Reading{
  const text=input.normalize('NFKC')
  const requested=new Set<Kind>(),excluded=new Set<Kind>()
- for(const clause of text.split(boundary)){
-  const stop=clause.search(negation)
+ const clauses=text.split(boundary)
+ for(const [i,clause] of clauses.entries()){
+  let stop=clause.search(negation)
+  // A clause cut at a reason ending ("채팅은 따로 하니까 빼고요") may leave
+  // its verb in the next one. When that next clause opens with a negation and
+  // this one has none, the negation covers this clause too.
+  const next=clauses[i+1]?.trimStart()
+  if(stop<0&&next&&next.search(negation)===0)stop=clause.length
   for(const [kind,cue] of Object.entries(cues) as [Kind,RegExp][]){
    for(const m of clause.matchAll(new RegExp(cue.source,'gi'))){
     const at=m.index!,end=at+m[0].length
