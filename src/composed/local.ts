@@ -3,14 +3,15 @@ import {harmonize,type Palette,type Style} from '../../training/mobile_palette'
 import {crowding} from './homeContrast'
 import {arrangeAction,supportingBlock,leadWithContent,fold} from './measureLayout'
 import {topicCopy} from './topicCopy'
-import {nouns} from './briefNouns'
+import {nouns,subjectOf} from './briefNouns'
 import {localTools,rankCompanions} from './actionFit'
 import {directions,ornaments,type Direction} from './directions'
 import {briefName} from '../intake/model'
 import {predictActions} from '../learned/actions'
 import {lookupCatalog} from '../learned/catalog'
 import type {Surface} from '../types'
-import {readClauses} from './exclusions'
+import {readClauses,wanted} from './exclusions'
+import {neutral,neutralPlaces,sampleFor} from './samples'
 import type {Block,Design,Kind,Page,Variant,Look,Dock} from './schema'
 
 // Offline composition uses the brief, explicit exclusions and the on-device
@@ -90,10 +91,10 @@ const learned:Record<string,Kind>={
 
 // Descriptive nouns, examples and relevant affordances, not stored screens.
 // A request can combine any of these actions across topics.
-type Topic={name:string;subject:string;examples:string[];support:Kind[];accent:string;open?:boolean}
+type Topic={name:string;subject:string;examples:string[];support:Kind[];accent:string;open?:boolean;places?:string[];plain?:boolean}
 function vocabulary(text:string,focus:boolean,video:boolean,shared:boolean,reference?:string):Topic{
  if(focus)return {name:video?'옆자리':shared?'같은시간':'한칸집중',subject:'공부',examples:['경제학 3장 복습','영어 단어 30개','기출문제 한 세트'],support:['timer','checklist','chart'],accent:'#5365d9'}
- if(/배달|배민|요기요|음식\s*주문|delivery/i.test(text))return {name:'한끼도착',subject:'배달',examples:['들기름 막국수','바삭한 치킨 덮밥','두부 샐러드'],support:['search','cards','choice','map','list'],accent:'#008576'}
+ if(!/(?:신문|우유|도시락|물품)\s*배달/.test(text)&&/배달|배민|요기요|음식\s*주문|delivery/i.test(text))return {name:'한끼도착',subject:'배달',examples:['들기름 막국수','바삭한 치킨 덮밥','두부 샐러드'],support:['search','cards','choice','map','list'],accent:'#008576'}
  if(/미션|퀘스트|레벨업|게이미피|게임처럼|quest/i.test(text))return {name:'레벨로그',subject:'미션',examples:['아침 산책 +20 XP','책 한 장 읽기 +10 XP','한 줄 회고 +15 XP'],support:['checklist','progress','field','stats'],accent:'#7945d2'}
  if(/바다\s*유리|씨글라스|시글라스|해변.*조각|sea\s*glass/i.test(text))return {name:'물빛',subject:'바다 유리',examples:['파도에 닳은 비취','코발트 블루','햇살을 담은 호박색'],support:['photo','list','field','choice'],accent:'#11675b'}
  if(/공방|공예|도예|도자기/.test(text)&&/예약|체험|수업|클래스/.test(text))return {name:'손끝',subject:'공방',examples:['연남 도예실','다정한 도자기 공방','서촌 유약 연구소'],support:['cards','search','calendar','list'],accent:'#a13f2b'}
@@ -107,8 +108,11 @@ function vocabulary(text:string,focus:boolean,video:boolean,shared:boolean,refer
  if(/면접|인터뷰|interview/i.test(text))return {name:'첫마디',subject:'면접',examples:['1분 자기소개','지원한 이유','기억에 남는 협업'],support:['cards','timer','field'],accent:'#264c84'}
  if(/회의|화상\s*미팅|면접|상담|회의실|meeting/i.test(text))return {name:'모인',subject:'회의',examples:['안건 정리','진행 상황 공유','다음 일정 결정'],support:['people','field','checklist','calendar'],accent:'#285cd6'}
  const names=nouns(text,reference).filter(noun=>!Object.values(cues).some(re=>re.test(noun)))
- const subject=names[0]||(video?'라이브':/일기/.test(text)?'일기':'오늘')
- const copy=topicCopy(text,subject)
+ const sample=sampleFor(text)
+ const subject=sample?.subject||subjectOf(names)||(video?'라이브':/일기/.test(text)?'일기':'오늘')
+ const found=topicCopy(text,subjectOf(names)||subject)
+ // A group chat is a tool, so it only names the idea when nothing else does.
+ const copy=found?.subject==='대화방'&&sample?undefined:found
  if(copy?.subject==='생육'){
   const crop=/벌통|양봉|과수원|과실나무|농작물|농장|시비|파종/.exec(text)?.[0]
   if(crop)copy.subject=crop
@@ -116,12 +120,9 @@ function vocabulary(text:string,focus:boolean,video:boolean,shared:boolean,refer
  if(copy?.subject==='전시')copy.subject=/미술관|박물관|전시실|전시장|전시회/.exec(text)?.[0]||copy.subject
  if(copy?.subject==='글감')copy.subject=/구절|필사|시집|낱말|문장/.exec(text)?.[0]||copy.subject
  if(copy)return copy
- const collection=subject==='오늘'?'오늘의 기록':subject+' 기록'
- const entries=unique(names.slice(1,5).filter(n=>n!==subject&&!/(?:기에|중인|하고|하는|했을|해줘|으로|번째)$/.test(n)).map(n=>n))
- const initial=entries.length>=2?entries.slice(0,3):[entries[0]||collection,'최근 항목','즐겨찾기']
  const measure=readings(subject,text)
  return {name:subject==='라이브'?'온에어':subject==='오늘'?'오늘의 조각':subject+(!/(?:기록|일지|일기|메모|노트|수첩)$/.test(subject)&&mention(text,/노트|메모|일지|기록/).yes?' 노트':''),subject,
-  examples:initial,support:measure?['field','chart','stats','list']:['field','list'],open:true,accent:'#4262ae'}
+  examples:sample?.examples||neutral('list',subject),places:sample?.places,plain:!sample,support:measure?['field','chart','stats','list']:['field','list'],open:true,accent:'#4262ae'}
 }
 
 function pickTones({surface,muted,line,onAccent}:Palette){
@@ -164,7 +165,7 @@ function parse(input:string){
  const solo=alone.test(text)
  const shared=!solo&&(mention(text,peer).yes||conference.test(text)||/캠\s*스터디|온라인\s*독서실/.test(text))
  const known=lookupCatalog(text)
- const topic=vocabulary(text,focus,video,shared,known?.name)
+ const topic=vocabulary(wanted(text),focus,video,shared,known?.name)
  const hits=(Object.keys(cues) as Kind[]).map(kind=>({kind,...mention(text,cues[kind]!)}))
  const blocked=new Set(hits.filter(hit=>hit.blocked).map(hit=>hit.kind))
  if(solo){blocked.add('people');blocked.add('invite')}
@@ -221,9 +222,9 @@ function content({topic,focus,shared,guests,text,minutes,video}:Intent){
  const measured=!focus&&!quest?readings(s,text):undefined
  const log=topic.name==='여린 문장'
  const places=/실내|전시실|전시장|전시관|미술관|학교|박물관|강의실|도서관|공연장|매장|건물|회의실/.test(text)
- const locations=delivery?['가게 · 연남동','도착지 · 연희동']:s==='바다 유리'?['협재 해변','금능 해변','곽지 해변']:
+ const locations=topic.places||(delivery?['가게 · 연남동','도착지 · 연희동']:s==='바다 유리'?['협재 해변','금능 해변','곽지 해변']:
   places?['1층 안내 데스크','중앙 홀','2층 휴게실']:/등산|산책|운동|자전거|코스|달리기/.test(text)?
-  ['시작 지점','강변 쉼터','코스 입구']:[s+' 지점 1',s+' 지점 2',s+' 지점 3']
+  ['시작 지점','강변 쉼터','코스 입구']:neutralPlaces)
  const labels:Record<Kind,[string,string[]?]>={
   camera:[focus?shared?'함께 공부하는 방':'내 책상':shared?s+' 라이브':'내 카메라',guests],
   timer:[meeting+' 타이머',unique([minutes,'25','50','5']).slice(0,3)],
@@ -253,7 +254,9 @@ function content({topic,focus,shared,guests,text,minutes,video}:Intent){
   button:['완료'],scene:[s],layout:[s],illustration:['그림',['#4087ED|none|0|M 40 100 Q 90 0 160 100 Z']]
  }
  return (kind:Kind,span:Block['span']='full'):Block=>{
-  const [label,items=[]]=labels[kind]
+  const [label,written=[]]=labels[kind]
+  // Without written samples, use phrases that suit the control itself.
+  const items=topic.plain&&(kind==='checklist'||kind==='vote'||kind==='audio')?neutral(kind,s):written
   return {kind,label,items,span}
  }
 }

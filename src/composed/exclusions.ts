@@ -22,7 +22,7 @@ const negation=new RegExp([
 ].join('|'))
 // Clause boundaries: sentence punctuation and the connective endings that
 // close a request ("~하고", "~하며", "~인데", "~지만", "~니까", "~서").
-const boundary=/(?<=[.!?\n,;])|(?<=(?:고|며|면서|는데|은데|지만|니까|으니|서|되)\s)/
+const boundary=/(?<=[.!?\n,;])|(?<=(?:고|며|면서|는데|은데|지만|니까|으니|(?<![독문순도])서|되)\s)/
 
 // Homographs: "시간을 재고" measures time, not stock, and "위치를 기록하지
 // 않기" declines a location, not the journal.
@@ -56,4 +56,16 @@ export function readClauses(input:string,cues:Partial<Record<Kind,RegExp>>):Read
  }
  // An explicit exclusion wins over a passing mention of the same feature.
  return {requested:[...requested].filter(k=>!excluded.has(k)),excluded:[...excluded]}
+}
+
+// The brief without the parts it rules out, for reading its subject and
+// examples: "줄넘기 횟수를 세고 싶어. 음악은 틀지 않을 거야" is not about music.
+export function wanted(input:string){
+ // "동굴이 아니라 배관": the first noun is a correction, not the idea.
+ const text=input.normalize('NFKC').replace(/[가-힣A-Za-z]+(?:이|가)\s*아니라\s*/g,'')
+ const kept=text.split(boundary).map(clause=>{
+  const hit=negation.exec(clause)
+  return hit?clause.slice(hit.index+hit[0].length).replace(/^[가-힣]*/,' '):clause
+ }).join('').trim()
+ return /[가-힣A-Za-z]{2}/.test(kept)?kept:text
 }
