@@ -10,6 +10,7 @@ import {briefName} from '../intake/model'
 import {predictActions} from '../learned/actions'
 import {lookupCatalog} from '../learned/catalog'
 import type {Surface} from '../types'
+import {readClauses} from './exclusions'
 import type {Block,Design,Kind,Page,Variant,Look,Dock} from './schema'
 
 // Offline composition uses the brief, explicit exclusions and the on-device
@@ -59,7 +60,7 @@ export function prefersComposition(input:string){
 }
 
 const cues:Partial<Record<Kind,RegExp>>={
- timer:/시간을?\s*재[고는기]|타이머|스톱워치|카운트다운|뽀모도로|포모도로|시간(?:을)?\s*(?:측정|재기|재고|잴)|분\s*(?:단위|집중|동안|씩)|timer|pomodoro|countdown/i,
+ timer:/시간을?\s*재[고는기면며]|타이머|스톱워치|카운트다운|뽀모도로|포모도로|시간(?:을)?\s*(?:측정|재기|재고|잴)|분\s*(?:단위|집중|동안|씩)|timer|pomodoro|countdown/i,
  invite:/초대|공유|링크\s*보내|invite|share/i,
  people:/참여자|참가자|참여\s*현황|출석|멤버|참석자|접속\s*상태|participants/i,
  chat:/채팅|대화|메시지|문의|댓글|메신저|쪽지|토론|chat|message/i,
@@ -76,7 +77,7 @@ const cues:Partial<Record<Kind,RegExp>>={
  audio:/음악|소리|음원|재생(?!\s*(?:종이|지(?:를|로|의|\s)|섬유|용지|에너지|플라스틱|원료))|오디오(?!\s*(?:장비|기기|부품|케이블|단자|수리|렌탈|대여|구매|판매))|백색\s*소음|듣(?:기|고|는)|music|audio|sounds?/i,
  photo:/사진|이미지|찍어|촬영|첨부|스캔|업로드|photo|upload/i,
  vote:/투표|설문|다수결|의견\s*모으|vote|poll/i,
- choice:/선택|분류|필터|설정|옵션|평가|별점|review|select|choose/i,
+ choice:/선택|분류|필터|설정|옵션|평가|별점|고르|골라|고를|고른|review|select|choose/i,
  progress:/진척률?|진행률?|달성률?|경험치|레벨|성장|진도|progress|level/i
 }
 // Feature words shared with the coverage check, which reads exclusions separately.
@@ -167,7 +168,14 @@ function parse(input:string){
  const hits=(Object.keys(cues) as Kind[]).map(kind=>({kind,...mention(text,cues[kind]!)}))
  const blocked=new Set(hits.filter(hit=>hit.blocked).map(hit=>hit.kind))
  if(solo){blocked.add('people');blocked.add('invite')}
- if(/시간(?:을)?\s*재고/.test(text)&&!/개수|수량|몇\s*개|재고\s*관리/.test(text))blocked.add('counter')
+ // "시간을 재고" measures time; it only names a counter when another counter
+ // word ("카운터", "횟수", "세고") is there too.
+ if(/시간(?:을)?\s*재고/.test(text)&&!/개수|수량|몇\s*개|재고\s*관리/.test(text)&&
+    !cues.counter!.test(text.replace(/재고/g,'')))blocked.add('counter')
+ // Read exclusions clause by clause as well. A negation the object check
+ // above misses ("초대하는 기능은 뺄래", "통계까지 낼 필요는 없어") still
+ // removes the feature, including any that learned hints or fillers add later.
+ for(const kind of readClauses(text,featureCues).excluded)if(kind!=='camera')blocked.add(kind)
  const direct=hits.filter(hit=>hit.yes).sort((a,b)=>a.at-b.at).map(hit=>hit.kind)
  const essentials:Kind[]=[]
  if(video)essentials.push('camera')

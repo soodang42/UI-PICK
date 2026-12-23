@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {localCoverage,readBrief} from '../src/composed/coverage'
+import {localComposition} from '../src/composed/local'
 
 test('the device result is kept when it covers the request',()=>{
  for(const brief of [
@@ -14,9 +15,12 @@ test('the device result is kept when it covers the request',()=>{
 })
 
 test('an excluded feature that still appears sends the request to AI',()=>{
- const result=localCoverage('우리 동아리 인형극 연습 앱 좀 만들어 줄래? 일정을 달력에서 확인하고 단체 채팅하고, 무대 뒤를 실시간 캠으로 볼 거야. 따로 사람을 초대하는 기능은 뺄래.')
+ // Drafts that contain chat, checked against a brief that rules chat out.
+ const withChat=localComposition('친구들과 단체 채팅으로 이야기하는 앱','app',3)
+ assert.ok(withChat.variants.some(v=>v.pages.some(p=>p.blocks.some(b=>b.kind==='chat'))))
+ const result=localCoverage('채팅은 빼 줘. 오늘 한 일을 메모로 남기는 앱',withChat)
  assert.equal(result.ok,false)
- assert.ok(result.leaked.length||result.missing.length)
+ assert.ok(result.leaked.includes('chat'))
 })
 
 test('a request with no feature the device knows is sent to AI',()=>{
