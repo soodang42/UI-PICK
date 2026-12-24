@@ -15,6 +15,7 @@ test('every offered answer makes nine drafts that follow it',()=>{
  for(const text of briefs){
   const base=devicePlan(text),options=deviceOptions(text,base)
   assert.ok(options.features.length>=4&&options.audiences.length>=2,text)
+  assert.ok(options.audiences.length===4&&options.audiences.some(a=>/중장년|어르신/.test(a)),text)
   assert.ok(options.features.every(f=>!base.excluded.includes(f.tool)),text)
   assert.ok(isRefinement({plan:base,options:{...options,audiences:options.audiences.slice(0,4),details:options.details.slice(0,6)}}),text)
   let p={...base,audience:options.audiences[0],style:writeLook({colors:['따뜻한 색','차가운 색'],moods:['귀여운 느낌'],rest:''})}
@@ -65,4 +66,10 @@ test('answers never leave an impossible plan',()=>{
  assert.deepEqual(readFeatures('홍채 인식',base),[])
  assert.ok(!readFeatures('타이머',devicePlan(briefs[10])).includes('timer'))
  assert.ok(completeOptions({audiences:[],features:[],details:[]},base).features.length===2)
+})
+test('answers fit the topic',()=>{
+ const names=(text:string)=>deviceOptions(text,devicePlan(text)).details.map(d=>d.name)
+ assert.ok(!names('강아지 산책 기록').includes('난이도'))
+ assert.ok(!names('레시피 앱').includes('거리'))
+ assert.ok(names('동네 맛집 찾기').includes('거리'))
 })

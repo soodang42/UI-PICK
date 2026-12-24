@@ -50,7 +50,28 @@
 .rf-chips{display:flex;flex-wrap:wrap;gap:9px}
 .rf-chips button,.rf-colors :is(button,label),.rf dl button{border:1.5px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer}
 .rf-chips button{display:inline-flex;align-items:center;gap:6px;padding:11px 15px;font-size:14px;font-weight:600}
+.rf-line{flex-wrap:nowrap}
+.rf-line button{white-space:nowrap}
 .rf-details button{display:grid;gap:1px;text-align:left}
+.rf-cards{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.rf-cards button,.rf-phones button{border:1.5px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer;position:relative}
+.rf-cards button{display:flex;align-items:center;gap:12px;text-align:left;padding:11px 34px 11px 13px}
+.rf-cards svg{flex:none}
+.rf-cards span,.rf-sample div{display:grid;gap:1px;min-width:0}
+.rf-cards b,.rf-phones b{font-size:14px;font-weight:650;line-height:1.35}
+.rf-cards small{font-size:12.5px;font-weight:450;line-height:1.4}
+.rf-cards .rf-tick{position:absolute;right:12px;top:calc(50% - 8px)}
+.rf-cards button:hover,.rf-phones button:hover{border-color:var(--blue)}
+.rf-phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px}
+.rf-phones button{display:grid;justify-items:center;align-content:start;gap:8px;padding:12px 8px;text-align:center}
+.rf-phones span{display:grid;gap:5px;width:62px;padding:9px 7px;border:2px solid currentColor;border-radius:12px;box-sizing:border-box;opacity:.85}
+.rf-phones i{height:4px;border-radius:4px;background:var(--line)}
+.rf-phones em{display:grid;place-items:center;height:42px;border-radius:7px;background:var(--soft);color:var(--blue)}
+.rf-sample{display:grid;gap:7px;background:var(--bg);border-radius:13px;padding:12px}
+.rf-sample div{background:var(--panel);border-radius:10px;padding:9px 13px}
+.rf-sample span{font-size:13px;color:var(--muted)}
+.rf footer>div{display:flex;gap:8px}
+.rf .rf-skip{background:var(--line);border-color:transparent;color:var(--text)}
 .rf-details b,.rf-colors b{display:flex;align-items:center;gap:4px;font-weight:650}
 .rf-details small{font-weight:450}
 .rf-chips button:hover:not(:disabled),.rf-colors :is(button,label):hover,.rf dl button:hover:not(:disabled){border-color:var(--blue)}
@@ -74,3 +95,4 @@
 .rf dd{margin:0;font-weight:650}
 .rf dl span{color:var(--blue)}
 @media(max-width:540px){.rf-colors{grid-template-columns:1fr 1fr}.rf h3{font-size:19px}.rf-chips button{padding:10px 12px}.rf dl button{grid-template-columns:78px minmax(0,1fr) auto;padding:11px 12px}.gs .rf footer{flex-wrap:nowrap}.gs .rf footer .btn{width:auto;margin:0}}
+@media(max-width:540px){.gs .rf-line{gap:5px}.gs .rf-line button{flex:1 1 auto;justify-content:center;padding:10px 3px;font-size:12px;letter-spacing:-.04em}.rf-line svg{display:none}.rf-cards{grid-template-columns:1fr}.rf-cards button{padding-block:8px}.rf-phones{grid-template-columns:repeat(3,minmax(0,1fr))}.rf-phones b{font-size:13px}}

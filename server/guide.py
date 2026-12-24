@@ -193,10 +193,11 @@ def prompt(req):
                 features={"type": "array", "items": _object(tool={"type": "string", "enum": tools}, label=string)},
                 details={"type": "array", "items": detail}))
             task = ("짧은 요청을 구체화하려고 사용자에게 보여 줄 답 후보를 만든다. plan에는 요청에서 확실히 읽은 내용만 쓴다. " + task +
-                    " options.audiences에는 이 앱을 쓸 만한 서로 다른 사용자 3~4개를 32자 이내로 쓴다. "
-                    "options.features에는 이 앱에 어울리는 기능 5~8개를 쓴다. plan.required를 모두 포함하고 excluded는 넣지 않는다. "
-                    "label은 사용자가 바로 이해할 24자 이내의 쉬운 말이다(예: 지금 빈자리 확인하기). tool은 중복하지 않는다. "
-                    "options.details에는 목록에서 함께 보면 유용한 정보 4~6개를 쓰고 values는 plan.examples 순서에 맞춘다. "
+                    " options.audiences에는 이 앱을 쓸 만한 사용자 4개를 4자 안팎의 짧은 말로 쓴다. "
+                    "젊은 층에 몰리지 않게 앱에 맞는 연령대를 고루 넣는다(예: 청소년, 직장인, 중장년, 어르신). "
+                    "options.features에는 이 앱에 어울리는 기능 5~6개를 쓴다. plan.required를 모두 포함하고 excluded는 넣지 않는다. "
+                    "label은 앱을 처음 만드는 사람도 바로 이해할 16자 이내의 쉬운 말이다(예: 지금 빈자리 확인하기). tool은 중복하지 않는다. "
+                    "options.details에는 목록에서 함께 보면 유용한 정보 4~5개를 쓰고 values는 plan.examples 순서에 맞춘다. "
                     "요청에 없던 후보는 plan이 아니라 options에만 쓴다.")
     else:
         shape = _object(best=slot, notes={"type": "array", "items": _object(
