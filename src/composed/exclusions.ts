@@ -44,7 +44,9 @@ export function readClauses(input:string,cues:Partial<Record<Kind,RegExp>>):Read
   // A short verb stem may come first ("넣지 마세요") as long as it names no feature.
   const next=clauses[i+1]?.trimStart()??''
   const lead=next.search(negation)
-  if(stop<0&&lead>=0&&lead<=6&&!Object.values(cues).some(cue=>cue!.test(next.slice(0,lead))))stop=clause.length
+  // A new sentence may exclude an unknown feature ("결제는 빼 줘").
+  // Only inherit a trailing negation across a connective, not a full stop.
+  if(stop<0&&!/[.!?。！？\n]\s*$/.test(clause)&&lead>=0&&lead<=6&&!Object.values(cues).some(cue=>cue!.test(next.slice(0,lead))))stop=clause.length
   for(const [kind,cue] of Object.entries(cues) as [Kind,RegExp][]){
    for(const m of clause.matchAll(new RegExp(cue.source,'gi'))){
     const at=m.index!,end=at+m[0].length

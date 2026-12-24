@@ -5,13 +5,13 @@
 **[UI PICK 앱 편집기 받기](demo/UI-PICK.html?raw=1)**　·　[49초 시연](docs/mobile/studio.mp4)　·　[작업 인계서](docs/MOBILE-STUDIO-HANDOFF.md)　·　[홈 전후 비교](docs/mobile/UI-PICK-compare.html?raw=1)　·　[추가 학습 결과와 남은 11건](docs/MOBILE-LEARNING-DEC22.md)　·　[이전 버전 10장 평가](docs/mobile/UI-PICK-review.html)
 
 1. [단일 HTML](demo/UI-PICK.html)을 **Download raw file**로 저장하고 Chrome에서 엽니다. **화면 설계**에서 만들 앱을 설명하세요. 새 프로젝트는 아이폰과 안드로이드를 지원합니다.
-2. **기기에서 시안 비교**로 세 가지 홈을 써 보세요. **시안 3개 더 보기**를 두 번 누르면 [아홉 장](docs/mobile/nine.png)까지 비교할 수 있습니다. 이 과정은 기기에서 실행됩니다.
+2. **시안 만들기**로 세 가지 홈을 써 보세요. **기획 수정**에서 필수·제외 기능을 정한 뒤 시안 9개를 한 번에 만들 수도 있습니다. **시안 3개 더 보기**를 두 번 누르면 [아홉 장](docs/mobile/nine.png)까지 비교할 수 있습니다. 이 과정은 기기에서 실행됩니다.
 3. **이걸로 시작**을 누르고 가운데 앱에서 버튼을 고릅니다. 왼쪽 **대화**에서 변경 전후를 비교하고 오른쪽 **레이어·속성**에서 세부 값을 조절하세요.
 4. **실행**으로 확인하고 **내보내기 → Figma · 앱 코드**에서 Figma용 레이어, Android 프로젝트, 화면 코드, HTML 중 하나를 저장합니다. 편집을 이어갈 때는 프로젝트 JSON도 저장하세요.
 
 [![같은 캠 스터디 요청에서 공부방, 기록, 타이머로 출발하는 세 가지 홈](docs/mobile/compare.png)](docs/mobile/studio.png)
 
-**서버를 쓸 때**　[설정 안내](docs/day3.md)에 따라 `Start-UI-PICK.cmd`로 실행하고 **디자인 시작**을 누릅니다. 새 AI 요청은 Terra로 통일했습니다. 비용이 발생할 수 있습니다. [구현 범위와 검증 결과](docs/MOBILE-STUDIO-HANDOFF.md)에서 기기 조합, 서버 생성, 별도 HTML 실험의 차이를 확인하세요.
+**서버를 쓸 때**　[설정 안내](docs/day3.md)에 따라 `Start-UI-PICK.cmd`로 실행하고 **디자인 시작**을 누릅니다. [요청 분석과 시안 조합](docs/AI-STUDIO.md)에서 기획을 확인하고, 기기에서 만든 9개 시안을 한 번에 검수할 수 있습니다. AI 분석과 검수는 각각 동의 후 Terra에 요청합니다. 비용이 발생할 수 있습니다. [구현 범위와 검증 결과](docs/MOBILE-STUDIO-HANDOFF.md)에서 기기 조합, 서버 생성, 별도 HTML 실험의 차이를 확인하세요.
 
 ## 이전 추천 실험과 비교판
 

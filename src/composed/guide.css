@@ -1,0 +1,34 @@
+.gs{display:grid;gap:15px;padding:20px 24px 24px;font-size:14px;color:var(--text);line-height:1.5;word-break:keep-all}
+.gs-track,.gs-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gs-track span{padding:0 0 8px;border-bottom:3px solid var(--line);font-weight:650;font-size:13px;color:var(--muted)}
+.gs-track [aria-current]{color:var(--blue);border-color:currentColor}
+.gs .gs-fields{grid-template-columns:1fr 1fr}
+.gs-fields label:first-child,.gs-fields label:last-child{grid-column:1/-1}
+.gs label{display:grid;gap:5px;font-weight:650;min-width:0}
+.gs :is(input:not([type=checkbox]),textarea,select){border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:450;background:var(--panel);color:var(--text);padding:9px 11px;min-width:0;width:100%;box-sizing:border-box}
+.gs textarea{resize:vertical;line-height:1.65}
+.gs small,.gs summary,.gs-notice{color:var(--muted);font-size:13px}
+.gs summary{cursor:pointer}
+.gs details input{margin-top:6px}
+.gs-notice{background:var(--bg);padding:13px 15px;border-radius:12px;line-height:1.65}
+.gs-notice b,.gs .gs-check{color:var(--text)}
+.gs .gs-check{display:flex;align-items:center;gap:7px;padding-bottom:4px;cursor:pointer}
+.gs input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px}
+.gs:not(.gs-mix) footer{position:sticky;bottom:0;background:var(--panel);padding:10px 0;box-shadow:0 -8px 10px var(--panel);z-index:1}
+.gs footer,.gs-head,.gs-group>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gs .gs-head b{font-size:17px}
+.gs .gs-link,.gs-head button,.gs-pills button{display:inline-flex;align-items:center;justify-content:center;background:none;color:var(--blue);border:0;font:inherit;font-size:13px;cursor:pointer}
+.gs .gs-group select{width:auto;max-width:52%;font-size:12px;padding:5px}
+.gs-group{padding:12px 14px;border-radius:12px;border:1px solid var(--line)}
+.gs-pills{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.gs-pills span{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:650;border-radius:9px;padding:6px 9px;background:var(--soft);color:var(--blue)}
+.gs-pills button{color:inherit;padding:2px;font-size:12px}
+.excluded .gs-pills span{color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,var(--panel))}
+.gs-pills button:hover{text-decoration:underline}
+.gs button:disabled{opacity:.5;cursor:default}
+.gs-recommend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;background:var(--soft);color:var(--text);padding:12px 16px;border-radius:14px;font-size:14px}
+.gs-recommend b{color:var(--blue)}
+.gs-recommend span{flex:1;min-width:150px;line-height:1.5}
+.gs-mix .gs-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gs-mix .gs-fields label{grid-column:auto}
+@media(max-width:540px){.gs{padding:14px;gap:12px}.gs-track{gap:5px}.gs-track span{font-size:11px}.gs footer .btn{flex:1;white-space:nowrap}.gs-mix .gs-fields{gap:6px}}

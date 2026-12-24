@@ -21,11 +21,13 @@ import {viewfinder} from './CanvasFit'
 import {Photo,PhotoBrief} from './Photo'
 import {photoExample} from './photoExamples'
 import {CraftGlyph,semanticIcon} from './CraftGlyph'
+import {Seats} from './Seats'
 import './block-craft.css'
 import './block-details.css'
 import './collection.css'
 
 function homeMark(brief:string,first:string){
+ if(first==='seats')return 'grid'
  const domains:[RegExp,string][]=[
   [/요가|운동|피트니스|러닝|수영|등산|훈련/,'activity'],[/식물|나무|정원|가드닝|농장|양봉|벌통/,'leaf'],
   [/미술관|전시|그림|화집|앨범|작품/,'image'],[/일기|문장|원고|필사|노트|글쓰기|구절|시집/,'edit'],
@@ -131,6 +133,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
   pick(picked.includes(i)?[]:[i])
  }
  function body(){
+  if(kind==='seats')return <Seats label={label} look={look} mode={items[0]}/>
   if(panel)return <HomePanel compositionId={variant?.compositionId} artEdition={variant?.artEdition} request={p.composed?.prompt||p.idea} label={label} panel={panel} half={span==='half'} frame={frame}
    move={kind==='button'?move||(()=>navigate?.(items[0])):undefined} live={live} session={p.id+'-'+p.composed?.index}/>
   if(kind==='layout')return <FreeLayout frame={frame} navigate={navigate} library={(el.id.startsWith('co-w-')

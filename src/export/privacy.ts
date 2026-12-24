@@ -68,7 +68,10 @@ export function forSharing(p:Project, keepTyped:boolean, included:ReadonlySet<nu
   for(const feature of p.plan.features) {
     if (hidden.some(body=>body.includes(feature))) copies.add(feature)
   }
-  const nameFromSource=hidden.some(body=>body.includes(p.name))
+  // A generated short topic like "좌석" can be part of many user-edited labels.
+  // Only treat it as a source name if the user actually supplied it as one.
+  const nameFromSource=hidden.some(body=>body.includes(p.name)&&
+    (!p.composed||p.name.length>=4||body.trim()===p.name||briefName(body)===p.name))
   if (nameFromSource) copies.add(p.name)
   const tokens=[...copies].filter(Boolean).sort((a,b)=>b.length-a.length)
   function clean(value:string):string {
@@ -113,6 +116,9 @@ export function forSharing(p:Project, keepTyped:boolean, included:ReadonlySet<nu
   const report=p.report && {summary:clean(p.report.summary),lines:p.report.lines.map(clean)}
   return normalizeProject({
     ...p,...source,name,roles,plan,screens,web,planning,requirements,report,graph:undefined,
+    // A composition may carry a second copy of the typed brief or an attachment.
+    // A partial export cannot attribute this combined prompt to a single source.
+    composed:p.composed&&{...p.composed,prompt:undefined},
     source:clean(p.source),journeyName:p.journeyName && clean(p.journeyName),
     history:[],notes:p.notes && clean(p.notes),
     styleExceptions:p.styleExceptions&&Object.fromEntries(Object.keys(p.styleExceptions).map(id=>[id,'의도한 차이'])),
