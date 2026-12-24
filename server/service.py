@@ -8,7 +8,7 @@ import httpx
 from .budget import Budget, BudgetExceeded, TERRA, UNIT, _price
 from .contracts import CATALOG, NOTES, Invalid, schema, validate_answer
 from .keys import GEMINI, OPENAI, PRIVATE, VARIABLE, read_key
-from . import composition, direct, plates, planning, folio
+from . import composition, direct, plates, planning, folio, guide
 
 MAX_OUT = 1400
 INTAKE_MAX_OUT = 3000
@@ -47,7 +47,7 @@ def _output_limit(req):
         return direct.MAX_OUT
     if isinstance(req, composition.Compose):
         return DETAIL_MAX_OUT if req.detailed else COMPOSE_MAX_OUT
-    return INTAKE_MAX_OUT if isinstance(req, planning.Analysis) else MAX_OUT
+    return INTAKE_MAX_OUT if isinstance(req, (planning.Analysis, guide.Guide)) else MAX_OUT
 
 
 def _provider(model):
@@ -66,6 +66,12 @@ def compose_max_krw(model, detailed=False):
     return 0 if _free(model) else _price(model, COMPOSE_MAX_IN, DETAIL_MAX_OUT if detailed else COMPOSE_MAX_OUT) / UNIT
 
 
+def guide_max_krw(model):
+    if _provider(model) not in VARIABLE:
+        return None
+    return _price(model, COMPOSE_MAX_IN, INTAKE_MAX_OUT) / UNIT
+
+
 def payload(req, model):
     if isinstance(req, direct.Direct):
         return req.payload()
@@ -77,6 +83,8 @@ def payload(req, model):
             prompt, text, shape = composition.prompt(req, compact=model == GEMINI)
         finally:
             CURRENT.reset(token)
+    elif isinstance(req, guide.Guide):
+        prompt, text, shape = guide.prompt(req)
     elif isinstance(req, planning.Analysis):
         prompt, text, shape = planning.prompt(req)
     else:
@@ -167,6 +175,8 @@ class Service:
             model = plates.PLATE_MODEL
         elif isinstance(req, composition.Compose):
             answer = {"mode": source, "design": None if error else answer["design"]}
+        elif error and isinstance(req, guide.Guide):
+            answer = {"guide": None}
         elif error and isinstance(req, planning.Analysis):
             answer = {"summary": "", "findings": [], "questions": []}
         elif error:
@@ -221,6 +231,8 @@ class Service:
                 upper = folio.input_ceiling(data)
             finally:
                 OMIT_EXTRA.reset(marker)
+        if isinstance(req, guide.Guide) and upper > COMPOSE_MAX_IN:
+            return self._result(req, model, error="size")
         if isinstance(req, composition.Compose) and upper > COMPOSE_MAX_IN:
             # A plan must still fit the larger render prompt on later calls.
             # Keep its original allowance and only rebalance detailed rendering.
@@ -246,7 +258,7 @@ class Service:
         started = time.monotonic()
         inputs = outputs = answer = error = None
         try:
-            read_timeout = 32 if isinstance(req, planning.Analysis) else 24
+            read_timeout = 32 if isinstance(req, (planning.Analysis, guide.Guide)) else 24
             if standalone:
                 read_timeout = 245
             elif sheet:
@@ -278,6 +290,8 @@ class Service:
                     answer = direct.parse(raw)
                 elif isinstance(req, composition.Compose):
                     answer = composition.parse(req, raw)
+                elif isinstance(req, guide.Guide):
+                    answer = guide.parse(req, raw)
                 elif isinstance(req, planning.Analysis):
                     answer = planning.parse(req, raw)
                 else:

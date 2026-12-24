@@ -1,7 +1,10 @@
 // Reads what a brief wants to look at (washing machines, not laundry) and what
 // it wants to know about each one (free or in use, minutes left), then writes
 // sample rows as "name|details|state". Without this a list only shows names.
-export type Rows={subject?:string;titles?:string[];details:string[];states:string[];filter?:[string,string[]];people?:boolean}
+// One thing every row shows. A badge is a status such as paid or in use.
+export type Detail={name:string;values:string[];badge:boolean}
+// "exact" rows come from an approved plan and are never adjusted.
+export type Rows={columns?:Detail[];exact?:boolean;subject?:string;titles?:string[];details:string[];states:string[];filter?:[string,string[]];people?:boolean}
 type Three=[string,string,string]
 type Entity={cue:RegExp;subject:string;titles:Three;people?:boolean;unit?:boolean;broad?:boolean;place?:boolean;bill?:boolean}
 
@@ -102,7 +105,7 @@ const fields:Field[]=[
  {key:'period',cue:/(?:전시|행사|축제|이벤트|모집|공연|할인).{0,8}기간/,values:['1월 15일까지','3월 2일까지','12월 28일까지']},
  {key:'expiry',cue:/유통\s*기한|소비\s*기한|유효\s*기간/,values:['12월 26일까지','12월 30일까지','1월 4일까지']},
  {key:'party',cue:/인원\s*(?:수|과|을|이랑)|몇\s*명/,when:/예약|손님|식당|모임|방/,values:['2명','4명','3명']},
- {key:'due',cue:/마감|기한|제출일/,values:['내일 마감','3일 뒤 마감','다음 주 마감']},
+ {key:'due',cue:/마감|기한|제출일|언제까지(?!\s*(?:여|열))/,values:['내일 마감','3일 뒤 마감','다음 주 마감']},
  {key:'pay-day',cue:/빠져나가|결제일|납부일|이체일|(?:내는|빠져나가는|나가는)\s*날/,values:['매월 5일','매월 12일','매월 25일']},
  {key:'left',cue:/(?:몇|남은)\s*(?:팩|개|장|병|권|봉|박스|켤레|벌)(?:이|가|나)?\s*(?:남|있)|남은\s*[가-힣]{1,6}(?:이|가)?\s*몇\s*(?:개|장|권)|남은\s*[가-힣]{1,5}\s*수(?=\s|를|가|도|와|랑)|남은\s*(?:팩|개수|수량|양|재고)|재고(?=\s*(?:개수|수량|관리|현황|목록|확인|상태|파악|부족|이?랑|[를가는와도]|$|[.,]))|수량(?:과|이|을|도)\s*(?:함께|같이|관리|확인|유통|가격)/,values:m=>[2,6,4].map(n=>n+count(m)+' 남음') as Three},
  {key:'enough',cue:/얼마나\s*남|얼마\s*(?:안\s*)?남았는지/,when:/사료|세제|화장품|비품|재료|식재료|휴지|기저귀|분유|물티슈|원두/,values:['절반 남음','거의 없음','넉넉함']},
@@ -130,6 +133,17 @@ const fields:Field[]=[
  {key:'time',cue:/시간(?:별|표|대)|(?:수업|예약|진료|먹는|복용|시작|출발|도착|경기|상영)\s*시간|(?:수업|강의|강습|손님|예약|진료).{0,14}시간(?:을|과|이랑)|날짜(?:와|랑|하고)\s*시간|몇\s*시(?!간)|시각/,values:['오전 9:00','오후 1:30','저녁 7:00']},
  {key:'place',when:/모임|약속|경기|수업|공연|행사|병원|강연|회식/,cue:/병원(?:을|를|과|와|이랑|\s*이름)|(?:장소|주소)(?:를|와|랑|도)/,values:(_,text)=>/병원/.test(text)?['튼튼 동물병원','한마음 병원','우리 의원']:['시민 회관','중앙 공원','역 앞 광장']},
 ]
+
+const names:Record<string,string>={remain:'남은 시간',seats:'남은 자리','pass-end':'만료일',arrive:'도착 예정',return:'반납일',period:'기간',
+ expiry:'유통기한',party:'인원',due:'마감일','pay-day':'결제일',left:'남은 수량',enough:'남은 양',days:'남은 날',turn:'대기 순서',owner:'담당자',
+ rate:'별점',rent:'월세',price:'가격',hourly:'시급',worked:'근무 시간',author:'작가',singer:'가수',votes:'득표수',far:'거리',mileage:'주행 거리',
+ year:'연식',cook:'소요 시간',level:'난이도',weight:'무게',sets:'세트',kcal:'칼로리',age:'연령',day:'날짜',time:'시간',place:'장소'}
+const nameOf=(f:Field)=>f.filter?.[0]||names[f.key]
+// Ready-made details for the plan screen.
+export const presets:Detail[]=['price','rate','far','weight','left','due','day','time','owner','place','cook','level','free','paid','attend','done','ship','rank'].map(key=>{
+ const f=fields.find(f=>f.key===key)!
+ return {name:nameOf(f),values:[...(typeof f.values==='function'?f.values([''] as unknown as RegExpExecArray,''):f.values)],badge:!!f.state}
+})
 
 export function readRows(text:string,currentSubject:string,familiar:'none'|'sample'|'topic'='none'):Rows|undefined{
  const hits=fields.flatMap(field=>{const m=field.cue.exec(text);return m&&(!field.when||field.when.test(text))?[{field,m}]:[]})
@@ -182,9 +196,12 @@ export function readRows(text:string,currentSubject:string,familiar:'none'|'samp
  const lifts=!entity&&(has('weight')||has('sets'))&&/운동|헬스|근력|웨이트/.test(text)
  // An unknown thing with a price or a status is an object to compare, not a
  // diary entry: "세차장 A · 25,000원".
+ const labels=[...details.slice(0,chosen.length),...(second?[second]:[])].slice(0,chosen.length).map(h=>nameOf(h.field))
+ const columns:Detail[]=[...labels.map((name,k)=>({name,values:rows.map(r=>r.split(' · ')[k]),badge:false})),
+  ...(state?[{name:nameOf(state.field),values:[...states],badge:true}]:[])]
  const thing=familiar==='none'&&!entity&&currentSubject!=='오늘'&&hits.some(h=>!/^(?:day|time|place|owner|worked|turn)$/.test(h.field.key))
- if(thing)return {subject:currentSubject,titles:lettered(currentSubject),details:rows,states,filter:state?.field.filter}
- return {subject:lifts?'운동':entity?.subject,titles:lifts?['벤치 프레스','데드리프트','스쿼트']:entity&&titlesFor(entity,currentSubject,text),details:rows,states,
+ if(thing)return {subject:currentSubject,titles:lettered(currentSubject),details:rows,states,columns,filter:state?.field.filter}
+ return {subject:lifts?'운동':entity?.subject,titles:lifts?['벤치 프레스','데드리프트','스쿼트']:entity&&titlesFor(entity,currentSubject,text),details:rows,states,columns,
   filter:state?.field.filter,people:entity?.people}
 }
 // "요가 수업" lists yoga classes, "밴드 연습실" keeps its rooms.
@@ -200,6 +217,7 @@ export const strip=(item:string)=>item.split('|')[0]
 export function detailRows(titles:string[],rows?:Rows):string[]{
  return titles.map((title,i)=>{
   if(title.includes('|'))return title
+  if(rows?.exact)return [title,...(rows.states[i]?[rows.details[i],rows.states[i]]:rows.details[i]?[rows.details[i]]:[])].join('|')
   const amount=/^(.+?)\s+([\d,]+원)$/.exec(title)
   // The amount left replaces the one written into the sample ("두부 한 모").
   const name=(amount?amount[1]:title).replace(rows?.details[i]?.includes(' 남음')?/\s+(?:한|두|세|네|다섯|여섯|\d+)\s*(?:모|알|단|개|팩|장|봉)$/:/$^/,'')

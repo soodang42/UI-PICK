@@ -1,3 +1,4 @@
+import type {StudioPlan,Tool} from './guide'
 import {readings} from './reading'
 import {harmonize,type Palette,type Style} from '../../training/mobile_palette'
 import {crowding} from './homeContrast'
@@ -33,7 +34,7 @@ const beforeNegation=/(?:없이\s*할\s*|불필요한\s*|(?:쓰지\s*않는|켜�
 // Check the immediate object of each exclusion. “카메라 없이 채팅”
 // and “카메라 켜고 채팅 없이” should suppress different controls.
 function mention(text:string,pattern:RegExp){
- let at=-1,blocked=false
+ let at=-1,blocked=false,only=false
  for(const m of text.matchAll(new RegExp(pattern.source,'gi'))){
   const index=m.index!
   const tail=text.slice(index+m[0].length,index+m[0].length+58)
@@ -45,9 +46,12 @@ function mention(text:string,pattern:RegExp){
   const list=pattern!==peer&&tail.match(/^(?:\s*(?:와|과|이랑|랑|이나|나|및|또는|도(?=\s)|,)\s*(?:캠|카메라|웹캠|마이크|채팅|통화|초대|참여자|타이머|통계|기록|체크리스트|알림|검색|사진|투표|메모|일정|예약|달력|캘린더|지도|차트|그래프|공유|목록|보관함|개수|수량|횟수|순위|진행률|즐겨찾기|시간표|입력|저장|필터|카운터|녹음)){1,6}/)
   if(beforeNegation.test(text.slice(Math.max(0,index-18),index))||
      afterNegation.test(tail)||list&&afterNegation.test(tail.slice(list[0].length)))blocked=true
-  else if(at<0)at=index
+  else{
+   if(at<0)at=index
+   if(/^만(?:을)?\s*(?:보여|표시|넣어|만들어)/.test(tail))only=true
+  }
  }
- return {at,blocked,yes:at!==-1&&!blocked}
+ return {at,blocked,only,yes:at!==-1&&!blocked}
 }
 export function cameraRequested(input:string){
  const text=normalize(input)
@@ -63,14 +67,15 @@ export function prefersComposition(input:string){
 }
 
 const cues:Partial<Record<Kind,RegExp>>={
- timer:/시간을?\s*재[고는기면며]|타이머|스톱워치|카운트다운|뽀모도로|포모도로|시간(?:을)?\s*(?:측정|재기|재고|잴)|분\s*(?:단위|집중|동안|씩)|시간\s*\d{1,3}\s*(?:초|분)(?:를|을)?\s*(?:재|잴)|timer|pomodoro|countdown/i,
+ seats:/(?:빈|비어\s*있는|남은|잔여|이용\s*가능한?)\s*(?:좌석|자리)|좌석\s*(?:수|배치|현황|목록|상태|조회|확인)|available seats?/i,
+ timer:/시간(?:을|은|도)?\s*재[고는기면며지]|타이머|스톱워치|카운트다운|뽀모도로|포모도로|시간(?:을)?\s*(?:측정|재기|재고|잴)|분\s*(?:단위|집중|동안|씩)|시간\s*\d{1,3}\s*(?:초|분)(?:를|을)?\s*(?:재|잴)|timer|pomodoro|countdown/i,
  invite:/초대|공유|링크\s*보내|invite|share/i,
- people:/참여자|참가자|참여\s*현황|출석|멤버|참석자|접속\s*상태|participants/i,
+ people:/(?:부원|회원|팀원|직원)\s*(?:명단|목록)|참여자|참가자|참여\s*현황|출석|멤버|참석자|접속\s*상태|participants/i,
  chat:/채팅|대화|메시지|문의|댓글|메신저|쪽지|토론|chat|message/i,
  checklist:/할\s*일|체크(?:리스트)?|점검|과목|숙제|준비물|완료|미션|퀘스트|목표|투두|checklist|to-?do|tasks?/i,
  field:/기록|일지|남기|글쓰기|일기|메모|노트|등록|입력|작성|적어|저널|등록|체험기|관찰일지|적고|적는|남겨|journal|write|notes?|log\b/i,
  chart:/추이|그래프|차트|분석|변화|추세|추적|히스토리|statistics|trends?|chart/i,
- stats:/통계|순위|랭킹|리더보드|요약|누적|합계|현황|정산|총액|순공|ranking|leaderboard/i,
+ stats:/출석률|참석률|통계|순위|랭킹|리더보드|요약|누적|합계|현황|정산|총액|순공|ranking|leaderboard/i,
  counter:/수량|세기(?!로|와|를|가|에|의|별)|(?:수|개수|횟수|잔|번)(?:를|을)?\s*(?:세[고며는어]|셀)|개수|몇\s*개|카운터|재고|횟수|카운트(?!다운)|counter/i,
  calendar:/캘린더|달력|플래너|일정(?!한|하(?:게|다|며|면|지)|해(?:요|서))|예약|날짜|시간표|스케줄|\b(?:calendar|dates?|schedule|booking)\b/i,
  map:/지도(?!록)|근처|주변|위치|핀\s*찍|위도|경도|경로|길찾기|동선|좌표|\b(?:map|nearby|gps|route)\b/i,
@@ -183,14 +188,23 @@ function style(text:string,topic:Topic,i:number,ref:Direction):Pick<Variant,'acc
 function parse(input:string){
  const text=normalize(input)
  const video=cameraRequested(text)
- const focus=study.test(text)&&!/(?:공부|스터디|학습)(?:는|가|를)?\s*(?:말고|제외|빼|아닌)/.test(text)
+ // Places left in a class or a trip are a number on its row, not a seat map.
+ const seating=!/주차|주유소|수업|강습|강좌|레슨|클래스|강의(?!실)|특강|캠프|캠핑|투어|체험|워크숍|정원|모집/.test(text)&&mention(text,cues.seats!).yes&&!readClauses(text,featureCues).excluded.includes('seats')
+ const focus=!seating&&study.test(text)&&!/(?:공부|스터디|학습)(?:는|가|를)?\s*(?:말고|제외|빼|아닌)/.test(text)
  const solo=alone.test(text)
- const shared=!solo&&(mention(text.replace(/(?:을|를|도)\s*(?:같이|함께)(?=\s*(?:보|볼|확인|적|표시|기록|관리))/g,' '),peer).yes||conference.test(text)||/캠\s*스터디|온라인\s*독서실/.test(text))
+ const shared=!solo&&(/(?:부원|회원|직원)\s*명단/.test(text)||mention(text.replace(/(?:을|를|도)\s*(?:같이|함께)(?=\s*(?:보|볼|확인|적|표시|기록|관리))/g,' '),peer).yes||conference.test(text)||/캠\s*스터디|온라인\s*독서실/.test(text))
  const known=lookupCatalog(text)
- const topic=focus?vocabulary(wanted(text),focus,video,shared,known?.name):
+ // Study cafes sell time. Its price sits beside the seat map.
+ const tickets=seating&&/스터디\s*카페|독서실|(?:피시|PC)\s*방/i.test(text)&&/요금|가격|이용료|얼마(?!나)|이용권/.test(text)
+ const topic:Topic=tickets?{name:'자리봄',subject:'좌석',examples:['1시간권','3시간권','종일권'],support:[],accent:'#28746a',
+   rows:{subject:'이용권 요금',details:['2,000원','5,000원','12,000원'],states:[],columns:[{name:'가격',values:['2,000원','5,000원','12,000원'],badge:false}]}}:
+  seating?{name:'자리봄',subject:'좌석',examples:['02 · 창가','13 · 일반석','25 · 집중석'],support:[],accent:'#28746a'}:
+  focus?vocabulary(wanted(text),focus,video,shared,known?.name):
   withRows(vocabulary(wanted(text),focus,video,shared,known?.name),wanted(text))
  const hits=(Object.keys(cues) as Kind[]).map(kind=>({kind,...mention(text,cues[kind]!)}))
  const blocked=new Set(hits.filter(hit=>hit.blocked).map(hit=>hit.kind))
+ if(!seating)blocked.add('seats')
+ if(seating&&!/통계|요약|순위/.test(text))blocked.add('stats')
  if(solo){blocked.add('people');blocked.add('invite')}
  // "시간을 재고" measures time; it only names a counter when another counter
  // word ("카운터", "횟수", "세고") is there too.
@@ -202,6 +216,7 @@ function parse(input:string){
  for(const kind of readClauses(text,featureCues).excluded)if(kind!=='camera')blocked.add(kind)
  const direct=hits.filter(hit=>hit.yes).sort((a,b)=>a.at-b.at).map(hit=>hit.kind)
  const essentials:Kind[]=[]
+ if(seating)essentials.push('seats')
  if(video)essentials.push('camera')
  if(focus)essentials.push('timer')
  const inferred=(known?.actions||predictActions(text)).map(k=>learned[k]).filter(k=>
@@ -211,21 +226,22 @@ function parse(input:string){
  // Learned hints can fill a gap, but never erase an explicit action or
  // reintroduce a forbidden one. Prefer the brief when it is already specific.
  const primary=topic.subject==='배달'?['search','cards'] as Kind[]:topic.subject==='미션'?['checklist','progress'] as Kind[]:[]
+ const onlyDirect=hits.some(hit=>hit.yes&&hit.only&&!blocked.has(hit.kind))
  // Details need rows to live on. Add a list when the brief names no other one.
- const holder:Kind[]=topic.rows&&!blocked.has('list')&&!direct.some(k=>['list','cards','search'].includes(k))?['list']:[]
+ const holder:Kind[]=topic.rows&&!onlyDirect&&!blocked.has('list')&&!direct.some(k=>['list','cards','search'].includes(k))?['list']:[]
  const rich=text.length>=40
  const told=!!topic.rows&&(topic.rows.details.some(Boolean)||topic.rows.states.length>0)
  // Choosing a train needs the trains. Sort chips alone offer nothing to pick.
- const pick=!told&&!focus&&!video&&direct.includes('choice')&&!tool.choice!.test(text.replace(/선택/g,''))&&
+ const pick=!told&&!seating&&!onlyDirect&&!focus&&!video&&direct.includes('choice')&&!tool.choice!.test(text.replace(/선택/g,''))&&
   !direct.some(k=>collections.includes(k)||['photo','map','audio','checklist','vote'].includes(k))&&!blocked.has('list')
  if(pick)direct.unshift('list')
- const kinds=unique([...essentials,...primary,...holder,...direct,...extras,
-  ...(!focus&&!video&&(rich?direct.length<4:direct.length<2&&!topic.rows)?inferred.slice(0,2):[])])
+ const kinds=onlyDirect?unique([...essentials,...direct]).filter(k=>!blocked.has(k)):unique([...essentials,...primary,...holder,...direct,...extras,
+  ...(!seating&&!focus&&!video&&(rich?direct.length<4:direct.length<2&&!topic.rows)?inferred.slice(0,2):[])])
   .filter(kind=>!blocked.has(kind))
  // State chips narrow the rows, so they belong to the request.
- if(topic.rows?.filter&&!blocked.has('choice')&&!kinds.includes('choice'))kinds.push('choice')
+ if(topic.rows?.filter&&!onlyDirect&&!blocked.has('choice')&&!kinds.includes('choice'))kinds.push('choice')
  // Typical tools for the topic only round out a request that names little.
- const enough=focus||video||/^(?:미션|배달)$/.test(topic.subject)?6:rich?4:told?0:2
+ const enough=onlyDirect||seating?0:focus||video||/^(?:미션|배달)$/.test(topic.subject)?6:rich?4:told?0:2
  for(const kind of topic.support)if(kinds.length<enough&&!blocked.has(kind)&&!kinds.includes(kind))kinds.push(kind)
  const relevant=kinds.slice()
  const rank=prioritize({text:wanted(text),rows:topic.rows,direct:direct.filter(k=>!blocked.has(k)),essentials,primary,
@@ -233,7 +249,7 @@ function parse(input:string){
  // Leave at least one tool for the page behind the main button.
  const fill:Kind[]=told?['list','search','field']:topic.open?localTools(kinds):['list','field','choice','stats']
  for(const kind of [...fill,'text','hero'] as Kind[]){
-  if(kinds.length>=3||kinds.length>=2&&kinds.some(k=>!rank.asked.includes(k)))break
+  if(onlyDirect||seating||kinds.length>=3||kinds.length>=2&&kinds.some(k=>!rank.asked.includes(k)))break
   if(!blocked.has(kind)&&!kinds.includes(kind))kinds.push(kind)
  }
  const duration=text.match(/(?:^|[^\d])(\d{1,3})\s*(?:분|min(?:ute)?s?)/i)
@@ -241,7 +257,7 @@ function parse(input:string){
  const headcount=text.match(/([2-6])\s*(?:명|인용)/)?.[1]
  const guests=shared?['다은','우진','지윤','려원','승재'].slice(0,headcount?+headcount-1:/둘이|단둘|1\s*[:대]\s*1/.test(text)?1:3):['나']
  const name=(briefName(text)||topic.name).slice(0,24).trim()
- return {name,text,video,focus,shared,topic,kinds,minutes,guests,direct:unique([...holder,...direct]),relevant,rank,rich,blocked,named:hits.filter(h=>h.yes).map(h=>h.kind)}
+ return {strict:onlyDirect,name,text,appearance:text,video,focus,shared,topic,kinds,minutes,guests,direct:unique([...holder,...direct]),relevant,rank,rich,blocked,named:hits.filter(h=>h.yes).map(h=>h.kind)}
 }
 type Intent=ReturnType<typeof parse>
 
@@ -253,7 +269,7 @@ function selection(s:string,text:string):[string,string[]]{
  return [s+' 정렬',['최신순','오래된 순','이름순']]
 }
 
-function content({topic,focus,shared,guests,text,minutes,video}:Intent){
+function content({kinds,topic,focus,shared,guests,text,minutes,video}:Intent){
  const {subject:s,examples}=topic
  // Lists, cards and search show the details the brief asked about.
  const rows=detailRows(examples,topic.rows)
@@ -269,6 +285,7 @@ function content({topic,focus,shared,guests,text,minutes,video}:Intent){
   places?['1층 안내 데스크','중앙 홀','2층 휴게실']:/등산|산책|운동|자전거|코스|달리기/.test(text)?
   ['시작 지점','강변 쉼터','코스 입구']:neutralPlaces)
  const labels:Record<Kind,[string,string[]?]>={
+  seats:['빈자리 현황'],
   camera:[focus?shared?'함께 공부하는 방':'내 책상':shared?s+' 라이브':'내 카메라',guests],
   timer:[meeting+' 타이머',unique([minutes,'25','50','5']).slice(0,3)],
   people:[focus?'함께 공부 중':'참여자',guests],
@@ -277,7 +294,7 @@ function content({topic,focus,shared,guests,text,minutes,video}:Intent){
     s==='소성'?['표면 습기 확인','굽과 모서리 확인','시편 번호 붙이기']:tasks],
   chart:measured?[measured.label,measured.items]:[focus?'이번 주 공부 시간':s==='바다 유리'?'이번 주 수집량':s+' 변화',
    focus?['월|40분','화|80분','수|65분','목|95분','금|70분','토|60분']:['월|2건','화|5건','수|4건','목|8건','금|7건','토|11건']],
-  stats:measured&&!/순위|랭킹|리더보드/.test(text)?[measured.label.replace(/ 변화$/,'')+' 요약',measured.summary]:[/순위|랭킹|리더보드/.test(text)?s+' 순위':s+(/통계/.test(text)?' 통계':' 요약'),
+  stats:/출석률|참석률/.test(text)?[/출석률/.test(text)?'출석률':'참석률',['이번 달|80%','참석|8회','전체|10회']]:measured&&!/순위|랭킹|리더보드/.test(text)?[measured.label.replace(/ 변화$/,'')+' 요약',measured.summary]:[/순위|랭킹|리더보드/.test(text)?s+' 순위':s+(/통계/.test(text)?' 통계':' 요약'),
    /순위|랭킹|리더보드/.test(text)?['1위|다은','2위|나','3위|우진']:quest?['레벨|4','경험치|320 XP','연속|5일']:focus?['오늘|92분','이번 주|8시간','연속|5일']:['오늘|3건','이번 주|8건','전체|32건']],
   photo:[s==='바다 유리'?'발견한 조각':s==='식물'?'오늘의 잎':s==='소성'?'시편 사진':s+' 사진',[]],
   field:[focus?'공부 메모':log?'한 줄 쓰기':quest?'새 미션':s==='소성'&&/유약|배합/.test(text)?'유약 배합 메모':s==='할 일'?'할 일 추가':s+(/메모/.test(text)?' 메모':' 기록'),[focus?'오늘 복습할 부분은?':quest?'달성하고 싶은 미션은?':log?'떠오른 문장을 적어 보세요':measured?measured.label.replace(/ 변화$/,'')+' · 관찰한 내용을 적어 보세요':'어떤 내용을 남길까요?']],
@@ -287,7 +304,7 @@ function content({topic,focus,shared,guests,text,minutes,video}:Intent){
   chat:[focus?'공부방 대화':s+' 대화',focus?['다은|오늘도 같이 힘내자!','우진|이번 시간은 영어 복습할게.']:['다은|오늘 같이 해요!','우진|저도 준비됐어요.']],
   audio:[focus?'집중을 돕는 소리':s+' 듣기',focus?['숲에 내리는 비','조용한 도서관']:examples],
   map:[delivery?'배달 위치':s+(places?' 실내 지도':' 지도'),locations],
-  list:[delivery?'지난 주문':log?'문장 서랍':s+' 모아보기',rows],
+  list:[delivery?'지난 주문':log?'문장 서랍':(kinds.includes('seats')&&topic.rows?.subject||s+' 모아보기'),rows],
   cards:[delivery?'지금 주문하기':s+(comparison.test(text)?' 비교':' 둘러보기'),delivery?examples.map((item,i)=>item+'|'+['10,000원','9,500원','8,500원'][i]):rows],
   counter:[/(단|코|걸음|잔|페이지|바퀴|세트)\s*수(?![가-힣]{2})/.test(text)?s+' '+/(단|코|걸음|잔|페이지|바퀴|세트)\s*수/.exec(text)![1]+' 수':/횟수|운동/.test(text)?s+' 횟수':s+' 수량',['1']],
   search:[delivery?'가게와 메뉴 검색':s+' 검색',rows],
@@ -351,7 +368,7 @@ function groupPages(rest:Kind[],intent:Intent,i:number){
  }
  return pages
 }
-function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previous:Kind[],usedButtons:Look[],usedDocks:Dock[],prior:Variant[],alternate=0):Variant{
+function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previous:Kind[],usedButtons:Look[],usedDocks:Dock[],prior:Variant[],alternate=0,forced?:Tool):Variant{
  const i=slot%3,round=Math.floor(slot/3)
  const {text,focus,video,shared,topic}=intent
  const kinds=intent.kinds.slice()
@@ -389,7 +406,7 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
    // What the brief is about opens the screen. With one or two such parts
    // most homes share the lead and differ in form instead.
    +(main.includes(k)?rank.few?60-main.indexOf(k)*7:14:asked.includes(k)?rank.few?26:0:-90)}))
- let primary:Kind=(slot===0&&video?'camera':slot===0&&topic.subject==='미션'&&kinds.includes('checklist')?'checklist':
+ let primary:Kind=forced||(kinds[0]==='seats'?'seats':slot===0&&video?'camera':slot===0&&topic.subject==='미션'&&kinds.includes('checklist')?'checklist':
     ranked.sort((a,b)=>b.score-a.score)[alternate]?.k)||kinds[0]
  previous.push(primary)
  // When only the rows answer the brief, some homes show them as cards or under
@@ -450,12 +467,12 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
   (primary==='calendar'&&sameLead.length%2===1))&&!/주간|한\s*주만|월간\s*(?:제외|빼고)/.test(text)
  const original=block(primary)
  if(original.kind==='calendar'&&calendarMonth)original.month=true
- const support=desktop||minimal&&i===0||original.month?undefined:
+ const support=desktop||minimal&&i===0||original.month||primary==='seats'&&round>0?undefined:
   supportingBlock(head,original,others.map(k=>block(k)),draftButton,ctx,prior)
  const layout=[primary,...(desktop?others.slice(0,2):support?[support.kind]:[])]
  const remaining=kinds.filter(kind=>!layout.includes(kind))
  // Both requested parts can fit on the home; the button still needs a page.
- if(!remaining.length){
+ if(!remaining.length&&!intent.strict){
   const next=(['search','list','field','stats'] as Kind[]).find(k=>!layout.includes(k)&&!intent.blocked.has(k))
   if(next)remaining.push(next)
  }
@@ -463,6 +480,10 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
   const wide=!desktop||nav==='tabs'&&(kind==='camera'||j===0)||j===layout.length-1&&layout.length%2===1
   const item=block(kind,wide?'full':'half')
   if(kind==='calendar'&&calendarMonth)item.month=true
+  if(kind==='seats'){
+   item.look=(['plain','orbit','print'] as const)[i]
+   item.items=[['구역별','전체','큰 글씨'][round]]
+  }
   // Mark new local decks only. Existing saved designs keep their old treatment.
   if(!desktop&&j===0&&kind==='cards')item.look='plain'
   // When most homes open on the same rows, each shows them in another form.
@@ -514,13 +535,17 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
  const partner=layout.length>1?blocks[1].label:target?.name||topical
  const focusTitles:Partial<Record<Kind,string>>={camera:'같이 공부하는 방',timer:'몰입 타이머',people:'친구들의 공부방',invite:'스터디 초대장',checklist:'오늘의 공부 계획',chart:'공부 리듬'}
  const directionTitle:Partial<Record<Kind,string>>={
+  seats:['좌석 배치도','구역별 잔여석','빈자리 바로 선택','전 구역 배치도','구역별 빈자리 비교','전체 빈자리 목록','큰 글씨 배치도','구역별 큰 글씨','큰 버튼으로 선택'][slot],
   field:'기록부터 남기기',map:'지도에서 발견',choice:'조건별로 둘러보기',list:'한눈에 보는 목록',cards:comparison.test(text)?'나란히 비교하기':'한 장씩 둘러보기',
   photo:'사진으로 남기기',calendar:/예약/.test(text)?'날짜부터 고르기':'달력에서 시작',search:'검색에서 시작',
   stats:'숫자로 보는 오늘',chart:'시간에 따른 변화',people:'함께하는 사람들',checklist:'하나씩 완료하기',
   progress:'목표까지 한눈에',chat:'대화부터 시작',audio:'바로 듣기',vote:'투표로 정하기'
  }
  const title=(focus&&focusTitles[primary])||(['stats','chart','checklist'].includes(primary)?leadLabel:directionTitle[primary])||leadLabel
- const reason=primary==='camera'&&shared?'친구들의 접속 화면을 보고 바로 참여해요.':
+ const reason=primary==='seats'?['빈자리 수와 좌석 위치를 함께 확인해요.','세 구역의 빈자리 수를 비교하고 원하는 구역을 열어요.','사용 중인 자리를 건너뛰고 빈자리만 골라요.',
+    '36개 좌석을 구역 순서대로 펼쳐 보여 줘요.','구역별 잔여석 비율과 좌석 위치를 한 화면에서 비교해요.','남은 자리만 모두 모아 번호로 확인해요.',
+    '좌석 번호와 버튼을 크게 표시해요.','구역별 잔여석과 번호를 크게 읽을 수 있어요.','빈자리 버튼을 두 열로 넓게 배치해요.'][slot]:
+   primary==='camera'&&shared?'친구들의 접속 화면을 보고 바로 참여해요.':
    primary==='timer'?'시간부터 정하고 집중을 시작해요.':
    primary==='people'?'함께할 친구를 확인한 뒤 방에 들어가요.':
    leadLabel===partner?leadLabel+'부터 확인해요.':[leadLabel,partner].filter(Boolean).join(' · ')+' 순서로 확인해요.'
@@ -533,10 +558,44 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
   // first control is itself a shortcut to a different screen.
   if(first.blocks[0].kind==='button')first.blocks.unshift({kind:'text',label:intent.name,span:'full',items:[]})
  }
- return {title:title.slice(0,28),reason,nav,pages:all,...style(text,topic,i,ref),...details}
+ return {title:title.slice(0,28),reason,nav,pages:all,...style(intent.appearance,topic,i,ref),...details}
 }
-export function localComposition(input:string,surface:Surface='app',count:3|6|9=3):Design{
- const intent=parse(input)
+export function deviceIntent(input:string){
+ const {topic,relevant,blocked}=parse(input)
+ return {topic,relevant,blocked}
+}
+function approved(plan:StudioPlan,input:string):Intent{
+ const text=[plan.style,plan.purpose,plan.audience].join(' ')
+ const kinds=plan.required.filter(k=>!plan.excluded.includes(k))
+ const subject=plan.subject.trim()
+ const name=(briefName(input)||subject).slice(0,24)
+ // The plan already says what each row shows, so nothing is read from the text.
+ const badge=plan.details.find(d=>d.badge),shown=plan.details.filter(d=>d!==badge)
+ const rows:Rows={exact:true,details:[0,1,2].map(i=>shown.map(d=>d.values[i].trim()).join(' · ')),states:badge?.values.map(v=>v.trim())||[],
+  filter:badge&&[badge.name.trim(),unique(['전체',...badge.values.map(v=>v.trim())])]}
+ const topic:Topic={name,subject,examples:plan.examples,support:[],accent:'#4262ae',open:true,rows}
+ const shared=kinds.includes('people')||kinds.includes('invite')
+ const minutes=input.match(/\b([1-9]\d?|1[0-7]\d|180)\s*분/)?.[1]||'25'
+ // Homes open on what the person put first. Requested details open with the
+ // rows that carry them.
+ const main:Kind[]=plan.details.length&&collections.includes(kinds[0])?kinds.filter(k=>collections.includes(k)):kinds.slice(0,3)
+ // Nothing outside the approved list may be added, not even as a filler.
+ const blocked=new Set(([...Object.keys(cues),'camera','list','cards','search','stats','hero'] as Kind[]).filter(k=>!kinds.includes(k as Tool)))
+ return {strict:true,text,appearance:plan.style,topic,name,kinds,direct:kinds,relevant:kinds,minutes,blocked,named:kinds,rich:false,
+  rank:{main,asked:kinds,few:main.length<4},
+  shared,guests:shared?['다은','우진','지윤']:['나'],focus:study.test(text)&&kinds.includes('timer')&&!kinds.includes('seats'),video:kinds.includes('camera')}
+}
+export function repairDirection(input:string,plan:StudioPlan,draft:Design,slot:number,lead:Tool){
+ const intent=approved(plan,input)
+ const prior=draft.variants.slice(0,slot)
+ const buttons=prior.map(v=>v.pages[0].blocks.find(b=>b.kind==='button')?.look??'plain')
+ const docks=prior.map(v=>v.suggestedDock??'classic')
+ const next=variant(intent,'app',slot,directions(intent.text)[slot],[],buttons,docks,prior,0,lead)
+ if(draft.variants.some((v,i)=>i!==slot&&v.title===next.title))next.title=next.title.slice(0,21)+' · '+(slot+1)
+ return next
+}
+export function localComposition(input:string,surface:Surface='app',count:3|6|9=3,plan?:StudioPlan):Design{
+ const intent=plan?approved(plan,input):parse(input)
  const refs=directions(intent.text),previous:Kind[]=[],usedButtons:Look[]=[],usedDocks:Dock[]=[]
  const variants:Variant[]=[]
  for(const [i,ref] of refs.slice(0,count).entries()){
@@ -545,7 +604,7 @@ export function localComposition(input:string,surface:Surface='app',count:3|6|9=
   // Commit to exactly one so expanding a deck preserves the first choices.
   const propose=(alt:number)=>{
    const seen=previous.slice(),buttons=usedButtons.slice(),docks=usedDocks.slice()
-   const view=variant(intent,surface,i,ref,seen,buttons,docks,variants,alt)
+   const view=variant(intent,surface,i,ref,seen,buttons,docks,variants,alt,i===0?plan?.required[0]:undefined)
    return {view,lead:seen[i],button:buttons[i],dock:docks[i]}
   }
   let chosen=propose(0)

@@ -7,7 +7,7 @@ import WebEditor from './web/WebEditor'
 import {Composer} from './composed/Composer'
 import {Choices,Regenerate} from './composed/Choices'
 import {localComposition,prefersComposition} from './composed/local'
-import {localCoverage} from './composed/coverage'
+import {GuideStudio} from './composed/GuideStudio'
 import {validComposition} from './composed/schema'
 import {useAttachments} from './intake/Attachments'
 import {normalizeProject,readBackup,storedProject,startDesign,linkWarnings} from './project/model'
@@ -140,9 +140,7 @@ function App(){
  const [modal,setModal]=useState(shared?'compose':''),[menu,setMenu]=useState(false)
  const [dismissed,dismiss]=useState('')
  const [draft,setDraft]=useState<Project|undefined>(shared?.project)
- const [autoPlan,setAutoPlan]=useState(false)
- // The AI request was opened by the design start, not chosen by the person.
- const [routed,setRouted]=useState(false)
+
  const [planBrief,setPlanBrief]=useState('')
  const [dark,setDark]=useState(!!load('dark',false)),[motion,setMotion]=useState(!!load('motion',true))
  const [fav,setFav]=useState<string[]>(()=>{const a=load('favorites',[]);return Array.isArray(a)?a:[]})
@@ -214,22 +212,11 @@ function App(){
   const base=withTargets({...makeProject(fields.idea),...fields},targets)
   return newDesign(summarize(generateFlow(base,suited(base))))
  }
- // Design start: compose on this device first (three homes, up to nine), shown
- // in the comparison popup.
- // When a server is available and the device result misses the brief, hand
- // the brief to AI the way the start button always did: the screen plan is
- // drafted first and the full build still waits for the person's go-ahead.
+ // Show the consent screen before sending a brief. Offline starts instantly.
  const design=(compare:false|'quick'=false)=>{
   if(!compare){
    const base=newDesign(withTargets({...makeProject(combine(idea,files)),...sourceFields(idea,files)},targets))
-   const coverage=hasServer?localCoverage(base.idea):undefined
-   if(coverage&&!coverage.ok){
-    setAutoPlan(!files.length);setDraft(base);setPlanBrief('');setRouted(true);setModal('compose')
-    notify(coverage.unrecognized?'요청한 기능을 기기에서 알아보기 어려워 AI 설계로 준비했어요.':'기기 시안이 요청을 다 반영하지 못해 AI 설계로 준비했어요.')
-    return
-   }
-   // Show the device drafts in the comparison popup over the home; picking one opens the editor.
-   setDraft(base);setModal('local');return
+   setDraft(base);setModal(hasServer?'guide':'local');return
   }
   const base=prepare()
   if(prefersComposition(base.idea)){setDraft(base);setModal('local');return}
@@ -365,7 +352,7 @@ function App(){
  const designAgain=()=>{
   const fields=sourceFields(originalText(p),p.attachments||[])
   const base=newDesign(withTargets({...makeProject(fields.idea),...fields},platforms(p)))
-  setMenu(false);setAutoPlan(false);setPlanBrief(p.composed?.prompt||'');setDraft({...base,activeSurface:p.activeSurface});setModal('compose')
+  setMenu(false);setPlanBrief(p.composed?.prompt||'');setDraft({...base,activeSurface:p.activeSurface});setModal('compose')
  }
  const redoDraft=()=>{
   const plan=localPlan(p)
@@ -445,19 +432,21 @@ function App(){
    {modal==='versions'&&<Versions current={isHome?undefined:p} close={()=>setModal('')} open={x=>{setModal('');open({...x,id:uid(),updated:Date.now()})}} apply={x=>{commit(x,'버전 부분 복원');setModal('');go('editor')}}/>}
   </div>
   {toast&&<div role="status" className="u-toast">{toast.endsWith('잠금 해제 완료')?<Unlock size={18}/>:toast.startsWith('잠긴 요소')||toast.endsWith('잠금 완료')?<Lock size={18}/>:<CheckCircle2 size={18}/>}{toast}</div>}
-  {modal==='compose'&&draft&&<Composer auto={autoPlan} p={draft} planBrief={planBrief} initial={shared?.project===draft?shared.composition:undefined} close={()=>{setRouted(false);if(routed)setModal('local');else{setModal('');setDraft(undefined)}}} apply={next=>{
-    setRouted(false);setDraft(undefined);open(next);resetBrief()
+  {modal==='guide'&&draft&&<GuideStudio p={draft} close={()=>{setModal('');setDraft(undefined)}}
+    full={()=>{setPlanBrief('');setModal('compose')}} apply={next=>{setDraft(undefined);open(next);resetBrief()}}/>}
+  {modal==='compose'&&draft&&<Composer p={draft} planBrief={planBrief} initial={shared?.project===draft?shared.composition:undefined} close={()=>{setModal('');setDraft(undefined)}} apply={next=>{
+    setDraft(undefined);open(next);resetBrief()
   }}/>}
   {modal==='alternatives'&&p.composed&&<Choices p={p} draft={p.composed} close={()=>setModal('')} apply={next=>{
     commit(next,'다른 디자인 시안 적용');setScreen(next.selectedScreen||next.screens[0].id);setSel('');setModal('')
   }}/>}
-  {modal==='local'&&draft&&<Choices p={draft} draft={{design:localComposition(draft.idea,draft.surface),index:0,origin:'local'}} close={()=>{setModal('');setDraft(undefined)}} apply={next=>{
+  {modal==='local'&&draft&&<Choices editPlan={()=>setModal('guide')} p={draft} draft={{design:localComposition(draft.idea,draft.surface),index:0,origin:'local'}} close={()=>{setModal('');setDraft(undefined)}} apply={next=>{
     setDraft(undefined);open(next);resetBrief()
   }}/>}
   {modal==='planning'&&<Planner p={draft||p} existing={!draft} close={()=>{setModal('');setDraft(undefined)}} save={(plan,taste,measured,generate)=>{
     if(draft&&generate){
       const style=taste?'스타일 '+[taste.color,taste.font,taste.structure,'모서리 '+taste.radius,'간격 '+taste.spacing,taste.motion].join(', '):''
-      setAutoPlan(false);setPlanBrief(designBrief(draft,plan.items,style));setModal('compose');return
+      setPlanBrief(designBrief(draft,plan.items,style));setModal('compose');return
     }
     if(draft&&prefersComposition(draft.idea)){setModal('local');return}
     const built=draft?newPlan(draft,plan):replan(p,plan)

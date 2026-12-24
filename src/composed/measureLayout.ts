@@ -34,6 +34,7 @@ export function estimateBlock(b:Block,ctx:Context,first=false,width=306):number{
  if(b.kind==='counter'&&first&&b.look==='print')return 290
  // Month grids include up to six week rows and their own header.
  if(b.kind==='calendar'&&b.month)return 421
+ if(b.kind==='seats')return b.items[0]==='전체'?540:350
  let node=trees[b.kind]
  if(node==null)return 150
  if(typeof node==='number')return node

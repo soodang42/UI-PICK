@@ -100,6 +100,11 @@ export function DesignThread(props:Props){
     apply:(current:Project)=>applyPlan(current,[row])}))
   }
   if(!changes.length){
+   if(hasServer&&tools&&!files.length&&!/버튼/.test(q)){
+    log(label,'기기에서 처리하기 어려운 요청이에요. AI 부분 수정에서 범위와 전송 내용을 확인해 주세요.')
+    tools('ai-edit',q)
+    return
+   }
    log(label,/버튼/.test(q)&&!web&&!p.screens.some(s=>s.elements.some(button))?
      '바꿀 버튼이 아직 없어요. 요소 추가 탭에서 버튼을 넣은 뒤 다시 요청해 주세요.':
      '바꿀 항목을 찾지 못했어요. 색상이나 모서리처럼 한 가지씩 요청해 보세요.')

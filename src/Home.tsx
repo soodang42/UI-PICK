@@ -1,7 +1,7 @@
 import {appOnlyMessage,requestsWebsite} from './intake/mobile'
 import {useDirect} from './direct/Direct'
 import {useAttachments} from './intake/Attachments'
-import {hasServer,localLink,teamServer} from './ai/connection'
+import {hasServer,localLink} from './ai/connection'
 import {ProjectTargets} from './intake/Targets'
 import {QuickBrief,quickQuestions} from './intake/QuickBrief'
 import {platforms,type OS,type BriefFile} from './intake/model'
@@ -70,7 +70,7 @@ export function Home({blank,start,plan,sample,projects,open,all,idea,setIdea,fil
    <div className="home-inner">
     <img className="home-cursor" alt="" src={art('other')}/>
     <h1>어떤 <span>화면</span>을 만들까요?</h1>
-    <p>{direct.free?'앱 화면 한 장을 만들어요. 여러 화면을 연결하려면 화면 설계를 선택하세요.':offline?<>시안 3개를 비교하고 대화로 다듬어 보세요. {localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'AI는 HTTPS 팀 주소에서 사용할 수 있어요.'}</>:teamServer?'기기에서 시안 3개를 먼저 만들어요. 기기로 만들기 어려운 요청만 팀 서버를 거쳐 AI에 보내요.':'기기에서 시안 3개를 먼저 만들어요. 기기로 만들기 어려운 요청만 AI에 보내요.'}</p>
+    <p>{direct.free?'앱 화면 한 장을 만들어요. 여러 화면을 연결하려면 화면 설계를 선택하세요.':offline?<>시안 3개를 비교하고 대화로 다듬어 보세요. {localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'AI는 HTTPS 팀 주소에서 사용할 수 있어요.'}</>:'AI와 기획을 정리한 뒤 기기에서 만든 시안 9개를 비교해 보세요. AI 없이도 시작할 수 있어요.'}</p>
     <div {...(direct.free?{onDrop:(e:React.DragEvent)=>{e.preventDefault();setError(true)},onDragOver:(e:React.DragEvent)=>e.preventDefault()}:intake.drop)} className={'home-compose'+(error?' invalid':'')}>
      {direct.mode}
      {direct.error}

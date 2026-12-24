@@ -1,0 +1,22 @@
+.co-box.seat-board{display:grid;gap:13px;text-align:left;color:var(--co-ink);background:var(--co-card);padding:16px;border:1px solid var(--co-line);border-radius:var(--co-r);font-size:13px}
+.seat-board .seat-title{display:flex;justify-content:space-between;align-items:center}
+.seat-board small,.seat-board .seat-count{color:var(--co-muted);font-size:12px}
+.seat-count b{font-size:26px;color:var(--co-ink);letter-spacing:-.05em}
+.seat-grid,.seat-zones{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seat-grid{grid-template-columns:repeat(4,1fr);gap:8px}
+.seat-board :is(.seat-grid,.seat-zones) button{display:block;position:relative;min-width:0;padding:8px 2px;text-align:center;font-size:12px;font-weight:650;color:var(--co-ink);background:color-mix(in srgb,var(--co-accent) 12%,var(--co-card));border:none;border-radius:8px}
+.seat-board .seat-grid button{min-height:38px;font-size:14px;border-bottom:3px solid color-mix(in srgb,var(--co-accent) 45%,transparent)}
+.seat-board .seat-grid button:disabled{background:var(--co-line);opacity:.55;border-color:transparent;cursor:default}
+.seat-board :is(.seat-grid,.seat-zones) button[aria-pressed=true]{color:var(--co-on);background:var(--co-accent)}
+.seat-board[data-mode=orbit] .seat-zones b{display:block;font-size:18px}
+.seat-board .seat-zones i{position:absolute;bottom:2px;left:5%;height:3px;background:currentColor;border-radius:3px}
+.seat-board[data-mode=print] .seat-grid{grid-template-columns:repeat(3,1fr)}
+.seat-board[data-mode=print] .seat-grid button{border-radius:30px;border:1px solid var(--co-line)}
+.seat-board[data-view="전체"] .seat-grid{grid-template-columns:repeat(6,1fr);gap:6px}
+.seat-board[data-view="전체"][data-mode=print] .seat-grid{grid-template-columns:repeat(4,1fr)}
+.seat-board[data-view="전체"] .seat-zones span{position:relative;display:block;padding:8px 0;text-align:center;font-size:12px;color:var(--co-ink)}
+.seat-board[data-view="전체"] .seat-zones i{background:var(--co-accent)}
+.seat-board[data-view="큰 글씨"] .seat-grid{grid-template-columns:repeat(3,1fr)}
+.seat-board[data-view="큰 글씨"][data-mode=print] .seat-grid{grid-template-columns:repeat(2,1fr)}
+.seat-board[data-view="큰 글씨"] .seat-grid button{font-size:19px;min-height:48px}
+.seat-board[data-view="큰 글씨"] .seat-zones button{font-size:15px}

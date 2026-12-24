@@ -2,6 +2,7 @@ import {validPlane,type Plane} from './CanvasModel'
 import {validRibbon,type Ribbon} from './RibbonModel'
 export {validPlane,type Plane}
 export const pattern={
+ seats:'pro-chips',
  illustration:'card',
  layout:'card',
  scene:'card',
