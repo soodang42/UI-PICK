@@ -41,6 +41,8 @@
 .home .ip-surfaces button[aria-pressed=true]{box-shadow:none}
 .home .ip-write textarea{font-size:16px;line-height:1.6;height:clamp(68px,8vh,110px)}
 .home .home-tools .btn.primary{border-radius:12px;min-height:44px;font-size:15px}
+.home .home-tools .pl-home{border:0;background:transparent;color:var(--muted);font-size:14px}
+.home .home-tools .pl-home:hover{background:var(--soft);color:var(--blue)}
 .home .home-chips{margin-top:18px;gap:9px}
 .home .home-chips button{font-size:13px;border-color:var(--line);box-shadow:0 2px 4px #1d3a6705}
 .home .home-content{max-width:1154px}
@@ -260,7 +262,8 @@
  .home .ip-project-targets{padding-bottom:8px;margin-bottom:9px}
  .home .ip-surfaces button{font-size:12px;min-height:31px}
  .home .ip-write textarea{font-size:14px;min-height:76px}
- .home .home-tools .btn.primary{font-size:12.5px;gap:4px;white-space:nowrap;padding-inline:10px;min-height:37px;height:37px}
+ .home .home-tools .btn.primary,.home .home-tools .pl-home{font-size:12.5px;gap:4px;white-space:nowrap;padding-inline:10px;min-height:37px;height:37px}
+ .home .home-tools .pl-home svg{display:none}
  .home .home-compose .home-tools{gap:5px}
  .home .home-chips{gap:6px;margin-top:13px}
  .home .home-chips button{font-size:12px;padding-inline:10px;gap:5px}
@@ -303,6 +306,7 @@
  .home .home-inner>p{max-width:100%}
  .home .home-compose .home-tools{display:flex;align-items:center;flex-wrap:wrap;justify-content:end;gap:6px}
  .home .home-tools .ip-attach{min-height:37px;padding-inline:8px;font-size:12px;margin-right:auto}
+ .home .home-tools .pl-home{margin-left:auto}
  .home .home-compose .home-tools .btn{width:auto;flex:none;white-space:nowrap}
  .home .home-compose .home-tools .home-count{display:none}
  .home .home-compose .home-tools .u-spacer{display:none}

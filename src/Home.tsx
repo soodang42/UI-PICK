@@ -28,7 +28,7 @@ const diaryIdea='운동 기록 앱을 만들고 싶어. 운동한 날을 달력�
 const cafeIdea='주변 카페를 지도에서 찾고 마음에 드는 곳을 저장하는 앱을 만들고 싶어.'
 const photoIdea='좋아하는 아티스트의 포토카드를 찾아보고 내 카드와 교환을 제안하고 채팅하는 앱을 만들고 싶어.'
 const recentFirst=(projects:Project[])=>[...projects].sort((a,b)=>b.updated-a.updated)
-export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,blank:()=>void,start:()=>void,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
+export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,blank:()=>void,start:()=>void,refine:()=>void,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
  const [error,setError]=useState(false),[expanded,expand]=useState(false)
  const intake=useAttachments(files,f=>{setFiles(f);setError(false)})
  const total=files.reduce((n,f)=>n+f.text.length,idea.length)
@@ -87,6 +87,12 @@ export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,se
      <div className={'home-tools'+(direct.free?' fd-tools':'')}>
       {direct.free?<span className="fd-help">단일 화면 · 문구와 색을 간단히 수정해요</span>:intake.button}
       <span className="u-spacer"/>{!!total&&<span className="home-count">{total.toLocaleString('ko-KR')}자</span>}
+      {!direct.free&&<button className="btn pl-home" disabled={webRequest||intake.busy} title="질문 몇 개로 앱을 더 구체적으로 정해요" onClick={()=>{if(idea.trim()||files.length)refine();else submit()}}>
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M10 1.5c5 0 9 3.45 9 7.9s-4 7.9-9 7.9c-1.22 0-2.39-.2-3.46-.59l-3.6 1.73a.65.65 0 0 1-.91-.78l.96-3.32A7.25 7.25 0 0 1 1 9.4c0-4.45 4-7.9 9-7.9Z"/>
+          {[6,10,14].map(cx=><circle key={cx} cx={cx} cy="9.5" r="1.15" fill="var(--panel)"/>)}
+        </svg>
+        기획 다듬기</button>}
       <button className="btn primary large" disabled={webRequest||intake.busy||direct.pending||direct.blocked} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={submit}>{offline?'시안 만들기':'디자인 시작'}<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
      </div>
     </div>

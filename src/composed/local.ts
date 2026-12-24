@@ -1,3 +1,4 @@
+import {lookFor} from './looks'
 import type {StudioPlan,Tool} from './guide'
 import {readings} from './reading'
 import {harmonize,type Palette,type Style} from '../../training/mobile_palette'
@@ -155,25 +156,27 @@ function withRows(topic:Topic,text:string):Topic{
 function pickTones({surface,muted,line,onAccent}:Palette){
  return {surface,muted,line,onAccent}
 }
-function style(text:string,topic:Topic,i:number,ref:Direction):Pick<Variant,'accent'|'bg'|'ink'|'font'|'round'|'tones'>{
+function style(appearance:string,topic:Topic,slot:number,ref:Direction):Pick<Variant,'accent'|'bg'|'ink'|'font'|'round'|'tones'>{
+ const i=slot%3,{text,accent:family,paper}=lookFor(appearance,slot)
  const night=/(다크|어두|검은|검정|블랙|밤|야간|네온|dark|black|night)/i.test(text)
  const warm=/따뜻|감성|종이|아날로그|포근|크림|빈티지|책방|vintage|cozy|warm/i.test(text)
  const soft=/아기자기|귀여|파스텔|말랑|둥[글근]|아늑|부드러|cute|pastel|soft/i.test(text)
+ const rich=/고급스러운 느낌/.test(text)
  const sharp=/각진|직각|모서리\s*없|네모|사각|sharp/i.test(text)
- const tech=/테크|터미널|개발자|기계|사이버|네온|미래|고정폭|mono|tech|cyber/i.test(text)
+ const tech=/테크|터미널|미래적인|개발자|기계|사이버|네온|미래|고정폭|mono|tech|cyber/i.test(text)
  const plain=/미니멀|최소한|모노톤|심플|깔끔|간결|minimal|simple/i.test(text)
  const light=/밝|라이트|화이트|하얀|흰색|백자색|light/i.test(text)
- const dark=night||ref.style==='d'&&!warm&&!soft&&!plain&&!light
+ const dark=night||ref.style==='d'&&!warm&&!soft&&!plain&&!light&&!paper
  const choices:[RegExp,string,string][]=[
   [/민트|청록|mint|teal/i,'#087e77','#5aeacb'],[/보라|라벤더|퍼플|바이올렛|purple|lavender/i,'#7e58ce','#c7a6ff'],
   [/분홍|핑크|로즈|pink/i,'#c3427b','#ffa3c5'],[/오렌지|주황|살구|orange/i,'#c64d14','#ffb281'],
   [/빨강|빨간|레드|red\b/i,'#c43542','#ff868c'],[/파랑|파란|블루|푸른|하늘색|blue/i,'#285fca','#8ab5ff'],
   [/초록|녹색|연두|그린|green/i,'#217e45','#77e3a9'],[/노랑|노란|옐로|yellow/i,'#986400','#fada70']
  ]
- const chosen=text.match(/#[a-f0-9]{6}(?![a-f0-9])/i)?.[0]||choices.find(([re])=>re.test(text))?.[dark?2:1]
+ const chosen=family||text.match(/#[a-f0-9]{6}(?![a-f0-9])/i)?.[0]||choices.find(([re])=>re.test(text))?.[dark?2:1]
  const accent=chosen||(warm?['#a6542c','#84513a','#a73d2e'][i]:soft?['#7553ac','#b44a71','#345ab4'][i]:
   tech?'#148674':plain?(dark?'#acd3ed':'#26415a'):night&&ref.style!=='d'?'#bfd3ff':ref.accent)
- const font:Variant['font']=/고딕|sans/i.test(text)?'sans':tech?'mono':/명조|세리프|serif/i.test(text)?'serif':'sans'
+ const font:Variant['font']=/고딕|sans/i.test(text)?'sans':tech?'mono':rich||/명조|세리프|serif/i.test(text)?'serif':'sans'
  const mood:Style=soft?'s':warm?'e':plain?'c':tech?'b':ref.style as Style
  const companion=harmonize(accent,dark,mood)
  const guided=!chosen&&!night&&!warm&&!soft&&!plain&&!tech&&!light
@@ -182,7 +185,7 @@ function style(text:string,topic:Topic,i:number,ref:Direction):Pick<Variant,'acc
  const bg=guided?ref.bg:companion.bg
  const ink=guided?ref.ink:night?'#f8f9fe':companion.ink
  const tones=guided?undefined:pickTones(companion)
- return {accent,bg,ink,tones,round:sharp?2:soft?Math.max(18,ref.round):plain?Math.min(10,ref.round):Math.min(30,ref.round),font}
+ return {accent,bg,ink,tones,round:sharp?2:rich?Math.min(6,ref.round):soft?Math.max(18,ref.round):plain?Math.min(10,ref.round):Math.min(30,ref.round),font}
 }
 
 function parse(input:string){
@@ -370,7 +373,9 @@ function groupPages(rest:Kind[],intent:Intent,i:number){
 }
 function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previous:Kind[],usedButtons:Look[],usedDocks:Dock[],prior:Variant[],alternate=0,forced?:Tool):Variant{
  const i=slot%3,round=Math.floor(slot/3)
- const {text,focus,video,shared,topic}=intent
+ const {focus,video,shared,topic}=intent
+ // Each draft is described by its own colour and mood when several were picked.
+ const text=intent.strict&&intent.appearance?intent.text.replace(intent.appearance,()=>lookFor(intent.appearance,slot).text):intent.text
  const kinds=intent.kinds.slice()
  const desktop=surface!=='app'
  const block=content(intent)
@@ -558,7 +563,7 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
   // first control is itself a shortcut to a different screen.
   if(first.blocks[0].kind==='button')first.blocks.unshift({kind:'text',label:intent.name,span:'full',items:[]})
  }
- return {title:title.slice(0,28),reason,nav,pages:all,...style(intent.appearance,topic,i,ref),...details}
+ return {title:title.slice(0,28),reason,nav,pages:all,...style(intent.appearance,topic,slot,ref),...details}
 }
 export function deviceIntent(input:string){
  const {topic,relevant,blocked}=parse(input)
