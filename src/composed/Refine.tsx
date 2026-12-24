@@ -4,6 +4,9 @@ import {isPlan,type StudioPlan,type Tool} from './guide'
 import {palettes,moods,readLook,writeLook} from './looks'
 import {anyone,canShowRows,featureHint,featureLabel,readFeatures,toggleDetail,toggleFeature,type Options} from './questions'
 
+// The question about row details is switched off for now. Details named in the
+// request still reach the drafts and can be edited with the sample text.
+const askDetails:boolean=false
 export type Step='audience'|'features'|'first'|'details'|'look'|'done'
 const titles:Record<Step,[string,string]>={
  audience:['누가 쓸 앱인가요?','가장 많이 쓸 것 같은 사람을 하나 골라 주세요.'],
@@ -22,7 +25,7 @@ export function Refine({plan,options,step,go,update,make,manual,busy,children}:P
  // Skipping puts back the answer the question opened with.
  const before=useRef(plan),[fixing,fix]=useState(false)
  const title=useRef<HTMLHeadingElement>(null)
- const steps:Step[]=['audience','features',...(plan.required.length>1?['first' as const]:[]),...(canShowRows(plan)?['details' as const]:[]),'look']
+ const steps:Step[]=['audience','features',...(plan.required.length>1?['first' as const]:[]),...(askDetails&&canShowRows(plan)?['details' as const]:[]),'look']
  const at=steps.indexOf(step),look=readLook(plan.style)
  useEffect(()=>{before.current=plan;type('');tell('');title.current?.focus()},[step])
  const custom=look.colors.find(c=>c[0]==='#')
@@ -83,7 +86,7 @@ export function Refine({plan,options,step,go,update,make,manual,busy,children}:P
    {custom&&<button type="button" className="gs-link rf-clear" onClick={()=>pickColor(custom)}><X size={13}/>직접 고른 색 빼기</button>}
    {look.rest&&<p className="rf-kept">입력한 내용의 ‘{look.rest}’도 반영해요.</p>}
    <h4>느낌 <small>2개까지</small></h4><div className="rf-chips">{moods.map(m=>chip(m,look.moods.includes(m),()=>pickMood(m),look.moods.length>=2))}</div></>}
-  {step==='done'&&<><dl>{answers.map(([k,name,value])=><button type="button" key={k} disabled={busy||!steps.includes(k)} onClick={()=>{fix(true);go(k)}} aria-label={name+' 고치기'}>
+  {step==='done'&&<><dl>{answers.filter(([k])=>k!=='details'||askDetails).map(([k,name,value])=><button type="button" key={k} disabled={busy||!steps.includes(k)} onClick={()=>{fix(true);go(k)}} aria-label={name+' 고치기'}>
     <dt>{name}</dt><dd>{value}</dd>{steps.includes(k)&&<span>고치기</span>}</button>)}</dl>
    <button type="button" className="gs-link rf-manual" disabled={busy} onClick={manual}>예시 문구까지 직접 고치기</button></>}
   {miss&&<p className="rf-kept" role="status">{miss}</p>}

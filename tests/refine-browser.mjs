@@ -56,8 +56,7 @@ async function run(mode){
   await page.getByLabel('기능 직접 입력').fill('친구 초대');await page.keyboard.press('Enter')
   await page.getByText(/친구 초대하기.*넣었어요/).waitFor();await shot('2')
   await button('다음').click();await page.getByRole('heading',{name:'앱을 켜면 무엇부터 보고 싶나요?'}).waitFor();await shot('3')
-  await button('다음').click();await button(ai?'콘센트':'남은 수량').click();assert.match(await page.locator('.rf-sample').innerText(),ai?/1,500원 · 있음/:/2,000원 · 2개 남음/);await shot('4')
-  await button('다음').click();await button('파스텔 색').click();await button('건너뛰기').click();
+  await button('다음').click();assert.equal(await page.locator('.rf-progress b').innerText(),'4 / 4');await button('파스텔 색').click();await button('건너뛰기').click();
   assert.match(await button('색과 느낌 고치기').innerText(),/알아서/);await button('색과 느낌 고치기').click();await button('따뜻한 색').click();await button('차가운 색').click();await button('귀여운 느낌').click();await shot('5')
   await button('확인').click();await page.getByRole('heading',{name:'이렇게 만들게요'}).waitFor()
   await button('사용자 고치기').click();await button('누구나').click();await button('확인').click();await page.getByRole('heading',{name:'이렇게 만들게요'}).waitFor();await shot('6')
@@ -76,7 +75,7 @@ async function run(mode){
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0])
   assert.deepEqual(saved.composed.design.variants.slice(0,4).map(v=>v.accent),['#b1452c','#285fca','#a0560f','#0f7285'])
   assert.deepEqual(calls.map(c=>c.phase),offline?[]:ai?['refine','review']:['refine'])
-  if(ai)assert.deepEqual(calls[1].plan.details.map(d=>d.name),['이용 요금','콘센트'])
+  if(ai)assert.deepEqual(calls[1].plan.details.map(d=>d.name),['이용 요금'])
   assert.deepEqual(errors,[]);console.log(mode,'ok')
  }catch(e){await page.screenshot({path:fileURLToPath(new URL('../dist/refine-fail.png',import.meta.url))});throw e}
  finally{await page.close()}
