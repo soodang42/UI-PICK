@@ -187,7 +187,7 @@ export function DesignThread(props:Props){
     {crop&&<CropChip crop={crop} remove={()=>setCrop(undefined)}/>}
     {crop&&!!files.length&&<small className="dr-doc-note">요소를 찾는 동안 문서는 다음 메시지에 남겨 둬요.</small>}
     <textarea ref={ref} aria-label="디자인 변경 대화" value={text} rows={2} onChange={e=>write(e.target.value)} placeholder={crop?'비슷한 요소를 찾을게요. 설명은 선택이에요.':pending?'새 요청을 보내면 이전 제안을 대체해요.':'요청을 적거나 이미지를 첨부해 보세요.'} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229){e.preventDefault();ask(text)}}}/>
-    <div>{intake.button}<span title="기기 안에서 규칙에 맞는 변경을 제안해요">{web?'웹':el?el.label:screen.name} · 기기 모드</span>
+    <div>{intake.button}<span title="기기 안에서 규칙에 맞는 변경을 제안해요">{web?'웹':el?el.label:screen.name}</span>
      <button className="dr-submit" disabled={(!text.trim()&&!files.length&&!crop)||intake.busy} onClick={()=>ask(text)} aria-label={crop?'비슷한 요소 찾기':'변경 제안 보기'}><ArrowUp/></button></div>
    </div>
   </div>

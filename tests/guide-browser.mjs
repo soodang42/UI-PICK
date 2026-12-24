@@ -139,16 +139,17 @@ async function run(mode){
    if(mode==='budget'){
     await page.getByText('지금은 기기에서만 만들 수 있어요.',{exact:true}).waitFor()
     assert.ok(await button('AI로 요청 분석').isDisabled())
-    await button('기기에서 기획').click()
+    await button('AI 없이 진행').click()
    }else await button('AI로 요청 분석').evaluate(b=>{b.click();b.click()})
   }
   await page.getByLabel('앱 목적').fill('좌석 빠르게 확인')
   await page.getByLabel('필수 기능 추가').selectOption('search')
   if(withReview)await page.getByLabel('AI 검수와 추천 1회 추가').check()
+  await page.getByText('자세히 고치기',{exact:true}).click()
   if(expected&&!['interpret','invalid-interpret'].includes(mode))await page.getByLabel('이용 요금 예시 1').fill('1,800원')
   await page.getByLabel('보여 줄 정보 추가').selectOption('거리')
   await page.getByLabel('거리 예시 1').fill('250m')
-  if(mode==='invalid-interpret')await page.getByText('기기에서 정리한 기획',{exact:true}).waitFor()
+  if(mode==='invalid-interpret')await page.getByText('이렇게 이해했어요',{exact:true}).waitFor()
   if(mode==='ok'||offline)await capture('plan')
   await button('9개 시안 만들기').click()
   const cards=page.locator('.cg-option')
@@ -164,7 +165,7 @@ async function run(mode){
   }
   if(mode==='ok'||offline)await capture('gallery')
   const summary=await page.locator('.gs-recommend').innerText()
-  assert.ok(summary.includes(mode==='ok'?'AI 추천 · 2번':'기기 추천'),summary)
+  assert.ok(summary.includes(mode==='ok'?'AI 추천 · 2번':'추천 ·'),summary)
   await button('추천안 체험').click()
   const live=page.locator('.cg-try .seat-board')
   assert.ok(await live.getByRole('button',{name:'1번 사용 중',exact:true}).isDisabled())

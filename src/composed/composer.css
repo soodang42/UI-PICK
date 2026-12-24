@@ -33,9 +33,6 @@
 .co-gallery .cg-window[inert] .wb-site{min-height:var(--preview-height)}
 .co-gallery .cg-window .wb-site[data-composed=rail]{align-content:stretch}
 .co-gallery .cg-notes a,.co-compose>a,.home-inner>p>a{color:var(--blue);font-weight:650;text-decoration:none;white-space:nowrap}
-.home .co-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 16px;color:var(--muted);margin:14px auto 0;font-size:13px}
-.home .co-links button{font-weight:600;color:var(--blue);font-size:13px}
-.home .co-links button:hover{text-decoration:underline}
 @media(max-width:960px){
  .cg.co-gallery[data-web] .cg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
  .cg.co-gallery[data-web] .cg-description{padding:11px}

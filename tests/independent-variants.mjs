@@ -74,7 +74,7 @@ try{
    await page.waitForTimeout(120)
    assert.deepEqual(calls,[[0,0,3],[0,1,3]])
    // Closing the AI request returns to the device drafts, without AI results.
-   await page.getByText('기기에서 조합한 시안',{exact:true}).waitFor()
+   await page.getByText('시안 비교',{exact:true}).waitFor()
    assert.match(await page.locator('.co-gallery').innerText(),/기기에서 추천/)
   }else{
    if(test==='retry'){

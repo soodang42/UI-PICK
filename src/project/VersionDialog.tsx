@@ -60,7 +60,7 @@ export function Versions({current,close,open,apply}:{current?:Project;close:()=>
   <header><h2>버전 저장·복원</h2><button className="btn small" onClick={close}>닫기</button></header>
   <fieldset disabled={busy}>
    {current&&<><p>{current.name} · 현재 v{current.revision} · 자동 저장과 별도로 보관해요.</p>
-    <form onSubmit={e=>{e.preventDefault();void run(()=>{save(current,label.trim());setLabel('');setMessage('이 기기에 저장했어요.')})}}>
+    <form onSubmit={e=>{e.preventDefault();void run(()=>{save(current,label.trim());setLabel('');setMessage('저장했어요.')})}}>
      <input aria-label="버전 이름" placeholder="예) 첫 시안" maxLength={80} value={label} onChange={e=>setLabel(e.target.value)}/>
      <button className="btn primary" disabled={!label.trim()}>기기에 저장</button>
     </form></>}

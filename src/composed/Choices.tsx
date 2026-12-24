@@ -68,11 +68,11 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
  const theme=(i:number)=>({'--mat':'color-mix(in srgb, '+design.variants[i].accent+' 14%, #edf0f6)'} as CSSProperties)
  const comparative=useMemo(()=>candidates.map((project,i)=>({id:'composition-'+i,name:design.variants[i].title,reason:design.variants[i].reason,project})),[candidates,design])
  const width=variant||design.variants.length>=3?1200:design.variants.length===1?580:960
- return createPortal(<Dialog title={variant?'직접 체험':homePick?'홈 디자인 선택':origin==='ai'?'AI가 설계한 시안':'기기에서 조합한 시안'} width={width} close={variant?()=>choose(undefined):()=>exitGallery(close)}>
+ return createPortal(<Dialog title={variant?'직접 체험':homePick?'홈 디자인 선택':origin==='ai'?'AI가 설계한 시안':'시안 비교'} width={width} close={variant?()=>choose(undefined):()=>exitGallery(close)}>
   <div className="cg co-gallery" data-web={web} data-large={!!variant}>
    <div className="cg-intro">
     {variant?<button className="cg-back" onClick={()=>choose(undefined)}><ArrowLeft size={16}/>전체 시안</button>:
-     <div className="cg-summary"><b>{candidates[0].name}</b><span>{planned?'홈을 고르면 이 디자인으로 전체 '+planned.length+'개 화면을 만들어요.':guidance?guidance.summary:origin==='ai'?'AI 생성 · '+model:'기기에서 추천 · 외부 AI 호출 없음'}{note?' · '+note:''}</span></div>}
+     <div className="cg-summary"><b>{candidates[0].name}</b><span>{planned?'홈을 고르면 이 디자인으로 전체 '+planned.length+'개 화면을 만들어요.':guidance?guidance.summary:origin==='ai'?'AI 생성 · '+model:''}{note?' · '+note:''}</span></div>}
     {!variant&&!!omitted?.size&&<span className="cg-tip" role="status" style={{display:"block"}}>{skippedNote(omitted)}</span>}
     {p.surface==='both'&&<div className="cg-switch">
      <button aria-pressed={!web} onClick={()=>setWeb(false)}><Smartphone size={15}/>앱</button>
@@ -80,7 +80,7 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
     </div>}
    </div>
    {!variant&&guidance&&<div className="gs-recommend">
-    <b>{guidance.ai?'AI':'기기'} 추천 · {guidance.best+1}번</b><span>{design.variants[guidance.best].reason}</span>
+    <b>{guidance.ai?'AI 추천':'추천'} · {guidance.best+1}번</b><span>{design.variants[guidance.best].reason}</span>
     <button className="btn" onClick={()=>choose(guidance.best)}>추천안 체험</button>
    </div>}
    <div className="co-compare-tools" hidden={!!variant}>
