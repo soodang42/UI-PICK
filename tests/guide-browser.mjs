@@ -96,7 +96,12 @@ async function verifyProject(page,mobile){
  assert.equal(shared.composed.prompt,undefined)
  assert.equal(await label.textContent(),edited)
 }
-async function run(mode){
+async function run(mode, bridge=''){
+ if(bridge&&!/^http:\/\/127\.0\.0\.1:\d+$/.test(bridge))throw Error('Expected local test server')
+ if(bridge){
+  const marker=await fetch(bridge+'/day20-mock-only',{redirect:'error',signal:AbortSignal.timeout(5000)})
+  if(!marker.ok||(await marker.json()).transport!=='day20-httpx-mock')throw Error('Mock server required')
+ }
  const offline=mode==='offline'
  const local=offline||mode==='budget'
  const withReview=['ok','review','invalid-review'].includes(mode)
@@ -108,6 +113,14 @@ async function run(mode){
  page.on('pageerror',e=>errors.push(e.message))
  await page.route('**/*',route=>{
   const req=route.request(),url=new URL(req.url())
+  if(bridge){
+   if(url.origin!==bridge||!['/', '/api/status','/api/guide'].includes(url.pathname)){
+    errors.push('unexpected '+url.pathname)
+    return route.abort()
+   }
+   if(url.pathname==='/api/guide')calls.push(req.postDataJSON())
+   return route.continue()
+  }
   if(offline&&url.href===path.href)return route.continue()
   if(!offline&&url.origin==='https://studio.test'){
    if(url.pathname==='/')return route.fulfill({contentType:'text/html; charset=utf-8',body:html})
@@ -123,9 +136,9 @@ async function run(mode){
   errors.push('unexpected '+url.pathname)
   return route.abort()
  })
- const capture=step=>page.screenshot({path:fileURLToPath(new URL('../dist/'+mode+'-'+step+'.png',import.meta.url))})
+ const capture=step=>page.screenshot({path:fileURLToPath(new URL('../dist/'+(bridge?'bridge-':'')+mode+'-'+step+'.png',import.meta.url))})
  try{
-  await page.goto(offline?path.href:'https://studio.test/')
+  await page.goto(bridge?bridge+'/':offline?path.href:'https://studio.test/')
   if(offline)await page.getByLabel('사용할 휴대폰').selectOption('Android')
   await page.getByLabel('서비스 아이디어',{exact:true}).fill(prompt)
   await button(offline?'시안 만들기':'디자인 시작').click()
@@ -188,4 +201,8 @@ async function run(mode){
   throw e
  }finally{await page.close()}
 }
-try{for(const mode of ['ok','offline','review','interpret','budget','invalid-interpret','invalid-review','no-review'])await run(mode)}finally{await browser.close()}
+try{
+ if(process.argv[2]==='--mock-bridge'){
+  if(!process.argv[3])throw Error('Use tests/guide-bridge.py')
+  await run('ok',process.argv[3])
+ }else for(const mode of ['ok','offline','review','interpret','budget','invalid-interpret','invalid-review','no-review'])await run(mode)}finally{await browser.close()}

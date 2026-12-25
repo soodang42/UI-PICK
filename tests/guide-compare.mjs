@@ -2,6 +2,7 @@
 // A single local gateway handles credentials, payload validation and the shared budget.
 import {guideWindow} from './guide-window.mjs'
 import {cases} from './fixtures/guide.ts'
+import {day20} from './fixtures/day20.mjs'
 import {prompts} from './fixtures/mobile-fresh.mjs'
 import {devicePlan,finish,isPlan,isReview,snapshot} from '../src/composed/guide.ts'
 import {localComposition} from '../src/composed/local.ts'
@@ -11,7 +12,9 @@ const args=process.argv.slice(2)
 const live=args.includes('--live')
 const cap=Number(args.find(a=>a.startsWith('--max-krw='))?.split('=')[1])
 const fresh=args.includes('--fresh')
-const samples=fresh?prompts.map(([id,text,must,ban,style])=>({id,text,must:must.split(' '),ban:ban.split(' '),style})):
+const extra=args.includes('--day20')
+if(extra&&fresh)throw Error('Choose either --day20 or --fresh')
+const samples=extra||fresh?(extra?day20:prompts).map(([id,text,must,ban,style])=>({id,text,must:must.split(' '),ban:ban.split(' '),style})):
  cases.map(([text,,must,ban],i)=>({id:'G'+(i+1),text,must,ban}))
 const root='http://127.0.0.1:8765/api/'
 const options={redirect:'error',signal:AbortSignal.timeout(5000)}
@@ -62,8 +65,10 @@ for(const row of samples){
  const raw=localComposition(row.text,'app',9)
  const device9=grade(row,raw)
  const deviceMs=Math.round(performance.now()-start)
+ const guidedStart=performance.now()
  const p=devicePlan(row.text)
  const result={id:row.id,device9,deviceMs,devicePlan:check(row,p.required),guided9:isPlan(p)?grade(row,localComposition(row.text,'app',9,p)):null}
+ result.guidedMs=Math.round(performance.now()-guidedStart)
  rows.push(result)
  if(!live)continue
  const time=performance.now(),before=spent,previousWait=waitMs
@@ -90,6 +95,6 @@ for(const row of samples){
  }
 }
 const count=k=>rows.filter(r=>r[k]===9).length
-console.log(JSON.stringify({mode:live?'live':'offline',fixture:fresh?'mobile-fresh':'guide',total:samples.length,
+console.log(JSON.stringify({mode:live?'live':'offline',fixture:extra?'day20':fresh?'mobile-fresh':'guide',total:samples.length,
  rowsRun:rows.length,deviceAll:count('device9'),deviceGuidedAll:count('guided9'),aiAll:live?count('ai9'):null,
  calls,reportedKrw:spent,maximumIncludingPending:held,rows},null,2))
