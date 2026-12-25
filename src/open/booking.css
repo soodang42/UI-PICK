@@ -1,0 +1,17 @@
+.op-tool .op-strip{display:grid;gap:6px}
+.op-tool .op-strip .op-line>b{font-size:17px;letter-spacing:-.04em}
+.op-tool .op-strip .op-line button{min-width:34px;min-height:34px;padding:6px;border:0;background:transparent}
+.op-tool .op-strip .op-week button{padding:8px 0;min-height:58px;font-size:17px;font-weight:650;border-radius:min(var(--co-r,14px),18px)}
+.op-tool .op-hours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.op-tool .op-hours button{min-height:40px;padding:6px 2px;white-space:nowrap;border-color:var(--op-edge);background:var(--op-surface);font-weight:620}
+.op-tool .op-hours button[aria-pressed=true]{background:var(--co-accent,var(--op-brand));color:var(--co-on,white);border-color:transparent}
+.op-tool .op-hours button:disabled{text-decoration:line-through;color:var(--op-faint);background:var(--op-soft);border-color:transparent}
+.op-tool .op-booked{display:grid;justify-items:center;gap:12px;padding:12px 4px 4px;text-align:center;outline:none}
+.op-tool .op-booked>.op-emblem{width:48px;height:48px}
+.op-tool .op-booked>strong{font-size:19px;letter-spacing:-.04em}
+.op-tool .op-booked dl{width:100%;margin:0;display:grid;border-block:1px solid var(--op-edge)}
+.op-tool .op-booked dl>div{display:flex;justify-content:space-between;gap:12px;padding:11px 4px}
+.op-tool .op-booked dl>div+div{border-top:1px solid var(--op-edge)}
+.op-tool .op-booked dt{color:var(--op-faint)}
+.op-tool .op-booked dd{margin:0;font-weight:700;text-align:right}
+.op-tool .op-booked>button{width:100%;min-height:42px}

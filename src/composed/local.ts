@@ -106,6 +106,7 @@ const recruitment=/(?:스터디|공부\s*모임)\s*(?:원|멤버|참여자|팀�
 function vocabulary(text:string,focus:boolean,video:boolean,shared:boolean,reference?:string):Topic{
  if(!focus&&recruitment.test(text))return {name:'모여스터디',subject:'스터디 모집',examples:['아침 영어 스터디','주말 코딩 모임','평일 한국사 스터디'],support:['list','people','calendar'],accent:'#285cd6'}
  if(/(?:반려동물|반려견|강아지|애견|고양이)\s*(?:미용|그루밍)/.test(text))return {name:'몽글살롱',subject:'미용',examples:['전체 미용','발톱 다듬기','목욕과 털 말리기'],support:['list','calendar','choice'],accent:'#97502c'}
+ if(/미용실|헤어\s*(?:샵|숍|살롱)/.test(text))return {name:'결살롱',subject:'헤어',examples:['커트 35,000원','뿌리 염색 70,000원','디지털 펌 120,000원'],support:['calendar','list','choice'],accent:'#8a3f5c'}
  if(/(?:전공\s*(?:책|서적|서|교재)|교재|교과서)/.test(text)&&/중고|거래|판매|구매|나눔|교환|사고팔/.test(text))return {name:'북마켓',subject:'전공책',examples:['디자인의 이해','자료구조 입문','경제학 원론'],support:['cards','search','list'],accent:'#81442c'}
  if(focus)return {name:video?'옆자리':shared?'같은시간':'한칸집중',subject:'공부',examples:['경제학 3장 복습','영어 단어 30개','기출문제 한 세트'],support:['timer','checklist','chart'],accent:'#5365d9'}
  if(!/(?:신문|우유|도시락|물품)\s*배달/.test(text)&&/배달|배민|요기요|음식\s*주문|delivery/i.test(text))return {name:'한끼도착',subject:'배달',examples:['들기름 막국수','바삭한 치킨 덮밥','두부 샐러드'],support:['search','cards','choice','map','list'],accent:'#008576'}
@@ -239,7 +240,7 @@ function parse(input:string){
  const extras:Kind[]=shared?['people','invite']:[]
  // Learned hints can fill a gap, but never erase an explicit action or
  // reintroduce a forbidden one. Prefer the brief when it is already specific.
- const primary:Kind[]=topic.subject==='스터디 모집'?['list']:topic.subject==='전공책'?['cards']:topic.subject==='미용'?['list']:topic.subject==='배달'?['search','cards'] as Kind[]:topic.subject==='미션'?['checklist','progress'] as Kind[]:[]
+ const primary:Kind[]=topic.subject==='스터디 모집'?['list']:topic.subject==='전공책'?['cards']:topic.subject==='미용'?['list']:topic.subject==='헤어'?['calendar','list']:topic.subject==='배달'?['search','cards'] as Kind[]:topic.subject==='미션'?['checklist','progress'] as Kind[]:[]
  const onlyDirect=hits.some(hit=>hit.yes&&hit.only&&!blocked.has(hit.kind))
  // Details need rows to live on. Add a list when the brief names no other one.
  const holder:Kind[]=topic.rows&&!onlyDirect&&!blocked.has('list')&&!direct.some(k=>['list','cards','search'].includes(k))?['list']:[]
@@ -318,7 +319,7 @@ function content({kinds,topic,focus,shared,guests,text,minutes,video}:Intent){
   chat:[focus?'공부방 대화':s+' 대화',focus?['다은|오늘도 같이 힘내자!','우진|이번 시간은 영어 복습할게.']:['다은|오늘 같이 해요!','우진|저도 준비됐어요.']],
   audio:[focus?'집중을 돕는 소리':s+' 듣기',focus?['숲에 내리는 비','조용한 도서관']:examples],
   map:[delivery?'배달 위치':s+(places?' 실내 지도':' 지도'),locations],
-  list:[delivery?'지난 주문':log?'문장 서랍':(kinds.includes('seats')&&topic.rows?.subject||s+' 모아보기'),rows],
+  list:[delivery?'지난 주문':s==='헤어'?'시술 메뉴':log?'문장 서랍':(kinds.includes('seats')&&topic.rows?.subject||s+' 모아보기'),rows],
   cards:[delivery?'지금 주문하기':s+(comparison.test(text)?' 비교':' 둘러보기'),delivery?examples.map((item,i)=>item+'|'+['10,000원','9,500원','8,500원'][i]):rows],
   counter:[/(단|코|걸음|잔|페이지|바퀴|세트)\s*수(?![가-힣]{2})/.test(text)?s+' '+/(단|코|걸음|잔|페이지|바퀴|세트)\s*수/.exec(text)![1]+' 수':/횟수|운동/.test(text)?s+' 횟수':s+' 수량',['1']],
   search:[delivery?'가게와 메뉴 검색':s+' 검색',rows],
@@ -349,7 +350,7 @@ function nextStep(target:Page,intent:Intent,preferred?:Kind){
   camera:focus?'공부방 입장하기':'카메라 열기',timer:focus?'집중 시작하기':'타이머 열기',
   photo:subject==='바다 유리'?'발견한 조각 남기기':intent.kinds.includes('field')?'사진으로 기록하기':'사진 선택하기',invite:'친구 초대하기',
   field:subject==='미션'?'새 미션 만들기':topic.name==='여린 문장'?'한 줄 남기기':subject==='일기'?'일기 쓰기':subject==='할 일'?'할 일 추가하기':lead+(/메모/.test(text)?'메모 남기기':'기록 남기기'),checklist:'할 일 확인하기',
-  calendar:/예약/.test(text)?'예약 날짜 고르기':/날짜/.test(text)?'날짜 선택하기':'일정 확인하기',list:subject==='배달'?'주문 내역 보기':lead?lead+'모아보기':'보관함 열기',
+  calendar:/예약/.test(text)?'예약 날짜 고르기':/날짜/.test(text)?'날짜 선택하기':'일정 확인하기',list:subject==='배달'?'주문 내역 보기':subject==='헤어'?'시술 메뉴 보기':lead?lead+'모아보기':'보관함 열기',
   map:'지도로 보기',search:lead+'검색하기',cards:subject==='배달'?'메뉴 보기':comparison.test(text)?lead+'비교하기':'더 둘러보기',vote:'투표하기',counter:'수량 조절하기',
   people:'참여자 보기',audio:'소리 듣기',chat:'대화 시작하기',choice:topic.rows?.filter?topic.rows.filter[0]+' 고르기':topic.open?selection(subject,text)[0].replace(/^내 평가$/,'내 평가 남기기'):'옵션 선택하기',chart:'그래프 보기',
   stats:'통계 보기',progress:'진행 상황 보기'

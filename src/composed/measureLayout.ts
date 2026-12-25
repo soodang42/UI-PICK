@@ -33,7 +33,8 @@ export function estimateBlock(b:Block,ctx:Context,first=false,width=306):number{
  // The large counter that opens a screen: number, two buttons and a label.
  if(b.kind==='counter'&&first&&b.look==='print')return 290
  // Month grids include up to six week rows and their own header.
- if(b.kind==='calendar'&&b.month)return 421
+ // Bookings add rows of open hours; both sizes are measured in the gallery.
+ if(b.kind==='calendar')return (b.month?389:259)+(/예약$/.test(b.label)?50:0)
  if(b.kind==='seats')return b.items[0]==='전체'?540:350
  let node=trees[b.kind]
  if(node==null)return 150

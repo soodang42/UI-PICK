@@ -4,6 +4,8 @@ import {filterLabels,filterType,renameFilter,summaryType} from './screens/social
 import {isButton} from './triggers'
 import {generated} from './composed/schema'
 import {BlockControls} from './composed/BlockControls'
+import {PartCompare} from './composed/PartCompare'
+import {formOf,formsFor,withForm} from './composed/forms'
 import {ConceptPicker} from './concepts/Gallery'
 import {DockPicker,CraftPicker} from './DockPicker'
 import {AlignLeft,AlignCenter,AlignRight,Lock,Unlock,LayoutGrid} from 'lucide-react'
@@ -82,6 +84,7 @@ export default function Inspector({p,workspace,applyStyle,replayMotion,previewIn
  const look=palette(p)
  const design=(patch:Partial<Project['design']>,r:string)=>commit({...p,design:{...p.design,...patch}},r)
  const [tab,setTab]=useState<PropertyTab>('꾸미기')
+ const [trying,tryForms]=useState(false)
  const requestedMotion=useRef<{motion:string;speed:number}|undefined>(undefined)
  // Wait for the phone to show the chosen effect. Other changes (undo, loading
  // a project or selecting a different layer) should not trigger a preview.
@@ -126,7 +129,7 @@ export default function Inspector({p,workspace,applyStyle,replayMotion,previewIn
   <DockPicker p={p} commit={commit}/>
   <CraftPicker p={p} commit={commit}/>
  </div>
- const custom=generated(el)
+ const custom=generated(el),forms=formsFor(el)
  const s=el.style||{},it=pattern(el.type),demo=!custom&&!!it&&!it.id.startsWith('pro-')&&!el.type.startsWith('app-')
  const set=(patch:El['style'],reason?:string)=>change({...el,style:{...s,...patch}},reason)
  const filters=el.type===filterType
@@ -148,6 +151,13 @@ export default function Inspector({p,workspace,applyStyle,replayMotion,previewIn
   <PropertyHeader el={el} change={change} tab={tab} select={setTab} swap={()=>swap()} save={saveCombo} applyStyle={applyStyle}/>
   {tab==='꾸미기'&&
   <section className="ins-quick">
+   {forms.length>0&&<div className="pc-forms"><span>날짜 고르는 방식</span>
+    <div role="group" aria-label="날짜 고르는 방식">{forms.map(f=><button type="button" key={f.id} aria-pressed={f.id===formOf(el)}
+     onClick={()=>{if(f.id!==formOf(el))change(withForm(el,f.id),f.name+'으로 변경')}}>{f.name}</button>)}</div>
+    <button type="button" className="btn small" onClick={()=>tryForms(true)}>두 방식 나란히 써 보기</button>
+   </div>}
+   {trying&&forms.length>0&&<PartCompare p={p} screen={screen} el={el} close={()=>tryForms(false)}
+    apply={(next,name)=>{tryForms(false);change(next,name+'으로 변경')}}/>}
    {filters?<div className="ins-tab-labels">
     <div className="ins-line"><span>탭 이름</span>
      <div role="group" aria-label="탭 이름">{filterLabels(el).map((text,i)=>

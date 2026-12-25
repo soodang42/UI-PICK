@@ -12,14 +12,19 @@ import type {Project,El,Screen} from './types'
 import {initial} from './sim/engine'
 import './related.css'
 import {CompareStudio} from './recommendation/CompareStudio'
+import {PartCompare} from './composed/PartCompare'
+import {formOf,formsFor,withForm} from './composed/forms'
 
 type Pick={el:El;name:string;summary:string;more?:string;con?:string}
 function choiceKey(e:El){
  // Screen components share a type across three designs. Cards and library
  // elements already have distinct types, independently of their styling.
+ if(formsFor(e).length)return e.type+':'+formOf(e)
  return e.type.startsWith('app-')&&!cardOption(e.type)?e.type+':'+(e.variant||'0'):e.type
 }
 export function near(p:Project,el:El):Pick[]{
+ const forms=formsFor(el)
+ if(forms.length)return forms.map(f=>({el:withForm(el,f.id),name:f.name,summary:f.summary,more:f.good,con:f.care}))
  const photo=!!cardOption(el.type)
  if(photo||(/포토\s*카드|포카|photocard/i.test(p.idea)&&['hero','pro-postcard','pro-studio','pro-cover'].includes(el.type))){
   return showcaseOptions.map(o=>({el:'app-cards-'+o.key===el.type?el:{...el,type:'app-cards-'+o.key,variant:el.variant||'0',action:'navigate',target:el.target||'app-carddetail'},name:o.label,summary:o.reason,more:o.pro,con:o.con}))
@@ -43,7 +48,7 @@ export default function Related({p,screen,el,options,apply,applyProject,preview,
  const [compare,showCompare]=useState(false)
  const look=palette(p)
  const style={'--p-bg':look.bg,'--p-card':look.card,'--p-ink':look.ink,'--p-soft':look.soft,'--p-accent':look.accent,'--p-contrast':contrast(look.accent),'--p-r':look.radius+'px'} as React.CSSProperties
- const isCard=!!cardOption(el.type)
+ const isCard=!!cardOption(el.type),forms=formsFor(el)
  const current=choiceKey(el)
  const showing=preview&&preview.id===el.id?choiceKey(preview):current
  const label=options.find(o=>choiceKey(o.el)===showing)?.name||pattern(el.type)?.name||el.label
@@ -52,7 +57,7 @@ export default function Related({p,screen,el,options,apply,applyProject,preview,
   if(choiceKey(option.el)!==current)apply(option.el,option.name)
  }
  const image=(e:El)=>{
-  const it=pattern(e.type)
+  const it=pattern(forms.find(f=>f.id===formOf(e))?.tile??e.type)
   if(it)return <Tile it={it} p={p}/>
   if(e.type.startsWith('app-'))return <div className="sub-mini" style={style} inert><div><ScreenBlock el={{...e,style:undefined}} p={p} live={false} info={()=>{}} go={()=>{}}/></div></div>
   if(e.type==='hero')return <div className="sub-hero" style={style}><img src={art(p.kind)} alt=""/><b>{el.label}</b></div>
@@ -74,11 +79,12 @@ export default function Related({p,screen,el,options,apply,applyProject,preview,
        <small>{option.summary}</small>
        <span className="sub-use">{selected?<><Check size={14} strokeWidth={2.5}/>적용 중</>:<><ArrowLeftRight size={13}/>이걸로 교체</>}</span>
      </button>
-     <button className="sub-test" onClick={()=>{tryIt(option);hover()}}><Play size={12}/>직접 체험</button>
+     <button className="sub-test" onClick={()=>{if(forms.length)showCompare(true);else tryIt(option);hover()}}><Play size={12}/>직접 체험</button>
     </article>})}</div>
    <button className="btn small sub-new" onClick={exit}><Plus size={15}/>다른 요소 추가</button>
-   {options.length>=2&&<button className="btn small" onClick={()=>showCompare(true)}>같은 기능 나란히 비교·재추천</button>}
-   {compare&&<CompareStudio p={p} screen={screen} drafts={options.slice(0,4).map((option,i)=>({id:'related-'+option.el.type+'-'+(option.el.variant||i),name:option.name,reason:option.summary,project:{...p,screens:p.screens.map(s=>s.id===screen.id?{...s,elements:s.elements.map(e=>e.id===el.id?option.el:e)}:s)}}))} close={()=>showCompare(false)} apply={next=>{if(applyProject)applyProject(next);else{const value=next.screens.find(s=>s.id===screen.id)!.elements.find(e=>e.id===el.id)!;apply(value,'비교한 시안')}showCompare(false)}}/>}
+   {options.length>=2&&<button className="btn small" onClick={()=>showCompare(true)}>{forms.length?'두 방식 나란히 써 보기':'같은 기능 나란히 비교·재추천'}</button>}
+   {compare&&forms.length>0&&<PartCompare p={p} screen={screen} el={el} close={()=>showCompare(false)} apply={(next,name)=>{showCompare(false);apply(next,name)}}/>}
+   {compare&&!forms.length&&<CompareStudio p={p} screen={screen} drafts={options.slice(0,4).map((option,i)=>({id:'related-'+option.el.type+'-'+(option.el.variant||i),name:option.name,reason:option.summary,project:{...p,screens:p.screens.map(s=>s.id===screen.id?{...s,elements:s.elements.map(e=>e.id===el.id?option.el:e)}:s)}}))} close={()=>showCompare(false)} apply={next=>{if(applyProject)applyProject(next);else{const value=next.screens.find(s=>s.id===screen.id)!.elements.find(e=>e.id===el.id)!;apply(value,'비교한 시안')}showCompare(false)}}/>}
    {trial&&<Dialog title={trial.name} width={640} close={()=>tryIt(undefined)}>
     <div className="sub-dialog"><div className="sub-preview"><Phone p={p} screen={{...screen,elements:[{...trial.el,style:{...trial.el.style,x:0,y:0},action:'demo',overlay:undefined}]}} mode="run" session={state} setSession={set} onPage={()=>tryIt(undefined)}/></div>
     <div><h3>{trial.summary}</h3><p>{trial.more}</p>{trial.con&&<p>참고할 점 · {trial.con}</p>}<button className="btn primary" onClick={()=>{select(trial);tryIt(undefined)}}><Check size={16}/>{choiceKey(trial.el)===current?'돌아가기':'이 디자인 적용'}</button></div></div>

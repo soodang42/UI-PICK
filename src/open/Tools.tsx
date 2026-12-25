@@ -1,10 +1,12 @@
 import {useEffect,useRef,useState,useSyncExternalStore,type CSSProperties,type ReactNode} from 'react'
 import {
-  AlarmClock,BarChart3,Bell,BellRing,Bookmark,Calculator,CalendarDays,Check,ChevronLeft,ChevronRight,
+  AlarmClock,BarChart3,Bell,BellRing,Bookmark,Calculator,CalendarCheck,CalendarDays,Check,ChevronLeft,ChevronRight,
   Clock3,Compass,Disc3,Edit3,Equal,GitCompareArrows,ListChecks,MapPin,MessageCircle,Minus,NotebookPen,Pause,Play,
   Plus,RotateCcw,Search,Send,ShoppingBag,SkipForward,Star,Timer,Trash2,Vote, type LucideIcon
 } from 'lucide-react'
 import './Tools.css'
+import './booking.css'
+import {clockValue,dateValue,dayAfter,isOpen,sayDate,sayTime,slotsFor,weekOf} from './times'
 
 type Props={month?:boolean;locations?:string[];kind:string;subject:string;accent:string;sessionId:string;live:boolean}
 type Details={month?:boolean;locations?:string[];kind:string;subject:string;id:string;live:boolean}
@@ -13,27 +15,35 @@ type Details={month?:boolean;locations?:string[];kind:string;subject:string;id:s
 // browser tab. No user-entered text is written into the exported design.
 const sessions=new Map<string,unknown>()
 const observers=new Map<string,Set<()=>void>>()
-function useSession<T>({id,live}:Details,initial:T){
-  const [sample]=useState(initial)
+// With mirror, a still preview shows what was chosen while trying the app.
+function useSession<T>({id,live}:Details,initial:T,mirror=false){
+  const [sample]=useState(initial),reads=live||mirror
   const value=useSyncExternalStore(onChange=>{
-    if(!live)return ()=>{}
+    if(!reads)return ()=>{}
     const list=observers.get(id)??new Set()
     list.add(onChange)
     observers.set(id,list)
     return ()=>{list.delete(onChange);if(!list.size)observers.delete(id)}
-  },()=>live&&sessions.has(id)?sessions.get(id) as T:sample)
+  },()=>reads&&sessions.has(id)?sessions.get(id) as T:sample)
   return [value,(next:T)=>{
     if(!live)return
     sessions.set(id,next)
     observers.get(id)?.forEach(fn=>fn())
   }] as const
 }
+const sessionKey=(sessionId:string,kind:string)=>JSON.stringify([sessionId,kind])
+// Copy one tool's state between a comparison and the project it came from.
+export function carrySession(from:string,to:string,kind:string){
+  const source=sessionKey(from,kind),target=sessionKey(to,kind)
+  if(!sessions.has(source))return
+  sessions.set(target,sessions.get(source))
+  observers.get(target)?.forEach(fn=>fn())
+}
 const number=(n:number)=>n.toLocaleString('ko-KR',{maximumFractionDigits:3})
 const pad=(n:number)=>String(n).padStart(2,'0')
 const clock=(n:number)=>pad(Math.floor(n/60))+':'+pad(Math.floor(n%60))
 const weekdays=Array.from('일월화수목금토')
-const nowTime=()=>{const now=new Date();return pad(now.getHours())+':'+pad(now.getMinutes())}
-const dateValue=(day:Date)=>[day.getFullYear(),pad(day.getMonth()+1),pad(day.getDate())].join('-')
+const nowTime=()=>clockValue(new Date())
 function dayAt(day:Date,n:number){
   const copy=new Date(day)
   copy.setDate(copy.getDate()+n)
@@ -297,33 +307,72 @@ function MonthGrid({value,min,select}:{value:string;min:string;select:(date:stri
    </div>
   </div>
 }
+// One row of days that turns a week at a time.
+function DayStrip({value,min,select}:{value:string;min:string;select:(date:string)=>void}){
+  const own=weekOf(value,min),[start,turn]=useState(own)
+  useEffect(()=>turn(own),[own])
+  const days=Array.from({length:7},(_,i)=>dayAfter(start,i))
+  const months=[...new Set([days[0],days[6]].map(d=>Number(d.slice(5,7))+'월'))].join(' – ')
+  return <div className="op-strip">
+    <div className="op-line">
+      <button type="button" aria-label="이전 주" disabled={start<=min} onClick={()=>turn(dayAfter(start,-7))}><ChevronLeft size={18}/></button>
+      <b aria-live="polite">{months}</b>
+      <button type="button" aria-label="다음 주" onClick={()=>turn(dayAfter(start,7))}><ChevronRight size={18}/></button>
+    </div>
+    <div className="op-week">{days.map(date=><button type="button" key={date} aria-label={date} aria-pressed={date===value} onClick={()=>select(date)}>
+      <small>{date===min?'오늘':weekdays[new Date(date+'T12:00:00').getDay()]}</small>{Number(date.slice(8))}</button>)}</div>
+  </div>
+}
+type Plan={date:string;time:string;end:string;saved:string}
+const bookable=/예약$/
+// Only stays and rentals need a last day as well.
+const ranged=/숙소|숙박|호텔|펜션|민박|캠핑|글램핑|여행|대여|렌트|렌터카|대관|휴가/
 function Schedule(p:Details){
-  const today=new Date(),min=dateValue(today)
-  const [s,write]=useSession(p,{date:min,time:'14:00',end:'',saved:''})
-  const day=new Date(s.date+'T12:00:00'),list=dateValue(dayAt(day,-2))<min?today:dayAt(day,-2)
+  const now=new Date(),min=dateValue(now),booking=bookable.test(p.subject)
+  // A booking starts tomorrow, when every sample hour is still ahead.
+  const [s,write]=useSession<Plan>(p,{date:booking?dayAfter(min,1):min,time:'14:00',end:'',saved:''},true)
   const when=s.date+' '+(s.end||s.time),locked=s.saved===when
-  const select=(date:string)=>write({...s,date,end:s.end&&s.end<date?date:s.end})
-  const toggle=()=>write({...s,end:s.end?'':dateValue(dayAt(day,1))})
+  const select=(date:string)=>write({...s,date,end:s.end&&s.end<date?date:s.end,
+    time:booking&&!s.end&&!isOpen(date,s.time)?'':s.time})
+  const toggle=()=>write({...s,end:s.end?'':dayAfter(s.date,1)})
   const valid=(input:HTMLInputElement)=>input.validity.valid&&/^\d{4}-\d\d-\d\d$/.test(input.value)
+  if(booking&&locked&&p.live)return <Booked p={p} plan={s} change={()=>write({...s,saved:''})}/>
+  const ready=!!s.end||(booking?isOpen(s.date,s.time):!!s.time)
   return <>
-    <Heading icon={CalendarDays} aside={<button type="button" className="op-ghost" aria-pressed={!!s.end} onClick={toggle}>
+    <Heading icon={CalendarDays} aside={(!booking||!!s.end||ranged.test(p.subject))&&<button type="button" className="op-ghost" aria-pressed={!!s.end} onClick={toggle}>
       {s.end?'하루로 변경':'기간 선택'}</button>}>{/(?:일정|달력|예약|캘린더)$/.test(p.subject)?p.subject:p.subject+' 일정'}</Heading>
-    {p.month?<MonthGrid value={s.date} select={select} min={min}/>:<div className="op-week">{Array.from({length:5},(_,i)=>{
-      const d=dayAt(list,i),value=dateValue(d)
-      return <button type="button" key={value} aria-pressed={value===s.date} onClick={()=>select(value)}>
-        <small>{dateValue(today)===value?'오늘':weekdays[d.getDay()]}</small>{d.getDate()}</button>
-    })}</div>}
+    {p.month?<MonthGrid value={s.date} select={select} min={min}/>:<DayStrip value={s.date} select={select} min={min}/>}
+    {booking&&!s.end?<div className="op-hours" role="group" aria-label="예약 시간">{slotsFor(s.date,now).map(({time,state})=>
+      <button type="button" key={time} disabled={state!=='open'} aria-pressed={state==='open'&&time===s.time}
+        aria-label={sayTime(time)+(state==='full'?' 마감':state==='past'?' 지난 시간':'')} onClick={()=>write({...s,time})}>{sayTime(time)}</button>)}</div>:
     <div className="op-line op-date">
       <input type="date" aria-label="일정 날짜" min={min} value={s.date} onChange={e=>{if(valid(e.target))select(e.target.value)}}/>
       {s.end?<><span>~</span><input type="date" aria-label="종료 날짜" min={s.date} value={s.end}
         onChange={e=>{if(valid(e.target))write({...s,end:e.target.value})}}/></>:
       <input type="time" aria-label="일정 시간" value={s.time} onChange={e=>write({...s,time:e.target.value})}/>}
-    </div>
-    <button type="button" className={locked?'':'op-em'} disabled={!s.time&&!s.end} aria-pressed={locked}
-      onClick={()=>write({...s,saved:locked?'':when})}>
-      {locked?<><Check size={14}/>저장됨 · 취소하기</>:s.saved?'일정 변경':'일정 저장'}
+    </div>}
+    <button type="button" className={locked&&!booking?'':'op-em'} disabled={!ready} aria-pressed={booking?undefined:locked}
+      onClick={()=>write({...s,saved:locked&&!booking?'':when})}>
+      {booking?!ready?'시간을 골라 주세요':s.end?sayDate(s.date)+' – '+sayDate(s.end)+' 예약하기':sayDate(s.date)+' '+sayTime(s.time)+' 예약하기':
+       locked?<><Check size={14}/>저장됨 · 취소하기</>:s.saved?'일정 변경':'일정 저장'}
     </button>
   </>
+}
+// The sample result of a booking, with the choice that was made.
+function Booked({p,plan,change}:{p:Details;plan:Plan;change:()=>void}){
+  const heading=useRef<HTMLDivElement>(null)
+  useEffect(()=>heading.current?.focus({preventScroll:true}),[])
+  return <div className="op-booked" role="status" tabIndex={-1} ref={heading}>
+    <span className="op-emblem"><CalendarCheck size={22}/></span>
+    <strong>예약했어요</strong>
+    <dl>
+      <div><dt>예약</dt><dd>{p.subject.replace(bookable,'').trim()||p.subject}</dd></div>
+      <div><dt>{plan.end?'시작':'날짜'}</dt><dd>{sayDate(plan.date)}</dd></div>
+      <div><dt>{plan.end?'종료':'시간'}</dt><dd>{plan.end?sayDate(plan.end):sayTime(plan.time)}</dd></div>
+    </dl>
+    <small>시연용 예약이에요. 실제로 접수되지 않아요.</small>
+    <button type="button" onClick={change}>날짜·시간 바꾸기</button>
+  </div>
 }
 function Alert(p:Details){
   const [s,write]=useSession(p,{time:'09:00',days:[1,2,3,4,5],enabled:false})
@@ -476,7 +525,7 @@ function palette(accent:string){
 }
 export function OpenTool({kind,subject,accent,sessionId,live,locations,month}:Props){
   if(!Object.hasOwn(views,kind))return null
-  const View=views[kind],id=JSON.stringify(locations?.length?[sessionId,kind,locations]:[sessionId,kind])
+  const View=views[kind],id=locations?.length?JSON.stringify([sessionId,kind,locations]):sessionKey(sessionId,kind)
   return <div className="op-tool" data-kind={kind} inert={!live} style={palette(accent)}>
     <View month={month} locations={locations} key={id+'-'+live} id={id} kind={kind} subject={subject.trim()||'나의'} live={live}/>
   </div>
