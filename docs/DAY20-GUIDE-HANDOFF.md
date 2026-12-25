@@ -1,8 +1,16 @@
 # 20일차 수진 작업 인계 · 2026-12-25
 
+## 후속 검증 · 12월 25일
+
+전체 저장소와 의존성이 설치된 PC에서 `python tests/day20-check.py`를 실행한다. 외부 유료 호출은 없다. 5단계 비교 결과는 출력된 점수를 직접 확인한다. 6~8단계는 빌드와 브라우저 검사이며 dist에 결과가 생성된다.
+
+- 부분 체크아웃에서 `python tests/day20-check.py --server-only` 1~4단계 통과. JS 테스트 3개, 서버 테스트 6개, 배치 통합 테스트 1개다.
+- tests/guide-batch.py는 Node의 대기 로직과 서버의 가상 시간을 연결해 기존 예문 10개의 분석·검수 요청 20건을 FastAPI TestClient로 검사한다. 임시 장부와 응답 금액이 일치했다. 모델 응답과 시안 카드는 모의 데이터이며 추천 정확도 검사가 아니다.
+- 전체 명령은 이 환경에서 5단계 tsx 모듈 누락으로 중단됐다. PC에서 의존성을 설치한 뒤 전체 명령을 실행한다. 실제 모델 호출 및 팀 병합은 여전히 보류한다.
+
 ## 현재 위치
 
-브랜치 `sujin/day20-guide-verification`은 팀 통합본 `integration/ai-studio-details`의 77b4e55에서 분기했다. 마지막 코드 커밋은 1860f2b다. main 미병합. 작업을 재개할 때 git fetch origin 후 현재 변경 사항과 통합 브랜치의 추가 커밋을 확인한다. 로컬 변경이 있으면 별도 worktree에서 진행한다.
+브랜치 `sujin/day20-guide-verification`은 팀 통합본 `integration/ai-studio-details`의 77b4e55에서 분기했다. 호출 간격 수정은 1860f2b, 후속 검사 추가는 a8db471이다. main 미병합. 작업을 재개할 때 git fetch origin 후 현재 변경 사항과 통합 브랜치의 추가 커밋을 확인한다. 로컬 변경이 있으면 별도 worktree에서 진행한다.
 
 ## 완료한 검증
 
