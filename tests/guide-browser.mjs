@@ -9,7 +9,7 @@ const html=(await readFile(path,'utf8')).replace("connect-src 'none'","connect-s
 const prompt='대학생이 쓰는 스터디 카페 빈자리와 좌석 목록을 보여줘. 공부 타이머는 필요 없어. 깔끔한 파란색으로 만들어줘.'
 const plan={purpose:'빈자리 확인',subject:'좌석',style:'파란색',audience:'대학생',required:['seats','list'],excluded:['timer'],examples:['창가','일반','집중'],details:[{name:'이용 요금',values:['1,500원','1,200원','2,000원'],badge:false}],unsupported:[]}
 const review={best:2,notes:Array.from({length:9},(_,i)=>({slot:i+1,reason:'빈자리 수를 보고 좌석을 선택해요.',promote:'keep'}))}
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await chromium.launch({executablePath:process.env.UIPICK_CHROMIUM,channel:'chrome',headless:true})
 async function verifyProject(page,mobile){
  const current=()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0]
  const home=page.locator('.editor .ed-phone-wrap > .ph-frame[data-screen=home]')
@@ -140,7 +140,7 @@ async function run(mode){
     await page.getByText('지금은 기기에서만 만들 수 있어요.',{exact:true}).waitFor()
     assert.ok(await button('AI로 요청 분석').isDisabled())
     await button('AI 없이 진행').click()
-   }else await button('AI로 요청 분석').evaluate(b=>{b.click();b.click()})
+   }else await button('AI로 요청 분석').and(page.locator(':enabled')).evaluate(b=>{b.click();b.click()})
   }
   await page.getByLabel('앱 목적').fill('좌석 빠르게 확인')
   await page.getByLabel('필수 기능 추가').selectOption('search')

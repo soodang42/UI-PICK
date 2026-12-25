@@ -44,7 +44,7 @@ async function pluginSmoke(files,count){
   return text
 }
 
-const b=await chromium.launch({channel:'chrome'})
+const b=await chromium.launch({executablePath:process.env.UIPICK_CHROMIUM,channel:'chrome'})
 try{
   const p=await b.newPage({offline:true,viewport:{width:1440,height:900}})
   const errors=[]

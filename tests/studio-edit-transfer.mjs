@@ -44,7 +44,7 @@ const dir=mkdtempSync(join(root,'transfer-'))
 const privateDir=realpathSync(dir)
 const app=join(dir,'studio.html')
 const errors=[]
-const browser=await chromium.launch({headless:true,...(existsSync(chromium.executablePath())?{}:{channel:'chrome'})})
+const browser=await chromium.launch({executablePath:process.env.UIPICK_CHROMIUM,headless:true,...(existsSync(chromium.executablePath())?{}:{channel:'chrome'})})
 try{
  copyFileSync(new URL('../dist/index.html',import.meta.url),app)
  const context=await browser.newContext({offline:true,serviceWorkers:'block',acceptDownloads:true,reducedMotion:'reduce',viewport:{width:1590,height:919}})

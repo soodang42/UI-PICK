@@ -1,5 +1,6 @@
 import json
 import unittest
+from server.tests.fit_check import assert_fit
 from pathlib import Path
 from unittest.mock import patch
 
@@ -13,7 +14,7 @@ from training.visual_brief import fit, DATA
 class VisualBriefTest(unittest.TestCase):
     def test_fit_has_no_project_lookup(self):
         model = fit(json.loads(DATA.read_text(encoding="utf8")))
-        self.assertEqual(model, visual_brief.MODEL)
+        assert_fit(self, model, visual_brief.MODEL)
         self.assertEqual(set(model), {"n","mean","lower"})
         self.assertEqual(model["n"],18)
 

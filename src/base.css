@@ -1,4 +1,4 @@
-@font-face{font-family:Pretendard;font-weight:100 900;font-display:swap;src:url('../../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:100 900;font-display:swap;src:url('pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2')}
 :root{
   --bg:#f7f8fb;--panel:#fff;--text:#191e2b;--muted:#667085;--line:#e5e8ef;--blue:#285aff;--soft:#edf3ff;--danger:#cf382d;--green:#048368;--shadow:0 8px 30px #1e2e5710;--dot:#d7deeb;
   --r:12px;--space:8px;--fast:160ms;--ease:cubic-bezier(.2,.75,.25,1);--head:68px;

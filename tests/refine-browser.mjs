@@ -11,7 +11,7 @@ const detail=(name,values)=>({name,values,badge:false})
 const plan={purpose:'스터디 카페의 빈자리와 요금 확인',subject:'좌석',style:'',audience:'일반 사용자',required:['seats','list'],excluded:[],examples:['1인석','창가석','단체석'],details:[detail('이용 요금',['1,500원','1,800원','6,000원'])],unsupported:[]}
 const guide={plan,options:{audiences:['시험 준비생','카공족 직장인'],features:[{tool:'seats',label:'지금 빈자리 확인하기'},{tool:'list',label:'요금표 모아 보기'},{tool:'map',label:'가까운 지점 찾기'}],details:[detail('콘센트',['있음','없음','있음'])]}}
 const review={best:1,notes:Array.from({length:9},(_,i)=>({slot:i+1,reason:'빈자리를 먼저 확인해요.',promote:'keep'}))}
-const browser=await chromium.launch({channel:'chrome'})
+const browser=await chromium.launch({executablePath:process.env.UIPICK_CHROMIUM,channel:'chrome'})
 async function run(mode){
  const offline=mode.startsWith('offline'),ai=mode==='ai',mobile=mode!=='offline'
  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1360,height:940},serviceWorkers:'block',reducedMotion:'reduce'})
