@@ -102,7 +102,11 @@ const learned:Record<string,Kind>={
 // Descriptive nouns, examples and relevant affordances, not stored screens.
 // A request can combine any of these actions across topics.
 type Topic={name:string;subject:string;examples:string[];support:Kind[];accent:string;open?:boolean;places?:string[];plain?:boolean;rows?:Rows;tasks?:string[]}
+const recruitment=/(?:스터디|공부\s*모임)\s*(?:원|멤버|참여자|팀원)?\s*(?:을|를)?\s*(?:모집|구하|구해|찾아|찾는)/
 function vocabulary(text:string,focus:boolean,video:boolean,shared:boolean,reference?:string):Topic{
+ if(!focus&&recruitment.test(text))return {name:'모여스터디',subject:'스터디 모집',examples:['아침 영어 스터디','주말 코딩 모임','평일 한국사 스터디'],support:['list','people','calendar'],accent:'#285cd6'}
+ if(/(?:반려동물|반려견|강아지|애견|고양이)\s*(?:미용|그루밍)/.test(text))return {name:'몽글살롱',subject:'미용',examples:['전체 미용','발톱 다듬기','목욕과 털 말리기'],support:['list','calendar','choice'],accent:'#97502c'}
+ if(/(?:전공\s*(?:책|서적|서|교재)|교재|교과서)/.test(text)&&/중고|거래|판매|구매|나눔|교환|사고팔/.test(text))return {name:'북마켓',subject:'전공책',examples:['디자인의 이해','자료구조 입문','경제학 원론'],support:['cards','search','list'],accent:'#81442c'}
  if(focus)return {name:video?'옆자리':shared?'같은시간':'한칸집중',subject:'공부',examples:['경제학 3장 복습','영어 단어 30개','기출문제 한 세트'],support:['timer','checklist','chart'],accent:'#5365d9'}
  if(!/(?:신문|우유|도시락|물품)\s*배달/.test(text)&&/배달|배민|요기요|음식\s*주문|delivery/i.test(text))return {name:'한끼도착',subject:'배달',examples:['들기름 막국수','바삭한 치킨 덮밥','두부 샐러드'],support:['search','cards','choice','map','list'],accent:'#008576'}
  if(/미션|퀘스트|레벨업|게이미피|게임처럼|quest/i.test(text))return {name:'레벨로그',subject:'미션',examples:['아침 산책 +20 XP','책 한 장 읽기 +10 XP','한 줄 회고 +15 XP'],support:['checklist','progress','field','stats'],accent:'#7945d2'}
@@ -200,7 +204,7 @@ function parse(input:string){
  const video=cameraRequested(text)
  // Places left in a class or a trip are a number on its row, not a seat map.
  const seating=!/주차|주유소|수업|강습|강좌|레슨|클래스|강의(?!실)|특강|캠프|캠핑|투어|체험|워크숍|정원|모집/.test(text)&&mention(text,cues.seats!).yes&&!readClauses(text,featureCues).excluded.includes('seats')
- const focus=!seating&&study.test(text)&&!/(?:공부|스터디|학습)(?:는|가|를)?\s*(?:말고|제외|빼|아닌)/.test(text)
+ const focus=!seating&&!recruitment.test(wanted(text))&&study.test(text)&&!/(?:공부|스터디|학습)(?:는|가|를)?\s*(?:말고|제외|빼|아닌)/.test(text)
  const solo=alone.test(text)
  const shared=!solo&&(/(?:부원|회원|직원)\s*명단/.test(text)||mention(text.replace(/(?:을|를|도)\s*(?:같이|함께)(?=\s*(?:보|볼|확인|적|표시|기록|관리))/g,' '),peer).yes||conference.test(text)||/캠\s*스터디|온라인\s*독서실/.test(text))
  const known=lookupCatalog(text)
@@ -235,7 +239,7 @@ function parse(input:string){
  const extras:Kind[]=shared?['people','invite']:[]
  // Learned hints can fill a gap, but never erase an explicit action or
  // reintroduce a forbidden one. Prefer the brief when it is already specific.
- const primary=topic.subject==='배달'?['search','cards'] as Kind[]:topic.subject==='미션'?['checklist','progress'] as Kind[]:[]
+ const primary:Kind[]=topic.subject==='스터디 모집'?['list']:topic.subject==='전공책'?['cards']:topic.subject==='미용'?['list']:topic.subject==='배달'?['search','cards'] as Kind[]:topic.subject==='미션'?['checklist','progress'] as Kind[]:[]
  const onlyDirect=hits.some(hit=>hit.yes&&hit.only&&!blocked.has(hit.kind))
  // Details need rows to live on. Add a list when the brief names no other one.
  const holder:Kind[]=topic.rows&&!onlyDirect&&!blocked.has('list')&&!direct.some(k=>['list','cards','search'].includes(k))?['list']:[]

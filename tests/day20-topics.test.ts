@@ -36,3 +36,21 @@ test('keep rental and course contexts separate',()=>{
  assert.equal(devicePlan('공유 자전거 대여소 위치를 지도로 볼래').subject,'대여소')
  assert.equal(devicePlan('자전거 코스를 지도에서 찾고 단체 채팅도 할래').subject,'코스')
 })
+
+test('short starter ideas show the intended examples and actions',()=>{
+ for(const [text,kind,sample] of [
+  ['중고 전공책 거래','cards','자료구조 입문'],
+  ['반려동물 미용 예약','list','발톱 다듬기'],
+  ['스터디 모집','list','아침 영어 스터디']
+ ] as const){
+  const plan=devicePlan(text)
+  assert.ok(plan.examples.includes(sample))
+  if(text==='스터디 모집')assert.ok(!plan.required.includes('timer'))
+  for(const approved of [undefined,plan]){
+   const {variants}=localComposition(text,'app',9,approved)
+   assert.equal(variants.length,9)
+   for(const v of variants)assert.ok(v.pages.flatMap(p=>p.blocks).some(b=>(b.kind===kind||(!approved&&kind==='list'&&['search','cards'].includes(b.kind)))&&b.items.some(item=>item.includes(sample))),text)
+  }
+ }
+ assert.ok(devicePlan('스터디 모집 말고 공부 타이머를 쓸래').required.includes('timer'))
+})
