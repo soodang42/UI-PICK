@@ -9,6 +9,7 @@ import {useState} from 'react'
 import {Columns2,Plus,RectangleHorizontal,X} from 'lucide-react'
 import type {El} from '../types'
 import {generated,looks,buttons,buttonLooks,type Look,type Block,type Kind} from './schema'
+import {shopForms,type ShopForm} from './goods'
 import './BlockControls.css'
 
 const itemNames:Partial<Record<Kind,string>>={
@@ -132,7 +133,7 @@ export function BlockControls({el,change,web}:Props){
  const paired=['people','chat','stats','chart','progress','cards','list','checklist','vote','choice','search'].includes(kind)
  const rows=participant?items.filter(s=>s!=='나'):items
  const max=timer?3:kind==='counter'||kind==='field'?1:6
- const label=itemNames[kind]
+ const label=block.shop?'상품':itemNames[kind]
  const editRows=(rows:string[])=>set({items:participant&&!rows.length?['나']:rows})
  const edit=(index:number,value:string)=>editRows(rows.map((s,j)=>index===j?value:s))
  function add(){
@@ -156,7 +157,10 @@ export function BlockControls({el,change,web}:Props){
    {kind==='button'&&!block.panel&&<label>버튼 모양<select value={block.look||''} onChange={e=>set({look:e.target.value as Look||undefined},'버튼 모양 변경')}>
     <option value="">자동</option>{Object.entries(buttonLooks).map(([key,name])=><option key={key} value={key}>{buttons[name]}</option>)}
    </select></label>}
-   {['timer','hero','cards'].includes(kind)&&<label>그래픽 스타일<select value={block.look||''} onChange={e=>set({look:e.target.value as Look||undefined},'그래픽 변경')}>
+   {block.shop&&<label>상품 배치<select value={block.shop.form} onChange={e=>set({shop:{...block.shop!,form:e.target.value as ShopForm}},'상품 배치 변경')}>
+    {Object.entries(shopForms).map(([key,name])=><option key={key} value={key}>{name}</option>)}
+   </select></label>}
+   {!block.shop&&['timer','hero','cards'].includes(kind)&&<label>그래픽 스타일<select value={block.look||''} onChange={e=>set({look:e.target.value as Look||undefined},'그래픽 변경')}>
     <option value="">자동</option>{Object.entries(looks).map(([key,name])=><option key={key} value={key}>{name}</option>)}
    </select></label>}
    {kind==='illustration'&&<details open><summary>일러스트 색상</summary>

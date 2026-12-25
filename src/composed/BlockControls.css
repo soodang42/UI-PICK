@@ -22,3 +22,4 @@
 .co-ctrl-item.paired input:nth-child(2){flex:1}
 .ins-quick .co-ctrl{margin:0 0 13px}
 .wb-pattern-row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-ctrl>label>select{width:100%;min-height:36px;padding:6px 8px;font:inherit;border:1px solid var(--line,#dfe4ee);border-radius:8px;color:var(--text);background:var(--panel)}

@@ -16,6 +16,7 @@ import {normalizeRequest,readClauses,wanted} from './exclusions'
 import {readRows,detailRows,type Rows} from './records'
 import {prioritize,tool,collections,headline} from './priority'
 import {neutral,neutralPlaces,sampleFor} from './samples'
+import {goodsFor,sells,shopHome,usedGoods} from './goods'
 import type {Block,Design,Kind,Page,Variant,Look,Dock} from './schema'
 
 // Offline composition uses the brief, explicit exclusions and the on-device
@@ -59,6 +60,8 @@ function mention(text:string,pattern:RegExp){
 export function cameraRequested(input:string){
  const text=normalize(input)
  const direct=mention(text,device),call=mention(text,conference)
+ // A camera for sale is goods, not a live view.
+ if(!call.yes&&/중고|필름|필카/.test(text)&&sells(text)&&!/웹\s*캠|화상/.test(text))return false
  if(direct.blocked||call.blocked||/(?:캠|카메라)(?:은|는|을|를)?\s*(?:안\s*켜|안\s*키|켜지\s*말|키지\s*말)|목소리로만|음성\s*(?:만|전용)|오디오\s*(?:만|전용)/i.test(text))return false
  return call.yes||direct.yes&&(!stillImage.test(text)||streaming.test(text)||/웹\s*캠|\bcam\b/i.test(text))
 }
@@ -76,7 +79,7 @@ const cues:Partial<Record<Kind,RegExp>>={
  people:/(?:부원|회원|팀원|직원)\s*(?:명단|목록)|참여자|참가자|참여\s*현황|출석|멤버|참석자|접속\s*상태|participants/i,
  chat:/채팅|대화|메시지|문의|댓글|메신저|쪽지|토론|chat|message/i,
  checklist:/할\s*일|체크(?:리스트)?|점검|과목|숙제|준비물|완료|미션|퀘스트|목표|투두|checklist|to-?do|tasks?/i,
- field:/기록|일지|남기|글쓰기|일기|메모|노트|등록|입력|작성|적어|저널|등록|체험기|관찰일지|적고|적는|남겨|journal|write|notes?|log\b/i,
+ field:/기록|일지|남기|글쓰기|일기|메모|노트(?!북)|등록|입력|작성|적어|저널|등록|체험기|관찰일지|적고|적는|남겨|journal|write|notes?|log\b/i,
  chart:/추이|그래프|차트|분석|변화|추세|추적|히스토리|statistics|trends?|chart/i,
  stats:/출석률|참석률|통계|순위|랭킹|리더보드|요약|누적|합계|현황|정산|총액|순공|ranking|leaderboard/i,
  counter:/수량|세기(?!로|와|를|가|에|의|별)|(?:수|개수|횟수|잔|번)(?:를|을)?\s*(?:세[고며는어]|셀)|개수|몇\s*개|카운터|재고|횟수|카운트(?!다운)|counter/i,
@@ -101,7 +104,7 @@ const learned:Record<string,Kind>={
 
 // Descriptive nouns, examples and relevant affordances, not stored screens.
 // A request can combine any of these actions across topics.
-type Topic={name:string;subject:string;examples:string[];support:Kind[];accent:string;open?:boolean;places?:string[];plain?:boolean;rows?:Rows;tasks?:string[]}
+type Topic={name:string;subject:string;examples:string[];support:Kind[];accent:string;open?:boolean;places?:string[];plain?:boolean;rows?:Rows;tasks?:string[];shop?:{used:boolean}}
 const recruitment=/(?:스터디|공부\s*모임)\s*(?:원|멤버|참여자|팀원)?\s*(?:을|를)?\s*(?:모집|구하|구해|찾아|찾는)/
 function vocabulary(text:string,focus:boolean,video:boolean,shared:boolean,reference?:string):Topic{
  if(!focus&&recruitment.test(text))return {name:'모여스터디',subject:'스터디 모집',examples:['아침 영어 스터디','주말 코딩 모임','평일 한국사 스터디'],support:['list','people','calendar'],accent:'#285cd6'}
@@ -210,7 +213,9 @@ function parse(input:string){
  const known=lookupCatalog(text)
  // Study cafes sell time. Its price sits beside the seat map.
  const tickets=seating&&/스터디\s*카페|독서실|(?:피시|PC)\s*방/i.test(text)&&/요금|가격|이용료|얼마(?!나)|이용권/.test(text)
- const topic:Topic=tickets?{name:'자리봄',subject:'좌석',examples:['1시간권','3시간권','종일권'],support:[],accent:'#28746a',
+ const goods=seating||focus||video?undefined:goodsFor(wanted(text),readRows(wanted(text),'상품'))
+ const topic:Topic=goods?{name:goods.name,subject:goods.subject,examples:goods.examples,support:[],accent:'#4262ae',rows:goods.rows,shop:{used:goods.used}}:
+  tickets?{name:'자리봄',subject:'좌석',examples:['1시간권','3시간권','종일권'],support:[],accent:'#28746a',
    rows:{subject:'이용권 요금',details:['2,000원','5,000원','12,000원'],states:[],columns:[{name:'가격',values:['2,000원','5,000원','12,000원'],badge:false}]}}:
   seating?{name:'자리봄',subject:'좌석',examples:['02 · 창가','13 · 일반석','25 · 집중석'],support:[],accent:'#28746a'}:
   focus?vocabulary(wanted(text),focus,video,shared,known?.name):
@@ -239,7 +244,7 @@ function parse(input:string){
  const extras:Kind[]=shared?['people','invite']:[]
  // Learned hints can fill a gap, but never erase an explicit action or
  // reintroduce a forbidden one. Prefer the brief when it is already specific.
- const primary:Kind[]=topic.subject==='스터디 모집'?['list']:topic.subject==='전공책'?['cards']:topic.subject==='미용'?['list']:topic.subject==='배달'?['search','cards'] as Kind[]:topic.subject==='미션'?['checklist','progress'] as Kind[]:[]
+ const primary:Kind[]=topic.shop?['cards','search']:topic.subject==='스터디 모집'?['list']:topic.subject==='전공책'?['cards']:topic.subject==='미용'?['list']:topic.subject==='배달'?['search','cards'] as Kind[]:topic.subject==='미션'?['checklist','progress'] as Kind[]:[]
  const onlyDirect=hits.some(hit=>hit.yes&&hit.only&&!blocked.has(hit.kind))
  // Details need rows to live on. Add a list when the brief names no other one.
  const holder:Kind[]=topic.rows&&!onlyDirect&&!blocked.has('list')&&!direct.some(k=>['list','cards','search'].includes(k))?['list']:[]
@@ -257,6 +262,9 @@ function parse(input:string){
  // Typical tools for the topic only round out a request that names little.
  const enough=onlyDirect||seating?0:focus||video||/^(?:미션|배달)$/.test(topic.subject)?6:rich?4:told?0:2
  for(const kind of topic.support)if(kinds.length<enough&&!blocked.has(kind)&&!kinds.includes(kind))kinds.push(kind)
+ // A shop also keeps what was picked; second-hand deals start with a message.
+ if(topic.shop&&!onlyDirect)for(const kind of ['list',...(topic.shop.used?['chat']:[])] as Kind[])
+  if(!blocked.has(kind)&&!kinds.includes(kind))kinds.push(kind)
  const relevant=kinds.slice()
  const rank=prioritize({text:wanted(text),rows:topic.rows,direct:direct.filter(k=>!blocked.has(k)),essentials,primary,
   inferred:inferred.filter(k=>kinds.includes(k)),support:topic.support,kinds:pick?kinds.filter(k=>k!=='choice'):kinds,rich})
@@ -289,7 +297,7 @@ function content({kinds,topic,focus,shared,guests,text,minutes,video}:Intent){
  const rows=detailRows(examples,topic.rows)
  const due=/^(?:할 일|프로젝트)$/.test(s)&&!!topic.rows?.details.some(Boolean)
  const tasks=due?rows:topic.tasks||(topic.rows?.titles?neutral('checklist',s):examples)
- const quest=s==='미션',delivery=s==='배달'
+ const quest=s==='미션',delivery=s==='배달',shop=topic.shop
  const meeting=focus?'집중':/^(운동|요가|면접|필라테스)$/.test(s)?s:s==='회의'?'회의':'세션'
  const option=s==='바다 유리'?['비취','코발트','호박색']:s==='공방'?['도예','유리','목공']:delivery?['배달','포장']:focus?['국어','영어','수학']:quest?['매일','평일','주말']:['오늘','이번 주','한 달']
  const measured=!focus&&!quest?readings(s,text):undefined
@@ -315,10 +323,10 @@ function content({kinds,topic,focus,shared,guests,text,minutes,video}:Intent){
   progress:[quest?'다음 레벨까지':s==='식물'?'이달의 돌봄 목표':s+' 달성률',['65%']],
   vote:[s+' 투표',topic.rows?rows.map(row=>row.split('|').slice(0,2).filter(Boolean).join('|')):examples],
   calendar:[focus?'공부 일정':/예약/.test(text)?s+' 예약':s==='식물'?'물 주기':s+' 일정'],
-  chat:[focus?'공부방 대화':s+' 대화',focus?['다은|오늘도 같이 힘내자!','우진|이번 시간은 영어 복습할게.']:['다은|오늘 같이 해요!','우진|저도 준비됐어요.']],
+  chat:shop?.used?[s+' 문의',['판매자|아직 판매 중이에요.','나|직접 보고 살 수 있을까요?']]:[focus?'공부방 대화':s+' 대화',focus?['다은|오늘도 같이 힘내자!','우진|이번 시간은 영어 복습할게.']:['다은|오늘 같이 해요!','우진|저도 준비됐어요.']],
   audio:[focus?'집중을 돕는 소리':s+' 듣기',focus?['숲에 내리는 비','조용한 도서관']:examples],
   map:[delivery?'배달 위치':s+(places?' 실내 지도':' 지도'),locations],
-  list:[delivery?'지난 주문':log?'문장 서랍':(kinds.includes('seats')&&topic.rows?.subject||s+' 모아보기'),rows],
+  list:[shop?shop.used?'찜한 상품':'장바구니에 담은 상품':delivery?'지난 주문':log?'문장 서랍':(kinds.includes('seats')&&topic.rows?.subject||s+' 모아보기'),rows],
   cards:[delivery?'지금 주문하기':s+(comparison.test(text)?' 비교':' 둘러보기'),delivery?examples.map((item,i)=>item+'|'+['10,000원','9,500원','8,500원'][i]):rows],
   counter:[/(단|코|걸음|잔|페이지|바퀴|세트)\s*수(?![가-힣]{2})/.test(text)?s+' '+/(단|코|걸음|잔|페이지|바퀴|세트)\s*수/.exec(text)![1]+' 수':/횟수|운동/.test(text)?s+' 횟수':s+' 수량',['1']],
   search:[delivery?'가게와 메뉴 검색':s+' 검색',rows],
@@ -576,6 +584,12 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
  }
  return {title:title.slice(0,28),reason,nav,pages:all,...style(intent.appearance,topic,slot,ref),...details}
 }
+// The first three drafts of a shop differ in how goods are looked at.
+function arrange(view:Variant,slot:number,intent:Intent):Variant{
+ const {topic,name,kinds,rank}=intent
+ if(!topic.shop||slot>2||!collections.includes(kinds[0]))return view
+ return shopHome(view,slot,{name,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)})
+}
 export function deviceIntent(input:string){
  const {topic,relevant,blocked}=parse(input)
  return {topic,relevant,blocked}
@@ -588,8 +602,9 @@ function approved(plan:StudioPlan,input:string):Intent{
  // The plan already says what each row shows, so nothing is read from the text.
  const badge=plan.details.find(d=>d.badge),shown=plan.details.filter(d=>d!==badge)
  const rows:Rows={exact:true,details:[0,1,2].map(i=>shown.map(d=>d.values[i].trim()).join(' · ')),states:badge?.values.map(v=>v.trim())||[],
-  filter:badge&&[badge.name.trim(),unique(['전체',...badge.values.map(v=>v.trim())])]}
- const topic:Topic={name,subject,examples:plan.examples,support:[],accent:'#4262ae',open:true,rows}
+  filter:badge&&[badge.name.trim(),unique(['전체',...badge.values.map(v=>v.trim())])],columns:plan.details}
+ const shop=sells(input)||sells(plan.purpose)||goodsFor(input)?{used:usedGoods(input)}:undefined
+ const topic:Topic={name,subject,examples:plan.examples,support:[],accent:'#4262ae',open:true,rows,shop}
  const shared=kinds.includes('people')||kinds.includes('invite')
  const minutes=input.match(/\b([1-9]\d?|1[0-7]\d|180)\s*분/)?.[1]||'25'
  // Homes open on what the person put first. Requested details open with the
@@ -607,6 +622,7 @@ export function repairDirection(input:string,plan:StudioPlan,draft:Design,slot:n
  const buttons=prior.map(v=>v.pages[0].blocks.find(b=>b.kind==='button')?.look??'plain')
  const docks=prior.map(v=>v.suggestedDock??'classic')
  const next=variant(intent,'app',slot,directions(intent.text)[slot],[],buttons,docks,prior,0,lead)
+ if(lead===intent.kinds.find(k=>k==='cards'||k==='list'))return arrange(next,slot,intent)
  if(draft.variants.some((v,i)=>i!==slot&&v.title===next.title))next.title=next.title.slice(0,21)+' · '+(slot+1)
  return next
 }
@@ -645,7 +661,7 @@ export function localComposition(input:string,surface:Surface='app',count:3|6|9=
     if(next<score){chosen=other;score=next}
    }
   }
-  variants.push(chosen.view)
+  variants.push(surface==='app'?arrange(chosen.view,i,intent):chosen.view)
   usedButtons.push(chosen.button)
   usedDocks.push(chosen.dock)
   previous.push(chosen.lead)

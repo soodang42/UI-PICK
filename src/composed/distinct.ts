@@ -164,7 +164,7 @@ export function opening(v:Variant){
   if(['badge','icon','derive','swatch','text'].includes(type))return []
   const feature=type==='grid'?'cols':type==='mark'?'shape':type==='stage'?'finish':''
   return [[depth,type,feature?attrs.split(/\s+/).find(s=>s.startsWith(feature+'=')):'']]
- }):null]))
+ }):b.shop?.form??null]))
 }
 
 // Describe geometry and tools, never field contents, runtime values or device data.

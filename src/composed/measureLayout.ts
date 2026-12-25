@@ -9,6 +9,7 @@ type Tree=number|[number,number,Tree,Tree]
 const trees:Partial<Record<Kind,Tree>>=model.trees as Partial<Record<Kind,Tree>>
 export type Context={form:Proportions;nav:Variant['nav'];brief:string}
 function hasImage(b:Block,brief:string){
+ if(b.shop)return true
  if(b.kind==='photo')return !!pictureFor(b.label,brief,0)
  if(b.kind==='list'||b.kind==='search'||b.kind==='cards'){
   const matches=b.items.map(s=>!!pictureFor(s.split('|')[0],b.label,0))
@@ -21,6 +22,7 @@ function hasImage(b:Block,brief:string){
 // then add the measured height of the detail line under each one.
 const detailLine:Partial<Record<Kind,[lead:number,support:number]>>={list:[15,18],search:[22,20],cards:[15,38],vote:[15,18],checklist:[18,18]}
 export function estimateBlock(b:Block,ctx:Context,first=false,width=306):number{
+ if(b.shop)return {feature:344+82*(b.items.length-1),shelf:86+226*Math.ceil(b.items.length/2),versus:316+52*b.shop.columns.length}[b.shop.form]
  const line=detailLine[b.kind]
  const detailed=line?b.items.filter(item=>item.split('|')[1]).length:0
  if(line&&b.items.some(item=>item.includes('|')))
@@ -73,7 +75,7 @@ export function fold(blocks:Block[],ctx:Context):Fold{
  for(const [i,b] of blocks.entries()){
   const h=estimateBlock(b,ctx,lead===i)
   bands.push({kind:b.kind,top:bottom,height:h,image:hasImage(b,ctx.brief),items:b.items.length,
-   style:b.month?'month':b.look})
+   style:b.month?'month':b.shop?.form??b.look})
   if(b.kind==='button')action=bottom
   if(i===lead)dominant=h
   bottom+=h

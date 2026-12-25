@@ -22,6 +22,7 @@ import {Photo,PhotoBrief} from './Photo'
 import {photoExample} from './photoExamples'
 import {CraftGlyph,semanticIcon} from './CraftGlyph'
 import {Seats} from './Seats'
+import {Goods} from './ShopView'
 import './block-craft.css'
 import './block-details.css'
 import './collection.css'
@@ -65,7 +66,7 @@ function columns(items:string[],trend=false){
 const quietState=/^(?:사용 중|납부|출석|영업 종료|복용함|반납 완료|충분|보통|낮음|대기|.*완료)$/
 type Props={p:Project;el:El;live:boolean;mark?:ReactNode;move?:()=>void;navigate?:(name:string)=>void;accent?:string}
 export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}:Props){
- const {kind,items,look,frame,panel,span,plane,month}=generated(el)!
+ const {kind,items,look,frame,panel,span,plane,month,shop}=generated(el)!
  const {label,style={}}=el
  const variant=selectedVariant(p)
  const layout=variant?.nav||'tabs'
@@ -137,6 +138,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
   pick(picked.includes(i)?[]:[i])
  }
  function body(){
+  if(shop)return <Goods label={label} items={items} shop={shop}/>
   if(kind==='seats')return <Seats label={label} look={look} mode={items[0]}/>
   if(panel)return <HomePanel compositionId={variant?.compositionId} artEdition={variant?.artEdition} request={p.composed?.prompt||p.idea} label={label} panel={panel} half={span==='half'} frame={frame}
    move={kind==='button'?move||(()=>navigate?.(items[0])):undefined} live={live} session={p.id+'-'+p.composed?.index}/>
@@ -226,7 +228,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
  const content=kind==='photo'||kind==='layout'
   ?<PhotoBrief.Provider value={{idea:p.composed?.prompt||p.idea,index:p.composed?.index??0}}>{body()}</PhotoBrief.Provider>
   :body()
- return <div className="co-block" data-kind={kind} data-standard={standard||undefined} data-custom={overrides||undefined}
+ return <div className="co-block" data-kind={kind} data-shop={shop?.form} data-standard={standard&&!shop||undefined} data-custom={overrides||undefined}
    data-no-shadow={style.shadow===false||undefined} inert={!live} style={css} onClick={e=>{if(live)e.stopPropagation()}}>{content}</div>
 }
 
