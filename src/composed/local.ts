@@ -12,7 +12,7 @@ import {briefName} from '../intake/model'
 import {predictActions} from '../learned/actions'
 import {lookupCatalog} from '../learned/catalog'
 import type {Surface} from '../types'
-import {readClauses,wanted} from './exclusions'
+import {normalizeRequest,readClauses,wanted} from './exclusions'
 import {readRows,detailRows,type Rows} from './records'
 import {prioritize,tool,collections,headline} from './priority'
 import {neutral,neutralPlaces,sampleFor} from './samples'
@@ -20,7 +20,7 @@ import type {Block,Design,Kind,Page,Variant,Look,Dock} from './schema'
 
 // Offline composition uses the brief, explicit exclusions and the on-device
 // action model. It emits the same data as the network path, never JSX or code.
-const normalize=(s:string)=>s.normalize('NFKC').replace(/[ \t]+/g,' ').trim()
+const normalize=(s:string)=>normalizeRequest(s).replace(/[ \t]+/g,' ').trim()
 const unique=<T,>(list:T[])=>[...new Set(list)]
 const study=/열\s*품\s*타|열정\s*품은\s*타이머|공부|스터디(?!\s*룸)|학습|자습|독서실(?!.{0,8}(?:좌석|자리))|시험\s*준비|[Ss]tudy|yeolpumta|\bypt\b/i
 const peer=/친구|짝꿍|동료|멤버|그룹|팀원|다같이|다\s*같이|모여|함께|같이|서로|여럿|다른\s*사람|공동|소모임|나란히\s*(?:공부|자습|스터디)|study\s*(?:with|group)|friends?|together|co-?work/i
@@ -29,7 +29,9 @@ const device=/웹\s*캠|공부\s*캠|카메라|캠(?!핑|퍼스|페인|코더|�
 const conference=/(?:화상|영상|비디오)\s*(?:수업|채팅|미팅|회의|통화|스터디|모임|강의|면접|상담|연결|대화|공부|방)|화상(?:으로|을\s*켜)|영상(?:을|으로)?\s*(?:켜고|키고|켜서|켜는|공부|대화)|얼굴(?:을|이)?\s*(?:보면서|보며|보이는|비추|보이게)|\bvideo\s*(?:calls?|chat|conference|meeting)\b/i
 const stillImage=/사진|스캔|촬영|찍[어고는기]|QR|바코드|문서\s*인식|필름|사진첩|\b(?:photo|scan)\b/i
 const streaming=/(?:캠|카메라).{0,7}(?:키[고는기자]|켜|켠|틀고|스터디|방송|공부|미리\s*보기|온오프)|실시간|라이브|영상\s*통화|화상|webcam|stream|live/i
-const afterNegation=/^(?:\s*(?:을|를|은|는|이|가|도|의|만|기능|옵션|모드|화면|자체|전혀|굳이|추가|사용|연결|공유|권한|입력|하지|켜지|키지|쓰지|켜는\s*건|켜는\s*기능|같은\s*건|켜고\s*싶지)){0,6}\s*(?:없|빼|제외|(?:넣|표시하|기록하|노출하|보이|보여주|사용하|하|켜|쓰|저장하|수집하|제공하)지\s*(?:마|말|않)|말고|대신|불필요|(?:찍을\s*)?필요(?:가|는|도)?\s*(?:없|하지\s*않)|금지|않|원치\s*않|끄고|꺼\s*두|off\b|안\s*(?:쓰|켜|키|넣|하|해|쓸|사용|보이|보여|볼))/i
+// Match a correction immediately after the feature or coordinated list.
+// Do not exclude earlier clauses or additive phrases such as "채팅뿐만 아니라".
+const afterNegation=/^(?:\s*(?:을|를|은|는|이|가|도|의|만|기능|옵션|모드|화면|자체|전혀|굳이|추가|사용|연결|공유|권한|입력|하지|켜지|키지|쓰지|켜는\s*건|켜는\s*기능|같은\s*건|켜고\s*싶지)){0,6}\s*(?:아니(?:라|고)(?=\s|[,，]|$)|없|빼|제외|(?:넣|표시하|기록하|노출하|보이|보여주|사용하|하|켜|쓰|저장하|수집하|제공하)지\s*(?:마|말|않)|말고|대신|불필요|(?:찍을\s*)?필요(?:가|는|도)?\s*(?:없|하지\s*않)|금지|않|원치\s*않|끄고|꺼\s*두|off\b|안\s*(?:쓰|켜|키|넣|하|해|쓸|사용|보이|보여|볼))/i
 const beforeNegation=/(?:없이\s*할\s*|불필요한\s*|(?:쓰지\s*않는|켜지\s*않는|안\s*(?:쓰는|켜는|키는))\s*|(?:제외|금지)\s*[:：]\s*|\b(?:not using|no|without|exclude|disable|without using)(?:\s+a)?\s+)$/i
 
 // Check the immediate object of each exclusion. “카메라 없이 채팅”

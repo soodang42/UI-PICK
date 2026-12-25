@@ -31,9 +31,15 @@ function incidental(kind:Kind,match:string,before:string,after:string){
  return match==='기록'&&/^(?:하|되)지\s*(?:않|마|말)/.test(after)&&/(?:을|를|은|는|도)\s*$/.test(before)
 }
 
+// "사진은 빼지 말고" requests that the feature be kept. Resolve this
+// before either the word-level or clause-level exclusion pass sees "빼".
+export function normalizeRequest(input:string){
+ return input.normalize('NFKC').replace(/(?:빼|제외하|생략하|없애)지\s*(?:말고|말아(?:\s*줘)?|마(?:세요|요|라)?(?=$|[\s.,!?~]))/g,'유지하고')
+}
+
 export type Reading={requested:Kind[];excluded:Kind[]}
 export function readClauses(input:string,cues:Partial<Record<Kind,RegExp>>):Reading{
- const text=input.normalize('NFKC')
+ const text=normalizeRequest(input)
  const requested=new Set<Kind>(),excluded=new Set<Kind>()
  const clauses=text.split(boundary)
  for(const [i,clause] of clauses.entries()){
@@ -64,7 +70,7 @@ export function readClauses(input:string,cues:Partial<Record<Kind,RegExp>>):Read
 // examples: "줄넘기 횟수를 세고 싶어. 음악은 틀지 않을 거야" is not about music.
 export function wanted(input:string){
  // "동굴이 아니라 배관": the first noun is a correction, not the idea.
- const text=input.normalize('NFKC').replace(/[가-힣A-Za-z]+(?:이|가)\s*아니라\s*/g,'')
+ const text=normalizeRequest(input).replace(/[가-힣A-Za-z]+(?:이|가)\s*아니라\s*/g,'')
  const kept=text.split(boundary).map(clause=>{
   const hit=negation.exec(clause)
   return hit?clause.slice(hit.index+hit[0].length).replace(/^[가-힣]*/,' '):clause

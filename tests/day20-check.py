@@ -20,6 +20,7 @@ if not options.server_only:
         ['node', '--import', 'tsx', 'tests/guide-compare.mjs'],
         ['node', '--import', 'tsx', 'tests/guide-compare.mjs', '--fresh'],
         ['node', '--import', 'tsx', 'tests/guide-compare.mjs', '--day20'],
+        ['node', '--import', 'tsx', 'tests/guide-corrections.mjs'],
         [sys.executable, '-m', 'unittest', 'server.tests.test_menu_study', 'server.tests.test_visual_brief'],
         ['node', 'build.mjs'],
         ['node', 'tests/refine-browser.mjs'],
@@ -27,6 +28,7 @@ if not options.server_only:
         ['node', 'tests/studio-edit-transfer.mjs'],
         ['node', 'tests/studio-export.mjs'],
         [sys.executable, 'tests/guide-bridge.py'],
+        ['node', 'tests/corrections-browser.mjs'],
     ])
 for step, cmd in enumerate(checks, 1):
     print(f'[{step}/{len(checks)}]', *cmd, flush=True)
