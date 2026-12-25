@@ -9,6 +9,26 @@ import {cases} from './fixtures/guide'
 function plan([purpose,subject,required,excluded]:typeof cases[number]):StudioPlan{
  return {purpose,subject,required,excluded,style:'파란색 고딕',audience:'대학생',examples:['가','나','다'],details:[],unsupported:[]}
 }
+test('two-tool plans vary the home without losing the second action',()=>{
+ for(const text of ['운동 목표 진행률을 보여줘','독서 앱 만들고 싶어','사진과 메모를 남기는 일기장']){
+  const p=devicePlan(text)
+  const design=localComposition(text,'app',9,p)
+  assert.equal(finish(text,p,design).count,0)
+  assert.ok(validComposition({origin:'local',design,index:0}))
+  for(const n of [3,6] as const)
+   assert.deepEqual(localComposition(text,'app',n,p).variants,design.variants.slice(0,n))
+  const homes=design.variants.map(v=>v.pages[0].blocks)
+  assert.ok(new Set(homes.map(h=>h.map(b=>b.kind).join('/'))).size>=7,text)
+  assert.ok(homes.some(h=>!h.some(b=>b.kind==='button')))
+  for(const v of design.variants){
+   const home=snapshot(v,0).home
+   if(home.length===2)continue
+   const route=v.pages[0].blocks.find(b=>b.kind==='button')?.items[0]
+   const destination=v.pages.slice(1).find(page=>page.name===route)
+   assert.ok(destination?.blocks.some(b=>b.kind===p.required.find(k=>!home.includes(k))),text)
+  }
+ }
+})
 test('ten approved plans, nine drafts each',()=>{
  let hits=0
  for(const [n,row] of cases.entries()){
