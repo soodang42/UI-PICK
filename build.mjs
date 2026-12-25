@@ -9,12 +9,22 @@ const css = result.outputFiles.find(file => file.path.endsWith('.css')).text
 const js = result.outputFiles.find(file => file.path.endsWith('.js')).text
 const licenses=['pretendard/dist/LICENSE.txt','react/LICENSE','react-dom/LICENSE','lucide-react/LICENSE'].map(name=>readFileSync('node_modules/'+name,'utf8')).join('\n')+'\n'+readFileSync('learning/NOTICE.txt','utf8')
 // The exported app uses a separate renderer, without the studio or its API client.
-const playerAsset=JSON.stringify({
+const fullPlayer=JSON.stringify({
   js:player.outputFiles.find(f=>f.path.endsWith('.js')).text,
   css:player.outputFiles.find(f=>f.path.endsWith('.css')).text,
   notices:licenses,
 }).replaceAll('<','\\u003c')
-const html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2559ff"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; font-src data:; img-src data: blob:; connect-src \'none\'; media-src blob: data:"><title>UI PICK — 아이디어를 화면으로</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 32 32\'%3E%3Crect width=\'32\' height=\'32\' fill=\'%232859ff\' rx=\'9\'/%3E%3Cpath fill=\'white\' d=\'M8 6L26 16L18 18L15 26Z\'/%3E%3C/svg%3E"><style>'+css+'</style></head><body><div id="root"></div><script id="app-renderer" type="application/json">'+playerAsset+'</script><script>'+js.replace(/<\/script/gi,'<\\/script')+'</script><!--\n'+licenses.replaceAll('--','—')+'\n--></body></html>'
+// Embed shared WebP and WOFF2 data once. Preserve the renderer byte for byte
+// when exporting, including resources not shared by the editor.
+const media=/data:(?:image\/webp|font\/woff2);base64,[a-zA-Z0-9+/=]+/g
+const shared=[...css.match(media)||[],...js.match(media)||[]]
+const playerAsset=fullPlayer.replace(media,url=>{
+  const index=shared.indexOf(url)
+  return index<0?url:'__UIPICK_MEDIA_'+index+'__'
+})
+if(playerAsset.replace(/__UIPICK_MEDIA_(\d+)__/g,(_,i)=>shared[i])!==fullPlayer)
+  throw Error('Renderer asset round-trip failed')
+const html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2559ff"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; font-src data:; img-src data: blob:; connect-src \'none\'; media-src blob: data:"><title>UI PICK — 아이디어를 화면으로</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 32 32\'%3E%3Crect width=\'32\' height=\'32\' fill=\'%232859ff\' rx=\'9\'/%3E%3Cpath fill=\'white\' d=\'M8 6L26 16L18 18L15 26Z\'/%3E%3C/svg%3E"><style id="studio-style">'+css+'</style></head><body><div id="root"></div><script id="app-renderer" type="application/json">'+playerAsset+'</script><script id="studio-code">'+js.replace(/<\/script/gi,'<\\/script')+'</script><!--\n'+licenses.replaceAll('--','—')+'\n--></body></html>'
 mkdirSync('dist',{recursive:true})
 writeFileSync('dist/.index-building.html',html)
 renameSync('dist/.index-building.html','dist/index.html')

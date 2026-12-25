@@ -53,7 +53,13 @@ function escape(s:string){
 export function appBundle(project:Project){
  const raw=document.getElementById('app-renderer')?.textContent
  if(!raw)throw Error('최신 UI PICK 빌드에서 다시 열어 주세요.')
- const renderer=JSON.parse(raw) as {css:string;js:string;notices:string}
+ const media=/data:(?:image\/webp|font\/woff2);base64,[a-zA-Z0-9+/=]+/g
+ const shared=['studio-style','studio-code'].flatMap(id=>document.getElementById(id)?.textContent?.match(media)??[])
+ const restored=raw.replace(/__UIPICK_MEDIA_(\d+)__/g,(_,i)=>{
+  if(!shared[Number(i)])throw Error('내보내기에 필요한 이미지나 글꼴을 찾지 못했어요.')
+  return shared[Number(i)]
+ })
+ const renderer=JSON.parse(restored) as {css:string;js:string;notices:string}
  const data=JSON.stringify(project,null,2).replaceAll('<','\\u003c')
  const head='<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'+
   '<meta http-equiv="Content-Security-Policy" content="default-src \'none\';script-src \'unsafe-inline\';style-src \'unsafe-inline\';img-src data: blob:;font-src data:;media-src data: blob:;connect-src \'none\';base-uri \'none\';form-action \'none\'">'+
