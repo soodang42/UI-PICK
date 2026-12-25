@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 
-const app=new URL('../dist/index.html',import.meta.url).href
+const app=new URL(process.argv.includes('--demo')?'../demo/UI-PICK.html':'../dist/index.html',import.meta.url).href
 const browser=await chromium.launch({channel:'chrome',executablePath:process.env.UIPICK_CHROMIUM})
 const samples=[
  ['스터디 카페에서 공부 타이머가 아니라 빈자리를 확인하고 싶어.','빈자리·좌석 배치도','타이머'],
