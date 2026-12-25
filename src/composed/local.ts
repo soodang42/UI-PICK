@@ -382,7 +382,8 @@ function groupPages(rest:Kind[],intent:Intent,i:number){
  }
  return pages
 }
-function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previous:Kind[],usedButtons:Look[],usedDocks:Dock[],prior:Variant[],alternate=0,forced?:Tool):Variant{
+type EntryOptions={alternate?:number;forced?:Tool;solo?:boolean}
+function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previous:Kind[],usedButtons:Look[],usedDocks:Dock[],prior:Variant[],{alternate=0,forced,solo}:EntryOptions):Variant{
  const i=slot%3,round=Math.floor(slot/3)
  const {focus,video,shared,topic}=intent
  // Each draft is described by its own colour and mood when several were picked.
@@ -483,7 +484,7 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
   (primary==='calendar'&&sameLead.length%2===1))&&!/주간|한\s*주만|월간\s*(?:제외|빼고)/.test(text)
  const original=block(primary)
  if(original.kind==='calendar'&&calendarMonth)original.month=true
- const support=desktop||minimal&&i===0||original.month||primary==='seats'&&round>0?undefined:
+ const support=solo||desktop||minimal&&i===0||original.month||primary==='seats'&&round>0?undefined:
   supportingBlock(head,original,others.map(k=>block(k)),draftButton,ctx,prior)
  const layout=[primary,...(desktop?others.slice(0,2):support?[support.kind]:[])]
  const remaining=kinds.filter(kind=>!layout.includes(kind))
@@ -511,7 +512,7 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
   if(!desktop&&j===0&&kind==='counter')item.look='print'
   if(kind==='chart'&&sameLead.length%2===1)item.look='plain'
   if(kind==='chart'&&sameLead.length%2===0&&(i!==0||ref.style==='e'||ref.style==='d'))item.look='contour'
-  if(kind==='progress'&&j===0)item.look='orbit'
+  if(kind==='progress'&&j===0)item.look=desktop||sameLead.length%4<2?'orbit':'plain'
   if(kind==='timer')item.look=nav==='bar'?'horizon':nav==='rail'?'orbit':'print'
   if(kind==='hero')item.look=nav==='tabs'?'bloom':nav==='rail'?'contour':'print'
   return item
@@ -606,7 +607,7 @@ export function repairDirection(input:string,plan:StudioPlan,draft:Design,slot:n
  const prior=draft.variants.slice(0,slot)
  const buttons=prior.map(v=>v.pages[0].blocks.find(b=>b.kind==='button')?.look??'plain')
  const docks=prior.map(v=>v.suggestedDock??'classic')
- const next=variant(intent,'app',slot,directions(intent.text)[slot],[],buttons,docks,prior,0,lead)
+ const next=variant(intent,'app',slot,directions(intent.text)[slot],[],buttons,docks,prior,{forced:lead})
  if(draft.variants.some((v,i)=>i!==slot&&v.title===next.title))next.title=next.title.slice(0,21)+' · '+(slot+1)
  return next
 }
@@ -618,9 +619,9 @@ export function localComposition(input:string,surface:Surface='app',count:3|6|9=
   // The first interpretation sets the direction. For later homes try
   // alternative entry points, with the same brief, styling and destinations.
   // Commit to exactly one so expanding a deck preserves the first choices.
-  const propose=(alt:number)=>{
+  const propose=(alternate:number,solo=false)=>{
    const seen=previous.slice(),buttons=usedButtons.slice(),docks=usedDocks.slice()
-   const view=variant(intent,surface,i,ref,seen,buttons,docks,variants,alt,i===0?plan?.required[0]:undefined)
+   const view=variant(intent,surface,i,ref,seen,buttons,docks,variants,{alternate,solo,forced:i===0?plan?.required[0]:undefined})
    return {view,lead:seen[i],button:buttons[i],dock:docks[i]}
   }
   let chosen=propose(0)
@@ -634,6 +635,16 @@ export function localComposition(input:string,surface:Surface='app',count:3|6|9=
    const countOf=(k:Kind)=>previous.filter(x=>x===k).length
    const limit=countOf(chosen.lead)
    const direct=intent.direct.includes(chosen.lead)
+   // For a repeated pair, try putting the second tool on a linked page.
+   // Keep the primary task and any required home rows visible.
+   const parts=chosen.view.pages[0].blocks.filter(b=>b.kind!=='text'&&b.kind!=='button')
+   const needsRows=plan?.details.length&&collections.includes(plan.required[0])
+   if(parts.length===2&&parts[0].kind!=='seats'&&seenOrders.has(order(chosen.view))&&
+      (!needsRows||collections.includes(parts[0].kind))){
+    const focused=propose(0,true)
+    const next=penalty(focused.view)
+    if(!seenOrders.has(order(focused.view))&&next<score){chosen=focused;score=next}
+   }
    for(let n=1;score>42&&n<Math.min(intent.kinds.length,4);n++){
     const other=propose(n)
     // No unrelated fill-in tools, visible content swapped for an intro,

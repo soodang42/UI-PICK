@@ -25,7 +25,7 @@ async function capture(browser,brief){
     })
     await page.goto(url)
     await page.getByLabel('서비스 아이디어',{exact:true}).fill(brief)
-    await page.getByText('기기에서 시안 비교',{exact:true}).click()
+    await page.getByRole('button',{name:'시안 만들기',exact:true}).click()
     const first='.cg-grid > .cg-option:first-child'
     const frame=page.locator(first+' .ph-frame[data-screen=home]')
     await frame.waitFor()
