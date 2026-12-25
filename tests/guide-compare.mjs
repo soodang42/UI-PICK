@@ -1,5 +1,6 @@
 // Offline by default. --live --max-krw=N authorizes only these fixed fixture requests.
 // A single local gateway handles credentials, payload validation and the shared budget.
+import {guideWindow} from './guide-window.mjs'
 import {cases} from './fixtures/guide.ts'
 import {prompts} from './fixtures/mobile-fresh.mjs'
 import {devicePlan,finish,isPlan,isReview,snapshot} from '../src/composed/guide.ts'
@@ -14,20 +15,26 @@ const samples=fresh?prompts.map(([id,text,must,ban,style])=>({id,text,must:must.
  cases.map(([text,,must,ban],i)=>({id:'G'+(i+1),text,must,ban}))
 const root='http://127.0.0.1:8765/api/'
 const options={redirect:'error',signal:AbortSignal.timeout(5000)}
+const windowLimit=guideWindow()
+let waitMs=0
 let status,held=0,spent=0,calls=0
 if(live){
  if(!Number.isSafeInteger(cap)||cap<1)throw Error('Set a positive integer --max-krw=N')
  status=await (await fetch(root+'status',options)).json()
- if(!status.available||!status.token||!(status.guide_max_krw>0))throw Error('AI guide unavailable')
+ if(!status.available||!status.token||!Number.isFinite(status.guide_max_krw)||status.guide_max_krw<=0)throw Error('AI guide unavailable')
 }
 async function ask(row,phase,fields={}){
  const ceiling=status.guide_max_krw
- if(held+ceiling>cap||ceiling>status.remaining_krw)throw Error('Budget ceiling reached')
+ if(!Number.isFinite(status.remaining_krw)||held+ceiling>cap||ceiling>status.remaining_krw)throw Error('Budget ceiling reached')
+ const waiting=performance.now()
+ await windowLimit.ready()
+ waitMs+=performance.now()-waiting
  held+=ceiling
  calls++
  const response=await fetch(root+'guide',{method:'POST',redirect:'error',signal:AbortSignal.timeout(45000),
   headers:{'Content-Type':'application/json','X-UI-Pick':status.token},
   body:JSON.stringify({project_id:'guide-test-'+row.id,surface:'app',consent:true,phase,text:row.text,...fields})})
+ windowLimit.completed()
  if(!response.ok)throw Error('HTTP '+response.status)
  const data=await response.json()
  if(!Number.isFinite(data.cost_krw)||data.cost_krw<0||data.cost_krw>ceiling)throw Error('Invalid billing data')
@@ -59,7 +66,7 @@ for(const row of samples){
  const result={id:row.id,device9,deviceMs,devicePlan:check(row,p.required),guided9:isPlan(p)?grade(row,localComposition(row.text,'app',9,p)):null}
  rows.push(result)
  if(!live)continue
- const time=performance.now(),before=spent
+ const time=performance.now(),before=spent,previousWait=waitMs
  try{
   const plan=await ask(row,'interpret')
   if(!isPlan(plan))throw Error('Invalid plan')
@@ -77,7 +84,8 @@ for(const row of samples){
   process.exitCode=1
   break
  }finally{
-  result.aiMs=Math.round(performance.now()-time)
+  result.waitMs=Math.round(waitMs-previousWait)
+  result.aiMs=Math.round(performance.now()-time-(waitMs-previousWait))
   result.krw=spent-before
  }
 }
