@@ -109,11 +109,16 @@ function vocabulary(text:string,focus:boolean,video:boolean,shared:boolean,refer
  if(/바다\s*유리|씨글라스|시글라스|해변.*조각|sea\s*glass/i.test(text))return {name:'물빛',subject:'바다 유리',examples:['파도에 닳은 비취','코발트 블루','햇살을 담은 호박색'],support:['photo','list','field','choice'],accent:'#11675b'}
  if(/공방|공예|도예|도자기/.test(text)&&/예약|체험|수업|클래스/.test(text))return {name:'손끝',subject:'공방',examples:['연남 도예실','다정한 도자기 공방','서촌 유약 연구소'],support:['cards','search','calendar','list'],accent:'#a13f2b'}
  if(/도자|유약|소성|가마/.test(text))return {name:'가마 일지',subject:'소성',examples:['청자유 시편','청록 사발','초벌 그릇'],support:['photo','field','list','chart'],accent:'#765539'}
+ if(/허브(?!티|차|솔트)|바질|로즈마리|애플민트/.test(text)&&/키우|기르|키운|재배|성장|관찰|화분/.test(text))return {name:'향기 정원',subject:'허브',examples:['창가의 바질','베란다 로즈마리','애플민트 새잎'],support:['photo','field','list'],accent:'#307554'}
  if(/식물|화분|반려목|가드닝|물\s*주기|plant/i.test(text))return {name:'잎사이',subject:'식물',examples:['몬스테라','페페로미아','아레카야자'],support:['photo','field','calendar','list'],accent:'#307554'}
  if(/포토\s*카드|포카/.test(text))return {name:'포켓폴더',subject:'포토카드',examples:['봄날 콘서트 한정판','첫 앨범 A 버전','미공개 셀카'],support:['cards','search','photo','chat'],accent:'#be4473'}
  if(/요가|필라테스|아사나|yoga|pilates/i.test(text))return {name:'고른 숨',subject:/필라테스|pilates/i.test(text)?'필라테스':'요가',examples:['복식 호흡','한 다리 균형','앉아 앞으로 굽히기'],support:['timer','checklist','list'],accent:'#644774'}
  if(/운동|홈트|스트레칭|요가|피트니스|헬스|workout|yoga/i.test(text))return {name:'모션랩',subject:'운동',examples:['전신 스트레칭','스쿼트 15회','호흡 정리'],support:['timer','checklist','counter','chart'],accent:'#ce4e27'}
  if(/악기|피아노|기타\s*연습|합주|보컬|음악|연주|music/i.test(text))return {name:'온음',subject:'음악',examples:['느린 왈츠','비 오는 밤','오후의 재즈'],support:['audio','list','field'],accent:'#8548b5'}
+ if(/(?:도서|책)\s*(?:교환|나눔)/.test(text)){
+  const exchange=topicCopy(text,'도서교환')
+  if(exchange)return exchange
+ }
  if(/독서|책\s*읽|도서(?!관)|서평|북클럽/.test(text))return {name:'갈피',subject:'독서',examples:['단편소설 모임','이번 달 에세이','과학 분야 신간'],support:['field','progress','list'],accent:'#98512e'}
  if(/면접|인터뷰|interview/i.test(text))return {name:'첫마디',subject:'면접',examples:['1분 자기소개','지원한 이유','기억에 남는 협업'],support:['cards','timer','field'],accent:'#264c84'}
  if(/회의|화상\s*미팅|면접|상담|회의실|meeting/i.test(text))return {name:'모인',subject:'회의',examples:['안건 정리','진행 상황 공유','다음 일정 결정'],support:['people','field','checklist','calendar'],accent:'#285cd6'}
@@ -286,7 +291,7 @@ function content({kinds,topic,focus,shared,guests,text,minutes,video}:Intent){
  const measured=!focus&&!quest?readings(s,text):undefined
  const log=topic.name==='여린 문장'
  const places=/실내|전시실|전시장|전시관|미술관|학교|박물관|강의실|도서관|공연장|매장|건물|회의실/.test(text)
- const locations=topic.places||(delivery?['가게 · 연남동','도착지 · 연희동']:s==='바다 유리'?['협재 해변','금능 해변','곽지 해변']:
+ const locations=topic.places||(s==='서점'?examples:delivery?['가게 · 연남동','도착지 · 연희동']:s==='바다 유리'?['협재 해변','금능 해변','곽지 해변']:
   places?['1층 안내 데스크','중앙 홀','2층 휴게실']:/등산|산책|운동|자전거|코스|달리기/.test(text)?
   ['시작 지점','강변 쉼터','코스 입구']:neutralPlaces)
  const labels:Record<Kind,[string,string[]?]>={
@@ -313,7 +318,7 @@ function content({kinds,topic,focus,shared,guests,text,minutes,video}:Intent){
   cards:[delivery?'지금 주문하기':s+(comparison.test(text)?' 비교':' 둘러보기'),delivery?examples.map((item,i)=>item+'|'+['10,000원','9,500원','8,500원'][i]):rows],
   counter:[/(단|코|걸음|잔|페이지|바퀴|세트)\s*수(?![가-힣]{2})/.test(text)?s+' '+/(단|코|걸음|잔|페이지|바퀴|세트)\s*수/.exec(text)![1]+' 수':/횟수|운동/.test(text)?s+' 횟수':s+' 수량',['1']],
   search:[delivery?'가게와 메뉴 검색':s+' 검색',rows],
-  choice:topic.rows?.filter?[topic.rows.filter[0],topic.rows.filter[1]]:topic.open?selection(s,text):[s==='바다 유리'?'색으로 분류':s==='공방'?'수업 종류':delivery?'수령 방법':focus?'공부 과목':quest?'반복 주기':'기간 선택',option],
+  choice:topic.rows?.filter?[topic.rows.filter[0],topic.rows.filter[1]]:s==='미술 재료'?['재료 선택',examples]:topic.open?selection(s,text):[s==='바다 유리'?'색으로 분류':s==='공방'?'수업 종류':delivery?'수령 방법':focus?'공부 과목':quest?'반복 주기':'기간 선택',option],
   hero:[focus?'집중할 시간':video?'함께하는 시간':s+' 시작하기',[examples[0]]],
   text:[s+' 안내',[examples[0]]],
   button:['완료'],scene:[s],layout:[s],illustration:['그림',['#4087ED|none|0|M 40 100 Q 90 0 160 100 Z']]
