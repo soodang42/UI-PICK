@@ -92,7 +92,7 @@ async function run(mobile){
   try{
     await page.goto(url.href)
     await page.getByLabel('서비스 아이디어',{exact:true}).fill(prompt)
-    await button('기기에서 시안 비교').click()
+    await button('시안 만들기').click()
     let previous=[]
     for(const count of [3,6,9]){
       if(count>3)await more.click()
@@ -133,9 +133,11 @@ async function run(mobile){
     assert.equal(await home.getAttribute('data-composed'),previous[8].nav)
     assert.equal(await home.locator('.uip-dock').getAttribute('data-dock'),previous[8].dock)
     assert.equal((await title.textContent()).trim(),previous[8].heading)
-    await titleBlock.dblclick()
-    await page.getByLabel('새 문구',{exact:true}).fill(edited)
-    await button('적용',page.getByRole('dialog')).click()
+    // Text is edited from the inspector once the block is selected.
+    await titleBlock.click()
+    // Properties live in the right panel; on a phone, behind the bottom bar's layer tab.
+    await (mobile?button('레이어',page.locator('nav.ed-mobile')):button('레이어·속성',page.locator('.ed-right .ed-tabs'))).click()
+    await page.getByLabel('요소 문구',{exact:true}).fill(edited)
     await page.waitForFunction(label=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0]
       .screens.find(s=>s.id==='home').elements[0].label===label,edited)
     await page.reload()
@@ -148,8 +150,14 @@ async function run(mobile){
     assert.equal(after.composed.design.variants.length,9)
     assert.equal(after.composed.design.variants[8].title,previous[8].title)
     await writeFile(new URL(name+'-reopened.png',dir),await page.screenshot({animations:'disabled'}))
-    await button(mobile?'스타일':'앱 스타일').click()
-    await button('다른 시안 보기').click()
+    // Reopen the deck: the style tab on desktop, the app-screens board on a phone.
+    if(mobile){
+      await button('앱 화면').click()
+      await button('디자인 시안 비교').click()
+    }else{
+      await button('앱 스타일').click()
+      await button('다른 시안 보기').click()
+    }
     await ninth.waitFor()
     assert.equal(await cards.count(),9)
     assert.equal(await cards.locator('button').filter({hasText:'현재 디자인'}).count(),1)

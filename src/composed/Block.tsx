@@ -21,11 +21,13 @@ import {viewfinder} from './CanvasFit'
 import {Photo,PhotoBrief} from './Photo'
 import {photoExample} from './photoExamples'
 import {CraftGlyph,semanticIcon} from './CraftGlyph'
+import {Seats} from './Seats'
 import './block-craft.css'
 import './block-details.css'
 import './collection.css'
 
 function homeMark(brief:string,first:string){
+ if(first==='seats')return 'grid'
  const domains:[RegExp,string][]=[
   [/요가|운동|피트니스|러닝|수영|등산|훈련/,'activity'],[/식물|나무|정원|가드닝|농장|양봉|벌통/,'leaf'],
   [/미술관|전시|그림|화집|앨범|작품/,'image'],[/일기|문장|원고|필사|노트|글쓰기|구절|시집/,'edit'],
@@ -59,6 +61,8 @@ function columns(items:string[],trend=false){
   </div>)}
  </div>
 }
+// States that need no attention stay neutral; the others take the accent.
+const quietState=/^(?:사용 중|납부|출석|영업 종료|복용함|반납 완료|충분|보통|낮음|대기|.*완료)$/
 type Props={p:Project;el:El;live:boolean;mark?:ReactNode;move?:()=>void;navigate?:(name:string)=>void;accent?:string}
 export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}:Props){
  const {kind,items,look,frame,panel,span,plane,month}=generated(el)!
@@ -103,10 +107,12 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
  const lead=local&&p.screens.find(s=>s.id==='home')?.elements.find(e=>e.block&&!['text','button'].includes(e.block.kind))?.id===el.id
  const [peak,wide,mid,power]=form?.balance||[]
  // With no appropriate image, use the real titles as the visual material.
- const indexRows=local&&['list','cards','search'].includes(kind)&&!hasIcons&&(!look||look==='plain')&&items.length>1&&items.length<=5
+ const indexRows=local&&['list','cards','search'].includes(kind)&&!hasIcons&&(!look||look==='plain'||kind==='list'||items.some(s=>s.includes('|')))&&items.length>1&&items.length<=5
  const feature=indexRows&&lead&&!value&&kind!=='search'&&items.length<5
  const split=feature&&kind==='cards'&&look==='plain'&&columnsFor(items)
- const emphasis=split?'spread':feature?(power>=117||wide>=5&&peak<3?'feature':mid<47?'spine':'folio'):indexRows?'index':undefined
+ // New homes state which form their leading rows take; older ones follow the type.
+ const arranged=local&&lead&&(kind==='list'||kind==='cards')&&look&&items.some(s=>s.includes('|'))?({bloom:'feature',print:'figure',horizon:'spine',orbit:'folio'} as Partial<Record<string,string>>)[look]:undefined
+ const emphasis=arranged&&indexRows?arranged:split?'spread':feature?(power>=117||wide>=5&&peak<3?'feature':mid<47?'spine':'folio'):indexRows?'index':undefined
  const notebook=kind==='field'&&lead&&!/수량|배합|금액|코드|검색|횟수/.test(label)
  const swatches:Record<string,string>={'비취':'#56ac98','호박색':'#c56515','코발트':'#305bcc','파랑':'#4e89cf','초록':'#33925c','분홍':'#ed8b9c','보라':'#8d72ce','노랑':'#f3bc43','빨강':'#d9493c'}
  const swatchRow=kind==='choice'&&items.length>0&&items.every(t=>Object.hasOwn(swatches,t))
@@ -131,6 +137,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
   pick(picked.includes(i)?[]:[i])
  }
  function body(){
+  if(kind==='seats')return <Seats label={label} look={look} mode={items[0]}/>
   if(panel)return <HomePanel compositionId={variant?.compositionId} artEdition={variant?.artEdition} request={p.composed?.prompt||p.idea} label={label} panel={panel} half={span==='half'} frame={frame}
    move={kind==='button'?move||(()=>navigate?.(items[0])):undefined} live={live} session={p.id+'-'+p.composed?.index}/>
   if(kind==='layout')return <FreeLayout frame={frame} navigate={navigate} library={(el.id.startsWith('co-w-')
@@ -143,11 +150,11 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
   }
   if(kind==='button'){
    const treatment=look?buttonLooks[look]:!move?'fill':peers?.some(b=>b?.kind==='layout')?'link':peers?.some(b=>b?.kind==='hero')?'arrow':layout==='rail'?'split':layout==='bar'?'pill':'outline'
-   return <button type="button" className="co-cta" aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} onClick={()=>move?move():finish(!done)}>
+   return <button type="button" data-edit-label="label" className="co-cta" style={{background:style.bg,color:style.color||(style.bg?contrast(style.bg):undefined),borderColor:style.bg,borderRadius:style.radius}} aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} onClick={()=>move?move():finish(!done)}>
    {done?<><Check aria-hidden size={17}/>완료 · {label}</>:<>{mark}{label}{!mark&&move&&(treatment==='arrow'?<ArrowUpRight aria-hidden size={17}/>:<ArrowRight aria-hidden size={17}/>)}</>}</button>
   }
   if(kind==='hero'||kind==='text')return <div className="co-story" data-cover={kind==='hero'?look||'plain':undefined}>
-   {kind==='hero'&&look&&look!=='plain'&&<ArtSurface look={look}/>}<strong>{mark}{brand&&<i className="co-home-symbol" aria-hidden><CraftGlyph name={brand} size={22} fixed active/></i>}{label}</strong>{items.map((s,i)=><span key={i}>{s}</span>)}</div>
+   {kind==='hero'&&look&&look!=='plain'&&<ArtSurface look={look}/>}<strong data-edit-label="label">{mark}{brand&&<i className="co-home-symbol" aria-hidden><CraftGlyph name={brand} size={22} fixed active/></i>}{label}</strong>{items.map((s,i)=><span key={i}>{s}</span>)}</div>
   if(kind==='map'||kind==='calendar'||kind==='audio')return <div className="co-tool"><OpenTool kind={({map:'map',calendar:'schedule',audio:'play'} as const)[kind]} live={live} subject={label} sessionId={p.id} accent={color} month={month} locations={kind==='map'?items:undefined}/>{!!items.length&&kind!=='map'&&<small>{items.join(' · ')}</small>}</div>
   if(kind==='chart'){
    const plot=columns(items,look==='contour')
@@ -162,7 +169,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
    </div>
   }
   const checked=kind==='checklist'?picked.filter(n=>n<items.length).length:0
-  return <div className="co-box"><strong>{mark}{label}
+  return <div className="co-box"><strong data-edit-label="label">{mark}{label}
    {kind==='checklist'&&!!items.length&&<small className="co-completed" aria-live="polite">
     {checked===items.length?'모두 완료':checked+' / '+items.length}
    </small>}
@@ -172,7 +179,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
     const [x,y,w,h,bg,shape,caption]=item.split('|')
     return <button key={i} aria-label={caption||label+' '+(i+1)} aria-pressed={picked.includes(i)} onClick={()=>single(i)} style={{left:x+'%',top:y+'%',width:w+'%',height:h+'%',background:bg,color:contrast(bg),borderRadius:shape==='oval'?'50%':shape==='pill'?999:4}}>{caption}</button>
    })}</div>}
-   {kind==='counter'&&<div className="co-counter"><button aria-label="줄이기" onClick={()=>setCount(count-1)}><Minus size={17}/></button><b aria-live="polite">{count}</b><button aria-label="늘리기" onClick={()=>setCount(count+1)}><Plus size={17}/></button></div>}
+   {kind==='counter'&&<div className="co-counter" data-large={local&&lead&&look==='print'||undefined}><button aria-label="줄이기" onClick={()=>setCount(count-1)}><Minus size={17}/></button><b aria-live="polite">{count}</b><button aria-label="늘리기" onClick={()=>setCount(count+1)}><Plus size={17}/></button></div>}
    {(kind==='field'||kind==='chat')&&<>
     {kind==='chat'&&items.map((s,i)=>{
      const split=s.indexOf('|')
@@ -189,7 +196,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
      data-collection={emphasis} data-gallery={kind==='cards'&&allPictures||undefined} data-compact-stats={kind==='stats'&&items.length===3&&items.every(row=>row.split('|').every(s=>s.length<=5))||undefined}>
     {items.map((s,i)=>{
       if(kind==='search'&&!s.toLowerCase().includes(value.toLowerCase()))return null
-      const [title,detail]=s.split('|'),active=linkedTimer?minutes===parseInt(s,10):picked.includes(i)
+      const [title,detail,state]=s.split('|'),active=linkedTimer?minutes===parseInt(s,10):picked.includes(i)
       if(kind==='chart'||kind==='progress'){
        const reading=s.match(/(-?\d+(?:\.\d+)?)\s*%/)?.[1]??detail?.match(/^-?\d+(?:\.\d+)?$/)?.[0]
        const n=Math.max(0,Math.min(100,Number(reading)))
@@ -198,7 +205,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
       }
       if(kind==='stats')return <div key={i}><b>{title}</b>{detail&&<small>{detail}</small>}</div>
       return <button type="button" key={i} aria-pressed={active} onClick={()=>kind==='checklist'?pick(active?picked.filter(k=>k!==i):[...picked,i]):single(i)}>
-       {kind==='cards'&&look&&look!=='plain'&&<i className="co-poster"><ArtSurface look={look} variant={i}/></i>}
+       {kind==='cards'&&look&&look!=='plain'&&!arranged&&<i className="co-poster"><ArtSurface look={look} variant={i}/></i>}
        {indexRows&&<b className="co-entry-number" aria-hidden>{String(i+1).padStart(2,'0')}</b>}
        {pictures[i]?<i className={kind==='cards'?'co-poster':'co-row-photo'} aria-hidden>
         <img src={pictures[i].src} draggable={false} alt=""/>
@@ -207,8 +214,9 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
        {kind==='vote'&&<i className="co-radio" aria-hidden/>}
        {swatchRow&&<i className="co-swatch" style={{background:swatches[title]}} aria-hidden/>}
        <span>{title}{detail&&<small>{detail}</small>}</span>
+       {state&&<em className="co-state" data-quiet={quietState.test(state)||undefined}>{state}</em>}
        {kind==='choice'?<Check size={14} className="co-choice-check" aria-hidden/>:
-        active&&kind!=='checklist'&&kind!=='vote'?<Check size={16}/>:feature&&i===0?<ArrowUpRight size={20} aria-hidden/>:kind==='list'?<ChevronRight size={16}/>:null}</button>
+        active&&kind!=='checklist'&&kind!=='vote'?<Check size={16}/>:feature&&i===0&&arranged!=='figure'?<ArrowUpRight size={20} aria-hidden/>:kind==='list'?<ChevronRight size={16}/>:null}</button>
     })}
     {kind==='search'&&value&&!items.some(s=>s.toLowerCase().includes(value.toLowerCase()))&&<small>검색 결과가 없어요.</small>}
    </div>}

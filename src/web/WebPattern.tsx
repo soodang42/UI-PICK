@@ -1,7 +1,9 @@
 import {ArrowLeftRight, ChevronDown, Component} from 'lucide-react'
 import type {CSSProperties,MouseEvent} from 'react'
 import type {El, Project, WebLayout, WebSection} from '../types'
-import {Demo, motions, positions} from '../library/Demo'
+import {Demo, positions} from '../library/Demo'
+import {entranceFor} from '../studio/entrance'
+import EntranceSelect from '../studio/EntranceSelect'
 import {items} from '../library/catalog'
 import {Extra, extras} from '../visuals'
 import {setLook, styles} from '../visual'
@@ -65,9 +67,7 @@ export function PatternSettings({el,project,replace,change}:ControlsProps) {
       <label>글꼴<select className="u-field" aria-label="UI 글꼴" value={el.style?.font||project.design.font||'Pretendard'} onChange={e=>setStyle({font:e.target.value})}>{['Pretendard','Arial','Georgia','monospace','Malgun Gothic','Batang','Gungsuh'].map(font=><option key={font}>{font}</option>)}</select></label>
       <label>여백<input type="number" min={0} max={100} aria-label="UI 여백" className="u-field" value={el.style?.pad??0} onChange={e=>setStyle({pad:Math.max(0,Math.min(100,Number(e.target.value)))})}/></label>
       <label>모서리<input type="number" min={0} max={100} aria-label="UI 모서리" className="u-field" value={el.style?.radius??12} onChange={e=>setStyle({radius:Math.max(0,Math.min(100,Number(e.target.value)))})}/></label>
-      <label>등장 효과<select className="u-field" aria-label="등장 효과" value={el.style?.motion??'기본'} onChange={e=>setStyle({motion:e.target.value})}>
-        {motions.map(motion=><option key={motion}>{motion}</option>)}
-      </select></label>
+      <label>등장 효과<EntranceSelect className="u-field" value={entranceFor(project,el)} disabled={el.locks?.motion} onChange={motion=>setStyle({motion})}/></label>
       <label>크기<select className="u-field" aria-label="UI 크기" value={el.style?.scale??100} onChange={e=>setStyle({scale:Number(e.target.value)})}>
         {[75,90,100,110,125,150].map(scale=><option key={scale} value={scale}>{scale}%</option>)}
       </select></label>
@@ -90,7 +90,7 @@ export function WebPattern({project,section,layout,running,follow}:DisplayProps)
   const el=section.pattern!
   const extra=el.type.startsWith('pro-')
   const variant=el.variant||project.design.shape
-  const motion=el.style?.motion
+  const {motion}=entranceFor(project,el)
   const link=isLinkPattern(section)
   const theme=extra&&variant!==project.design.shape?setLook(project,variant):project
   const preview=section.accent?{...theme,design:{...theme.design,accent:section.accent}}:theme
@@ -99,10 +99,10 @@ export function WebPattern({project,section,layout,running,follow}:DisplayProps)
   const room=sideBySide?(width-layout.gap)/2:width
   // Keep a usable intrinsic width for calendars and forms, including at 320 px.
   const zoom=Math.min(room/272,(el.style?.scale??100)/100*(layout.width>=1024?1.4:1))
-  return <div className="wb-pattern" data-ui={el.type} inert={!running}
+  return <div className="wb-pattern" data-ui={el.type} data-effect={motion} inert={!running}
     key={[el.id,variant,motion,running].join('/')} style={{zoom,'--override-fg':el.style?.color,'--override-font':el.style?.font||project.design.font,'--override-radius':el.style?.radius!=null?el.style.radius+'px':undefined,fontFamily:el.style?.font,padding:el.style?.pad,borderRadius:el.style?.radius} as CSSProperties}
     onClick={running&&link?event=>{if((event.target as Element).closest('button'))follow(event)}:undefined}>
-    {extra?<div className="lib-extra" data-motion={motion}>
+    {extra?<div className="lib-extra">
       <Extra p={preview} el={el}/>
     </div>:<Demo id={el.type} label={el.label} showcase={!running} variant={variant} motion={motion}
       position={el.placement} speed={el.style?.speed} accent={section.accent??el.style?.bg}/>}

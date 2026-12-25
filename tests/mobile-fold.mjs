@@ -42,7 +42,7 @@ async function bench(){
   const {key,prompt}=item
   try{
    await input.fill(prompt)
-   await page.getByText('기기에서 시안 비교',{exact:true}).evaluate(el=>el.click())
+   await page.getByText('시안 만들기',{exact:true}).evaluate(el=>el.click())
    for(const i of [3,6])await more.evaluate(el=>el.click())
    await grid.locator('.ph-frame').nth(8).waitFor({state:'attached'})
    const applied=await page.addStyleTag({content:mat})

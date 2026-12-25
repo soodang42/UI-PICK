@@ -159,7 +159,7 @@ export function Planner({p,existing,close,save}:Props){
       <div className="pl-scroll" ref={body}>
       {tab===0&&<>
         <div className="pl-lead">
-          <div><b>{plan.model?'AI 분석 · '+plan.model:'이 기기에서 정리했어요'}</b>
+          <div><b>{plan.model?'AI 분석 · '+plan.model:'이렇게 이해했어요'}</b>
             <p>{plan.summary||(!existing&&hasServer&&!plan.intent?'앱 이름과 화면 구성까지 제안받으려면 AI로 분석하세요. 전송할 내용은 먼저 확인할 수 있어요.':'문장을 눌러 필요한 내용을 고칠 수 있어요.')}</p></div>
           {hasServer&&<button className="btn" onClick={()=>consent(true)}><Sparkles size={16}/>{plan.model?'다시 분석':'AI로 분석하기'}</button>}
         </div>

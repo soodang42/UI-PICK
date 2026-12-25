@@ -1,0 +1,36 @@
+// Third held-out set, written on Dec 23, 2026 after the general negation
+// forms and before running them. Uses negated verbs that no list names and
+// purpose phrases ("잊지 않게") that must not exclude anything. Labels fixed first.
+// Columns: ID, request, required kinds, excluded kinds.
+export const prompts = [
+  ['C01', '영양제 먹을 시간을 잊지 않게 타이머로 알려 주고 먹은 날을 달력에 표시하고 싶어.', 'timer calendar', ''],
+  ['C02', '공모전 마감을 놓치지 않도록 일정을 달력으로 보고 준비할 일을 체크리스트로 관리할래요. 채팅은 섞지 말아 주세요.', 'calendar checklist', 'chat'],
+  ['C03', '하루도 안 빠지고 영단어 외운 개수를 세고 싶어. 그래프는 그리지 않아도 돼.', 'counter', 'chart'],
+  ['C04', '동네 맛집을 지도에 핀으로 꽂고 가게 이름으로 검색할래. 사진은 남기지 않을 거야.', 'map search', 'photo'],
+  ['C05', '아기 수유 시간을 타이머로 재고 수유 기록을 목록으로 보고 싶어요. 다른 가족과 공유하지 않을 거라 초대는 필요 없어요.', 'timer list', 'invite'],
+  ['C06', '드럼 연습용 메트로놈 소리를 재생하고 연습한 날을 달력에 남기고 싶어. 통계는 계산하지 마.', 'audio calendar', 'stats'],
+  ['C07', '학교 동아리 부원 명단을 보고 회비 낸 사람을 체크하고 싶어요. 지도는 띄우지 마세요.', 'people checklist', 'map'],
+  ['C08', '친구들과 여행지를 투표로 정하고 여행 날짜를 달력으로 맞추고 싶어. 사진은 받지 않을래.', 'vote calendar', 'photo'],
+  ['C09', '헬스 기구별 무게를 기록하고 무게 변화를 그래프로 보고 싶어요. 타이머는 켜지 않을 거예요.', 'field chart', 'timer'],
+  ['C10', '반려묘 사진을 갤러리로 모아 보고 싶어. 위치는 지도에 표시하지 않았으면 해.', 'photo cards', 'map'],
+  ['C11', '분실물 목록을 보고 물건 이름으로 검색하고 싶습니다. 투표 기능은 달지 말아 주세요.', 'list search', 'vote'],
+  ['C12', '약속 시간에 늦지 않게 출발 타이머를 맞추고 만날 장소를 지도로 확인하고 싶어.', 'timer map', ''],
+  ['C13', '독서 진도율을 보고 읽은 책 개수를 세고 싶어. 채팅은 굳이 붙이지 않아도 돼.', 'progress counter', 'chat'],
+  ['C14', '실시간 캠으로 친구와 같이 홈트하고 채팅으로 응원하고 싶어요. 녹음은 저장하지 말아 주세요.', 'camera chat', 'audio'],
+  ['C15', '팀 연습 일정을 달력으로 공유하고 팀원 명단을 보고 싶어. 투표는 받지 않을 거야.', 'calendar people', 'vote'],
+  ['C16', '오늘 먹은 음식을 기록하고 이번 주 칼로리 통계를 보고 싶어요. 사진은 첨부하지 않을래요.', 'field stats', 'photo'],
+  ['C17', '쓰레기 줍기 활동 장소를 지도에서 보고 함께할 사람을 초대하고 싶어. 랭킹 같은 통계는 보여 주지 마.', 'map invite', 'stats'],
+  ['C18', '주식 공부 노트를 쓰고 종목 이름으로 검색할래요. 그래프는 안 그려도 돼요.', 'field search', 'chart'],
+  ['C19', '아이 숙제를 헷갈리지 않게 체크리스트로 정리하고 진행률을 보고 싶어.', 'checklist progress', ''],
+  ['C20', '취미 사진 대회에 낼 사진을 올리고 참가자 투표를 받고 싶어요. 채팅은 열지 않을 거예요.', 'photo vote', 'chat'],
+  ['C21', '빨래 건조 시간을 타이머로 재고 세탁 기록을 목록으로 보고 싶어. 지도는 쓰지 않을래.', 'timer list', 'map'],
+  ['C22', '스터디원 출석 횟수를 세고 스터디원 명단을 보고 싶어요. 음악은 재생하지 않아요.', 'counter people', 'audio'],
+  ['C23', '밤에 들을 빗소리를 고르고 재생하고 싶어. 다른 사람 초대는 받지 마.', 'choice audio', 'invite'],
+  ['C24', '중고 가구 판매 글에 사진을 첨부하고 가구를 검색하고 싶어요. 통계 화면은 만들지 마세요.', 'photo search', 'stats'],
+  ['C25', '물 주는 날을 거르지 않도록 달력에 표시하고 화분 목록을 보고 싶어.', 'calendar list', ''],
+  ['C26', '동네 러닝 크루 모임 장소를 지도에서 보고 크루원과 채팅하고 싶어. 사진 갤러리는 꾸미지 않을래.', 'map chat', 'photo'],
+  ['C27', '용돈 기록을 남기고 한 달 지출 그래프를 보고 싶어요. 친구 초대는 안 할 거예요.', 'field chart', 'invite'],
+  ['C28', '시험 범위를 체크리스트로 관리하고 공부 시간을 타이머로 재고 싶어. 음악 재생은 안 넣어도 돼.', 'checklist timer', 'audio'],
+  ['C29', '가족 생일을 미루지 않고 챙기게 달력에 표시하고 선물 아이디어를 메모하고 싶어요.', 'calendar field', ''],
+  ['C30', '캠핑장 예약 날짜를 달력에서 고르고 같이 갈 친구를 초대하고 싶어. 지도는 표시하지 말아 줘.', 'calendar invite', 'map'],
+]

@@ -1,3 +1,4 @@
+import {shiftedGroup} from './edits/groups'
 import {deviceElement} from './edits/platform'
 import {elementProject,propertyLocked} from './edits/locks'
 import './composed/local-detail.css'
@@ -26,10 +27,14 @@ import './preference/render.css'
 import type {PartEditor} from './screens/cards/partNames'
 import {businessSelection} from './screens/business'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {InlineText,textAt,type TextTarget} from './studio/InlineText'
+import {playInteraction} from './studio/interactions'
+import {entranceFor} from './studio/entrance'
 import type {CSSProperties} from 'react'
-import {BatteryFull,Wifi,Signal, PawPrint, BookOpen, GraduationCap, Coffee, Compass, CalendarDays, Heart, Check, ArrowRight, ChevronRight, Star, Clock3, Plus, Bell, ChevronLeft, MapPin, Sparkles, Lock} from 'lucide-react'
+import {BatteryFull,Wifi,Signal, PawPrint, BookOpen, GraduationCap, Coffee, Compass, CalendarDays, Heart, ChevronRight, Star, Clock3, ChevronLeft, MapPin, Sparkles, Lock} from 'lucide-react'
 import type {Actor, El, Project, Screen} from './types'
-import {art,palette} from './visual'
+import {art,contrast,palette} from './visual'
+export {contrast,ratio} from './visual'
 import {content,starter} from './data'
 import {Demo} from './library/Demo'
 import {items} from './library/catalog'
@@ -43,22 +48,28 @@ import './phone.css'
 import './concepts/phone.css'
 import {getScene} from './screens/spec'
 import {ScreenBlock,TabBar} from './screens/blocks'
+import {independentOffset,sectionOf} from './screens/social/menuLayers'
+import {ProfileSection} from './screens/social'
+
+function renderLayers(elements:El[],p:Project,live:boolean,info:(text:string)=>void,render:(el:El,index:number)=>React.ReactNode){
+ const rows:React.ReactNode[]=[]
+ for(let i=0;i<elements.length;){
+  const el=elements[i],section=sectionOf(el)
+  if(!section){rows.push(render(el,i++));continue}
+  const cells:React.ReactNode[]=[]
+  while(i<elements.length&&sectionOf(elements[i])===section&&elements[i].variant===el.variant){
+   const cell=render(elements[i],i++)
+   if(cell)cells.push(cell)
+  }
+  if(!cells.length)continue
+  if(section==='profile')rows.push(<ProfileSection key={el.id+String(live)} p={p} live={live} variant={el.variant} info={info}>{cells}</ProfileSection>)
+  else rows.push(<div key={'section-'+el.id} className={'pn-section so-'+section+' so-v'+(el.variant||'0')} data-count={cells.length}>{cells}</div>)
+ }
+ return rows
+}
 const phoneIcons={pet:PawPrint,study:GraduationCap,book:BookOpen,cafe:Coffee,other:Compass}
-export const extraIcons={화살표:ArrowRight,별:Star,체크:Check,시계:Clock3,하트:Heart,더하기:Plus,달력:CalendarDays,알림:Bell}
-type Props={runAs?:Actor;parts?:PartEditor;free?:boolean;onPosition?:(el:El)=>void;onBook?:(b:{date:string;time:string})=>void;trial?:string;ghost?:string;p:Project,screen:Screen,mode?:'edit'|'run'|'sample',selected?:string,onSelect?:(id:string)=>void,onMove?:(id:string,pos:number,target?:string)=>void,onPage?:(id:string)=>void,session?:State,setSession?:(s:State)=>void}
-function luminance(input:string){
- const hex=input.length===4?input.replace(/[^#]/g,v=>v+v):input
- const c=hex.match(/[a-f\d]{2}/gi)?.map(s=>parseInt(s,16)/255).map(v=>v<.04?v/12.92:Math.pow((v+.055)/1.055,2.4))
- return c?.length===3?c[0]*.2126+c[1]*.7152+c[2]*.0722:0
-}
-export function ratio(a:string,b:string){
- const x=luminance(a),y=luminance(b)
- return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)
-}
-export function contrast(bg:string){
- return ratio('#ffffff',bg)>=4.5?'#ffffff':ratio('#111827',bg)>=4.5?'#111827':'#000000'
-}
-export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,mode='sample',selected,onSelect,onMove,onPage,session,setSession}:Props){
+type Props={onEditText?:(tab:number|undefined,text:string)=>void;runAs?:Actor;parts?:PartEditor;free?:boolean;onLayoutPreview?:(draft?:El)=>void;onPosition?:(el:El)=>void;onBook?:(b:{date:string;time:string})=>void;ghost?:string;p:Project,screen:Screen,mode?:'edit'|'run'|'sample',selected?:string,selection?:string[],onSelect?:(id:string)=>void,onMove?:(id:string,pos:number,target?:string)=>void,onPage?:(id:string)=>void,session?:State,setSession?:(s:State)=>void}
+export function Phone({onEditText,runAs,parts,p,free,onLayoutPreview,onPosition,onBook,ghost,screen,mode='sample',selected,selection,onSelect,onMove,onPage,session,setSession}:Props){
  screen={...screen,elements:screen.elements.map(e=>deviceElement(e,p.device))}
  const look=palette(p), baseData=content[p.kind], synced=liveSelection(),d={...baseData,...synced},Logo=phoneIcons[p.kind]
  function liveSelection(){return mode==='run'?businessSelection(p):undefined}
@@ -72,6 +83,8 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  const [overlay,setOverlay]=useState<El>();const booking=p.booking||{date:'12월 18일',time:'14:00'};const [drag,setDrag]=useState<{id:string,x:number,y:number}>();const [saved,setSaved]=useState(false)
  const [info,setInfo]=useState(''),[hover,setHover]=useState(-1)
  const [resize,resizing]=useState<El>()
+ const [textTarget,setTextTarget]=useState<TextTarget>()
+ useEffect(()=>{setTextTarget(undefined)},[mode,screen.id,selected])
  function startResize(e:React.PointerEvent,el:El,axis:string){
   e.preventDefault();e.stopPropagation()
   if(!edit||!e.isPrimary||propertyLocked(el,axis==='scale'?'scale':axis==='width'?'width':'boxH'))return
@@ -85,9 +98,9 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
    const value=axis==='scale'?Math.max(35,Math.min(150,Math.round(initialScale*(1+k)))):axis==='width'?Math.max(20,Math.min(generated(el)?.plane?400:100,Math.round((style.width||100)*(1+2*dx/box.width)))):Math.max(24,Math.min(1200,Math.round((box.height+dy)/ratio)))
    const height=axis==='scale'&&style.boxH?{boxH:Math.max(24,Math.min(1200,Math.round(style.boxH*value/initialScale)))}:{}
    next={...el,style:{...style,...height,[axis]:value}}
-   resizing(next)
+   resizing(next);onLayoutPreview?.(next)
   }
-  const clear=()=>{resizing(undefined);removeEventListener('pointermove',change);removeEventListener('pointerup',finish);removeEventListener('pointercancel',clear)}
+  const clear=()=>{resizing(undefined);onLayoutPreview?.();removeEventListener('pointermove',change);removeEventListener('pointerup',finish);removeEventListener('pointercancel',clear)}
   const finish=()=>{clear();if(next!==el)onPosition?.(next)}
   addEventListener('pointermove',change);addEventListener('pointerup',finish);addEventListener('pointercancel',clear)
  }
@@ -117,7 +130,7 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
   if(c.top<r.top&&c.height<r.height-8)b.scrollTop-=(r.top-c.top+6)/scale
  },[selectedY,edit])
  const openPage=(id:string)=>{
-  if(!live||['비활성화','품절'].includes(trial||''))return
+  if(!live)return
   const dest=p.screens.find(s=>s.id===id)
   if(!dest){onPage?.(id);return} // The editor offers to add a missing destination.
   if(!canVisit(p,dest,actor))return setInfo('현재 역할로 이 화면을 열 수 없어요.')
@@ -129,11 +142,10 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
   if(!el||el.overlay||p.routeSettings?.external.includes(el.id)||el.action!=='navigate'||!el.target||!p.screens.some(s=>s.id===el.target))return
   const timer=setTimeout(()=>openPage(el.target!),2400)
   return()=>clearTimeout(timer)
- },[screen.id,live,trial])
+ },[screen.id,live])
  function act(el:El,subject?:Actor,bypass=false){
   if(live&&p.planning&&!canRun(p,screen,el,actor))return setInfo('현재 역할로 실행할 수 없어요.')
   if(live&&p.routeSettings?.external.includes(el.id))return setInfo('외부로 연결되는 버튼이에요. 미리보기에서는 이동하지 않아요.')
-  if(trial==='비활성화'||trial==='품절')return
   if(el.overlay&&!bypass&&live){
    resume.current=null
    restore.current=el.overlay.type==='snackbar'&&['request','approve','reject','cancel','navigate','notify'].includes(el.action)&&p.rules.reversible?()=>{
@@ -168,26 +180,21 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
  const open=p.planning?.composition
  const conceptHome=!!p.concept&&screen.id===plannedHome
  const homeLayout=open&&plannedHome===screen.id?openLayout(open):undefined
- function render(el:El){
-  const view=elementProject(p,el)
-  const look=palette(view)
-  const LayerIcon=el.style?.icon?extraIcons[el.style.icon as keyof typeof extraIcons]:undefined
-  if(generated(el))return <BuiltBlock p={view} el={el} mark={LayerIcon?<LayerIcon className="co-user-icon" aria-hidden size="1em"/>:undefined} live={live} navigate={name=>{
+ function renderTemplate(el:El,view:Project){
+  if(generated(el))return <BuiltBlock p={view} el={el} live={live} navigate={name=>{
    const dest=p.screens.find(s=>s.name===name)
    if(dest)openPage(dest.id)
-   else setInfo(p.screens.length===1&&p.composed?.outline?.screens.some(s=>s.name===name)?name+' 화면은 이 홈을 선택하면 함께 만들어요.':'이동할 화면의 이름이 바뀌었거나 삭제됐어요.')
+   else setInfo(previewHome&&p.composed?.outline?.screens.some(s=>s.name===name)?name+' 화면은 이 홈을 선택하면 함께 만들어요.':'이동할 화면의 이름이 바뀌었거나 삭제됐어요.')
   }} move={el.target||el.overlay||el.action!=='demo'?()=>el.action==='navigate'&&el.target&&!el.overlay?openPage(el.target):act(el):undefined}/>
-  if(synced&&el.type==='hero'&&el.label===baseData.item)el={...el,label:synced.item}
-  if(synced&&el.type==='detail'&&el.label===baseData.detail)el={...el,label:synced.detail}
   const s=el.style||{}
   if(conceptHome&&el.type==='title'&&!el.locked&&el.id===screen.elements.find(e=>e.type==='title')?.id)return <ConceptTitle p={p} el={el}/>
   const tool=toolFrom(el)
-  if(tool)return <OpenTool live={live&&trial!=='비활성화'&&trial!=='품절'} kind={tool} subject={el.label} sessionId={p.id} accent={s.bg||look.accent}/>
+  if(tool)return <OpenTool live={live} kind={tool} subject={el.label} sessionId={p.id} accent={s.bg||palette(view).accent}/>
   if(homeLayout&&open&&el.type==='title'&&el.id.endsWith('-home-0'))return <OpenTitle el={el} open={open}/>
   if(el.tag==='avatar'&&el.type==='card'&&p.avatar)return <div className="av-piece" style={{background:s.bg,borderRadius:s.radius}}><Avatar spec={p.avatar}/></div>
   if(isDeliveryBlock(p,el))return <Delivery p={p} el={el} live={live}/>
   if(isNicheBlock(p,el))return <Niche p={p} el={el} live={live}/>
-  if(isQuestBlock(el))return <QuestBlock useConceptArt p={p} el={el} live={live&&trial!=='비활성화'&&trial!=='품절'}
+  if(isQuestBlock(el))return <QuestBlock useConceptArt p={p} el={el} live={live}
     go={id=>{
      if(el.overlay||p.routeSettings?.external.includes(el.id))return act(el)
      if(el.tag==='quest-nav'||el.action==='navigate')openPage(id)
@@ -195,19 +202,25 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
     }}/>
   if(el.type.startsWith('app-'))return <ScreenBlock parts={partEdit(el)} book={onBook} live={live} p={p} el={el} go={id=>{if(id==='app-collection'&&el.type==='app-cards-cta'||replay.current||el.action==='demo'||el.action==='navigate'&&!el.overlay)openPage(id);else if(el.action!=='none')act(el)}} info={setInfo}/>
   if(el.type.startsWith('fix-'))return <Remedy p={p} el={el}/>
-  const Icon=LayerIcon
-  const icon=Icon&&<Icon size={17}/>
+ }
+ function render(el:El){
+  const view=elementProject(p,el)
+  const s=el.style||{}
+  const template=renderTemplate(el,view)
+  if(template)return template
+  if(synced&&el.type==='hero'&&el.label===baseData.item)el={...el,label:synced.item}
+  if(synced&&el.type==='detail'&&el.label===baseData.detail)el={...el,label:synced.detail}
   const css:CSSProperties={color:s.color||(s.bg?contrast(s.bg):undefined),background:s.bg,borderRadius:s.radius,fontWeight:s.weight,fontFamily:s.font,fontSize:s.size,textAlign:s.align,padding:s.pad,minHeight:s.height,boxShadow:s.shadow==null?undefined:s.shadow?'0 6px 13px #121c3828':'none',justifyContent:s.align?({left:'flex-start',right:'flex-end',center:'center'} as const)[s.align]:undefined}
   const common={style:css,className:'ph-'+el.type}
   const subject=el.action==='approve'||el.action==='reject'?p.roles.find(r=>sessionState.members[r.id].status==='pending')?.id:undefined
   css.letterSpacing=s.tracking
   const handle=()=>{if(el.overlay||el.action!=='none'&&el.action!=='demo')act(el,subject)}
   if(el.type.startsWith('pro-'))return <Extra p={view} el={el} onAction={handle} booking={booking} onBooking={onBook}/>
-  if(items.some(i=>i.id===el.type))return <div style={{...css,'--override-font':s.font||p.design.font,'--override-fg':s.color,'--override-radius':s.radius!=null?s.radius+'px':undefined,'--override-size':s.size?s.size+'px':undefined,'--override-weight':s.weight} as CSSProperties} className="ph-demo" data-app-tone={view.composed?(view.design.dark?'dark':'light'):undefined} onClick={e=>{e.stopPropagation();if((e.target as HTMLElement).closest('button'))handle()}}><Demo id={el.type} label={el.label} variant={el.variant||view.design.shape} motion={s.motion} speed={s.speed} position={el.placement} accent={s.bg} showcase={!live}/></div>
+  if(items.some(i=>i.id===el.type))return <div style={{...css,'--override-font':s.font||p.design.font,'--override-fg':s.color,'--override-radius':s.radius!=null?s.radius+'px':undefined,'--override-size':s.size?s.size+'px':undefined,'--override-weight':s.weight} as CSSProperties} className="ph-demo" data-app-tone={view.composed?(view.design.dark?'dark':'light'):undefined} onClick={e=>{e.stopPropagation();if((e.target as HTMLElement).closest('button'))handle()}}><Demo id={el.type} label={el.label} variant={el.variant||view.design.shape} speed={s.speed} position={el.placement} accent={s.bg} showcase={!live}/></div>
   if(el.type==='hero')return <div {...common}><div className="ph-image">{p.kind==='cafe'?<Coffee size={92} strokeWidth={1.3}/>:<img draggable={false} src={art(p.kind)} alt=""/>}<span>{d.price}</span></div>
-    <strong>{icon}{el.label}</strong><small>{p.kind==='pet'||p.kind==='study'?<CalendarDays size={15}/>:<MapPin size={15}/>}{p.kind==='pet'?booking.date+' · '+booking.time:d.info}</small></div>
-  if(el.type==='times')return <div {...common}><b>{el.label}</b><div>{t.map((v,i)=><button key={v} aria-pressed={booking.time===v} onClick={()=>onBook?.({...booking,time:v})}>{v}</button>)}</div></div>
-  if(el.type==='field')return <input {...common} aria-label={el.label} placeholder={el.label} onKeyDown={e=>{if(e.key==='Enter')setInfo('입력한 내용을 이 화면에 보관했어요.')}} onChange={e=>setQuery(e.target.value)}/>
+    <strong data-edit-label="label">{el.label}</strong><small>{p.kind==='pet'||p.kind==='study'?<CalendarDays size={15}/>:<MapPin size={15}/>}{p.kind==='pet'?booking.date+' · '+booking.time:d.info}</small></div>
+  if(el.type==='times')return <div {...common}><b data-edit-label="label">{el.label}</b><div>{t.map((v,i)=><button key={v} aria-pressed={booking.time===v} onClick={()=>onBook?.({...booking,time:v})}>{v}</button>)}</div></div>
+  if(el.type==='field')return <input {...common} data-edit-label="label" aria-label={el.label} placeholder={el.label} onKeyDown={e=>{if(e.key==='Enter')setInfo('입력한 내용을 이 화면에 보관했어요.')}} onChange={e=>setQuery(e.target.value)}/>
   if(el.type==='status')return <div {...common}><b>{p.kind==='pet'&&!p.planning?booking.date+' · '+booking.time:el.label}</b><p>{liveStatus}</p>{actor==='admin'&&p.roles.filter(r=>r.id!=='admin').map(r=><div className="ph-person" key={r.id}>{r.name}<b>{statusText[sessionState.members[r.id].status]}</b></div>)}</div>
   if(['button','link'].includes(el.type)){
     const locked=el.action==='request'&&['pending','confirmed','waiting'].includes(data.status)
@@ -217,20 +230,24 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
         messages:MessageCircle,note:FilePenLine,admin:ShieldCheck,manage:ListChecks,cart:ShoppingBag,alerts:BellRing,
         pay:Wallet,saved:Heart,review:Star,history:Clock3} as Record<string,typeof Layers>)[feature]||Layers
       return <button {...common} data-plan-entry={feature} onClick={()=>act(el,subject)}>
-        <span className="pl-entry-icon" aria-hidden="true">{icon||<Mark size={20} strokeWidth={1.85}/>}</span>
-        <span>{el.label}</span>
+        <span className="pl-entry-icon" aria-hidden="true"><Mark size={20} strokeWidth={1.85}/></span>
+        <span data-edit-label="label">{el.label}</span>
         {el.type==='button'?<ArrowUpRight size={20}/>:<ChevronRight size={17}/>}
       </button>
     }
-    return <button {...common} disabled={live&&el.action==='none'} onClick={()=>act(el,subject)}>
-      {icon}{el.id==='save'&&saved?'저장됨 · 삭제':live&&locked?statusText[data.status]:el.label}{el.type==='link'&&el.action==='navigate'&&<ChevronRight size={15}/>}
+    return <button {...common} data-edit-label="label" disabled={live&&el.action==='none'} onClick={()=>act(el,subject)}>
+      {el.id==='save'&&saved?'저장됨 · 삭제':live&&locked?statusText[data.status]:el.label}{el.type==='link'&&el.action==='navigate'&&<ChevronRight size={15}/>}
     </button>
   }
-  return <div {...common}>{icon}{el.label}</div>
+  return <div {...common} data-edit-label="label">{el.label}</div>
  }
  const variant=selectedVariant(p)
  const blueprint=p.composed?.outline
- const previewHome=p.screens.length===1&&screen.name==='홈'&&(blueprint?.screens.length??0)>1
+ // A finished app can have just its home left after screens are deleted.
+ const previewHome=variant?.pages.length===1&&p.screens.length===1&&screen.name==='홈'&&(blueprint?.screens.length??0)>1
+ const originalHome=plannedHome||(screen.id==='home'&&inKit?'app-feed':'home')
+ const homeId=p.screens.some(s=>s.id===originalHome)?originalHome:
+  p.journey?.find(id=>p.screens.some(s=>s.id===id&&s.roles.includes(actor)))??p.screens.find(s=>s.roles.includes(actor))?.id
  const local=p.composed?.origin==='local'&&!!variant?.suggestedDock&&!blueprint?.tabs
  const plannedTabs=blueprint?.tabs?.filter(t=>previewHome||p.screens.some(s=>s.name===t.target))||
   (local&&p.screens.length<=5&&new Set(p.screens.map(s=>s.name)).size===p.screens.length?p.screens.map(s=>{
@@ -245,7 +262,6 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
      options[kind||'']||[s.name.slice(0,4),'grid']
    return {label:s.id!=='home'&&s.name.length<=4?s.name:short,target:s.name,icon}
   }):[])
-
  const tabbed=plannedTabs.length>1
  const canvas=screen.elements.some(e=>generated(e)?.plane)?variant?.canvas:undefined
  const hints=canvas?legibility(screen.elements,p.design.canvas||variant!.bg):undefined
@@ -255,9 +271,11 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
   if(live&&previewHome)setInfo(name+' 화면은 이 홈을 선택하면 함께 만들어요.')
  }
  const launch=p.composed&&p.screens.some(s=>s.name==='홈')&&screen.name==='시작 화면'
+ const dragging=drag&&screen.elements.find(e=>e.id===drag.id)
+ const groupPreview=drag&&dragging?.group?shiftedGroup(screen.elements,dragging,drag.x-(dragging.style?.x??0),drag.y-(dragging.style?.y??0),!!body.current&&getComputedStyle(body.current).display==='flex'):undefined
  const launchLinked=launch&&screen.elements.some(e=>e.action==='navigate'||e.block?.kind==='layout'&&e.block.items.some(line=>line.includes('|button|')&&line.includes('target=홈')))
  const menu=p.composed&&!launch&&p.screens.some(s=>s.name==='홈')?p.screens.filter(s=>s.name!=='시작 화면'):p.screens
- return <div data-reference={local?variant.nav:undefined} data-launch={launch||undefined} data-screen={screen.id} data-trial={trial} className={'ph-frame ph-'+mode+(scene?' ph-app':'')+(p.device==='Android'?' ph-android':'')} data-look={p.design.shape} data-night={p.design.dark}
+ return <div data-reference={local?variant.nav:undefined} data-launch={launch||undefined} data-screen={screen.id} className={'ph-frame ph-'+mode+(scene?' ph-app':'')+(p.device==='Android'?' ph-android':'')} data-look={p.design.shape} data-night={p.design.dark}
    data-taste={p.taste?.structure} data-large={p.taste?.large} data-t-motion={p.taste?.motion} data-plan-home={plannedHome===screen.id||undefined}
    data-concept={p.concept} data-oh={p.concept?undefined:homeLayout} data-open={open?'yes':undefined}
    data-home-layout={screen.elements.some(e=>e.block?.panel?.zone)?variant?.compositionId:undefined} data-composed={variant?.nav} data-craft={visualCraft(variant)} style={{...style,...compositionVars(p,screen.elements.map(e=>e.block),look),...(p.taste?{'--taste-gap':p.taste.spacing+'px'}:{})} as CSSProperties}>
@@ -270,22 +288,26 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
     </select>:menu.map(x=><button key={x.id} aria-current={x.id===screen.id?'page':undefined} onClick={()=>live?openPage(x.id):onPage?.(x.id)}>{x.name}</button>)}</nav>
    </div>}
    <div className="ph-stats"><b>9:41</b><i/><span><Signal size={14} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={19}/></span></div>
-   {!scene&&!p.composed&&<div className="ph-nav">{(plannedHome?screen.id!==plannedHome&&!isSignIn(screen):(screen.id!=='home'||inKit)&&actor!=='admin')?<button aria-label="처음 화면" onClick={()=>onPage?.(plannedHome||(screen.id==='home'&&inKit?'app-feed':'home'))}><ChevronLeft size={19}/></button>:quest?<Sprout size={20}/>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'||quest&&screen.id===plannedHome?p.name:screen.name}</b>
+   {!scene&&!p.composed&&<div className="ph-nav">{homeId&&screen.id!==homeId&&(plannedHome?!isSignIn(screen):actor!=='admin')?<button aria-label="처음 화면" onClick={()=>onPage?.(homeId)}><ChevronLeft size={19}/></button>:quest?<Sprout size={20}/>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'||quest&&screen.id===plannedHome?p.name:screen.name}</b>
      {live&&screen.id==='home'?<button aria-label="관심 표시" onClick={()=>{setSaved(!saved);setInfo(saved?'관심 표시를 해제했어요.':'관심 목록에 추가했어요.')}}><Heart size={19} fill={saved?'currentColor':'none'}/></button>:quest?null:<Sparkles size={18}/>}</div>}
    <div key={screen.id} data-live={live} ref={body} className="ph-scroll" data-canvas={canvas?.height} data-dragging={!!drag} onClick={e=>{if(edit&&selected&&e.target===e.currentTarget)onSelect?.('')}} onDragOver={e=>{if(edit)e.preventDefault()}} onDrop={e=>{e.preventDefault();onMove?.(e.dataTransfer.getData('text/plain'),screen.elements.length);setHover(-1)}}>
-    {trial&&trial!=='기본'&&trial!=='글자 확대'&&trial!=='긴 한글'&&<div className="ph-trial" role="status">{{'빈 결과':'표시할 항목이 없습니다.','로딩':'불러오는 중…','입력 오류':'필수 정보를 입력해 주세요.','성공':'저장했어요.','품절':'마감 · 남은 수량 0','비활성화':'지금은 신청할 수 없어요.'}[trial]}</div>}
-    {canvas&&trial!=='빈 결과'&&trial!=='로딩'&&<div aria-hidden style={{height:units(canvas.height)}}/>}
-    {trial!=='빈 결과'&&trial!=='로딩'&&screen.elements.map((original,i)=>{
+    {canvas&&<div aria-hidden style={{height:units(canvas.height)}}/>}
+    {renderLayers(screen.elements,p,live,setInfo,(original,i)=>{
      const el=resize?.id===original.id?resize:original
      if(live&&p.planning&&!canRun(p,screen,el,actor))return null
+     const writing=edit&&textTarget?.id===el.id&&selected===el.id&&!ghost&&!el.locked?textTarget:undefined
+     const shift=groupPreview===undefined?(drag?.id===el.id?drag:undefined):groupPreview?.get(el.id)
      const size=(el.style?.scale??100)/100
      const width=(el.style?.width??100)*Math.min(1,size)
+     const {motion,duration}=entranceFor(p,el)
      const view=elementProject(p,el),colors=palette(view)
+     const offsetY=shift?.y??(el.zone==='top'||el.zone==='bottom'?undefined:el.style?.y)
+     const cell=independentOffset(el)&&el.type!=='app-my-editprofile'
      const frozen=el.frozen?{...compositionVars(view,undefined,colors),fontFamily:view.design.font||'Pretendard','--p-bg':colors.bg,'--p-card':colors.card,'--p-ink':colors.ink,'--p-soft':colors.soft,'--p-accent':colors.accent,'--p-contrast':contrast(colors.accent),'--p-r':colors.radius+'px','--taste-gap':view.taste?.spacing+'px'}:{}
      const plane=canvas&&generated(el)?.plane
      const pass=live&&el.block?.kind==='text'&&!el.overlay&&['none','demo'].includes(el.action)
-     return <div data-plane={plane?(pass?'pass':'active'):undefined} key={el.id+mode+el.type} className={'ph-el'+(hover===i?' ph-drop':hover===i+.5?' ph-drop-end':'')} style={{...frozen,...hints?.get(el.id),...(plane?layerStyle(plane,el.style,drag?.id===el.id?drag:undefined):{width:width+'%',left:drag?.id===el.id?drag.x:el.style?.x,marginTop:drag?.id===el.id?drag.y:el.zone==='top'||el.zone==='bottom'?undefined:el.style?.y}),zIndex:selected===el.id?4:undefined} as CSSProperties}
-      data-co-span={generated(el)?.span} data-part-active={!!partEdit(el)?.active} data-app={el.type.startsWith('app-')} data-zone={drag?.id===el.id?'body':el.zone} data-ghost={ghost===el.id} data-element={el.id} data-selected={edit&&selected===el.id} data-effect={el.style?.motion}
+     return <div data-plane={plane?(pass?'pass':'active'):undefined} key={el.id+mode+el.type} className={'ph-el'+(hover===i?' ph-drop':hover===i+.5?' ph-drop-end':'')} style={{...frozen,...hints?.get(el.id),animationDuration:duration===undefined?undefined:duration+'ms',...(plane?layerStyle(plane,el.style,shift&&{x:shift.x??el.style?.x??0,y:shift.y??el.style?.y??0}):{width:width+'%',left:shift?.x??el.style?.x,top:cell?offsetY:undefined,marginTop:cell?undefined:offsetY}),zIndex:selected===el.id?4:undefined} as CSSProperties}
+      data-co-span={generated(el)?.span} data-part-active={!!partEdit(el)?.active} data-app={el.type.startsWith('app-')} data-layer-type={el.type} data-zone={drag?.id===el.id?'body':el.zone} data-ghost={ghost===el.id} data-element={el.id} data-selected={edit&&selected===el.id} data-multi={edit&&!!selection&&selection.length>1&&selection.includes(el.id)} data-effect={motion}
       onPointerDown={e=>{
        if(!edit||!free||propertyLocked(el,'x')||propertyLocked(el,'y')||!e.isPrimary||e.button!==0||e.pointerType==='touch'&&selected!==el.id)return
        const b=body.current!
@@ -303,9 +325,11 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
         const rect=b.getBoundingClientRect()
         if(ev.clientY>rect.bottom-24&&ev.clientY>startY)b.scrollTop+=7
         if(ev.clientY<rect.top+24&&ev.clientY<startY)b.scrollTop-=7
-        setDrag(xy(ev))
+        const point=xy(ev)
+        setDrag(point)
+        onLayoutPreview?.({...el,style:{...el.style,x:point.x,y:point.y}})
        }
-       const clearDrag=()=>{setDrag(undefined);window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',done);window.removeEventListener('pointercancel',clearDrag)}
+       const clearDrag=()=>{setDrag(undefined);onLayoutPreview?.();window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',done);window.removeEventListener('pointercancel',clearDrag)}
        const done=(ev:PointerEvent)=>{
         if(ev.pointerId!==pointerId)return
         clearDrag()
@@ -316,10 +340,16 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
        window.addEventListener('pointercancel',clearDrag)
        window.addEventListener('pointermove',move);window.addEventListener('pointerup',done)
       }}
-      draggable={edit&&!free&&!el.locked&&!partEdit(el)?.active} role={edit?'button':undefined} aria-label={edit?el.label+' 선택':undefined} tabIndex={edit?0:undefined}
+      onDoubleClick={e=>{
+       if(!edit||!onEditText||ghost||el.locked||(e.target as HTMLElement).closest('.pn-handle'))return
+       const target=textAt(e.currentTarget,el,e.clientX,e.clientY)
+       if(target){e.preventDefault();setTextTarget(target)}
+      }}
+      draggable={edit&&!free&&!el.locked&&!partEdit(el)?.active&&!writing} role={edit&&!writing?'button':undefined} aria-label={edit?el.label+' 선택':undefined} tabIndex={edit?0:undefined}
       onDragStart={e=>{e.dataTransfer.setData('text/plain',el.id);onSelect?.(el.id)}} onDragOver={e=>{if(edit){e.preventDefault();const r=e.currentTarget.getBoundingClientRect();setHover(e.clientY>r.top+r.height*.6?i+.5:i)}}} onDragEnd={()=>setHover(-1)} onDragLeave={()=>setHover(-1)}
       onDrop={e=>{e.stopPropagation();e.preventDefault();if(edit){const data=e.dataTransfer.getData('text/plain');const r=e.currentTarget.getBoundingClientRect();const after=e.clientY>r.top+r.height*.6;onMove?.(data,i+(after?1:0),el.id)}setHover(-1)}}
       onClickCapture={e=>{
+       if(live&&!replay.current&&el.style?.pressEffect)playInteraction(e.currentTarget,el.style,'press')
        if(live&&p.routeSettings?.external.includes(el.id)){
         e.stopPropagation();e.preventDefault();act(el);return
        }
@@ -334,9 +364,13 @@ export function Phone({runAs,parts,p,free,onPosition,onBook,trial,ghost,screen,m
       }}
       onClick={()=>{if(edit)onSelect?.(el.id);if(live&&!['link','button'].includes(el.type)&&!['none','demo'].includes(el.action))act(el)}}
       onKeyDown={e=>{if(edit&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onSelect?.(el.id)}}}>
-      <div inert={!live&&!partEdit(el)} key={el.style?.motion} className="pn-content" data-forced={!!el.style?.boxH} style={plane?undefined:{zoom:size,height:el.style?.boxH?el.style.boxH/size:undefined}}>{render(trial==='긴 한글'?{...el,label:el.label+' · 아주 길게 적은 부가 설명입니다'}:el)}</div>{edit&&el.overlay&&<span className='ph-badge' title='팝업 연결됨'>↗</span>}
+      <div inert={!live&&!partEdit(el)} className="pn-content" data-forced={!!el.style?.boxH} style={plane?undefined:{zoom:size,height:el.style?.boxH?el.style.boxH/size:undefined}}>{render(el)}</div>{edit&&el.overlay&&<span className='ph-badge' title='팝업 연결됨'>↗</span>}
+      {writing&&<InlineText target={writing} limit={el.block?64:80} finish={text=>{
+       setTextTarget(undefined)
+       if(text!==undefined)onEditText?.(writing.tab,text)
+      }}/>}
       {edit&&el.locked&&<span className="ph-lock" title="잠김"><Lock size={12}/></span>}
-      {edit&&selected===el.id&&!el.locked&&!ghost&&!partEdit(el)?.active&&<>
+      {edit&&free&&selected===el.id&&!el.locked&&!ghost&&!writing&&!partEdit(el)?.active&&<>
        {['width','boxH','scale'].map((axis,n)=><button key={axis} type="button" tabIndex={-1} className={'pn-handle pn-'+axis} aria-label={['너비 조절','높이 조절','크기 조절'][n]} title={['너비 조절','높이 조절','비율 조절'][n]} onPointerDown={ev=>startResize(ev,el,axis)} onDragStart={ev=>{ev.stopPropagation();ev.preventDefault()}} onClick={e=>e.stopPropagation()}/>)}
        {resize?.id===el.id&&<span className="pn-dims">{Math.round(width)}% 너비 · {Math.round(size*100)}% 배율{el.style?.boxH?' · '+el.style.boxH+'px':''}</span>}
       </>}

@@ -1,0 +1,52 @@
+.cv-work{flex:1;min-width:0;min-height:0;container:workspace / size}
+.cv-split{height:100%;display:flex;--rail:213px}
+.cv-rail{width:var(--rail);flex:none;min-height:0;display:flex;flex-direction:column;align-items:start;gap:8px;padding:8px 0 8px 13px;color:var(--text);font-size:12px}
+/* Reserve the column during selection, so a pointer-down never displaces
+   the layer being dragged. Center the phone whenever the room is available. */
+.cv-rail+.ed-stage{min-width:0;margin-right:clamp(0px,100cqw - var(--rail) - var(--phone-room,min(411px,56cqh + 25px)),var(--rail))}
+.cv-toggle,.cv-layout{background:var(--panel);border:var(--edge);box-shadow:0 3px 12px #1e346208;border-radius:12px}
+.cv-toggle{display:flex;align-items:center;flex:none;padding:3px}
+.cv-toggle button,.cv-layout button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:28px;border-radius:7px;font-weight:600}
+.cv-toggle button:hover,.cv-layout button:enabled:hover{color:var(--blue);background:var(--soft)}
+.cv-mode{color:var(--blue);background:var(--soft);padding:0 8px}
+.cv-fold{width:29px;margin-left:2px;color:var(--muted)}
+.cv-fold[aria-expanded=true] svg{transform:rotate(180deg)}
+.cv-layout{width:100%;padding:12px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;font-variant-numeric:tabular-nums}
+.cv-layout fieldset{border:0;margin:0;padding:0;min-width:0;position:relative}
+.cv-layout legend{float:left;font-size:13px;font-weight:680;line-height:25px;padding:0 0 6px}
+.cv-layout fieldset:disabled{opacity:.55}
+.cv-layout>.cv-extra,.cv-layout>fieldset+fieldset{margin-top:12px;border-top:var(--edge);padding-top:10px}
+.cv-layout .cv-reset{float:right;color:var(--muted);font-size:11px;padding-inline:4px;margin-right:-3px;font-weight:540;min-height:25px}
+.cv-pair,.cv-align{clear:both;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.cv-layout .ed-num{font-size:11px;gap:3px;padding:5px;min-height:32px;background:var(--panel)}
+.cv-layout .ed-num:focus-within,.cv-layout select:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--soft)}
+.cv-layout .ed-num input{min-width:0;font-size:12px}
+.cv-layout .ed-num input:focus{outline:none}
+.cv-layout input[type=range]{display:block;width:100%;margin:8px 0;min-width:0;height:16px;accent-color:var(--blue)}
+.cv-scale{display:flex;align-items:center;gap:9px}
+.cv-scale span{min-width:33px;text-align:right}
+.cv-align-row{display:flex;align-items:center;gap:8px;margin-top:8px;white-space:nowrap;font-weight:520}
+.cv-align{flex:1;grid-template-columns:repeat(3,1fr);gap:2px;border:var(--edge);border-radius:8px;padding:2px;color:var(--muted)}
+.cv-align-row:has(button:disabled){cursor:not-allowed}
+.cv-align button:disabled{pointer-events:none}
+.cv-align button svg{width:15px;height:15px}
+.cv-extra{display:grid;gap:8px}
+.cv-extra>label{display:flex;align-items:center;justify-content:space-between;gap:3px;white-space:nowrap}
+.cv-extra select{max-width:69%;min-width:0;border:var(--edge);background:var(--panel);font:inherit;color:var(--text);border-radius:8px;padding:6px}
+.cv-extra fieldset .ed-num{padding-inline:8px;font-size:12px}
+@container workspace (max-width:458px){
+ .cv-split{flex-direction:column-reverse}
+ .cv-rail+.ed-stage{margin-right:0;width:100%}
+ .cv-rail{width:100%;padding:3px 9px 6px;align-items:center;max-height:min(40%,223px);gap:4px}
+ .cv-rail .cv-fold[aria-expanded=true] svg{transform:none}
+ .cv-rail .cv-fold[aria-expanded=false] svg{transform:rotate(180deg)}
+ .cv-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px;padding:9px}
+ .cv-layout>fieldset+fieldset{margin-top:0;padding-top:0;border:0}
+ .cv-layout>.cv-extra{grid-column:1/-1;grid-template-columns:1fr 1fr;margin-top:0}
+ .cv-layout .ed-num{padding-inline:3px}
+ .cv-rail[data-expanded=true]~.ed-stage{min-height:0}
+}
+@container workspace (max-width:370px){
+ .cv-layout{grid-template-columns:minmax(0,1fr)}
+ .cv-layout>.cv-extra{grid-template-columns:minmax(0,1fr)}
+}

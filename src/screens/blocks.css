@@ -2,8 +2,6 @@
 .ph-app .ph-stats{margin-bottom:3px}.ph-app .ph-line{margin:6px auto 8px}
 .ph-app.ph-edit .ph-el{outline-offset:-2px}.ph-app.ph-edit .ph-el[data-selected=true]:before{top:0;left:0}.ph-app.ph-edit .ph-el[data-selected=true]:after{bottom:0;right:0}
 .ph-app .ph-scroll>.ph-el:not([data-app=true]){padding:6px 15px}
-.ph-frame.ph-app .ph-scroll[data-live=true]{animation:sceneIn .29s cubic-bezier(.21,.74,.18,1)}
-@keyframes sceneIn{from{opacity:.33;transform:translateX(13px)}}
 .pk-tabbar{display:flex;align-items:center;width:100%;padding:5px 4px 0;flex-shrink:0;height:54px;background:var(--p-card);border-top:1px solid color-mix(in srgb,var(--p-ink) 9%,transparent)}
 .ph-frame .pk-tabbar button{flex:1;display:grid;place-items:center;gap:3px;font-size:10.5px;min-height:42px;align-content:center;font-weight:560;color:color-mix(in srgb,var(--p-ink) 65%,var(--p-card))}
 .ph-frame .pk-tabbar button[aria-current]{font-weight:770;color:var(--p-accent)}

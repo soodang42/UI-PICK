@@ -8,6 +8,7 @@ import type {Screen,Project,El} from '../types'
 import type {BlockProps} from './shared'
 import {entryBlocks,EntryBlock} from './entry'
 import {socialBlocks,SocialBlock} from './social'
+import {filterType,summaryType,summaryLabel} from './social/inbox'
 import {ExploreBlock,exploreBlocks} from './Explore'
 import {scenes,getScene,variantOf,suggestScene,tabs} from './spec'
 import {uid} from '../data'
@@ -33,6 +34,17 @@ export function kit(p:Project,key:string,v:number,all:boolean){
     const fresh=next.elements.find(e=>e.type===old.type||cardOption(e.type)&&cardOption(old.type))
     return fresh&&def&&!old.locked?{...old,type:fresh.type,label:old.label===def.label?fresh.label:old.label,variant:fresh.variant}:old
    })
+   if(spec.key==='inbox'){
+    const summary=next.elements.find(e=>e.type===summaryType)
+    const tabs=edited.findIndex(e=>e.type===filterType)
+    const counter=edited.findIndex(e=>e.type===summaryType)
+    if(summary&&counter<0&&tabs>=0)edited.splice(tabs,0,summary)
+    if(!summary&&counter>=0){
+     const old=edited[counter]
+     if(!old.locked&&!old.locks&&!old.style&&!old.platformStyle&&!old.group&&old.label===summaryLabel&&old.action==='demo'&&!old.overlay)
+      edited.splice(counter,1)
+    }
+   }
    screens[idx]={...prev,elements:edited}
   }
  }

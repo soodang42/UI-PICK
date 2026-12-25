@@ -124,7 +124,7 @@ try{
  for(const {id,text} of prompts){
   assert.match(id,/^[a-zA-Z0-9_-]+$/)
   await page.getByLabel('서비스 아이디어',{exact:true}).fill(text)
-  await page.getByText('기기에서 시안 비교',{exact:true}).evaluate(e=>e.click())
+  await page.getByText('시안 만들기',{exact:true}).evaluate(e=>e.click())
   const grid=page.locator('.cg-grid')
   for(const n of [3,6]){
    await grid.locator('.ph-frame').nth(n-1).waitFor()

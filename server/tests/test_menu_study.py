@@ -1,5 +1,6 @@
 import json
 import unittest
+from server.tests.fit_check import assert_fit
 from pathlib import Path
 from types import SimpleNamespace as NS
 
@@ -18,7 +19,7 @@ def plan(count=4):
 class MenuStudyTests(unittest.TestCase):
     def test_reproduces_and_balances_only_menu_geometry(self):
         rows = json.loads((Path(__file__).resolve().parents[2]/"training"/"menu_study.json").read_text())
-        self.assertEqual(fit(rows),menu.MODEL)
+        assert_fit(self, fit(rows), menu.MODEL)
         req = NS(text="미술 전시의 계절을 모으는 앱")
         for count in (2,3,4,5):
             p = plan(count)

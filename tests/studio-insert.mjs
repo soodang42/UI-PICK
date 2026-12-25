@@ -25,11 +25,11 @@ try{
  const page=await context.newPage()
  await page.goto(pathToFileURL(app).href)
  await page.getByLabel('서비스 아이디어',{exact:true}).fill(brief)
- await button(page,'기기에서 시안 비교').click()
+ await button(page,'시안 만들기').click()
  await button(page,'이걸로 시작').first().click()
  await page.locator('.editor').waitFor()
  await page.evaluate(()=>document.fonts.ready)
- assert.equal(await page.locator('.st-bubble').first().textContent(),brief)
+ assert.equal(await page.locator('.dr-log .dr-ask').first().textContent(),brief)
 
  const editor=page.locator('.ed-center .ed-phone-wrap')
 
@@ -54,7 +54,7 @@ try{
  }
  const changeAppearance=async key=>{
   await button(right.locator('.ed-tabs'),'앱 스타일').click()
-  await right.locator('summary').filter({hasText:'글꼴과 모서리'}).click()
+  await right.locator('summary').filter({hasText:'글꼴과 모서리'}).evaluate(el=>{el.parentElement.open=true})
   await right.getByLabel('전체 글꼴',{exact:true}).selectOption({label:'궁서'})
   await right.locator('#all-radius').press(key)
   await button(right.locator('.ed-tabs'),'레이어·속성').click()
@@ -104,9 +104,8 @@ try{
   return box.top>=first.bottom&&viewport.scrollHeight>viewport.clientHeight
  }),'added control must be reachable below the existing artwork')
  await button(page,'내보내기').click()
- await button(page,'Figma · 앱 코드').click()
- await page.locator('.transfer-modes button').filter({hasText:'실행 파일'}).click()
- const [download]=await Promise.all([page.waitForEvent('download'),button(page,'실행 파일 다운로드').click()])
+ await page.locator('.deliver-choice').filter({hasText:'바로 실행하는 HTML'}).click()
+ const [download]=await Promise.all([page.waitForEvent('download'),page.locator('.deliver-save button').click()])
  const html=join(dir,'inserted.html')
  await download.saveAs(html)
  const tab=await context.newPage()
@@ -115,6 +114,7 @@ try{
  const frame=tab.locator('.ph-frame')
  await frame.locator('.ph-scroll[data-canvas]').waitFor()
  assert.deepEqual(await capture(frame),before,'inserted styles must survive export')
+ // The runnable HTML carries the app runtime, so the billing switch works.
  const price=frame.locator('.ld-kind-price-table table')
  const monthly=await price.innerText()
  await frame.locator('.ld-kind-price-table .ldx-chips button').last().click()

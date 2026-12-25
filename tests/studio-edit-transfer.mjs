@@ -44,7 +44,7 @@ const dir=mkdtempSync(join(root,'transfer-'))
 const privateDir=realpathSync(dir)
 const app=join(dir,'studio.html')
 const errors=[]
-const browser=await chromium.launch({headless:true,...(existsSync(chromium.executablePath())?{}:{channel:'chrome'})})
+const browser=await chromium.launch({executablePath:process.env.UIPICK_CHROMIUM,headless:true,...(existsSync(chromium.executablePath())?{}:{channel:'chrome'})})
 try{
  copyFileSync(new URL('../dist/index.html',import.meta.url),app)
  const context=await browser.newContext({offline:true,serviceWorkers:'block',acceptDownloads:true,reducedMotion:'reduce',viewport:{width:1590,height:919}})
@@ -54,11 +54,11 @@ try{
  const page=await context.newPage()
  await page.goto(pathToFileURL(app).href)
  await page.getByLabel('서비스 아이디어',{exact:true}).fill(brief)
- await button(page,'기기에서 시안 비교').click()
+ await button(page,'시안 만들기').click()
  await button(page,'이걸로 시작').first().click()
  await page.locator('.editor').waitFor()
  await page.evaluate(()=>document.fonts.ready)
- assert.equal(await page.locator('.st-bubble').first().textContent(),brief)
+ assert.equal(await page.locator('.dr-log .dr-ask').first().textContent(),brief)
 
  const editor=page.locator('.ed-center .ed-phone-wrap')
  const heading=editor.locator('.co-story>strong').first()
@@ -71,9 +71,9 @@ try{
  assert.deepEqual(await measure(heading),before,'selection must preserve title metrics')
  const input=label=>page.getByLabel(label,{exact:true}).first()
  const chat=async request=>{
-  await input('대화로 디자인 변경 요청').fill(request)
-  await button(page,'요청 보내기').click()
-  await page.locator('.st-history').getByRole('button',{name:/선택 적용 1개/}).click()
+  await input('디자인 변경 대화').fill(request)
+  await button(page,'변경 제안 보기').click()
+  await page.locator('.dr-resolution').getByRole('button',{name:'1개 적용',exact:true}).click()
  }
  await chat('선택한 글자를 조금 크게 해줘')
  const size=Math.round(before.size)+2
@@ -94,9 +94,9 @@ try{
  const right=page.locator('.ed-right')
  const tabs=right.locator('.ed-tabs')
  await button(tabs,'앱 스타일').click()
- await right.locator('summary').filter({hasText:'글꼴과 모서리'}).click()
+ await right.locator('summary').filter({hasText:'글꼴과 모서리'}).evaluate(el=>{el.parentElement.open=true})
  const dark=right.locator('[aria-label="앱 다크 모드"]')
- const preview=page.locator('.sd-preview-group .ph-frame').first()
+ const preview=editor.locator('.ph-frame').first()
  const background=node=>node.evaluate(el=>getComputedStyle(el).backgroundColor)
  if(await dark.getAttribute('aria-checked')==='true')await dark.click()
  const light=await background(preview)
@@ -116,29 +116,32 @@ try{
  assert.ok(screenCount>1)
 
  await button(page,'내보내기').click()
- await button(page,'Figma · 앱 코드').click()
- const download=async(name,file)=>{
-  await page.locator('.transfer-modes button').filter({hasText:name}).click()
-  const [download]=await Promise.all([page.waitForEvent('download',{timeout:30000}),button(page,name+' 다운로드').click()])
-  assert.ok(download.suggestedFilename().endsWith(file.endsWith('.html')?'.html':'.zip'),name)
+ // The export page: a tab per destination, then a format, then one save button.
+ const download=async(tab,choice,file)=>{
+  if(tab)await button(page,tab).click()
+  if(choice)await page.locator('.deliver-choice').filter({hasText:choice}).click()
+  const [download]=await Promise.all([page.waitForEvent('download',{timeout:30000}),page.locator('.deliver-save button').click()])
+  assert.ok(download.suggestedFilename().endsWith(file.endsWith('.html')?'.html':'.zip'),file)
   await download.saveAs(join(dir,file))
   return readFileSync(join(dir,file))
  }
- const figma=storedFiles(await download('Figma 레이어','figma.zip'))
+ const figma=storedFiles(await download('Figma','편집 가능한 레이어 ZIP','figma.zip'))
  const plugin=JSON.parse(figma.get('manifest.json').toString())
  assert.equal(plugin.main,'code.js')
  assert.ok(figma.get(plugin.main).includes(title),'Figma plugin carries the edited layer')
- const svg=[...figma].filter(([file])=>file.startsWith('SVG/')&&file.endsWith('.svg'))
+ const svg=[...storedFiles(await download(undefined,'화면별 SVG','svg.zip'))].filter(([file])=>file.endsWith('.svg'))
  assert.equal(svg.length,screenCount)
  assert.ok(svg.some(([,bytes])=>bytes.includes(title)),'Figma SVG title')
- const android=storedFiles(await download('Android 프로젝트','android.zip'))
+ const android=storedFiles(await download('Android',undefined,'android.zip'))
  assert.ok(android.has('BUILD-APK.cmd')&&android.has('app/src/main/AndroidManifest.xml'))
  writeFileSync(join(dir,'android.html'),android.get('app/src/main/assets/index.html'))
- const code=storedFiles(await download('앱 화면 코드','code.zip'))
- for(const file of ['index.html','app.css','app.js','screens.js'])writeFileSync(join(dir,file),code.get(file))
- await download('실행 파일','preview.html')
+ const code=storedFiles(await download('코드','개발용 소스 ZIP','code.zip'))
+ assert.ok(code.has('index.html')&&code.has('screens.js')&&code.has('styles.css'))
+ assert.ok(code.get('index.html').includes(title),'source carries the edited text')
+ await download(undefined,'바로 실행하는 HTML','preview.html')
 
- for(const file of ['preview.html','index.html','android.html']){
+ // The runnable HTML and the Android app run the same renderer as the editor.
+ for(const file of ['preview.html','android.html']){
   const tab=await context.newPage()
   await tab.setViewportSize({width:390,height:844})
   await tab.goto(pathToFileURL(join(dir,file)).href)
@@ -164,7 +167,7 @@ try{
   await tab.close()
  }
  assert.deepEqual(errors,[])
- console.log('PASS offline editor and transfer ·',screenCount,'screens · Figma layers, Android project, app code, standalone HTML')
+ console.log('PASS offline editor and transfer ·',screenCount,'screens · Figma layers, SVG, Android project, source ZIP, standalone HTML')
 }finally{
  await browser.close()
  // Only the fresh, private directory created by mkdtempSync above.

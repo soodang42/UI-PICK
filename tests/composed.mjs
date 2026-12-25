@@ -102,7 +102,8 @@ try{
  await offline.locator('.ip-write textarea').fill('친구랑 캠 키고 공부하는 웹')
  assert.equal(await offline.getByRole('button',{name:'디자인 시작',exact:true}).isDisabled(),true)
  await offline.locator('.ip-write textarea').fill('친구랑 캠 키고 공부하는 앱')
- await offline.getByRole('button',{name:'기기에서 시안 비교',exact:true}).click()
+ // Offline, the start button composes on the device and opens the comparison popup.
+ await offline.getByRole('button',{name:'시안 만들기',exact:true}).click()
  await offline.locator('.co-gallery').waitFor({timeout:5000})
  assert.match(await offline.locator('.co-gallery').innerText(),/기기에서 추천/)
  const failure=await browser.newPage()

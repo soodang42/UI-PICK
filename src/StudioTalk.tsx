@@ -88,7 +88,7 @@ function Conversation({p,screen,sel,selection,commit,active,open,onPlan,onAI,not
      placeholder="요청을 적거나 이미지를 첨부해 보세요."/>
     <footer>
      <button className="st-attach" title="이미지로 요소 찾기" aria-label="이미지로 요소 찾기" onClick={()=>attach(true)}><Paperclip size={17}/></button>
-     <span title={scope}>{scope}</span><small>· 기기 모드</small>
+     <span title={scope}>{scope}</span>
      {hasServer&&<button className="st-ai" onClick={onAI} title="서버 AI로 범위를 정해 수정" aria-label="서버 AI로 범위를 정해 수정"><WandSparkles size={16}/></button>}
      <button className="st-send" aria-label="요청 보내기" disabled={!draft.trim()} onClick={()=>send()}><ArrowUp size={21}/></button>
     </footer>

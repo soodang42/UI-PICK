@@ -1,18 +1,18 @@
 import {sceneRecommendations} from './screens/spec'
-import {useState,useRef,useEffect,useMemo} from 'react'
-import {learnedDecision} from './learned/rank'
+import {useState,useRef,useEffect} from 'react'
 import {ArrowLeftRight,Bookmark,Check,ChevronDown,ChevronRight,Expand,GripVertical,Lightbulb,Plus,RotateCcw,Search,Sparkles,X} from 'lucide-react'
 import {items,categories,relevant} from './library/catalog'
 import {searchCatalog} from './library/search'
 import type {Pattern} from './library/catalog'
-import {Demo,motions,variants,positions} from './library/Demo'
+import {Demo,variants,positions} from './library/Demo'
+import {entranceFor} from './studio/entrance'
+import EntranceSelect from './studio/EntranceSelect'
 import {Extra,extras,extraLabel} from './visuals'
 import {Dialog} from './Home'
 import type {El,Project,Screen} from './types'
 import {uid,content} from './data'
 import {styles} from './visual'
 import {suited} from './Styles'
-import {Screenshot,type ImageFeatures} from './recommendation/Screenshot'
 import {rankPatterns} from './recommendation/model'
 const locations=['버튼에 연결하거나 안내 영역','본문 또는 고정 영역','상단 또는 하단','스크롤 본문','입력 영역','상태 표시 영역','상호작용 대상']
 export const catalog:Pattern[]=[...items,...extras].map(it=>({...it,location:locations[it.category],state:'기본 · 체험',purpose:it.use,behavior:it.description,implemented:true}))
@@ -89,11 +89,8 @@ export function Tile({it,p,variant}:{it:Pattern,p:Project,variant?:string}){
 }
 export function Picker({p,screen,hover,compare,comparing,onDates,favorites,toggleFav,add,view,library,replace}:PanelProps){
  const [tab,setTab]=useState(replace?1:0),[query,setQuery]=useState(''),[saved,setSaved]=useState(false)
- const [scope,setScope]=useState(true),[focus,setFocus]=useState('')
  const [more,setMore]=useState(false)
- const [image,showImage]=useState(false)
- const [imageFeatures,setImageFeatures]=useState<ImageFeatures>()
- const list=ranked(p,scope?screen:undefined,focus)
+ const list=ranked(p,screen)
  const rec=tab===0&&!query&&!saved
  const time=useRef(0)
  useEffect(()=>()=>clearTimeout(time.current),[])
@@ -102,28 +99,19 @@ export function Picker({p,screen,hover,compare,comparing,onDates,favorites,toggl
  const dateSet=rec&&list.some(x=>x.id==='pro-month')
 
  const candidates=saved?catalog.filter(it=>favorites.includes(it.id)):rec?list:catalog
- const search=searchCatalog(candidates,{query,project:p,screen,surface:'app',category:saved?-1:tab-2,visualDensity:imageFeatures?.density,
+ const search=searchCatalog(candidates,{query,project:p,screen,surface:'app',category:saved?-1:tab-2,
   preferred:rec?list.map(item=>item.id):undefined,dedupe:rec||!!query.trim()})
- const [learned,tryLearned]=useState(false)
- const standard=search.results.map(result=>result.item)
- const ids=standard.map(x=>x.id).join(' ')
- const decision=useMemo(()=>learned&&rec?learnedDecision(
-   [p.idea,focus,scope?screen?.name:''].filter(Boolean).join(' '),ids.split(' ')):undefined,
-   [ids,p.idea,focus,scope,screen?.name,learned,rec])
- const pool=decision?.applied?decision.ids.map(id=>standard.find(x=>x.id===id)!):standard
+ const pool=search.results.map(result=>result.item)
  return <>
   <div className="pick-tools">
-   <button className="btn small" onClick={()=>showImage(true)}>스크린샷으로 UI 찾기</button>
-   {image&&<Screenshot close={()=>showImage(false)} search={(value,features)=>{setQuery(value);setImageFeatures(features);setTab(1);setSaved(false)}}/>}
-   {imageFeatures&&<p className="rc-help">이미지 검색 · {imageFeatures.density==='compact'?'정보 중심 우선':'간결한 구성 우선'} · 모서리 {imageFeatures.radius==='unknown'?'확인 필요':imageFeatures.radius==='round'?'둥글게':'각지게'} · 현재 프로젝트 색 사용 <button onClick={()=>setImageFeatures(undefined)}>특징 해제</button></p>}
-   <div className="u-flex"><label className="pick-search"><Search size={17}/><input placeholder="예) 아래에서 올라오는 창" aria-label="UI 요소 검색" value={query} onChange={e=>{setQuery(e.target.value);setTab(1);setSaved(false)}}/>{query&&<button aria-label="검색 초기화" onClick={()=>setQuery('')}><X size={15}/></button>}</label>
+   <div className="u-flex"><div className="pick-search dr-search"><label><Search size={17}/><input placeholder="예) 아래에서 올라오는 창" aria-label="UI 요소 검색" value={query} onChange={e=>{setQuery(e.target.value);setTab(1);setSaved(false)}}/></label>{query&&<button aria-label="검색 초기화" onClick={()=>setQuery('')}><X size={15}/></button>}
+    </div>
     <button className={'icon-btn pick-saved'+(saved?' active':'')} title="즐겨찾기 모아보기" aria-pressed={saved} onClick={()=>setSaved(!saved)}><Bookmark size={17} fill={saved?'currentColor':'none'}/></button>
    </div>
    <div className="pick-tabs">{cats.slice(0,4).map((name,i)=><button key={i} className={!saved&&tab===i?'active':''} onClick={()=>{setSaved(false);setTab(i);setQuery('')}}>{i===0&&<Sparkles size={13}/>}{name}</button>)}
     <label className={tab>3&&!saved?'active':''}>{!saved&&tab>3?cats[tab]:'더보기'}<ChevronDown size={13}/><select aria-label="UI 카테고리" value={tab>3?tab:''} onChange={e=>{setTab(+e.target.value);setQuery('');setSaved(false)}}><option disabled value="">카테고리</option>{categories.map((n,i)=><option value={i+2} key={n}>{n}</option>)}</select></label>
    </div>
   </div>
-  {screen&&rec&&<details className="pick-fold"><summary>{learned?(decision?.applied?'학습 순위 · 실험':'기본 순위 · 판단 보류'):focus||'추천 조건'}<ChevronDown size={13}/></summary><div className="pick-context"><button onClick={()=>setScope(!scope)}>{scope?'현재 화면':'앱 전체'}<ArrowLeftRight size={12}/></button><select aria-label="추천 조건" value={focus} onChange={e=>setFocus(e.target.value)}><option value="">추천 조건</option>{['더 차분하게','한 손으로','큰 글자로','정보를 많이','움직임 줄이기'].map(x=><option key={x}>{x}</option>)}</select></div><label className="pick-train"><input type="checkbox" checked={learned} onChange={e=>tryLearned(e.target.checked)}/>학습 모델로 정렬 · 실험</label></details>}
   <div className="pick-scroll" key={tab+query+saved}>
    <header><b>{saved?'즐겨찾기':query?'검색 결과':tab===0?'프로젝트 맞춤 추천':tab===1?'모든 UI':categories[tab-2]}</b><span>{pool.length}</span><button title="디자인 모음 열기" onClick={library}><Expand size={15}/></button></header>
    {dateSet&&onDates&&<button className="date-set" onClick={onDates}><Sparkles size={15}/>날짜 선택 4가지 비교<ChevronRight size={15}/></button>}
@@ -147,16 +135,17 @@ export function Picker({p,screen,hover,compare,comparing,onDates,favorites,toggl
 export function Tryout({it,p,close,apply,selected}:{it:Pattern,p:Project,close:()=>void,apply:(el:El,replace:boolean)=>void,selected?:El}){
  const [variant,setVariant]=useState(selected?.type===it.id&&selected.variant||p.design.shape),[motion,setMotion]=useState(selected?.type===it.id&&selected.style?.motion||'기본'),[placement,setPlacement]=useState(selected?.type===it.id&&selected.placement||'기본'),[cycle,replay]=useState(0)
  const el={...makeEl(p,it),variant,placement,style:{motion}}
+ const entrance=entranceFor(p,el)
  const extra=it.id.startsWith('pro-')
  const [showcase,setShowcase]=useState(it.category===0)
  return <Dialog title={it.name+' · '+it.en} close={close} width={750}>
   <div className="pick-dialog">
    <section>
-    <div className="pick-live" key={cycle} data-effect={motion}>{extra?<Extra p={p} el={el}/>:<Demo id={it.id} variant={variant} position={placement} motion={motion} showcase={showcase}/>}</div>
+    <div className="pick-live" key={cycle} data-effect={entrance.motion}>{extra?<Extra p={p} el={el}/>:<Demo id={it.id} variant={variant} position={placement} motion={entrance.motion} showcase={showcase}/>}</div>
     <div className="pick-tip">미리보기에서 직접 눌러 보세요<button title="처음부터 재생" onClick={()=>{setShowcase(it.category===0);replay(c=>c+1)}}><RotateCcw size={14}/>초기화</button></div>
     {!extra&&<div className="pick-looks">{variants.map((v,i)=><button onClick={()=>{setVariant(v);setShowcase(it.category===0);replay(c=>c+1)}} key={v} aria-pressed={variant===v}>
      <i style={{background:styles[i].color}}/>{styles[i].ko}</button>)}</div>}
-    <div className="pick-selects"><label>애니메이션<select value={motion} onChange={e=>{setMotion(e.target.value);replay(c=>c+1)}}>{motions.map(m=><option key={m}>{m}</option>)}</select></label>
+    <div className="pick-selects"><label>등장 효과<EntranceSelect value={entrance} onChange={m=>{setMotion(m);replay(c=>c+1)}}/></label>
      {it.category===0&&<label>위치<select value={placement} onChange={e=>setPlacement(e.target.value)}>{positions.map(m=><option key={m}>{m}</option>)}</select></label>}</div>
    </section>
    <section><p>{it.description}</p><div className="pick-why"><b><Sparkles size={15}/> 추천 이유</b><p>{reason(p,it)}</p></div>

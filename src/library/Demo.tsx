@@ -7,6 +7,7 @@ import {
   Menu, Paintbrush, Plus, RefreshCw, RotateCcw, Search, Send, Star, Trash2, Undo2, Upload, User, X
 } from 'lucide-react'
 import {art,styles} from '../visual'
+import {entranceEffects} from '../studio/entrance'
 import {items} from './catalog'
 import {Extended,extended} from './Extended'
 import './demos.css'
@@ -14,7 +15,7 @@ import './variants.css'
 
 export const variants=styles.map(s=>s.name)
 export const positions=['기본','위','가운데','아래']
-export const motions=['기본','페이드','슬라이드','바운스','확대','없음']
+export const motions=['기본',...entranceEffects]
 type Props={id:string;label?:string;showcase?:boolean;variant?:string;motion?:string;position?:string;accent?:string;onResult?:(ok:boolean,text?:string)=>void;speed?:number;guide?:boolean}
 const examples=[
   {name:'반려견 미용',info:'금요일 오후 2시',art:art('pet'),color:'#d8e8ff'},

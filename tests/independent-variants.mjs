@@ -52,7 +52,8 @@ try{
   const opt=page.getByRole('checkbox',{name:'세 시안을 각각 설계'})
   const start=btn('전체 화면 만들기'),resume=btn('이어서 제작')
   await page.goto('http://127.0.0.1:19191/')
-  await page.locator('.ip-write textarea').fill('외계 토양의 높이를 기록하고 비교해요.')
+  // The device composes covered requests itself; this one names no feature it knows, so AI designs it.
+  await page.locator('.ip-write textarea').fill('외계 토양 표본의 높이를 안내해요.')
   await btn('디자인 시작').click()
   if(await btn('없어요, AI에 맡길게요').isVisible())await btn('없어요, AI에 맡길게요').click()
   await start.waitFor()
@@ -72,7 +73,9 @@ try{
    release()
    await page.waitForTimeout(120)
    assert.deepEqual(calls,[[0,0,3],[0,1,3]])
-   assert.equal(await page.locator('.co-gallery').count(),0)
+   // Closing the AI request returns to the device drafts, without AI results.
+   await page.getByText('시안 비교',{exact:true}).waitFor()
+   assert.match(await page.locator('.co-gallery').innerText(),/기기에서 추천/)
   }else{
    if(test==='retry'){
     await page.getByText(/첫 화면 구성이/).waitFor()

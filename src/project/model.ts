@@ -1,5 +1,7 @@
 import type { Actor, DesignEvent, Project, Requirement, Surface, WebDesign, WebPage, WebSection, WebWidth } from '../types'
 import { uid, validProject } from '../data'
+import {splitInboxFilters} from '../screens/social/inbox'
+import {splitMenuLayers} from '../screens/social/menuLayers'
 import { combine, platforms } from '../intake/model'
 import { describePattern } from '../library/registry'
 import { styles } from '../visual'
@@ -108,6 +110,8 @@ function buildGraph(p:Project):DesignEvent[]{
 }
 
 export function normalizeProject(p:Project):Project{
+  const screens=splitMenuLayers(p,splitInboxFilters(p.screens,uid),uid)
+  if(screens!==p.screens)p={...p,screens}
   const surface=p.surface??'app'
   const activeSurface=surface==='both'?p.activeSurface==='web'?'web':'app':surface
   const revision=p.revision&&Number.isSafeInteger(p.revision)&&p.revision>0?p.revision:1
