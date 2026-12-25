@@ -1,5 +1,5 @@
 import type {El} from '../types'
-import {generated} from './schema'
+import {generated,type Variant} from './schema'
 
 // Different ways to do one task. Only the control changes: the label, style,
 // links and whatever the user already chose stay with the element.
@@ -21,6 +21,15 @@ export function withForm(el:El,id:string):El{
  if(!block||!formsFor(el).some(f=>f.id===id)||formOf(el)===id)return el
  const {month,...rest}=block
  return {...el,block:id==='month'?{...rest,month:true}:rest}
+}
+// The same choice made on a draft in the gallery, before a project exists.
+export function draftWithForm(v:Variant,id?:string):Variant{
+ if(!id||!v.pages.some(p=>p.blocks.some(b=>b.kind==='calendar')))return v
+ return {...v,pages:v.pages.map(p=>({...p,blocks:p.blocks.map(b=>{
+  if(b.kind!=='calendar')return b
+  const {month,...rest}=b
+  return id==='month'?{...rest,month:true}:rest
+ })}))}
 }
 // A suggestion from the wording of the request, never a score.
 export function suggestForm(brief:string){

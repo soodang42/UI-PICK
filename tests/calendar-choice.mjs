@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
 
-// Run after node build.mjs. Compare two calendars, apply one, book, reopen the
+// Run after node build.mjs. Compare two calendars in the gallery, start with one, book, reopen the
 // saved project in a clean browser and use the exported HTML.
 const url=new URL('../dist/index.html',import.meta.url).href
 const browser=await chromium.launch({executablePath:process.env.UIPICK_CHROMIUM,channel:'chrome'})
@@ -24,11 +24,14 @@ async function journey(name,size){
  await page.goto(url)
  await page.getByLabel('서비스 아이디어',{exact:true}).fill('미용실 예약')
  await button('시안 만들기').click()
- await button('이걸로 시작').first().click()
- await page.locator('.ph-edit .co-block[data-kind=calendar]').first().click()
- if(mobile)await page.locator('.ed-mobile').getByRole('button',{name:'레이어'}).click()
- const before=(await page.evaluate(stored))[0]
- await button('두 방식 나란히 써 보기').first().click()
+ const cards=page.locator('.cg-option'),card=cards.first()
+ await card.waitFor()
+ const others=()=>cards.evaluateAll(list=>list.slice(1).map(e=>e.querySelector('.cg-scene').innerText))
+ const words=()=>card.locator('.cg-scene .co-block:not([data-kind=calendar])').allInnerTexts()
+ const rest=await others(),same=await words()
+ assert.equal(await card.locator('.cg-scene .op-month').count(),0)
+ await shot('gallery')
+ await button('두 방식 나란히 써 보기',card).click()
  const strip=page.locator('.pc-card[data-form=strip]'),month=page.locator('.pc-card[data-form=month]')
  const tab=async label=>{if(mobile)await page.locator('.pc-tabs').getByRole('button',{name:label}).click()}
  await shot('compare')
@@ -48,16 +51,36 @@ async function journey(name,size){
  await tab('월간 달력')
  await button('이 방식으로 바꾸기',month).click()
  await page.locator('.pc').waitFor({state:'detached'})
- if(mobile)await page.locator('.ed-mobile').getByRole('button',{name:'캔버스'}).click()
- // Only the calendar changed, and the edit canvas keeps the choice.
+ // Still in the gallery: only this draft's calendar changed, with the choice kept.
+ assert.equal(await card.locator('.cg-scene .op-month').count(),1)
+ assert.equal(await card.locator('.cg-scene .op-em').innerText(),label)
+ assert.deepEqual(await words(),same)
+ assert.deepEqual(await others(),rest)
+ await shot('applied')
+ await button('직접 체험',card.locator('.cg-buttons')).click()
+ const live=page.locator('.cg-try')
+ await button('가로 날짜 선택',live).click()
+ assert.equal(await live.locator('.op-week.op-days,.op-month').count(),0)
+ assert.equal(await live.locator('.op-em').innerText(),label)
+ await button('월간 달력',live).click()
+ await shot('try')
+ await button('이걸로 시작',live).click()
  const canvas=page.locator('.ph-edit .co-block[data-kind=calendar]')
+ await canvas.waitFor()
  assert.equal(await canvas.locator('.op-month').count(),1)
  assert.equal(await canvas.locator('.op-em').innerText(),label)
- await page.waitForFunction(()=>JSON.parse(localStorage['uipick.v1.projects'])[0].screens.some(s=>s.elements.some(e=>e.block?.month)))
+ await page.waitForFunction(()=>JSON.parse(localStorage['uipick.v1.projects']||'[]')[0]?.screens.some(s=>s.elements.some(e=>e.block?.month)))
  const after=(await page.evaluate(stored))[0]
- const id=after.screens.flatMap(s=>s.elements).find(e=>e.block?.month).id
- assert.equal(without(after,id),without(before,id))
- await shot('applied')
+ // The editor offers the same choice, and it changes nothing else.
+ await canvas.click()
+ if(mobile)await page.locator('.ed-mobile').getByRole('button',{name:'레이어'}).click()
+ const panel=page.locator('.ed-right .pc-forms')
+ const calendar=after.screens.flatMap(s=>s.elements).find(e=>e.block?.month)
+ const form=month=>page.waitForFunction(([id,month])=>JSON.parse(localStorage['uipick.v1.projects'])[0].screens.flatMap(s=>s.elements).some(e=>e.id===id&&!!e.block.month===month),[calendar.id,month])
+ await button('가로 날짜 선택',panel).click();await form(false)
+ assert.equal(without((await page.evaluate(stored))[0],calendar.id),without(after,calendar.id))
+ await button('월간 달력',panel).click();await form(true)
+ if(mobile)await page.locator('.ed-mobile').getByRole('button',{name:'캔버스'}).click()
  // Book in the running app.
  await button('실행').click()
  const block=page.locator('.co-block[data-kind=calendar]').last()

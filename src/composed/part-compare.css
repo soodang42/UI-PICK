@@ -24,3 +24,7 @@
  .pc-card{padding:12px}
  .pc-card[data-shown=false]{display:none}
 }
+.cg-description .pc-forms{margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.cg-aside .pc-forms{margin:16px 0}
+.co-gallery .pc-forms>div button{justify-content:center;text-align:center;color:var(--text);background:var(--panel,transparent)}
+.co-gallery .pc-forms>div button[aria-pressed=true]{background:var(--soft);color:var(--blue)}

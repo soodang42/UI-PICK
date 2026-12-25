@@ -15,6 +15,9 @@ import {originalSlot,skippedNote} from './VisualRequest'
 import {Explore,type HomeSession} from './Explore'
 import './composer.css'
 import {CompareStudio} from '../recommendation/CompareStudio'
+import {carrySession} from '../open/Tools'
+import {PartCompare} from './PartCompare'
+import {draftWithForm,formOf,formsFor} from './forms'
 
 export const Regenerate=createContext<(()=>void)|undefined>(undefined)
 export function NewDraft({close}:{close:()=>void}){
@@ -29,7 +32,11 @@ type Props={guidance?:Guidance;editPlan?:()=>void;omitted?:Set<number>;art?:Pain
 export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,revise,note,initialExtra,partial,homePick,homeSession}:Props){
  const [,refresh]=useState(0)
  const [added,add]=useState<Variant[]>([])
- const draft=useMemo(()=>!added.length?base:{...base,design:{...base.design,variants:[...base.design.variants,...added]}},[base,added])
+ // Date control picked for a draft, by its position. Everything else in it stays.
+ const [forms,setForms]=useState<Record<number,string>>({})
+ const [trying,tryForms]=useState<number>()
+ const draft=useMemo(()=>!added.length&&!Object.keys(forms).length?base:{...base,design:{...base.design,
+  variants:[...base.design.variants,...added].map((v,i)=>draftWithForm(v,forms[i]))}},[base,added,forms])
  const [active,choose]=useState<number>()
  const [comparing,compare]=useState(false)
  const [mixing,mix]=useState(false)
@@ -47,6 +54,7 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
  const candidates=useMemo(()=>design.variants.map((v,i)=>current===i?(added.length?{...p,composed:draft}:p):buildComposition(p,{...draft,index:i})),[p,draft,current,design])
  const protectedElement=(e:Project['screens'][number]['elements'][number])=>e.locked||Object.values(e.locks??{}).some(Boolean)
  const locked=!homePick&&!!p.composed&&(p.screens.some(s=>s.elements.some(protectedElement))||p.web?.pages.some(x=>x.sections.some(s=>s.locked||s.pattern&&protectedElement(s.pattern))))
+ const sampleId=(i:number)=>sample.current+'-'+i
  function select(i:number){
   if(homePick){
    if(homeRequests.signal.aborted)return
@@ -57,13 +65,33 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
   if(locked)return
   if(current!=null&&p.history.length&&!confirm('현재 편집한 화면을 이 시안으로 교체할까요? 실행 취소로 돌아올 수 있어요.'))return
   const next=candidates[i]
+  // Keep the day and time that were tried on this draft.
+  carrySession(sampleId(i),next.id,'schedule')
   const name=current!=null?p.name:next.name
   apply({...next,name,plan:{...next.plan,name},activeSurface:web?'web':'app'})
  }
  const cta=(i:number)=><button className={'btn '+(current===i?'':'primary')} disabled={!!locked&&current!==i} onClick={()=>select(i)}>
   {current===i?<><Check size={15}/>{added.length?'현재 디자인과 시안 저장':'현재 디자인'}</>:<>{homePick?'이 홈으로 만들기':current!=null?'이 디자인 적용':'이걸로 시작'}<ArrowRight size={15}/></>}
  </button>
- const preview=(i:number,live=false)=><Preview key={i+'-'+web+'-'+live} project={{...candidates[i],id:sample.current+'-'+i+'-'+live}} web={web} live={live}/>
+ const preview=(i:number,live=false)=><Preview key={i+'-'+web+'-'+live} project={{...candidates[i],id:sampleId(i)}} web={web} live={live}/>
+ const calendarOf=(i:number)=>{
+  if(web||locked||i===current)return
+  for(const [n,screen] of candidates[i].screens.entries()){
+   const el=screen.elements.find(e=>formsFor(e).length)
+   if(el)return {screen,el,home:n===0}
+  }
+ }
+ const dates=(i:number)=>{
+  const found=calendarOf(i)
+  if(!found)return null
+  const title=found.home?'날짜 고르는 방식':found.screen.name+' 화면의 날짜 방식'
+  return <div className="pc-forms"><span>{title}</span>
+   <div role="group" aria-label={design.variants[i].title+' '+title}>{formsFor(found.el).map(f=><button type="button" key={f.id} aria-pressed={f.id===formOf(found.el)}
+    onClick={()=>setForms(prev=>({...prev,[i]:f.id}))}>{f.name}</button>)}</div>
+   <button type="button" className="btn small" onClick={()=>tryForms(i)}>두 방식 나란히 써 보기</button>
+  </div>
+ }
+ const tried=trying==null?undefined:calendarOf(trying)
  const variant=active!=null?design.variants[active]:null
  const theme=(i:number)=>({'--mat':'color-mix(in srgb, '+design.variants[i].accent+' 14%, #edf0f6)'} as CSSProperties)
  const comparative=useMemo(()=>candidates.map((project,i)=>({id:'composition-'+i,name:design.variants[i].title,reason:design.variants[i].reason,project})),[candidates,design])
@@ -108,6 +136,7 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
      <div className="cg-options">{design.variants.map((v,i)=><button key={i} aria-pressed={i===active} onClick={()=>choose(i)}>
       <i style={{background:v.accent}}/>{design.variants.length>3?(originalSlot(i,omitted)+1)+' · ':''}{v.title}{i===active&&<Check size={15}/>}</button>)}</div>
      <span className="cg-tip" style={homePick?{display:'block'}:undefined}>{homePick?'지금은 홈 화면만 체험할 수 있어요. 다른 화면으로 이동하는 버튼은 전체 제작 후에 작동해요.':'화면을 직접 눌러 보세요. 체험 기록은 저장되지 않아요.'}</span>
+     {dates(active)}
      {cta(active)}
      {!web&&<MobileReview key={active}/>}
     </div>
@@ -120,6 +149,7 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
      <div className="cg-name"><strong data-order={design.variants.length>3||omitted?.size?String(originalSlot(i,omitted)+1).padStart(2,'0'):undefined}>{v.title}</strong><em>{guidance?.best===i?'추천':appeal.badge(i)??(homePick?'홈 시안':v.pages.length+'개 화면')}</em></div>
      {v.pages.length>1&&<div className="co-steps" aria-label="화면 순서">{v.pages.map((x,n)=><span key={x.name}>{n>0&&<i>›</i>}{x.name}</span>)}</div>}
      <span>{v.reason}</span>
+     {dates(i)}
      <div className="cg-buttons"><button className="btn" onClick={()=>choose(i)}><Play size={14}/>직접 체험</button>{cta(i)}</div>
     </div>
    </article>)}</div>}
@@ -127,6 +157,8 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
     <span>{partial?'지금 시작하면 완성된 시안만 저장돼요. 나머지도 만들려면 제작 화면으로 돌아가세요.':locked?'잠근 요소를 풀면 전체 시안을 교체할 수 있어요.':current!=null?'저장된 시안이에요. 변경하면 전체 화면 구성이 교체돼요.':'각 시안을 눌러 기능과 화면 이동을 확인하세요.'}</span>}
     {current!=null&&!variant&&<NewDraft close={close}/>}
     {revise&&!variant&&(note==='저장된 결과'?(hasServer||localLink)&&<a href={localLink||'/'} target="_blank" rel="noreferrer">{teamServer?'새 AI 디자인 시작 ↗':'내 PC에서 새 AI 디자인 시작 ↗'}</a>:<button onClick={()=>exitGallery(revise)}><PenLine size={15}/>{homePick?'기획으로 돌아가기':'요청 수정'}</button>)}</div>
+   {trying!=null&&tried&&<PartCompare p={{...candidates[trying],id:sampleId(trying)}} screen={tried.screen} el={tried.el} close={()=>tryForms(undefined)}
+    apply={next=>{setForms(prev=>({...prev,[trying]:formOf(next)}));tryForms(undefined)}}/>}
    {mixing&&<Mixer p={p} draft={draft} apply={apply} close={()=>mix(false)}/>}
    {!homePick&&comparing&&<CompareStudio p={p} screen={candidates[0].screens[0]} drafts={comparative} web={web} source={origin} scope="project" close={()=>compare(false)} apply={next=>{
     if(locked){compare(false);return}
