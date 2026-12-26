@@ -19,8 +19,8 @@ export const tool:Partial<Record<Kind,RegExp>>={
  field:/기록|일지|남기|일기|메모|노트|등록|입력|작성|적어|적고|적는|올리/,
  search:/검색|찾/,cards:/비교|추천|나란히|카드/,timer:/타이머|스톱워치|카운트다운|시간을?\s*재/
 }
-export function prioritize({text,rows,direct,essentials,primary,inferred,support,kinds,rich}:{
- text:string;rows?:Rows;direct:Kind[];essentials:Kind[];primary:Kind[];inferred:Kind[];support:Kind[];kinds:Kind[];rich:boolean}):Priority{
+export function prioritize({text,rows,direct,essentials,primary,inferred,support,kinds,rich,log}:{
+ text:string;rows?:Rows;direct:Kind[];essentials:Kind[];primary:Kind[];inferred:Kind[];support:Kind[];kinds:Kind[];rich:boolean;log?:boolean}):Priority{
  const has=(k:Kind)=>kinds.includes(k)
  const told=!!rows&&(rows.details.some(Boolean)||rows.states.length>0)
  const named=direct.filter(k=>has(k)&&(!told||!tool[k]||tool[k]!.test(text)))
@@ -35,7 +35,7 @@ export function prioritize({text,rows,direct,essentials,primary,inferred,support
  const start=primary.filter(has)
  let main:Kind[]
  if(start.length)main=[...start,...named]
- else if(told)main=[...named.filter(k=>k==='map'),...collections.filter(k=>has(k)&&(k==='list'||named.includes(k))),
+ else if(told)main=[...named.filter(k=>k==='map'||k==='chart'&&log),...collections.filter(k=>has(k)&&(k==='list'&&!(log&&named.includes('chart'))||named.includes(k))),
   // People who write entries down start with the entry; checking comes first otherwise.
   ...named.filter(k=>k==='field'||k==='checklist')]
  // A cue of its own names the point of the app; the learned hint and the

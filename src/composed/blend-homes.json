@@ -472,5 +472,186 @@
    "line": "#e1dfcf",
    "radius": "20px"
   }
+ },
+ {
+  "screen": "sj-walk-01",
+  "name": "함께 하는 산책 A",
+  "types": [
+   23,
+   25,
+   24
+  ],
+  "feats": [
+   "가",
+   "아"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "210ms",
+   "bg": "#fff7e4",
+   "surface": "#fffdf8",
+   "ink": "#42261b",
+   "muted": "#815f4c",
+   "accent": "#bd421e",
+   "on-accent": "#fffaf0",
+   "line": "#eadfca",
+   "radius": "20px"
+  }
+ },
+ {
+  "screen": "sj-rally-02",
+  "name": "함께 달리는 러닝 크루 B",
+  "types": [
+   23,
+   12,
+   32
+  ],
+  "feats": [
+   "나",
+   "머",
+   "퍼"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "210ms",
+   "bg": "#1c201c",
+   "surface": "#2c322d",
+   "ink": "#f8fbf6",
+   "muted": "#b7c0b9",
+   "accent": "#cef659",
+   "on-accent": "#1a2118",
+   "line": "#434a40",
+   "radius": "12px"
+  }
+ },
+ {
+  "screen": "sj-post-02",
+  "name": "미래 편지 B",
+  "types": [
+   22,
+   25,
+   24
+  ],
+  "feats": [
+   "라",
+   "아"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "260ms",
+   "bg": "#0e132c",
+   "surface": "#1e2441",
+   "ink": "#f4f3fe",
+   "muted": "#b1b9e2",
+   "accent": "#e1e6ff",
+   "on-accent": "#181c30",
+   "line": "#394363",
+   "radius": "16px"
+  }
+ },
+ {
+  "screen": "sj-post-03",
+  "name": "미래 편지 C",
+  "types": [
+   32,
+   22
+  ],
+  "feats": [
+   "허",
+   "자"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "260ms",
+   "bg": "#f4f2e4",
+   "surface": "#fffcf2",
+   "ink": "#183f40",
+   "muted": "#587372",
+   "accent": "#12504e",
+   "on-accent": "#fffaf0",
+   "line": "#d2d8c8",
+   "radius": "9px"
+  }
+ },
+ {
+  "screen": "sj-ward-01",
+  "name": "가족 반려동물 돌봄 A",
+  "types": [
+   25,
+   22,
+   24
+  ],
+  "feats": [
+   "차"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "13px",
+   "duration": "220ms",
+   "bg": "#fff9ef",
+   "surface": "#ffffff",
+   "ink": "#41261f",
+   "muted": "#825e4c",
+   "accent": "#ac371a",
+   "on-accent": "#ffffff",
+   "line": "#eddccd",
+   "radius": "18px"
+  }
+ },
+ {
+  "screen": "sj-ward-02",
+  "name": "가족 반려동물 돌봄 B",
+  "types": [
+   25,
+   20,
+   22
+  ],
+  "feats": [
+   "차",
+   "하"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "13px",
+   "duration": "220ms",
+   "bg": "#f1f7f4",
+   "surface": "#ffffff",
+   "ink": "#173931",
+   "muted": "#4f7069",
+   "accent": "#116351",
+   "on-accent": "#ffffff",
+   "line": "#d5e6df",
+   "radius": "14px"
+  }
+ },
+ {
+  "screen": "sj-volunteer-03",
+  "name": "동네 봉사활동 C",
+  "types": [
+   19,
+   23,
+   27
+  ],
+  "feats": [
+   "아",
+   "거"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "14px",
+   "duration": "240ms",
+   "bg": "#f0f4ff",
+   "surface": "#ffffff",
+   "ink": "#17254b",
+   "muted": "#586787",
+   "accent": "#3748b5",
+   "on-accent": "#ffffff",
+   "line": "#d9e3f8",
+   "radius": "18px"
+  }
  }
 ]

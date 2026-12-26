@@ -25,7 +25,7 @@ const detailLine:Partial<Record<Kind,[lead:number,support:number]>>={list:[15,18
 function partHeight({part,items}:Block){
  const rows=items.length
  return {hero:267,grid:42+115*Math.ceil(rows/2),swatch:273,choices:part!.tight?134:34+95*Math.ceil(rows/2),ticket:210,list:28+47*rows,cart:97,ledger:28+47*rows,bars:30+44*rows,days:28+47*rows,
-  dates:174,strip:136,times:76,total:180,chart:234,week:212,find:part!.tight?44:87}[part!.view]
+  dates:174,strip:136,times:76,total:180,ring:226,big:216,streak:204,trio:76,today:112+47*rows,todo:28+50*rows,notes:206,chart:234,week:212,find:part!.tight?44:87}[part!.view]
 }
 export function estimateBlock(b:Block,ctx:Context,first=false,width=306):number{
  if(b.part)return partHeight(b)

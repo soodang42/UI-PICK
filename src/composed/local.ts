@@ -5,6 +5,7 @@ import {harmonize,type Palette,type Style} from '../../training/mobile_palette'
 import {crowding} from './homeContrast'
 import {arrangeAction,supportingBlock,leadWithContent,fold} from './measureLayout'
 import {topicCopy} from './topicCopy'
+import {logFor,type Log} from './logs'
 import {nouns,subjectOf} from './briefNouns'
 import {localTools,rankCompanions} from './actionFit'
 import {directions,ornaments,type Direction} from './directions'
@@ -106,7 +107,7 @@ const learned:Record<string,Kind>={
 
 // Descriptive nouns, examples and relevant affordances, not stored screens.
 // A request can combine any of these actions across topics.
-type Topic={name:string;subject:string;examples:string[];support:Kind[];accent:string;open?:boolean;places?:string[];plain?:boolean;rows?:Rows;tasks?:string[];shop?:{used:boolean};noun?:string}
+type Topic={name:string;subject:string;examples:string[];support:Kind[];accent:string;open?:boolean;places?:string[];plain?:boolean;rows?:Rows;tasks?:string[];shop?:{used:boolean};noun?:string;log?:Log}
 const recruitment=/(?:스터디|공부\s*모임)\s*(?:원|멤버|참여자|팀원)?\s*(?:을|를)?\s*(?:모집|구하|구해|찾아|찾는)/
 function vocabulary(text:string,focus:boolean,video:boolean,shared:boolean,reference?:string):Topic{
  if(!focus&&recruitment.test(text))return {name:'모여스터디',subject:'스터디 모집',examples:['아침 영어 스터디','주말 코딩 모임','평일 한국사 스터디'],support:['list','people','calendar'],accent:'#285cd6'}
@@ -224,6 +225,8 @@ function parse(input:string){
   withRows(vocabulary(wanted(text),focus,video,shared,known?.name),wanted(text))
  const service=goods||seating||focus||video?undefined:serviceFor(wanted(text),topic.rows)
  if(service)topic={...topic,examples:service.examples,rows:service.rows,noun:service.noun,open:topic.open,plain:false,tasks:undefined}
+ const log=goods||seating||focus||video||shared||service?undefined:logFor(wanted(text),topic.rows)
+ if(log)topic={...topic,subject:log.noun,examples:log.examples,rows:log.rows,noun:log.noun,plain:false,tasks:undefined,support:[],log}
  const hits=(Object.keys(cues) as Kind[]).map(kind=>({kind,...mention(text,cues[kind]!)}))
  const blocked=new Set(hits.filter(hit=>hit.blocked).map(hit=>hit.kind))
  if(!seating)blocked.add('seats')
@@ -251,7 +254,7 @@ function parse(input:string){
  const primary:Kind[]=topic.shop?['cards','search']:topic.subject==='스터디 모집'?['list']:topic.subject==='전공책'?['cards']:topic.subject==='미용'?['list']:topic.subject==='배달'?['search','cards'] as Kind[]:topic.subject==='미션'?['checklist','progress'] as Kind[]:[]
  const onlyDirect=hits.some(hit=>hit.yes&&hit.only&&!blocked.has(hit.kind))
  // Details need rows to live on. Add a list when the brief names no other one.
- const holder:Kind[]=topic.rows&&!onlyDirect&&!blocked.has('list')&&!direct.some(k=>['list','cards','search'].includes(k))?['list']:[]
+ const holder:Kind[]=topic.rows&&!log&&!onlyDirect&&!blocked.has('list')&&!direct.some(k=>['list','cards','search'].includes(k))?['list']:[]
  const rich=text.length>=40
  const told=!!topic.rows&&(topic.rows.details.some(Boolean)||topic.rows.states.length>0)
  // Choosing a train needs the trains. Sort chips alone offer nothing to pick.
@@ -271,11 +274,13 @@ function parse(input:string){
   if(!blocked.has(kind)&&!kinds.includes(kind))kinds.push(kind)
  // Written amounts add up; a ledger shows the sum and the week as well.
  if(topic.subject==='가계부'&&!onlyDirect)for(const kind of ['stats','chart'] as Kind[])if(!blocked.has(kind)&&!kinds.includes(kind)&&kinds.length<5)kinds.push(kind)
+ // Records are there to be looked back on: a summary, a graph and the entries.
+ if(log&&!onlyDirect)for(const kind of ['field',...log.kinds.filter(k=>text.length<16||k!=='timer'&&k!=='checklist')] as Kind[])if(!blocked.has(kind)&&!kinds.includes(kind)&&kinds.length<6)kinds.push(kind)
  // Booking always needs a day, also when the brief only says "예매".
  if(service&&!onlyDirect&&!blocked.has('calendar')&&!kinds.includes('calendar'))kinds.push('calendar')
  const relevant=kinds.slice()
  const rank=prioritize({text:wanted(text),rows:topic.rows,direct:direct.filter(k=>!blocked.has(k)),essentials,primary,
-  inferred:inferred.filter(k=>kinds.includes(k)),support:topic.support,kinds:pick?kinds.filter(k=>k!=='choice'):kinds,rich})
+  inferred:inferred.filter(k=>kinds.includes(k)),support:topic.support,kinds:pick?kinds.filter(k=>k!=='choice'):kinds,rich,log:!!log})
  // Leave at least one tool for the page behind the main button.
  const fill:Kind[]=told?['list','search','field']:topic.open?localTools(kinds):['list','field','choice','stats']
  for(const kind of [...fill,'text','hero'] as Kind[]){
@@ -308,7 +313,7 @@ function content({kinds,topic,focus,shared,guests,text,minutes,video}:Intent){
  const quest=s==='미션',delivery=s==='배달',shop=topic.shop
  const meeting=focus?'집중':/^(운동|요가|면접|필라테스)$/.test(s)?s:s==='회의'?'회의':'세션'
  const option=s==='바다 유리'?['비취','코발트','호박색']:s==='공방'?['도예','유리','목공']:delivery?['배달','포장']:focus?['국어','영어','수학']:quest?['매일','평일','주말']:['오늘','이번 주','한 달']
- const measured=focus||quest?undefined:/가계부|용돈|지출|생활비/.test(s)?{label:'이번 주 지출',items:['월|12,000원','화|31,000원','수|8,500원','목|24,800원','금|9,000원','토|38,000원'],
+ const measured=focus||quest?undefined:topic.log?topic.log.measured:/가계부|용돈|지출|생활비/.test(s)?{label:'이번 주 지출',items:['월|12,000원','화|31,000원','수|8,500원','목|24,800원','금|9,000원','토|38,000원'],
   summary:['이번 달|684,500원','하루 평균|26,300원','남은 예산|115,500원']}:readings(s,text)
  const log=topic.name==='여린 문장'
  const places=/실내|전시실|전시장|전시관|미술관|학교|박물관|강의실|도서관|공연장|매장|건물|회의실/.test(text)
@@ -600,7 +605,7 @@ function arrange(view:Variant,slot:number,intent:Intent):Variant{
  const {topic,name,kinds,rank}=intent
  if(slot>2)return view
  const painted=intent.painted??(intent.appearance.search(colorWord)>=0||tinted.test(intent.appearance))
- const blended=blendHome(view,slot,{text:intent.text,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,shop:topic.shop,painted,block:content(intent),step:(page,kind)=>nextStep(page,intent,kind)})
+ const blended=blendHome(view,slot,{text:intent.text,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,shop:topic.shop,log:topic.log,asked:intent.text.length<16?undefined:intent.direct,painted,block:content(intent),step:(page,kind)=>nextStep(page,intent,kind)})
  if(blended)return blended
  if(!topic.shop||slot>2||!collections.includes(kinds[0]))return view
  return shopHome(view,slot,{name,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)})
@@ -629,6 +634,10 @@ function approved(plan:StudioPlan,input:string):Intent{
  const blocked=new Set(([...Object.keys(cues),'camera','list','cards','search','stats','hero'] as Kind[]).filter(k=>!kinds.includes(k as Tool)))
  const service=serviceFor([input,plan.purpose].join(' '))
  if(service&&plan.examples.length)topic.noun=service.noun
+ if(!service&&!shop&&!shared&&!(kinds.includes('timer')&&study.test(text))){
+  const log=logFor(input)||logFor(plan.purpose)
+  if(log){topic.log=log;topic.noun=log.noun}
+ }
  return {strict:true,painted:!!plan.style.trim(),text,appearance:plan.style,topic,name,kinds,direct:kinds,relevant:kinds,minutes,blocked,named:kinds,rich:false,
   rank:{main,asked:kinds,few:main.length<4},
   shared,guests:shared?['다은','우진','지윤']:['나'],focus:study.test(text)&&kinds.includes('timer')&&!kinds.includes('seats'),video:kinds.includes('camera')}
