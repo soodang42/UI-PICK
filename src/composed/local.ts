@@ -8,6 +8,7 @@ import {topicCopy} from './topicCopy'
 import {logFor,type Log} from './logs'
 import {lifeFor,ownLife} from './studyMoney'
 import {isSocial} from './social'
+import {isShow} from './shows'
 import {entryOf,planFor,type Agenda} from './plans'
 import {nouns,subjectOf} from './briefNouns'
 import {localTools,rankCompanions} from './actionFit'
@@ -230,7 +231,7 @@ function parse(input:string){
  const service=goods||seating||focus||video||life?undefined:serviceFor(wanted(text),topic.rows)
  if(service)topic={...topic,examples:service.examples,rows:service.rows,noun:service.noun,open:topic.open,plain:false,tasks:undefined}
  const log=life||(goods||seating||focus||video||shared||service?undefined:logFor(wanted(text),topic.rows))
- if(log)topic={...topic,name:topic.name==='오늘의 조각'||log.mode==='spots'&&topic.name===topic.subject?log.noun:topic.name,subject:log.noun,examples:log.examples,rows:log.rows,noun:log.noun,plain:false,tasks:undefined,support:[],log}
+ if(log)topic={...topic,name:topic.name==='오늘의 조각'||(log.mode==='spots'||isShow(log.mode))&&topic.name===topic.subject?log.noun:topic.name,subject:log.noun,examples:log.examples,rows:log.rows,noun:log.noun,plain:false,tasks:undefined,support:[],log}
  const plan=goods||seating||focus||video||service||log?undefined:planFor(wanted(text),topic.rows,topic.subject)
  if(plan)topic={...topic,name:topic.name===topic.subject?plan.noun:topic.name,subject:plan.noun,examples:plan.examples,rows:{...plan.rows,filter:topic.rows?.filter},noun:plan.noun,plain:false,tasks:plan.tasks,support:[],plan}
  const hits=(Object.keys(cues) as Kind[]).map(kind=>({kind,...mention(text,cues[kind]!)}))
