@@ -11,6 +11,9 @@ function useWord(session:string,what:string,start:string):[string,(s:string)=>vo
  const key=session+'/'+what
  return [useSyncExternalStore(listen,()=>words.get(key)??start,()=>start),s=>{words.set(key,s);listeners.forEach(f=>f())}]
 }
+// Somewhere to eat always has a picture; it is recognised by its rating.
+const inside=['placeNoodle','placeSnack','placeKorean']
+const placesOf=(items:string[],made:Parameters<typeof rowsOf>[1])=>rowsOf(items,made).map((r,i)=>hasShot(r)||!r.parts.some(p=>/^\d\.\d점$/.test(p))?r:{...r,photo:inside[i%3]})
 const near=/^(\d+(?:\.\d+)?)\s*(m|km)$/,soonest=/(\d+)분\s*(?:뒤|후)/
 const farOf=(r:Row)=>r.parts.find(p=>near.test(p))||'',walk=(r:Row)=>{const m=near.exec(farOf(r));return m?Math.max(1,Math.round(+m[1]*(m[2]==='km'?1000:1)/70)):0}
 const others=(r:Row,...not:string[])=>r.parts.filter(p=>!not.includes(p)).join(' · ')
@@ -27,7 +30,7 @@ function Ground({path,car}:{path?:boolean;car?:number}){
   {car!=null&&(()=>{const y=40+(118-40)*Math.min(1,car*2),x=car<.5?88:88+(156-88)*(car-.5)*2;return <g style={{transform:`translate(${x}px,${y}px)`,transition:'transform .9s linear'}}><circle r="13" fill="var(--co-ink)"/><path d="M-6 3V-1L-4-5H4L6-1V3Z" fill="#fff"/><circle cx="-3.500" cy="4" r="1.800" fill="#fff"/><circle cx="3.500" cy="4" r="1.800" fill="#fff"/></g>})()}</svg>
 }
 export function MapView(props:Props){
- const {label,session,rows=[],made,part,open,people=[]}=props,mode=part.fields?.[0]||'곳',all=rowsOf(rows,made).slice(0,6),[at,pick]=useShared(session,'row'),i=Math.max(0,all.findIndex(r=>r.key===at)),row=all[i],[to]=useWord(session,'to',people[2]||people[0]||'')
+ const {label,session,rows=[],made,part,open,people=[]}=props,mode=part.fields?.[0]||'곳',all=placesOf(rows,made).slice(0,6),[at,pick]=useShared(session,'row'),i=Math.max(0,all.findIndex(r=>r.key===at)),row=all[i],[to]=useWord(session,'to',people[2]||people[0]||'')
  const trip=mode==='길'||mode==='택시',minutes=soonest.exec(row?.parts.join(' ')||'')?.[1]
  return <div><Title small side={trip?undefined:mode==='버스'?undefined:all.length+'곳'}>{label}</Title><div className="pt-map" data-tight={part.tight||undefined}><Ground path={trip}/>
   {!trip&&all.map((r,k)=><button type="button" key={r.key} className="pt-pin" aria-pressed={k===i} aria-label={r.name+' 위치'} style={{left:spots[k][0]/3.2+'%',top:spots[k][1]/2.2+'%'}} onClick={()=>pick(r.key)}>{mode==='버스'?<Bus aria-hidden size={15}/>:<MapPin aria-hidden size={15}/>}</button>)}
@@ -44,21 +47,21 @@ function Place({row,session,open}:{row:Row;session:string;open?:()=>void}){
  return <div className="pt-room">{hasShot(row)?<span className="pt-mini"><Shot row={row}/></span>:<i className="pt-mark" aria-hidden><MapPin size={18}/></i>}<button type="button" onClick={()=>{setShared(session,'row',row.key);open?.()}}><b>{row.name}</b><small>{row.parts.join(' · ')}</small></button><Keep row={row} session={session}/></div>
 }
 export function Places({label,items,made,session,open,topics}:Props){
- const [at]=useShared(session,'topic'),t=at?topics?.[at]:'',rows=rowsOf(items,made).filter(r=>!t||r.parts.includes(t))
+ const [at]=useShared(session,'topic'),t=at?topics?.[at]:'',rows=placesOf(items,made).filter(r=>!t||r.parts.includes(t))
  return <div><Title small side={rows.length+'곳'}>{label}</Title><div className="pt-list">{rows.map(r=><Place key={r.key} row={r} session={session} open={open}/>)}{!rows.length&&<p className="pt-hint">이 종류는 가까운 곳에 없어요.</p>}</div></div>
 }
 const Kept=({row,session,open}:{row:Row;session:string;open?:()=>void})=>{const [on]=useShared(session,'keep'+row.key);return on?<Place row={row} session={session} open={open}/>:null}
 export function Saved({label,items,made,session,open}:Props){
- return <div><Title>{label}</Title><div className="pt-list pt-joined">{rowsOf(items,made).map(r=><Kept key={r.key} row={r} session={session} open={open}/>)}<div className="pt-empty"><Bookmark aria-hidden size={30}/><b>아직 저장한 곳이 없어요</b><small>마음에 드는 곳을 저장하면 여기에 모여요.</small></div></div></div>
+ return <div><Title>{label}</Title><div className="pt-list pt-joined">{placesOf(items,made).map(r=><Kept key={r.key} row={r} session={session} open={open}/>)}<div className="pt-empty"><Bookmark aria-hidden size={30}/><b>아직 저장한 곳이 없어요</b><small>마음에 드는 곳을 저장하면 여기에 모여요.</small></div></div></div>
 }
 export function Spot({label,items,made,session,open}:Props){
- const rows=rowsOf(items,made),[k,go]=useState(0),row=rows[k%Math.max(1,rows.length)]
+ const rows=placesOf(items,made),[k,go]=useState(0),row=rows[k%Math.max(1,rows.length)]
  if(!row)return null
  return <div className="pt-spot"><Title side={`${k%rows.length+1} / ${rows.length}`}>{label}</Title>{hasShot(row)?<Shot row={row}/>:<div className="pt-map" data-plain><Ground/></div>}<div><span><b className="pt-name">{row.name}</b><small>{row.parts.join(' · ')}</small></span><Keep row={row} session={session}/></div>
   <footer><button type="button" className="pt-small" onClick={()=>{setShared(session,'row',row.key);open?.()}}>자세히 보기</button>{rows.length>1&&<button type="button" className="pt-small" onClick={()=>go((k+1)%rows.length)}>다른 곳 보기<ChevronRight aria-hidden size={15}/></button>}</footer></div>
 }
 export function SpotInfo({label,items,made,session,columns=[]}:Props&{columns?:string[]}){
- const rows=rowsOf(items,made),[at]=useShared(session,'row'),row=rows.find(r=>r.key===at)||rows[0],[way,show]=useState(false)
+ const rows=placesOf(items,made),[at]=useShared(session,'row'),row=rows.find(r=>r.key===at)||rows[0],[way,show]=useState(false)
  useEffect(()=>show(false),[at])
  if(!row)return <Title>{label}</Title>
  return <div className="pt-meetup">{way||!hasShot(row)?<div className="pt-map" data-plain><Ground path={way}/></div>:<Shot row={row}/>}<strong className="pt-title">{row.name}</strong><div className="pt-check"><dl>{row.parts.map((p,i)=><div key={i}><dt>{columns[i]||(near.test(p)?'거리':/점$/.test(p)?'별점':/원/.test(p)?'요금':/남음/.test(p)?'빈자리':/까지$|부터$|하루 종일/.test(p)?'여는 시간':i?'정보':'특징')}</dt><dd>{p}</dd></div>)}{walk(row)>0&&<div><dt>걸어서</dt><dd>{walk(row)}분</dd></div>}</dl></div>
@@ -74,10 +77,10 @@ export function Where({label,session,part,people=[],open}:Props){
 const Means=({name}:{name:string})=>{const I=/지하철|전철|호선/.test(name)?TrainFront:/버스|번$/.test(name)?Bus:/걸|걷|도보/.test(name)?Footprints:/택시|차/.test(name)?Car:Navigation;return <i className="pt-mark" aria-hidden><I size={19}/></i>}
 export function Ways({label,items,made,session,open,people=[]}:Props){
  const [to]=useWord(session,'to',people[2]||people[0]||'')
- return <div><Title small side={to?to+'까지':undefined}>{label}</Title><div className="pt-list">{rowsOf(items,made).map(r=><button type="button" className="pt-room" key={r.key} onClick={()=>{setShared(session,'row',r.key);setShared(session,'step',0);open?.()}}><Means name={r.name}/><span><b>{r.name}</b><small>{others(r,r.parts[0])}</small></span><strong>{r.parts[0]}</strong></button>)}</div></div>
+ return <div><Title small side={to?to+'까지':undefined}>{label}</Title><div className="pt-list">{placesOf(items,made).map(r=><button type="button" className="pt-room" key={r.key} onClick={()=>{setShared(session,'row',r.key);setShared(session,'step',0);open?.()}}><Means name={r.name}/><span><b>{r.name}</b><small>{others(r,r.parts[0])}</small></span><strong>{r.parts[0]}</strong></button>)}</div></div>
 }
 export function Guide({label,items,made,session,people=[],home}:Props){
- const rows=rowsOf(items,made),[at]=useShared(session,'row'),row=rows.find(r=>r.key===at)||rows[0],[from]=useWord(session,'from',here),[to]=useWord(session,'to',people[2]||people[0]||''),[step,go]=useShared(session,'step')
+ const rows=placesOf(items,made),[at]=useShared(session,'row'),row=rows.find(r=>r.key===at)||rows[0],[from]=useWord(session,'from',here),[to]=useWord(session,'to',people[2]||people[0]||''),[step,go]=useShared(session,'step')
  if(!row)return <Title>{label}</Title>
  const foot=/걸|걷|도보/.test(row.name),rail=/지하철|호선/.test(row.name),stop=rail?'역':'정류장'
  const list=foot?[['큰길까지 곧장 걸어요','250m'],['사거리에서 오른쪽으로 돌아요','400m'],['공원을 끼고 계속 걸어요','1.6km'],[to+'에 도착해요','왼쪽']]:[[`가까운 ${stop}까지 걸어요`,'4분'],[rail?'지하철을 타요':'버스를 타요','6개 '+stop],[`시청${rail?'역에서':' 정류장에서'} 내려요`,'2번 출구 쪽'],[to+'까지 걸어요','3분']],done=step>=list.length
@@ -88,13 +91,13 @@ export function Guide({label,items,made,session,people=[],home}:Props){
 
 // ---- Taxi
 export function Cars({label,items,made,session,open,people=[],part}:Props){
- const rows=rowsOf(items,made),[at,pick]=useShared(session,'car'),row=rows[at]||rows[0],[to]=useWord(session,'to',people[2]||people[0]||'')
+ const rows=placesOf(items,made),[at,pick]=useShared(session,'car'),row=rows[at]||rows[0],[to]=useWord(session,'to',people[2]||people[0]||'')
  const fare=(r:Row)=>r.parts.find(p=>/원$/.test(p))||''
  return <div><Title small side={to?to+'까지':undefined}>{label}</Title><div className="pt-cars">{rows.map((r,i)=><button type="button" key={r.key} aria-pressed={r===row} onClick={()=>pick(i)}><i className="pt-mark" aria-hidden><Car size={19}/></i><span><b>{r.name}</b><small>{others(r,fare(r))}</small></span><strong>{fare(r)}</strong></button>)}</div>
   {part.past&&<button type="button" className="pt-go" disabled={!to.trim()} onClick={()=>{setShared(session,'called',Date.now());open?.()}}>{row?.name} 부르기</button>}</div>
 }
 export function Called({label,items,made,session,people=[],browse,home}:Props){
- const rows=rowsOf(items,made),[at]=useShared(session,'car'),row=rows[at]||rows[0],[called]=useShared(session,'called'),[to]=useWord(session,'to',people[2]||people[0]||''),[,tick]=useState(0)
+ const rows=placesOf(items,made),[at]=useShared(session,'car'),row=rows[at]||rows[0],[called]=useShared(session,'called'),[to]=useWord(session,'to',people[2]||people[0]||''),[,tick]=useState(0)
  useEffect(()=>{if(!called)return;const id=setInterval(()=>tick(n=>n+1),500);return ()=>clearInterval(id)},[called])
  if(!row)return <Title>{label}</Title>
  // A demo drives faster than a taxi: it is here after twelve seconds.
@@ -120,17 +123,17 @@ function Ring({row,session,wide}:{row:Row;session:string;wide?:boolean}){
  return <button type="button" className={wide?'pt-small':'pt-keep'} data-on={on||undefined} aria-pressed={!!on} aria-label={row.name+(on?' 도착 알림 끄기':' 도착 알림 켜기')} onClick={()=>set(on?0:1)}><I aria-hidden size={wide?16:20}/>{wide&&(on?'알림 켜짐':'도착 알림')}</button>
 }
 export function Soon({label,items,made,session,open,people=[]}:Props){
- const gone=useMinutes(),rows=rowsOf(items,made),[k,go]=useState(0),row=rows[k%Math.max(1,rows.length)]
+ const gone=useMinutes(),rows=placesOf(items,made),[k,go]=useState(0),row=rows[k%Math.max(1,rows.length)]
  if(!row)return null
  return <div className="pt-next pt-gather pt-soon"><span className="pt-pill" data-edit-label="label">{label}</span><b className="pt-name">{row.name}</b><strong role="status">{say(leftOf(row,gone))||row.parts[0]}{(leftOf(row,gone)||0)>0&&<small>뒤 도착</small>}</strong><p>{[people[3]&&people[3]+'에서',...calm(row)].filter(Boolean).join(' · ')}</p>
   <footer><Ring row={row} session={session} wide/><button type="button" onClick={()=>{setShared(session,'row',row.key);open?.()}}>노선 보기</button>{rows.length>1&&<button type="button" aria-label="다음 차 보기" onClick={()=>go((k+1)%rows.length)}><ChevronRight aria-hidden size={19}/></button>}</footer></div>
 }
 export function Arrivals({label,items,made,session,open,people=[]}:Props){
- const gone=useMinutes(),rows=rowsOf(items,made).slice().sort((a,b)=>(leftOf(a,gone)??99)-(leftOf(b,gone)??99))
+ const gone=useMinutes(),rows=placesOf(items,made).slice().sort((a,b)=>(leftOf(a,gone)??99)-(leftOf(b,gone)??99))
  return <div><Title small side={people[3]}>{label}</Title><div className="pt-list">{rows.map(r=><div className="pt-room" key={r.key}><Means name={r.name+'버스'}/><button type="button" onClick={()=>{setShared(session,'row',r.key);open?.()}}><b>{r.name}</b><small>{calm(r).join(' · ')}</small></button><strong>{say(leftOf(r,gone))}</strong><Ring row={r} session={session}/></div>)}</div></div>
 }
 export function Stops({label,items,made,session,people=[]}:Props){
- const gone=useMinutes(),rows=rowsOf(items,made),[at]=useShared(session,'row'),row=rows.find(r=>r.key===at)||rows[0],mine=Math.min(3,people.length-1)
+ const gone=useMinutes(),rows=placesOf(items,made),[at]=useShared(session,'row'),row=rows.find(r=>r.key===at)||rows[0],mine=Math.min(3,people.length-1)
  if(!row)return <Title>{label}</Title>
  const left=leftOf(row,gone)??3,now=Math.max(0,mine-Math.ceil(left/4))
  return <div><Title side={left<1?'곧 도착':left+'분 뒤 도착'}><span className="pt-course">{row.name}</span></Title><p className="pt-hint" data-left>{calm(row).join(' · ')}</p><ol className="pt-stops">{people.map((s,i)=><li key={s} data-past={i<now||undefined} data-mine={i===mine||undefined}><i aria-hidden>{i===now&&<Bus size={15}/>}</i><b>{s}</b>{i===now&&<small>지금 여기</small>}{i===mine&&i!==now&&<small>내 {/역$/.test(s)?'역':'정류장'}</small>}</li>)}</ol><div className="pt-foot-row"><Ring row={row} session={session} wide/></div></div>

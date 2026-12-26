@@ -1,5 +1,6 @@
-import {deviceIntent,featureCues,repairDirection} from './local'
-import {readClauses} from './exclusions'
+import {deviceIntent,featureCues,lifeOf,repairDirection,twinOf} from './local'
+import {askedOf,ideaOf,looksOf} from './brief'
+import {readClauses,wanted} from './exclusions'
 import type {Detail} from './records'
 import {validDesign,type Design,type Variant,type Kind,type Block} from './schema'
 
@@ -38,20 +39,43 @@ export function isReview(v:any,p:StudioPlan):v is Review{
  return Number.isInteger(v?.best)&&v.best>=1&&v.best<=9&&Array.isArray(v.notes)&&v.notes.length===9&&
   v.notes.every((n:Review['notes'][number],i:number)=>n?.slot===i+1&&line(n.reason,100)&&(n.promote==='keep'||p.required.includes(n.promote)))
 }
-export function devicePlan(text:string):StudioPlan{
+// An AI plan names what the request says. A known kind of app also needs the
+// tools and details its pages are made of, so they are added before the plan
+// is shown and can still be taken out there. What was ruled out stays out.
+const exact=/^(?:route|ride|bus|words)$/
+const general=/추천|음악|노래|채팅|메신저|영화|드라마|뉴스|소식|웹툰|만화|책|단어|외우기|적금|은행|지도|길|택시|버스|지하철|찾아\s*(?:주는|보는)?|찾기|찾는|검색|보기|보는|듣기|듣는|읽기|읽는|부르는|호출|도착|스트리밍|공유|간단한|편하게|예쁜|나만의|우리|내|주변|근처|가까운|동네|요리|레시피|영상|모바일|앱|어플(?:리케이션)?|서비스|플랫폼|만들어\s*(?:줘|주세요)|만들고\s*싶어요?|하는|있는|같은|을|를|은|는|이|가|의|[\s.,!?]/g
+export function complete(p:StudioPlan,text:string):StudioPlan{
+ if(p.required.some(k=>k==='seats'||k==='camera'))return p
+ const life=lifeOf(text,p.purpose)
+ if(!life)return p
+ const twin=twinOf(life,ideaOf(text)),own=devicePlan(text),out=new Set([...p.excluded,...own.excluded])
+ const known=lifeOf(text,'')?own.required:life.kinds.filter(isTool)
+ const required=[...new Set([...known,...p.required])].filter(k=>!out.has(k)&&(k!==twin||out.has(k==='cards'?'list':'cards'))).slice(0,12)
+ if(!required.length)return p
+ const rows=(life.rows?.columns||[]).filter(isDetail)
+ const named=wanted(ideaOf(text)).replaceAll(life.noun,'').replace(general,'').length>1
+ // A request that names nothing in particular gets samples that fit together.
+ const swap=!named||exact.test(life.mode||'')
+ const more=p.details.length>1?[]:rows.slice(1).filter(d=>!p.details.some(x=>x.name.trim()===d.name))
+ const next={...p,required,excluded:[...out],examples:swap?life.examples.slice(0,3):p.examples,details:swap?rows.slice(0,3):[...p.details,...more].slice(0,3)}
+ if(!required.some(k=>carriers.includes(k)))next.details=[]
+ return isPlan(next)?next:p
+}
+export function devicePlan(brief:string):StudioPlan{
+ const text=askedOf(brief)
  const {topic,relevant,blocked}=deviceIntent(text)
  const excluded=[...new Set([...readClauses(text,featureCues).excluded,...[...blocked].filter(k=>featureCues[k]?.test(text))])].filter(isTool)
  const required=relevant.filter(isTool).filter(k=>!excluded.includes(k)).slice(0,12)
  const subject=topic.subject.slice(0,12).replaceAll('|','')||'오늘'
  const examples=[...new Set([...topic.examples,...[1,2,3].map(n=>subject+' '+n)].map(s=>s.split('|')[0].trim().slice(0,32)).filter(Boolean))].slice(0,3)
- const style=text.match(/#[a-fA-F0-9]{6}|파란색?|블루|민트|핑크|노란색?|보라|초록|빨간색?|다크|화이트|검정|고딕|명조|미니멀|깔끔|심플|파스텔|따뜻|귀여운|세리프|모노톤|고정폭|네온|각진|둥근|\b(?:sans(?:-serif)?|serif|monospace|mono|dark|light|blue|green|teal|pink|purple|warm|soft|simple|black|white)\b/gi)?.join(' ').slice(0,60)||''
+ const style=text.match(/#[a-fA-F0-9]{6}|파란색?|블루|민트|핑크|노란색?|보라|초록|빨간색?|다크|화이트|검정|고딕|명조|미니멀|깔끔|심플|파스텔|따뜻|귀여운|세리프|모노톤|고정폭|네온|각진|둥근|\b(?:sans(?:-serif)?|serif|monospace|mono|dark|light|blue|green|teal|pink|purple|warm|soft|simple|black|white)\b/gi)?.join(' ')||''
  // An amount written into every sample is a detail of its own.
  const amounts=examples.map(s=>/^(.+?)\s+([\d,]+원)$/.exec(s))
  const priced=amounts.every(Boolean)&&new Set(amounts.map(m=>m![1])).size===3
  const found=(topic.rows?.columns||[]).filter(d=>!priced||!d.values.every(v=>/원$/.test(v)))
  const details=[...(priced?[{name:'금액',values:amounts.map(m=>m![2]),badge:false}]:[]),...found].filter(isDetail).slice(0,3)
  return carry({purpose:text.slice(0,100).replaceAll('|',' ').trim(),subject,audience:text.match(/대학생|직장인|어린이|청소년|초등학생|시니어/)?.[0]||'일반 사용자',
-  required,excluded,examples:priced?amounts.map(m=>m![1]):examples,details,style,unsupported:[]})
+  required,excluded,examples:priced?amounts.map(m=>m![1]):examples,details,style:[style,...looksOf(brief)].filter(Boolean).join(' ').slice(0,60),unsupported:[]})
 }
 export function snapshot(v:Variant,i:number){
  const first=v.pages[0].blocks

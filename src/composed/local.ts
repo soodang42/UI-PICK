@@ -7,8 +7,10 @@ import {arrangeAction,supportingBlock,leadWithContent,fold} from './measureLayou
 import {topicCopy} from './topicCopy'
 import {logFor,type Log} from './logs'
 import {lifeFor,ownLife} from './studyMoney'
+import {askedOf,ideaOf} from './brief'
 import {isSocial} from './social'
 import {isShow} from './shows'
+import {isPlace} from './places'
 import {entryOf,planFor,type Agenda} from './plans'
 import {nouns,subjectOf} from './briefNouns'
 import {localTools,rankCompanions} from './actionFit'
@@ -210,11 +212,11 @@ function style(appearance:string,topic:Topic,slot:number,ref:Direction):Pick<Var
 }
 
 function parse(input:string){
- const text=normalize(input)
+ const full=normalize(input),text=normalize(askedOf(input))
  const video=cameraRequested(text)
  // Places left in a class or a trip are a number on its row, not a seat map.
  const seating=!/주차|주유소|수업|강습|강좌|레슨|클래스|강의(?!실)|특강|캠프|캠핑|투어|체험|워크숍|정원|모집/.test(text)&&mention(text,cues.seats!).yes&&!readClauses(text,featureCues).excluded.includes('seats')
- const life=seating||video?undefined:lifeFor(wanted(text))
+ const life=seating||video?undefined:lifeFor(wanted(ideaOf(text)))
  const focus=!seating&&!life&&!recruitment.test(wanted(text))&&study.test(text)&&!/(?:공부|스터디|학습)(?:는|가|를)?\s*(?:말고|제외|빼|아닌)/.test(text)
  const solo=alone.test(text)
  const shared=!solo&&!life&&(/(?:부원|회원|직원)\s*명단/.test(text)||mention(text.replace(/(?:을|를|도)\s*(?:같이|함께)(?=\s*(?:보|볼|확인|적|표시|기록|관리))/g,' '),peer).yes||conference.test(text)||/캠\s*스터디|온라인\s*독서실/.test(text))
@@ -251,7 +253,8 @@ function parse(input:string){
  // above misses ("초대하는 기능은 뺄래", "통계까지 낼 필요는 없어") still
  // removes the feature, including any that learned hints or fillers add later.
  for(const kind of readClauses(text,featureCues).excluded)if(kind!=='camera')blocked.add(kind)
- const direct=hits.filter(hit=>hit.yes).sort((a,b)=>a.at-b.at).map(hit=>hit.kind)
+ const twin=life&&twinOf(life,text)
+ const direct=hits.filter(hit=>hit.yes&&hit.kind!==twin).sort((a,b)=>a.at-b.at).map(hit=>hit.kind)
  const essentials:Kind[]=[]
  if(seating)essentials.push('seats')
  if(video)essentials.push('camera')
@@ -274,7 +277,7 @@ function parse(input:string){
  if(pick)direct.unshift('list')
  const kinds=onlyDirect?unique([...essentials,...direct]).filter(k=>!blocked.has(k)):unique([...essentials,...primary,...holder,...direct,...extras,
   ...(!seating&&!focus&&!video&&(rich?direct.length<4:direct.length<2&&!topic.rows)?inferred.slice(0,2):[])])
-  .filter(kind=>!blocked.has(kind))
+  .filter(kind=>!blocked.has(kind)&&kind!==twin)
  // State chips narrow the rows, so they belong to the request.
  if(topic.rows?.filter&&!onlyDirect&&!blocked.has('choice')&&!kinds.includes('choice'))kinds.push('choice')
  // Typical tools for the topic only round out a request that names little.
@@ -305,7 +308,7 @@ function parse(input:string){
  const headcount=text.match(/([2-6])\s*(?:명|인용)/)?.[1]
  const guests=shared?['다은','우진','지윤','려원','승재'].slice(0,headcount?+headcount-1:/둘이|단둘|1\s*[:대]\s*1/.test(text)?1:3):['나']
  const name=(briefName(text)||topic.name).slice(0,24).trim()
- return {strict:onlyDirect,painted:undefined as boolean|undefined,name,text,appearance:text,video,focus,shared,topic,kinds,minutes,guests,direct:unique([...holder,...direct]),relevant,rank,rich,blocked,named:hits.filter(h=>h.yes).map(h=>h.kind)}
+ return {strict:onlyDirect,painted:undefined as boolean|undefined,name,text:full,appearance:full,video,focus,shared,topic,kinds,minutes,guests,direct:unique([...holder,...direct]),relevant,rank,rich,blocked,named:hits.filter(h=>h.yes).map(h=>h.kind)}
 }
 type Intent=ReturnType<typeof parse>
 
@@ -628,7 +631,13 @@ export function deviceIntent(input:string){
  const {topic,relevant,blocked}=parse(input)
  return {topic,relevant,blocked}
 }
-function approved(plan:StudioPlan,input:string):Intent{
+// Places, works and posts are one set of rows; cards of the same rows would
+// only repeat them, unless they were asked for.
+export const twinOf=(life:Log,text:string):Kind|undefined=>!(isSocial(life.mode)||isPlace(life.mode)||isShow(life.mode))||/카드|비교/.test(text)?undefined:life.kinds.includes('list')?'cards':'list'
+// What the request is about, also when an AI wrote the plan.
+export const lifeOf=(input:string,purpose:string)=>{const idea=ideaOf(input);return lifeFor(wanted(idea))||ownLife(idea)||lifeFor(wanted(purpose))}
+function approved(plan:StudioPlan,brief:string):Intent{
+ const input=askedOf(brief)
  const text=[plan.style,plan.purpose,plan.audience].join(' ')
  const kinds=plan.required.filter(k=>!plan.excluded.includes(k))
  const subject=plan.subject.trim()
@@ -648,7 +657,7 @@ function approved(plan:StudioPlan,input:string):Intent{
  const blocked=new Set(([...Object.keys(cues),'camera','list','cards','search','stats','hero'] as Kind[]).filter(k=>!kinds.includes(k as Tool)))
  const service=serviceFor([input,plan.purpose].join(' '))
  if(service&&plan.examples.length)topic.noun=service.noun
- const life=lifeFor(wanted(input))||ownLife(input)||lifeFor(wanted(plan.purpose))
+ const life=lifeOf(input,plan.purpose)
  if(life){topic.log=life;topic.noun=life.noun}
  else if(!service&&!shop&&!shared&&!(kinds.includes('timer')&&study.test(text))){
   const log=logFor(input)||logFor(plan.purpose)

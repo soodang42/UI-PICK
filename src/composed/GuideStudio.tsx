@@ -6,7 +6,7 @@ import {originalText} from '../intake/model'
 import type {Project} from '../types'
 import {Choices} from './Choices'
 import {localComposition} from './local'
-import {carriers,carry,devicePlan,finish,isPlan,isReview,snapshot,tools,toolKeys,type StudioPlan,type Tool,type Guidance} from './guide'
+import {carriers,carry,complete,devicePlan,finish,isPlan,isReview,snapshot,tools,toolKeys,type StudioPlan,type Tool,type Guidance} from './guide'
 import type {Composition} from './schema'
 import {presets,type Detail} from './records'
 import {Refine,type Step} from './Refine'
@@ -122,10 +122,11 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
    const value=await request(c,{phase:refine?'refine':'interpret'})
    if(refine){
     if(!isRefinement(value))throw Error()
-    offer(completeOptions(value.options,value.plan));go('audience');update(value.plan)
+    const whole=complete(value.plan,text.trim())
+    offer(completeOptions(value.options,whole));go('audience');update(whole)
    }else{
     if(!isPlan(value))throw Error()
-    update(value)
+    update(complete(value,text.trim()))
    }
    analyzed(true)
   }catch{
