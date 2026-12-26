@@ -5,7 +5,8 @@ import {devicePlan,finish,matches,type Review,type StudioPlan} from '../src/comp
 import {goodsFor,measure,type ShopForm} from '../src/composed/goods'
 import {validBlock,validDesign,type Design} from '../src/composed/schema'
 
-const forms=(d:Design)=>d.variants.map(v=>v.pages[0].blocks.find(b=>b.shop)?.shop?.form)
+const main=(d:Design,i:number)=>d.variants[i].pages[0].blocks.find(b=>b.shop||b.part)
+const forms=(d:Design)=>d.variants.map((_,i)=>{const b=main(d,i);return b?.shop?.form||b?.part?.view})
 const first=(d:Design)=>forms(d).slice(0,3)
 const all:ShopForm[]=['feature','shelf','versus']
 
@@ -14,15 +15,18 @@ test('a shop request shows goods in three different ways',()=>{
    ['꽃 배달 앱','분홍 작약 꽃다발'],['과일 주문 앱','제주 감귤 1kg'],['키링 쇼핑몰','키링 기본형'],['중고거래 앱','블루투스 헤드폰']]){
   const plan=devicePlan(text),{design}=finish(text,plan,localComposition(text,'app',9,plan))
   for(const d of [localComposition(text),design]){
-   assert.deepEqual(first(d),all,text)
+   // Goods with pictures use the homes the team liked; others keep the shop layouts.
+   const seen=first(d)
+   assert.equal(new Set(seen).size,3,text)
+   assert.deepEqual([...seen].sort(),item.startsWith('키링')?[...all].sort():['grid','hero','versus'],text)
    for(const v of d.variants.slice(0,3)){
-    const shop=v.pages[0].blocks.find(b=>b.shop)!
+    const shop=v.pages[0].blocks.find(b=>b.shop||b.part)!
     assert.match(shop.items[0],new RegExp('^'+item+'\\|[\\d,]+원'),text)
     const names=v.pages.map(p=>p.name)
     assert.equal(new Set(names).size,names.length)
     assert.ok(names.length>=2&&names.length<=5)
-    const next=v.pages[0].blocks.find(b=>b.kind==='button')!
-    assert.ok(names.includes(next.items[0]))
+    const next=v.pages[0].blocks.find(b=>b.kind==='button')
+    assert.ok(next?names.includes(next.items[0]):v.pages[0].blocks.some(b=>b.part?.view==='cart'))
    }
   }
   assert.ok(validDesign(design,undefined,9))
@@ -33,7 +37,7 @@ test('a shop request shows goods in three different ways',()=>{
 test('records, stock, bookings and food delivery are not turned into shops',()=>{
  for(const text of ['구매 내역을 기록하는 가계부','쇼핑 목록 체크리스트','옷장 정리 앱','옷 수선 예약','재고 관리 앱','배달 앱','주문 상태를 확인하는 앱','판매 통계 앱','카페 지도','꽃 사진 일기','자전거 코스 기록','중고차 시세 분석']){
   assert.equal(goodsFor(text),undefined,text)
-  assert.deepEqual(first(localComposition(text)),[undefined,undefined,undefined],text)
+  assert.ok(localComposition(text).variants.every(v=>!v.pages[0].blocks.some(b=>b.shop)),text)
  }
 })
 

@@ -1,0 +1,142 @@
+import {useState,useSyncExternalStore,type CSSProperties,type ReactNode} from 'react'
+import {Bike,Bus,Check,ChevronLeft,ChevronRight,Clapperboard,ClipboardCheck,Coffee,Droplet,Hand,Heart,House,MapPin,Minus,Moon,Music,Palette,PenLine,Plus,Search,ShoppingBag,Smile,Sparkles,Stethoscope,Syringe,Trees,Utensils,Waves,type LucideIcon} from 'lucide-react'
+import {pictures} from './ShopArt'
+import {PartArt} from './PartArt'
+import {measure} from './goods'
+import {contrast} from './colors'
+import type {Part,PartView} from './blend'
+import './part-view.css'
+
+// Two parts of one home act together: the item picked above is the one the
+// cart below counts, and the times below belong to the day picked above.
+const shared=new Map<string,number>(),listeners=new Set<()=>void>()
+function useShared(session:string,what:string,start=0):[number,(n:number)=>void]{
+ const key=session+'/'+what
+ const value=useSyncExternalStore(f=>{listeners.add(f);return ()=>{listeners.delete(f)}},()=>shared.get(key)??start,()=>start)
+ return [value,n=>{shared.set(key,n);listeners.forEach(f=>f())}]
+}
+type Row={name:string;detail:string;state:string}
+type Props={label:string;items:string[];part:Part;session:string}
+const read=(items:string[]):Row[]=>items.map(s=>{const [name,detail='',state='']=s.split('|');return {name,detail,state}})
+const amount=(s:string)=>{const m=/^(\D*)([\d,]+(?:\.\d+)?)(.*)$/.exec(s);return m?{n:Number(m[2].replaceAll(',','')),unit:m[3]}:{n:0,unit:''}}
+const show=(n:number,unit:string)=>(Number.isInteger(n)?n:Math.round(n*10)/10).toLocaleString('ko-KR')+unit
+const names='일월화수목금토'
+const day=(n:number)=>{const d=new Date();d.setDate(d.getDate()+n);return {n:d.getDate(),name:names[d.getDay()],month:d.getMonth()+1}}
+const Title=({children,side,small}:{children:ReactNode;side?:ReactNode;small?:boolean})=><div className="pt-head"><strong className={small?'pt-sub':'pt-title'} data-edit-label="label">{children}</strong>{side&&<span>{side}</span>}</div>
+const icons:[RegExp,LucideIcon][]=[[/식사|점심|저녁|도시락|국수|국숫집|분식|식당|덮밥|치킨|샐러드|피자|버거/,Utensils],[/커피|카페|찻집/,Coffee],[/버스|지하철|교통|택시/,Bus],[/문구|책|기록|일기/,PenLine],[/마트|장보기|쇼핑/,ShoppingBag],[/접종|백신/,Syringe],[/검진|검사/,ClipboardCheck],[/피부|클렌징|오일/,Droplet],[/진료|병원/,Stethoscope],
+ [/스케일링|충치/,Smile],[/손톱|발톱/,Hand],[/네일|케어/,Sparkles],[/한옥|월세|관리비|집$/,House],[/바닷가|바다|강변|수영/,Waves],[/숲/,Trees],[/잠|밤|수면/,Moon],[/음악|공연|연주/,Music],[/영화|우편함/,Clapperboard],[/도예|도자기|공방|유약/,Palette],[/자전거/,Bike],[/역 |정류장|코스/,MapPin]]
+// Signs for rows without pictures: a fitting icon for each, or else initials.
+// The same icon three times would say nothing.
+function marks(names:string[]){
+ const found=names.map(n=>icons.find(([cue])=>cue.test(n))?.[1]),all=found.every(Boolean)&&new Set(found).size===found.length
+ return names.map((n,i)=>{const Icon=found[i];return <i className="pt-mark" key={i} aria-hidden>{all&&Icon?<Icon size={18}/>:n.replace(/^\d+\s*/,'').slice(0,1)}</i>})
+}
+const line=(r:Row)=>[r.detail,r.state].filter(Boolean).join(' · ')
+
+function Hero({label,items,session}:Props){
+ const rows=read(items),art=pictures(rows.map(r=>r.name),label),[at,pick]=useShared(session,'row'),i=at<rows.length?at:0,row=rows[i]
+ return <div className="pt-hero"><Title small>{label}</Title><b className="pt-name">{row?.name}</b><p>{row&&line(row)}</p>
+  <div className="pt-big" data-photo={art?.[i]?.photo}><i aria-hidden/>{art?.[i]?.view}</div>
+  {rows.length>1&&<div className="pt-dots">{rows.map((r,k)=><button type="button" key={k} aria-label={r.name} aria-pressed={k===i} data-tint={k%3} data-photo={art?.[k].photo} onClick={()=>pick(k)}>{art?art[k].view:r.name.slice(0,1)}</button>)}</div>}</div>
+}
+function Grid({label,items,session}:Props){
+ const rows=read(items),art=pictures(rows.map(r=>r.name),label),[group,filter]=useState(''),[likes,like]=useState<number[]>([]),[at,pick]=useShared(session,'row'),sign=marks(rows.map(r=>r.name))
+ const groups=[...new Set(rows.map(r=>r.state).filter(Boolean))],now=groups.includes(group)?group:''
+ return <div><Title>{label}</Title>{groups.length>1&&<div className="pt-chips" role="group" aria-label="나누어 보기">{['',...groups].map(g=><button type="button" key={g} aria-pressed={g===now} onClick={()=>filter(g)}>{g||'전체'}</button>)}</div>}
+  <div className="pt-grid">{rows.map((r,i)=>now&&r.state!==now?null:<div key={i} data-on={at===i||undefined}><button type="button" className="pt-shot" data-tint={i%3} data-photo={art?.[i].photo} aria-label={r.name+' 고르기'} aria-pressed={at===i} onClick={()=>pick(i)}>{art?art[i].view:sign[i]}</button>
+   <button type="button" className="pt-like" aria-label={r.name+' 찜'} aria-pressed={likes.includes(i)} onClick={()=>like(likes.includes(i)?likes.filter(n=>n!==i):[...likes,i])}><Heart aria-hidden size={15} fill={likes.includes(i)?'currentColor':'none'}/></button>
+   <span><b>{r.name}</b>{r.detail&&<small>{r.detail}</small>}</span></div>)}</div></div>
+}
+const smear='M52 174C60 122 118 82 190 66c52-12 100-18 116-4 14 13-14 27-42 40-60 28-104 42-138 80-22 24-78 30-74-8z'
+function Swatch({label,items,part,session}:Props){
+ const rows=read(items),[at,pick]=useShared(session,'row'),i=at<rows.length?at:0,row=rows[i]
+ const tone=(k:number)=>part.tones?.[(k+(part.tones.length||1))%part.tones.length]||'#B93A50',lips=/립|틴트/.test(label+rows.map(r=>r.name))
+ const go=(n:number)=>pick((n+rows.length)%rows.length)
+ return <div className="pt-swatch"><Title small side={rows.length>1&&<span className="pt-arrows"><button type="button" aria-label="이전 색" onClick={()=>go(i-1)}><ChevronLeft size={17}/></button><button type="button" aria-label="다음 색" onClick={()=>go(i+1)}><ChevronRight size={17}/></button></span>}>{label}</Title>
+  <div className="pt-smear"><svg viewBox="6 0 390 236" aria-hidden>{[2,1].map(k=><path key={k} transform={`rotate(${-k*11} 70 190)`} d={smear} fill={tone(i+k)} opacity=".85"/>)}<path d={smear} transform="translate(4 18)" fill={tone(i)}/><path d="M82 178c30-42 90-66 150-88M100 188c30-34 72-52 122-74" stroke="#fff" strokeOpacity=".28" strokeWidth="4" fill="none" strokeLinecap="round"/></svg>{lips&&<span><PartArt name="lipstick" tone={tone(i)}/></span>}</div>
+  <b className="pt-name">{row?.name}</b><p>{row&&line(row)}</p>
+  <div className="pt-cols">{rows.map((r,k)=><button type="button" key={k} aria-label={r.name} aria-pressed={k===i} onClick={()=>pick(k)}><i style={{background:tone(k)}}/></button>)}</div></div>
+}
+function Choices({label,items,part,session}:Props){
+ const rows=read(items),art=pictures(rows.map(r=>r.name),label),sign=marks(rows.map(r=>r.name)),[at,pick]=useShared(session,'row')
+ return <div><Title>{label}</Title><div className="pt-choice" data-tight={part.tight||undefined}>{rows.map((r,i)=><button type="button" key={i} aria-pressed={at===i} onClick={()=>pick(i)}>{art?<i aria-hidden data-photo={art[i].photo}>{art[i].view}</i>:sign[i]}
+  <span><b>{r.name}</b>{r.detail&&<small>{part.tight?r.detail.split(' · ')[0]:r.detail}</small>}{r.state&&!part.tight&&<small>{r.state}</small>}</span>{at===i?<Check aria-hidden size={16}/>:<Plus aria-hidden size={16}/>}</button>)}</div></div>
+}
+function Ticket({label,items,part}:Props){
+ const rows=read(items),[at,go]=useState(0),i=at<rows.length?at:0,row=rows[i],when=day(2+i*5),[from,to]=part.tones||[]
+ // A visit time written into the row wins over the sample one.
+ const own=row?.detail.split(' · ').find(d=>/\d\s*시(?!간)|\d{1,2}:\d\d|\d\s*월/.test(d))
+ return <div><Title side={rows.length>1&&(i+1)+' / '+rows.length}>{label}</Title>
+  <div className="pt-ticket" style={from?{background:`linear-gradient(130deg,${from},${to||from})`,color:contrast(from),'--pt-cut':contrast(from)} as CSSProperties:undefined}>
+   <span className="pt-pill">{row?.state||(i?'예약 대기':'예약 확정')}</span><b className="pt-name">{row?.name}</b><strong>{own||`${when.month}월 ${when.n}일 (${when.name}) ${['14:00','11:30','16:00'][i%3]}`}</strong>
+   <p>{row?.detail.split(' · ').filter(d=>d!==own).join(' · ')}</p><svg viewBox="0 0 150 150" aria-hidden>{Array.from({length:18},(_,k)=><path key={k} d={`M${28+k*4.4} 4C${2+k*6} 48 ${74+k*3.2} 82 ${22+k*5.6} 146`} fill="none" stroke="currentColor" strokeWidth="1.5"/>)}</svg>
+   <div className="pt-cut"/><div className="pt-foot"><i aria-hidden/>{rows.length>1&&<button type="button" onClick={()=>go((i+1)%rows.length)}>다음 예약<ChevronRight aria-hidden size={16}/></button>}</div></div></div>
+}
+function Rows({label,items,view}:Props&{view:PartView}){
+ const rows=read(items),sign=marks(rows.map(r=>r.name)),art=view==='list'?pictures(rows.map(r=>r.name),label):undefined
+ return <div><Title small>{label}</Title><div className="pt-rows">{rows.map((r,i)=>{const [first,...more]=r.detail.split(' · '),sub=[...more,r.state].filter(Boolean).join(' · ')
+  return <div key={i}>{art?<i className="pt-thumb" data-tint={i%3} data-photo={art[i].photo} aria-hidden>{art[i].view}</i>:sign[i]}<span><b>{r.name}</b>{sub&&<small>{sub}</small>}</span><strong>{first}</strong></div>})}</div></div>
+}
+function Bars({label,items}:Props){
+ const rows=read(items),first=rows.map(r=>r.detail.split(' · ')[0]),size=measure(first),sign=marks(rows.map(r=>r.name))
+ return <div><Title small>{label}</Title><div className="pt-rows pt-bars">{rows.map((r,i)=><div key={i}>{sign[i]}<span><b>{r.name}</b><strong>{first[i]}</strong>{size&&<i aria-hidden><i style={{width:size[i]+'%'}}/></i>}</span></div>)}</div></div>
+}
+function Days({label,items,part}:Props){
+ return <div><Title small>{label}</Title><div className="pt-rows pt-days">{read(items).map((r,i)=>{const d=day(part.past?-i*2:1+i*3);return <div key={i}><time><small>{d.name}</small><b>{d.n}</b></time><span><b>{r.name}</b>{(r.detail||r.state)&&<small>{line(r)}</small>}</span></div>})}</div></div>
+}
+function Cart({label,items,session}:Props){
+ const rows=read(items),[at]=useShared(session,'row'),[n,count]=useState(1),[added,add]=useState(0),row=rows[at]||rows[0]
+ const price=amount(row?.detail.split(' · ').find(d=>/\d원/.test(d))||'')
+ return <div className="pt-cart"><div><span><b>{price.n?show(price.n*n,price.unit):row?.name}</b>{!!price.n&&<small>{row?.name}</small>}</span><span className="pt-step"><button type="button" aria-label="하나 빼기" disabled={n<2} onClick={()=>count(n-1)}><Minus size={16}/></button><b aria-live="polite">{n}</b><button type="button" aria-label="하나 더" onClick={()=>count(n+1)}><Plus size={16}/></button></span></div>
+  <button type="button" className="pt-go" onClick={()=>add(added+n)}><ShoppingBag aria-hidden size={18}/><span data-edit-label="label">{label}</span>{added>0&&<em>{added}</em>}</button></div>
+}
+function Week({session,round}:{session:string;round?:boolean}){
+ const [at,pick]=useShared(session,'day',1)
+ return <div className="pt-week" data-round={round||undefined} role="group" aria-label="날짜">{[0,1,2,3,4,5,6].map(k=>{const d=day(k);return <button type="button" key={k} aria-pressed={at===k} aria-label={`${d.month}월 ${d.n}일`} onClick={()=>pick(k)}><small>{d.name}</small>{d.n}</button>})}</div>
+}
+const Dates=({label,part,session}:Props)=><div className="pt-dates"><Title>{label}</Title><div className="pt-scene" aria-hidden><PartArt name={part.scene||'desk'} tone="var(--co-accent)"/></div><Week session={session} round/></div>
+function Strip({label,session}:Props){
+ const [part,pick]=useState(1)
+ return <div><Title side={day(0).month+'월'}>{label}</Title><Week session={session}/><div className="pt-seg" role="group" aria-label="시간대">{['오전','오후','저녁'].map((t,i)=><button type="button" key={t} aria-pressed={part===i} onClick={()=>pick(i)}>{t}</button>)}</div></div>
+}
+function Times({label,session}:Props){
+ const [at]=useShared(session,'day',1),[time,pick]=useState(1),d=day(at),full=(at+2)%4
+ return <div><Title small side={`${d.month}월 ${d.n}일 (${d.name})`}>{label}</Title><div className="pt-times">{['11:30','14:00','15:30','18:00'].map((t,i)=><button type="button" key={t} disabled={i===full} aria-pressed={i===time&&i!==full} onClick={()=>pick(i)}><b>{t}</b><small>{i===full?'마감':'가능'}</small></button>)}</div></div>
+}
+function Total({label,items,part}:Props){
+ const rows=read(items),[from,to]=part.tones||[]
+ return <div className="pt-total" style={from?{background:`linear-gradient(132deg,${from},${to||from})`,color:contrast(from)}:undefined}><svg viewBox="0 0 360 244" preserveAspectRatio="none" aria-hidden>{Array.from({length:36},(_,j)=><path key={j} d={`M-5 ${184+j*3} C70 ${277+j*3} ${145+j*3} 21 ${200+j*3} ${114+j} S351 ${201-j*3} 423 30`} fill="none" stroke="currentColor" opacity={.1+j*.008}/>)}</svg>
+  <span data-edit-label="label">{label}</span><small>{rows[0]?.name}</small><strong>{rows[0]?.detail}</strong>{rows.length>1&&<div>{rows.slice(1,3).map((r,i)=><span key={i}><small>{r.name}</small><b>{r.detail}</b></span>)}</div>}</div>
+}
+function useSeries(items:string[]){
+ const rows=read(items).map(r=>({name:r.name,...amount(r.detail)})),[at,pick]=useState<number>()
+ const i=at!=null&&at<rows.length?at:rows.length-1,sum=rows.reduce((s,r)=>s+r.n,0),unit=rows[0]?.unit||''
+ return {rows,i,pick,unit,max:Math.max(1,...rows.map(r=>r.n)),low:Math.min(...rows.map(r=>r.n)),mean:sum/Math.max(1,rows.length),
+  // A weight or a temperature does not add up over a week.
+  head:/^(?:원|분|시간|건|개|회|잔|km|ml)$/.test(unit)?['모두',sum] as const:['최근',rows[rows.length-1]?.n||0] as const}
+}
+function Chart({label,items}:Props){
+ const {rows,i,pick,unit,max,low,mean,head}=useSeries(items),floor=low>max*.6?low-(max-low):0
+ const X=(k:number)=>14+k*(244/Math.max(1,rows.length-1)),Y=(v:number)=>92-(v-floor)/Math.max(1,max-floor)*80,d=rows.map((r,k)=>(k?'L':'M')+X(k)+' '+Y(r.n)).join('')
+ return <div className="pt-chart"><Title small side={'평균 '+show(unit==='원'?Math.round(mean/100)*100:mean,unit)}>{label}</Title><p>{head[0]} <strong>{show(head[1],unit)}</strong></p>
+  <svg viewBox="0 0 272 116" role="group" aria-label={label}>{[12,52,92].map(y=><path key={y} d={`M0 ${y}H272`} stroke="var(--co-line)" strokeDasharray="2 5"/>)}{rows.length>1&&<path d={d+`L${X(rows.length-1)} 92L14 92Z`} fill="var(--co-accent)" opacity=".16"/>}<path d={d} fill="none" stroke="var(--co-accent)" strokeWidth="2.4" strokeLinejoin="round"/>
+   {rows.map((r,k)=><g key={k} onClick={()=>pick(k)}><rect x={X(k)-20} width="40" height="116" fill="transparent"/><circle cx={X(k)} cy={Y(r.n)} r={k===i?6.5:3.5} fill={k===i?'var(--co-ink)':'var(--co-accent)'}/><text x={X(k)} y="111" textAnchor="middle" fontSize="12.5" fill={k===i?'var(--co-ink)':'var(--co-muted)'}>{r.name}</text></g>)}</svg>
+  {rows[i]&&<div className="pt-note"><b>{rows[i].name}</b><b>{show(rows[i].n,unit)}</b></div>}</div>
+}
+function Bar({label,items}:Props){
+ const {rows,i,pick,unit,max,mean}=useSeries(items)
+ return <div><Title side={'평균 '+show(unit==='원'?Math.round(mean/100)*100:mean,unit)}>{label}</Title><div className="pt-day"><small>{rows[i]?.name}</small><strong>{rows[i]&&show(rows[i].n,unit)}</strong>
+  <div role="group" aria-label={label}>{rows.map((r,k)=><button type="button" key={k} aria-label={r.name+' '+show(r.n,unit)} aria-pressed={k===i} onClick={()=>pick(k)}><i style={{height:12+r.n/max*62}}/><small>{r.name}</small></button>)}</div></div></div>
+}
+function Find({label,items,part}:Props){
+ const rows=read(items),[value,type]=useState(''),q=value.trim(),hits=q?rows.filter(r=>[r.name,r.detail,r.state].join(' ').includes(q)):[],tags=[...new Set(rows.map(r=>r.state||r.name))].slice(0,3)
+ return <div><label className="pt-find"><Search aria-hidden size={17}/><input type="search" aria-label={label} placeholder={label} value={value} onChange={e=>type(e.target.value)}/></label>
+  {q&&(hits.length||!tags.includes(q))?<div className="pt-hits" role="status">{hits.length?hits.map((r,i)=><span key={i}><b>{r.name}</b><small>{r.detail}</small></span>):'검색 결과가 없어요.'}</div>:null}
+  {!part.tight&&<div className="pt-chips">{tags.map(t=><button type="button" key={t} aria-pressed={q===t} onClick={()=>type(q===t?'':t)}>{t}</button>)}</div>}</div>
+}
+export function PartBlock(props:Props){
+ const view=props.part.view
+ const body={hero:Hero,grid:Grid,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,total:Total,chart:Chart,week:Bar,find:Find,list:undefined,ledger:undefined}[view]
+ const Body=body
+ return <div className="pt" data-view={view}>{Body?<Body {...props}/>:<Rows {...props} view={view}/>}</div>
+}

@@ -1,3 +1,4 @@
+// Goods without pictures keep these layouts; the others open on blended homes.
 // node build.mjs && node tests/shop-home.mjs
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
@@ -43,4 +44,4 @@ async function run(width,height,idea,first,second){
  }
  assert.deepEqual(errors,[]);await p.close();console.log('PASS',width,idea)
 }
-try{await Promise.all([run(1440,1000,'옷 쇼핑몰 앱을 만들고 싶어','리브 가디건','포플린 셔츠'),run(1440,1000,'화장품 쇼핑몰','수분 진정 크림','산뜻한 선크림'),run(390,844,'중고 자전거 거래 앱을 만들고 싶어','7단 시티 자전거','클래식 로드 자전거')])}finally{await b.close()}
+try{await Promise.all([run(1440,1000,'중고 키링 거래 앱을 만들고 싶어','키링 기본형','키링 소형'),run(1440,1000,'중고 피규어 거래','피규어 기본형','피규어 소형'),run(390,844,'중고 낚싯대 거래','낚싯대 기본형','낚싯대 소형')])}finally{await b.close()}

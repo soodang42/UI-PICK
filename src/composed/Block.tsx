@@ -23,6 +23,7 @@ import {photoExample} from './photoExamples'
 import {CraftGlyph,semanticIcon} from './CraftGlyph'
 import {Seats} from './Seats'
 import {Goods} from './ShopView'
+import {PartBlock} from './PartView'
 import './block-craft.css'
 import './block-details.css'
 import './collection.css'
@@ -46,10 +47,10 @@ function columns(items:string[],trend=false){
  if(items.length<3||items.length>7)return
  const rows:{name:string;value:number;caption:string;unit:string}[]=[]
  for(const item of items){
-  const match=/^([^|]{1,3})\|(\d+(?:\.\d+)?)(%|°C|dB|분|시간|건|개|일|회|장|점|명|km|cm|m|kg|g|ml)?$/i.exec(item)
-  if(!match||match[2].length+(match[3]?.length??0)>6)return
+  const match=/^([^|]{1,3})\|([\d,]+(?:\.\d+)?)(%|°C|dB|분|시간|건|개|일|회|장|점|명|km|cm|m|kg|g|ml|원)?$/i.exec(item)
+  if(!match||match[2].length+(match[3]?.length??0)>(match[3]==='원'?8:6))return
   const [,name,value,unit='']=match
-  rows.push({name,value:Number(value),caption:value+unit,unit})
+  rows.push({name,value:Number(value.replaceAll(',','')),caption:value+unit,unit})
  }
  if(rows.some(row=>row.unit!==rows[0].unit))return
  const max=Math.max(...rows.map(row=>row.value))
@@ -66,7 +67,7 @@ function columns(items:string[],trend=false){
 const quietState=/^(?:사용 중|납부|출석|영업 종료|복용함|반납 완료|충분|보통|낮음|대기|.*완료)$/
 type Props={p:Project;el:El;live:boolean;mark?:ReactNode;move?:()=>void;navigate?:(name:string)=>void;accent?:string}
 export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}:Props){
- const {kind,items,look,frame,panel,span,plane,month,shop}=generated(el)!
+ const {kind,items,look,frame,panel,span,plane,month,shop,part}=generated(el)!
  const {label,style={}}=el
  const variant=selectedVariant(p)
  const layout=variant?.nav||'tabs'
@@ -138,6 +139,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
   pick(picked.includes(i)?[]:[i])
  }
  function body(){
+  if(part)return <PartBlock label={label} items={items} part={part} session={p.id+'-'+(p.composed?.index??0)}/>
   if(shop)return <Goods label={label} items={items} shop={shop}/>
   if(kind==='seats')return <Seats label={label} look={look} mode={items[0]}/>
   if(panel)return <HomePanel compositionId={variant?.compositionId} artEdition={variant?.artEdition} request={p.composed?.prompt||p.idea} label={label} panel={panel} half={span==='half'} frame={frame}
@@ -228,7 +230,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
  const content=kind==='photo'||kind==='layout'
   ?<PhotoBrief.Provider value={{idea:p.composed?.prompt||p.idea,index:p.composed?.index??0}}>{body()}</PhotoBrief.Provider>
   :body()
- return <div className="co-block" data-kind={kind} data-shop={shop?.form} data-standard={standard&&!shop||undefined} data-custom={overrides||undefined}
+ return <div className="co-block" data-kind={kind} data-shop={shop?.form} data-part={part?.view} data-standard={standard&&!shop&&!part||undefined} data-custom={overrides||undefined}
    data-no-shadow={style.shadow===false||undefined} inert={!live} style={css} onClick={e=>{if(live)e.stopPropagation()}}>{content}</div>
 }
 

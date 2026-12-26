@@ -10,6 +10,7 @@ import {Columns2,Plus,RectangleHorizontal,X} from 'lucide-react'
 import type {El} from '../types'
 import {generated,looks,buttons,buttonLooks,type Look,type Block,type Kind} from './schema'
 import {shopForms,type ShopForm} from './goods'
+import {partViews,viewsFor,type PartView} from './blend'
 import './BlockControls.css'
 
 const itemNames:Partial<Record<Kind,string>>={
@@ -160,7 +161,10 @@ export function BlockControls({el,change,web}:Props){
    {block.shop&&<label>상품 배치<select value={block.shop.form} onChange={e=>set({shop:{...block.shop!,form:e.target.value as ShopForm}},'상품 배치 변경')}>
     {Object.entries(shopForms).map(([key,name])=><option key={key} value={key}>{name}</option>)}
    </select></label>}
-   {!block.shop&&['timer','hero','cards'].includes(kind)&&<label>그래픽 스타일<select value={block.look||''} onChange={e=>set({look:e.target.value as Look||undefined},'그래픽 변경')}>
+   {block.part&&viewsFor(kind).length>1&&<label>보여 주는 방식<select value={block.part.view} onChange={e=>set({part:{...block.part!,view:e.target.value as PartView}},'보여 주는 방식 변경')}>
+    {viewsFor(kind).map(key=><option key={key} value={key}>{partViews[key]}</option>)}
+   </select></label>}
+   {!block.shop&&!block.part&&['timer','hero','cards'].includes(kind)&&<label>그래픽 스타일<select value={block.look||''} onChange={e=>set({look:e.target.value as Look||undefined},'그래픽 변경')}>
     <option value="">자동</option>{Object.entries(looks).map(([key,name])=><option key={key} value={key}>{name}</option>)}
    </select></label>}
    {kind==='illustration'&&<details open><summary>일러스트 색상</summary>

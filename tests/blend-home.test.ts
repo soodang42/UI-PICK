@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {localComposition} from '../src/composed/local'
+import {devicePlan,finish,matches,type StudioPlan} from '../src/composed/guide'
+import {validBlock,validDesign,type Design} from '../src/composed/schema'
+import {pairs,typesOf} from '../src/composed/blend'
+
+const parts=(d:Design)=>d.variants.map(v=>v.pages[0].blocks.flatMap(b=>b.part?[b.part.view]:[]))
+const make=(text:string)=>{const plan=devicePlan(text);return {plan,design:finish(text,plan,localComposition(text,'app',9,plan)).design}}
+
+test('booking and money requests open on three different blends',()=>{
+ for(const text of ['미용실 예약','병원 예약','식당 예약','테니스장 예약','숙소 예약','영화 예매','도자기 공방 수업 예약','가계부','용돈 관리']){
+  const {plan,design}=make(text),first=parts(design).slice(0,3)
+  assert.ok(first.every(p=>p.length===2),text+JSON.stringify(first))
+  assert.equal(new Set(first.map(p=>p[0])).size,3,text)
+  assert.ok(first.every(p=>p[0]!==p[1]),text)
+  assert.ok(parts(design).slice(3).every(p=>!p.length))
+  assert.ok(validDesign(design,undefined,9)&&design.variants.every(v=>matches(v,plan)))
+  for(const v of design.variants.slice(0,3)){
+   const names=v.pages.map(p=>p.name),button=v.pages[0].blocks.find(b=>b.kind==='button')
+   assert.equal(new Set(names).size,names.length)
+   assert.ok(button&&names.includes(button.items[0]),text)
+  }
+ }
+})
+test('a home follows the colours of its lead, but not over a colour asked for',()=>{
+ const plain=make('병원 예약').design.variants.slice(0,3)
+ assert.equal(new Set(plain.map(v=>v.bg)).size,3)
+ const asked=make('병원 예약 앱. 보라색으로').design.variants.slice(0,3)
+ assert.ok(asked.every(v=>v.pages[0].blocks.some(b=>b.part)))
+ assert.ok(asked.every(v=>!plain.some(p=>p.accent===v.accent)))
+})
+test('requests the liked homes do not suit keep their own layouts',()=>{
+ for(const text of ['스터디 카페 빈자리를 보여줘','공부 타이머','세탁기가 비었는지 확인','바다 유리 채집 기록','키링 쇼핑몰','예약 손님 명단 관리'])
+  assert.ok(parts(localComposition(text)).every(p=>!p.length),text)
+})
+test('exclusions and requested details hold inside a blend',()=>{
+ const none=make('달력 빼고 미용실 예약').design
+ assert.ok(!none.variants.some(v=>v.pages.some(p=>p.blocks.some(b=>b.kind==='calendar'))))
+ const noCart=make('립스틱 쇼핑몰. 장바구니 없이').design
+ assert.ok(!parts(noCart).flat().includes('cart'))
+ const {plan,design}=make('미용실 예약. 별점도 보고 싶어')
+ assert.ok(plan.details.some(d=>d.name==='별점'))
+ assert.ok(design.variants.slice(0,3).every(v=>v.pages[0].blocks.some(b=>b.items[0]?.includes(plan.details.find(d=>d.name==='별점')!.values[0]))))
+})
+test('an AI plan fills the same parts with its own words',()=>{
+ const plan:StudioPlan={purpose:'반려견 유치원을 예약한다',audience:'직장인',subject:'유치원',style:'',required:['calendar','list','chat'],excluded:[],examples:['하루 돌봄','반나절 돌봄','산책 추가'],unsupported:[],
+  details:[{name:'가격',values:['45,000원','28,000원','12,000원'],badge:false}]}
+ const {design}=finish('강아지 유치원 예약',plan,localComposition('강아지 유치원 예약','app',9,plan))
+ assert.ok(parts(design).slice(0,3).every(p=>p.length===2))
+ for(const v of design.variants.slice(0,3)){
+  assert.ok(matches(v,plan))
+  assert.ok(v.pages.some(p=>p.blocks.some(b=>b.kind==='chat')))
+  assert.ok(v.pages.flatMap(p=>p.blocks).some(b=>b.items[0]==='하루 돌봄|45,000원'))
+ }
+})
+test('pairs are chosen per request and saved parts are checked',()=>{
+ assert.deepEqual(typesOf('미용실 예약'),[8]);assert.deepEqual(typesOf('심심할 때 쓰는 앱'),[])
+ assert.equal(pairs({text:'심심할 때 쓰는 앱',name:'앱',subject:'오늘',kinds:['list'],painted:false,block:kind=>({kind,label:'목록',items:['가','나'],span:'full'}),step:()=>''}).length,0)
+ const block={kind:'list',label:'시술',span:'full',items:['커트|35,000원'],part:{view:'choices'}}
+ assert.ok(validBlock(block))
+ assert.ok(!validBlock({...block,part:{view:'wheel'}}))
+ assert.ok(!validBlock({...block,part:{view:'dates'}}))
+ assert.ok(!validBlock({...block,part:{view:'swatch',tones:['red']}}))
+ assert.ok(!validBlock({...block,shop:{form:'shelf',columns:[]}}))
+})

@@ -1,4 +1,4 @@
-import {lookFor} from './looks'
+import {colorWord,lookFor} from './looks'
 import type {StudioPlan,Tool} from './guide'
 import {readings} from './reading'
 import {harmonize,type Palette,type Style} from '../../training/mobile_palette'
@@ -17,6 +17,8 @@ import {readRows,detailRows,type Rows} from './records'
 import {prioritize,tool,collections,headline} from './priority'
 import {neutral,neutralPlaces,sampleFor} from './samples'
 import {goodsFor,sells,shopHome,usedGoods} from './goods'
+import {blendHome} from './blend'
+import {serviceFor} from './services'
 import type {Block,Design,Kind,Page,Variant,Look,Dock} from './schema'
 
 // Offline composition uses the brief, explicit exclusions and the on-device
@@ -104,7 +106,7 @@ const learned:Record<string,Kind>={
 
 // Descriptive nouns, examples and relevant affordances, not stored screens.
 // A request can combine any of these actions across topics.
-type Topic={name:string;subject:string;examples:string[];support:Kind[];accent:string;open?:boolean;places?:string[];plain?:boolean;rows?:Rows;tasks?:string[];shop?:{used:boolean}}
+type Topic={name:string;subject:string;examples:string[];support:Kind[];accent:string;open?:boolean;places?:string[];plain?:boolean;rows?:Rows;tasks?:string[];shop?:{used:boolean};noun?:string}
 const recruitment=/(?:스터디|공부\s*모임)\s*(?:원|멤버|참여자|팀원)?\s*(?:을|를)?\s*(?:모집|구하|구해|찾아|찾는)/
 function vocabulary(text:string,focus:boolean,video:boolean,shared:boolean,reference?:string):Topic{
  if(!focus&&recruitment.test(text))return {name:'모여스터디',subject:'스터디 모집',examples:['아침 영어 스터디','주말 코딩 모임','평일 한국사 스터디'],support:['list','people','calendar'],accent:'#285cd6'}
@@ -214,12 +216,14 @@ function parse(input:string){
  // Study cafes sell time. Its price sits beside the seat map.
  const tickets=seating&&/스터디\s*카페|독서실|(?:피시|PC)\s*방/i.test(text)&&/요금|가격|이용료|얼마(?!나)|이용권/.test(text)
  const goods=seating||focus||video?undefined:goodsFor(wanted(text),readRows(wanted(text),'상품'))
- const topic:Topic=goods?{name:goods.name,subject:goods.subject,examples:goods.examples,support:[],accent:'#4262ae',rows:goods.rows,shop:{used:goods.used}}:
+ let topic:Topic=goods?{name:goods.name,subject:goods.subject,examples:goods.examples,support:[],accent:'#4262ae',rows:goods.rows,shop:{used:goods.used}}:
   tickets?{name:'자리봄',subject:'좌석',examples:['1시간권','3시간권','종일권'],support:[],accent:'#28746a',
    rows:{subject:'이용권 요금',details:['2,000원','5,000원','12,000원'],states:[],columns:[{name:'가격',values:['2,000원','5,000원','12,000원'],badge:false}]}}:
   seating?{name:'자리봄',subject:'좌석',examples:['02 · 창가','13 · 일반석','25 · 집중석'],support:[],accent:'#28746a'}:
   focus?vocabulary(wanted(text),focus,video,shared,known?.name):
   withRows(vocabulary(wanted(text),focus,video,shared,known?.name),wanted(text))
+ const service=goods||seating||focus||video?undefined:serviceFor(wanted(text),topic.rows)
+ if(service)topic={...topic,examples:service.examples,rows:service.rows,noun:service.noun,open:topic.open,plain:false,tasks:undefined}
  const hits=(Object.keys(cues) as Kind[]).map(kind=>({kind,...mention(text,cues[kind]!)}))
  const blocked=new Set(hits.filter(hit=>hit.blocked).map(hit=>hit.kind))
  if(!seating)blocked.add('seats')
@@ -265,6 +269,10 @@ function parse(input:string){
  // A shop also keeps what was picked; second-hand deals start with a message.
  if(topic.shop&&!onlyDirect)for(const kind of ['list',...(topic.shop.used?['chat']:[])] as Kind[])
   if(!blocked.has(kind)&&!kinds.includes(kind))kinds.push(kind)
+ // Written amounts add up; a ledger shows the sum and the week as well.
+ if(topic.subject==='가계부'&&!onlyDirect)for(const kind of ['stats','chart'] as Kind[])if(!blocked.has(kind)&&!kinds.includes(kind)&&kinds.length<5)kinds.push(kind)
+ // Booking always needs a day, also when the brief only says "예매".
+ if(service&&!onlyDirect&&!blocked.has('calendar')&&!kinds.includes('calendar'))kinds.push('calendar')
  const relevant=kinds.slice()
  const rank=prioritize({text:wanted(text),rows:topic.rows,direct:direct.filter(k=>!blocked.has(k)),essentials,primary,
   inferred:inferred.filter(k=>kinds.includes(k)),support:topic.support,kinds:pick?kinds.filter(k=>k!=='choice'):kinds,rich})
@@ -279,7 +287,7 @@ function parse(input:string){
  const headcount=text.match(/([2-6])\s*(?:명|인용)/)?.[1]
  const guests=shared?['다은','우진','지윤','려원','승재'].slice(0,headcount?+headcount-1:/둘이|단둘|1\s*[:대]\s*1/.test(text)?1:3):['나']
  const name=(briefName(text)||topic.name).slice(0,24).trim()
- return {strict:onlyDirect,name,text,appearance:text,video,focus,shared,topic,kinds,minutes,guests,direct:unique([...holder,...direct]),relevant,rank,rich,blocked,named:hits.filter(h=>h.yes).map(h=>h.kind)}
+ return {strict:onlyDirect,painted:undefined as boolean|undefined,name,text,appearance:text,video,focus,shared,topic,kinds,minutes,guests,direct:unique([...holder,...direct]),relevant,rank,rich,blocked,named:hits.filter(h=>h.yes).map(h=>h.kind)}
 }
 type Intent=ReturnType<typeof parse>
 
@@ -300,7 +308,8 @@ function content({kinds,topic,focus,shared,guests,text,minutes,video}:Intent){
  const quest=s==='미션',delivery=s==='배달',shop=topic.shop
  const meeting=focus?'집중':/^(운동|요가|면접|필라테스)$/.test(s)?s:s==='회의'?'회의':'세션'
  const option=s==='바다 유리'?['비취','코발트','호박색']:s==='공방'?['도예','유리','목공']:delivery?['배달','포장']:focus?['국어','영어','수학']:quest?['매일','평일','주말']:['오늘','이번 주','한 달']
- const measured=!focus&&!quest?readings(s,text):undefined
+ const measured=focus||quest?undefined:/가계부|용돈|지출|생활비/.test(s)?{label:'이번 주 지출',items:['월|12,000원','화|31,000원','수|8,500원','목|24,800원','금|9,000원','토|38,000원'],
+  summary:['이번 달|684,500원','하루 평균|26,300원','남은 예산|115,500원']}:readings(s,text)
  const log=topic.name==='여린 문장'
  const places=/실내|전시실|전시장|전시관|미술관|학교|박물관|강의실|도서관|공연장|매장|건물|회의실/.test(text)
  const locations=topic.places||(s==='서점'?examples:delivery?['가게 · 연남동','도착지 · 연희동']:s==='바다 유리'?['협재 해변','금능 해변','곽지 해변']:
@@ -585,8 +594,14 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
  return {title:title.slice(0,28),reason,nav,pages:all,...style(intent.appearance,topic,slot,ref),...details}
 }
 // The first three drafts of a shop differ in how goods are looked at.
+// Before that, two homes the team liked are blended when they suit the brief.
+const tinted=/다크|어두|검은|블랙|따뜻|차가운|감성|빈티지|귀여|파스텔|고급|미래|네온|미니멀|심플|깔끔|밝|cute|dark|warm|minimal|simple/i
 function arrange(view:Variant,slot:number,intent:Intent):Variant{
  const {topic,name,kinds,rank}=intent
+ if(slot>2)return view
+ const painted=intent.painted??(intent.appearance.search(colorWord)>=0||tinted.test(intent.appearance))
+ const blended=blendHome(view,slot,{text:intent.text,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,shop:topic.shop,painted,block:content(intent),step:(page,kind)=>nextStep(page,intent,kind)})
+ if(blended)return blended
  if(!topic.shop||slot>2||!collections.includes(kinds[0]))return view
  return shopHome(view,slot,{name,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)})
 }
@@ -612,7 +627,9 @@ function approved(plan:StudioPlan,input:string):Intent{
  const main:Kind[]=plan.details.length&&collections.includes(kinds[0])?kinds.filter(k=>collections.includes(k)):kinds.slice(0,3)
  // Nothing outside the approved list may be added, not even as a filler.
  const blocked=new Set(([...Object.keys(cues),'camera','list','cards','search','stats','hero'] as Kind[]).filter(k=>!kinds.includes(k as Tool)))
- return {strict:true,text,appearance:plan.style,topic,name,kinds,direct:kinds,relevant:kinds,minutes,blocked,named:kinds,rich:false,
+ const service=serviceFor([input,plan.purpose].join(' '))
+ if(service&&plan.examples.length)topic.noun=service.noun
+ return {strict:true,painted:!!plan.style.trim(),text,appearance:plan.style,topic,name,kinds,direct:kinds,relevant:kinds,minutes,blocked,named:kinds,rich:false,
   rank:{main,asked:kinds,few:main.length<4},
   shared,guests:shared?['다은','우진','지윤']:['나'],focus:study.test(text)&&kinds.includes('timer')&&!kinds.includes('seats'),video:kinds.includes('camera')}
 }
@@ -622,7 +639,8 @@ export function repairDirection(input:string,plan:StudioPlan,draft:Design,slot:n
  const buttons=prior.map(v=>v.pages[0].blocks.find(b=>b.kind==='button')?.look??'plain')
  const docks=prior.map(v=>v.suggestedDock??'classic')
  const next=variant(intent,'app',slot,directions(intent.text)[slot],[],buttons,docks,prior,0,lead)
- if(lead===intent.kinds.find(k=>k==='cards'||k==='list'))return arrange(next,slot,intent)
+ const arranged=arrange(next,slot,intent)
+ if(arranged!==next&&(lead===intent.kinds.find(k=>k==='cards'||k==='list')||arranged.pages[0].blocks.find(b=>b.part)?.kind===lead))return arranged
  if(draft.variants.some((v,i)=>i!==slot&&v.title===next.title))next.title=next.title.slice(0,21)+' · '+(slot+1)
  return next
 }
@@ -661,9 +679,12 @@ export function localComposition(input:string,surface:Surface='app',count:3|6|9=
     if(next<score){chosen=other;score=next}
    }
   }
-  variants.push(surface==='app'?arrange(chosen.view,i,intent):chosen.view)
+  let view=surface==='app'?arrange(chosen.view,i,intent):chosen.view
+  // A blended home brings its own menu bar unless an earlier draft has it.
+  if(view.suggestedDock&&usedDocks.includes(view.suggestedDock))view={...view,suggestedDock:chosen.dock}
+  variants.push(view)
   usedButtons.push(chosen.button)
-  usedDocks.push(chosen.dock)
+  usedDocks.push(view.suggestedDock||chosen.dock)
   previous.push(chosen.lead)
  }
  const seen=new Set<string>()

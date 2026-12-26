@@ -1,5 +1,5 @@
 // Chooses which rated homes to combine, from their app types and features only. No pair is written down here.
-import homes from './homes.json'
+import homes from '../../src/composed/blend-homes.json'
 export type Home=typeof homes[number]
 export type Ask={types:number[],feats:string[]}
 /* What each converted home can lend: a main area (top of the screen), a companion (below another main area), or both.

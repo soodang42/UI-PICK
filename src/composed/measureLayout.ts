@@ -9,7 +9,7 @@ type Tree=number|[number,number,Tree,Tree]
 const trees:Partial<Record<Kind,Tree>>=model.trees as Partial<Record<Kind,Tree>>
 export type Context={form:Proportions;nav:Variant['nav'];brief:string}
 function hasImage(b:Block,brief:string){
- if(b.shop)return true
+ if(b.shop||b.part)return true
  if(b.kind==='photo')return !!pictureFor(b.label,brief,0)
  if(b.kind==='list'||b.kind==='search'||b.kind==='cards'){
   const matches=b.items.map(s=>!!pictureFor(s.split('|')[0],b.label,0))
@@ -21,7 +21,14 @@ function hasImage(b:Block,brief:string){
 // The height model was fitted on rows with a name only. Estimate the names,
 // then add the measured height of the detail line under each one.
 const detailLine:Partial<Record<Kind,[lead:number,support:number]>>={list:[15,18],search:[22,20],cards:[15,38],vote:[15,18],checklist:[18,18]}
+// Measured in the gallery phone.
+function partHeight({part,items}:Block){
+ const rows=items.length
+ return {hero:267,grid:42+115*Math.ceil(rows/2),swatch:273,choices:part!.tight?134:34+95*Math.ceil(rows/2),ticket:210,list:28+47*rows,cart:97,ledger:28+47*rows,bars:30+44*rows,days:28+47*rows,
+  dates:174,strip:136,times:76,total:180,chart:234,week:212,find:part!.tight?44:87}[part!.view]
+}
 export function estimateBlock(b:Block,ctx:Context,first=false,width=306):number{
+ if(b.part)return partHeight(b)
  if(b.shop)return {feature:344+82*(b.items.length-1),shelf:86+226*Math.ceil(b.items.length/2),versus:316+52*b.shop.columns.length}[b.shop.form]
  const line=detailLine[b.kind]
  const detailed=line?b.items.filter(item=>item.split('|')[1]).length:0
@@ -75,7 +82,7 @@ export function fold(blocks:Block[],ctx:Context):Fold{
  for(const [i,b] of blocks.entries()){
   const h=estimateBlock(b,ctx,lead===i)
   bands.push({kind:b.kind,top:bottom,height:h,image:hasImage(b,ctx.brief),items:b.items.length,
-   style:b.month?'month':b.shop?.form??b.look})
+   style:b.month?'month':b.part?.view??b.shop?.form??b.look})
   if(b.kind==='button')action=bottom
   if(i===lead)dominant=h
   bottom+=h

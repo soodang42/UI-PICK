@@ -1,6 +1,7 @@
 import {validPlane,type Plane} from './CanvasModel'
 import {validRibbon,type Ribbon} from './RibbonModel'
 import {validShop,type Shop} from './goods'
+import {validPart,type Part} from './blend'
 export {validPlane,type Plane}
 export const pattern={
  seats:'pro-chips',
@@ -23,7 +24,7 @@ function validFrame(f:any):f is Frame{
 }
 export type MenuTab={label:string;target:string;icon:string}
 export type HomePanel={ordinal?:number;zone?:'lead'|'title'|'control'|'item'|'secondary';customIcon?:string;role:string;eyebrow:string;detail:string;icon:string;action:string;tone:string;art:string[]}
-export type Block={shop?:Shop;month?:boolean;plane?:Plane;panel?:HomePanel;frame?:Frame;look?:Look;kind:Kind;label:string;items:string[];span:'full'|'half'}
+export type Block={part?:Part;shop?:Shop;month?:boolean;plane?:Plane;panel?:HomePanel;frame?:Frame;look?:Look;kind:Kind;label:string;items:string[];span:'full'|'half'}
 export type Journey={action:string;why:string;recovery:string;external:string}
 export type Page={name:string;blocks:Block[];journey?:Journey}
 function validJourney(j:Journey){
@@ -50,7 +51,7 @@ export function validArt(items:string[]){
  return layers.length>0&&items.length<=44&&layers.every(s=>text(s,220)&&/^(?:(?:none|#[0-9a-fA-F]{6})\|){2}[0-8]\|M[0-9 .MLCQZ,-]+$/.test(s))
 }
 export function validBlock(b:any):b is Block{
- return !!b&&(b.plane===undefined||['button','text'].includes(b.kind)&&b.panel===undefined&&validPlane(b.plane))&&(b.panel===undefined||b.panel&&(b.panel.ordinal===undefined||Number.isInteger(b.panel.ordinal)&&b.panel.ordinal>=1&&b.panel.ordinal<=8)&&(b.panel.zone===undefined||['title','lead','control','item','secondary'].includes(b.panel.zone))&&(b.panel.customIcon===undefined||text(b.panel.customIcon,24))&&['role','eyebrow','detail','icon','action','tone'].every(k=>typeof b.panel[k]==='string'&&b.panel[k].length<=200)&&Array.isArray(b.panel.art)&&(!b.panel.art.length||validArt(b.panel.art)))&&(b.frame===undefined||validFrame(b.frame))&&(b.look===undefined||Object.hasOwn(looks,b.look))&&(b.shop===undefined||['cards','list'].includes(b.kind)&&validShop(b.shop))&&(b.month===undefined||b.kind==='calendar'&&typeof b.month==='boolean')&&typeof b.kind==='string'&&Object.hasOwn(pattern,b.kind)&&text(b.label,64)&&['full','half'].includes(b.span)
+ return !!b&&(b.part===undefined||b.shop===undefined&&b.panel===undefined&&validPart(b.part,b.kind))&&(b.plane===undefined||['button','text'].includes(b.kind)&&b.panel===undefined&&validPlane(b.plane))&&(b.panel===undefined||b.panel&&(b.panel.ordinal===undefined||Number.isInteger(b.panel.ordinal)&&b.panel.ordinal>=1&&b.panel.ordinal<=8)&&(b.panel.zone===undefined||['title','lead','control','item','secondary'].includes(b.panel.zone))&&(b.panel.customIcon===undefined||text(b.panel.customIcon,24))&&['role','eyebrow','detail','icon','action','tone'].every(k=>typeof b.panel[k]==='string'&&b.panel[k].length<=200)&&Array.isArray(b.panel.art)&&(!b.panel.art.length||validArt(b.panel.art)))&&(b.frame===undefined||validFrame(b.frame))&&(b.look===undefined||Object.hasOwn(looks,b.look))&&(b.shop===undefined||['cards','list'].includes(b.kind)&&validShop(b.shop))&&(b.month===undefined||b.kind==='calendar'&&typeof b.month==='boolean')&&typeof b.kind==='string'&&Object.hasOwn(pattern,b.kind)&&text(b.label,64)&&['full','half'].includes(b.span)
   &&Array.isArray(b.items)&&(b.kind==='illustration'?validArt(b.items):b.kind==='layout'?b.items.length>=2&&b.items.length<=44&&b.items.every((s:string)=>text(s,typeof s==='string'&&/^[0-6]\|(?:mark|save|log|derive)\|/.test(s)?600:220)&&/^[0-6]\|(col|row|grid|text|badge|swatch|bar|range|input|check|pick|step|save|log|read|sum|date|time|switch|set|reset|calc|meter|plot|icon|pad|stage|mark|derive|button|photo)\|[^|\n]*\|[^|\n]*$/.test(s)):b.items.length<=6&&b.items.every((s:unknown)=>text(s,90)))
   &&(b.kind!=='scene'||b.items.length>0&&b.items.every(validShape))
 }

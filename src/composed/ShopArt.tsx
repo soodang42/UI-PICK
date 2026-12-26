@@ -9,39 +9,62 @@ import slr from '../../experiments/ui-d/screens/assets/product0.webp'
 import compact from '../../experiments/ui-d/screens/assets/product1.webp'
 import twin from '../../experiments/ui-d/screens/assets/product2.webp'
 import {photoExample} from './photoExamples'
+import {artFor,pictured} from './artCues'
+import {PartArt} from './PartArt'
 
 // Pictures drawn for the team's own gallery, looked up by the name of an item.
 type Picture={key:string;view:ReactNode;photo?:'product'|'scene'}
 const grocery=(key:string)=>{const product=produce.find(p=>p.key===key)!;return <ProductArt product={product}/>}
 const photo=(src:string)=><img src={src} alt="" draggable={false}/>
 const frames=['#e8562f','#2f6fb5','#3c8f63','#c79a2b','#7a5bb0','#4a5560']
-type Rule=[cue:RegExp,key:string,view:(i:number)=>ReactNode,photo?:'product']
-const rules:Rule[]=[
- [/자전거|바이크/,'bike',i=><svg viewBox="0 20 320 210"><Bike color={frames[i%frames.length]}/></svg>],
- [/이안|중형.*카메라/,'camera2',()=>photo(twin),'product'],[/(?:소형|자동|콤팩트|컴팩트|미니).*카메라|카메라.*(?:소형|자동)/,'camera1',()=>photo(compact),'product'],[/카메라/,'camera0',()=>photo(slr),'product'],
- [/데이지|해바라기|프리지어|노란.*꽃/,'flower1',()=><Flower kind={1}/>],[/코스모스|라일락|라벤더\s*꽃|보라.*꽃/,'flower2',()=><Flower kind={2}/>],
- [/안개꽃|흰.*(?:꽃|튤립|장미)|하얀.*꽃/,'flower3',()=><Flower kind={3}/>],[/꽃다발|작약|장미|튤립|카네이션|부케/,'flower0',()=><Flower kind={0}/>],
- [/가디건|니트|스웨터/,'cloth2',()=><Cloth n={2}/>],[/원피스|코트|재킷|자켓|점퍼|패딩/,'',()=>null],[/셔츠(?!.*(?:티))|블라우스|남방/,'cloth0',()=><Cloth n={0}/>],[/저지|유니폼/,'cloth1',()=><Cloth n={1}/>],
- [/스커트|치마/,'cloth3',()=><Cloth n={3}/>],[/데님|청바지|진\s*팬츠/,'cloth4',()=><Cloth n={4}/>],[/슬랙스|바지|팬츠|트라우저/,'cloth5',()=><Cloth n={5}/>],
- [/의자|체어|소파/,'home0',()=><ObjectArt n={0}/>],[/조명|스탠드|램프/,'home1',()=><ObjectArt n={1}/>],[/수납장|책장|서랍|협탁|선반/,'home2',()=><ObjectArt n={2}/>],[/테이블|탁자|스툴/,'home3',()=><ObjectArt n={3}/>],
- [/헤드폰|헤드셋/,'thing0',()=><Item n={0}/>],[/지갑/,'thing1',()=><Item n={1}/>],[/우산/,'thing3',()=><Item n={3}/>],
- [/말차|녹차/,'cup4',()=><Cup i={4}/>],[/에이드|유자|자몽|레모네이드|아이스티/,'cup3',()=><Cup i={3}/>],[/바닐라|카라멜|모카|초코\s*라/,'cup2',()=><Cup i={2}/>],
- [/아메리카노|콜드\s*브루|드립\s*커피|에스프레소/,'cup1',()=><Cup i={1}/>],[/라[테떼]|카푸치노|크림\s*커피|플랫\s*화이트/,'cup0',()=><Cup i={0}/>],
- [/감귤|오렌지|귤/,'tangerine',()=>grocery('tangerine')],[/두유/,'soy',()=>grocery('soy')],[/우유/,'milk',()=>grocery('milk')],[/식빵/,'bread',()=>grocery('bread')],
- [/상추|양상추|버터헤드|샐러드\s*채소/,'lettuce',()=>grocery('lettuce')],[/달걀|계란/,'eggs',()=>grocery('eggs')],[/토마토(?!.*(?:모종|파스타))/,'tomato',()=>grocery('tomato')],
- [/바나나/,'banana',()=>grocery('banana')],[/당근/,'carrot',()=>grocery('carrot')],[/사과/,'apple',()=>grocery('apple')],[/휴지/,'paper',()=>grocery('paper')],[/세제/,'soap',()=>grocery('soap')]
-]
-function find(title:string,label:string,i:number):Picture|undefined{
- const rule=rules.find(([cue])=>cue.test(title))
- if(rule)return rule[1]?{key:rule[1]==='bike'?'bike'+i:rule[1],view:rule[2](i),photo:rule[3]}:undefined
- const example=photoExample(title,label,i)
- return example&&{key:example.src,view:photo(example.src),photo:'scene'}
+const views:Record<string,(i:number)=>ReactNode>={
+ bike:i=><svg viewBox="0 20 320 210"><Bike color={frames[i%frames.length]}/></svg>,
+ camera2:()=>photo(twin),
+ camera1:()=>photo(compact),
+ camera0:()=>photo(slr),
+ flower1:()=><Flower kind={1}/>,
+ flower2:()=><Flower kind={2}/>,
+ flower3:()=><Flower kind={3}/>,
+ flower0:()=><Flower kind={0}/>,
+ cloth2:()=><Cloth n={2}/>,
+ cloth0:()=><Cloth n={0}/>,
+ cloth1:()=><Cloth n={1}/>,
+ cloth3:()=><Cloth n={3}/>,
+ cloth4:()=><Cloth n={4}/>,
+ cloth5:()=><Cloth n={5}/>,
+ home0:()=><ObjectArt n={0}/>,
+ home1:()=><ObjectArt n={1}/>,
+ home2:()=><ObjectArt n={2}/>,
+ home3:()=><ObjectArt n={3}/>,
+ thing0:()=><Item n={0}/>,
+ thing1:()=><Item n={1}/>,
+ thing3:()=><Item n={3}/>,
+ cup4:()=><Cup i={4}/>,
+ cup3:()=><Cup i={3}/>,
+ cup2:()=><Cup i={2}/>,
+ cup1:()=><Cup i={1}/>,
+ cup0:()=><Cup i={0}/>,
+ tangerine:()=>grocery('tangerine'),
+ soy:()=>grocery('soy'),
+ milk:()=>grocery('milk'),
+ bread:()=>grocery('bread'),
+ lettuce:()=>grocery('lettuce'),
+ eggs:()=>grocery('eggs'),
+ tomato:()=>grocery('tomato'),
+ banana:()=>grocery('banana'),
+ carrot:()=>grocery('carrot'),
+ apple:()=>grocery('apple'),
+ paper:()=>grocery('paper'),
+ soap:()=>grocery('soap')
 }
-// All or none: one drawing beside two blanks, or the same drawing three times,
-// reads as a mistake. Without pictures the layout sets the names as covers.
+function find(title:string,label:string,i:number):Picture|undefined{
+ const found=artFor(title,label,i)
+ if(!found)return
+ if(found.art)return {key:found.key,photo:found.photo,view:views[found.art]?.(i)??<PartArt name={found.art} tone={found.tone}/>}
+ return {key:found.key,view:photo(photoExample(title,label,i)!.src),photo:'scene'}
+}
 export function pictures(titles:string[],label:string):Picture[]|undefined{
- const list=titles.map((t,i)=>find(t,label,i))
- return list.every(p=>!!p)&&new Set(list.map(p=>p!.key)).size>titles.length/2?list as Picture[]:undefined
+ return pictured(titles,label)?titles.map((t,i)=>find(t,label,i)!):undefined
 }
 
 // The drink from the team's cafe screens, which do not export it.
