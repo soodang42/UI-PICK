@@ -23,7 +23,7 @@ import {photoExample} from './photoExamples'
 import {CraftGlyph,semanticIcon} from './CraftGlyph'
 import {Seats} from './Seats'
 import {Goods} from './ShopView'
-import {PartBlock} from './PartView'
+import {PartBlock,confirmBooking} from './PartView'
 import './block-craft.css'
 import './block-details.css'
 import './collection.css'
@@ -139,6 +139,11 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
   pick(picked.includes(i)?[]:[i])
  }
  function body(){
+  // Booking pages always read the rows as they stand now, edits included.
+  if(part&&kind==='calendar'&&!items.length){
+   const rows=p.screens.flatMap(s=>s.elements).map(e=>generated(e)).find(b=>(b?.kind==='list'||b?.kind==='cards')&&b.items.length)
+   return <PartBlock label={label} items={rows?.items||[]} part={part} session={p.id+'-'+(p.composed?.index??0)}/>
+  }
   if(part)return <PartBlock label={label} items={items} part={part} session={p.id+'-'+(p.composed?.index??0)}/>
   if(shop)return <Goods label={label} items={items} shop={shop}/>
   if(kind==='seats')return <Seats label={label} look={look} mode={items[0]}/>
@@ -154,7 +159,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
   }
   if(kind==='button'){
    const treatment=look?buttonLooks[look]:!move?'fill':peers?.some(b=>b?.kind==='layout')?'link':peers?.some(b=>b?.kind==='hero')?'arrow':layout==='rail'?'split':layout==='bar'?'pill':'outline'
-   return <button type="button" data-edit-label="label" className="co-cta" style={{background:style.bg,color:style.color||(style.bg?contrast(style.bg):undefined),borderColor:style.bg,borderRadius:style.radius}} aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} onClick={()=>move?move():finish(!done)}>
+   return <button type="button" data-edit-label="label" className="co-cta" style={{background:style.bg,color:style.color||(style.bg?contrast(style.bg):undefined),borderColor:style.bg,borderRadius:style.radius}} aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} onClick={()=>{if(live&&move&&peers?.some(b=>b?.part?.view==='review'))confirmBooking(p.id+'-'+(p.composed?.index??0));move?move():finish(!done)}}>
    {done?<><Check aria-hidden size={17}/>완료 · {label}</>:<>{mark}{label}{!mark&&move&&(treatment==='arrow'?<ArrowUpRight aria-hidden size={17}/>:<ArrowRight aria-hidden size={17}/>)}</>}</button>
   }
   if(kind==='hero'||kind==='text')return <div className="co-story" data-cover={kind==='hero'?look||'plain':undefined}>

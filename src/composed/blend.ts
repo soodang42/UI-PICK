@@ -8,14 +8,14 @@ import type {Block,Dock,Kind,Page,Variant} from './schema'
 // other the area below it. No pair is written down; app type, the features a
 // request needs and what its content can fill decide which two meet.
 export const partViews={hero:'크게 하나',grid:'사진 두 줄',swatch:'색 견본',choices:'고르는 칸',ticket:'예약 티켓',list:'가로 목록',cart:'담은 상품',ledger:'내역',bars:'금액 막대',days:'날짜별 목록',notes:'엽서',today:'오늘 할 일과 응원',todo:'할 일 칸',pack:'그림과 챙길 것',next:'다음 일정',agenda:'요일과 일정',timeline:'시간 순서',dday:'남은 날',
- dates:'날짜와 그림',strip:'날짜 띠',times:'시간 고르기',total:'큰 합계',ring:'동그란 진행률',big:'큰 숫자와 그림',streak:'이어 온 날',trio:'숫자 나란히',chart:'꺾은선',week:'요일 막대',find:'검색칸'} as const
+ dates:'날짜와 그림',strip:'날짜 띠',times:'시간 고르기',slots:'한 주 날짜와 시간',month:'월간 달력과 시간',review:'예약 확인',mine:'내 예약',total:'큰 합계',ring:'동그란 진행률',big:'큰 숫자와 그림',streak:'이어 온 날',trio:'숫자 나란히',chart:'꺾은선',week:'요일 막대',find:'검색칸'} as const
 export type PartView=keyof typeof partViews
 export const scenes=['salon','clinic','table','stay','court','stage','craft','desk','tennis','futsal','indoor','fitness','sleep','weight','heart','water','pill','meal','run','calm','gym','streak','book','diary','baby','suitcase','boxes','basket','broom','clock','gift'] as const
 export type Part={view:PartView;tones?:string[];past?:boolean;tight?:boolean;scene?:typeof scenes[number]}
 const rowViews:PartView[]=['hero','grid','swatch','choices','ticket','list','cart','ledger','bars','days','notes','next','agenda','timeline','dday']
 // Views that can show the content of one kind of block.
 export function viewsFor(kind:Kind):PartView[]{
- return kind==='list'||kind==='cards'?rowViews:kind==='calendar'?['dates','strip','times']:kind==='chart'?['chart','week']:kind==='stats'?['total','ring','big','streak','trio']:kind==='checklist'?['today','todo','pack']:kind==='search'?['find']:[]
+ return kind==='list'||kind==='cards'?rowViews:kind==='calendar'?['dates','strip','times','slots','month','review','mine']:kind==='chart'?['chart','week']:kind==='stats'?['total','ring','big','streak','trio']:kind==='checklist'?['today','todo','pack']:kind==='search'?['find']:[]
 }
 export function validPart(p:any,kind:Kind):p is Part{
  return !!p&&viewsFor(kind).includes(p.view)&&(p.past===undefined||typeof p.past==='boolean')&&(p.tight===undefined||typeof p.tight==='boolean')&&(p.scene===undefined||scenes.includes(p.scene))&&
@@ -32,7 +32,7 @@ const lends:Record<string,{main?:PartView|PartView[];side?:PartView[];dock?:Dock
  'sj-post-02':{main:['ring','dday'],dock:'underline'},'sj-rally-02':{main:'big',dock:'focus'},'sj-volunteer-03':{main:'streak',dock:'stack'},'sj-post-03':{main:'notes',dock:'segment'},
  'sj-ward-01':{main:'today',dock:'island'},'sj-ward-02':{side:['todo']},'sj-walk-01':{side:['trio']},'sj-cardcase-01':{main:'pack',dock:'classic'},'sj-orbit-03':{side:['days']}}
 // A part is offered only when the request needs the job it does.
-const job:Record<PartView,string>={hero:'가',grid:'가',swatch:'가',dates:'라',strip:'라',times:'라',ticket:'사',total:'아',chart:'아',bars:'아',week:'아',days:'퍼허',ledger:'허',cart:'러',choices:'머',list:'나거',find:'다',ring:'아',big:'아',streak:'아',trio:'아',today:'차',todo:'차',pack:'차',next:'퍼',agenda:'퍼',timeline:'퍼',dday:'퍼',notes:'허자'}
+const job:Record<PartView,string>={hero:'가',grid:'가',swatch:'가',dates:'라',strip:'라',times:'라',slots:'',month:'',review:'',mine:'',ticket:'사',total:'아',chart:'아',bars:'아',week:'아',days:'퍼허',ledger:'허',cart:'러',choices:'머',list:'나거',find:'다',ring:'아',big:'아',streak:'아',trio:'아',today:'차',todo:'차',pack:'차',next:'퍼',agenda:'퍼',timeline:'퍼',dday:'퍼',notes:'허자'}
 const types:[number,RegExp][]=[
  [4,/최저가|가격\s*비교/],[3,/중고|직거래|경매|나눔|사고\s*팔/],[2,/옷|패션|신발|가방|화장품|립스틱|틴트|스킨\s*케어|메이크업|뷰티|액세서리/],[8,/미용실|헤어|네일|이발|바버|피부\s*관리|마사지|왁싱|속눈썹/],
  [7,/병원|의원|진료|치과|검진|약국/],[6,/(?:식당|맛집|레스토랑|음식점|카페).{0,12}(?:예약|웨이팅|줄)|줄서기/],[5,/배달|픽업|음식\s*주문|카페\s*주문|커피\s*주문/],[9,/숙소|펜션|호텔|민박|여행|캠핑장|한옥/],
@@ -147,6 +147,18 @@ function sceneFor(text:string):Part['scene']{
   /헬스장|피트니스/.test(text)?'fitness':/테니스/.test(text)?'tennis':/풋살|축구/.test(text)?'futsal':/농구|배드민턴|체육관/.test(text)?'indoor':
   /테니스|풋살|축구|농구|배드민턴|구장|코트/.test(text)?'court':/영화|공연|연극|뮤지컬|콘서트/.test(text)?'stage':/공방|도예|공예/.test(text)?'craft':'desk'
 }
+// After the home: pick, check, done. What was picked is kept across these pages,
+// and each part says which screen it stands on through its view.
+function bookingPages(ask:Ask,month:boolean,look:Block['look']):Page[]{
+ const scene=sceneFor(ask.text+' '+ask.subject),rows=(['cards','list'] as Kind[]).find(k=>ask.kinds.includes(k)),noun=ask.noun||ask.subject
+ const day=ask.block('calendar'),part=(view:PartView,label:string):Block=>({kind:'calendar',label,items:[],span:'full',part:{view,scene}})
+ const go=(label:string,to:string):Block=>({kind:'button',label,items:[to],span:'full',look:look==='print'||look==='bloom'?'plain':look})
+ const picker:Block[]=[]
+ if(rows){const {look:_,month:__,...list}=ask.block(rows);if(list.items.every(s=>s.includes('|')))picker.push({...list,span:'full',label:noun+' 고르기',part:{view:'choices',tight:true}})}
+ return [{name:'예약',blocks:[...picker,part(month||day.month?'month':'slots',scene==='stay'?'언제 묵을까요?':'언제가 좋을까요?'),go('예약 내용 확인하기','예약 확인')]},
+  {name:'예약 확인',blocks:[part('review','이대로 예약할까요?'),go('예약 확정하기','내 예약')]},
+  {name:'내 예약',blocks:[part('mine','내 예약')]}]
+}
 // Turns one of the first three drafts into a blended home. Every tool the
 // draft had stays reachable and nothing outside its list is added.
 export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
@@ -154,40 +166,44 @@ export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
  if(!pair)return
  const {main,side}=pair,theme=((ask.log||ask.plan)&&dark(main.home)&&!dark(side.home)&&chosen.slice(0,slot).some(p=>dark(p.main.home))?side:main).home.theme,noun=ask.noun||ask.subject,spent=/가계부|지출|용돈|생활비/.test(ask.text)
  const plan=ask.plan,past=!plan&&(spent||!ask.kinds.includes('calendar')),booking=/예약|예매/.test(ask.text),log=ask.log
+ const stay=booking&&sceneFor(ask.text+' '+ask.subject)==='stay'
  const span=log&&ask.kinds.includes('stats')?ask.block('stats').items[0].split('|')[0]:''
  const when=/^오늘/.test(span)?'오늘의 '+noun:/^(?:어젯밤|이번 [주달])$/.test(span)?span+' '+noun:noun+' 기록'
- const label:Partial<Record<PartView,string>>={hero:'오늘의 추천',grid:noun+' 둘러보기',swatch:'어떤 색이 어울릴까요?',dates:'언제가 좋을까요?',strip:'날짜 고르기',times:'시간 고르기',choices:main.view==='choices'&&booking?'무엇을 예약할까요?':noun+' 고르기',
+ const label:Partial<Record<PartView,string>>={hero:'오늘의 추천',grid:noun+' 둘러보기',swatch:'어떤 색이 어울릴까요?',dates:'언제가 좋을까요?',strip:'날짜 고르기',times:stay?'며칠 묵을까요?':'시간 고르기',choices:main.view==='choices'&&booking?'무엇을 예약할까요?':noun+' 고르기',
   ticket:'내 예약',...(spent?{total:'쓴 돈'}:{}),cart:'장바구니 담기',find:noun+' 검색',list:noun+' 비교하기',ledger:spent?'최근 지출':noun+' 내역',bars:spent?'어디에 많이 썼나요?':noun+' 비교',days:past?'최근 기록':'다가오는 일정',...(log?{ledger:'지난 기록',ring:when,big:when,streak:'꾸준히 하고 있어요',trio:noun+' 한눈에 보기',notes:log.noun==='일기'?'지난 일기':'지난 '+noun+' 기록',today:'오늘도 하나씩 해요',todo:'오늘 할 일'}:{}),
   ...(plan?{today:'오늘도 하나씩 해요',todo:'오늘 할 일',pack:plan.pack||noun,next:/마감|남음|남았|D-/.test(ask.kinds.some(k=>k==='list')?ask.block('list').items[0]||'':'')&&!/^(?:기념일|시험)$/.test(noun)?'가장 급한 일':'다음 '+noun,agenda:'이번 주 '+noun,timeline:'시간 순서로 보기',dday:'며칠 남았을까요?',dates:'언제가 궁금해요?',strip:'날짜별로 보기',ledger:noun+' 모아보기',days:'다가오는 '+(noun==='수업'||noun==='근무'?noun:noun==='할 일'?'마감':/일정$/.test(noun)?'일정':entryOf(noun))}:{})}
  const make=({kind,view}:Slot):Block=>{
   const {look:_,month:__,...block}=ask.block(kind)
   const tones=view==='swatch'?block.items.map(s=>shadeOf(s.split('|')[0])!):ask.painted?undefined:view==='total'?['#4C4DCA','#8A5FEA']:view==='ticket'?['#FF7D45','#FFB45F']:undefined
-  return {...block,span:'full',label:label[view]||block.label,part:{view,...(tones?{tones}:{}),...(view==='days'&&past?{past}:{}),...(view==='choices'&&main.view!=='choices'||view==='find'&&(ask.shop?.meals||/^(?:hero|grid|swatch)$/.test(main.view))?{tight:true}:{}),...(view==='dates'?{scene:sceneFor(ask.text+' '+ask.subject)}:(log||plan)&&/^(?:big|notes|today|pack|next)$/.test(view)?{scene:(log||plan)!.scene}:{}),...(plan&&(view==='dates'||view==='strip')?{tight:true,...(view==='dates'?{scene:plan.scene}:{})}:{})}}
+  return {...block,span:'full',label:label[view]||block.label,part:{view,...(tones?{tones}:{}),...(view==='days'&&past?{past}:{}),...(view==='choices'&&main.view!=='choices'||view==='find'&&(ask.shop?.meals||/^(?:hero|grid|swatch)$/.test(main.view))?{tight:true}:{}),...(view==='dates'||view==='times'&&stay?{scene:sceneFor(ask.text+' '+ask.subject)}:(log||plan)&&/^(?:big|notes|today|pack|next)$/.test(view)?{scene:(log||plan)!.scene}:{}),...(plan&&(view==='dates'||view==='strip')?{tight:true,...(view==='dates'?{scene:plan.scene}:{})}:{})}}
  }
  const blocks:Block[]=[{kind:'text',label:ask.name,span:'full',items:[]},make(main),make(side)]
  const names:Partial<Record<Kind,string>>={search:'검색',chat:'채팅',map:'지도',calendar:booking?'예약':'일정',photo:'사진 기록',field:plan?'추가하기':'기록하기',stats:'통계',chart:'그래프',checklist:'할 일',choice:ask.shop?.meals?'수령':'조건',progress:'진행 상황',
   list:ask.shop?.meals?'주문함':ask.shop?ask.shop.used?'찜':'장바구니':spent?'내역':noun+' 목록',cards:'둘러보기'}
- const pages:Page[]=[]
+ const pages:Page[]=[],press=view.pages[0].blocks.find(b=>b.kind==='button')?.look||'plain'
+ const flow=booking&&ask.kinds.includes('calendar')?bookingPages(ask,slot===1,press):[]
  for(const kind of ask.kinds){
-  if(kind===main.kind&&kind!=='calendar')continue
+  if(kind===main.kind&&kind!=='calendar'||flow.length&&(kind==='calendar'||flow[0].blocks.some(b=>b.kind===kind)))continue
   const block=ask.block(kind)
-  if(pages.length===4)pages[3].blocks.push(block)
+  if(pages.length===(flow.length?2:4))pages[pages.length-1].blocks.push(block)
   else pages.push({name:(names[kind]||block.label).slice(0,28),blocks:[block]})
  }
+ if(flow.length){pages.unshift(...flow.slice(0,2));pages.push(flow[2])}
  const seen=new Set(['홈 화면'])
  for(const p of pages){while(seen.has(p.name))p.name+=' 보기';seen.add(p.name)}
  // The cart brings its own button. Elsewhere lead on to what is not here yet.
  const home=[main.kind,side.kind]
- const next=(log||plan||ask.shop?.meals?((log||plan?['timer','field']:['list']) as Kind[]).find(k=>ask.kinds.includes(k)):undefined)||ask.kinds.find(k=>!home.includes(k)&&pages.some(p=>p.blocks.some(b=>b.kind===k)))||(booking?'calendar':plan?pages[0]?.blocks[0].kind:undefined)
+ const next=(log||plan||ask.shop?.meals?((log||plan?['timer','field']:['list']) as Kind[]).find(k=>ask.kinds.includes(k)):undefined)||(flow.length?'calendar':undefined)||ask.kinds.find(k=>!home.includes(k)&&pages.some(p=>p.blocks.some(b=>b.kind===k)))||(booking?'calendar':plan?pages[0]?.blocks[0].kind:undefined)
  const target=next&&pages.find(p=>p.blocks.some(b=>b.kind===next))
  // A long list may run on below the fold; the button may not.
  const early=main.view==='ticket'||main.view==='today'||main.view!=='strip'&&['list','ledger','bars','days','todo','timeline'].includes(side.view)||main.view==='pack'||main.view==='agenda'
- if(target&&side.view!=='cart')blocks.splice(early?2:3,0,{kind:'button',span:'full',look:view.pages[0].blocks.find(b=>b.kind==='button')?.look||'plain',items:[target.name],label:next==='calendar'&&booking?'예약하기':next==='list'&&ask.shop&&!ask.shop.meals?(ask.shop.used?'찜한 상품 보기':'장바구니 보기'):ask.step(target,next)})
+ if(target&&side.view!=='cart')blocks.splice(early?2:3,0,{kind:'button',span:'full',look:press,items:[target.name],label:next==='calendar'&&booking?'예약하기':next==='list'&&ask.shop&&!ask.shop.meals?(ask.shop.used?'찜한 상품 보기':'장바구니 보기'):ask.step(target,next)})
  const tabIcons:Record<string,string>={}
- for(const p of pages){const icon=({'찜':'heart','장바구니':'bag'} as Record<string,string>)[p.name];if(icon)tabIcons[p.name]=icon}
+ if(flow.length)tabIcons['예약']='calendar'
+ for(const p of pages){const icon=({'찜':'heart','장바구니':'bag','내 예약':'bookmark'} as Record<string,string>)[p.name];if(icon)tabIcons[p.name]=icon}
  const [title,reason]=about[main.view]!
  const dock=lends[main.home.screen].dock
- return {...view,title,reason:reason+' '+then[side.view],pages:[{name:'홈 화면',blocks},...pages],...(dock?{suggestedDock:dock}:{}),
+ return {...view,title,reason:reason+' '+(stay&&side.view==='times'?'이어서 며칠 묵을지 골라요.':then[side.view]),pages:[{name:'홈 화면',blocks},...pages],...(dock?{suggestedDock:dock}:{}),
   ...(ask.painted?{}:{bg:theme.bg,ink:theme.ink,accent:theme.accent,round:parseInt(theme.radius,10),font:'sans' as const,tones:{surface:theme.surface,muted:theme.muted,line:theme.line,onAccent:theme['on-accent']}}),
   ...(Object.keys(tabIcons).length?{tabIcons}:{tabIcons:undefined})}
 }

@@ -249,8 +249,10 @@ export function Phone({onEditText,runAs,parts,p,free,onLayoutPreview,onPosition,
  const homeId=p.screens.some(s=>s.id===originalHome)?originalHome:
   p.journey?.find(id=>p.screens.some(s=>s.id===id&&s.roles.includes(actor)))??p.screens.find(s=>s.roles.includes(actor))?.id
  const local=p.composed?.origin==='local'&&!!variant?.suggestedDock&&!blueprint?.tabs
+ // Checking a booking is a step on the way, not a place in the menu.
+ const places=p.screens.filter(s=>!s.elements.some(e=>e.block?.part?.view==='review'))
  const plannedTabs=blueprint?.tabs?.filter(t=>previewHome||p.screens.some(s=>s.name===t.target))||
-  (local&&p.screens.length<=5&&new Set(p.screens.map(s=>s.name)).size===p.screens.length?p.screens.map(s=>{
+  (local&&places.length<=5&&new Set(places.map(s=>s.name)).size===places.length?places.map(s=>{
    const options:Record<string,[string,string]>={
     camera:['공부방','video'],timer:['타이머','timer'],photo:['사진','image'],people:['친구','user'],invite:['초대','send'],
     checklist:['할 일','check'],chat:['대화','chat'],chart:['통계','chart'],progress:['진행','activity'],list:['모아보기','bookmark'],

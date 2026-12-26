@@ -1,4 +1,5 @@
 import {guardProject} from './edits/locks'
+import {shareRows} from './composed/sameRows'
 import {GapHub} from './gaps/GapHub'
 import {Consistency} from './edits/DesignReview'
 import {ShieldCheck,CheckCheck} from 'lucide-react'
@@ -212,6 +213,7 @@ function App(){
   setModal(refine?'refine':hasServer?'guide':'local')
  }
  const commit=(edited:Project,reason:string,ranked=false)=>{
+  edited=shareRows(p,edited)
   const guarded=guardProject(p,edited,/^(요소 잠금|레이어 잠금|웹 섹션 잠금|속성 잠금)/.test(reason))
   edited=guarded.project
   if(guarded.blocked.length)notify(guarded.blocked.slice(0,3).join(' · '))

@@ -18,8 +18,8 @@ async function start(width,height,idea){
 async function salon(){
  const {p,live,open,end}=await start(1440,1000,'미용실 예약')
  await open('dates')
- await live.locator('.pt-week button').nth(3).click();assert.equal(await live.locator('.pt-week button').nth(3).getAttribute('aria-pressed'),'true')
- await live.locator('.co-cta').click();assert.equal(await live.locator('.pt').count(),0,'the button opens the next page')
+ await live.locator('.pt-week button').nth(3).click();const picked=await live.locator('.pt-week button').nth(3).getAttribute('aria-label');assert.equal(await live.locator('.pt-week button').nth(3).getAttribute('aria-pressed'),'true')
+ await live.locator('.co-cta').click();assert.equal(await live.locator('.pt-month [aria-pressed=true]').getAttribute('aria-label'),picked,'the next page keeps the day')
  const i=await open('times')
  await live.locator('.pt-times button:not(:disabled)').first().click();assert.equal(await live.locator('.pt-times [aria-pressed=true]').count(),1)
  await live.locator('.pt-choice button').nth(1).click();assert.equal(await live.locator('.pt-choice [aria-pressed=true] b').innerText(),'펌')
