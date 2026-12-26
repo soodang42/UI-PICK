@@ -653,5 +653,56 @@
    "line": "#d9e3f8",
    "radius": "18px"
   }
+ },
+ {
+  "screen": "sj-cardcase-01",
+  "name": "여행 짐 꾸리기 A",
+  "types": [
+   9,
+   22,
+   25
+  ],
+  "feats": [
+   "차"
+  ],
+  "theme": {
+   "bg": "#F6FAFA",
+   "surface": "#FFFFFF",
+   "ink": "#132F42",
+   "muted": "#546979",
+   "accent": "#18559F",
+   "on-accent": "#FFFFFF",
+   "line": "#D7E4ED",
+   "radius": "19px",
+   "font": "Pretendard, sans-serif",
+   "gap": "18px",
+   "duration": "220ms"
+  }
+ },
+ {
+  "screen": "sj-orbit-03",
+  "name": "천체 관측 수첩 C",
+  "types": [
+   26,
+   22,
+   28
+  ],
+  "feats": [
+   "자",
+   "허"
+  ],
+  "theme": {
+   "bg": "#F6F2E9",
+   "surface": "#FFFDF8",
+   "ink": "#192F4B",
+   "muted": "#5A6774",
+   "accent": "#244976",
+   "on-accent": "#FFFFFF",
+   "line": "#D6D4CB",
+   "radius": "9px",
+   "font": "Pretendard, sans-serif",
+   "gap": "19px",
+   "duration": "180ms"
+  }
  }
 ]

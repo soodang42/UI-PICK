@@ -19,7 +19,9 @@ test('homes open on what was asked and leave out parts nobody asked for',()=>{
    // Entries about one's own days come back as a figure or a graph.
    const summed=(b:Block)=>!!b.part&&['stats','chart'].includes(b.kind)&&asked.includes('field')
    first+=+(wanted.includes(group(home[0].kind))||summed(home[0]))
-   clean+=+home.every(b=>asked.includes(group(b.kind))||summed(b)||wanted.includes('rows')&&(group(b.kind)==='rows'||b.kind==='choice'))
+   // A calendar comes with the entries of its days.
+   const entries=(b:Block)=>!!b.part&&b.kind==='list'&&wanted.includes('calendar')
+   clean+=+home.every(b=>asked.includes(group(b.kind))||summed(b)||entries(b)||wanted.includes('rows')&&(group(b.kind)==='rows'||b.kind==='choice'))
    assert.ok(v.pages.length>1&&v.pages[0].blocks.some(b=>b.kind==='button'),id+' keeps a next step')
   }
  }

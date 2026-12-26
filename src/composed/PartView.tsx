@@ -5,6 +5,7 @@ import {PartArt} from './PartArt'
 import {goodsPhotos} from './goodsPhotos'
 import {measure} from './goods'
 import {contrast} from './colors'
+import {clockOf,dueOf} from './plans'
 import {goalOf,quantity,runOf,type Part,type PartView} from './blend'
 import './part-view.css'
 
@@ -83,7 +84,8 @@ function Bars({label,items}:Props){
  return <div><Title small>{label}</Title><div className="pt-rows pt-bars">{rows.map((r,i)=><div key={i}>{sign[i]}<span><b>{r.name}</b><strong>{first[i]}</strong>{size&&<i aria-hidden><i style={{width:size[i]+'%'}}/></i>}</span></div>)}</div></div>
 }
 function Days({label,items,part}:Props){
- return <div><Title small>{label}</Title><div className="pt-rows pt-days">{read(items).map((r,i)=>{const d=day(part.past?-i*2:1+i*3);return <div key={i}><time><small>{d.name}</small><b>{d.n}</b></time><span><b>{r.name}</b>{(r.detail||r.state)&&<small>{line(r)}</small>}</span></div>})}</div></div>
+ const ahead=(r:Row,i:number)=>dueOf(r.detail)??(clockOf(r.detail)?i:1+i*3)
+ return <div><Title small>{label}</Title><div className="pt-rows pt-days">{read(items).map((r,i)=>{const d=day(part.past?-i*2:ahead(r,i));return <div key={i}><time><small>{d.name}</small><b>{d.n}</b></time><span><b>{r.name}</b>{(r.detail||r.state)&&<small>{line(r)}</small>}</span></div>})}</div></div>
 }
 function Cart({label,items,session}:Props){
  const rows=read(items),[at]=useShared(session,'row'),[n,count]=useState(1),[added,add]=useState(0),row=rows[at]||rows[0]
@@ -91,15 +93,15 @@ function Cart({label,items,session}:Props){
  return <div className="pt-cart"><div><span><b>{price.n?show(price.n*n,price.unit):row?.name}</b>{!!price.n&&<small>{row?.name}</small>}</span><span className="pt-step"><button type="button" aria-label="하나 빼기" disabled={n<2} onClick={()=>count(n-1)}><Minus size={16}/></button><b aria-live="polite">{n}</b><button type="button" aria-label="하나 더" onClick={()=>count(n+1)}><Plus size={16}/></button></span></div>
   <button type="button" className="pt-go" onClick={()=>add(added+n)}><ShoppingBag aria-hidden size={18}/><span data-edit-label="label">{label}</span>{added>0&&<em>{added}</em>}</button></div>
 }
-function Week({session,round}:{session:string;round?:boolean}){
- const [at,pick]=useShared(session,'day',1)
+function Week({session,round,today}:{session:string;round?:boolean;today?:boolean}){
+ const [at,pick]=useShared(session,'day',today?0:1)
  return <div className="pt-week" data-round={round||undefined} role="group" aria-label="날짜">{[0,1,2,3,4,5,6].map(k=>{const d=day(k);return <button type="button" key={k} aria-pressed={at===k} aria-label={`${d.month}월 ${d.n}일`} onClick={()=>pick(k)}><small>{d.name}</small>{d.n}</button>})}</div>
 }
 const places:Record<string,string>={tennis:'courtTennis',futsal:'courtFutsal',indoor:'courtIndoor',fitness:'courtGym'}
-const Dates=({label,part,session}:Props)=><div className="pt-dates"><Title>{label}</Title><div className="pt-scene" aria-hidden>{places[part.scene||'']?<img src={goodsPhotos[places[part.scene!]]} alt="" draggable={false}/>:<PartArt name={part.scene||'desk'} tone="var(--co-accent)"/>}</div><Week session={session} round/></div>
-function Strip({label,session}:Props){
+const Dates=({label,part,session}:Props)=><div className="pt-dates"><Title>{label}</Title><div className="pt-scene" aria-hidden>{places[part.scene||'']?<img src={goodsPhotos[places[part.scene!]]} alt="" draggable={false}/>:<PartArt name={part.scene||'desk'} tone="var(--co-accent)"/>}</div><Week session={session} round today={part.tight}/></div>
+function Strip({label,session,part:{tight}}:Props){
  const [part,pick]=useState(1)
- return <div><Title side={day(0).month+'월'}>{label}</Title><Week session={session}/><div className="pt-seg" role="group" aria-label="시간대">{['오전','오후','저녁'].map((t,i)=><button type="button" key={t} aria-pressed={part===i} onClick={()=>pick(i)}>{t}</button>)}</div></div>
+ return <div><Title side={day(0).month+'월'}>{label}</Title><Week session={session} today={tight}/>{!tight&&<div className="pt-seg" role="group" aria-label="시간대">{['오전','오후','저녁'].map((t,i)=><button type="button" key={t} aria-pressed={part===i} onClick={()=>pick(i)}>{t}</button>)}</div>}</div>
 }
 function Times({label,session}:Props){
  const [at]=useShared(session,'day',1),[time,pick]=useState(1),d=day(at),full=(at+2)%4
@@ -135,8 +137,35 @@ function Trio({label,items}:Props){
 // Ticks are shared, so a banner above and boxes below never disagree.
 function Tasks({label,items,part,session,view}:Props&{view:PartView}){
  const rows=read(items),[mask,set]=useShared(session,'done',1),sign=marks(rows.map(r=>r.name)),n=rows.filter((_,i)=>mask>>i&1).length
- return <div>{view==='today'?<div className="pt-cheer"><span><b className="pt-name" data-edit-label="label">{label}</b><small aria-live="polite">{rows.length}개 중 {n}개 했어요</small><i aria-hidden><i style={{width:n/Math.max(1,rows.length)*100+'%'}}/></i></span><i aria-hidden><PartArt name={part.scene||'streak'}/></i></div>:<Title small side={n+' / '+rows.length}>{label}</Title>}
-  <div className="pt-tasks">{rows.map((r,i)=>{const on=!!(mask>>i&1);return <button type="button" key={i} aria-pressed={on} onClick={()=>set(mask^1<<i)}>{sign[i]}<span><b>{r.name}</b>{line(r)&&<small>{line(r)}</small>}</span><i className="pt-box">{on&&<Check aria-hidden size={15}/>}</i></button>})}</div></div>
+ return <div>{view==='pack'?<div className="pt-pack"><b className="pt-name" data-edit-label="label">{label}</b><small aria-live="polite">{rows.length}개 중 {n}개 했어요</small><i aria-hidden><PartArt name={part.scene||'suitcase'}/></i></div>:view==='today'?<div className="pt-cheer"><span><b className="pt-name" data-edit-label="label">{label}</b><small aria-live="polite">{rows.length}개 중 {n}개 했어요</small><i aria-hidden><i style={{width:n/Math.max(1,rows.length)*100+'%'}}/></i></span><i aria-hidden><PartArt name={part.scene||'streak'}/></i></div>:<Title small side={n+' / '+rows.length}>{label}</Title>}
+  <div className="pt-tasks" data-plain={view==='pack'||undefined}>{rows.map((r,i)=>{const on=!!(mask>>i&1);return <button type="button" key={i} aria-pressed={on} onClick={()=>set(mask^1<<i)}>{sign[i]}<span><b>{r.name}</b>{line(r)&&<small>{line(r)}</small>}</span><i className="pt-box">{on&&<Check aria-hidden size={15}/>}</i></button>})}</div></div>
+}
+// Entries of the picked day. Today holds everything that was written down;
+// the sample spreads the same entries over the days after it.
+function useDay(items:string[],session:string){
+ const [at]=useShared(session,'day',0),rows=read(items)
+ return {at,d:day(at),rows:at?rows.filter((_,i)=>(i+at)%3===0||at%3===2&&(i+at)%3===1):rows}
+}
+const whereOf=(r:Row)=>[...r.detail.split(' · ').filter(d=>d!==clockOf(r.detail)&&!clockOf(d)),r.state].filter(Boolean).join(' · ')
+function Next({label,items,part}:Props){
+ const rows=read(items),[at,go]=useState(0),i=at<rows.length?at:0,row=rows[i],clock=row&&clockOf(row.detail),[first='',...more]=row?.detail.split(' · ')||[],d=day(clock?i:dueOf(first)??i)
+ return <div className="pt-next"><span className="pt-pill" data-edit-label="label">{label}</span><small>{d.month}월 {d.n}일 {d.name}요일</small><strong>{clock||first}</strong><b>{row?.name}</b><p>{row&&(clock?whereOf(row):[...more,row.state].filter(Boolean).join(' · '))}</p>
+  <i aria-hidden><PartArt name={part.scene||'desk'} tone="#E5735A"/></i>{rows.length>1&&<button type="button" onClick={()=>go((i+1)%rows.length)}>그다음 보기<ChevronRight aria-hidden size={15}/></button>}</div>
+}
+function Agenda({label,items,session}:Props){
+ const {d,rows}=useDay(items,session)
+ return <div><Title side={d.month+'월'}>{label}</Title><Week session={session} today/><div className="pt-cards" role="status">{rows.length?rows.map((r,i)=><div key={i}><time>{clockOf(r.detail)||r.detail}</time><span><b>{r.name}</b>{whereOf(r)&&<small>{whereOf(r)}</small>}</span></div>):<p>이날은 일정이 없어요.</p>}</div></div>
+}
+function Timeline({label,items,session}:Props){
+ const {at,d,rows}=useDay(items,session)
+ return <div><Title small side={at?`${d.month}월 ${d.n}일`:'오늘'}>{label}</Title><div className="pt-line">{rows.length?rows.map((r,i)=><div key={i} data-tone={i%3}><time>{clockOf(r.detail)}</time><span><b>{r.name}</b>{whereOf(r)&&<small>{whereOf(r)}</small>}</span></div>):<p>이날은 일정이 없어요.</p>}</div></div>
+}
+function Dday({label,items}:Props){
+ const rows=read(items),[at,pick]=useState(0),i=at<rows.length?at:0,row=rows[i],left=dueOf(row?.detail||'')??0,d=day(left),share=Math.max(.04,1-Math.min(left,30)/30),turn=share*2*Math.PI
+ return <div className="pt-ring"><Title>{label}</Title>
+  <div><svg viewBox="0 0 160 160" aria-hidden><circle cx="80" cy="80" r="72" fill="none" stroke="var(--co-line)" strokeWidth="3"/><circle cx="80" cy="80" r="72" fill="none" stroke="var(--co-accent)" strokeWidth="5" strokeLinecap="round" pathLength="100" strokeDasharray={share*100+' 100'} transform="rotate(-90 80 80)"/><path transform={`translate(${80+72*Math.sin(turn)} ${80-72*Math.cos(turn)})`} d="M0-13 3.500-3.500 13 0 3.500 3.500 0 13-3.500 3.500-13 0-3.500-3.500z" fill="var(--co-accent)"/></svg>
+   <p aria-live="polite"><small>{row?.name}</small><strong className="pt-left">{left?'D-'+left:'D-Day'}</strong><small>{d.month}월 {d.n}일 ({d.name})</small></p></div>
+  <div className="pt-pick" role="group" aria-label={label}>{rows.map((r,k)=><button type="button" key={k} aria-pressed={k===i} onClick={()=>pick(k)}>{r.name}</button>)}</div></div>
 }
 function Notes({label,items,part}:Props){
  const rows=read(items),[at,pick]=useState(0),i=at<rows.length?at:0,row=rows[i],d=day(-i*2)
@@ -174,7 +203,7 @@ function Find({label,items,part}:Props){
 }
 export function PartBlock(props:Props){
  const view=props.part.view
- const body={hero:Hero,grid:Grid,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,total:Total,chart:Chart,week:Bar,find:Find,ring:Ring,big:Big,streak:Streak,trio:Trio,today:undefined,todo:undefined,notes:Notes,list:undefined,ledger:undefined}[view]
+ const body={hero:Hero,grid:Grid,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,total:Total,chart:Chart,week:Bar,find:Find,ring:Ring,big:Big,streak:Streak,trio:Trio,today:undefined,todo:undefined,pack:undefined,next:Next,agenda:Agenda,timeline:Timeline,dday:Dday,notes:Notes,list:undefined,ledger:undefined}[view]
  const Body=body
- return <div className="pt" data-view={view}>{Body?<Body {...props}/>:view==='today'||view==='todo'?<Tasks {...props} view={view}/>:<Rows {...props} view={view}/>}</div>
+ return <div className="pt" data-view={view}>{Body?<Body {...props}/>:view==='today'||view==='todo'||view==='pack'?<Tasks {...props} view={view}/>:<Rows {...props} view={view}/>}</div>
 }
