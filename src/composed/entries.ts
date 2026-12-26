@@ -2,7 +2,9 @@ import {useSyncExternalStore} from 'react'
 import {clockOf,dueOf} from './plans'
 // What a person writes down while trying a draft. It shows on every page of
 // that app and is gone after a reload.
-export type Entry={id:number;name:string;detail:string;state:string;day:number;task?:boolean;done?:boolean;past?:boolean;latest?:boolean}
+export type Entry={id:number;name:string;detail:string;state:string;day:number;task?:boolean;done?:boolean;past?:boolean;latest?:boolean;
+ // Something done with an existing row adds to that row; a quiet entry only counts.
+ into?:string;quiet?:boolean}
 const store=new Map<string,Entry[]>(),listeners=new Set<()=>void>(),none:Entry[]=[]
 let count=0
 const save=(session:string,list:Entry[])=>{store.set(session,list);listeners.forEach(f=>f())}
@@ -33,7 +35,7 @@ export function fieldsOf(items:string[],names:string[]=[]):Field[]{
  const states=rows.map(r=>r[2]||'').filter(Boolean);if(states.length)columns.push(states)
  return columns.map((all,k)=>{
   const values=[...new Set(all)],sizes=values.map(sizeOf),every=(f:(s:string)=>unknown)=>values.every(f)
-  const kind:Field['kind']=every(clockOf)?'clock':every(v=>dueOf(v)!=null)?'due':sizes.every(s=>s&&s.unit&&s.unit===sizes[0]!.unit)?'size':every(v=>/^\d+\/\d+$/.test(v))?'text':'pick'
+  const kind:Field['kind']=every(clockOf)?'clock':every(v=>dueOf(v)!=null)?'due':sizes.every(s=>s&&s.unit&&s.unit===sizes[0]!.unit)?'size':every(v=>/^\d+\/\d+$/.test(v))||names[k]==='뜻'?'text':'pick'
   return {name:names[k]||({clock:'시간',due:'언제까지',size:'얼마나',text:'값',pick:k===columns.length-1&&states.length?'구분':'내용'})[kind],kind,values}
  })
 }
@@ -44,14 +46,33 @@ export const lineOf=(e:Entry)=>[e.name,e.detail,e.state].join('|').replace(/\|+$
 export function grow(items:string[],made:Entry[],series=false):string[]{
  const out=items.slice(),own=made.filter(e=>e.past&&!e.day)
  for(const e of own.slice().reverse()){
-  const first=e.detail.split(' · ')[0],pair=/^(\d+)\/\d+$/.exec(first),add=sizeOf(first)
+  const written=e.detail.split(' · ')[0],out0=written.startsWith('-'),first=written.replace(/^[-+]/,''),pair=/^(\d+)\/\d+$/.exec(first),add=sizeOf(first)
   const at=series?out.length-1:0,[name='',now='']=(out[at]||'').split('|'),old=sizeOf(now)
   if(pair){if(!series&&/^\d+\/\d+$/.test(now))out[at]=name+'|'+first;else if(series&&old?.unit==='mmHg')out[at]=name+'|'+pair[1]+'mmHg';continue}
   if(!add||!old||add.unit!==old.unit)continue
+  // Money in and out of an account.
+  if(/^[-+]/.test(written)){
+   if(series){if(out0||e.into)out[at]=name+'|'+sayOf(old.n+add.n,old.unit,old.clock)}
+   else out.forEach((s,i)=>{const [label,v='']=s.split('|'),had=sizeOf(v);if(had?.unit===add.unit&&(!i||(e.into?/이번|오늘/:out0?/쓴|나간|보낸/:/들어온/).test(label)))out[i]=label+'|'+sayOf(i||!out0?had.n+add.n:Math.max(0,had.n-add.n),had.unit,had.clock)})
+   continue
+  }
   out[at]=name+'|'+sayOf(e.latest?add.n:old.n+add.n,old.unit,old.clock)
   if(!series&&!e.latest)out.forEach((s,i)=>{const [label,v='']=s.split('|'),left=sizeOf(v);if(i&&/남은/.test(label)&&left?.unit===add.unit)out[i]=label+'|'+sayOf(Math.max(0,left.n-add.n),left.unit,left.clock)})
  }
  return out
+}
+export function growRows(items:string[],made:Entry[]):string[]{
+ const own=made.filter(e=>e.into);if(!own.length)return items
+ return items.map(line=>{
+  const [name,detail='',...rest]=line.split('|'),[first,...more]=detail.split(' · ');let size=sizeOf(first)
+  for(const e of own)if(e.into===name){const add=sizeOf(e.detail.split(' · ')[0].replace(/^[-+]/,''));if(size&&add?.unit===size.unit)size={...size,n:size.n+add.n}}
+  return [name,[size?sayOf(size.n,size.unit,size.clock):first,...more].join(' · '),...rest].join('|')
+ })
+}
+// How far a row is: "8강 · 모두 12강", "1,200,000원 · 목표 2,000,000원".
+export function shareOf(detail:string){
+ const [a,b='']=detail.split(' · '),now=sizeOf(a),goal=sizeOf(b.replace(/^[^\d]+/,''))
+ return now&&goal&&goal.n>0&&now.unit===goal.unit?{now:now.n,goal:goal.n,unit:now.unit,share:Math.min(1,now.n/goal.n)}:undefined
 }
 const minutesOf=(detail:string)=>{
  const m=/(오전|오후|저녁|낮|밤|아침|새벽)?\s*(\d{1,2})(?::(\d\d)|시)/.exec(clockOf(detail)||'');if(!m)return 0

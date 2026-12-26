@@ -23,7 +23,7 @@ import {photoExample} from './photoExamples'
 import {CraftGlyph,semanticIcon} from './CraftGlyph'
 import {Seats} from './Seats'
 import {Goods} from './ShopView'
-import {PartBlock,confirmBooking,fillBag,placeOrder,useBag} from './PartView'
+import {PartBlock,confirmBooking,confirmMoney,fillBag,placeOrder,useBag,useMoney} from './PartView'
 import './block-craft.css'
 import './block-details.css'
 import './collection.css'
@@ -34,7 +34,7 @@ function homeMark(brief:string,first:string){
   [/요가|운동|피트니스|러닝|수영|등산|훈련/,'activity'],[/식물|나무|정원|가드닝|농장|양봉|벌통/,'leaf'],
   [/미술관|전시|그림|화집|앨범|작품/,'image'],[/일기|문장|원고|필사|노트|글쓰기|구절|시집/,'edit'],
   [/독서|교재|서재|도서|도감/,'book'],[/음악|연주|녹음|소리/,'music'],[/바다|해변|여행|탐방|길찾기/,'compass'],
-  [/수면|명상|불면/,'moon'],[/쇼핑|중고|배달|거래|장보기/,'bag'],[/예산|경비|금액|정산|가계부/,'wallet']
+  [/수면|명상|불면/,'moon'],[/쇼핑|중고|배달|거래|장보기/,'bag'],[/예산|경비|금액|정산|가계부|은행|통장|계좌|송금|적금|저축/,'wallet'],[/단어|강의|인강/,'book']
  ]
  return domains.find(([pattern])=>pattern.test(brief))?.[1]||semanticIcon('',brief)||
   ({camera:'video',timer:'timer',invite:'send',progress:'activity',map:'map',stats:'chart',field:'edit',audio:'mic',
@@ -74,6 +74,9 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
  const brand=kind==='text'&&!mark&&p.composed?.origin==='local'&&variant?.proportions&&layout==='tabs'
   &&el.id.startsWith('co-a-0-0')?homeMark(p.idea,variant.pages[0]?.blocks.find(b=>b.kind!=='text'&&b.kind!=='button')?.kind||''):''
  const session=p.id+'-'+(p.composed?.index??0),bagged=useBag(session).some(Boolean)
+ const everything=()=>p.screens.flatMap(s=>s.elements).map(e=>generated(e))
+ const sums=(part||kind==='button')&&everything().find(b=>b?.kind==='stats')?.items||undefined,sending=kind==='button'?everything().find(b=>b?.part?.view==='send'):undefined
+ const payable=useMoney(session,sums,!!sending?.part?.past)
  const screenOf=(view:string)=>p.screens.length>1?p.screens.find(s=>s.elements.some(e=>generated(e)?.part?.view===view))?.name:variant?.pages.find(g=>g.blocks.some(b=>b.part?.view===view))?.name
  const opens=(view:string)=>{const name=screenOf(view);return name&&navigate?()=>navigate(name):undefined}
  const [picked,pick]=useState<number[]>([])
@@ -148,8 +151,8 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
    return <PartBlock label={label} items={rows?.items||[]} part={part} session={p.id+'-'+(p.composed?.index??0)}/>
   }
   if(part){
-   const all=part.view==='write'?p.screens.flatMap(s=>s.elements).map(e=>generated(e)):[],first=p.screens.find(s=>s.id==='home')||p.screens[0]
-   return <PartBlock label={label} items={items} part={part} session={session} live={live} detail={opens('detail')} bag={opens('bag')} home={navigate&&first?()=>navigate(first.name):undefined}
+   const all=part.view==='write'||kind==='field'?everything():[],first=p.screens.find(s=>s.id==='home')||p.screens[0]
+   return <PartBlock label={label} items={part.view==='sendcheck'||part.view==='sent'?all.find(b=>b?.part?.view==='send')?.items||[]:items} part={part} session={session} live={live} sums={sums} lesson={opens('lessons')} detail={opens('detail')} bag={opens('bag')} home={navigate&&first?()=>navigate(first.name):undefined}
     rows={(all.find(b=>(b?.kind==='list'||b?.kind==='cards')&&b.items.length)||all.find(b=>b?.kind==='checklist'))?.items} tasks={all.find(b=>b?.kind==='checklist')?.items}/>
   }
   if(shop)return <Goods label={label} items={items} shop={shop} session={session} detail={opens('detail')}/>
@@ -167,9 +170,10 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
   if(kind==='button'){
    const treatment=look?buttonLooks[look]:!move?'fill':peers?.some(b=>b?.kind==='layout')?'link':peers?.some(b=>b?.kind==='hero')?'arrow':layout==='rail'?'split':layout==='bar'?'pill':'outline'
    const here=(view:string)=>!!peers?.some(b=>b?.part?.view===view),to=(view:string)=>!!p.screens.find(s=>s.id===el.target)?.elements.some(e=>generated(e)?.part?.view===view)
-   return <button type="button" data-edit-label="label" className="co-cta" style={{background:style.bg,color:style.color||(style.bg?contrast(style.bg):undefined),borderColor:style.bg,borderRadius:style.radius}} aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} disabled={live&&!bagged&&here('bag')&&to('placed')||undefined} onClick={()=>{
+   return <button type="button" data-edit-label="label" className="co-cta" style={{background:style.bg,color:style.color||(style.bg?contrast(style.bg):undefined),borderColor:style.bg,borderRadius:style.radius}} aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} disabled={live&&(!bagged&&here('bag')&&to('placed')||!payable&&(here('send')&&to('sendcheck')||here('sendcheck')&&to('sent')))||undefined} onClick={()=>{
     if(live&&move){
      if(here('review'))confirmBooking(session)
+     if(here('sendcheck')&&to('sent')&&sending)confirmMoney(session,sending.items,!!sending.part?.past)
      if(here('detail')&&to('bag'))fillBag(session)
      if(to('placed'))placeOrder(session,here('detail'))
     }

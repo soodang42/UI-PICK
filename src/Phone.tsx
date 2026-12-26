@@ -250,7 +250,7 @@ export function Phone({onEditText,runAs,parts,p,free,onLayoutPreview,onPosition,
   p.journey?.find(id=>p.screens.some(s=>s.id===id&&s.roles.includes(actor)))??p.screens.find(s=>s.roles.includes(actor))?.id
  const local=p.composed?.origin==='local'&&!!variant?.suggestedDock&&!blueprint?.tabs
  // Checking a booking, one product or a placed order is a step on the way, not a place in the menu.
- const places=p.screens.filter(s=>!s.elements.some(e=>/^(?:review|detail|placed)$/.test(e.block?.part?.view||'')))
+ const places=p.screens.filter(s=>!s.elements.some(e=>/^(?:review|detail|placed|sendcheck|sent)$/.test(e.block?.part?.view||'')))
  const plannedTabs=blueprint?.tabs?.filter(t=>previewHome||p.screens.some(s=>s.name===t.target))||
   (local&&places.length<=5&&new Set(places.map(s=>s.name)).size===places.length?places.map(s=>{
    const options:Record<string,[string,string]>={

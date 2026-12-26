@@ -6,8 +6,9 @@ import {goodsPhotos} from './goodsPhotos'
 import {measure} from './goods'
 import {contrast} from './colors'
 import {clockOf,dueOf} from './plans'
-import {ahead,grow,lineOf,onDay,tickEntry,useEntries,type Entry} from './entries'
+import {ahead,grow,growRows,lineOf,onDay,tickEntry,useEntries,type Entry} from './entries'
 import {All,Planner,Write} from './EntryView'
+import {Clock,Flip,Goals,Lessons,People,Resume,Send,SendCheck,Sent,balanceOf,sendMoney} from './LifeView'
 import {goalOf,quantity,runOf,type Part,type PartView} from './blend'
 import './part-view.css'
 
@@ -19,6 +20,13 @@ export function useShared(session:string,what:string,start=0):[number,(n:number)
  const value=useSyncExternalStore(f=>{listeners.add(f);return ()=>{listeners.delete(f)}},()=>shared.get(key)??start,()=>start)
  return [value,n=>{shared.set(key,n);listeners.forEach(f=>f())}]
 }
+export const setShared=(session:string,what:string,n:number)=>{shared.set(session+'/'+what,n);listeners.forEach(f=>f())}
+// Money cannot be sent before there is an amount, nor more than there is.
+export function useMoney(session:string,sums?:string[],saving?:boolean){
+ const [n]=useShared(session,'won'),all=useEntries(session),left=saving?undefined:balanceOf(sums,all)
+ return n>0&&(left==null||n<=left)
+}
+export const confirmMoney=(session:string,items:string[],saving:boolean)=>sendMoney(session,items,saving,shared.get(session+'/who')??0,shared.get(session+'/won')??0)
 // One booking as a number: which row, day, time, people and nights.
 const pack=(l:number[])=>l.reduce((n,v)=>n*40+v,1)
 const unpack=(n:number)=>{const l:number[]=[];while(n>=40){l.unshift(n%40);n=Math.floor(n/40)}return l}
@@ -51,7 +59,7 @@ const hours=['10:00','11:30','13:00','14:00','15:30','16:30','18:00','19:00'],fe
 const taken=(on:number,i:number)=>i===few[(on+2)%4]||i===[0,2,5,7][on%4]
 const open=(on:number,i:number)=>{while(taken(on,i))i=(i+1)%8;return i}
 type Row={name:string;detail:string;state:string}
-export type Props={label:string;items:string[];part:Part;session:string;made:Entry[];rows?:string[];tasks?:string[];home?:()=>void;live?:boolean;detail?:()=>void;bag?:()=>void}
+export type Props={label:string;items:string[];part:Part;session:string;made:Entry[];all:Entry[];sums?:string[];lesson?:()=>void;rows?:string[];tasks?:string[];home?:()=>void;live?:boolean;detail?:()=>void;bag?:()=>void}
 const read=(items:string[]):Row[]=>items.map(s=>{const [name,detail='',state='']=s.split('|');return {name,detail,state}})
 const amount=(s:string)=>{const m=/^(\D*)([\d,]+(?:\.\d+)?)(.*)$/.exec(s);return m?{n:Number(m[2].replaceAll(',','')),unit:m[3]}:{n:0,unit:''}}
 const show=(n:number,unit:string)=>(Number.isInteger(n)||n>=100?Math.round(n):Math.round(n*10)/10).toLocaleString('ko-KR')+unit
@@ -232,7 +240,7 @@ function Ring({label,items}:Props){
  const full=row===goal?1:share,turn=full*2*Math.PI,X=80+68*Math.sin(turn),Y=80-68*Math.cos(turn)
  return <div className="pt-ring"><Title side={goal&&'목표의 '+Math.round(share*100)+'%'}>{label}</Title>
   <div><svg viewBox="0 0 160 160" aria-hidden><circle cx="80" cy="80" r="68" fill="none" stroke="var(--co-line)" strokeWidth="9"/><circle cx="80" cy="80" r="68" fill="none" stroke="var(--co-accent)" strokeWidth="9" strokeLinecap="round" pathLength="100" strokeDasharray={full*100+' 100'} transform="rotate(-90 80 80)"/><circle cx={X} cy={Y} r="8" fill="var(--co-bg)" stroke="var(--co-accent)" strokeWidth="4"/></svg>
-   <p aria-live="polite"><small>{row?.name}</small><strong data-long={(row?.detail.length||0)>6||undefined}><Figure>{row?.detail||''}</Figure></strong></p></div>
+   <p aria-live="polite"><small>{row?.name}</small><strong data-long={(n=>n>9?'most':n>6||undefined)(row?.detail.length||0)}><Figure>{row?.detail||''}</Figure></strong></p></div>
   <div className="pt-pick" role="group" aria-label={label}>{rows.map((r,i)=><button type="button" key={i} aria-pressed={r===row} onClick={()=>pick(i)}>{r.name}</button>)}</div></div>
 }
 function Big({label,items,part}:Props){
@@ -240,13 +248,13 @@ function Big({label,items,part}:Props){
  return <div className="pt-huge"><Title small>{label}</Title><div><strong data-long={(row?.detail.length||0)>6||row?.detail.includes('/')||undefined} aria-live="polite"><Figure>{row?.detail||''}</Figure></strong><span aria-hidden><PartArt name={part.scene||'streak'}/></span></div>
   <div className="pt-pick" role="group" aria-label={label}>{rows.map((r,i)=><button type="button" key={i} aria-pressed={r===row} onClick={()=>pick(i)}>{r.name}</button>)}</div></div>
 }
-function Streak({label,items,made}:Props){
+function Streak({label,items,all:made}:Props){
  const rows=read(items),run=runOf(items),[ticked,mark]=useState(false),done=ticked||made.length>0,rest=rows.filter(r=>r.name!=='연속').slice(0,2)
  return <div className="pt-streak"><div><span><small data-edit-label="label">{label}</small><strong aria-live="polite">{run+(done?1:0)}<em>일째</em></strong><small>{rest.map(r=>r.name+' '+r.detail).join(' · ')}</small></span><i aria-hidden><PartArt name="streak"/></i></div>
   <div className="pt-week" data-round>{[-6,-5,-4,-3,-2,-1,0].map(k=>{const d=day(k),on=k?-k<=run:done;return k?<span key={k} data-on={on||undefined}><small>{d.name}</small><i>{on&&<Check aria-hidden size={15}/>}</i></span>:<button type="button" key={k} aria-label="오늘 체크하기" aria-pressed={done} onClick={()=>mark(!done)}><small>오늘</small><i>{on?<Check aria-hidden size={15}/>:<Plus aria-hidden size={15}/>}</i></button>})}</div></div>
 }
 function Trio({label,items}:Props){
- return <div><Title small>{label}</Title><div className="pt-trio" data-long={read(items).slice(0,3).some(r=>r.detail.length>7)||undefined}>{read(items).slice(0,3).map((r,i)=><span key={i}><small>{r.name}</small><strong><Figure>{r.detail}</Figure></strong></span>)}</div></div>
+ return <div><Title small>{label}</Title><div className="pt-trio" data-long={(n=>n>8?'rows':n>7||undefined)(Math.max(...read(items).slice(0,3).map(r=>r.detail.length)))}>{read(items).slice(0,3).map((r,i)=><span key={i}><small>{r.name}</small><strong><Figure>{r.detail}</Figure></strong></span>)}</div></div>
 }
 // Ticks are shared, so a banner above and boxes below never disagree.
 function Tasks({label,items,part,session,view,made}:Props&{view:PartView}){
@@ -314,10 +322,10 @@ function Find({label,items,part}:Props){
   {!part.tight&&<div className="pt-chips">{tags.map(t=><button type="button" key={t} aria-pressed={q===t} onClick={()=>type(q===t?'':t)}>{t}</button>)}</div>}</div>
 }
 // New entries join the rows and today's numbers of every page.
-export function PartBlock(input:Omit<Props,'made'>){
- const view=input.part.view,made=useEntries(input.session)
- const props:Props={...input,made,items:!made.length?input.items:/^(?:total|ring|big|trio|streak)$/.test(view)?grow(input.items,made):/^(?:chart|week)$/.test(view)?grow(input.items,made,true):/^(?:ledger|bars)$/.test(view)?[...made.map(lineOf),...input.items].slice(0,8):input.items}
- const body={hero:Hero,grid:Grid,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,slots:Slots,month:Slots,review:Review,mine:Mine,detail:Detail,bag:Bag,placed:Placed,write:Write,all:All,planner:Planner,total:Total,chart:Chart,week:Bar,find:Find,ring:Ring,big:Big,streak:Streak,trio:Trio,today:undefined,todo:undefined,pack:undefined,next:Next,agenda:Agenda,timeline:Timeline,dday:Dday,notes:Notes,list:undefined,ledger:undefined}[view]
+export function PartBlock(input:Omit<Props,'made'|'all'>){
+ const view=input.part.view,all=useEntries(input.session),made=all.filter(e=>!e.into&&!e.quiet)
+ const props:Props={...input,made,all,items:!all.length?input.items:/^(?:total|ring|big|trio|streak)$/.test(view)?grow(input.items,all):/^(?:chart|week)$/.test(view)?grow(input.items,all,true):/^(?:ledger|bars)$/.test(view)?[...made.map(lineOf),...growRows(input.items,all)].slice(0,8):growRows(input.items,all)}
+ const body={hero:Hero,grid:Grid,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,slots:Slots,month:Slots,review:Review,mine:Mine,detail:Detail,bag:Bag,placed:Placed,write:Write,all:All,planner:Planner,people:People,send:Send,sendcheck:SendCheck,sent:Sent,goals:Goals,resume:Resume,lessons:Lessons,flip:Flip,clock:Clock,total:Total,chart:Chart,week:Bar,find:Find,ring:Ring,big:Big,streak:Streak,trio:Trio,today:undefined,todo:undefined,pack:undefined,next:Next,agenda:Agenda,timeline:Timeline,dday:Dday,notes:Notes,list:undefined,ledger:undefined}[view]
  const Body=body
  return <div className="pt" data-view={view}>{Body?<Body {...props}/>:view==='today'||view==='todo'||view==='pack'?<Tasks {...props} view={view}/>:<Rows {...props} view={view}/>}</div>
 }

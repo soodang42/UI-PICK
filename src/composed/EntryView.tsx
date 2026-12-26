@@ -18,25 +18,25 @@ const daysTo=(s:string)=>{const [y,m,d]=s.split('-').map(Number),now=new Date();
 const clockText=(v:string)=>{const [h,m]=v.split(':').map(Number);return `${h<12?'오전':'오후'} ${h%12||12}:${String(m).padStart(2,'0')}`}
 // Writing something down asks for exactly what the rows of this app show.
 export function Write({label,items,part,session,made,rows=[],tasks=[],home}:Props){
- const past=!!part.past,fields=fieldsOf(rows,part.fields),timed=fields.some(f=>f.kind==='clock'),due=fields.some(f=>f.kind==='due')
+ const past=!!part.past,own=fieldsOf(rows,part.fields),fields:Field[]=own.length||!past||part.scene!=='book'?own:[{name:'공부한 시간',kind:'size',values:['30분']}],timed=fields.some(f=>f.kind==='clock'),due=fields.some(f=>f.kind==='due')
  const [name,call]=useState(''),[picked,pick]=useState<Record<number,string>>({}),[time,clock]=useState('14:00'),[at,move]=useShared(session,'write',0),[saved,tell]=useState('')
  // Sizes start from a likely value; what is chosen starts empty.
- const valueOf=(f:Field,k:number)=>f.kind==='clock'?clockText(time||'14:00'):f.kind==='due'?dueText(at,f.values[0]):picked[k]??(f.kind==='size'?f.values[0]:'')
+ const valueOf=(f:Field,k:number)=>f.kind==='clock'?clockText(time||'14:00'):f.kind==='due'?dueText(at,f.values[0]):picked[k]??(f.kind==='size'||f.kind==='text'&&f.name!=='뜻'?f.values[0]:'')
  const store=()=>{
-  const title=name.replaceAll('|',' ').trim()||(past?'오늘의 기록':'');if(!title)return
+  const title=name.replaceAll('|',' ').trim()||(past&&fields[0]?.name!=='뜻'?'오늘의 기록':'');if(!title)return
   const values=fields.map(valueOf),stated=rows.some(r=>r.split('|')[2]),state=stated?values.pop()||'':''
   const same=tasks.some(t=>rows.some(r=>t.startsWith(r.split('|')[0])))
   addEntry(session,{name:title,detail:values.filter(Boolean).join(' · ').replaceAll('|',' '),state,day:past?0:at,past,task:!past&&(!rows.length||same),latest:/^(?:sleep|weight|heart)$/.test(part.scene||'')})
   tell(title);call('');pick({})
  }
  return <div className="pt-write"><Title>{label}</Title><form onSubmit={e=>{e.preventDefault();store()}}>
-  <label className="pt-ask"><span>{past?/원$/.test(fields[0]?.values[0]||'')?'어디에 썼나요?':'어떤 기록인가요?':'무엇을 추가할까요?'}</span><input value={name} maxLength={28} placeholder={items[0]||'예: '+(rows[0]?.split('|')[0]||'')} onChange={e=>{call(e.target.value);tell('')}}/></label>
+  <label className="pt-ask"><span>{past?/원$/.test(fields[0]?.values[0]||'')?'어디에 썼나요?':fields[0]?.name==='뜻'?'어떤 단어인가요?':'어떤 기록인가요?':'무엇을 추가할까요?'}</span><input value={name} maxLength={28} placeholder={items[0]||'예: '+(rows[0]?.split('|')[0]||'')} onChange={e=>{call(e.target.value);tell('')}}/></label>
   {!past&&(timed||due||!!part.tight)&&<div className="pt-ask"><div className="pt-when-row"><span>{due&&!/^남은/.test(fields.find(f=>f.kind==='due')!.name)?fields.find(f=>f.kind==='due')!.name:'날짜'}</span><input type="date" aria-label="날짜 직접 고르기" value={iso(at)} min={iso(0)} max={iso(365)} onChange={e=>{const n=daysTo(e.target.value);if(n>=0&&n<=365)move(n)}}/></div><Week session={session} what="write" today/></div>}
   {fields.map((f,k)=>f.kind==='due'?null:<div className="pt-ask" data-row={f.kind==='size'||f.kind==='clock'||undefined} key={k}><span>{f.name}</span>
    {f.kind==='clock'?<input type="time" aria-label={f.name} value={time} onChange={e=>clock(e.target.value)}/>:f.kind==='size'?<Size field={f} value={valueOf(f,k)} set={s=>pick({...picked,[k]:s})}/>:
-    f.kind==='text'?<input aria-label={f.name} value={picked[k]??f.values[0]} maxLength={12} onChange={e=>pick({...picked,[k]:e.target.value})}/>:
+    f.kind==='text'?<input aria-label={f.name} value={valueOf(f,k)} placeholder={f.name==='뜻'?'예: '+f.values[0]:undefined} maxLength={f.name==='뜻'?28:12} onChange={e=>pick({...picked,[k]:e.target.value})}/>:
     <div className="pt-chips" role="group" aria-label={f.name}>{f.values.slice(0,4).map(v=><button type="button" key={v} aria-pressed={picked[k]===v} onClick={()=>pick({...picked,[k]:picked[k]===v?'':v})}>{v}</button>)}</div>}</div>)}
-  <button type="submit" className="pt-go" disabled={!past&&!name.trim()}><Check aria-hidden size={18}/>저장하기</button></form>
+  <button type="submit" className="pt-go" disabled={(!past||fields[0]?.name==='뜻')&&!name.trim()}><Check aria-hidden size={18}/>저장하기</button></form>
   {saved&&<p className="pt-saved" role="status"><span>‘{saved}’ 저장했어요.</span>{home&&<button type="button" className="pt-more" onClick={home}>홈에서 보기<ChevronRight aria-hidden size={14}/></button>}</p>}
   {made.length>0&&<div className="pt-rows">{made.slice(0,3).map(e=><Own key={e.id} entry={e} session={session}/>)}</div>}</div>
 }
@@ -45,11 +45,11 @@ const Own=({entry,session}:{entry:Entry;session:string})=><div><span><b>{entry.n
 // Everything written down so far, by day, with what is new on top.
 export function All({label,items,part,session,made}:Props){
  const [group,filter]=useState(''),lines:{line:string;own?:Entry;day?:number}[]=[...made.map(e=>({line:lineOf(e),own:e,day:e.day})),...items.map((line,i)=>({line,day:part.past?-i*2:dueOf(line.split('|')[1]||'')??(clockOf(line.split('|')[1]||'')?i:undefined)}))]
- const fields=fieldsOf(items),k=fields.map(f=>f.kind).lastIndexOf('pick'),stated=items.some(s=>s.split('|')[2]),names=k<0?[]:fields[k].values
+ const fields=fieldsOf(items),k=fields.map(f=>f.kind).lastIndexOf('pick'),stated=items.some(s=>s.split('|')[2]),names=k<0||part.tight?[]:fields[k].values
  const kindOf=(line:string)=>{const [,detail='',state='']=line.split('|');return stated&&k===fields.length-1?state:detail.split(' · ')[k]||''}
  const now=names.includes(group)?group:'',shown=lines.filter(l=>!now||kindOf(l.line)===now),sign=marks(lines.map(l=>l.line.split('|')[0]))
  return <div><Title side={shown.length+'개'}>{label}</Title>{names.length>1&&<div className="pt-chips" role="group" aria-label="나누어 보기">{['',...names.slice(0,4)].map(g=><button type="button" key={g} aria-pressed={g===now} onClick={()=>filter(g)}>{g||'전체'}</button>)}</div>}
-  <div className="pt-rows pt-all">{shown.map(({line,own,day:n},i)=>{const [name,detail='',state='']=line.split('|'),d=n!=null&&day(n),[first,...more]=detail.split(' · '),big=!!sizeOf(first),rest=[...(big?more:[detail]),state].filter(Boolean).join(' · ')
+  <div className="pt-rows pt-all">{shown.map(({line,own,day:n},i)=>{const [name,detail='',state='']=line.split('|'),d=n!=null&&day(n),[first,...more]=detail.split(' · '),big=!!sizeOf(first.replace(/^[-+]/,'')),rest=[...(big?more:[detail]),state].filter(Boolean).join(' · ')
    return <div key={own?'n'+own.id:i} data-new={own?true:undefined}>{d?<time><small>{d.name}</small><b>{d.n}</b></time>:sign[lines.findIndex(l=>l.line===line)]}<span><b>{name}</b>{rest&&<small>{rest}</small>}</span>{big&&<strong>{first}</strong>}{own&&<Remove entry={own} session={session}/>}</div>})}</div></div>
 }
 // A month to pick a day on, and what is on that day.

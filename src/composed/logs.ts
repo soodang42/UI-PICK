@@ -4,7 +4,7 @@ import type {Part} from './blend'
 // What a person keeps about their own days. Names, values, the graph and the
 // summary of one topic belong together, so a weight never reads "5건".
 type Triple=[string,string,string]
-export type Log={noun:string;types:number[];scene:Part['scene'];measured:{label:string;items:string[];summary:string[]};kinds:Kind[];examples:string[];rows:Rows}
+export type Log={mode?:import('./studyMoney').Mode;noun:string;types:number[];scene:Part['scene'];measured:{label:string;items:string[];summary:string[]};kinds:Kind[];examples:string[];rows:Rows}
 type Entry=[cue:RegExp,noun:string,types:number[],scene:NonNullable<Part['scene']>,examples:Triple,details:[string,Triple][],graph:[label:string,unit:string,values:(number|string)[]],summary:string[],extra?:Kind[]]
 const list:Entry[]=[
  [/수면|잠을|취침|기상\s*시간/,'수면',[24],'sleep',['일찍 잠든 날','중간에 한 번 깬 밤','푹 잔 주말 아침'],[['잔 시간',['7시간 20분','5시간 50분','8시간 30분']],['기분',['개운해요','조금 피곤해요','상쾌해요']]],['수면 시간','',['6시간 30분','7시간','5시간 50분','8시간 30분','6시간 50분','7시간 20분']],['어젯밤|7시간 20분','일주일 평균|7시간','목표|8시간']],

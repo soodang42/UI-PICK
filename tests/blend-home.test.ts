@@ -31,7 +31,7 @@ test('a home follows the colours of its lead, but not over a colour asked for',(
  assert.ok(asked.every(v=>!plain.some(p=>p.accent===v.accent)))
 })
 test('requests the liked homes do not suit keep their own layouts',()=>{
- for(const text of ['스터디 카페 빈자리를 보여줘','공부 타이머','세탁기가 비었는지 확인','바다 유리 채집 기록','키링 쇼핑몰','예약 손님 명단 관리'])
+ for(const text of ['스터디 카페 빈자리를 보여줘','친구들과 같이 공부하는 화상 앱','세탁기가 비었는지 확인','바다 유리 채집 기록','키링 쇼핑몰','예약 손님 명단 관리'])
   assert.ok(parts(localComposition(text)).every(p=>!p.length),text)
 })
 test('exclusions and requested details hold inside a blend',()=>{

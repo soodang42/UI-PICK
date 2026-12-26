@@ -133,7 +133,7 @@ export function BlockControls({el,change,web}:Props){
  const canSplit=web||['button','text','photo'].includes(kind)
  const paired=['people','chat','stats','chart','progress','cards','list','checklist','vote','choice','search'].includes(kind)
  const rows=participant?items.filter(s=>s!=='나'):items
- const max=timer?3:kind==='counter'||kind==='field'?1:6
+ const max=timer?3:kind==='counter'||kind==='field'&&!/^(?:people|send)$/.test(block.part?.view||'')?1:6
  const label=block.shop?'상품':itemNames[kind]
  const editRows=(rows:string[])=>set({items:participant&&!rows.length?['나']:rows})
  const edit=(index:number,value:string)=>editRows(rows.map((s,j)=>index===j?value:s))
