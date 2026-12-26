@@ -2,15 +2,16 @@ import {useState} from 'react'
 import {Check,ChevronRight,Heart,Repeat2} from 'lucide-react'
 import {pictures} from './ShopArt'
 import {measure,type Shop} from './goods'
+import {useShared} from './PartView'
 import './shop-view.css'
 
-type Props={label:string;items:string[];shop:Shop}
+type Props={label:string;items:string[];shop:Shop;session:string;detail?:()=>void}
 // Three ways to look at the same goods. Everything shown comes from the block,
 // so an edit, an AI plan or another subject changes only the content.
-export function Goods({label,items,shop:{form,columns}}:Props){
+export function Goods({label,items,shop:{form,columns},session,detail}:Props){
  const goods=items.map(line=>{const [name,detail='',state='']=line.split('|');return {name,detail,state,first:detail.split(' · ')[0],more:detail.split(' · ').slice(1).join(' · ')}})
  const art=pictures(goods.map(g=>g.name),label)
- const [lead,choose]=useState(0),[likes,like]=useState<number[]>([]),[group,filter]=useState(''),[pair,compare]=useState([0,1])
+ const [lead,choose]=useShared(session,'row'),[likes,like]=useState<number[]>([]),[group,filter]=useState(''),[pair,compare]=useState([0,1])
  const cover=(i:number)=><span className="gd-art" data-photo={art?.[i].photo} data-tint={i%3} aria-hidden>{art?art[i].view:<b className="gd-cover">{goods[i].name}</b>}</span>
  const heart=(i:number)=><button type="button" className="gd-like" aria-label={goods[i].name+' 찜'} aria-pressed={likes.includes(i)}
   onClick={()=>like(likes.includes(i)?likes.filter(n=>n!==i):[...likes,i])}><Heart aria-hidden size={17} fill={likes.includes(i)?'currentColor':'none'}/></button>
@@ -24,7 +25,7 @@ export function Goods({label,items,shop:{form,columns}}:Props){
    {groups.length>1&&groups.length<goods.length+1&&<div className="gd-chips" role="group" aria-label="상품 나누어 보기">
     {['',...groups].map(name=><button type="button" key={name} aria-pressed={name===active} onClick={()=>filter(name)}>{name||'전체'}</button>)}</div>}
    <div className="gd-grid">{shown.map(({g,i})=><div className="gd-item" key={i}>{cover(i)}{heart(i)}
-    <span className="gd-copy"><span>{g.name}</span>{g.first&&<b>{g.first}</b>}{(g.more||g.state)&&<small>{[g.more,g.state].filter(Boolean).join(' · ')}</small>}</span></div>)}</div>
+    <button type="button" className="gd-copy" aria-label={g.name+(detail?' 자세히 보기':' 고르기')} onClick={()=>{choose(i);detail?.()}}><span>{g.name}</span>{g.first&&<b>{g.first}</b>}{(g.more||g.state)&&<small>{[g.more,g.state].filter(Boolean).join(' · ')}</small>}</button></div>)}</div>
   </div>
  }
  if(form==='versus'&&goods.length>1){
@@ -36,7 +37,7 @@ export function Goods({label,items,shop:{form,columns}}:Props){
    return [...(values.length===plain?values:plain>0?[goods[i].detail,...Array(plain-1).fill('')]:[]),...(goods.some(g=>g.state)?[goods[i].state]:[])]
   }
   const all=goods.map((_,i)=>cells(i))
-  const swap=(side:number)=>{let n=now[side];do n=(n+1)%goods.length;while(n===now[1-side]);compare(side?[now[0],n]:[n,now[1]])}
+  const swap=(side:number)=>{let n=now[side];do n=(n+1)%goods.length;while(n===now[1-side]);if(lead===now[side])choose(n);compare(side?[now[0],n]:[n,now[1]])}
   return <div className="gd" data-form={form}>{title()}
    <div className="gd-pair">{now.map((i,side)=><button type="button" key={side} disabled={goods.length<3} aria-label={goods[i].name+(goods.length<3?'':' 대신 다른 상품 보기')} onClick={()=>swap(side)}>
     {cover(i)}{goods.length>2&&<i className="gd-swap" aria-hidden><Repeat2 size={14}/></i>}<b>{goods[i].name}</b></button>)}</div>
@@ -47,8 +48,8 @@ export function Goods({label,items,shop:{form,columns}}:Props){
     return <div key={name}><p><b>{values[0]||'–'}</b><small>{name}</small><b>{values[1]||'–'}</b></p>
      {bars&&<div className="gd-bars" aria-hidden>{now.map((i,side)=><i key={side}><u style={{width:bars[i]+'%'}}/></i>)}</div>}</div>
    })}</div>
-   <div className="gd-choose" role="group" aria-label="마음에 드는 상품">{now.map((i,side)=><button type="button" key={side} aria-pressed={likes.includes(i)}
-    onClick={()=>like(likes.includes(i)?[]:[i])}>{likes.includes(i)&&<Check aria-hidden size={15}/>}{goods[i].name}</button>)}</div>
+   <div className="gd-choose" role="group" aria-label="마음에 드는 상품">{now.map((i,side)=><button type="button" key={side} aria-pressed={lead===i}
+    onClick={()=>choose(i)}>{lead===i&&<Check aria-hidden size={15}/>}{goods[i].name}</button>)}</div>
   </div>
  }
  const main=goods[lead]?lead:0,top=goods[main]

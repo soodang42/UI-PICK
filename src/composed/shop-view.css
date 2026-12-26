@@ -61,3 +61,4 @@
 
 .gd-art[data-photo=goods]{background:#f6eadf}
 .gd-art[data-photo=goods]>img{inset:0;width:100%;height:100%;object-fit:contain;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.co-block .gd button.gd-copy{width:100%;padding-inline:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}

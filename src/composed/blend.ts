@@ -2,17 +2,18 @@ import homes from './blend-homes.json'
 import {pictured,shadeOf} from './artCues'
 import {measure} from './goods'
 import {clockOf,dueOf,entryOf} from './plans'
+import {shopPages} from './shopPages'
 import type {Block,Dock,Kind,Page,Variant} from './schema'
 
 // Builds a home from two homes the team liked: one lends the main area, the
 // other the area below it. No pair is written down; app type, the features a
 // request needs and what its content can fill decide which two meet.
-export const partViews={hero:'크게 하나',grid:'사진 두 줄',swatch:'색 견본',choices:'고르는 칸',ticket:'예약 티켓',list:'가로 목록',cart:'담은 상품',ledger:'내역',bars:'금액 막대',days:'날짜별 목록',notes:'엽서',today:'오늘 할 일과 응원',todo:'할 일 칸',pack:'그림과 챙길 것',next:'다음 일정',agenda:'요일과 일정',timeline:'시간 순서',dday:'남은 날',
+export const partViews={hero:'크게 하나',grid:'사진 두 줄',swatch:'색 견본',choices:'고르는 칸',ticket:'예약 티켓',list:'가로 목록',cart:'담은 상품',detail:'상품 상세',bag:'장바구니',placed:'주문 완료',ledger:'내역',bars:'금액 막대',days:'날짜별 목록',notes:'엽서',today:'오늘 할 일과 응원',todo:'할 일 칸',pack:'그림과 챙길 것',next:'다음 일정',agenda:'요일과 일정',timeline:'시간 순서',dday:'남은 날',
  dates:'날짜와 그림',strip:'날짜 띠',times:'시간 고르기',slots:'한 주 날짜와 시간',month:'월간 달력과 시간',review:'예약 확인',mine:'내 예약',total:'큰 합계',ring:'동그란 진행률',big:'큰 숫자와 그림',streak:'이어 온 날',trio:'숫자 나란히',chart:'꺾은선',week:'요일 막대',find:'검색칸'} as const
 export type PartView=keyof typeof partViews
 export const scenes=['salon','clinic','table','stay','court','stage','craft','desk','tennis','futsal','indoor','fitness','sleep','weight','heart','water','pill','meal','run','calm','gym','streak','book','diary','baby','suitcase','boxes','basket','broom','clock','gift'] as const
 export type Part={view:PartView;tones?:string[];past?:boolean;tight?:boolean;scene?:typeof scenes[number]}
-const rowViews:PartView[]=['hero','grid','swatch','choices','ticket','list','cart','ledger','bars','days','notes','next','agenda','timeline','dday']
+const rowViews:PartView[]=['hero','grid','swatch','choices','ticket','list','cart','ledger','bars','days','notes','next','agenda','timeline','dday','detail','bag','placed']
 // Views that can show the content of one kind of block.
 export function viewsFor(kind:Kind):PartView[]{
  return kind==='list'||kind==='cards'?rowViews:kind==='calendar'?['dates','strip','times','slots','month','review','mine']:kind==='chart'?['chart','week']:kind==='stats'?['total','ring','big','streak','trio']:kind==='checklist'?['today','todo','pack']:kind==='search'?['find']:[]
@@ -32,7 +33,7 @@ const lends:Record<string,{main?:PartView|PartView[];side?:PartView[];dock?:Dock
  'sj-post-02':{main:['ring','dday'],dock:'underline'},'sj-rally-02':{main:'big',dock:'focus'},'sj-volunteer-03':{main:'streak',dock:'stack'},'sj-post-03':{main:'notes',dock:'segment'},
  'sj-ward-01':{main:'today',dock:'island'},'sj-ward-02':{side:['todo']},'sj-walk-01':{side:['trio']},'sj-cardcase-01':{main:'pack',dock:'classic'},'sj-orbit-03':{side:['days']}}
 // A part is offered only when the request needs the job it does.
-const job:Record<PartView,string>={hero:'가',grid:'가',swatch:'가',dates:'라',strip:'라',times:'라',slots:'',month:'',review:'',mine:'',ticket:'사',total:'아',chart:'아',bars:'아',week:'아',days:'퍼허',ledger:'허',cart:'러',choices:'머',list:'나거',find:'다',ring:'아',big:'아',streak:'아',trio:'아',today:'차',todo:'차',pack:'차',next:'퍼',agenda:'퍼',timeline:'퍼',dday:'퍼',notes:'허자'}
+const job:Record<PartView,string>={hero:'가',grid:'가',swatch:'가',dates:'라',strip:'라',times:'라',slots:'',month:'',review:'',mine:'',detail:'',bag:'',placed:'',ticket:'사',total:'아',chart:'아',bars:'아',week:'아',days:'퍼허',ledger:'허',cart:'러',choices:'머',list:'나거',find:'다',ring:'아',big:'아',streak:'아',trio:'아',today:'차',todo:'차',pack:'차',next:'퍼',agenda:'퍼',timeline:'퍼',dday:'퍼',notes:'허자'}
 const types:[number,RegExp][]=[
  [4,/최저가|가격\s*비교/],[3,/중고|직거래|경매|나눔|사고\s*팔/],[2,/옷|패션|신발|가방|화장품|립스틱|틴트|스킨\s*케어|메이크업|뷰티|액세서리/],[8,/미용실|헤어|네일|이발|바버|피부\s*관리|마사지|왁싱|속눈썹/],
  [7,/병원|의원|진료|치과|검진|약국/],[6,/(?:식당|맛집|레스토랑|음식점|카페).{0,12}(?:예약|웨이팅|줄)|줄서기/],[5,/배달|픽업|음식\s*주문|카페\s*주문|커피\s*주문/],[9,/숙소|펜션|호텔|민박|여행|캠핑장|한옥/],
@@ -182,22 +183,28 @@ export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
   list:ask.shop?.meals?'주문함':ask.shop?ask.shop.used?'찜':'장바구니':spent?'내역':noun+' 목록',cards:'둘러보기'}
  const pages:Page[]=[],press=view.pages[0].blocks.find(b=>b.kind==='button')?.look||'plain'
  const flow=booking&&ask.kinds.includes('calendar')?bookingPages(ask,slot===1,press):[]
- for(const kind of ask.kinds){
-  if(kind===main.kind&&kind!=='calendar'||flow.length&&(kind==='calendar'||flow[0].blocks.some(b=>b.kind===kind)))continue
-  const block=ask.block(kind)
-  if(pages.length===(flow.length?2:4))pages[pages.length-1].blocks.push(block)
-  else pages.push({name:(names[kind]||block.label).slice(0,28),blocks:[block]})
+ const others=(skip:Kind[],most:number)=>{
+  const list:Page[]=[]
+  for(const kind of ask.kinds){
+   if(skip.includes(kind))continue
+   const block=ask.block(kind)
+   if(list.length===most)list[list.length-1].blocks.push(block)
+   else list.push({name:(names[kind]||block.label).slice(0,28),blocks:[block]})
+  }
+  return list
  }
+ const sale=ask.shop&&!flow.length?shopPages({...ask,noun,used:ask.shop.used,meals:ask.shop.meals,look:press},'홈 화면',others):undefined
+ pages.push(...sale||others(flow.length?['calendar',...flow[0].blocks.map(b=>b.kind),...(main.kind==='calendar'?[]:[main.kind])]:main.kind==='calendar'?[]:[main.kind],flow.length?2:4))
  if(flow.length){pages.unshift(...flow.slice(0,2));pages.push(flow[2])}
  const seen=new Set(['홈 화면'])
  for(const p of pages){while(seen.has(p.name))p.name+=' 보기';seen.add(p.name)}
  // The cart brings its own button. Elsewhere lead on to what is not here yet.
  const home=[main.kind,side.kind]
  const next=(log||plan||ask.shop?.meals?((log||plan?['timer','field']:['list']) as Kind[]).find(k=>ask.kinds.includes(k)):undefined)||(flow.length?'calendar':undefined)||ask.kinds.find(k=>!home.includes(k)&&pages.some(p=>p.blocks.some(b=>b.kind===k)))||(booking?'calendar':plan?pages[0]?.blocks[0].kind:undefined)
- const target=next&&pages.find(p=>p.blocks.some(b=>b.kind===next))
+ const target=sale?.[0]||next&&pages.find(p=>p.blocks.some(b=>b.kind===next))
  // A long list may run on below the fold; the button may not.
  const early=main.view==='ticket'||main.view==='today'||main.view!=='strip'&&['list','ledger','bars','days','todo','timeline'].includes(side.view)||main.view==='pack'||main.view==='agenda'
- if(target&&side.view!=='cart')blocks.splice(early?2:3,0,{kind:'button',span:'full',look:press,items:[target.name],label:next==='calendar'&&booking?'예약하기':next==='list'&&ask.shop&&!ask.shop.meals?(ask.shop.used?'찜한 상품 보기':'장바구니 보기'):ask.step(target,next)})
+ if(target&&side.view!=='cart')blocks.splice(early?2:3,0,{kind:'button',span:'full',look:press,items:[target.name],label:sale?(ask.shop!.meals?'메뉴':'상품')+' 자세히 보기':next==='calendar'&&booking?'예약하기':next==='list'&&ask.shop&&!ask.shop.meals?(ask.shop.used?'찜한 상품 보기':'장바구니 보기'):ask.step(target,next!)})
  const tabIcons:Record<string,string>={}
  if(flow.length)tabIcons['예약']='calendar'
  for(const p of pages){const icon=({'찜':'heart','장바구니':'bag','내 예약':'bookmark'} as Record<string,string>)[p.name];if(icon)tabIcons[p.name]=icon}

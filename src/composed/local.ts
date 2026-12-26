@@ -614,7 +614,7 @@ function arrange(view:Variant,slot:number,intent:Intent):Variant{
  const blended=blendHome(view,slot,{text:intent.text,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log,plan:topic.plan,asked:intent.text.length<16?undefined:intent.direct,painted,block:content(intent),step:(page,kind)=>nextStep(page,intent,kind)})
  if(blended)return blended
  if(!topic.shop||slot>2||!collections.includes(kinds[0]))return view
- return shopHome(view,slot,{name,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)})
+ return shopHome(view,slot,{name,text:intent.text,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)})
 }
 export function deviceIntent(input:string){
  const {topic,relevant,blocked}=parse(input)

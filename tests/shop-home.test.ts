@@ -78,7 +78,7 @@ test('an AI plan fills the same layouts with its own goods and tools',()=>{
 test('more tools than tabs stay reachable',()=>{
  const wide:StudioPlan={...ai,excluded:[],required:['cards','search','list','map','chat','photo','field','choice']}
  for(const v of localComposition('희귀 LP 파는 앱','app',9,wide).variants.slice(0,3)){
-  assert.ok(v.pages.length<=5&&matches(v,wide))
+  assert.ok(v.pages.filter(p=>!p.blocks.some(b=>/^(?:detail|placed)$/.test(b.part?.view||''))).length<=5&&matches(v,wide))
   assert.ok(v.pages.every(p=>p.blocks.length<=8))
  }
 })

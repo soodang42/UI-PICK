@@ -1,3 +1,4 @@
+import {shopPages} from './shopPages'
 import {nouns,subjectOf} from './briefNouns'
 import type {Detail,Rows} from './records'
 import type {Block,Kind,Page,Variant} from './schema'
@@ -97,7 +98,7 @@ const about:Record<ShopForm,[title:string,reason:string]>={
  shelf:['한눈에 둘러보기','상품을 두 줄로 놓고 종류별로 골라 볼 수 있어요.'],
  versus:['두 개 놓고 비교','두 상품의 정보를 같은 줄에서 비교하고 고를 수 있어요.']
 }
-type Setup={name:string;subject:string;used:boolean;columns:Detail[];kinds:Kind[];block:(kind:Kind)=>Block}
+type Setup={name:string;text:string;subject:string;used:boolean;columns:Detail[];kinds:Kind[];block:(kind:Kind)=>Block}
 // Turn one of the first three drafts into a shop home. Every tool the draft
 // had stays reachable; nothing outside its list is added.
 export function shopHome(view:Variant,slot:number,s:Setup):Variant{
@@ -108,12 +109,17 @@ export function shopHome(view:Variant,slot:number,s:Setup):Variant{
  if(lead.items.length<2||form==='versus'&&!columns.length)return view
  const rest=s.kinds.filter(k=>k!==kind)
  const names:Partial<Record<Kind,string>>={search:'검색',chat:'채팅',list:s.used?'찜':'장바구니',cards:'둘러보기',photo:'판매하기',field:'글쓰기',map:'지도',choice:'조건',calendar:'일정'}
- const pages:Page[]=[]
- for(const k of rest){
-  const block=s.block(k)
-  if(pages.length===4)pages[3].blocks.push(block)
-  else pages.push({name:names[k]||block.label.slice(0,28),blocks:[block]})
+ const others=(skip:Kind[],most:number)=>{
+  const list:Page[]=[]
+  for(const k of rest){
+   if(skip.includes(k))continue
+   const block=s.block(k)
+   if(list.length===most)list[most-1].blocks.push(block)
+   else list.push({name:names[k]||block.label.slice(0,28),blocks:[block]})
+  }
+  return list
  }
+ const sale=shopPages({text:s.text,noun:s.subject,used:s.used,kinds:s.kinds,look:'plain',block:s.block},'상품 홈',others),pages=sale||others([],4)
  const seen=new Set(['상품 홈'])
  for(const p of pages){while(seen.has(p.name))p.name+=' 보기';seen.add(p.name)}
  const label={feature:'오늘의 추천',shelf:s.subject+' 둘러보기',versus:s.subject+' 비교'}[form]
@@ -121,9 +127,9 @@ export function shopHome(view:Variant,slot:number,s:Setup):Variant{
  if(form!=='shelf')blocks.unshift({kind:'text',label:s.name,span:'full',items:[]})
  // Each home leads on to what follows from its way of looking.
  const steps={feature:['장바구니','찜','검색'],shelf:['검색','장바구니','찜'],versus:['채팅','장바구니','찜','검색']}[form]
- const target=steps.map(name=>pages.find(p=>p.name===name)).find(Boolean)||pages[0]
+ const target=sale?.[0]||steps.map(name=>pages.find(p=>p.name===name)).find(Boolean)||pages[0]
  if(target)blocks.push({kind:'button',span:'full',look:form==='shelf'?'contour':'plain',items:[target.name],
-  label:({'채팅':'채팅으로 문의하기','장바구니':'장바구니 보기','찜':'찜한 상품 보기','검색':'상품 검색하기'} as Record<string,string>)[target.name]||target.name+' 열기'})
+  label:sale?'상품 자세히 보기':({'채팅':'채팅으로 문의하기','장바구니':'장바구니 보기','찜':'찜한 상품 보기','검색':'상품 검색하기'} as Record<string,string>)[target.name]||target.name+' 열기'})
  const tabIcons:Record<string,string>={}
  for(const p of pages){const icon=({'찜':'heart','장바구니':'bag'} as Record<string,string>)[p.name];if(icon)tabIcons[p.name]=icon}
  const [title,reason]=about[form]

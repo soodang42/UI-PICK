@@ -23,7 +23,7 @@ import {photoExample} from './photoExamples'
 import {CraftGlyph,semanticIcon} from './CraftGlyph'
 import {Seats} from './Seats'
 import {Goods} from './ShopView'
-import {PartBlock,confirmBooking} from './PartView'
+import {PartBlock,confirmBooking,fillBag,placeOrder,useBag} from './PartView'
 import './block-craft.css'
 import './block-details.css'
 import './collection.css'
@@ -73,6 +73,9 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
  const layout=variant?.nav||'tabs'
  const brand=kind==='text'&&!mark&&p.composed?.origin==='local'&&variant?.proportions&&layout==='tabs'
   &&el.id.startsWith('co-a-0-0')?homeMark(p.idea,variant.pages[0]?.blocks.find(b=>b.kind!=='text'&&b.kind!=='button')?.kind||''):''
+ const session=p.id+'-'+(p.composed?.index??0),bagged=useBag(session).some(Boolean)
+ const screenOf=(view:string)=>p.screens.length>1?p.screens.find(s=>s.elements.some(e=>generated(e)?.part?.view===view))?.name:variant?.pages.find(g=>g.blocks.some(b=>b.part?.view===view))?.name
+ const opens=(view:string)=>{const name=screenOf(view);return name&&navigate?()=>navigate(name):undefined}
  const [picked,pick]=useState<number[]>([])
  const [value,change]=useState('')
  const [entries,save]=useState<string[]>([])
@@ -144,8 +147,8 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
    const rows=p.screens.flatMap(s=>s.elements).map(e=>generated(e)).find(b=>(b?.kind==='list'||b?.kind==='cards')&&b.items.length)
    return <PartBlock label={label} items={rows?.items||[]} part={part} session={p.id+'-'+(p.composed?.index??0)}/>
   }
-  if(part)return <PartBlock label={label} items={items} part={part} session={p.id+'-'+(p.composed?.index??0)}/>
-  if(shop)return <Goods label={label} items={items} shop={shop}/>
+  if(part)return <PartBlock label={label} items={items} part={part} session={session} live={live} detail={opens('detail')} bag={opens('bag')}/>
+  if(shop)return <Goods label={label} items={items} shop={shop} session={session} detail={opens('detail')}/>
   if(kind==='seats')return <Seats label={label} look={look} mode={items[0]}/>
   if(panel)return <HomePanel compositionId={variant?.compositionId} artEdition={variant?.artEdition} request={p.composed?.prompt||p.idea} label={label} panel={panel} half={span==='half'} frame={frame}
    move={kind==='button'?move||(()=>navigate?.(items[0])):undefined} live={live} session={p.id+'-'+p.composed?.index}/>
@@ -159,7 +162,14 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
   }
   if(kind==='button'){
    const treatment=look?buttonLooks[look]:!move?'fill':peers?.some(b=>b?.kind==='layout')?'link':peers?.some(b=>b?.kind==='hero')?'arrow':layout==='rail'?'split':layout==='bar'?'pill':'outline'
-   return <button type="button" data-edit-label="label" className="co-cta" style={{background:style.bg,color:style.color||(style.bg?contrast(style.bg):undefined),borderColor:style.bg,borderRadius:style.radius}} aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} onClick={()=>{if(live&&move&&peers?.some(b=>b?.part?.view==='review'))confirmBooking(p.id+'-'+(p.composed?.index??0));move?move():finish(!done)}}>
+   const here=(view:string)=>!!peers?.some(b=>b?.part?.view===view),to=(view:string)=>!!p.screens.find(s=>s.id===el.target)?.elements.some(e=>generated(e)?.part?.view===view)
+   return <button type="button" data-edit-label="label" className="co-cta" style={{background:style.bg,color:style.color||(style.bg?contrast(style.bg):undefined),borderColor:style.bg,borderRadius:style.radius}} aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} disabled={live&&!bagged&&here('bag')&&to('placed')||undefined} onClick={()=>{
+    if(live&&move){
+     if(here('review'))confirmBooking(session)
+     if(here('detail')&&to('bag'))fillBag(session)
+     if(to('placed'))placeOrder(session,here('detail'))
+    }
+    move?move():finish(!done)}}>
    {done?<><Check aria-hidden size={17}/>완료 · {label}</>:<>{mark}{label}{!mark&&move&&(treatment==='arrow'?<ArrowUpRight aria-hidden size={17}/>:<ArrowRight aria-hidden size={17}/>)}</>}</button>
   }
   if(kind==='hero'||kind==='text')return <div className="co-story" data-cover={kind==='hero'?look||'plain':undefined}>
