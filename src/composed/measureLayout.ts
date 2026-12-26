@@ -29,7 +29,7 @@ function partHeight({part,items}:Block){
 }
 export function estimateBlock(b:Block,ctx:Context,first=false,width=306):number{
  if(b.part)return partHeight(b)
- if(b.shop)return {feature:344+82*(b.items.length-1),shelf:86+226*Math.ceil(b.items.length/2),versus:316+52*b.shop.columns.length}[b.shop.form]
+ if(b.shop)return {feature:344+82*(b.items.length-1),shelf:86+226*Math.ceil(b.items.length/2),versus:288+52*b.shop.columns.length}[b.shop.form]
  const line=detailLine[b.kind]
  const detailed=line?b.items.filter(item=>item.split('|')[1]).length:0
  if(line&&b.items.some(item=>item.includes('|')))

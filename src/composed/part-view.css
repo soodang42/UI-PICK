@@ -214,3 +214,13 @@
 .pt-slips :is(b,small){display:block}
 .co-block .pt .pt-slips small{font-size:11.5px}
 .co-block .pt .pt-slips b{font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Photos: food and places fill their frame; shoes, bags and bread keep their whole shape on their own ground. */
+.pt-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 62%;border-radius:var(--pt-s)}
+.co-block .pt :is([data-tint],i)[data-photo=goods]{background:#f6eadf;padding:0}
+.pt-big[data-photo=goods]>i{background:#f6eadf}
+.pt [data-photo=goods]>img{object-fit:contain!important;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.co-block .pt .pt-shot[data-photo=goods]{padding:0}
+.pt :is(.pt-dots button,.pt-thumb,.pt-choice i)[data-photo=goods]>img{object-fit:cover!important;-webkit-mask:none;mask:none}
+.co-block .pt .pt-dots [data-photo=goods]{padding:0}
+.co-block .pt .pt-choice i[data-photo=scene]{width:52px;height:52px}

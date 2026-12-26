@@ -1,8 +1,16 @@
 import {pictureFor} from './mediaTopics'
 // Which drawing suits an item, by its name. Kept apart from the drawings so
 // that a layout can be chosen without loading them.
-type Cue=[cue:RegExp,key:string,photo?:'product']
+type Cue=[cue:RegExp,key:string,photo?:'product'|'scene'|'goods']
 const cues:Cue[]=[
+ // Pictures the team made. "goods" stand on a plain cream ground.
+ [/백팩|배낭|책가방/,'bagPack','goods'],[/크로스백|숄더백|메신저백/,'bagCross','goods'],[/에코백|천\s*가방/,'bagEco','goods'],[/토트백|핸드백|서류\s*가방/,'bagTote','goods'],
+ [/러닝화|운동화|워킹화/,'shoeRun','goods'],[/로퍼|구두|옥스퍼드/,'shoeLoafer','goods'],[/부츠|워커/,'shoeBoot','goods'],[/샌들|슬리퍼/,'shoeSandal','goods'],[/스니커즈|캔버스화|단화/,'shoeCanvas','goods'],
+ [/소금빵/,'breadSalt','goods'],[/깜빠뉴|캄파뉴|바게트|호밀빵|사워도우/,'breadCampagne','goods'],[/식빵(?!\s*\d+장)/,'breadLoaf','goods'],[/케이크(?!\s*(?:만들|수업|클래스))/,'breadCake','goods'],[/쿠키|르뱅/,'breadCookie','goods'],
+ [/테니스장|하드\s*코트|클레이\s*코트/,'courtTennis','scene'],[/풋살|축구장/,'courtFutsal','scene'],[/농구|배드민턴|체육관/,'courtIndoor','scene'],[/헬스장|피트니스/,'courtGym','scene'],
+ [/한옥/,'stayHanok','scene'],[/바닷가.*(?:별채|숙소|펜션|방)|오션\s*뷰|바다.*(?:숙소|객실|방)/,'staySea','scene'],[/다락/,'stayAttic','scene'],[/펜션|독채/,'stayPension','scene'],[/호텔|객실|스위트/,'stayHotel','scene'],
+ [/국숫집|국수집|칼국숫집|라멘집/,'placeNoodle','scene'],[/분식집/,'placeSnack','scene'],[/레스토랑|비스트로|다이닝|양식당/,'placeRestaurant','scene'],[/식당|한식집|밥집|한정식/,'placeKorean','scene'],
+ [/막국수|비빔국수|쫄면/,'foodNoodle','scene'],[/치킨.*덮밥|닭.*덮밥/,'foodRice','scene'],[/찌개/,'foodStew','scene'],[/떡볶이/,'foodTteok','scene'],[/김밥/,'foodGimbap','scene'],[/샐러드(?!\s*(?:채소|파스타|드레싱))/,'foodSalad','scene'],[/피자/,'foodPizza','scene'],[/버거/,'foodBurger','scene'],
  [/자전거|바이크/,'bike'],
  [/이안|중형.*카메라/,'camera2','product'],
  [/(?:소형|자동|콤팩트|컴팩트|미니).*카메라|카메라.*(?:소형|자동)/,'camera1','product'],

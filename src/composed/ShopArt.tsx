@@ -11,9 +11,10 @@ import twin from '../../experiments/ui-d/screens/assets/product2.webp'
 import {photoExample} from './photoExamples'
 import {artFor,pictured} from './artCues'
 import {PartArt} from './PartArt'
+import {goodsPhotos} from './goodsPhotos'
 
 // Pictures drawn for the team's own gallery, looked up by the name of an item.
-type Picture={key:string;view:ReactNode;photo?:'product'|'scene'}
+type Picture={key:string;view:ReactNode;photo?:'product'|'scene'|'goods'}
 const grocery=(key:string)=>{const product=produce.find(p=>p.key===key)!;return <ProductArt product={product}/>}
 const photo=(src:string)=><img src={src} alt="" draggable={false}/>
 const frames=['#e8562f','#2f6fb5','#3c8f63','#c79a2b','#7a5bb0','#4a5560']
@@ -60,7 +61,7 @@ const views:Record<string,(i:number)=>ReactNode>={
 function find(title:string,label:string,i:number):Picture|undefined{
  const found=artFor(title,label,i)
  if(!found)return
- if(found.art)return {key:found.key,photo:found.photo,view:views[found.art]?.(i)??<PartArt name={found.art} tone={found.tone}/>}
+ if(found.art)return {key:found.key,photo:found.photo,view:goodsPhotos[found.art]?photo(goodsPhotos[found.art]):views[found.art]?.(i)??<PartArt name={found.art} tone={found.tone}/>}
  return {key:found.key,view:photo(photoExample(title,label,i)!.src),photo:'scene'}
 }
 export function pictures(titles:string[],label:string):Picture[]|undefined{

@@ -2,6 +2,7 @@ import {useState,useSyncExternalStore,type CSSProperties,type ReactNode} from 'r
 import {Bath,Bell,Bike,Bus,Check,ChevronLeft,ChevronRight,Clapperboard,ClipboardCheck,Coffee,Droplet,Dumbbell,Footprints,GlassWater,Hand,Heart,House,MapPin,Milk,Minus,Moon,Music,Palette,PenLine,PersonStanding,Pill,Plus,Search,ShoppingBag,Smile,Sparkles,Stethoscope,Syringe,Trees,Utensils,Waves,Wind,type LucideIcon} from 'lucide-react'
 import {pictures} from './ShopArt'
 import {PartArt} from './PartArt'
+import {goodsPhotos} from './goodsPhotos'
 import {measure} from './goods'
 import {contrast} from './colors'
 import {goalOf,quantity,runOf,type Part,type PartView} from './blend'
@@ -94,7 +95,8 @@ function Week({session,round}:{session:string;round?:boolean}){
  const [at,pick]=useShared(session,'day',1)
  return <div className="pt-week" data-round={round||undefined} role="group" aria-label="날짜">{[0,1,2,3,4,5,6].map(k=>{const d=day(k);return <button type="button" key={k} aria-pressed={at===k} aria-label={`${d.month}월 ${d.n}일`} onClick={()=>pick(k)}><small>{d.name}</small>{d.n}</button>})}</div>
 }
-const Dates=({label,part,session}:Props)=><div className="pt-dates"><Title>{label}</Title><div className="pt-scene" aria-hidden><PartArt name={part.scene||'desk'} tone="var(--co-accent)"/></div><Week session={session} round/></div>
+const places:Record<string,string>={tennis:'courtTennis',futsal:'courtFutsal',indoor:'courtIndoor',fitness:'courtGym'}
+const Dates=({label,part,session}:Props)=><div className="pt-dates"><Title>{label}</Title><div className="pt-scene" aria-hidden>{places[part.scene||'']?<img src={goodsPhotos[places[part.scene!]]} alt="" draggable={false}/>:<PartArt name={part.scene||'desk'} tone="var(--co-accent)"/>}</div><Week session={session} round/></div>
 function Strip({label,session}:Props){
  const [part,pick]=useState(1)
  return <div><Title side={day(0).month+'월'}>{label}</Title><Week session={session}/><div className="pt-seg" role="group" aria-label="시간대">{['오전','오후','저녁'].map((t,i)=><button type="button" key={t} aria-pressed={part===i} onClick={()=>pick(i)}>{t}</button>)}</div></div>

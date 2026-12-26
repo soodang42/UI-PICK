@@ -114,7 +114,7 @@ function vocabulary(text:string,focus:boolean,video:boolean,shared:boolean,refer
  if(/(?:반려동물|반려견|강아지|애견|고양이)\s*(?:미용|그루밍)/.test(text))return {name:'몽글살롱',subject:'미용',examples:['전체 미용','발톱 다듬기','목욕과 털 말리기'],support:['list','calendar','choice'],accent:'#97502c'}
  if(/(?:전공\s*(?:책|서적|서|교재)|교재|교과서)/.test(text)&&/중고|거래|판매|구매|나눔|교환|사고팔/.test(text))return {name:'북마켓',subject:'전공책',examples:['디자인의 이해','자료구조 입문','경제학 원론'],support:['cards','search','list'],accent:'#81442c'}
  if(focus)return {name:video?'옆자리':shared?'같은시간':'한칸집중',subject:'공부',examples:['경제학 3장 복습','영어 단어 30개','기출문제 한 세트'],support:['timer','checklist','chart'],accent:'#5365d9'}
- if(!/(?:신문|우유|도시락|물품)\s*배달/.test(text)&&/배달|배민|요기요|음식\s*주문|delivery/i.test(text))return {name:'한끼도착',subject:'배달',examples:['들기름 막국수','바삭한 치킨 덮밥','두부 샐러드'],support:['search','cards','choice','map','list'],accent:'#008576'}
+ if(!/(?:신문|우유|도시락|물품)\s*배달/.test(text)&&/배달|배민|요기요|음식\s*주문|delivery/i.test(text))return {name:'한끼도착',subject:'배달',examples:['매콤한 비빔 막국수','숯불 치킨 덮밥','아보카도 샐러드'],support:['search','cards','choice','map','list'],accent:'#008576'}
  if(/미션|퀘스트|레벨업|게이미피|게임처럼|quest/i.test(text))return {name:'레벨로그',subject:'미션',examples:['아침 산책 +20 XP','책 한 장 읽기 +10 XP','한 줄 회고 +15 XP'],support:['checklist','progress','field','stats'],accent:'#7945d2'}
  if(/바다\s*유리|씨글라스|시글라스|해변.*조각|sea\s*glass/i.test(text))return {name:'물빛',subject:'바다 유리',examples:['파도에 닳은 비취','코발트 블루','햇살을 담은 호박색'],support:['photo','list','field','choice'],accent:'#11675b'}
  if(/공방|공예|도예|도자기/.test(text)&&/예약|체험|수업|클래스/.test(text))return {name:'손끝',subject:'공방',examples:['연남 도예실','다정한 도자기 공방','서촌 유약 연구소'],support:['cards','search','calendar','list'],accent:'#a13f2b'}
@@ -307,7 +307,8 @@ function selection(s:string,text:string):[string,string[]]{
 function content({kinds,topic,focus,shared,guests,text,minutes,video}:Intent){
  const {subject:s,examples}=topic
  // Lists, cards and search show the details the brief asked about.
- const rows=detailRows(examples,topic.rows)
+ // Dishes always carry a price and a waiting time, also in past orders.
+ const rows=s==='배달'&&!topic.rows?.details.some(Boolean)&&!topic.rows?.states.length?examples.map((item,i)=>item+'|'+['10,000원 · 25분','9,500원 · 30분','8,500원 · 20분'][i]):detailRows(examples,topic.rows)
  const due=/^(?:할 일|프로젝트)$/.test(s)&&!!topic.rows?.details.some(Boolean)
  const tasks=due?rows:topic.tasks||(topic.rows?.titles?neutral('checklist',s):examples)
  const quest=s==='미션',delivery=s==='배달',shop=topic.shop
@@ -341,7 +342,7 @@ function content({kinds,topic,focus,shared,guests,text,minutes,video}:Intent){
   audio:[focus?'집중을 돕는 소리':s+' 듣기',focus?['숲에 내리는 비','조용한 도서관']:examples],
   map:[delivery?'배달 위치':s+(places?' 실내 지도':' 지도'),locations],
   list:[shop?shop.used?'찜한 상품':'장바구니에 담은 상품':delivery?'지난 주문':log?'문장 서랍':(kinds.includes('seats')&&topic.rows?.subject||s+' 모아보기'),rows],
-  cards:[delivery?'지금 주문하기':s+(comparison.test(text)?' 비교':' 둘러보기'),delivery?examples.map((item,i)=>item+'|'+['10,000원','9,500원','8,500원'][i]):rows],
+  cards:[delivery?'지금 주문하기':s+(comparison.test(text)?' 비교':' 둘러보기'),rows],
   counter:[/(단|코|걸음|잔|페이지|바퀴|세트)\s*수(?![가-힣]{2})/.test(text)?s+' '+/(단|코|걸음|잔|페이지|바퀴|세트)\s*수/.exec(text)![1]+' 수':/횟수|운동/.test(text)?s+' 횟수':s+' 수량',['1']],
   search:[delivery?'가게와 메뉴 검색':s+' 검색',rows],
   choice:topic.rows?.filter?[topic.rows.filter[0],topic.rows.filter[1]]:s==='미술 재료'?['재료 선택',examples]:topic.open?selection(s,text):[s==='바다 유리'?'색으로 분류':s==='공방'?'수업 종류':delivery?'수령 방법':focus?'공부 과목':quest?'반복 주기':'기간 선택',option],
@@ -605,7 +606,7 @@ function arrange(view:Variant,slot:number,intent:Intent):Variant{
  const {topic,name,kinds,rank}=intent
  if(slot>2)return view
  const painted=intent.painted??(intent.appearance.search(colorWord)>=0||tinted.test(intent.appearance))
- const blended=blendHome(view,slot,{text:intent.text,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,shop:topic.shop,log:topic.log,asked:intent.text.length<16?undefined:intent.direct,painted,block:content(intent),step:(page,kind)=>nextStep(page,intent,kind)})
+ const blended=blendHome(view,slot,{text:intent.text,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log,asked:intent.text.length<16?undefined:intent.direct,painted,block:content(intent),step:(page,kind)=>nextStep(page,intent,kind)})
  if(blended)return blended
  if(!topic.shop||slot>2||!collections.includes(kinds[0]))return view
  return shopHome(view,slot,{name,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)})
