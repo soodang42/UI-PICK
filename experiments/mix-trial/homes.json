@@ -1,0 +1,476 @@
+[
+ {
+  "screen": "sj-bouquet-01",
+  "name": "계절 꽃 정기 배송 A",
+  "types": [
+   2,
+   5,
+   20
+  ],
+  "feats": [
+   "가",
+   "머"
+  ],
+  "theme": {
+   "bg": "#FFF7EF",
+   "surface": "#FFFDF9",
+   "ink": "#362729",
+   "muted": "#775C5F",
+   "accent": "#A23843",
+   "on-accent": "#FFFFFF",
+   "line": "#EADAD6",
+   "radius": "34px",
+   "font": "Pretendard, sans-serif",
+   "gap": "17px",
+   "duration": "240ms"
+  }
+ },
+ {
+  "screen": "sj-shelf-01",
+  "name": "동네 가구 나눔 A",
+  "types": [
+   3,
+   1,
+   2,
+   15
+  ],
+  "feats": [
+   "거",
+   "나"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "15px",
+   "duration": "220ms",
+   "bg": "#fff8ed",
+   "surface": "#fffdf8",
+   "ink": "#3e251c",
+   "muted": "#785b4b",
+   "accent": "#aa3519",
+   "on-accent": "#fff7e8",
+   "line": "#efdfcb",
+   "radius": "19px"
+  }
+ },
+ {
+  "screen": "sj-shelf-02",
+  "name": "동네 가구 나눔 B",
+  "types": [
+   3,
+   1,
+   2
+  ],
+  "feats": [
+   "가",
+   "다",
+   "러"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "15px",
+   "duration": "220ms",
+   "bg": "#fafbf6",
+   "surface": "#ffffff",
+   "ink": "#192d24",
+   "muted": "#576b60",
+   "accent": "#22513e",
+   "on-accent": "#ffffff",
+   "line": "#d8e2db",
+   "radius": "13px"
+  }
+ },
+ {
+  "screen": "sj-basket-02",
+  "name": "우리 집 장보기 B",
+  "types": [
+   1,
+   5,
+   2
+  ],
+  "feats": [
+   "가",
+   "다",
+   "러",
+   "카"
+  ],
+  "theme": {
+   "bg": "#FBFAF4",
+   "surface": "#FFFFFF",
+   "ink": "#18382D",
+   "muted": "#556E62",
+   "accent": "#145642",
+   "on-accent": "#FFFFFF",
+   "line": "#DBE3D9",
+   "radius": "20px",
+   "font": "Pretendard, sans-serif",
+   "gap": "14px",
+   "duration": "220ms"
+  }
+ },
+ {
+  "screen": "sj-dye-01",
+  "name": "천연 염색실 A",
+  "types": [
+   2,
+   31,
+   8
+  ],
+  "feats": [
+   "가",
+   "머"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "230ms",
+   "bg": "#f6f1e6",
+   "surface": "#fffcf7",
+   "ink": "#302b21",
+   "muted": "#736959",
+   "accent": "#383126",
+   "on-accent": "#fffaf4",
+   "line": "#ddd5c6",
+   "radius": "11px"
+  }
+ },
+ {
+  "screen": "sj-clay-02",
+  "name": "소성 실험 노트 B",
+  "types": [
+   24,
+   21,
+   4,
+   23
+  ],
+  "feats": [
+   "아",
+   "자"
+  ],
+  "theme": {
+   "bg": "#14191E",
+   "surface": "#20272F",
+   "ink": "#F6F6F6",
+   "muted": "#A8B2BB",
+   "accent": "#FF985C",
+   "on-accent": "#241507",
+   "line": "#39424C",
+   "radius": "19px",
+   "font": "Pretendard, sans-serif",
+   "gap": "14px",
+   "duration": "180ms"
+  }
+ },
+ {
+  "screen": "sj-clay-03",
+  "name": "소성 실험 노트 C",
+  "types": [
+   2,
+   31,
+   26
+  ],
+  "feats": [
+   "가",
+   "다"
+  ],
+  "theme": {
+   "bg": "#F6F6F2",
+   "surface": "#FFFFFF",
+   "ink": "#16322F",
+   "muted": "#536D68",
+   "accent": "#126A5B",
+   "on-accent": "#FFFFFF",
+   "line": "#D9DFDB",
+   "radius": "13px",
+   "font": "Pretendard, sans-serif",
+   "gap": "14px",
+   "duration": "220ms"
+  }
+ },
+ {
+  "screen": "sj-court-01",
+  "name": "테니스 코트 예약 A",
+  "types": [
+   12,
+   6,
+   7,
+   9
+  ],
+  "feats": [
+   "라"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "duration": "200ms",
+   "gap": "16px",
+   "bg": "#EDF6E5",
+   "ink": "#163927",
+   "surface": "#FFFFFF",
+   "muted": "#50684E",
+   "accent": "#126043",
+   "on-accent": "#FFFFFF",
+   "line": "#D2E4CF",
+   "radius": "18px"
+  }
+ },
+ {
+  "screen": "sj-court-03",
+  "name": "테니스 코트 예약 C",
+  "types": [
+   12,
+   8,
+   7,
+   15
+  ],
+  "feats": [
+   "나"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "duration": "200ms",
+   "gap": "16px",
+   "bg": "#FFEFDB",
+   "ink": "#53251D",
+   "surface": "#FFFBED",
+   "muted": "#825646",
+   "accent": "#AF321A",
+   "on-accent": "#FFFFFF",
+   "line": "#E9CDB2",
+   "radius": "5px"
+  }
+ },
+ {
+  "screen": "sj-app-02",
+  "name": "필름 카메라 대여 B",
+  "types": [
+   9,
+   7,
+   12,
+   14
+  ],
+  "feats": [
+   "라",
+   "나"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "surface": "#ffffff",
+   "duration": "220ms",
+   "gap": "16px",
+   "bg": "#FFFFFF",
+   "accent": "#234AED",
+   "ink": "#122042",
+   "muted": "#647087",
+   "line": "#E4E9F3",
+   "on-accent": "#FFFFFF",
+   "radius": "16px"
+  }
+ },
+ {
+  "screen": "sj-cinema-01",
+  "name": "독립 영화관 예매 A",
+  "types": [
+   11,
+   29,
+   9
+  ],
+  "feats": [
+   "가",
+   "거",
+   "라"
+  ],
+  "theme": {
+   "bg": "#101214",
+   "surface": "#1E2023",
+   "ink": "#FFF9EF",
+   "muted": "#BCB7B0",
+   "accent": "#FFD084",
+   "on-accent": "#271F13",
+   "line": "#353735",
+   "radius": "13px",
+   "font": "Pretendard, sans-serif",
+   "gap": "17px",
+   "duration": "200ms"
+  }
+ },
+ {
+  "screen": "sj-stage-02",
+  "name": "공연장 리허설 B",
+  "types": [
+   11,
+   10,
+   6
+  ],
+  "feats": [
+   "사"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "duration": "220ms",
+   "gap": "16px",
+   "bg": "#151516",
+   "surface": "#252527",
+   "ink": "#FBF9F2",
+   "muted": "#B8B6B3",
+   "accent": "#FF8044",
+   "on-accent": "#151516",
+   "line": "#39393D",
+   "radius": "10px"
+  }
+ },
+ {
+  "screen": "sj-car-01",
+  "name": "자동차 정비 수첩 A",
+  "types": [
+   14,
+   24,
+   20
+  ],
+  "feats": [
+   "아",
+   "커"
+  ],
+  "theme": {
+   "bg": "#F2F6FC",
+   "surface": "#FFFFFF",
+   "ink": "#12243C",
+   "muted": "#596B80",
+   "accent": "#1555C4",
+   "on-accent": "#FFFFFF",
+   "line": "#D8E2F1",
+   "radius": "19px",
+   "font": "Pretendard, sans-serif",
+   "gap": "17px",
+   "duration": "220ms"
+  }
+ },
+ {
+  "screen": "sj-car-03",
+  "name": "자동차 정비 수첩 C",
+  "types": [
+   20,
+   14,
+   8
+  ],
+  "feats": [
+   "나",
+   "머"
+  ],
+  "theme": {
+   "bg": "#FAF7EC",
+   "surface": "#FFFEF8",
+   "ink": "#173C3C",
+   "muted": "#546562",
+   "accent": "#116255",
+   "on-accent": "#FFFFFF",
+   "line": "#D8DFD4",
+   "radius": "14px",
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "200ms"
+  }
+ },
+ {
+  "screen": "sj-split-01",
+  "name": "친구들과 여행 정산 A",
+  "types": [
+   17,
+   9,
+   16
+  ],
+  "feats": [
+   "허",
+   "아"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "14px",
+   "duration": "200ms",
+   "bg": "#FFFCF6",
+   "surface": "#F1EEE7",
+   "ink": "#192B31",
+   "muted": "#58696A",
+   "accent": "#126057",
+   "on-accent": "#FFFFFF",
+   "line": "#E4E7E1",
+   "radius": "17px"
+  }
+ },
+ {
+  "screen": "sj-split-02",
+  "name": "친구들과 여행 정산 B",
+  "types": [
+   16,
+   17,
+   32
+  ],
+  "feats": [
+   "아",
+   "버",
+   "하"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "14px",
+   "duration": "200ms",
+   "bg": "#111421",
+   "surface": "#202538",
+   "ink": "#F6F6FF",
+   "muted": "#B7BED8",
+   "accent": "#B5F58E",
+   "on-accent": "#182907",
+   "line": "#31354A",
+   "radius": "22px"
+  }
+ },
+ {
+  "screen": "sj-perks-02",
+  "name": "구내식당 식권 B",
+  "types": [
+   5,
+   6,
+   22
+  ],
+  "feats": [
+   "퍼",
+   "나"
+  ],
+  "theme": {
+   "bg": "#f9fcf7",
+   "surface": "#ffffff",
+   "ink": "#133f37",
+   "muted": "#5b7369",
+   "accent": "#116654",
+   "on-accent": "#ffffff",
+   "line": "#d4e2dd",
+   "font": "Pretendard, sans-serif",
+   "radius": "13px",
+   "gap": "14px",
+   "duration": "210ms"
+  }
+ },
+ {
+  "screen": "sj-crew-01",
+  "name": "매장 근무 교대 A",
+  "types": [
+   18,
+   22,
+   30
+  ],
+  "feats": [
+   "퍼"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "14px",
+   "duration": "230ms",
+   "bg": "#faf6e9",
+   "ink": "#19352b",
+   "muted": "#687263",
+   "surface": "#fffefa",
+   "accent": "#145339",
+   "on-accent": "#ffffff",
+   "line": "#e1dfcf",
+   "radius": "20px"
+  }
+ }
+]

@@ -1,0 +1,15 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const b=await chromium.launch({channel:'chrome'}),p=await b.newPage({viewport:{width:1640,height:900},}),er=[];p.on('pageerror',e=>er.push(e.message));await p.goto(new URL('화면섞기.html',import.meta.url).href)
+const at=k=>p.locator(`[data-shot=${k}]`),name=async k=>(await at(k).locator('figcaption').allTextContents()).join(' / ')
+assert.equal(await p.locator('.phone').count(),9)
+await at('beauty0').getByLabel('물빛 글로우 틴트').click();await at('beauty0').getByLabel('하나 더').click();assert.match(await at('beauty0').locator('.cart').textContent(),/32,000원물빛/)
+await at('beauty0').getByText('장바구니 담기').click();assert.equal(await at('beauty0').locator('.basket em').textContent(),'2')
+await at('beauty1').getByLabel('딥 플럼').click();await at('beauty1').getByRole('heading',{name:'딥 플럼'}).waitFor()
+await at('beauty2').getByRole('button',{name:'기초'}).click();assert.equal(await at('beauty2').locator('.shot').count(),2)
+await at('salon1').getByRole('button',{name:/염색/}).click();assert.equal(await at('salon1').locator('.choice [aria-pressed=true] b').textContent(),'염색')
+await at('salon2').getByRole('button',{name:/18:00/}).click();assert.equal(await at('salon2').locator('.times [aria-pressed=true] b').textContent(),'18:00')
+await at('money0').locator('.week button').nth(5).click();assert.match(await at('money0').locator('.day').textContent(),/토요일에 쓴 돈38,000원/)
+for(const k of ['beauty','salon','money'])for(const i of [0,1,2])console.log(k+i,await name(k+i))
+await p.setViewportSize({width:390,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'phone width')
+assert.deepEqual(er,[]);await b.close();console.log('PASS')
