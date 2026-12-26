@@ -13,7 +13,7 @@ const make=(mode:SocialMode,noun:string,kinds:Kind[],examples:Three,columns:[str
  rows:{exact:true,columns:columns.map(([name,values])=>({name,values,badge:false})),details:[0,1,2].map(i=>columns.map(([,v])=>v[i]).join(' · ')),states:[]} as Rows})
 const friends=['민지|접속 중','지우|접속 중','도윤|10분 전','서아|어제']
 // The app itself has to be one of these; a planner that also has a chat is not.
-const about=(cue:string,text:string)=>new RegExp(`(?:${cue})[가-힣]{0,2}(?:\\s*(?:하는|할\\s*수\\s*있는|만드는|찾는|찾기|올리는))?\\s*(?:앱|어플|서비스|플랫폼)`,'i').test(text)||new RegExp(`(?:${cue})(?:[^.]{0,16}(?:앱|어플))?\\s*$`,'i').test(text)||text.replace(/\s*(?:앱|어플).*$/,'').length<14&&new RegExp(cue,'i').test(text)
+export const about=(cue:string,text:string)=>new RegExp(`(?:${cue})[가-힣]{0,2}(?:\\s*(?:하는|할\\s*수\\s*있는|만드는|찾는|찾기|올리는))?\\s*(?:앱|어플|서비스|플랫폼)`,'i').test(text)||new RegExp(`(?:${cue})(?:[^.]{0,16}(?:앱|어플))?\\s*$`,'i').test(text)||text.replace(/\s*(?:앱|어플).*$/,'').length<14&&new RegExp(cue,'i').test(text)
 const other=/예약|예매|쇼핑|중고|거래|판매|상담|고객|챗봇|\bAI\b|인공지능|투표|설문|통계|그래프|가계부|정산|회비|출석|명단|캠|화상|영상|타이머|기록|일지|일정|달력|지도|퀴즈|게임|주식|뉴스|관리/i
 export function socialFor(text:string):Log|undefined{
  if(other.test(text))return

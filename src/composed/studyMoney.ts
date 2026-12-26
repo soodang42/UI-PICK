@@ -2,9 +2,10 @@ import type {Kind} from './schema'
 import type {Log} from './logs'
 import type {Rows} from './records'
 import {socialFor,type SocialMode} from './social'
+import {placeFor,type PlaceMode} from './places'
 // Banks, savings, words to learn and online lessons: each one is about
 // doing something next, not about writing a diary entry.
-export type Mode='bank'|'save'|'words'|'course'|'focus'|SocialMode
+export type Mode='bank'|'save'|'words'|'course'|'focus'|SocialMode|PlaceMode
 type Three=[string,string,string]
 const days='월화수목금토'
 const make=(mode:Mode,noun:string,types:number[],scene:Log['scene'],kinds:Kind[],examples:Three,columns:[string,Three][],label:string,values:string[],summary:string[]):Log=>({mode,noun,types,scene,kinds,examples:[...examples],
@@ -15,7 +16,7 @@ const words:[RegExp,Three,Three][]=[
  [/스페인어/,['viaje','amigo','lluvia'],['여행','친구','비']],[/프랑스어|불어/,['voyage','ami','pluie'],['여행','친구','비']],[/독일어/,['Reise','Freund','Regen'],['여행','친구','비']],
  [/./,['journey','curious','harvest'],['여행, 여정','궁금해하는','수확, 거두다']]]
 const other=/예약|예매|쇼핑|판매|중고|모집|구인|구직|채용|알바|동호회|매장|손님|고객|직원|게임|후기|리뷰|평가|추천|신청|커뮤니티|가계부|용돈|지출|생활비|예산|정산/
-export const lifeFor=(text:string):Log|undefined=>ownLife(text)||socialFor(text)
+export const lifeFor=(text:string):Log|undefined=>ownLife(text)||socialFor(text)||placeFor(text)
 export function ownLife(text:string):Log|undefined{
  // Accounts side by side, or lessons to choose from, are rows to compare.
  if(other.test(text)||/(?:통장|계좌)\s*(?:별|마다)|별점|가격/.test(text))return

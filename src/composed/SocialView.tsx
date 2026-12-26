@@ -8,8 +8,8 @@ import {likes,seats,talks,timed} from './topics'
 import {say,saidIn,useAnySaid,useSaid} from './social'
 
 // A row of the app or something written by the person, under one lasting key.
-type Row={key:number;name:string;parts:string[];photo?:string;own?:Entry}
-const rowsOf=(items:string[],made:Entry[]):Row[]=>[...made.map(e=>({key:1000+e.id,name:e.name,parts:e.detail.split(' · ').filter(Boolean),photo:e.state||undefined,own:e})),
+export type Row={key:number;name:string;parts:string[];photo?:string;own?:Entry}
+export const rowsOf=(items:string[],made:Entry[]):Row[]=>[...made.map(e=>({key:1000+e.id,name:e.name,parts:e.detail.split(' · ').filter(Boolean),photo:e.state||undefined,own:e})),
  ...items.map((s,key)=>{const [name,detail='',state='']=s.split('|');return {key,name,parts:[...detail.split(' · '),state].filter(Boolean)}})]
 const countOf=(r:Row,word:RegExp)=>{const p=r.parts.find(p=>word.test(p));return p?Number(p.replace(/\D/g,'')):undefined}
 const plain=(r:Row)=>r.parts.filter(p=>!likes.test(p)&&!talks.test(p)&&!seats.test(p)&&!/^(?:안\s*읽음|모두\s*읽음)/.test(p))
@@ -25,9 +25,10 @@ function Talks({row,session,open}:{row:Row;session:string;open?:()=>void}){
  const n=(countOf(row,talks)??0)+useSaid(session,row.key).length
  return <button type="button" className="pt-react" data-talk aria-label={`${row.name} 댓글 ${n}개 보기`} onClick={()=>{setShared(session,'row',row.key);open?.()}}><MessageCircle aria-hidden size={19}/>{n}</button>
 }
-const cues:[RegExp,string][]=[[/바다|해변|파도/,'staySea'],[/소금빵/,'breadSalt'],[/한옥/,'stayHanok'],[/케이크/,'breadCake'],[/쿠키/,'breadCookie'],[/샐러드/,'foodSalad'],[/국수|면\s*요리/,'foodNoodle'],[/캠핑|펜션|숲/,'stayPension'],[/피자/,'foodPizza'],[/신발|러닝화/,'shoeRun']]
+const cues:[RegExp,string][]=[[/바다|해변|파도/,'staySea'],[/소금빵/,'breadSalt'],[/한옥/,'stayHanok'],[/케이크/,'breadCake'],[/쿠키/,'breadCookie'],[/샐러드/,'foodSalad'],[/국숫집|국수집|라멘집/,'placeNoodle'],[/분식집/,'placeSnack'],[/한식|밥집|식당/,'placeKorean'],[/국수|면\s*요리/,'foodNoodle'],[/캠핑|펜션|숲/,'stayPension'],[/피자/,'foodPizza'],[/신발|러닝화/,'shoeRun']]
 // A photo when one fits; otherwise the words themselves become the picture.
-function Shot({row}:{row:Row}){
+export const hasShot=(row:Row)=>!!row.photo||cues.some(([cue])=>cue.test(row.name))||!!pictures([row.name],row.name)
+export function Shot({row}:{row:Row}){
  const key=row.photo&&goodsPhotos[row.photo]?row.photo:cues.find(([cue])=>cue.test(row.name))?.[1],found=!key?pictures([row.name],row.name)?.[0]:undefined
  return <span className="pt-photo" data-words={!key&&!found||undefined}>{key?<img src={goodsPhotos[key]} alt="" draggable={false}/>:found?found.view:<em>{row.name}</em>}</span>
 }
