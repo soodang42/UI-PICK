@@ -79,6 +79,8 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
  const payable=useMoney(session,sums,!!sending?.part?.past)
  const screenOf=(view:string)=>p.screens.length>1?p.screens.find(s=>s.elements.some(e=>generated(e)?.part?.view===view))?.name:variant?.pages.find(g=>g.blocks.some(b=>b.part?.view===view))?.name
  const opens=(view:string)=>{const name=screenOf(view);return name&&navigate?()=>navigate(name):undefined}
+ // Another page that shows one of these, not the one it is pressed on.
+ const away=(views:string[])=>{const s=p.screens.find(s=>s.id!=='home'&&s.elements.some(e=>views.includes(generated(e)?.part?.view||'')));return s&&navigate?()=>navigate(s.name):undefined}
  const [picked,pick]=useState<number[]>([])
  const [value,change]=useState('')
  const [entries,save]=useState<string[]>([])
@@ -151,8 +153,8 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
    return <PartBlock label={label} items={rows?.items||[]} part={part} session={p.id+'-'+(p.composed?.index??0)}/>
   }
   if(part){
-   const all=part.view==='write'||kind==='field'?everything():[],first=p.screens.find(s=>s.id==='home')||p.screens[0]
-   return <PartBlock label={label} items={part.view==='sendcheck'||part.view==='sent'?all.find(b=>b?.part?.view==='send')?.items||[]:items} part={part} session={session} live={live} sums={sums} lesson={opens('lessons')} detail={opens('detail')} bag={opens('bag')} home={navigate&&first?()=>navigate(first.name):undefined}
+   const social=/^(?:rooms|latest|friends|posts|gallery|hot|topics|threads|gather|meets|meetup|joined|talk|comments|post|find)$/.test(part.view),all=part.view==='write'||kind==='field'||social?everything():[],first=p.screens.find(s=>s.id==='home')||p.screens[0]
+   return <PartBlock label={label} items={part.view==='sendcheck'||part.view==='sent'?all.find(b=>b?.part?.view==='send')?.items||[]:items} part={part} session={session} live={live} sums={sums} lesson={opens('lessons')} {...(social?{open:opens('meetup')||opens('comments')||opens('talk'),talk:opens('talk'),write:opens('post'),browse:away(['threads','meets']),people:all.find(b=>b?.part?.view==='friends')?.items,topics:all.find(b=>b?.part?.view==='topics')?.items}:{})} detail={opens('detail')} bag={opens('bag')} home={navigate&&first?()=>navigate(first.name):undefined}
     rows={(all.find(b=>(b?.kind==='list'||b?.kind==='cards')&&b.items.length)||all.find(b=>b?.kind==='checklist'))?.items} tasks={all.find(b=>b?.kind==='checklist')?.items}/>
   }
   if(shop)return <Goods label={label} items={items} shop={shop} session={session} detail={opens('detail')}/>

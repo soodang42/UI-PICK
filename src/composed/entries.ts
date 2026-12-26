@@ -11,7 +11,7 @@ const save=(session:string,list:Entry[])=>{store.set(session,list);listeners.for
 export function useEntries(session:string){
  return useSyncExternalStore(f=>{listeners.add(f);return ()=>{listeners.delete(f)}},()=>store.get(session)||none,()=>none)
 }
-export const addEntry=(session:string,e:Omit<Entry,'id'>)=>save(session,[{...e,id:++count},...(store.get(session)||none)].slice(0,20))
+export const addEntry=(session:string,e:Omit<Entry,'id'>)=>{save(session,[{...e,id:++count},...(store.get(session)||none)].slice(0,20));return count}
 export const dropEntry=(session:string,id:number)=>save(session,(store.get(session)||none).filter(e=>e.id!==id))
 export const tickEntry=(session:string,id:number)=>save(session,(store.get(session)||none).map(e=>e.id===id?{...e,done:!e.done}:e))
 

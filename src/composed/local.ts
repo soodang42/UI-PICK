@@ -6,7 +6,8 @@ import {crowding} from './homeContrast'
 import {arrangeAction,supportingBlock,leadWithContent,fold} from './measureLayout'
 import {topicCopy} from './topicCopy'
 import {logFor,type Log} from './logs'
-import {lifeFor} from './studyMoney'
+import {lifeFor,ownLife} from './studyMoney'
+import {isSocial} from './social'
 import {entryOf,planFor,type Agenda} from './plans'
 import {nouns,subjectOf} from './briefNouns'
 import {localTools,rankCompanions} from './actionFit'
@@ -236,7 +237,9 @@ function parse(input:string){
  const blocked=new Set(hits.filter(hit=>hit.blocked).map(hit=>hit.kind))
  if(!seating)blocked.add('seats')
  if(seating&&!/통계|요약|순위/.test(text))blocked.add('stats')
- if(solo||life){blocked.add('people');blocked.add('invite')}
+ if(solo||life&&!isSocial(life.mode)){blocked.add('people');blocked.add('invite')}
+ if(life&&isSocial(life.mode)&&!/초대/.test(text))blocked.add('invite')
+ if(life?.mode==='feed')blocked.add('photo')
  // How far along one is already shows on the bars and the ring of these apps.
  if(life?.mode==='save'||life?.mode==='course'){blocked.add('progress');blocked.add('counter');if(!/할\s*일|체크/.test(text))blocked.add('checklist')}
  // "시간을 재고" measures time; it only names a counter when another counter
@@ -644,7 +647,7 @@ function approved(plan:StudioPlan,input:string):Intent{
  const blocked=new Set(([...Object.keys(cues),'camera','list','cards','search','stats','hero'] as Kind[]).filter(k=>!kinds.includes(k as Tool)))
  const service=serviceFor([input,plan.purpose].join(' '))
  if(service&&plan.examples.length)topic.noun=service.noun
- const life=lifeFor(input)||lifeFor(plan.purpose)
+ const life=lifeFor(wanted(input))||ownLife(input)||lifeFor(wanted(plan.purpose))
  if(life){topic.log=life;topic.noun=life.noun}
  else if(!service&&!shop&&!shared&&!(kinds.includes('timer')&&study.test(text))){
   const log=logFor(input)||logFor(plan.purpose)

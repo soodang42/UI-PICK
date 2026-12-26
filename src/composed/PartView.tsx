@@ -9,6 +9,7 @@ import {clockOf,dueOf} from './plans'
 import {ahead,grow,growRows,lineOf,onDay,tickEntry,useEntries,type Entry} from './entries'
 import {All,Planner,Write} from './EntryView'
 import {Clock,Flip,Goals,Lessons,People,Resume,Send,SendCheck,Sent,balanceOf,sendMoney} from './LifeView'
+import {Comments,Friends,Gallery,Gather,Hot,Joined,Latest,Meets,Meetup,PostForm,Posts,Rooms,Talk,Threads,Topics} from './SocialView'
 import {goalOf,quantity,runOf,type Part,type PartView} from './blend'
 import './part-view.css'
 
@@ -59,7 +60,7 @@ const hours=['10:00','11:30','13:00','14:00','15:30','16:30','18:00','19:00'],fe
 const taken=(on:number,i:number)=>i===few[(on+2)%4]||i===[0,2,5,7][on%4]
 const open=(on:number,i:number)=>{while(taken(on,i))i=(i+1)%8;return i}
 type Row={name:string;detail:string;state:string}
-export type Props={label:string;items:string[];part:Part;session:string;made:Entry[];all:Entry[];sums?:string[];lesson?:()=>void;rows?:string[];tasks?:string[];home?:()=>void;live?:boolean;detail?:()=>void;bag?:()=>void}
+export type Props={label:string;items:string[];part:Part;session:string;made:Entry[];all:Entry[];sums?:string[];lesson?:()=>void;open?:()=>void;talk?:()=>void;write?:()=>void;browse?:()=>void;people?:string[];topics?:string[];rows?:string[];tasks?:string[];home?:()=>void;live?:boolean;detail?:()=>void;bag?:()=>void}
 const read=(items:string[]):Row[]=>items.map(s=>{const [name,detail='',state='']=s.split('|');return {name,detail,state}})
 const amount=(s:string)=>{const m=/^(\D*)([\d,]+(?:\.\d+)?)(.*)$/.exec(s);return m?{n:Number(m[2].replaceAll(',','')),unit:m[3]}:{n:0,unit:''}}
 const show=(n:number,unit:string)=>(Number.isInteger(n)||n>=100?Math.round(n):Math.round(n*10)/10).toLocaleString('ko-KR')+unit
@@ -315,17 +316,17 @@ function Bar({label,items}:Props){
  return <div><Title side={'평균 '+say(mean)}>{label}</Title><div className="pt-day"><small>{rows[i]?.name}</small><strong>{rows[i]&&say(rows[i].n)}</strong>
   <div role="group" aria-label={label}>{rows.map((r,k)=><button type="button" key={k} aria-label={r.name+' '+say(r.n)} aria-pressed={k===i} onClick={()=>pick(k)}><i style={{height:12+(r.n-floor)/Math.max(1e-6,max-floor)*62}}/><small>{r.name}</small></button>)}</div></div></div>
 }
-function Find({label,items,part}:Props){
+function Find({label,items,part,open,session}:Props){
  const rows=read(items),[value,type]=useState(''),q=value.trim(),hits=q?rows.filter(r=>[r.name,r.detail,r.state].join(' ').includes(q)):[],tags=[...new Set(rows.map(r=>r.state||r.name))].slice(0,3)
  return <div><label className="pt-find"><Search aria-hidden size={17}/><input type="search" aria-label={label} placeholder={label} value={value} onChange={e=>type(e.target.value)}/></label>
-  {q&&(hits.length||!tags.includes(q))?<div className="pt-hits" role="status">{hits.length?hits.map((r,i)=><span key={i}><b>{r.name}</b><small>{r.detail}</small></span>):'검색 결과가 없어요.'}</div>:null}
+  {q&&(hits.length||!tags.includes(q))?<div className="pt-hits" role="status">{hits.length?hits.map((r,i)=>open?<button type="button" key={i} onClick={()=>{setShared(session,'row',rows.indexOf(r));open()}}><b>{r.name}</b><small>{r.detail}</small></button>:<span key={i}><b>{r.name}</b><small>{r.detail}</small></span>):'검색 결과가 없어요.'}</div>:null}
   {!part.tight&&<div className="pt-chips">{tags.map(t=><button type="button" key={t} aria-pressed={q===t} onClick={()=>type(q===t?'':t)}>{t}</button>)}</div>}</div>
 }
 // New entries join the rows and today's numbers of every page.
 export function PartBlock(input:Omit<Props,'made'|'all'>){
  const view=input.part.view,all=useEntries(input.session),made=all.filter(e=>!e.into&&!e.quiet)
  const props:Props={...input,made,all,items:!all.length?input.items:/^(?:total|ring|big|trio|streak)$/.test(view)?grow(input.items,all):/^(?:chart|week)$/.test(view)?grow(input.items,all,true):/^(?:ledger|bars)$/.test(view)?[...made.map(lineOf),...growRows(input.items,all)].slice(0,8):growRows(input.items,all)}
- const body={hero:Hero,grid:Grid,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,slots:Slots,month:Slots,review:Review,mine:Mine,detail:Detail,bag:Bag,placed:Placed,write:Write,all:All,planner:Planner,people:People,send:Send,sendcheck:SendCheck,sent:Sent,goals:Goals,resume:Resume,lessons:Lessons,flip:Flip,clock:Clock,total:Total,chart:Chart,week:Bar,find:Find,ring:Ring,big:Big,streak:Streak,trio:Trio,today:undefined,todo:undefined,pack:undefined,next:Next,agenda:Agenda,timeline:Timeline,dday:Dday,notes:Notes,list:undefined,ledger:undefined}[view]
+ const body={hero:Hero,grid:Grid,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,slots:Slots,month:Slots,review:Review,mine:Mine,detail:Detail,bag:Bag,placed:Placed,write:Write,all:All,planner:Planner,rooms:Rooms,latest:Latest,friends:Friends,posts:Posts,gallery:Gallery,hot:Hot,topics:Topics,threads:Threads,gather:Gather,meets:Meets,meetup:Meetup,joined:Joined,talk:Talk,comments:Comments,post:PostForm,people:People,send:Send,sendcheck:SendCheck,sent:Sent,goals:Goals,resume:Resume,lessons:Lessons,flip:Flip,clock:Clock,total:Total,chart:Chart,week:Bar,find:Find,ring:Ring,big:Big,streak:Streak,trio:Trio,today:undefined,todo:undefined,pack:undefined,next:Next,agenda:Agenda,timeline:Timeline,dday:Dday,notes:Notes,list:undefined,ledger:undefined}[view]
  const Body=body
  return <div className="pt" data-view={view}>{Body?<Body {...props}/>:view==='today'||view==='todo'||view==='pack'?<Tasks {...props} view={view}/>:<Rows {...props} view={view}/>}</div>
 }
