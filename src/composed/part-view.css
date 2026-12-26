@@ -314,3 +314,23 @@
 .co-block .pt .pt-link{display:flex;align-items:center;min-height:24px;font-size:12.5px;color:var(--co-muted);text-align:left}
 .co-block .pt .pt-cover>b{padding:0 18px;font-size:30px;font-weight:760;text-align:center;word-break:keep-all;color:#26312c;opacity:.8}
 .co-block .pt :is(.pt-bag,.pt-others) .pt-thumb{color:#26312c}
+/* Writing down and looking back */
+.pt-write form{display:grid;gap:15px}.pt-ask{display:block;min-width:0}.pt-ask>span:first-child{display:block;margin-bottom:7px;font-size:13.5px;font-weight:650;color:var(--co-muted)}
+.pt-ask[data-row]{display:flex;align-items:center;justify-content:space-between;gap:10px}.pt-ask[data-row]>span:first-child{margin:0}
+.co-block .pt .pt-ask>input{box-sizing:border-box;width:100%;min-height:46px;padding:0 14px;border:1px solid var(--co-line);border-radius:var(--pt-s);background:var(--co-card);color:inherit;font:inherit;font-size:16px;color-scheme:var(--row-scheme)}
+.co-block .pt .pt-ask[data-row]>input{width:auto}
+.pt-ask>input::placeholder{color:var(--co-muted);opacity:1}
+.co-block .pt :is(.pt-ask>input,.pt-size input):focus-visible{outline:2px solid var(--co-accent);outline-offset:1px}
+.pt-ask .pt-chips{flex-wrap:wrap;overflow:visible;margin-bottom:0}
+.pt-size label{display:flex;align-items:center;gap:2px}.co-block .pt .pt-size input{width:auto;min-width:0;max-width:92px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;font-weight:720;text-align:right}
+.co-block .pt .pt-size b{min-width:0;white-space:nowrap}.pt-size>b{padding:0 6px}
+.co-block .pt .pt-go:disabled{opacity:.4;cursor:default}
+.co-block .pt .pt-saved{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:10px 14px;border-radius:var(--pt-s);background:var(--pt-soft);font-size:14px}
+.pt-saved>button{flex:none}
+.co-block .pt .pt-drop{flex:none;display:grid;place-items:center;width:36px;height:36px;color:var(--co-muted)}
+.pt-all>div{min-height:58px}.pt-all time{flex:none;width:34px;text-align:center}.pt-all time :is(small,b){display:block}
+.co-block .pt .pt-all [data-new] time{color:var(--co-accent)}
+.pt-month [data-mark]{position:relative}.pt-month [data-mark]:after{content:'';position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;opacity:.6}
+.co-block .pt .pt-trio[data-long] strong{font-size:15px}.co-block .pt .pt-trio[data-long] strong :is(b,em){font-size:inherit}
+.pt-when-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;font-size:13.5px;font-weight:650;color:var(--co-muted)}
+.co-block .pt .pt-when-row input{min-height:34px;padding:0 9px;border:1px solid var(--co-line);border-radius:var(--pt-s);background:var(--co-card);color:var(--row-ink,var(--co-ink));font:inherit;font-size:13px;color-scheme:var(--row-scheme)}

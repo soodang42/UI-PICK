@@ -147,7 +147,11 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
    const rows=p.screens.flatMap(s=>s.elements).map(e=>generated(e)).find(b=>(b?.kind==='list'||b?.kind==='cards')&&b.items.length)
    return <PartBlock label={label} items={rows?.items||[]} part={part} session={p.id+'-'+(p.composed?.index??0)}/>
   }
-  if(part)return <PartBlock label={label} items={items} part={part} session={session} live={live} detail={opens('detail')} bag={opens('bag')}/>
+  if(part){
+   const all=part.view==='write'?p.screens.flatMap(s=>s.elements).map(e=>generated(e)):[],first=p.screens.find(s=>s.id==='home')||p.screens[0]
+   return <PartBlock label={label} items={items} part={part} session={session} live={live} detail={opens('detail')} bag={opens('bag')} home={navigate&&first?()=>navigate(first.name):undefined}
+    rows={(all.find(b=>(b?.kind==='list'||b?.kind==='cards')&&b.items.length)||all.find(b=>b?.kind==='checklist'))?.items} tasks={all.find(b=>b?.kind==='checklist')?.items}/>
+  }
   if(shop)return <Goods label={label} items={items} shop={shop} session={session} detail={opens('detail')}/>
   if(kind==='seats')return <Seats label={label} look={look} mode={items[0]}/>
   if(panel)return <HomePanel compositionId={variant?.compositionId} artEdition={variant?.artEdition} request={p.composed?.prompt||p.idea} label={label} panel={panel} half={span==='half'} frame={frame}

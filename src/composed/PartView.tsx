@@ -6,6 +6,8 @@ import {goodsPhotos} from './goodsPhotos'
 import {measure} from './goods'
 import {contrast} from './colors'
 import {clockOf,dueOf} from './plans'
+import {ahead,grow,lineOf,onDay,tickEntry,useEntries,type Entry} from './entries'
+import {All,Planner,Write} from './EntryView'
 import {goalOf,quantity,runOf,type Part,type PartView} from './blend'
 import './part-view.css'
 
@@ -49,18 +51,18 @@ const hours=['10:00','11:30','13:00','14:00','15:30','16:30','18:00','19:00'],fe
 const taken=(on:number,i:number)=>i===few[(on+2)%4]||i===[0,2,5,7][on%4]
 const open=(on:number,i:number)=>{while(taken(on,i))i=(i+1)%8;return i}
 type Row={name:string;detail:string;state:string}
-type Props={label:string;items:string[];part:Part;session:string;live?:boolean;detail?:()=>void;bag?:()=>void}
+export type Props={label:string;items:string[];part:Part;session:string;made:Entry[];rows?:string[];tasks?:string[];home?:()=>void;live?:boolean;detail?:()=>void;bag?:()=>void}
 const read=(items:string[]):Row[]=>items.map(s=>{const [name,detail='',state='']=s.split('|');return {name,detail,state}})
 const amount=(s:string)=>{const m=/^(\D*)([\d,]+(?:\.\d+)?)(.*)$/.exec(s);return m?{n:Number(m[2].replaceAll(',','')),unit:m[3]}:{n:0,unit:''}}
 const show=(n:number,unit:string)=>(Number.isInteger(n)||n>=100?Math.round(n):Math.round(n*10)/10).toLocaleString('ko-KR')+unit
 const names='일월화수목금토'
-const day=(n:number)=>{const d=new Date();d.setDate(d.getDate()+n);return {n:d.getDate(),name:names[d.getDay()],month:d.getMonth()+1}}
-const Title=({children,side,small}:{children:ReactNode;side?:ReactNode;small?:boolean})=><div className="pt-head"><strong className={small?'pt-sub':'pt-title'} data-edit-label="label">{children}</strong>{side&&<span>{side}</span>}</div>
+export const day=(n:number)=>{const d=new Date();d.setDate(d.getDate()+n);return {n:d.getDate(),name:names[d.getDay()],month:d.getMonth()+1}}
+export const Title=({children,side,small}:{children:ReactNode;side?:ReactNode;small?:boolean})=><div className="pt-head"><strong className={small?'pt-sub':'pt-title'} data-edit-label="label">{children}</strong>{side&&<span>{side}</span>}</div>
 const icons:[RegExp,LucideIcon][]=[[/스트레칭|균형|굽히기/,PersonStanding],[/스쿼트|플랭크|근력/,Dumbbell],[/호흡|바람/,Wind],[/비타민|오메가|소화제|약$/,Pill],[/물 한 잔|첫 잔/,GlassWater],[/산책|걷기|바퀴/,Footprints],[/종소리/,Bell],[/수유/,Milk],[/목욕/,Bath],[/식사|점심|저녁|도시락|국수|국숫집|분식|식당|덮밥|치킨|샐러드|피자|버거/,Utensils],[/커피|카페|찻집/,Coffee],[/버스|지하철|교통|택시/,Bus],[/문구|책|기록|일기/,PenLine],[/마트|장보기|쇼핑/,ShoppingBag],[/접종|백신/,Syringe],[/검진|검사/,ClipboardCheck],[/피부|클렌징|오일/,Droplet],[/진료|병원/,Stethoscope],
  [/스케일링|충치/,Smile],[/손톱|발톱/,Hand],[/네일|케어/,Sparkles],[/한옥|월세|관리비|집$/,House],[/바닷가|바다|강변|수영/,Waves],[/숲/,Trees],[/잠|밤|수면/,Moon],[/음악|공연|연주/,Music],[/영화|우편함/,Clapperboard],[/도예|도자기|공방|유약/,Palette],[/자전거/,Bike],[/역 |정류장|코스/,MapPin]]
 // Signs for rows without pictures: a fitting icon for each, or else initials.
 // The same icon three times would say nothing.
-function marks(names:string[]){
+export function marks(names:string[]){
  const found=names.map(n=>icons.find(([cue])=>cue.test(n))?.[1]),all=found.every(Boolean)&&new Set(found).size===found.length
  return names.map((n,i)=>{const Icon=found[i];return <i className="pt-mark" key={i} aria-hidden>{all&&Icon?<Icon size={18}/>:n.replace(/^\d+\s*/,'').slice(0,1)}</i>})
 }
@@ -115,9 +117,10 @@ function Bars({label,items}:Props){
  const rows=read(items),first=rows.map(r=>r.detail.split(' · ')[0]),size=measure(first),sign=marks(rows.map(r=>r.name))
  return <div><Title small>{label}</Title><div className="pt-rows pt-bars">{rows.map((r,i)=><div key={i}>{sign[i]}<span><b>{r.name}</b><strong>{first[i]}</strong>{size&&<i aria-hidden><i style={{width:size[i]+'%'}}/></i>}</span></div>)}</div></div>
 }
-function Days({label,items,part}:Props){
- const ahead=(r:Row,i:number)=>dueOf(r.detail)??(clockOf(r.detail)?i:1+i*3)
- return <div><Title small>{label}</Title><div className="pt-rows pt-days">{read(items).map((r,i)=>{const d=day(part.past?-i*2:ahead(r,i));return <div key={i}><time><small>{d.name}</small><b>{d.n}</b></time><span><b>{r.name}</b>{(r.detail||r.state)&&<small>{line(r)}</small>}</span></div>})}</div></div>
+const spread=(detail:string,i:number)=>dueOf(detail)??(clockOf(detail)?i:1+i*3)
+function Days({label,items,part,made}:Props){
+ const list=part.past?[...made.map(e=>({line:lineOf(e),day:0})),...items.map((line,i)=>({line,day:-i*2}))]:ahead(items,made,spread)
+ return <div><Title small>{label}</Title><div className="pt-rows pt-days">{read(list.map(l=>l.line)).map((r,i)=>{const d=day(list[i].day);return <div key={i}><time><small>{d.name}</small><b>{d.n}</b></time><span><b>{r.name}</b>{(r.detail||r.state)&&<small>{line(r)}</small>}</span></div>})}</div></div>
 }
 const costOf=(r?:Row)=>amount(r?.detail.split(' · ').find(d=>/\d원/.test(d))||'')
 function Cart({label,items,session,bag,detail}:Props){
@@ -126,8 +129,8 @@ function Cart({label,items,session,bag,detail}:Props){
  return <div className="pt-cart"><div><span><b>{price.n?show(price.n*n,price.unit):row?.name}</b>{!!price.n&&(detail?<button type="button" className="pt-link" aria-label={row?.name+' 자세히 보기'} onClick={detail}>{row?.name}<ChevronRight aria-hidden size={13}/></button>:<small>{row?.name}</small>)}</span><span className="pt-step"><button type="button" aria-label="하나 빼기" disabled={n<2} onClick={()=>count(n-1)}><Minus size={16}/></button><b aria-live="polite">{n}</b><button type="button" aria-label="하나 더" onClick={()=>count(n+1)}><Plus size={16}/></button></span></div>
   <button type="button" className="pt-go" onClick={()=>fillBag(session)}><ShoppingBag aria-hidden size={18}/><span data-edit-label="label">{label}</span>{added>0&&<em>{added}</em>}</button>{added>0&&bag&&<button type="button" className="pt-more" data-wide onClick={bag}>담은 상품 {added}개 보기<ChevronRight aria-hidden size={14}/></button>}</div>
 }
-function Week({session,round,today}:{session:string;round?:boolean;today?:boolean}){
- const [at,pick]=useShared(session,'day',today?0:1)
+export function Week({session,round,today,what='day'}:{session:string;round?:boolean;today?:boolean;what?:string}){
+ const [at,pick]=useShared(session,what,today?0:1)
  return <div className="pt-week" data-round={round||undefined} role="group" aria-label="날짜">{[0,1,2,3,4,5,6].map(k=>{const d=day(k);return <button type="button" key={k} aria-pressed={at===k} aria-label={`${d.month}월 ${d.n}일`} onClick={()=>pick(k)}><small>{d.name}</small>{d.n}</button>})}</div>
 }
 const places:Record<string,string>={tennis:'courtTennis',futsal:'courtFutsal',indoor:'courtIndoor',fitness:'courtGym'}
@@ -145,8 +148,8 @@ function Times({label,session,part:{scene}}:Props){
 const Step=({name,unit,n,set,max}:{name:string;unit:string;n:number;set:(n:number)=>void;max:number})=><div className="pt-count"><b>{name}</b><span className="pt-step"><button type="button" aria-label={name+' 줄이기'} disabled={n<2} onClick={()=>set(n-1)}><Minus size={16}/></button><b aria-live="polite">{n}{unit}</b><button type="button" aria-label={name+' 늘리기'} disabled={n>=max} onClick={()=>set(n+1)}><Plus size={16}/></button></span></div>
 const clock=(r?:Row)=>r&&clockOf(r.detail)
 const together=(scene?:string)=>scene==='table'||scene==='stay'||scene==='stage'
-function Month({session}:{session:string}){
- const [at,pick]=useShared(session,'day',1),chosen=new Date();chosen.setDate(chosen.getDate()+at)
+export function Month({session,start:from0=1,marked}:{session:string;start?:number;marked?:(n:number)=>boolean}){
+ const [at,pick]=useShared(session,'day',from0),chosen=new Date();chosen.setDate(chosen.getDate()+at)
  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),gap=(chosen.getFullYear()-now.getFullYear())*12+chosen.getMonth()-now.getMonth(),[shift,move]=useState(gap)
  const first=new Date(now.getFullYear(),now.getMonth()+shift,1),count=new Date(first.getFullYear(),first.getMonth()+1,0).getDate()
  // Weeks that are over give way to the days that can still be picked.
@@ -154,7 +157,7 @@ function Month({session}:{session:string}){
  return <div className="pt-month"><div className="pt-head"><strong className="pt-sub">{first.getFullYear()}년 {first.getMonth()+1}월</strong><span className="pt-arrows"><button type="button" aria-label="이전 달" disabled={!shift} onClick={()=>move(shift-1)}><ChevronLeft size={17}/></button><button type="button" aria-label="다음 달" disabled={shift>0} onClick={()=>move(shift+1)}><ChevronRight size={17}/></button></span></div>
   <div role="group" aria-label="날짜">{[...names].map(n=><small key={n}>{n}</small>)}{Array.from({length:skip?0:first.getDay()},(_,k)=><i key={'e'+k}/>)}{Array.from({length:count},(_,k)=>{if(k<from)return null
    const n=Math.round((new Date(first.getFullYear(),first.getMonth(),k+1).getTime()-start.getTime())/864e5)
-   return <button type="button" key={k} disabled={n<0||n>38} aria-label={`${first.getMonth()+1}월 ${k+1}일`} aria-pressed={n===at} onClick={()=>pick(n)}>{k+1}</button>})}</div></div>
+   return <button type="button" key={k} disabled={n<0||n>38} aria-label={`${first.getMonth()+1}월 ${k+1}일`} aria-pressed={n===at} data-mark={n>=0&&n<=38&&marked?.(n)||undefined} onClick={()=>pick(n)}>{k+1}</button>})}</div></div>
 }
 function Slots({label,items,session,part:{view,scene}}:Props){
  const [row]=useShared(session,'row'),[at]=useShared(session,'day',1),[time,pick]=useShared(session,'time',3),[people,seat]=useShared(session,'people',2),[nights,stay]=useShared(session,'nights',1)
@@ -234,54 +237,52 @@ function Ring({label,items}:Props){
 }
 function Big({label,items,part}:Props){
  const rows=read(items),[at,pick]=useState(0),row=rows[at]||rows[0]
- return <div className="pt-huge"><Title small>{label}</Title><div><strong data-long={(row?.detail.length||0)>6||undefined} aria-live="polite"><Figure>{row?.detail||''}</Figure></strong><span aria-hidden><PartArt name={part.scene||'streak'}/></span></div>
+ return <div className="pt-huge"><Title small>{label}</Title><div><strong data-long={(row?.detail.length||0)>6||row?.detail.includes('/')||undefined} aria-live="polite"><Figure>{row?.detail||''}</Figure></strong><span aria-hidden><PartArt name={part.scene||'streak'}/></span></div>
   <div className="pt-pick" role="group" aria-label={label}>{rows.map((r,i)=><button type="button" key={i} aria-pressed={r===row} onClick={()=>pick(i)}>{r.name}</button>)}</div></div>
 }
-function Streak({label,items}:Props){
- const rows=read(items),run=runOf(items),[done,mark]=useState(false),rest=rows.filter(r=>r.name!=='연속').slice(0,2)
+function Streak({label,items,made}:Props){
+ const rows=read(items),run=runOf(items),[ticked,mark]=useState(false),done=ticked||made.length>0,rest=rows.filter(r=>r.name!=='연속').slice(0,2)
  return <div className="pt-streak"><div><span><small data-edit-label="label">{label}</small><strong aria-live="polite">{run+(done?1:0)}<em>일째</em></strong><small>{rest.map(r=>r.name+' '+r.detail).join(' · ')}</small></span><i aria-hidden><PartArt name="streak"/></i></div>
   <div className="pt-week" data-round>{[-6,-5,-4,-3,-2,-1,0].map(k=>{const d=day(k),on=k?-k<=run:done;return k?<span key={k} data-on={on||undefined}><small>{d.name}</small><i>{on&&<Check aria-hidden size={15}/>}</i></span>:<button type="button" key={k} aria-label="오늘 체크하기" aria-pressed={done} onClick={()=>mark(!done)}><small>오늘</small><i>{on?<Check aria-hidden size={15}/>:<Plus aria-hidden size={15}/>}</i></button>})}</div></div>
 }
 function Trio({label,items}:Props){
- return <div><Title small>{label}</Title><div className="pt-trio">{read(items).slice(0,3).map((r,i)=><span key={i}><small>{r.name}</small><strong><Figure>{r.detail}</Figure></strong></span>)}</div></div>
+ return <div><Title small>{label}</Title><div className="pt-trio" data-long={read(items).slice(0,3).some(r=>r.detail.length>7)||undefined}>{read(items).slice(0,3).map((r,i)=><span key={i}><small>{r.name}</small><strong><Figure>{r.detail}</Figure></strong></span>)}</div></div>
 }
 // Ticks are shared, so a banner above and boxes below never disagree.
-function Tasks({label,items,part,session,view}:Props&{view:PartView}){
- const rows=read(items),[mask,set]=useShared(session,'done',1),sign=marks(rows.map(r=>r.name)),n=rows.filter((_,i)=>mask>>i&1).length
+function Tasks({label,items,part,session,view,made}:Props&{view:PartView}){
+ const own=made.filter(e=>e.task).reverse(),old=items.length,rows=read([...items,...own.map(lineOf)]),[mask,set]=useShared(session,'done',1),sign=marks(rows.map(r=>r.name)),isOn=(i:number)=>i<old?!!(mask>>i&1):!!own[i-old].done,n=rows.filter((_,i)=>isOn(i)).length
  return <div>{view==='pack'?<div className="pt-pack"><b className="pt-name" data-edit-label="label">{label}</b><small aria-live="polite">{rows.length}개 중 {n}개 했어요</small><i aria-hidden><PartArt name={part.scene||'suitcase'}/></i></div>:view==='today'?<div className="pt-cheer"><span><b className="pt-name" data-edit-label="label">{label}</b><small aria-live="polite">{rows.length}개 중 {n}개 했어요</small><i aria-hidden><i style={{width:n/Math.max(1,rows.length)*100+'%'}}/></i></span><i aria-hidden><PartArt name={part.scene||'streak'}/></i></div>:<Title small side={n+' / '+rows.length}>{label}</Title>}
-  <div className="pt-tasks" data-plain={view==='pack'||undefined}>{rows.map((r,i)=>{const on=!!(mask>>i&1);return <button type="button" key={i} aria-pressed={on} onClick={()=>set(mask^1<<i)}>{sign[i]}<span><b>{r.name}</b>{line(r)&&<small>{line(r)}</small>}</span><i className="pt-box">{on&&<Check aria-hidden size={15}/>}</i></button>})}</div></div>
+  <div className="pt-tasks" data-plain={view==='pack'||undefined}>{rows.map((r,i)=>{const on=isOn(i);return <button type="button" key={i} aria-pressed={on} onClick={()=>i<old?set(mask^1<<i):tickEntry(session,own[i-old].id)}>{sign[i]}<span><b>{r.name}</b>{line(r)&&<small>{line(r)}</small>}</span><i className="pt-box">{on&&<Check aria-hidden size={15}/>}</i></button>})}</div></div>
 }
-// Entries of the picked day. Today holds everything that was written down;
-// the sample spreads the same entries over the days after it.
-function useDay(items:string[],session:string){
- const [at]=useShared(session,'day',0),rows=read(items)
- return {at,d:day(at),rows:at?rows.filter((_,i)=>(i+at)%3===0||at%3===2&&(i+at)%3===1):rows}
+function useDay(items:string[],session:string,made:Entry[]){
+ const [at]=useShared(session,'day',0)
+ return {at,d:day(at),rows:read(onDay(items,made,at).map(l=>l.line))}
 }
 const whereOf=(r:Row)=>[...r.detail.split(' · ').filter(d=>d!==clockOf(r.detail)&&!clockOf(d)),r.state].filter(Boolean).join(' · ')
-function Next({label,items,part}:Props){
- const rows=read(items),[at,go]=useState(0),i=at<rows.length?at:0,row=rows[i],clock=row&&clockOf(row.detail),[first='',...more]=row?.detail.split(' · ')||[],d=day(clock?i:dueOf(first)??i)
+function Next({label,items,part,made}:Props){
+ const list=ahead(items,made,(detail,i)=>clockOf(detail)?i:dueOf(detail.split(' · ')[0])??i),rows=read(list.map(l=>l.line)),[at,go]=useState(0),i=at<rows.length?at:0,row=rows[i],clock=row&&clockOf(row.detail),[first='',...more]=row?.detail.split(' · ')||[],d=day(list[i]?.day??0)
  return <div className="pt-next"><span className="pt-pill" data-edit-label="label">{label}</span><small>{d.month}월 {d.n}일 {d.name}요일</small><strong>{clock||first}</strong><b>{row?.name}</b><p>{row&&(clock?whereOf(row):[...more,row.state].filter(Boolean).join(' · '))}</p>
   <i aria-hidden><PartArt name={part.scene||'desk'} tone="#E5735A"/></i>{rows.length>1&&<button type="button" onClick={()=>go((i+1)%rows.length)}>그다음 보기<ChevronRight aria-hidden size={15}/></button>}</div>
 }
-function Agenda({label,items,session}:Props){
- const {d,rows}=useDay(items,session)
+function Agenda({label,items,session,made}:Props){
+ const {d,rows}=useDay(items,session,made)
  return <div><Title side={d.month+'월'}>{label}</Title><Week session={session} today/><div className="pt-cards" role="status">{rows.length?rows.map((r,i)=><div key={i}><time>{clockOf(r.detail)||r.detail}</time><span><b>{r.name}</b>{whereOf(r)&&<small>{whereOf(r)}</small>}</span></div>):<p>이날은 일정이 없어요.</p>}</div></div>
 }
-function Timeline({label,items,session}:Props){
- const {at,d,rows}=useDay(items,session)
+function Timeline({label,items,session,made}:Props){
+ const {at,d,rows}=useDay(items,session,made)
  return <div><Title small side={at?`${d.month}월 ${d.n}일`:'오늘'}>{label}</Title><div className="pt-line">{rows.length?rows.map((r,i)=><div key={i} data-tone={i%3}><time>{clockOf(r.detail)}</time><span><b>{r.name}</b>{whereOf(r)&&<small>{whereOf(r)}</small>}</span></div>):<p>이날은 일정이 없어요.</p>}</div></div>
 }
-function Dday({label,items}:Props){
- const rows=read(items),[at,pick]=useState(0),i=at<rows.length?at:0,row=rows[i],left=dueOf(row?.detail||'')??0,d=day(left),share=Math.max(.04,1-Math.min(left,30)/30),turn=share*2*Math.PI
+function Dday({label,items,made}:Props){
+ const rows=read(ahead(items,made,(d,i)=>dueOf(d)??i).map(l=>l.line)),[at,pick]=useState(0),i=at<rows.length?at:0,row=rows[i],left=dueOf(row?.detail||'')??0,d=day(left),share=Math.max(.04,1-Math.min(left,30)/30),turn=share*2*Math.PI
  return <div className="pt-ring"><Title>{label}</Title>
   <div><svg viewBox="0 0 160 160" aria-hidden><circle cx="80" cy="80" r="72" fill="none" stroke="var(--co-line)" strokeWidth="3"/><circle cx="80" cy="80" r="72" fill="none" stroke="var(--co-accent)" strokeWidth="5" strokeLinecap="round" pathLength="100" strokeDasharray={share*100+' 100'} transform="rotate(-90 80 80)"/><path transform={`translate(${80+72*Math.sin(turn)} ${80-72*Math.cos(turn)})`} d="M0-13 3.500-3.500 13 0 3.500 3.500 0 13-3.500 3.500-13 0-3.500-3.500z" fill="var(--co-accent)"/></svg>
    <p aria-live="polite"><small>{row?.name}</small><strong className="pt-left">{left?'D-'+left:'D-Day'}</strong><small>{d.month}월 {d.n}일 ({d.name})</small></p></div>
   <div className="pt-pick" role="group" aria-label={label}>{rows.map((r,k)=><button type="button" key={k} aria-pressed={k===i} onClick={()=>pick(k)}>{r.name}</button>)}</div></div>
 }
-function Notes({label,items,part}:Props){
- const rows=read(items),[at,pick]=useState(0),i=at<rows.length?at:0,row=rows[i],d=day(-i*2)
+function Notes({label,items,part,made}:Props){
+ const rows=read([...made.map(lineOf),...items]),back=(k:number)=>k<made.length?0:(made.length-k)*2,[at,pick]=useState(0),i=at<rows.length?at:0,row=rows[i],d=day(back(i))
  return <div><Title>{label}</Title><div className="pt-post"><span><small>{d.month}월 {d.n}일 {d.name}요일</small><b className="pt-name">{row?.name}</b><p>{row&&line(row)}</p></span><i aria-hidden><PartArt name={part.scene||'diary'}/></i></div>
-  {rows.length>1&&<div className="pt-slips">{rows.map((r,k)=>{const w=day(-k*2);return <button type="button" key={k} aria-pressed={k===i} onClick={()=>pick(k)}><small>{w.month}월 {w.n}일</small><b>{r.name}</b></button>})}</div>}</div>
+  {rows.length>1&&<div className="pt-slips">{rows.slice(0,6).map((r,k)=>{const w=day(back(k));return <button type="button" key={k} aria-pressed={k===i} onClick={()=>pick(k)}><small>{w.month}월 {w.n}일</small><b>{r.name}</b></button>})}</div>}</div>
 }
 function useSeries(items:string[],label=''){
  const cells=read(items),clock=cells.some(r=>/^\d+시간(?: \d+분)?$/.test(r.detail)),[at,pick]=useState<number>()
@@ -312,9 +313,11 @@ function Find({label,items,part}:Props){
   {q&&(hits.length||!tags.includes(q))?<div className="pt-hits" role="status">{hits.length?hits.map((r,i)=><span key={i}><b>{r.name}</b><small>{r.detail}</small></span>):'검색 결과가 없어요.'}</div>:null}
   {!part.tight&&<div className="pt-chips">{tags.map(t=><button type="button" key={t} aria-pressed={q===t} onClick={()=>type(q===t?'':t)}>{t}</button>)}</div>}</div>
 }
-export function PartBlock(props:Props){
- const view=props.part.view
- const body={hero:Hero,grid:Grid,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,slots:Slots,month:Slots,review:Review,mine:Mine,detail:Detail,bag:Bag,placed:Placed,total:Total,chart:Chart,week:Bar,find:Find,ring:Ring,big:Big,streak:Streak,trio:Trio,today:undefined,todo:undefined,pack:undefined,next:Next,agenda:Agenda,timeline:Timeline,dday:Dday,notes:Notes,list:undefined,ledger:undefined}[view]
+// New entries join the rows and today's numbers of every page.
+export function PartBlock(input:Omit<Props,'made'>){
+ const view=input.part.view,made=useEntries(input.session)
+ const props:Props={...input,made,items:!made.length?input.items:/^(?:total|ring|big|trio|streak)$/.test(view)?grow(input.items,made):/^(?:chart|week)$/.test(view)?grow(input.items,made,true):/^(?:ledger|bars)$/.test(view)?[...made.map(lineOf),...input.items].slice(0,8):input.items}
+ const body={hero:Hero,grid:Grid,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,slots:Slots,month:Slots,review:Review,mine:Mine,detail:Detail,bag:Bag,placed:Placed,write:Write,all:All,planner:Planner,total:Total,chart:Chart,week:Bar,find:Find,ring:Ring,big:Big,streak:Streak,trio:Trio,today:undefined,todo:undefined,pack:undefined,next:Next,agenda:Agenda,timeline:Timeline,dday:Dday,notes:Notes,list:undefined,ledger:undefined}[view]
  const Body=body
  return <div className="pt" data-view={view}>{Body?<Body {...props}/>:view==='today'||view==='todo'||view==='pack'?<Tasks {...props} view={view}/>:<Rows {...props} view={view}/>}</div>
 }
