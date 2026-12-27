@@ -1,8 +1,27 @@
-import type {El,Project} from './types'
+import type {El,Project,Screen} from './types'
 
 // Match the selected text on the canvas before the user overrides a theme default.
 export function renderedLayer(id:string){
  return Array.from(document.querySelectorAll<HTMLElement>('.ed-center .ed-phone-wrap .ph-el')).find(n=>n.dataset.element===id)
+}
+export function roomBelowContent(screen:Screen){
+ const layers=screen.elements.flatMap(el=>{
+  const node=renderedLayer(el.id)
+  const scroll=node?.parentElement
+  if(!node||!scroll?.classList.contains('ph-scroll')||!node.getClientRects().length)return []
+  return [{el,scroll,bottom:node.getBoundingClientRect().bottom}]
+ })
+ const lowest=layers.reduce<(typeof layers)[number]|undefined>((last,layer)=>!last||layer.bottom>=last.bottom?layer:last,undefined)
+ if(!lowest||lowest.el.group||lowest.el.zone==='top'||lowest.el.zone==='bottom')return
+ const {el,scroll,bottom}=lowest
+ const rect=scroll.getBoundingClientRect()
+ const scale=rect.height/scroll.offsetHeight
+ if(!scale||scroll.scrollTop>0)return
+ const dock=scroll.closest('.ph-frame')?.querySelector<HTMLElement>('.uip-dock')
+ const dockTop=dock?.getBoundingClientRect().top??rect.bottom
+ const edge=dockTop>rect.top?Math.min(rect.bottom,dockTop):rect.bottom
+ const gap=Math.floor((edge-bottom)/scale)-12
+ return gap>0?{el,amount:Math.min(gap,Math.max(4,Math.round(gap/3)))}:undefined
 }
 function rgbHex(input:string){
  const values=/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(input)
@@ -30,6 +49,8 @@ export function measureLayer(el:El,p:Project):NonNullable<El['style']>{
   const bg=box&&(rgbHex(box.backgroundColor)||
     (surface?.classList.contains('co-cta')&&box.backgroundImage!=='none'?p.design.accent:
       paper&&box.backgroundImage==='none'?rgbHex(getComputedStyle(paper).backgroundColor):undefined))
-  return {size:Math.round(parseFloat(css.fontSize)),weight:parseInt(css.fontWeight),tracking:Number((parseFloat(css.letterSpacing)||0).toFixed(2)),align,
+  const padding=box?.paddingTop??getComputedStyle(root).paddingTop
+  const pad=padding?.endsWith('px')?Math.round(parseFloat(padding)):undefined
+  return {pad,size:Math.round(parseFloat(css.fontSize)),weight:parseInt(css.fontWeight),tracking:Number((parseFloat(css.letterSpacing)||0).toFixed(2)),align,
    radius,bg,color:box?rgbHex(css.color):undefined}
 }
