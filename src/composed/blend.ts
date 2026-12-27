@@ -15,22 +15,24 @@ import type {Block,Dock,Kind,Page,Variant} from './schema'
 // Builds a home from two homes the team liked: one lends the main area, the
 // other the area below it. No pair is written down; app type, the features a
 // request needs and what its content can fill decide which two meet.
-export const partViews={hero:'크게 하나',grid:'사진 두 줄',market:'바로 담는 두 줄',swatch:'색 견본',choices:'고르는 칸',ticket:'예약 티켓',list:'가로 목록',cart:'담은 상품',detail:'상품 상세',bag:'장바구니',placed:'주문 완료',write:'항목별로 적기',all:'날짜별로 모두',planner:'달력과 그날 일정',rooms:'대화방 목록',latest:'새 메시지와 답장',friends:'친구들',posts:'게시물 하나씩',gallery:'사진 모아보기',hot:'인기 글 순위',topics:'주제 고르기',threads:'게시판 글',gather:'모임 하나 크게',meets:'모임 목록',meetup:'모임 자세히',joined:'참여한 모임',talk:'대화방',comments:'글과 댓글',post:'올리기',mapview:'지도',places:'장소 목록',spot:'장소 하나 크게',saved:'저장한 곳',spotinfo:'장소 자세히',where:'출발과 도착',ways:'가는 방법',guide:'길 안내',cars:'택시 고르기',called:'택시 오는 중',trips:'이용 내역',soon:'다음 차 크게',arrivals:'도착 정보',stops:'노선과 정류장',playing:'지금 듣는 것',feature:'추천 하나 크게',shelf:'표지로 보기',titles:'작품 목록',kept:'저장한 작품',player:'재생 화면',reader:'읽는 화면',recipe:'재료와 순서',people:'보낼 사람 고르기',send:'사람과 금액',sendcheck:'보내기 확인',sent:'보내기 완료',goals:'목표까지 막대',resume:'이어서 듣기',lessons:'강의 듣기',flip:'뒤집는 단어 카드',clock:'집중 타이머',ledger:'내역',bars:'금액 막대',days:'날짜별 목록',notes:'엽서',today:'오늘 할 일과 응원',todo:'할 일 칸',pack:'그림과 챙길 것',next:'다음 일정',agenda:'요일과 일정',timeline:'시간 순서',dday:'남은 날',
+export const partViews={hero:'크게 하나',grid:'사진 두 줄',market:'바로 담는 두 줄',swatch:'색 견본',choices:'고르는 칸',ticket:'예약 티켓',list:'가로 목록',cart:'담은 상품',detail:'상품 상세',goods:'사진과 가격 목록',wish:'찜한 상품',bag:'장바구니',placed:'주문 완료',write:'항목별로 적기',all:'날짜별로 모두',planner:'달력과 그날 일정',rooms:'대화방 목록',latest:'새 메시지와 답장',friends:'친구들',posts:'게시물 하나씩',gallery:'사진 모아보기',hot:'인기 글 순위',topics:'주제 고르기',threads:'게시판 글',gather:'모임 하나 크게',meets:'모임 목록',meetup:'모임 자세히',joined:'참여한 모임',talk:'대화방',comments:'글과 댓글',post:'올리기',mapview:'지도',places:'장소 목록',spot:'장소 하나 크게',saved:'저장한 곳',spotinfo:'장소 자세히',where:'출발과 도착',ways:'가는 방법',guide:'길 안내',cars:'택시 고르기',called:'택시 오는 중',trips:'이용 내역',soon:'다음 차 크게',arrivals:'도착 정보',stops:'노선과 정류장',playing:'지금 듣는 것',feature:'추천 하나 크게',shelf:'표지로 보기',titles:'작품 목록',kept:'저장한 작품',player:'재생 화면',reader:'읽는 화면',recipe:'재료와 순서',people:'보낼 사람 고르기',send:'사람과 금액',sendcheck:'보내기 확인',sent:'보내기 완료',goals:'목표까지 막대',resume:'이어서 듣기',lessons:'강의 듣기',flip:'뒤집는 단어 카드',clock:'집중 타이머',ledger:'내역',bars:'금액 막대',days:'날짜별 목록',notes:'엽서',today:'오늘 할 일과 응원',todo:'할 일 칸',pack:'그림과 챙길 것',next:'다음 일정',agenda:'요일과 일정',timeline:'시간 순서',dday:'남은 날',
  dates:'날짜와 그림',strip:'날짜 띠',times:'시간 고르기',slots:'한 주 날짜와 시간',month:'월간 달력과 시간',review:'예약 확인',mine:'내 예약',total:'큰 합계',ring:'동그란 진행률',big:'큰 숫자와 그림',streak:'이어 온 날',trio:'숫자 나란히',chart:'꺾은선',week:'요일 막대',find:'검색칸'} as const
 export type PartView=keyof typeof partViews
 export const scenes=['salon','clinic','table','stay','court','stage','craft','desk','tennis','futsal','indoor','fitness','sleep','weight','heart','water','pill','meal','run','calm','gym','streak','book','diary','baby','suitcase','boxes','basket','broom','clock','gift','cafe','gallery','yoga','spa','pet','studio','wash','camp','train','plane','badminton'] as const
 export type Part={view:PartView;tones?:string[];past?:boolean;tight?:boolean;
  // Drawn at the size of the home it came from.
- big?:boolean;scene?:typeof scenes[number];
+ big?:boolean;
+ // On a page of its own: roomy when little else stands there.
+ page?:'roomy'|'full';scene?:typeof scenes[number];
  // What each detail of a row is called, for the form that asks for them.
  fields?:string[]}
-const rowViews:PartView[]=['hero','grid','market','swatch','choices','ticket','list','cart','ledger','bars','days','notes','next','agenda','timeline','dday','detail','bag','placed','all','goals','resume','lessons','flip','rooms','latest','posts','gallery','hot','threads','gather','meets','meetup','joined','places','spot','saved','spotinfo','ways','guide','cars','called','trips','soon','arrivals','stops','feature','shelf','titles','kept','player','reader','recipe']
+const rowViews:PartView[]=['hero','grid','market','swatch','choices','ticket','list','cart','ledger','bars','days','notes','next','agenda','timeline','dday','detail','goods','wish','bag','placed','all','goals','resume','lessons','flip','rooms','latest','posts','gallery','hot','threads','gather','meets','meetup','joined','places','spot','saved','spotinfo','ways','guide','cars','called','trips','soon','arrivals','stops','feature','shelf','titles','kept','player','reader','recipe']
 // Views that can show the content of one kind of block.
 export function viewsFor(kind:Kind):PartView[]{
  return kind==='list'||kind==='cards'?rowViews:kind==='calendar'?['dates','strip','times','slots','month','review','mine','planner']:kind==='field'?['write','people','send','sendcheck','sent','post','where']:kind==='people'?['friends']:kind==='chat'?['talk','comments']:kind==='choice'?['topics']:kind==='timer'?['clock']:kind==='chart'?['chart','week']:kind==='stats'?['total','ring','big','streak','trio']:kind==='checklist'?['today','todo','pack']:kind==='search'?['find','where']:kind==='map'?['mapview']:kind==='audio'?['playing','player']:[]
 }
 export function validPart(p:any,kind:Kind):p is Part{
- return !!p&&viewsFor(kind).includes(p.view)&&(p.past===undefined||typeof p.past==='boolean')&&(p.tight===undefined||typeof p.tight==='boolean')&&(p.big===undefined||typeof p.big==='boolean')&&(p.scene===undefined||scenes.includes(p.scene))&&(p.fields===undefined||Array.isArray(p.fields)&&p.fields.length<=6&&p.fields.every((f:unknown)=>typeof f==='string'&&f.length>0&&f.length<=20))&&
+ return !!p&&viewsFor(kind).includes(p.view)&&(p.past===undefined||typeof p.past==='boolean')&&(p.tight===undefined||typeof p.tight==='boolean')&&(p.big===undefined||typeof p.big==='boolean')&&(p.page===undefined||p.page==='roomy'||p.page==='full')&&(p.scene===undefined||scenes.includes(p.scene))&&(p.fields===undefined||Array.isArray(p.fields)&&p.fields.length<=6&&p.fields.every((f:unknown)=>typeof f==='string'&&f.length>0&&f.length<=20))&&
   (p.tones===undefined||Array.isArray(p.tones)&&p.tones.length>0&&p.tones.length<=6&&p.tones.every((c:unknown)=>typeof c==='string'&&/^#[a-f\d]{6}$/i.test(c)))
 }
 
@@ -44,7 +46,7 @@ const lends:Record<string,{main?:PartView|PartView[];side?:PartView[];dock?:Dock
  'sj-post-02':{main:['ring','dday','latest','playing'],dock:'underline'},'sj-rally-02':{main:['big','clock','gallery','meets','ways','cars','arrivals'],dock:'focus'},'sj-volunteer-03':{main:['streak','resume','gather','soon'],dock:'stack'},'sj-post-03':{main:['notes','threads'],dock:'segment'},
  'sj-ward-01':{main:'today',dock:'island'},'sj-ward-02':{side:['todo']},'sj-walk-01':{side:['trio','clock','friends','mapview','playing']},'sj-cardcase-01':{main:['pack','flip'],dock:'classic'},'sj-orbit-03':{side:['days']}}
 // A part is offered only when the request needs the job it does.
-const job:Record<PartView,string>={hero:'가',grid:'가',market:'러',swatch:'가',dates:'라',strip:'라',times:'라',slots:'',month:'',review:'',mine:'',detail:'',bag:'',placed:'',write:'',all:'',planner:'',rooms:'나',latest:'나',friends:'나',posts:'나',gallery:'나',hot:'나',topics:'나',threads:'나',gather:'나',meets:'나',playing:'나',feature:'나',shelf:'나',titles:'나',kept:'',player:'',reader:'',recipe:'',mapview:'나',places:'나',spot:'나',saved:'',spotinfo:'',where:'나',ways:'나',guide:'',cars:'나',called:'',trips:'',soon:'나',arrivals:'나',stops:'',meetup:'',joined:'',talk:'',comments:'',post:'',people:'자',send:'',sendcheck:'',sent:'',goals:'나',resume:'나',lessons:'',flip:'나',clock:'타',ticket:'사',total:'아',chart:'아',bars:'아',week:'아',days:'퍼허',ledger:'허',cart:'러',choices:'머',list:'나거',find:'다',ring:'아',big:'아',streak:'아',trio:'아',today:'차',todo:'차',pack:'차',next:'퍼',agenda:'퍼',timeline:'퍼',dday:'퍼',notes:'허자'}
+const job:Record<PartView,string>={hero:'가',grid:'가',market:'러',swatch:'가',dates:'라',strip:'라',times:'라',slots:'',month:'',review:'',mine:'',detail:'',goods:'',wish:'',bag:'',placed:'',write:'',all:'',planner:'',rooms:'나',latest:'나',friends:'나',posts:'나',gallery:'나',hot:'나',topics:'나',threads:'나',gather:'나',meets:'나',playing:'나',feature:'나',shelf:'나',titles:'나',kept:'',player:'',reader:'',recipe:'',mapview:'나',places:'나',spot:'나',saved:'',spotinfo:'',where:'나',ways:'나',guide:'',cars:'나',called:'',trips:'',soon:'나',arrivals:'나',stops:'',meetup:'',joined:'',talk:'',comments:'',post:'',people:'자',send:'',sendcheck:'',sent:'',goals:'나',resume:'나',lessons:'',flip:'나',clock:'타',ticket:'사',total:'아',chart:'아',bars:'아',week:'아',days:'퍼허',ledger:'허',cart:'러',choices:'머',list:'나거',find:'다',ring:'아',big:'아',streak:'아',trio:'아',today:'차',todo:'차',pack:'차',next:'퍼',agenda:'퍼',timeline:'퍼',dday:'퍼',notes:'허자'}
 const types:[number,RegExp][]=[
  [4,/최저가|가격\s*비교/],[3,/중고|직거래|경매|나눔|사고\s*팔/],[2,/옷|패션|신발|가방|화장품|립스틱|틴트|스킨\s*케어|메이크업|뷰티|액세서리/],[8,/미용실|헤어|네일|이발|바버|피부\s*관리|마사지|왁싱|속눈썹/],
  [7,/병원|의원|진료|치과|검진|약국/],[6,/(?:식당|맛집|레스토랑|음식점|카페).{0,12}(?:예약|웨이팅|줄)|줄서기/],[5,/배달|픽업|음식\s*주문|카페\s*주문|커피\s*주문/],[9,/숙소|펜션|호텔|민박|여행|캠핑장|한옥/],
@@ -275,7 +277,7 @@ function innerBlock(ask:Ask,kind:Kind,home:PartView[],noun:string):Block|undefin
  const put=(view:PartView,label:string,more:Partial<Part>={},items=block.items):Block=>({...block,items,label:label.slice(0,40),span:'full',part:{view,...more}})
  const free=(...l:(PartView|false|undefined)[])=>l.find((v):v is PartView=>!!v&&!home.includes(v))
  const mode=ask.log?.mode
- if(kind==='timer'&&mode==='focus')return put('clock','집중 타이머')
+ if(kind==='timer')return put('clock',mode==='focus'?'집중 타이머':block.label)
  if(kind==='cards'&&mode==='words')return put('flip','단어 외우기')
  if(kind==='search'&&ask.log)return put('find',noun+' 검색')
  if(kind==='list'&&mode==='course')return put('lessons','강의 듣기')
@@ -311,6 +313,27 @@ const wholeClub=(ask:Ask)=>isSocial(ask.log?.mode)&&!ask.shop&&!ask.plan
 // Places, music, films, news and cooking.
 const wholeRoam=(ask:Ask)=>(isPlace(ask.log?.mode)||isShow(ask.log?.mode))&&!ask.shop&&!ask.plan
 const wholeShop=(ask:Ask)=>!!ask.shop&&!ask.log&&!ask.plan
+// Pages after the home are drawn as large as the home itself.
+const tallViews=/^(?:ring|big|slots|month|choices|planner|write|post|send|detail|player|reader|recipe|guide|clock)$/
+export const paged=(page:Page):Page=>{
+ const parts=page.blocks.filter(b=>b.part),full=page.blocks.filter(b=>b.kind!=='button').length>3||parts.length>1&&parts.some(b=>tallViews.test(b.part!.view))||parts.length<page.blocks.filter(b=>b.kind!=='button').length
+ return parts.length?{...page,blocks:page.blocks.map(b=>b.part?{...b,part:{...b.part,page:full?'full' as const:'roomy' as const}}:b)}:page
+}
+// Homes that are not blended still get the newer timer, tasks and graph on
+// the pages behind them. The kinds and their content stay as they were.
+export function renewPages(v:Variant):Variant{
+ const focus=v.pages.some(p=>p.blocks.some(b=>/공부|집중/.test(b.label)))
+ const fresh=(b:Block,page:Page):Block=>{
+  if(b.part||b.shop||b.panel||b.month)return b
+  const put=(part:Partial<Part>&{view:PartView},items=b.items):Block=>{const {look:_,...rest}=b;return {...rest,items,span:'full',part}}
+  if(b.kind==='timer'&&b.items.length&&b.items.every(s=>/^\d{1,3}\s*분?$/.test(s))&&!page.blocks.some(x=>x.kind==='choice'&&x.items.every(s=>/^\d{1,3}\s*분$/.test(s))))return put({view:'clock'})
+  if(b.kind==='checklist'&&b.items.length>1)return put({view:'today',scene:focus?'book':'streak'})
+  if(b.kind==='chart'&&b.items.length>2&&b.items.length<8&&b.items.every(s=>/^[^|]{1,3}\|[\d,.]+\D{0,4}$/.test(s)))return put({view:'week'})
+  if(b.kind==='field'&&page.blocks.length===1&&/(?:집중|공부) 기록$/.test(b.label))return put({view:'write',past:true,scene:'book'},['예: 보고서 쓰기'])
+  return b
+ }
+ return {...v,pages:v.pages.map((p,i)=>i?paged({...p,blocks:p.blocks.map(b=>fresh(b,p))}):p)}
+}
 export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
  const chosen=pairs(ask),pair=chosen[slot]
  if(!pair)return
@@ -385,7 +408,7 @@ export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
  for(const p of pages){const icon=({'찜':'heart','장바구니':'bag','내 예약':'bookmark',...(log?.mode?{'보내기':'send','저금하기':'plus','외우기':'book','듣기':'book','내역':'list','추가':'plus','채팅':'chat','둘러보기':'search','찾기':'search','모든 글':'list','친구':'user','올리기':'plus','만들기':'plus','글쓰기':'edit','내 모임':'bookmark','지도':'map','저장':'bookmark','길찾기':'compass','부르기':'send','도착':'timer','재생':'play','보관함':'bookmark'}:{})} as Record<string,string>)[p.name];if(icon)tabIcons[p.name]=icon}
  const [title,reason]=about[main.view]!
  const dock=lends[main.home.screen].dock
- return {...view,title,reason:reason+' '+(shelf?'위에서 이름으로도 찾아요.':main.view==='market'?'아래에서 합계를 보고 주문해요.':stay&&side.view==='times'?'이어서 며칠 묵을지 골라요.':alone?'챙긴 것은 바로 표시해요.':then[side.view]),pages:[{name:'홈 화면',blocks},...pages],...(dock?{suggestedDock:dock}:{}),
+ return {...view,title,reason:reason+' '+(shelf?'위에서 이름으로도 찾아요.':main.view==='market'?'아래에서 합계를 보고 주문해요.':stay&&side.view==='times'?'이어서 며칠 묵을지 골라요.':alone?'챙긴 것은 바로 표시해요.':then[side.view]),pages:[{name:'홈 화면',blocks},...pages.map(paged)],...(dock?{suggestedDock:dock}:{}),
   ...(own?{bg:shown.bg,ink:shown.ink,accent:shown.accent,round:parseInt(theme.radius,10),font:'sans' as const,tones:{surface:shown.surface,muted:shown.muted,line:shown.line,onAccent:shown['on-accent']}}:{}),
   ...(Object.keys(tabIcons).length?{tabIcons}:{tabIcons:undefined})}
 }

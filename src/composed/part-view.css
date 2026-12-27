@@ -806,3 +806,154 @@
 .co-block .pt .pt-spot[data-big]:not(:has(.pt-photo))>div:not(.pt-head){padding:16px 8px 16px 16px;border:1px solid var(--co-line);border-radius:var(--pt-r);background:var(--co-card)}
 .ph-scroll:has(.pt[data-view=hero]):has(.pt[data-view=times]) .pt-hero .pt-big{height:112px}
 .ph-scroll:has(.pt[data-view=hero]):has(.pt[data-view=times]) .pt-hero .pt-big>:is(i,img){transform:translateX(-50%) scale(.76);transform-origin:50% 100%}.ph-scroll:has(.pt[data-view=hero]):has(.pt[data-view=times]) .pt-hero .pt-big>svg{transform:scale(.76);transform-origin:50% 100%}
+
+/* Pages after the home, as large as the home itself. */
+.co-block .pt[data-page] .pt-title{font-size:25px}
+.co-block .pt[data-page] .pt-sub{font-size:18.5px}
+.co-block .pt[data-page] .pt-head{margin-bottom:12px}
+.co-block .pt[data-page] .pt-head>span{font-size:14px}
+.co-block .pt[data-page] .pt-empty{gap:6px;padding:16px 0 8px}
+.co-block .pt[data-page] .pt-empty>svg{box-sizing:border-box;width:76px;height:76px;padding:22px;border-radius:50%;background:var(--pt-soft);color:var(--co-accent);opacity:1;margin-bottom:4px}
+.co-block .pt[data-page] .pt-empty b{font-size:18px}
+.co-block .pt[data-page] .pt-empty :is(small,p){font-size:14px}
+.pt-ideas{margin-top:18px}
+.pt-joined:has(>.pt-room)+.pt-ideas:not(:has(.pt-room)){display:none}
+.co-block .pt[data-page] .pt-find{min-height:54px;padding:0 17px;margin-bottom:4px}
+.co-block .pt[data-page] .pt-find input{font-size:16px}
+.co-block .pt[data-page] .pt-chips button{min-height:42px;padding-inline:17px;font-size:15px}
+.co-block .pt[data-page] .pt-go{min-height:58px;font-size:17px}
+.co-block .pt[data-page] .pt-small{min-height:42px;padding-inline:15px;font-size:14.5px}
+.co-block .pt[data-page] .pt-hint{font-size:14px}
+/* Rows of people, places, songs and posts. */
+.co-block .pt[data-page] .pt-room{min-height:86px;gap:14px}
+.co-block .pt[data-page] .pt-room b{font-size:17px;white-space:normal;word-break:keep-all}
+.co-block .pt[data-page] .pt-room small{font-size:14px;margin-top:2px}
+.co-block .pt[data-page] .pt-room>em small{font-size:13px}
+.co-block .pt[data-page] .pt-room>em b{min-width:24px;height:24px;font-size:13.5px;line-height:24px;border-radius:12px}
+.co-block .pt[data-page] .pt-room>strong{font-size:20px;font-weight:800;letter-spacing:-.04em}
+.pt[data-page] .pt-room .pt-face{width:58px;height:58px;font-size:21px}
+.pt[data-page] .pt-room .pt-face[data-on]::after{width:14px;height:14px}
+.co-block .pt[data-page] .pt-room .pt-mini{width:72px;height:72px}
+.co-block .pt[data-page] .pt-room .pt-mark{width:56px;height:56px}.pt[data-page] .pt-room .pt-mark svg{width:25px;height:25px}
+.co-block .pt[data-page] .pt-thread{padding-block:15px}
+.co-block .pt[data-page] .pt-thread>button b{font-size:18px;line-height:1.35}
+.co-block .pt[data-page] .pt-thread>button small{font-size:14px}
+.pt[data-page] .pt-ideas .pt-stories{justify-content:space-between}
+.co-block .pt[data-page] .pt-tiles{gap:10px}
+.co-block .pt[data-page] .pt-tiles>button{height:172px}.co-block .pt[data-page] .pt-tiles>[data-wide]{height:216px}
+.co-block .pt[data-page] .pt-tiles b{font-size:16.5px}
+/* Goods with their picture, price and heart. */
+.pt-wares{display:grid}
+.pt-wares>div{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--co-line)}.pt-wares>div:last-child{border:0}
+.co-block .pt .pt-wares>div>button:first-child{flex:1;display:flex;align-items:center;gap:15px;min-height:104px;padding:7px 0;text-align:left}
+.co-block .pt .pt-wares .pt-thumb{box-sizing:border-box;width:88px;height:88px;padding:8px;border-radius:var(--pt-s);display:grid;place-items:center;font-size:30px;font-weight:700;color:#26312c}
+.co-block .pt .pt-wares .pt-thumb[data-photo],.co-block .pt :is(.pt-adds,.pt-deal) .pt-thumb[data-photo]{padding:0}
+.pt-wares span{flex:1;min-width:0}.pt-wares span>*{display:block}
+.co-block .pt .pt-wares b{font-size:17px;line-height:1.3}.co-block .pt .pt-wares small{font-size:13.5px;margin:2px 0 5px}.co-block .pt .pt-wares strong{font-size:18.5px;font-weight:800;letter-spacing:-.045em}
+.co-block .pt .pt-wares .pt-like{position:static;flex:none;width:42px;height:42px;background:none;color:var(--co-muted)}.co-block .pt .pt-wares .pt-like[aria-pressed=true]{color:#d5402c}
+.pt-adds{display:grid;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.co-block .pt .pt-adds>button{position:relative;display:block;text-align:left}
+.co-block .pt .pt-adds .pt-thumb{box-sizing:border-box;width:100%;height:104px;padding:9px;margin-bottom:8px;border-radius:var(--pt-s);display:grid;place-items:center;font-size:28px;font-weight:700;color:#26312c}
+.co-block .pt .pt-adds>button>i:last-child{position:absolute;right:6px;top:70px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--co-accent);color:var(--co-on)}
+.co-block .pt .pt-adds :is(b,small){display:block}.co-block .pt .pt-adds b{font-size:14.5px;line-height:1.3}.co-block .pt .pt-adds small{font-size:13.5px;margin-top:2px}
+.co-block .pt .pt-deal{display:flex;align-items:center;gap:13px;width:100%;padding:10px 12px 10px 10px;margin-bottom:14px;border:1px solid var(--co-line);border-radius:var(--pt-r);background:var(--co-card);box-sizing:border-box;text-align:left}
+.co-block .pt .pt-deal .pt-thumb{box-sizing:border-box;width:66px;height:66px;padding:5px}
+.pt-deal>span{flex:1}.pt-deal>span>*{display:block}.co-block .pt .pt-deal b{font-size:16px}.co-block .pt .pt-deal strong{font-size:17.5px;font-weight:800}
+/* Cart, product and order. */
+.pt[data-page] .pt-bag>div{min-height:92px;gap:14px}
+.co-block .pt[data-page] .pt-bag>div>.pt-thumb{box-sizing:border-box;width:74px;height:74px}
+.co-block .pt[data-page] .pt-bag b{font-size:16.5px}.co-block .pt[data-page] .pt-bag span>small{font-size:15px;margin-top:3px}
+.co-block .pt[data-page] .pt-sum strong{font-size:28px;font-weight:820}.co-block .pt[data-page] .pt-sum{padding-top:18px}
+.co-block .pt[data-page] .pt-detail .pt-cover{height:204px;margin-bottom:14px}
+.co-block .pt[data-page] .pt-detail .pt-name{font-size:28px}
+.co-block .pt[data-page] .pt-detail .pt-price strong{font-size:29px;font-weight:820}
+.pt[data-page] .pt-others .pt-thumb{width:60px;height:60px}
+.co-block .pt[data-page] .pt-placed .pt-check .pt-bag>div{min-height:80px}
+/* The map takes the page. */
+.pt[data-page] .pt-map:not([data-plain]){height:408px}
+.pt[data-page=full] .pt-map:not([data-plain]){height:300px}
+.pt[data-page] .pt-map[data-plain]{height:168px}
+.co-block .pt[data-page] .pt-pin{width:48px;height:48px;margin:-24px 0 0 -24px}.co-block .pt[data-page] .pt-pin[aria-pressed=true]{width:60px;height:60px;margin:-30px 0 0 -30px}.pt[data-page] .pt-pin svg{width:21px;height:21px}
+.pt[data-page] .pt-mapcard{inset:auto 12px 12px;padding:15px 14px 15px 18px}
+.co-block .pt[data-page] .pt-mapcard b{font-size:18px}.co-block .pt[data-page] .pt-mapcard small{font-size:14px}
+.co-block .pt[data-page] .pt-meetup>.pt-photo{height:188px}
+.co-block .pt[data-page] .pt-meetup dl>div{padding-block:4px}
+/* Writing something down. */
+.pt[data-page] .pt-write form{gap:20px}
+.co-block .pt[data-page] .pt-ask>span:first-child{font-size:15px}
+.co-block .pt[data-page] .pt-ask>input{min-height:58px;padding-inline:17px;font-size:17px}
+.co-block .pt .pt-ask>textarea{box-sizing:border-box;display:block;width:100%;height:104px;padding:13px 17px;border:1px solid var(--co-line);border-radius:var(--pt-s);background:var(--co-card);color:inherit;font:inherit;font-size:16px;line-height:1.5;resize:none}
+.pt-ask>textarea::placeholder{color:var(--co-muted);opacity:1}
+.pt[data-page] .pt-write .pt-ask[data-row]:has(.pt-size){min-height:62px}
+.pt[data-page=roomy] .pt-write form:not(:has([type=date],[type=time]))>.pt-ask[data-row]:has(.pt-size):nth-child(2){display:block;padding:17px 14px 14px;border-radius:var(--pt-r);background:var(--pt-soft);text-align:center}
+.co-block .pt[data-page=roomy] .pt-write form:not(:has([type=date],[type=time]))>.pt-ask[data-row]:has(.pt-size):nth-child(2) .pt-size{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:6px;padding:0;border:0;background:none;box-sizing:border-box}
+.co-block .pt[data-page=roomy] .pt-write form:not(:has([type=date],[type=time]))>.pt-ask[data-row]:has(.pt-size):nth-child(2) .pt-size :is(b,input){font-size:33px;font-weight:820;letter-spacing:-.05em}
+.co-block .pt[data-page=roomy] .pt-write form:not(:has([type=date],[type=time]))>.pt-ask[data-row]:has(.pt-size):nth-child(2) .pt-size>button{flex:none;width:52px;height:52px;border-radius:50%;background:var(--co-card);display:grid;place-items:center}
+.pt[data-page] .pt-write>.pt-ideas .pt-head{margin-bottom:2px}
+.co-block .pt[data-page] .pt-write>.pt-rows b{font-size:16.5px}.co-block .pt[data-page] .pt-write>.pt-rows small{font-size:14px}.pt[data-page] .pt-write>.pt-rows>div{min-height:64px}
+.pt[data-page] .pt-chosen{display:block;width:100%;height:176px;margin-bottom:12px;object-fit:cover;border-radius:var(--pt-r)}
+.co-block .pt[data-page] .pt-pickshot button{height:70px}
+/* Everything so far. */
+.pt-sums{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:8px;margin-bottom:14px;padding:17px 16px;border-radius:var(--pt-r);background:var(--pt-soft)}
+.pt-sums>span+span{padding-left:15px;border-left:1px solid var(--co-line)}
+.pt-sums>span>*{display:block}.co-block .pt .pt-sums small{font-size:13.5px}.co-block .pt .pt-sums strong{font-size:19px;font-weight:820;letter-spacing:-.05em;white-space:nowrap}
+.pt[data-page] .pt-all>div{min-height:80px;gap:15px}
+.co-block .pt[data-page] .pt-all time{width:42px}.co-block .pt[data-page] .pt-all time b{font-size:21px}.co-block .pt[data-page] .pt-all time small{font-size:13px}
+.co-block .pt[data-page] .pt-all span b{font-size:17px}.co-block .pt[data-page] .pt-all span small{font-size:14px;margin-top:2px}
+.co-block .pt[data-page] .pt-all>div>strong{font-size:18px;font-weight:780}
+.pt[data-page] .pt-all .pt-mark{width:50px;height:50px}
+/* Things to do and the calendar. */
+.co-block .pt[data-page=roomy] .pt-cheer{min-height:150px;padding:14px 10px 14px 20px;margin-bottom:14px}
+.co-block .pt[data-page=roomy] .pt-cheer .pt-name{font-size:24px}.co-block .pt[data-page=roomy] .pt-cheer small{font-size:15px;margin:6px 0 11px}
+.pt[data-page=roomy] .pt-cheer>i{width:108px;height:108px}.pt[data-page=roomy] .pt-cheer span>i{height:10px}
+.pt[data-page] .pt-tasks{gap:10px}
+.co-block .pt[data-page] .pt-tasks>button{min-height:62px;padding:6px 16px 6px 10px;gap:14px}
+.co-block .pt[data-page=roomy] .pt-tasks>button{min-height:80px}
+.co-block .pt[data-page] .pt-tasks b{font-size:17px}.co-block .pt[data-page] .pt-tasks small{font-size:14px;margin-top:2px}
+.pt[data-page] .pt-tasks .pt-mark{width:46px;height:46px}.pt[data-page] .pt-tasks .pt-box{width:29px;height:29px}
+.co-block .pt[data-page=roomy] .pt-month [role=group] button{min-height:47px;font-size:17px}
+.pt[data-page] .pt-cards{gap:10px}.pt[data-page] .pt-cards>div{min-height:66px;padding-inline:17px}
+.co-block .pt[data-page] .pt-cards b{font-size:16.5px}.co-block .pt[data-page] .pt-cards small{font-size:14px}.co-block .pt[data-page] .pt-cards time{font-size:14.5px;width:70px}
+/* Numbers and graphs. */
+.pt[data-page=roomy] .pt-day{--pt-tall:2.5;padding:22px 20px 18px}
+.co-block .pt[data-page=roomy] .pt-day>strong{font-size:39px;font-weight:830}.co-block .pt[data-page] .pt-day small{font-size:14px}
+.pt[data-page=roomy] .pt-day button i{width:78%;max-width:36px;border-radius:9px}
+.pt[data-page=roomy] .pt-day>div{gap:7px;margin-top:18px}
+.pt-peaks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pt-peaks>span{padding:15px 17px;border-radius:var(--pt-r);background:var(--pt-soft)}.pt-peaks>span>*{display:block}
+.co-block .pt .pt-peaks small{font-size:13.5px}.co-block .pt .pt-peaks b{font-size:17px}.co-block .pt .pt-peaks strong{font-size:16px;color:color-mix(in srgb,var(--co-accent) 72%,var(--co-ink))}
+.ph-scroll:has(.pt[data-page] .pt-trio,.pt[data-page] .pt-total) .pt[data-page=roomy] .pt-day{--pt-tall:1.45;padding-block:14px 12px}
+.co-block .pt[data-page] .pt-trio strong{font-size:20px}.co-block .pt[data-page] .pt-trio[data-long] strong{font-size:16px;letter-spacing:-.065em}
+.pt[data-page] .pt-chart>svg{width:100%}
+/* Money, words, lessons and the timer. */
+.co-block .pt[data-page] .pt-money input{font-size:44px}.co-block .pt[data-page] .pt-money b{font-size:24px}
+.pt-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;margin-top:4px}
+.co-block .pt .pt-keypad button{display:grid;place-items:center;min-height:40px;border-radius:var(--pt-s);font-size:23px;font-weight:650;text-align:center}.co-block .pt .pt-keypad button:active{background:var(--pt-soft)}
+.co-block .pt[data-page] .pt-flip .pt-card{min-height:336px}.co-block .pt[data-page] .pt-flip .pt-card strong{font-size:46px}.co-block .pt[data-page] .pt-two button{min-height:58px;font-size:16.5px}
+.pt[data-page=roomy] .pt-dial{width:268px;height:268px;margin:26px auto 24px}.pt[data-page=roomy] .pt-dial>svg{width:268px;height:268px}.co-block .pt[data-page=roomy] .pt-dial>strong{font-size:58px}
+.co-block .pt[data-page=roomy] .pt-dial .pt-play{width:74px;height:74px}
+.co-block .pt[data-page] .pt-foot-row .pt-pick button{min-height:54px;font-size:16px}
+.pt[data-page] .pt-goals{gap:14px}.co-block .pt[data-page] .pt-goals>button{padding:20px 18px}.co-block .pt[data-page] .pt-goals b{font-size:17.5px}.co-block .pt[data-page] .pt-goals small{font-size:14px}
+/* Talking. */
+.pt[data-page] .pt-talk .pt-said-list{min-height:346px;max-height:346px;gap:13px}.pt[data-page] .pt-talk:has(.pt-deal) .pt-said-list{min-height:254px;max-height:254px}
+.co-block .pt[data-page] .pt-talk .pt-said-list p:not(.pt-hint){max-width:240px;padding:12px 16px;font-size:16.5px}
+.pt[data-page] .pt-said-list .pt-face{width:42px;height:42px;font-size:17px}
+.co-block .pt[data-page] .pt-said-list[data-plain] p:not(.pt-hint){font-size:16px}
+.co-block .pt[data-page] .pt-say input{min-height:54px;font-size:16.5px}
+.co-block .pt .pt-body{margin:10px 0 14px;font-size:16.5px;line-height:1.6;color:inherit}
+.co-block .pt[data-page] .pt-reading>.pt-photo{height:270px}
+/* A booking that was made. */
+.co-block .pt[data-page][data-view=mine] .pt-ticket{padding:20px 22px 14px}.co-block .pt[data-page][data-view=mine] .pt-ticket .pt-name{font-size:35px;margin-top:20px}.co-block .pt[data-page][data-view=mine] .pt-ticket>strong{font-size:20px;margin-top:7px}.co-block .pt[data-page][data-view=mine] .pt-ticket p{font-size:15px}
+.pt[data-page][data-view=mine] .pt-ticket>svg{width:142px;top:20px;opacity:.45}.pt[data-page][data-view=mine] .pt-ticket .pt-cut{margin-block:20px 12px}
+.pt[data-page] .pt-days>div{min-height:78px}.co-block .pt[data-page] .pt-days span b{font-size:17px}.co-block .pt[data-page] .pt-days span small{font-size:14px}
+.co-block .pt[data-page][data-view=review] .pt-check dd{font-size:17px}.co-block .pt[data-page][data-view=review] .pt-check dl>div{padding-block:7px}
+.co-block .pt[data-page] .pt-all>div>strong{white-space:nowrap;letter-spacing:-.05em}.co-block .pt[data-page] .pt-all>div:has(>strong){gap:11px}
+.pt[data-page=roomy] .pt-write form .pt-size>label{flex:1;justify-content:center}
+.co-block .pt[data-page=roomy] .pt-write form .pt-size input{field-sizing:content;max-width:170px}
+.co-block .pt[data-page=roomy] .pt-write form:not(:has([type=date],[type=time]))>.pt-ask[data-row]:has(.pt-size):nth-child(2) .pt-size>b{font-size:28px;padding:0}
+.ph-scroll:has(.pt[data-page] .pt-trio,.pt[data-page] .pt-total) .pt-peaks{display:none}
+.co-block .pt[data-page]:is([data-view=places],[data-view=saved],[data-view=meets],[data-view=joined],[data-view=meetup],[data-view=titles],[data-view=kept],[data-view=arrivals]) .pt-room>button small{white-space:normal;word-break:keep-all;line-height:1.35}
+.pt[data-page] .pt-meetup .pt-check dl{border-top:0}
+.pt[data-page] .pt-chosen+span{display:block;margin-bottom:9px}
+.co-block .pt[data-page] .pt-send .pt-money input{font-size:38px}.pt[data-page] .pt-send .pt-money{margin-top:10px}
+.co-block .pt[data-page] .pt-send .pt-people button{padding:8px 4px 7px}.pt[data-page] .pt-send .pt-people .pt-face{width:38px;height:38px;font-size:16px}

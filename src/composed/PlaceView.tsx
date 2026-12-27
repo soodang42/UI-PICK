@@ -29,12 +29,19 @@ function Ground({path,car}:{path?:boolean;car?:number}){
   {!path&&<><circle cx="156" cy="118" r="15" fill="#2f7cf6" opacity=".2"/><circle cx="156" cy="118" r="7" fill="#2f7cf6" stroke="#fff" strokeWidth="3"/></>}
   {car!=null&&(()=>{const y=40+(118-40)*Math.min(1,car*2),x=car<.5?88:88+(156-88)*(car-.5)*2;return <g style={{transform:`translate(${x}px,${y}px)`,transition:'transform .9s linear'}}><circle r="13" fill="var(--co-ink)"/><path d="M-6 3V-1L-4-5H4L6-1V3Z" fill="#fff"/><circle cx="-3.500" cy="4" r="1.800" fill="#fff"/><circle cx="3.500" cy="4" r="1.800" fill="#fff"/></g>})()}</svg>
 }
+// A page has room for more of the town: the same streets, going on further down.
+const tallSpots=[[88,112],[232,150],[62,232],[262,66],[196,262],[118,318]],tallWay='M156 196V150H232V92H262V70'
+function Town({path}:{path?:boolean}){
+ return <svg viewBox="0 0 320 430" preserveAspectRatio="xMidYMid slice" aria-hidden><rect width="320" height="430" fill="var(--map-land)"/><path d="M-10 352Q74 316 150 346T330 322V440H-10Z" fill="var(--map-water)"/><rect x="12" y="18" width="64" height="72" rx="12" fill="var(--map-park)"/><rect x="238" y="206" width="90" height="62" rx="14" fill="var(--map-park)"/><rect x="96" y="256" width="50" height="50" rx="12" fill="var(--map-park)"/>
+  <g fill="none" stroke="var(--map-road)" strokeLinecap="round"><path d="M-10 196H330M156-10V440M-10 44H330M88-10V322M232-10V318M-10 312Q74 286 156 306T330 288" strokeWidth="12"/><path d="M-10 112H330M42 112V300M284-10V196M156 150H330M88 250H232M196 196V290M-10 250H42" strokeWidth="6"/></g>
+  {path?<><path d={tallWay} fill="none" stroke="#26342f" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"/><path d={tallWay} fill="none" stroke="var(--co-accent)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/><circle cx="156" cy="196" r="10" fill="#fff" stroke="var(--co-accent)" strokeWidth="6"/><path d="M262 78C244 58 244 34 262 34S280 58 262 78Z" fill="#e5484d"/><circle cx="262" cy="50" r="6" fill="#fff"/></>:<><circle cx="156" cy="196" r="20" fill="#2f7cf6" opacity=".2"/><circle cx="156" cy="196" r="8" fill="#2f7cf6" stroke="#fff" strokeWidth="3"/></>}</svg>
+}
 export function MapView(props:Props){
  const {label,session,rows=[],made,part,open,people=[]}=props,mode=part.fields?.[0]||'곳',all=placesOf(rows,made).slice(0,6),[at,pick]=useShared(session,'row'),i=Math.max(0,all.findIndex(r=>r.key===at)),row=all[i],[to]=useWord(session,'to',people[2]||people[0]||'')
- const trip=mode==='길'||mode==='택시',minutes=soonest.exec(row?.parts.join(' ')||'')?.[1]
- return <div data-big={part.big||undefined} className={part.big&&!part.tight?'pt-atlas':undefined}>{!part.big&&<Title small side={trip?undefined:mode==='버스'?undefined:all.length+'곳'}>{label}</Title>}<div className="pt-map" data-tight={part.tight||undefined}>{part.big&&<span className="pt-pill" data-edit-label="label">{label}</span>}<Ground path={trip}/>
-  {!trip&&all.map((r,k)=><button type="button" key={r.key} className="pt-pin" aria-pressed={k===i} aria-label={r.name+' 위치'} style={{left:spots[k][0]/3.2+'%',top:spots[k][1]/2.2+'%'}} onClick={()=>pick(r.key)}>{mode==='버스'?<Bus aria-hidden size={15}/>:<MapPin aria-hidden size={15}/>}</button>)}
-  {trip?<div className="pt-mapcard"><span><small>{here}에서</small><b>{to}까지</b></span>{open&&row&&<button type="button" className="pt-small" onClick={open}>{mode==='택시'?'택시 고르기':'길 보기'}</button>}</div>:
+ const send=mode==='배달',trip=mode==='길'||mode==='택시'||send,tall=!!part.page,at2=(s?:string)=>s?.split(' · ').at(-1)||'',minutes=soonest.exec(row?.parts.join(' ')||'')?.[1]
+ return <div data-big={part.big||undefined} className={part.big&&!part.tight?'pt-atlas':undefined}>{!part.big&&<Title small side={send?'25분 뒤 도착':trip?undefined:mode==='버스'?undefined:all.length+'곳'}>{label}</Title>}<div className="pt-map" data-tight={part.tight||undefined}>{part.big&&<span className="pt-pill" data-edit-label="label">{label}</span>}{tall?<Town path={trip}/>:<Ground path={trip}/>}
+  {!trip&&all.map((r,k)=><button type="button" key={r.key} className="pt-pin" aria-pressed={k===i} aria-label={r.name+' 위치'} style={tall?{left:tallSpots[k][0]/3.2+'%',top:tallSpots[k][1]/4.3+'%'}:{left:spots[k][0]/3.2+'%',top:spots[k][1]/2.2+'%'}} onClick={()=>pick(r.key)}>{mode==='버스'?<Bus aria-hidden size={15}/>:<MapPin aria-hidden size={15}/>}</button>)}
+  {trip?<div className="pt-mapcard"><span><small>{send?'가게 '+at2(props.items[0]):here}에서</small><b>{send?at2(props.items[1]):to}까지</b></span>{open&&row&&!send&&<button type="button" className="pt-small" onClick={open}>{mode==='택시'?'택시 고르기':'길 보기'}</button>}</div>:
    row&&<div className="pt-mapcard" role="status"><span><b>{row.name}</b><small>{mode==='버스'?(minutes?minutes+'분 뒤 도착 · ':'')+(row.parts.at(-1)||''):row.parts.join(' · ')}</small></span>{open&&<button type="button" className="pt-small" onClick={()=>{setShared(session,'row',row.key);open()}}>{mode==='버스'?'노선 보기':'자세히'}</button>}</div>}</div></div>
 }
 
@@ -51,8 +58,9 @@ export function Places({label,items,made,session,open,topics,part}:Props){
  return <div data-big={part.big||undefined}><Title small side={rows.length+'곳'}>{label}</Title><div className="pt-list">{rows.slice(0,part.big?part.tight?2:3:99).map(r=><Place key={r.key} row={r} session={session} open={open}/>)}{!rows.length&&<p className="pt-hint">이 종류는 가까운 곳에 없어요.</p>}</div></div>
 }
 const Kept=({row,session,open}:{row:Row;session:string;open?:()=>void})=>{const [on]=useShared(session,'keep'+row.key);return on?<Place row={row} session={session} open={open}/>:null}
-export function Saved({label,items,made,session,open}:Props){
- return <div><Title>{label}</Title><div className="pt-list pt-joined">{placesOf(items,made).map(r=><Kept key={r.key} row={r} session={session} open={open}/>)}<div className="pt-empty"><Bookmark aria-hidden size={30}/><b>아직 저장한 곳이 없어요</b><small>마음에 드는 곳을 저장하면 여기에 모여요.</small></div></div></div>
+const Unkept=({row,session,open}:{row:Row;session:string;open?:()=>void})=>{const [on]=useShared(session,'keep'+row.key);return on?null:<Place row={row} session={session} open={open}/>}
+export function Saved({label,items,made,session,open,part}:Props){
+ return <div><Title>{label}</Title><div className="pt-list pt-joined">{placesOf(items,made).map(r=><Kept key={r.key} row={r} session={session} open={open}/>)}<div className="pt-empty"><Bookmark aria-hidden size={30}/><b>아직 저장한 곳이 없어요</b><small>마음에 드는 곳을 저장하면 여기에 모여요.</small></div></div>{part.page&&<div className="pt-ideas"><Title small>이런 곳은 어때요?</Title><div className="pt-list">{placesOf(items,made).map(r=><Unkept key={r.key} row={r} session={session} open={open}/>)}</div></div>}</div>
 }
 export function Spot({label,items,made,session,open,part}:Props){
  const rows=placesOf(items,made),[k,go]=useState(0),row=rows[k%Math.max(1,rows.length)]

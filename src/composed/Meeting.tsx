@@ -12,7 +12,7 @@ import {ArtSurface} from './Artwork'
 import type {Look} from './schema'
 
 type Props={
-  look?:Look
+  look?:Look;roomy?:boolean
   kind:'camera'|'people'|'timer'|'invite'
   label:string;items:string[];live:boolean;sessionId:string
   layout:'rail'|'tabs'|'bar';accent:string;dark:boolean
@@ -258,7 +258,7 @@ function Timer({label,layout,room,items,change,live,sessionId,look}:Body){
 export function Meeting(props:Props){
   const [room,change]=useRoom(props.sessionId,props.live)
   const View=props.kind==='camera'?Camera:props.kind==='timer'?Timer:Roster
-  return <div className="co-meeting" data-kind={props.kind} data-layout={props.layout} data-dark={props.dark} data-live={props.live}
+  return <div className="co-meeting" data-kind={props.kind} data-layout={props.layout} data-dark={props.dark} data-live={props.live} data-roomy={props.roomy||undefined}
     style={{'--mt-tint':'color-mix(in srgb,'+props.accent+' 10%,var(--co-card))'} as CSSProperties}>
     <div className="mt-shell" inert={!props.live} onClick={e=>{if(props.live)e.stopPropagation()}}>
       <View {...props} room={room} change={change}/>

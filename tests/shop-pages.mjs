@@ -56,7 +56,12 @@ async function used(){
  const {live,open,end}=await start(1440,1000,'중고 카메라 거래')
  await open('grid');await live.locator('.pt-open').nth(1).click()
  assert.equal(await live.locator('.pt-detail .pt-name').innerText(),'은색 소형 카메라');assert.equal(await live.locator('.pt-detail .pt-step').count(),0)
- await next(live);assert.equal(await live.locator('.pt').count(),0,'leads to the chat')
+ await next(live);assert.equal(await live.locator('[data-view=talk]').count(),1,'leads to the chat');assert.match(await live.locator('.pt-deal').innerText(),/은색 소형 카메라/)
+ await live.getByLabel('메시지 입력').fill('내일 볼까요?');await live.getByLabel('메시지 입력').press('Enter');assert.match(await live.locator('[role=log]').innerText(),/판매자[\s\S]*내일 볼까요\?/)
+ // A heart on the home is on the page of liked goods, and the other way round.
+ const dock=live.locator('.uip-dock button');await dock.first().click();await live.locator('.pt-like').first().click();await dock.last().click()
+ assert.equal(await live.locator('.pt-empty').count(),0);assert.equal(await live.locator('.pt-like[aria-pressed=true]').count(),1)
+ await live.locator('.pt-ideas .pt-like').first().click();await dock.first().click();assert.equal(await live.locator('.pt-like[aria-pressed=true]').count(),2)
  await end()
 }
 async function meal(){

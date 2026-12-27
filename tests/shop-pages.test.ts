@@ -32,3 +32,12 @@ test('what a shop leaves out stays out',()=>{
  for(const text of ['미용실 예약','가계부','일정 관리','장보기 목록','수면 기록'])for(const v of first(text))assert.ok(!v.pages.some(view),text)
  for(const text of ['배달 앱'])for(const v of first(text))assert.ok(v.pages.find(p=>view(p)==='bag')!.blocks.some(b=>b.kind==='choice'&&!/정렬/.test(b.label)),'receiving is chosen in the cart')
 })
+test('the pages behind a home are drawn as large as the home, in every kind of app',()=>{
+ for(const text of ['화장품 쇼핑몰','중고거래 앱','배달 앱','미용실 예약','가계부','은행 앱','운동 기록','할 일 관리 앱','채팅 앱','모임 앱','지도 앱','음악 앱','캠 스터디','집중 타이머'])for(const v of first(text)){
+  assert.ok(!v.pages[0].blocks.some(b=>b.part?.page),text+' leaves the home alone')
+  for(const p of v.pages.slice(1))for(const b of p.blocks){
+   assert.ok(!b.part||b.part.page,text+' '+p.name)
+   assert.ok(!['timer','search','chat','checklist'].includes(b.kind)||b.part,text+' '+p.name+' '+b.kind)
+  }
+ }
+})

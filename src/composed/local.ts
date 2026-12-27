@@ -24,7 +24,7 @@ import {readRows,detailRows,type Rows} from './records'
 import {prioritize,tool,collections,headline} from './priority'
 import {neutral,neutralPlaces,sampleFor} from './samples'
 import {goodsFor,sells,shopHome,usedGoods} from './goods'
-import {blendHome,fullSize} from './blend'
+import {renewPages,blendHome,fullSize} from './blend'
 import {serviceFor} from './services'
 import type {Block,Design,Kind,Page,Variant,Look,Dock} from './schema'
 
@@ -627,8 +627,8 @@ function arrange(view:Variant,slot:number,intent:Intent):Variant{
  const painted=intent.painted??(intent.appearance.search(colorWord)>=0||tinted.test(intent.appearance))
  const blended=blendHome(view,slot,{text:intent.text,said:topic.said,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,hue:painted&&colored(intent.appearance)&&!moody.test(intent.appearance)?view.accent:undefined,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(intent.focus&&!intent.shared&&!intent.video?{mode:'focus' as const,noun:'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block:content(intent),step:(page,kind)=>nextStep(page,intent,kind)})
  if(blended)return blended
- if(!topic.shop||slot>2||!collections.includes(kinds[0]))return view
- return shopHome(view,slot,{name,text:intent.text,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)})
+ if(!topic.shop||slot>2||!collections.includes(kinds[0]))return renewPages(view)
+ return renewPages(shopHome(view,slot,{name,text:intent.text,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)}))
 }
 export function deviceIntent(input:string){
  const {topic,relevant,blocked}=parse(input)

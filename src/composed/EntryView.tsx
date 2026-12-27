@@ -38,17 +38,26 @@ export function Write({label,items,part,session,made,rows=[],tasks=[],home}:Prop
     <div className="pt-chips" role="group" aria-label={f.name}>{f.values.slice(0,4).map(v=><button type="button" key={v} aria-pressed={picked[k]===v} onClick={()=>pick({...picked,[k]:picked[k]===v?'':v})}>{v}</button>)}</div>}</div>)}
   <button type="submit" className="pt-go" disabled={(!past||fields[0]?.name==='뜻')&&!name.trim()}><Check aria-hidden size={18}/>저장하기</button></form>
   {saved&&<p className="pt-saved" role="status"><span>‘{saved}’ 저장했어요.</span>{home&&<button type="button" className="pt-more" onClick={home}>홈에서 보기<ChevronRight aria-hidden size={14}/></button>}</p>}
-  {made.length>0&&<div className="pt-rows">{made.slice(0,3).map(e=><Own key={e.id} entry={e} session={session}/>)}</div>}</div>
+  {part.page&&past&&rows.some(r=>r.includes('|'))&&fields[0]?.name!=='뜻'&&<div className="pt-ideas"><Title small>최근에 적은 것</Title></div>}
+  {(made.length>0||part.page&&past&&fields[0]?.name!=='뜻')&&<div className="pt-rows">{made.slice(0,3).map(e=><Own key={e.id} entry={e} session={session}/>)}{part.page&&past&&fields[0]?.name!=='뜻'&&rows.filter(r=>r.includes('|')).slice(0,Math.max(0,3-made.length)).map((r,i)=>{const [n,d='',s='']=r.split('|');return <div key={'r'+i}><span><b>{n}</b><small>{[d,s].filter(Boolean).join(' · ')}</small></span></div>})}</div>}</div>
 }
 const Remove=({entry,session}:{entry:Entry;session:string})=><button type="button" className="pt-drop" aria-label={entry.name+' 지우기'} onClick={()=>dropEntry(session,entry.id)}><Trash2 aria-hidden size={16}/></button>
 const Own=({entry,session}:{entry:Entry;session:string})=><div><span><b>{entry.name}</b>{(entry.detail||entry.state)&&<small>{[entry.detail,entry.state].filter(Boolean).join(' · ')}</small>}</span><Remove entry={entry} session={session}/></div>
+// What the rows come to: money in and out, or one sum of what adds up.
+function addUp(lines:string[]):[string,string][]{
+ const firsts=lines.map(l=>(l.split('|')[1]||'').split(' · ')[0]),sizes=firsts.map(f=>sizeOf(f.replace(/^[-+]/,'')))
+ if(lines.length<2||sizes.some(s=>!s||s.unit!==sizes[0]!.unit))return []
+ const unit=sizes[0]!.unit,long=sizes.some(s=>s!.clock),sum=(on:(f:string)=>boolean)=>sizes.reduce((n,s,i)=>n+(on(firsts[i])?s!.n:0),0)
+ if(firsts.some(f=>/^[-+]/.test(f)))return [['들어온 돈',sayOf(sum(f=>f[0]==='+'),unit,long)],['나간 돈',sayOf(sum(f=>f[0]==='-'),unit,long)]]
+ return long?[['평균',sayOf(Math.round(sum(()=>true)/lines.length),unit,true)],['가장 긴 날',sayOf(Math.max(...sizes.map(s=>s!.n)),unit,true)]]:/^(?:원|분|쪽|km|kcal|ml|잔|권|회)$/.test(unit)?[['모두 더하면',sayOf(sum(()=>true),unit,false)],['한 번에 평균',sayOf(Math.round(sum(()=>true)/lines.length),unit,false)]]:[]
+}
 // Everything written down so far, by day, with what is new on top.
 export function All({label,items,part,session,made}:Props){
  const [group,filter]=useState(''),lines:{line:string;own?:Entry;day?:number}[]=[...made.map(e=>({line:lineOf(e),own:e,day:e.day})),...items.map((line,i)=>({line,day:part.past?-i*2:dueOf(line.split('|')[1]||'')??(clockOf(line.split('|')[1]||'')?i:undefined)}))]
  const fields=fieldsOf(items),k=fields.map(f=>f.kind).lastIndexOf('pick'),stated=items.some(s=>s.split('|')[2]),names=k<0||part.tight?[]:fields[k].values
  const kindOf=(line:string)=>{const [,detail='',state='']=line.split('|');return stated&&k===fields.length-1?state:detail.split(' · ')[k]||''}
- const now=names.includes(group)?group:'',shown=lines.filter(l=>!now||kindOf(l.line)===now),sign=marks(lines.map(l=>l.line.split('|')[0]))
- return <div><Title side={shown.length+'개'}>{label}</Title>{names.length>1&&<div className="pt-chips" role="group" aria-label="나누어 보기">{['',...names.slice(0,4)].map(g=><button type="button" key={g} aria-pressed={g===now} onClick={()=>filter(g)}>{g||'전체'}</button>)}</div>}
+ const now=names.includes(group)?group:'',added=part.page&&part.past?addUp(lines.map(l=>l.line)):[],shown=lines.filter(l=>!now||kindOf(l.line)===now),sign=marks(lines.map(l=>l.line.split('|')[0]))
+ return <div><Title side={shown.length+'개'}>{label}</Title>{added.length>0&&<div className="pt-sums">{added.map(([n,v])=><span key={n}><small>{n}</small><strong>{v}</strong></span>)}</div>}{names.length>1&&<div className="pt-chips" role="group" aria-label="나누어 보기">{['',...names.slice(0,4)].map(g=><button type="button" key={g} aria-pressed={g===now} onClick={()=>filter(g)}>{g||'전체'}</button>)}</div>}
   <div className="pt-rows pt-all">{shown.map(({line,own,day:n},i)=>{const [name,detail='',state='']=line.split('|'),d=n!=null&&day(n),[first,...more]=detail.split(' · '),big=!!sizeOf(first.replace(/^[-+]/,'')),rest=[...(big?more:[detail]),state].filter(Boolean).join(' · ')
    return <div key={own?'n'+own.id:i} data-new={own?true:undefined}>{d?<time><small>{d.name}</small><b>{d.n}</b></time>:sign[lines.findIndex(l=>l.line===line)]}<span><b>{name}</b>{rest&&<small>{rest}</small>}</span>{big&&<strong>{first}</strong>}{own&&<Remove entry={own} session={session}/>}</div>})}</div></div>
 }

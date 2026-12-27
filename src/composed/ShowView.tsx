@@ -49,8 +49,9 @@ export function Titles({label,items,made,session,open,topics,part}:Props){
  return <div data-big={part.big||undefined}><Title small side={next?undefined:rows.length+'개'}>{label}</Title><div className="pt-list">{rows.slice(0,part.big?part.tight?2:3:99).map(r=><Line key={r.key} row={r} session={session} open={open}/>)}{!rows.length&&<p className="pt-hint">여기에는 아직 없어요.</p>}</div></div>
 }
 const Held=({row,session,open}:{row:Row;session:string;open?:()=>void})=>{const [on]=useShared(session,'keep'+row.key);return on?<Line row={row} session={session} open={open}/>:null}
-export function Kept({label,items,made,session,open}:Props){
- return <div><Title>{label}</Title><div className="pt-list pt-joined">{rowsOf(items,made).map(r=><Held key={r.key} row={r} session={session} open={open}/>)}<div className="pt-empty"><Bookmark aria-hidden size={30}/><b>아직 저장한 것이 없어요</b><small>마음에 드는 것을 저장하면 여기에 모여요.</small></div></div></div>
+const Unheld=({row,session,open}:{row:Row;session:string;open?:()=>void})=>{const [on]=useShared(session,'keep'+row.key);return on?null:<Line row={row} session={session} open={open}/>}
+export function Kept({label,items,made,session,open,part}:Props){
+ return <div><Title>{label}</Title><div className="pt-list pt-joined">{rowsOf(items,made).map(r=><Held key={r.key} row={r} session={session} open={open}/>)}<div className="pt-empty"><Bookmark aria-hidden size={30}/><b>아직 저장한 것이 없어요</b><small>마음에 드는 것을 저장하면 여기에 모여요.</small></div></div>{part.page&&<div className="pt-ideas"><Title small>이런 건 어때요?</Title><div className="pt-list">{rowsOf(items,made).map(r=><Unheld key={r.key} row={r} session={session} open={open}/>)}</div></div>}</div>
 }
 
 // ---- Playing: goes on while other pages are open. There is no real sound.

@@ -178,3 +178,10 @@
   .mt-camera[data-layout=rail],.mt-camera[data-layout=bar][data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mt-camera[data-layout=rail] .mt-frame[aria-pressed=true]{grid-column:1/-1;grid-row:auto;aspect-ratio:1.8}
 }
+/* On a page of their own, people are as large as on the newer pages. */
+.co-meeting[data-roomy] .mt-heading>strong{font-size:18.5px}
+.co-meeting[data-roomy] .mt-roster{gap:0}
+.co-meeting[data-roomy] .mt-person{min-height:76px;gap:14px;border-top:1px solid var(--co-line)}.co-meeting[data-roomy] .mt-person:first-child{border:0}
+.co-meeting[data-roomy] .mt-avatar{width:56px}
+.co-meeting[data-roomy] .mt-person b{font-size:17px}
+.co-meeting[data-roomy] .mt-person button{min-height:42px;padding-inline:15px;font-size:14.5px}

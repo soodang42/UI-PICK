@@ -9,6 +9,7 @@ import {contrast} from './colors'
 import {clockOf,dueOf} from './plans'
 import {ahead,grow,growRows,lineOf,onDay,tickEntry,useEntries,type Entry} from './entries'
 import {All,Planner,Write} from './EntryView'
+import {AddMore,Goods,Wish,useLikes} from './GoodsView'
 import {Clock,Flip,Goals,Lessons,People,Resume,Send,SendCheck,Sent,balanceOf,sendMoney} from './LifeView'
 import {Comments,Friends,Gallery,Gather,Hot,Joined,Latest,Meets,Meetup,PostForm,Posts,Rooms,Talk,Threads,Topics} from './SocialView'
 import {Arrivals,Called,Cars,Guide,MapView,Places,Saved,Soon,Spot,SpotInfo,Stops,Trips,Ways,Where} from './PlaceView'
@@ -46,6 +47,7 @@ export function useBag(session:string){
  const now=useSyncExternalStore(f=>{listeners.add(f);return ()=>{listeners.delete(f)}},()=>inBag(session).join(),()=>'0')
  return now.split(',').map(Number)
 }
+export const putInBag=(session:string,i:number)=>setBag(session,i,inBag(session)[i]+1)
 const setBag=(session:string,i:number,n:number)=>{shared.set(session+'/bag'+i,Math.max(0,Math.min(most,n)));listeners.forEach(f=>f())}
 export function fillBag(session:string){
  const i=shared.get(session+'/row')??0
@@ -64,7 +66,7 @@ const taken=(on:number,i:number)=>i===few[(on+2)%4]||i===[0,2,5,7][on%4]
 const open=(on:number,i:number)=>{while(taken(on,i))i=(i+1)%8;return i}
 type Row={name:string;detail:string;state:string}
 export type Props={label:string;items:string[];part:Part;session:string;made:Entry[];all:Entry[];sums?:string[];lesson?:()=>void;open?:()=>void;talk?:()=>void;write?:()=>void;every?:()=>void;browse?:()=>void;people?:string[];topics?:string[];rows?:string[];tasks?:string[];home?:()=>void;live?:boolean;book?:()=>void;find?:()=>void;detail?:()=>void;bag?:()=>void}
-const read=(items:string[]):Row[]=>items.map(s=>{const [name,detail='',state='']=s.split('|');return {name,detail,state}})
+export const read=(items:string[]):Row[]=>items.map(s=>{const [name,detail='',state='']=s.split('|');return {name,detail,state}})
 const amount=(s:string)=>{const m=/^(\D*)([\d,]+(?:\.\d+)?)(.*)$/.exec(s);return m?{n:Number(m[2].replaceAll(',','')),unit:m[3]}:{n:0,unit:''}}
 const show=(n:number,unit:string)=>(Number.isInteger(n)||n>=100?Math.round(n):Math.round(n*10)/10).toLocaleString('ko-KR')+unit
 const names='일월화수목금토'
@@ -95,20 +97,20 @@ const More=({find,bag,detail}:Pick<Props,'find'|'bag'|'detail'>)=>{const go=find
 const Likes=({on,name,set}:{on:boolean;name:string;set:()=>void})=><button type="button" className="pt-like" aria-label={name+' 찜'} aria-pressed={on} onClick={set}><Heart aria-hidden size={16} fill={on?'currentColor':'none'}/></button>
 // Goods two by two at the size of the shelf, or with a counter under each.
 function Shelves({label,items,session,part,detail,find,bag}:Props){
- const rows=read(items),art=goodsPictures(rows.map(r=>r.name),part.fields?.[0]),sign=marks(rows.map(r=>r.name)),[group,filter]=useState(''),[likes,like]=useState<number[]>([]),[,pick]=useShared(session,'row'),mine=useBag(session),count=part.view==='market'
+ const rows=read(items),art=goodsPictures(rows.map(r=>r.name),part.fields?.[0]),sign=marks(rows.map(r=>r.name)),[group,filter]=useState(''),[liked,like]=useLikes(session),[,pick]=useShared(session,'row'),mine=useBag(session),count=part.view==='market'
  const groups=[...new Set(rows.map(r=>r.state).filter(Boolean))],now=!count&&groups.includes(group)?group:'',shown=rows.map((r,i)=>({r,i})).filter(({r})=>!now||r.state===now)
  const open=(i:number)=>{pick(i);detail?.()}
  return <div className="pt-shelves" data-big data-count={count||undefined} data-tight={part.tight||undefined}><Title small={count}>{label}</Title>{!count&&groups.length>1&&<div className="pt-chips" role="group" aria-label="나누어 보기">{['',...groups].map(g=><button type="button" key={g} aria-pressed={g===now} onClick={()=>filter(g)}>{g||'전체'}</button>)}</div>}
   <div className="pt-pairs">{shown.map(({r,i})=>{const sum=priceOf(r),rest=r.detail.split(' · ').filter(d=>d!==sum)
-   return <div key={i}><button type="button" className="pt-shot" data-tint={i%3} data-photo={art?.[i].photo} aria-label={r.name+' 보기'} onClick={()=>open(i)}>{art?art[i].view:sign[i]}</button>{!count&&<Likes on={likes.includes(i)} name={r.name} set={()=>like(likes.includes(i)?likes.filter(n=>n!==i):[...likes,i])}/>}
+   return <div key={i}><button type="button" className="pt-shot" data-tint={i%3} data-photo={art?.[i].photo} aria-label={r.name+' 보기'} onClick={()=>open(i)}>{art?art[i].view:sign[i]}</button>{!count&&<Likes on={liked(i)} name={r.name} set={()=>like(i)}/>}
     {count?<><span><b>{r.name}</b><strong>{sum||r.detail}</strong></span><Amount n={mine[i]||0} least={0} name={r.name} set={v=>setBag(session,i,v)}/></>:<button type="button" className="pt-open" aria-label={r.name+' 자세히 보기'} onClick={()=>open(i)}><b>{r.name}</b>{r.detail&&<small>{sum?<><em>{sum}</em>{rest[0]&&' · '+rest[0]}</>:r.detail}</small>}</button>}</div>})}{shown.length%2===1&&shown.length>1&&<More find={find} bag={bag} detail={detail}/>}</div></div>
 }
 function Grid({label,items,session,detail}:Props){
- const rows=read(items),art=pictures(rows.map(r=>r.name),label),[group,filter]=useState(''),[likes,like]=useState<number[]>([]),[at,pick]=useShared(session,'row'),sign=marks(rows.map(r=>r.name))
+ const rows=read(items),art=pictures(rows.map(r=>r.name),label),[group,filter]=useState(''),[liked,like]=useLikes(session),[at,pick]=useShared(session,'row'),sign=marks(rows.map(r=>r.name))
  const groups=[...new Set(rows.map(r=>r.state).filter(Boolean))],now=groups.includes(group)?group:''
  return <div><Title>{label}</Title>{groups.length>1&&<div className="pt-chips" role="group" aria-label="나누어 보기">{['',...groups].map(g=><button type="button" key={g} aria-pressed={g===now} onClick={()=>filter(g)}>{g||'전체'}</button>)}</div>}
   <div className="pt-grid">{rows.map((r,i)=>now&&r.state!==now?null:<div key={i} data-on={at===i||undefined}><button type="button" className="pt-shot" data-tint={i%3} data-photo={art?.[i].photo} aria-label={r.name+' 고르기'} aria-pressed={at===i} onClick={()=>pick(i)}>{art?art[i].view:sign[i]}</button>
-   <button type="button" className="pt-like" aria-label={r.name+' 찜'} aria-pressed={likes.includes(i)} onClick={()=>like(likes.includes(i)?likes.filter(n=>n!==i):[...likes,i])}><Heart aria-hidden size={15} fill={likes.includes(i)?'currentColor':'none'}/></button>
+   <button type="button" className="pt-like" aria-label={r.name+' 찜'} aria-pressed={liked(i)} onClick={()=>like(i)}><Heart aria-hidden size={15} fill={liked(i)?'currentColor':'none'}/></button>
    {detail?<button type="button" className="pt-open" aria-label={r.name+' 자세히 보기'} onClick={()=>{pick(i);detail()}}><b>{r.name}</b>{r.detail&&<small>{r.detail}</small>}</button>:<span><b>{r.name}</b>{r.detail&&<small>{r.detail}</small>}</span>}</div>)}</div></div>
 }
 const smear='M52 174C60 122 118 82 190 66c52-12 100-18 116-4 14 13-14 27-42 40-60 28-104 42-138 80-22 24-78 30-74-8z'
@@ -167,7 +169,7 @@ function Days({label,items,part,made}:Props){
  const list=part.past?[...made.map(e=>({line:lineOf(e),day:0})),...items.map((line,i)=>({line,day:-i*2}))]:ahead(items,made,spread)
  return <div data-big={part.big||undefined}><Title small>{label}</Title><div className="pt-rows pt-days">{read((part.fields?made.length&&!part.past?list.filter(l=>l.line===lineOf(made[0])).slice(0,1):list.slice(0,1):list.slice(0,part.tight?2:99)).map(l=>l.line)).map((r,i)=>{const d=day(list[i].day);return <div key={i}><time><small>{d.name}</small><b>{d.n}</b></time><span><b>{r.name}</b>{(r.detail||r.state)&&<small>{line(r)}</small>}</span></div>})}</div></div>
 }
-const costOf=(r?:Row)=>amount(r?.detail.split(' · ').find(d=>/\d원/.test(d))||'')
+export const costOf=(r?:Row)=>amount(r?.detail.split(' · ').find(d=>/\d원/.test(d))||'')
 function Cart({label,items,part,session,bag,detail}:Props){
  const rows=read(items),[at]=useShared(session,'row'),[n,count]=useShared(session,'qty',1),added=useBag(session).slice(0,rows.length).reduce((a,b)=>a+b,0),row=rows[at]||rows[0]
  const price=amount(row?.detail.split(' · ').find(d=>/\d원/.test(d))||''),lines=linesOf(rows,useBag(session))
@@ -244,7 +246,7 @@ function Mine({label,items,session,part}:Props){
   <p className="pt-hint">체험용 화면이라 실제로 예약되지는 않아요.</p></div>
 }
 // One product up close. The number chosen here is what goes into the cart.
-const Thumb=({art,i,name}:{art:ReturnType<typeof pictures>;i:number;name:string})=><i className="pt-thumb" data-tint={i%3} data-photo={art?.[i]?.photo} aria-hidden>{art?.[i]?art[i].view:(name.split(' ').at(-1)||name).slice(0,1)}</i>
+export const Thumb=({art,i,name}:{art:ReturnType<typeof pictures>;i:number;name:string})=><i className="pt-thumb" data-tint={i%3} data-photo={art?.[i]?.photo} aria-hidden>{art?.[i]?art[i].view:(name.split(' ').at(-1)||name).slice(0,1)}</i>
 const Amount=({n,set,least=1,name}:{n:number;set:(n:number)=>void;least?:number;name:string})=><span className="pt-step"><button type="button" aria-label={name+(n===1&&!least?' 빼기':' 하나 빼기')} disabled={n<=least} onClick={()=>set(n-1)}>{n===1&&!least?<Trash2 size={15}/>:<Minus size={16}/>}</button><b aria-live="polite">{n}</b><button type="button" aria-label={name+' 하나 더'} disabled={n>=most} onClick={()=>set(n+1)}><Plus size={16}/></button></span>
 function Detail({part,items,label,session,bag}:Props){
  const rows=read(items),art=goodsPictures(rows.map(r=>r.name),part.fields?.[0]),[at,pick]=useShared(session,'row'),[n,count]=useShared(session,'qty',1),i=at<rows.length?at:0,row=rows[i],cost=costOf(row)
@@ -255,15 +257,16 @@ function Detail({part,items,label,session,bag}:Props){
   {rows.length>1&&<div className="pt-others" role="group" aria-label="다른 상품">{rows.map((r,k)=><button type="button" key={k} aria-label={r.name} aria-pressed={k===i} onClick={()=>{pick(k);count(1)}}><Thumb art={art} i={k} name={r.name}/></button>)}</div>}</div>
 }
 type Line={row:Row;i:number;n:number}
-const linesOf=(rows:Row[],list:number[]):Line[]=>rows.flatMap((row,i)=>list[i]?[{row,i,n:list[i]}]:[])
+export const linesOf=(rows:Row[],list:number[]):Line[]=>rows.flatMap((row,i)=>list[i]?[{row,i,n:list[i]}]:[])
 const sumOf=(lines:Line[])=>show(lines.reduce((s,l)=>s+costOf(l.row).n*l.n,0),'원'),pieces=(lines:Line[])=>lines.reduce((s,l)=>s+l.n,0)
 // While editing, an example shows what the page will look like once used.
 const example=[1,1]
-function Bag({part,label,items,session,live}:Props){
+function Bag(props:Props){
+ const {part,label,items,session,live}=props
  const rows=read(items),art=goodsPictures(rows.map(r=>r.name),part.fields?.[0]),bag=useBag(session),mine=linesOf(rows,bag),lines=mine.length||live?mine:linesOf(rows,example)
- if(!lines.length)return <div><Title>{label}</Title><div className="pt-empty" role="status"><ShoppingBag aria-hidden size={30}/><b>아직 담은 것이 없어요</b><p>홈에서 마음에 드는 것을 담아 보세요.</p></div></div>
+ if(!lines.length)return <div><Title>{label}</Title><div className="pt-empty" role="status"><ShoppingBag aria-hidden size={30}/><b>아직 담은 것이 없어요</b><p>홈에서 마음에 드는 것을 담아 보세요.</p></div>{part.page&&<AddMore {...props} shown={[]}/>}</div>
  return <div><Title side={pieces(lines)+'개'}>{label}</Title><div className="pt-bag">{lines.map(({row,i,n})=><div key={i}><Thumb art={art} i={i} name={row.name}/><span><b>{row.name}</b><small>{show(costOf(row).n*n,'원')}</small></span><Amount n={n} least={0} name={row.name} set={v=>setBag(session,i,v)}/></div>)}</div>
-  <div className="pt-sum"><span>합계</span><strong aria-live="polite">{sumOf(lines)}</strong></div></div>
+  <div className="pt-sum"><span>합계</span><strong aria-live="polite">{sumOf(lines)}</strong></div>{part.page&&<AddMore {...props} shown={lines.map(l=>l.i)}/>}</div>
 }
 function Placed({part,label,items,session,live}:Props){
  const rows=read(items),art=goodsPictures(rows.map(r=>r.name),part.fields?.[0]),[made]=useShared(session,'order'),mine=made?linesOf(rows,unpack(made)):[],lines=mine.length||live?mine:linesOf(rows,example)
@@ -363,7 +366,7 @@ function Chart({label,items,part}:Props){
 function Bar({label,items,part}:Props){
  const {rows,i,pick,say,max,low,mean}=useSeries(items),floor=low>max*.6?low-(max-low)*.5:0
  return <div data-big={part.big||undefined}><Title side={'평균 '+say(mean)}>{label}</Title><div className="pt-day"><small>{rows[i]?.name}</small><strong>{rows[i]&&say(rows[i].n)}</strong>
-  <div role="group" aria-label={label}>{rows.map((r,k)=><button type="button" key={k} aria-label={r.name+' '+say(r.n)} aria-pressed={k===i} onClick={()=>pick(k)}><i style={{height:`calc(${12+(r.n-floor)/Math.max(1e-6,max-floor)*(part.big?64:62)}px*var(--pt-tall,1))`}}/><small>{r.name}</small></button>)}</div></div></div>
+  <div role="group" aria-label={label}>{rows.map((r,k)=><button type="button" key={k} aria-label={r.name+' '+say(r.n)} aria-pressed={k===i} onClick={()=>pick(k)}><i style={{height:`calc(${12+(r.n-floor)/Math.max(1e-6,max-floor)*(part.big?64:62)}px*var(--pt-tall,1))`}}/><small>{r.name}</small></button>)}</div></div>{part.page==='roomy'&&rows.length>2&&max>low&&rows.every(r=>/^[월화수목금토일]$/.test(r.name))&&<div className="pt-peaks"><span><small>가장 {/kg|°C|℃|%|mmHg/.test(rows[0].unit)?'높은':'많은'} 날</small><b>{rows.find(r=>r.n===max)!.name}요일</b><strong>{say(max)}</strong></span><span><small>가장 {/kg|°C|℃|%|mmHg/.test(rows[0].unit)?'낮은':'적은'} 날</small><b>{rows.find(r=>r.n===low)!.name}요일</b><strong>{say(low)}</strong></span></div>}</div>
 }
 function Find({label,items,part,open,session}:Props){
  const rows=read(items),[value,type]=useState(''),q=value.trim(),hits=q?rows.filter(r=>[r.name,r.detail,r.state].join(' ').includes(q)):[],tags=[...new Set(rows.map(r=>r.state||r.name))].slice(0,3)
@@ -375,7 +378,7 @@ function Find({label,items,part,open,session}:Props){
 export function PartBlock(input:Omit<Props,'made'|'all'>){
  const view=input.part.view,all=useEntries(input.session),made=all.filter(e=>!e.into&&!e.quiet)
  const props:Props={...input,made,all,items:!all.length?input.items:/^(?:total|ring|big|trio|streak)$/.test(view)?grow(input.items,all):/^(?:chart|week)$/.test(view)?grow(input.items,all,true):/^(?:ledger|bars)$/.test(view)?[...made.map(lineOf),...growRows(input.items,all)].slice(0,8):growRows(input.items,all)}
- const body={hero:Hero,grid:input.part.big?Shelves:Grid,market:Shelves,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,slots:Slots,month:Slots,review:Review,mine:Mine,detail:Detail,bag:Bag,placed:Placed,write:Write,all:All,planner:Planner,playing:Playing,feature:Feature,shelf:Shelf,titles:Titles,kept:Kept,player:Player,reader:Reader,recipe:RecipeView,mapview:MapView,places:Places,spot:Spot,saved:Saved,spotinfo:SpotInfo,where:Where,ways:Ways,guide:Guide,cars:Cars,called:Called,trips:Trips,soon:Soon,arrivals:Arrivals,stops:Stops,rooms:Rooms,latest:Latest,friends:Friends,posts:Posts,gallery:Gallery,hot:Hot,topics:Topics,threads:Threads,gather:Gather,meets:Meets,meetup:Meetup,joined:Joined,talk:Talk,comments:Comments,post:PostForm,people:People,send:Send,sendcheck:SendCheck,sent:Sent,goals:Goals,resume:Resume,lessons:Lessons,flip:Flip,clock:Clock,total:Total,chart:Chart,week:Bar,find:Find,ring:Ring,big:Big,streak:Streak,trio:Trio,today:undefined,todo:undefined,pack:undefined,next:Next,agenda:Agenda,timeline:Timeline,dday:Dday,notes:Notes,list:undefined,ledger:undefined}[view]
+ const body={hero:Hero,grid:input.part.big?Shelves:Grid,market:Shelves,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,slots:Slots,month:Slots,review:Review,mine:Mine,detail:Detail,goods:Goods,wish:Wish,bag:Bag,placed:Placed,write:Write,all:All,planner:Planner,playing:Playing,feature:Feature,shelf:Shelf,titles:Titles,kept:Kept,player:Player,reader:Reader,recipe:RecipeView,mapview:MapView,places:Places,spot:Spot,saved:Saved,spotinfo:SpotInfo,where:Where,ways:Ways,guide:Guide,cars:Cars,called:Called,trips:Trips,soon:Soon,arrivals:Arrivals,stops:Stops,rooms:Rooms,latest:Latest,friends:Friends,posts:Posts,gallery:Gallery,hot:Hot,topics:Topics,threads:Threads,gather:Gather,meets:Meets,meetup:Meetup,joined:Joined,talk:Talk,comments:Comments,post:PostForm,people:People,send:Send,sendcheck:SendCheck,sent:Sent,goals:Goals,resume:Resume,lessons:Lessons,flip:Flip,clock:Clock,total:Total,chart:Chart,week:Bar,find:Find,ring:Ring,big:Big,streak:Streak,trio:Trio,today:undefined,todo:undefined,pack:undefined,next:Next,agenda:Agenda,timeline:Timeline,dday:Dday,notes:Notes,list:undefined,ledger:undefined}[view]
  const Body=body
- return <div className="pt" data-view={view}>{Body?<Body {...props}/>:view==='list'&&input.part.big?<Wide {...props}/>:view==='today'||view==='todo'||view==='pack'?<Tasks {...props} view={view}/>:<Rows {...props} view={view}/>}</div>
+ return <div className="pt" data-view={view} data-page={input.part.page}>{Body?<Body {...props}/>:view==='list'&&input.part.big?<Wide {...props}/>:view==='today'||view==='todo'||view==='pack'?<Tasks {...props} view={view}/>:<Rows {...props} view={view}/>}</div>
 }

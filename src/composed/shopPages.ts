@@ -15,8 +15,14 @@ export function shopPages(s:Selling,home:string,others:(skip:Kind[],most:number)
  const go=(label:string,to:string):Block=>({kind:'button',label,items:[to],span:'full',look:s.look})
  // How to receive the food is decided where it is ordered.
  const receive=cart&&s.meals&&s.kinds.includes('choice')&&s.block('choice')
+ // Looking for goods, goods kept for later, a talk with the seller and where
+ // the food is: each in the pictures and prices of the home.
+ const plain=(b:Block)=>{const {look:_,month:__,...rest}=b;return {...rest,span:'full' as const}},wares=ware?{fields:[ware]}:{}
+ const renew=(p:Page):Page=>({...p,blocks:p.blocks.flatMap((b):Block[]=>b.part?[b]:b.kind==='search'?[{...plain(b),part:{view:'find',tight:true}},{...plain(s.block(main)),label:s.meals?'주문할 수 있는 메뉴':'모든 '+(/상품$/.test(s.noun)?'상품':s.noun),part:{view:'goods',...wares}}]:
+  s.used&&b.kind==='list'&&main!=='list'?[{...plain(b),items:s.block(main).items,part:{view:'wish',...wares}}]:s.used&&b.kind==='chat'?[{...plain(b),part:{view:'talk',fields:['상품']}}]:
+  s.meals&&b.kind==='map'&&b.items.length===2?[{...plain(b),part:{view:'mapview',fields:['배달']}}]:[b])})
  const skip:Kind[]=[main,...(cart||orders?[kept]:[]),...(receive?['choice' as Kind]:[])]
- const rest=others(skip,cart?3:4),name=(s.meals?'메뉴':'상품')+' 상세'
+ const rest=others(skip,cart?3:4).map(renew),name=(s.meals?'메뉴':'상품')+' 상세'
  const holds=(kind:Kind)=>rest.find(p=>p.blocks.some(b=>b.kind===kind))?.name
  const chat=s.used&&holds('chat'),wish=s.used&&holds('list')
  const next=cart?go('장바구니에 담기','장바구니'):orders?go('바로 주문하기','주문 완료'):chat?go('채팅으로 문의하기',chat):wish?go('찜한 상품 보기',wish):undefined

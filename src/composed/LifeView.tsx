@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {Check,Pause,Play,RotateCcw,X} from 'lucide-react'
+import {Check,Delete,Pause,Play,RotateCcw,X} from 'lucide-react'
 import {PartArt} from './PartArt'
 import {Title,setShared,useShared,type Props} from './PartView'
 import {addEntry,sayOf,shareOf,sizeOf,type Entry} from './entries'
@@ -21,7 +21,7 @@ export function Send(props:Props){
  return <div className="pt-send"><People {...props}/>
   <label className="pt-money" data-over={over||undefined}><span>얼마를 {saving?'모을까요':'보낼까요'}?</span><span><input inputMode="numeric" aria-label={label+' 금액'} value={n?n.toLocaleString('ko-KR'):''} placeholder="0" onChange={e=>set(Math.min(999999999,Number(e.target.value.replace(/\D/g,''))||0))}/><b>원</b></span></label>
   <div className="pt-chips" role="group" aria-label="금액 더하기">{[10000,50000,100000].map(k=><button type="button" key={k} onClick={()=>set(Math.min(999999999,n+k))}>+{k/10000}만</button>)}{left!=null&&<button type="button" onClick={()=>set(left)}>전액</button>}{n>0&&<button type="button" aria-label="금액 지우기" onClick={()=>set(0)}><X aria-hidden size={14}/></button>}</div>
-  {left!=null&&<p className="pt-left-won" role="status">{over?'잔액보다 많아요. ':''}쓸 수 있는 돈 {won(left)}</p>}{!items.length&&<p>받는 사람을 추가해 주세요.</p>}</div>
+  {part.page&&<div className="pt-keypad" role="group" aria-label="금액 숫자판">{['1','2','3','4','5','6','7','8','9','00','0','지우기'].map(k=><button type="button" key={k} aria-label={k==='지우기'?'한 자리 지우기':'숫자 '+k} onClick={()=>set(k==='지우기'?Math.floor(n/10):Math.min(999999999,Number(String(n)+k)))}>{k==='지우기'?<Delete aria-hidden size={22}/>:k}</button>)}</div>}{left!=null&&<p className="pt-left-won" role="status">{over?'잔액보다 많아요. ':''}쓸 수 있는 돈 {won(left)}</p>}{!items.length&&<p>받는 사람을 추가해 주세요.</p>}</div>
 }
 export function SendCheck({label,items,session,part,all,sums,live}:Props){
  const [at]=useShared(session,'who'),[typed]=useShared(session,'won'),n=typed||(live?0:30000),name=nameOf(items[at]||items[0]),left=balanceOf(sums,all)
@@ -75,17 +75,18 @@ export function Flip({label,items,part,session,all,made}:Props){
 
 // ---- A timer that runs on while other pages are open.
 export function Clock({label,items,session,part,all}:Props){
+ const doing=/운동|요가|필라테스|명상|독서|공부/.exec(label)?.[0]||'집중',spentOn=doing+'한 시간'
  const options=items.map(s=>parseInt(s,10)).filter(n=>n>0),[picked,choose]=useShared(session,'clockMin'),minutes=picked||options[0]||25
  const [end,run]=useShared(session,'clockEnd'),[rest,keep]=useShared(session,'clockRest',-1),[,tick]=useState(0)
- const left=end?Math.max(0,Math.ceil((end-Date.now())/1000)):rest>=0?rest:minutes*60,spent=minutes*60-left,total=all.filter(e=>e.name==='집중한 시간').reduce((n,e)=>n+(sizeOf(e.detail)?.n||0),0)
- const save=(seconds:number)=>{setShared(session,'clockEnd',0);setShared(session,'clockRest',-1);if(seconds>0)addEntry(session,{name:'집중한 시간',detail:Math.max(1,Math.round(seconds/60))+'분',state:'',day:0,past:true})}
+ const left=end?Math.max(0,Math.ceil((end-Date.now())/1000)):rest>=0?rest:minutes*60,spent=minutes*60-left,total=all.filter(e=>e.name===spentOn).reduce((n,e)=>n+(sizeOf(e.detail)?.n||0),0)
+ const save=(seconds:number)=>{setShared(session,'clockEnd',0);setShared(session,'clockRest',-1);if(seconds>0)addEntry(session,{name:spentOn,detail:Math.max(1,Math.round(seconds/60))+'분',state:'',day:0,past:true})}
  useEffect(()=>{if(!end)return;const id=setInterval(()=>tick(n=>n+1),250);return ()=>clearInterval(id)},[end])
  useEffect(()=>{if(end&&!left)save(minutes*60)},[end,left])
  const time=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0'),toggle=()=>{if(end){keep(left);run(0)}else run(Date.now()+left*1000)}
- const go=<button type="button" className="pt-play" aria-label={end?'잠시 멈추기':'집중 시작하기'} onClick={toggle}>{end?<Pause aria-hidden size={part.tight?18:22} fill="currentColor"/>:<Play aria-hidden size={part.tight?18:22} fill="currentColor"/>}</button>
+ const go=<button type="button" className="pt-play" aria-label={end?'잠시 멈추기':doing+' 시작하기'} onClick={toggle}>{end?<Pause aria-hidden size={part.tight?18:22} fill="currentColor"/>:<Play aria-hidden size={part.tight?18:22} fill="currentColor"/>}</button>
  const stop=spent>0&&<button type="button" className="pt-more" onClick={()=>save(spent)}>여기까지 기록하기</button>
- if(part.tight)return <div className="pt-clock" data-tight data-big={part.big||undefined}><span><small data-edit-label="label">{label}</small><strong role="timer">{time}</strong>{stop||<small>{total?`오늘 ${sayOf(total,'분',total>=60)} 집중했어요`:minutes+'분 집중하기'}</small>}</span>{go}</div>
+ if(part.tight)return <div className="pt-clock" data-tight data-big={part.big||undefined}><span><small data-edit-label="label">{label}</small><strong role="timer">{time}</strong>{stop||<small>{total?`오늘 ${sayOf(total,'분',total>=60)} ${doing}했어요`:minutes+`분 ${doing}하기`}</small>}</span>{go}</div>
  const share=spent/(minutes*60)
- return <div className="pt-clock" data-big={part.big||undefined}><Title small side={total?`오늘 ${sayOf(total,'분',total>=60)} 집중`:undefined}>{label}</Title><div className="pt-dial"><svg viewBox="0 0 200 200" aria-hidden>{Array.from({length:60},(_,k)=><path key={k} d="M100 8V20" stroke="var(--co-accent)" strokeWidth="3" strokeLinecap="round" opacity={k/60<share?.2:.95} transform={`rotate(${k*6} 100 100)`}/>)}</svg><strong role="timer">{time}</strong>{go}</div>
-  <div className="pt-foot-row">{stop||<div className="pt-pick" role="group" aria-label="집중할 시간">{options.map(n=><button type="button" key={n} disabled={!!end} aria-pressed={n===minutes} onClick={()=>{choose(n);keep(-1)}}>{n}분</button>)}</div>}{spent>0&&<button type="button" className="pt-drop" aria-label="처음부터" onClick={()=>save(0)}><RotateCcw aria-hidden size={16}/></button>}</div></div>
+ return <div className="pt-clock" data-big={part.big||undefined}><Title small side={total?`오늘 ${sayOf(total,'분',total>=60)} ${doing}`:undefined}>{label}</Title><div className="pt-dial"><svg viewBox="0 0 200 200" aria-hidden>{Array.from({length:60},(_,k)=><path key={k} d="M100 8V20" stroke="var(--co-accent)" strokeWidth="3" strokeLinecap="round" opacity={k/60<share?.2:.95} transform={`rotate(${k*6} 100 100)`}/>)}</svg><strong role="timer">{time}</strong>{go}</div>
+  <div className="pt-foot-row">{stop||<div className="pt-pick" role="group" aria-label={doing+'할 시간'}>{options.map(n=><button type="button" key={n} disabled={!!end} aria-pressed={n===minutes} onClick={()=>{choose(n);keep(-1)}}>{n}분</button>)}</div>}{spent>0&&<button type="button" className="pt-drop" aria-label="처음부터" onClick={()=>save(0)}><RotateCcw aria-hidden size={16}/></button>}</div></div>
 }
