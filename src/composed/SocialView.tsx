@@ -1,9 +1,12 @@
 import {useEffect,useRef,useState} from 'react'
 import {Check,ChevronLeft,ChevronRight,Heart,ImagePlus,MessageCircle,Minus,PenLine,Plus,Send,Users} from 'lucide-react'
+import {PartArt} from './PartArt'
 import {Title,day,setShared,useShared,type Props} from './PartView'
 import {goodsPhotos} from './goodsPhotos'
 import {pictures} from './ShopArt'
 import {addEntry,type Entry} from './entries'
+import {clockOf} from './plans'
+import type {Part} from './blend'
 import {likes,seats,talks,timed} from './topics'
 import {say,saidIn,useAnySaid,useSaid} from './social'
 
@@ -50,13 +53,13 @@ function Room({row,session,open}:{row:Row;session:string;open?:()=>void}){
 }
 export function Rooms(props:Props){
  const rooms=useRooms(props)
- return <div><Title small={props.part.tight}>{props.label}</Title><div className="pt-list">{rooms.map(r=><Room key={r.key} row={r} session={props.session} open={props.open}/>)}</div></div>
+ return <div data-big={props.part.big||undefined}><Title small={props.part.tight||props.part.big}>{props.label}</Title><div className="pt-list">{rooms.map(r=><Room key={r.key} row={r} session={props.session} open={props.open}/>)}</div></div>
 }
 const quick=['네, 좋아요!','조금 뒤에 볼게요','고마워요']
 export function Latest(props:Props){
  const {label,session,open}=props,rooms=useRooms(props),[at,go]=useState(0),row=rooms[at%Math.max(1,rooms.length)],mine=useSaid(session,row?.key??0).filter(s=>s.who==='나').at(-1)
  if(!row)return null
- return <div className="pt-next pt-latest"><span className="pt-pill" data-edit-label="label">{label}</span><div><Face name={row.name}/><span><b>{row.name}</b><small>{timeOf(row)}</small></span></div>
+ return <div className="pt-next pt-latest" data-big={props.part.big||undefined}><span className="pt-pill" data-edit-label="label">{label}</span><div><Face name={row.name}/><span><b>{row.name}</b><small>{timeOf(row)}</small></span></div>
   <p>{lastOf(row)}</p>{mine?<p className="pt-said" role="status"><Check aria-hidden size={15}/>{mine.text}</p>:<div className="pt-quick" role="group" aria-label="바로 답장하기">{quick.map(q=><button type="button" key={q} onClick={()=>{say(session,row.key,{who:'나',text:q});setShared(session,'seen'+row.key,1)}}>{q}</button>)}</div>}
   <footer><button type="button" onClick={()=>{setShared(session,'row',row.key);open?.()}}>대화 열기<ChevronRight aria-hidden size={15}/></button>{rooms.length>1&&<button type="button" onClick={()=>go((at+1)%rooms.length)}>다음 메시지<ChevronRight aria-hidden size={15}/></button>}</footer></div>
 }
@@ -78,36 +81,36 @@ export function Friends({label,items,session,part,rows=[],open,write,made}:Props
  const list=items.map(s=>s.split('|')),online=list.filter(r=>/접속\s*중|온라인/.test(r[1]||'')).length
  if(part.tight)return <div><Title side={list.length+'명'}>{label}</Title><div className="pt-list">{list.map(([name,note=''],i)=>{const post=all.find(r=>r.parts[0]===name);return <div className="pt-room" key={i}><Face name={name} on={/접속\s*중|온라인/.test(note)}/><span><b>{name}</b>{note&&<small>{note}</small>}</span>{(!feed||post)&&<button type="button" className="pt-small" aria-label={name+(feed?' 게시물 보기':'에게 메시지 보내기')} onClick={()=>go(i,name)}>{feed?'게시물 보기':'메시지'}</button>}</div>})}</div></div>
  const shown=feed?list.filter(([n])=>all.some(r=>r.parts[0]===n)):list
- return <div><Title side={!feed&&online?online+'명 접속 중':undefined}>{label}</Title><div className="pt-stories" data-feed={feed||undefined}>{feed&&write&&<button type="button" onClick={write}><i className="pt-face" data-add aria-hidden><Plus size={20}/></i><b>올리기</b></button>}
+ return <div data-big={part.big||undefined}><Title small={part.big} side={!feed&&online?online+'명 접속 중':undefined}>{label}</Title><div className="pt-stories" data-feed={feed||undefined}>{feed&&write&&<button type="button" onClick={write}><i className="pt-face" data-add aria-hidden><Plus size={20}/></i><b>올리기</b></button>}
   {shown.map(([name,note=''],k)=>{const i=list.findIndex(r=>r[0]===name),row=all.find(r=>r.parts[0]===name);return <button type="button" key={k} aria-pressed={feed?row?.key===at:undefined} aria-label={feed?name+' 게시물 보기':name+'와 대화하기'} onClick={()=>go(i,name)}><Face name={name} on={!feed&&/접속\s*중|온라인/.test(note)}/><b>{name}</b></button>})}</div></div>
 }
 
 // ---- Photo feed
-export function Posts({label,items,made,session,open}:Props){
+export function Posts({label,items,part,made,session,open}:Props){
  const rows=rowsOf(items,made),[at,go]=useShared(session,'row',rows[0]?.key??0),i=Math.max(0,rows.findIndex(r=>r.key===at)),row=rows[i],who=plain(row||{key:0,name:'',parts:[]})[0]||''
  if(!row)return <div className="pt-empty"><b>아직 올라온 글이 없어요</b></div>
- return <div><Title small side={`${i+1} / ${rows.length}`}>{label}</Title><article className="pt-feed"><header><Face name={who||row.name}/><b>{who}</b>{rows.length>1&&<span><button type="button" aria-label="이전 게시물" disabled={!i} onClick={()=>go(rows[i-1].key)}><ChevronLeft size={19}/></button><button type="button" aria-label="다음 게시물" disabled={i===rows.length-1} onClick={()=>go(rows[i+1].key)}><ChevronRight size={19}/></button></span>}</header>
+ return <div data-big={part.big||undefined}><Title small side={`${i+1} / ${rows.length}`}>{label}</Title><article className="pt-feed"><header><Face name={who||row.name}/><b>{who}</b>{rows.length>1&&<span><button type="button" aria-label="이전 게시물" disabled={!i} onClick={()=>go(rows[i-1].key)}><ChevronLeft size={19}/></button><button type="button" aria-label="다음 게시물" disabled={i===rows.length-1} onClick={()=>go(rows[i+1].key)}><ChevronRight size={19}/></button></span>}</header>
   <Shot row={row}/><footer><Like row={row} session={session}/><Talks row={row} session={session} open={open}/></footer><b className="pt-name">{row.name}</b></article></div>
 }
-export function Gallery({label,items,made,session,open}:Props){
+export function Gallery({label,items,part,made,session,open}:Props){
  const rows=rowsOf(items,made).slice(0,6)
- return <div><Title>{label}</Title><div className="pt-tiles">{rows.map((r,i)=><button type="button" key={r.key} data-wide={i===0||rows.length%2===0&&i===rows.length-1||undefined} aria-label={r.name+' 보기'} onClick={()=>{setShared(session,'row',r.key);open?.()}}><Shot row={r}/><span><b>{r.name}</b><small>{plain(r)[0]}</small></span></button>)}</div></div>
+ return <div data-big={part.big||undefined}><Title small={part.big}>{label}</Title><div className="pt-tiles">{rows.map((r,i)=><button type="button" key={r.key} data-wide={i===0||rows.length%2===0&&i===rows.length-1||undefined} aria-label={r.name+' 보기'} onClick={()=>{setShared(session,'row',r.key);open?.()}}><Shot row={r}/><span><b>{r.name}</b><small>{plain(r)[0]}</small></span></button>)}</div></div>
 }
 
 // ---- Board
-export function Hot({label,items,made,session,open}:Props){
+export function Hot({label,items,part,made,session,open}:Props){
  const rows=rowsOf(items,made).slice().sort((a,b)=>(countOf(b,likes)??0)-(countOf(a,likes)??0)).slice(0,3)
- return <div><Title>{label}</Title><div className="pt-hot">{rows.map((r,i)=><button type="button" key={r.key} data-first={!i||undefined} onClick={()=>{setShared(session,'row',r.key);open?.()}}><strong>{i+1}</strong><span><b>{r.name}</b><small>{r.parts.join(' · ')}</small></span></button>)}</div></div>
+ return <div data-big={part.big||undefined}><Title small={part.big}>{label}</Title><div className="pt-hot">{rows.map((r,i)=><button type="button" key={r.key} data-first={!i||undefined} onClick={()=>{setShared(session,'row',r.key);open?.()}}><strong>{i+1}</strong><span><b>{r.name}</b><small>{r.parts.join(' · ')}</small></span></button>)}</div></div>
 }
 export function Topics({label,items,session,part,browse}:Props){
  const [at,pick]=useShared(session,'topic')
- if(!part.tight)return <div>{label&&<Title>{label}</Title>}<div className="pt-chips" role="group" aria-label={label}>{items.map((t,i)=><button type="button" key={i} aria-pressed={i===at} onClick={()=>pick(i)}>{t}</button>)}</div></div>
- return <div><Title small>{label}</Title><div className="pt-topics">{items.map((t,i)=><button type="button" key={i} onClick={()=>{pick(i);browse?.()}}><b>{t}</b><ChevronRight aria-hidden size={16}/></button>)}</div></div>
+ if(!part.tight)return <div data-big={part.big||undefined}>{label&&<Title>{label}</Title>}<div className="pt-chips" role="group" aria-label={label}>{items.map((t,i)=><button type="button" key={i} aria-pressed={i===at} onClick={()=>pick(i)}>{t}</button>)}</div></div>
+ return <div data-big={part.big||undefined}><Title small>{label}</Title><div className="pt-topics">{items.map((t,i)=><button type="button" key={i} onClick={()=>{pick(i);browse?.()}}><b>{t}</b><ChevronRight aria-hidden size={16}/></button>)}</div></div>
 }
 const useTopic=(rows:Row[],session:string,topics:string[]=[])=>{const [at]=useShared(session,'topic'),t=at?topics[at]:'';return t?rows.filter(r=>r.parts.includes(t)):rows}
-export function Threads({label,items,made,session,open,topics}:Props){
+export function Threads({label,items,part,made,session,open,topics}:Props){
  const rows=useTopic(rowsOf(items,made),session,topics)
- return <div><Title small side={rows.length+'개'}>{label}</Title><div className="pt-list">{rows.map(r=><div className="pt-thread" key={r.key}><button type="button" onClick={()=>{setShared(session,'row',r.key);open?.()}}><small>{plain(r).join(' · ')||'새 글'}</small><b>{r.name}</b></button><div><Like row={r} session={session} bare/><Talks row={r} session={session} open={open}/></div></div>)}{!rows.length&&<p className="pt-hint">이 주제에는 아직 글이 없어요.</p>}</div></div>
+ return <div data-big={part.big||undefined}><Title small side={rows.length+'개'}>{label}</Title><div className="pt-list">{rows.slice(0,part.big?3:99).map(r=><div className="pt-thread" key={r.key}><button type="button" onClick={()=>{setShared(session,'row',r.key);open?.()}}><small>{plain(r).join(' · ')||'새 글'}</small><b>{r.name}</b></button><div><Like row={r} session={session} bare/><Talks row={r} session={session} open={open}/></div></div>)}{!rows.length&&<p className="pt-hint">이 주제에는 아직 글이 없어요.</p>}</div></div>
 }
 export function Comments({label,items,rows=[],made,session}:Props){
  const all=rowsOf(rows,made),[at]=useShared(session,'row'),row=all.find(r=>r.key===at)||all[0],lines=useSaid(session,row?.key??0),[text,type]=useState('')
@@ -127,20 +130,21 @@ function Join({row,session,wide}:{row:Row;session:string;wide?:boolean}){
  if(row.own)return <span className="pt-tag">내가 만든 모임</span>
  return <button type="button" className={wide?'pt-go':'pt-small'} data-on={on||undefined} aria-pressed={!!on} disabled={full} aria-label={row.name+(on?' 참여 취소하기':' 참여하기')} onClick={()=>set(on?0:1)}>{on?<><Check aria-hidden size={16}/>{wide?'참여했어요 · 취소하기':'참여 중'}</>:full?'마감':wide?'참여하기':'참여'}</button>
 }
-export function Gather({label,items,made,session,open}:Props){
+const scenesOf:[RegExp,Part['scene']][]=[[/달리기|러닝|마라톤|걷기|산책/,'run'],[/책|소설|독서|글쓰기/,'book'],[/등산|캠핑|숲/,'camp'],[/요가|명상/,'yoga'],[/사진|출사/,'studio'],[/그림|공예|뜨개|도자기/,'craft'],[/축구|풋살/,'futsal'],[/배드민턴/,'badminton'],[/테니스/,'tennis'],[/헬스|운동/,'gym'],[/요리|맛집|식사/,'table'],[/공연|영화|음악/,'stage'],[/여행/,'suitcase']]
+export function Gather({label,items,part,made,session,open}:Props){
  const rows=rowsOf(items,made),[k,go]=useState(0),row=rows[k%Math.max(1,rows.length)],[on]=useShared(session,'join'+(row?.key??0))
  if(!row)return null
  const room=roomFor(row,on),kind=plain(row).filter(p=>p!==whenOf(row)).join(' · ')
- return <div className="pt-next pt-gather"><span className="pt-pill" data-edit-label="label">{label}</span><b className="pt-name">{row.name}</b><p>{[whenOf(row),kind].filter(Boolean).join(' · ')}</p>{room&&<div><Faces n={room.n}/><small aria-live="polite">{room.n} / {room.max}명 참여</small></div>}
+ return <div className="pt-next pt-gather" data-big={part.big||undefined}>{part.big&&<i className="pt-cover" aria-hidden><PartArt name={scenesOf.find(([cue])=>cue.test(row.name))?.[1]||'cafe'} tone="#E5735A"/></i>}<span className="pt-pill" data-edit-label="label">{label}</span><b className="pt-name">{row.name}</b><p>{[whenOf(row),kind].filter(Boolean).join(' · ')}</p>{room&&<div><Faces n={room.n}/><small aria-live="polite">{room.n} / {room.max}명 참여</small></div>}
   <footer><Join row={row} session={session}/><button type="button" onClick={()=>{setShared(session,'row',row.key);open?.()}}>자세히 보기</button>{rows.length>1&&<button type="button" aria-label="다른 모임 보기" onClick={()=>go((k+1)%rows.length)}><ChevronRight aria-hidden size={19}/></button>}</footer></div>
 }
-function Meet({row,session,open}:{row:Row;session:string;open?:()=>void}){
- const [on]=useShared(session,'join'+row.key),room=roomFor(row,on)
- return <div className="pt-room"><Face name={row.name}/><button type="button" onClick={()=>{setShared(session,'row',row.key);open?.()}}><b>{row.name}</b><small>{[whenOf(row),room&&`${room.n}/${room.max}명`].filter(Boolean).join(' · ')||row.parts.join(' · ')}</small></button>{!row.own&&<Join row={row} session={session}/>}</div>
+function Meet({row,session,open,big}:{row:Row;session:string;open?:()=>void;big?:boolean}){
+ const [on]=useShared(session,'join'+row.key),room=roomFor(row,on),when=whenOf(row)||'',date=big&&/([월화수목금토일])요일/.exec(when)
+ return <div className="pt-room">{date?<i className="pt-date" aria-hidden><b>{date[1]}</b>{clockOf(when)?.replace(/^\S+\s/,'')}</i>:<Face name={row.name}/>}<button type="button" onClick={()=>{setShared(session,'row',row.key);open?.()}}><b>{row.name}</b><small>{[whenOf(row),room&&`${room.n}/${room.max}명`].filter(Boolean).join(' · ')||row.parts.join(' · ')}</small></button>{!row.own&&<Join row={row} session={session}/>}</div>
 }
-export function Meets({label,items,made,session,open,topics}:Props){
+export function Meets({label,items,part,made,session,open,topics}:Props){
  const rows=useTopic(rowsOf(items,made),session,topics)
- return <div><Title small side={rows.length+'개'}>{label}</Title><div className="pt-list">{rows.map(r=><Meet key={r.key} row={r} session={session} open={open}/>)}{!rows.length&&<p className="pt-hint">이 종류의 모임은 아직 없어요.</p>}</div></div>
+ return <div data-big={part.big||undefined}><Title small side={rows.length+'개'}>{label}</Title><div className="pt-list">{rows.slice(0,part.big?3:99).map(r=><Meet key={r.key} row={r} session={session} open={open} big={part.big}/>)}{!rows.length&&<p className="pt-hint">이 종류의 모임은 아직 없어요.</p>}</div></div>
 }
 const Mine=({row,session,open}:{row:Row;session:string;open?:()=>void})=>{const [on]=useShared(session,'join'+row.key);return on||row.own?<Meet row={row} session={session} open={open}/>:null}
 export function Joined({label,items,made,session,open}:Props){
