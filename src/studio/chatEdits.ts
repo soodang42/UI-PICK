@@ -2,6 +2,7 @@ import type {El,Project,Screen} from '../types'
 import {generated,pattern} from '../composed/schema'
 import {uid} from '../data'
 import {guardProject,propertyLocked} from '../edits/locks'
+import {canVisit} from '../planning/access'
 import {applyPlan,planEdits} from '../studio-commands'
 import {measureLayer,roomBelowContent} from '../studio-metrics'
 import {calendarEdit} from './calendarEdit'
@@ -67,6 +68,34 @@ function addElement(p:Project,screen:Screen,text:string):Result|undefined{
  return {next:withElements(p,screen,[...screen.elements,element]),message:label+' 요소를 화면 아래에 추가했어요.'}
 }
 
+function connectScreen(p:Project,screen:Screen,selected:El|undefined,text:string):Result|undefined{
+ const click=/^(.*?)\s*(?:을|를)?\s*(?:누르면|클릭하면|눌렀을\s*때|클릭했을\s*때)\s+(.+?)\s*(?:으?로)\s*(?:이동하게|이동하도록|넘어가게|가게|열리게|보내|연결해|이동해)\s*(?:해\s*)?(?:줘|주세요)?[.!?]*$/.exec(text)
+ const link=/^(.+?버튼)\s*(?:을|를|은|는)?\s+(.+?)\s*(?:으?로|에)\s*(?:연결해|연결)\s*(?:줘|주세요)?[.!?]*$/.exec(text)
+ const match=click??link
+ if(!match)return
+ const [,source,destination]=match
+ const choices=namedElement(screen,source).filter(button)
+ const generic=/^(?:이\s*|선택한\s*)?버튼$/.test(source.trim())||!source.trim()
+ const from=choices.length===1?choices[0]:choices.find(el=>el.id===selected?.id)??(generic?findElement(screen,selected,'버튼'):undefined)
+ if(!from||!button(from))return {message:'연결할 버튼의 문구를 적거나 버튼을 화면에서 선택해 주세요.'}
+ if(propertyLocked(from,'action'))return {message:name(from)+' 버튼의 동작이 잠겨 있어요.'}
+ if(from.overlay||p.routeSettings?.external.includes(from.id)||!['none','demo','navigate'].includes(from.action)){
+  return {message:name(from)+' 버튼에는 다른 동작이 연결돼 있어요. 화면 이동만 하는 버튼을 따로 추가해 주세요.'}
+ }
+ const normalizeScreen=(value:string)=>compact(value).replace(/["“”'‘’]/g,'')
+ const wanted=normalizeScreen(destination)
+ const exact=p.screens.filter(page=>normalizeScreen(page.name)===wanted)
+ const matches=exact.length?exact:p.screens.filter(page=>normalizeScreen(page.name).replace(/화면$/,'')===wanted.replace(/화면$/,''))
+ const [to]=matches
+ if(!to||matches.length!==1)return {message:matches.length?'이름이 같은 화면이 여러 개 있어요. 대상 화면에 서로 다른 이름을 붙여 주세요.':'“'+destination+'” 화면을 찾지 못했어요. 화면 목록에 있는 이름을 적어 주세요.'}
+ if(to.id===screen.id)return {message:'현재 화면과 다른 화면을 골라 주세요.'}
+ if(!screen.roles.length||!screen.roles.every(role=>canVisit(p,to,role))){
+  return {message:'현재 화면을 사용하는 역할 중 일부가 '+to.name+' 화면에 접근할 수 없어요.'}
+ }
+ if(from.action==='navigate'&&from.target===to.id)return {message:'이미 '+to.name+' 화면으로 연결돼 있어요.',unchanged:true}
+ return {next:withElements(p,screen,screen.elements.map(el=>el.id===from.id?{...el,action:'navigate',target:to.id,navigationOnly:true}:el)),message:name(from)+' 버튼을 '+to.name+' 화면으로 연결했어요.'}
+}
+
 function order(p:Project,screen:Screen,selected:El|undefined,text:string):Result|undefined{
  const match=/^(.+?)\s*(?:을|를|은|는)\s+(.+?)\s*(?:바로\s*)?(위|아래)(?:로|에)\s*(?:옮겨|이동해|배치해|놓아|둬)\s*(?:줘|주세요)?[.!?]*$/.exec(text)
  if(!match)return
@@ -86,7 +115,7 @@ function order(p:Project,screen:Screen,selected:El|undefined,text:string):Result
 function one(p:Project,screen:Screen,selected:El|undefined,text:string):Result|undefined{
  const query=compact(text)
  if(/하지마|하지않|바꾸지|제외하고|그대로둬|취소해/.test(query))return
- const structural=calendarEdit(p,screen,selected,text)??wording(p,screen,selected,text)??order(p,screen,selected,text)??addElement(p,screen,text)
+ const structural=connectScreen(p,screen,selected,text)??calendarEdit(p,screen,selected,text)??wording(p,screen,selected,text)??order(p,screen,selected,text)??addElement(p,screen,text)
  if(structural)return structural
  const below=/(?:아래|아랫부분|하단|밑)(?:의|쪽)?(?:여백|빈공간)/.test(query)
  let instruction=text
@@ -130,7 +159,7 @@ function one(p:Project,screen:Screen,selected:El|undefined,text:string):Result|u
 function steps(text:string){
  const sections=text.match(/"[^"]*"|“[^”]*”|'[^']*'|‘[^’]*’|[^"'“‘]+|./g)??[text]
  return sections.map(part=>/^["“'‘]/.test(part)?part:part
-  .replace(/(바꾸|키우|줄이|늘리|옮기|하|바꿔|키워|줄여|늘려|옮겨|해)(?:\s*주)?고\s+/g,(_,verb:string)=>{
+  .replace(/(바꾸|키우|줄이|늘리|옮기|하|바꿔|키워|줄여|늘려|옮겨|해)(?:\s*주)?고(?:\s*,\s*|\s+)/g,(_,verb:string)=>{
    const forms:Record<string,string>={바꾸:'바꿔',키우:'키워',줄이:'줄여',늘리:'늘려',옮기:'옮겨',하:'해'}
    return (forms[verb]??verb)+' 줘\n'
   })
@@ -152,7 +181,11 @@ export function chatEdit(p:Project,screen:Screen,selected:El|undefined,text:stri
    return {message:'한 번에 적용하지 못했어요. “'+request+'” · '+(result?.message??'대상과 바꿀 내용을 조금 더 구체적으로 적어 주세요.')}
   }
   if(result.next)current=result.next
-  if(!all.test(compact(request)))focus=findElement(active,selection,request)?.id??focus
+  if(!all.test(compact(request))){
+   const updated=current.screens.find(s=>s.id===screen.id)
+   const added=updated?.elements.filter(el=>!active.elements.some(old=>old.id===el.id))
+   focus=added?.length===1?added[0].id:findElement(active,selection,request)?.id??focus
+  }
   summary.push(result.message)
  }
  if(current===p)return summary.length?{message:summary.join(' / ')}:undefined

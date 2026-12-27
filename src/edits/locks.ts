@@ -41,7 +41,7 @@ export function guardProject(before:Project,proposed:Project,unlock=false):{proj
     if(!same(old[field],next[field]))blocked.push(old.label+' · 잠금과 충돌하는 구조 교체')
     Object.assign(result,{[field]:old[field]})
    }
-   if(key==='action')Object.assign(result,{action:old.action,target:old.target,overlay:old.overlay,tag:old.tag})
+   if(key==='action')Object.assign(result,{action:old.action,target:old.target,navigationOnly:old.navigationOnly,overlay:old.overlay,tag:old.tag})
   }
   if(locked||locks&&Object.values(locks).some(Boolean))result.frozen=old.frozen??{design:structuredClone(before.design),taste:before.taste&&structuredClone(before.taste)}
   else delete result.frozen
