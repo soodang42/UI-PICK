@@ -231,7 +231,7 @@ function parse(input:string){
   focus?vocabulary(wanted(text),focus,video,shared,known?.name):
   withRows(vocabulary(wanted(text),focus,video,shared,known?.name),wanted(text))
  const service=goods||seating||focus||video||life?undefined:serviceFor(wanted(text),topic.rows)
- if(service)topic={...topic,examples:service.examples,rows:service.rows,noun:service.noun,open:topic.open,plain:false,tasks:undefined}
+ if(service)topic={...topic,name:/^(?:오늘의 조각|음료|경기|모인)$/.test(topic.name)?/사진관|풋살장|축구장|농구장|배드민턴/.exec(text)?.[0]||(service.noun==='촬영'?'사진관':service.noun):topic.name,examples:service.examples,rows:service.rows,noun:service.noun,open:topic.open,plain:false,tasks:undefined}
  const log=life||(goods||seating||focus||video||shared||service?undefined:logFor(wanted(text),topic.rows))
  if(log)topic={...topic,name:topic.name==='오늘의 조각'||(log.mode==='spots'||isShow(log.mode))&&topic.name===topic.subject?log.noun:topic.name,subject:log.noun,examples:log.examples,rows:log.rows,noun:log.noun,plain:false,tasks:undefined,support:[],log}
  const plan=goods||seating||focus||video||service||log?undefined:planFor(wanted(text),topic.rows,topic.subject)

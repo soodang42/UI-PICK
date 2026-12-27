@@ -14,7 +14,7 @@ test('an item gets the team picture that shows it, and only that',()=>{
  }
  for(const [name,key] of [['아침 식빵 6장','bread'],['버터헤드 샐러드 채소','lettuce'],['블루투스 헤드폰','thing0']])assert.equal(art(name),key,name)
  // An indoor tennis court is not a basketball hall.
- assert.equal(art('실내 2번 코트'),undefined)
+ assert.equal(art('실내 2번 코트'),'fieldIn')
 })
 test('food delivery opens on three blends with prices',()=>{
  for(const text of ['배달 앱','음식 배달 앱','햄버거 배달','떡볶이 배달','도시락 주문 앱']){

@@ -1,8 +1,8 @@
 import {useState,useSyncExternalStore,type CSSProperties,type ReactNode} from 'react'
-import {Bath,Bell,Bike,Bus,Check,ChevronLeft,ChevronRight,Clapperboard,ClipboardCheck,Coffee,Droplet,Dumbbell,Footprints,GlassWater,Hand,Heart,House,MapPin,Milk,Minus,Moon,Music,Palette,PenLine,PersonStanding,Pill,Plus,Search,ShoppingBag,Trash2,Smile,Sparkles,Stethoscope,Syringe,Trees,Utensils,Waves,Wind,type LucideIcon} from 'lucide-react'
+import {ArrowRight,Bath,CalendarDays,ChevronsUpDown,Bell,Bike,Bus,Check,ChevronLeft,ChevronRight,Clapperboard,ClipboardCheck,Coffee,Droplet,Dumbbell,Footprints,GlassWater,Hand,Heart,House,MapPin,Milk,Minus,Moon,Music,Palette,PenLine,PersonStanding,Pill,Plus,Search,ShoppingBag,Trash2,Smile,Sparkles,Stethoscope,Syringe,Trees,Utensils,Waves,Wind,type LucideIcon} from 'lucide-react'
 import {pictures} from './ShopArt'
 import {PartArt} from './PartArt'
-import {SalonRoom} from './SalonRoom'
+import {Room} from './Rooms'
 import {goodsPhotos} from './goodsPhotos'
 import {measure} from './goods'
 import {contrast} from './colors'
@@ -12,7 +12,7 @@ import {All,Planner,Write} from './EntryView'
 import {Clock,Flip,Goals,Lessons,People,Resume,Send,SendCheck,Sent,balanceOf,sendMoney} from './LifeView'
 import {Comments,Friends,Gallery,Gather,Hot,Joined,Latest,Meets,Meetup,PostForm,Posts,Rooms,Talk,Threads,Topics} from './SocialView'
 import {Arrivals,Called,Cars,Guide,MapView,Places,Saved,Soon,Spot,SpotInfo,Stops,Trips,Ways,Where} from './PlaceView'
-import {Feature,Kept,Player,Playing,Reader,RecipeView,Shelf,Titles} from './ShowView'
+import {Cover,Feature,Kept,Player,Playing,Reader,RecipeView,Shelf,Titles} from './ShowView'
 import {goalOf,quantity,runOf,type Part,type PartView} from './blend'
 import './part-view.css'
 
@@ -63,7 +63,7 @@ const hours=['10:00','11:30','13:00','14:00','15:30','16:30','18:00','19:00'],fe
 const taken=(on:number,i:number)=>i===few[(on+2)%4]||i===[0,2,5,7][on%4]
 const open=(on:number,i:number)=>{while(taken(on,i))i=(i+1)%8;return i}
 type Row={name:string;detail:string;state:string}
-export type Props={label:string;items:string[];part:Part;session:string;made:Entry[];all:Entry[];sums?:string[];lesson?:()=>void;open?:()=>void;talk?:()=>void;write?:()=>void;browse?:()=>void;people?:string[];topics?:string[];rows?:string[];tasks?:string[];home?:()=>void;live?:boolean;detail?:()=>void;bag?:()=>void}
+export type Props={label:string;items:string[];part:Part;session:string;made:Entry[];all:Entry[];sums?:string[];lesson?:()=>void;open?:()=>void;talk?:()=>void;write?:()=>void;browse?:()=>void;people?:string[];topics?:string[];rows?:string[];tasks?:string[];home?:()=>void;live?:boolean;book?:()=>void;detail?:()=>void;bag?:()=>void}
 const read=(items:string[]):Row[]=>items.map(s=>{const [name,detail='',state='']=s.split('|');return {name,detail,state}})
 const amount=(s:string)=>{const m=/^(\D*)([\d,]+(?:\.\d+)?)(.*)$/.exec(s);return m?{n:Number(m[2].replaceAll(',','')),unit:m[3]}:{n:0,unit:''}}
 const show=(n:number,unit:string)=>(Number.isInteger(n)||n>=100?Math.round(n):Math.round(n*10)/10).toLocaleString('ko-KR')+unit
@@ -80,6 +80,8 @@ export function marks(names:string[]){
 }
 const line=(r:Row)=>[r.detail,r.state].filter(Boolean).join(' · ')
 
+// A film or a show without a picture gets a cover drawn from its title.
+const drawn=(rows:Row[],label:string,scene?:string):{photo?:string;view:ReactNode}[]|undefined=>pictures(rows.map(r=>r.name),label)||(scene==='stage'||scene==='gallery'?rows.map(r=>({photo:'cover',view:<Cover title={r.name}/>})):undefined)
 function Hero({label,items,session,detail}:Props){
  const rows=read(items),art=pictures(rows.map(r=>r.name),label),[at,pick]=useShared(session,'row'),i=at<rows.length?at:0,row=rows[i]
  return <div className="pt-hero"><Title small>{label}</Title><b className="pt-name">{row?.name}</b><p>{row&&line(row)}{detail&&<button type="button" className="pt-more" onClick={detail}>자세히 보기<ChevronRight aria-hidden size={14}/></button>}</p>
@@ -104,23 +106,37 @@ function Swatch({label,items,part,session,detail}:Props){
   <b className="pt-name">{row?.name}</b><p>{row&&line(row)}{detail&&<button type="button" className="pt-more" onClick={detail}>자세히 보기<ChevronRight aria-hidden size={14}/></button>}</p>
   <div className="pt-cols">{rows.map((r,k)=><button type="button" key={k} aria-label={r.name} aria-pressed={k===i} onClick={()=>pick(k)}><i style={{background:tone(k)}}/></button>)}</div></div>
 }
-function Choices({label,items,part,session}:Props){
- const rows=read(items),art=pictures(rows.map(r=>r.name),label),sign=marks(rows.map(r=>r.name)),[at,pick]=useShared(session,'row')
- // On a small card the second detail stands beside the name.
- const beside=(r:Row,i:number)=>part.big&&!part.tight&&(i>0||rows.length%2===0)?r.detail.split(' · ')[1]:undefined
- return <div><Title>{label}</Title><div className="pt-choice" data-tight={part.tight||undefined} data-big={part.big||undefined}>{rows.map((r,i)=><button type="button" key={i} aria-pressed={at===i} onClick={()=>pick(i)}>{art?<i aria-hidden data-photo={art[i].photo}>{art[i].view}</i>:sign[i]}
-  <span>{beside(r,i)?<span className="pt-beside"><b>{r.name}</b><small>{beside(r,i)}</small></span>:<b>{r.name}</b>}{r.detail&&<small>{part.tight?r.detail.split(' · ')[0]:beside(r,i)?r.detail.split(' · ').filter((_,k)=>k!==1).join(' · '):r.detail}</small>}{r.state&&!part.tight&&<small>{r.state}</small>}</span>{at===i?<Check aria-hidden size={16}/>:<Plus aria-hidden size={16}/>}</button>)}</div></div>
+function Choices({label,items,part,session,book}:Props){
+ const rows=read(items),art=part.big?drawn(rows,label,part.scene):pictures(rows.map(r=>r.name),label),sign=marks(rows.map(r=>r.name)),[at,pick]=useShared(session,'row')
+ const [on]=useShared(session,'day',1),[time]=useShared(session,'time',3),[nights]=useShared(session,'nights',1)
+ if(part.big&&part.tight){
+  const i=at<rows.length?at:0,r=rows[i],sum=priceOf(r),rest=(r?.detail||'').split(' · ').filter(d=>d!==sum),when=nightly(part.scene)?nights+'박':clockOf(r?.detail||'')||hours[open(on,time)],long=(r?.name+when).length>11
+  return <button type="button" className="pt-fast" aria-label={r?.name+', 다른 것 보기'} onClick={()=>pick((i+1)%Math.max(1,rows.length))}>{art?<i aria-hidden data-photo={art[i].photo}>{art[i].view}</i>:sign[i]}<span><small data-edit-label="label">{label}</small><b>{r?.name}{!long&&' · '+when}</b></span><strong>{sum||rest.find(d=>!clockOf(d))}{long&&<small>{when}</small>}</strong>{rows.length>1&&<ChevronsUpDown aria-hidden size={16}/>}</button>
+ }
+ // Four equal cards; with an odd number the last one leads to the calendar.
+ if(part.big)return <div><Title>{label}</Title><div className="pt-choice" data-big>{rows.map((r,i)=>{const [first,...more]=r.detail.split(' · '),both=[first,r.state||more[0]].filter(Boolean).join(' · ');return <button type="button" key={i} aria-pressed={at===i} onClick={()=>pick(i)}>{art?<i aria-hidden data-photo={art[i].photo}>{art[i].view}</i>:sign[i]}
+  <span><b>{r.name}</b><small>{both.length<14?both:first}</small></span>{at===i?<Check aria-hidden size={17}/>:<Plus aria-hidden size={17}/>}</button>})}{rows.length%2===1&&<button type="button" className="pt-other" onClick={book}><i aria-hidden><PartArt name="calendar"/></i><span><b>날짜 먼저 고르기</b><small>달력에서 볼게요</small></span><ArrowRight aria-hidden size={17}/></button>}</div></div>
+ return <div><Title>{label}</Title><div className="pt-choice" data-tight={part.tight||undefined}>{rows.map((r,i)=><button type="button" key={i} aria-pressed={at===i} onClick={()=>pick(i)}>{art?<i aria-hidden data-photo={art[i].photo}>{art[i].view}</i>:sign[i]}
+  <span><b>{r.name}</b>{r.detail&&<small>{part.tight?r.detail.split(' · ')[0]:r.detail}</small>}{r.state&&!part.tight&&<small>{r.state}</small>}</span>{at===i?<Check aria-hidden size={16}/>:<Plus aria-hidden size={16}/>}</button>)}</div></div>
 }
+const priceOf=(r?:Row)=>r?.detail.split(' · ').find(d=>/\d원/.test(d))
+const nightly=(scene?:string)=>scene==='stay'||scene==='camp'
 const samples=['14:00','11:30','16:30']
 function Ticket({label,items,part,session}:Props){
  const rows=read(items),[at,go]=useState(0),i=at<rows.length?at:0,[made]=useShared(session,'booked'),mine=!i&&made?unpack(made):undefined,row=rows[mine?mine[0]:i]||rows[0],when=day(mine?mine[1]:2+i*5),[from,to]=part.tones||[]
  // A visit time written into the row wins over the sample one.
  const own=row?.detail.split(' · ').find(d=>/\d\s*시(?!간)|\d{1,2}:\d\d|\d\s*월/.test(d))
  return <div><Title side={rows.length>1&&(i+1)+' / '+rows.length}>{label}</Title>
-  <div className="pt-ticket" data-big={part.big||undefined} style={from?{background:`linear-gradient(130deg,${from},${to||from})`,color:contrast(from),'--pt-cut':contrast(from)} as CSSProperties:undefined}>
-   <span className="pt-pill">{row?.state||(i&&!mine?'예약 대기':'예약 확정')}</span><b className="pt-name">{row?.name}</b><strong>{own||`${when.month}월 ${when.n}일 (${when.name}) ${mine?hours[mine[2]]:samples[i%3]}`}</strong>
-   <p>{row?.detail.split(' · ').filter(d=>d!==own).join(' · ')}</p><svg viewBox="0 0 150 150" aria-hidden>{part.big?Array.from({length:24},(_,k)=><ellipse key={k} cx="75" cy="75" rx="68" ry={(23+Math.sin(k*.25)*6).toFixed(1)} transform={`rotate(${k*5+110+i*20} 75 75)`} fill="none" stroke="currentColor" strokeWidth="1.2"/>):Array.from({length:18},(_,k)=><path key={k} d={`M${28+k*4.4} 4C${2+k*6} 48 ${74+k*3.2} 82 ${22+k*5.6} 146`} fill="none" stroke="currentColor" strokeWidth="1.5"/>)}</svg>
-   <div className="pt-cut"/><div className="pt-foot"><i aria-hidden/>{rows.length>1&&<button type="button" onClick={()=>go((i+1)%rows.length)}>다음 예약<ChevronRight aria-hidden size={16}/></button>}</div></div></div>
+  <div className="pt-ticket" data-big={part.big||undefined} data-long={part.big&&(row?.name.length||0)>5||undefined} style={from?{background:`linear-gradient(130deg,${from},${to||from})`,color:contrast(from),'--pt-cut':contrast(from)} as CSSProperties:undefined}>
+   <span className="pt-pill">{row?.state||(i&&!mine?'예약 대기':'예약 확정')}</span>{part.big&&<><em>NO. {2103+i*14}</em><p>{row?.detail.split(' · ').filter(d=>d!==own).join(' · ')}</p></>}<b className="pt-name">{row?.name}</b>{part.big?<><strong>{own||(nightly(part.scene)?(mine?mine[4]:1)+'박':mine?hours[mine[2]]:samples[i%3])}</strong><p>{when.month}월 {when.n}일 ({when.name})</p></>:<><strong>{own||`${when.month}월 ${when.n}일 (${when.name}) ${mine?hours[mine[2]]:samples[i%3]}`}</strong>
+   <p>{row?.detail.split(' · ').filter(d=>d!==own).join(' · ')}</p></>}<svg className="pt-coil" viewBox="0 0 150 150" aria-hidden>{part.big?Array.from({length:24},(_,k)=><ellipse key={k} cx="75" cy="75" rx="68" ry={(23+Math.sin(k*.25)*6).toFixed(1)} transform={`rotate(${k*5+110+i*20} 75 75)`} fill="none" stroke="currentColor" strokeWidth="1.2"/>):Array.from({length:18},(_,k)=><path key={k} d={`M${28+k*4.4} 4C${2+k*6} 48 ${74+k*3.2} 82 ${22+k*5.6} 146`} fill="none" stroke="currentColor" strokeWidth="1.5"/>)}</svg>
+   <div className="pt-cut"/><div className="pt-foot"><i aria-hidden/>{rows.length>1&&<button type="button" onClick={()=>go((i+1)%rows.length)}>다음 예약{part.big?<i aria-hidden><ArrowRight size={18}/></i>:<ChevronRight aria-hidden size={16}/>}</button>}</div></div></div>
+}
+// Rows with a picture as wide as the one they come from; each leads on to its day.
+function Wide({label,items,part,session,book}:Props){
+ const rows=read(items),art=drawn(rows,label,part.scene),sign=marks(rows.map(r=>r.name)),[,pick]=useShared(session,'row')
+ return <div><Title small side={<b>{rows.length}</b>}>{label}</Title><div className="pt-wide">{rows.map((r,i)=>{const all=r.detail.split(' · '),sum=priceOf(r)||all[0],rest=all.filter(d=>d!==sum).join(' · ')
+  return <button type="button" key={i} onClick={()=>{pick(i);book?.()}}><i aria-hidden data-photo={art?.[i].photo}>{art?art[i].view:sign[i]}</i><span>{rest&&<small>{rest}</small>}<b>{r.name}</b><strong>{sum}</strong></span>{r.state&&<em>{r.state}</em>}<ChevronRight aria-hidden size={17}/></button>})}</div></div>
 }
 function Rows({label,items,view}:Props&{view:PartView}){
  const rows=read(items),sign=marks(rows.map(r=>r.name)),art=view==='list'?pictures(rows.map(r=>r.name),label):undefined
@@ -148,20 +164,24 @@ export function Week({session,round,today,what='day'}:{session:string;round?:boo
  return <div className="pt-week" data-round={round||undefined} role="group" aria-label="날짜">{[0,1,2,3,4,5,6].map(k=>{const d=day(k);return <button type="button" key={k} aria-pressed={at===k} aria-label={`${d.month}월 ${d.n}일`} onClick={()=>pick(k)}><small>{d.name}</small>{d.n}</button>})}</div>
 }
 const places:Record<string,string>={tennis:'courtTennis',futsal:'courtFutsal',indoor:'courtIndoor',fitness:'courtGym'}
-const Dates=({label,part,session}:Props)=><div className="pt-dates" data-big={part.big||undefined}><Title>{label}</Title><div className="pt-scene" aria-hidden>{part.big?<SalonRoom tone="var(--co-accent)"/>:places[part.scene||'']?<img src={goodsPhotos[places[part.scene!]]} alt="" draggable={false}/>:<PartArt name={part.scene||'desk'} tone="var(--co-accent)"/>}</div><Week session={session} round today={part.tight}/></div>
-function Strip({label,session,part:{tight}}:Props){
- const [part,pick]=useState(1)
+const Dates=({label,part,session}:Props)=><div className="pt-dates" data-big={part.big||undefined}><Title>{label}</Title><div className="pt-scene" aria-hidden>{part.big?<Room name={part.scene||'desk'} tone="var(--co-accent)"/>:places[part.scene||'']?<img src={goodsPhotos[places[part.scene!]]} alt="" draggable={false}/>:<PartArt name={part.scene||'desk'} tone="var(--co-accent)"/>}</div>{part.big&&<MonthRow session={session}/>}<Week session={session} round today={part.tight}/></div>
+function MonthRow({session}:{session:string}){const [at]=useShared(session,'day',1);return <div className="pt-moon"><b>{day(at).month}월</b><small>이번 주</small></div>}
+const spans=['오전','오후','저녁'],spanOf=(time:number)=>time<2?0:time<6?1:2
+function Strip({label,session,part:{tight,big,scene}}:Props){
+ const [part,pick]=useState(1),[at]=useShared(session,'day',1),[time,go]=useShared(session,'time',3),[nights,stay]=useShared(session,'nights',1),from=day(at),to=day(at+nights)
+ if(big)return <div className="pt-strip"><Title side={<>{from.month}월<CalendarDays aria-hidden size={16}/></>}>{label}</Title><Week session={session} round/>
+  {!/^(?:stage|train|plane|gallery)$/.test(scene||'')&&<div className="pt-span"><b>{nightly(scene)?`${from.n}일 – ${to.n}일`:hours[open(at,time)]+' 가능'}</b><div className="pt-seg" role="group" aria-label={nightly(scene)?'며칠':'시간대'}>{nightly(scene)?[1,2,3].map(n=><button type="button" key={n} aria-pressed={n===nights} onClick={()=>stay(n)}>{n}박</button>):spans.map((t,i)=><button type="button" key={t} aria-pressed={spanOf(time)===i} onClick={()=>go([0,3,6][i])}>{t}</button>)}</div></div>}</div>
  return <div><Title side={day(0).month+'월'}>{label}</Title><Week session={session} today={tight}/>{!tight&&<div className="pt-seg" role="group" aria-label="시간대">{['오전','오후','저녁'].map((t,i)=><button type="button" key={t} aria-pressed={part===i} onClick={()=>pick(i)}>{t}</button>)}</div>}</div>
 }
 function Times({label,session,part:{scene}}:Props){
  const [nights,stay]=useShared(session,'nights',1)
  const [at]=useShared(session,'day',1),[time,pick]=useShared(session,'time',3),d=day(at),now=open(at,time)
- if(scene==='stay')return <div><Title small side={`${d.month}월 ${d.n}일 (${d.name})부터`}>{label}</Title><div className="pt-times" data-nights>{[1,2,3,4].map(n=><button type="button" key={n} aria-pressed={n===nights} onClick={()=>stay(n)}><b>{n}박</b></button>)}</div></div>
+ if(nightly(scene))return <div><Title small side={`${d.month}월 ${d.n}일 (${d.name})부터`}>{label}</Title><div className="pt-times" data-nights>{[1,2,3,4].map(n=><button type="button" key={n} aria-pressed={n===nights} onClick={()=>stay(n)}><b>{n}박</b></button>)}</div></div>
  return <div><Title small side={`${d.month}월 ${d.n}일 (${d.name})`}>{label}</Title><div className="pt-times">{few.map(i=><button type="button" key={i} disabled={taken(at,i)} aria-pressed={i===now} onClick={()=>pick(i)}><b>{hours[i]}</b><small>{taken(at,i)?'마감':'가능'}</small></button>)}</div></div>
 }
 const Step=({name,unit,n,set,max}:{name:string;unit:string;n:number;set:(n:number)=>void;max:number})=><div className="pt-count"><b>{name}</b><span className="pt-step"><button type="button" aria-label={name+' 줄이기'} disabled={n<2} onClick={()=>set(n-1)}><Minus size={16}/></button><b aria-live="polite">{n}{unit}</b><button type="button" aria-label={name+' 늘리기'} disabled={n>=max} onClick={()=>set(n+1)}><Plus size={16}/></button></span></div>
 const clock=(r?:Row)=>r&&clockOf(r.detail)
-const together=(scene?:string)=>scene==='table'||scene==='stay'||scene==='stage'
+const together=(scene?:string)=>/^(?:table|stay|stage|cafe|camp|gallery|train|plane|desk)$/.test(scene||'')
 export function Month({session,start:from0=1,marked}:{session:string;start?:number;marked?:(n:number)=>boolean}){
  const [at,pick]=useShared(session,'day',from0),chosen=new Date();chosen.setDate(chosen.getDate()+at)
  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),gap=(chosen.getFullYear()-now.getFullYear())*12+chosen.getMonth()-now.getMonth(),[shift,move]=useState(gap)
@@ -177,15 +197,15 @@ function Slots({label,items,session,part:{view,scene}}:Props){
  const [row]=useShared(session,'row'),[at]=useShared(session,'day',1),[time,pick]=useShared(session,'time',3),[people,seat]=useShared(session,'people',2),[nights,stay]=useShared(session,'nights',1)
  const rows=read(items),own=clock(rows[row]||rows[0]),d=day(at),now=open(at,time),out=day(at+nights)
  return <div><Title side={view==='slots'&&d.month+'월'}>{label}</Title>{view==='month'?<Month session={session}/>:<Week session={session}/>}
-  {scene==='stay'?<><p className="pt-when">{d.month}월 {d.n}일 ({d.name}) 도착 · {out.month}월 {out.n}일 ({out.name}) 출발</p><div className="pt-counts"><Step name="숙박" unit="박" n={nights} set={stay} max={7}/><Step name="인원" unit="명" n={people} set={seat} max={8}/></div></>:
+  {nightly(scene)?<><p className="pt-when">{d.month}월 {d.n}일 ({d.name}) 도착 · {out.month}월 {out.n}일 ({out.name}) 출발</p><div className="pt-counts"><Step name="숙박" unit="박" n={nights} set={stay} max={7}/><Step name="인원" unit="명" n={people} set={seat} max={8}/></div></>:
    <><div className="pt-head pt-gap"><strong className="pt-sub">{own||'시간'}</strong><span>{d.month}월 {d.n}일 ({d.name})</span></div>{own?null:
     <div className="pt-times">{hours.map((t,i)=><button type="button" key={t} disabled={taken(at,i)} aria-pressed={i===now} onClick={()=>pick(i)}><b>{t}</b><small>{taken(at,i)?'마감':'가능'}</small></button>)}</div>}</>}
-  {together(scene)&&scene!=='stay'&&<Step name="인원" unit="명" n={people} set={seat} max={8}/>}</div>
+  {together(scene)&&!nightly(scene)&&<Step name="인원" unit="명" n={people} set={seat} max={8}/>}</div>
 }
 // The lines of a booking, for checking it and for keeping it.
 function facts(rows:Row[],[row,on,time,people,nights]:number[],scene?:string){
  const item=rows[row]||rows[0],d=day(on),out=day(on+nights),price=amount(item?.detail.split(' · ').find(s=>/\d원/.test(s))||'')
- const date=(x:typeof d)=>`${x.month}월 ${x.n}일 (${x.name})`,stay=scene==='stay'
+ const date=(x:typeof d)=>`${x.month}월 ${x.n}일 (${x.name})`,stay=nightly(scene)
  return {item,date:stay?`${d.month}월 ${d.n}일 ~ ${out.month}월 ${out.n}일`:date(d),time:stay?nights+'박':clock(item)||hours[time],people:together(scene)?people+'명':'',
   rest:item?.detail.split(' · ').filter(s=>!/\d원|남음$/.test(s)&&s!==clock(item)).join(' · ')||'',price:price.n?show(price.n*(stay?nights:1),price.unit):''}
 }
@@ -193,7 +213,7 @@ function Review({label,items,session,part:{scene}}:Props){
  const [row]=useShared(session,'row'),[at]=useShared(session,'day',1),[time]=useShared(session,'time',3),[people]=useShared(session,'people',2),[nights]=useShared(session,'nights',1)
  const rows=read(items),f=facts(rows,[row,at,open(at,time),people,nights],scene),art=pictures(rows.map(r=>r.name),label),i=rows[row]?row:0
  return <div><Title>{label}</Title><div className="pt-check"><div>{art?<i className="pt-thumb" data-tint={i%3} data-photo={art[i].photo} aria-hidden>{art[i].view}</i>:<i className="pt-seal" data-photo={places[scene||'']?'scene':undefined} aria-hidden>{places[scene||'']?<img src={goodsPhotos[places[scene!]]} alt="" draggable={false}/>:<PartArt name={scene||'desk'} tone="var(--co-accent)"/>}</i>}<span><b className="pt-name">{f.item?.name||'예약'}</b>{f.rest&&<small>{f.rest}</small>}</span></div>
-  <dl><div><dt>날짜</dt><dd>{f.date}</dd></div><div><dt>{scene==='stay'?'기간':'시간'}</dt><dd>{f.time}</dd></div>{f.people&&<div><dt>인원</dt><dd>{f.people}</dd></div>}{f.price&&<div data-sum><dt>금액</dt><dd>{f.price}</dd></div>}</dl></div></div>
+  <dl><div><dt>날짜</dt><dd>{f.date}</dd></div><div><dt>{nightly(scene)?'기간':'시간'}</dt><dd>{f.time}</dd></div>{f.people&&<div><dt>인원</dt><dd>{f.people}</dd></div>}{f.price&&<div data-sum><dt>금액</dt><dd>{f.price}</dd></div>}</dl></div></div>
 }
 function Mine({label,items,session,part}:Props){
  const [made,keep]=useShared(session,'booked'),rows=read(items),scene=part.scene
@@ -333,5 +353,5 @@ export function PartBlock(input:Omit<Props,'made'|'all'>){
  const props:Props={...input,made,all,items:!all.length?input.items:/^(?:total|ring|big|trio|streak)$/.test(view)?grow(input.items,all):/^(?:chart|week)$/.test(view)?grow(input.items,all,true):/^(?:ledger|bars)$/.test(view)?[...made.map(lineOf),...growRows(input.items,all)].slice(0,8):growRows(input.items,all)}
  const body={hero:Hero,grid:Grid,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,slots:Slots,month:Slots,review:Review,mine:Mine,detail:Detail,bag:Bag,placed:Placed,write:Write,all:All,planner:Planner,playing:Playing,feature:Feature,shelf:Shelf,titles:Titles,kept:Kept,player:Player,reader:Reader,recipe:RecipeView,mapview:MapView,places:Places,spot:Spot,saved:Saved,spotinfo:SpotInfo,where:Where,ways:Ways,guide:Guide,cars:Cars,called:Called,trips:Trips,soon:Soon,arrivals:Arrivals,stops:Stops,rooms:Rooms,latest:Latest,friends:Friends,posts:Posts,gallery:Gallery,hot:Hot,topics:Topics,threads:Threads,gather:Gather,meets:Meets,meetup:Meetup,joined:Joined,talk:Talk,comments:Comments,post:PostForm,people:People,send:Send,sendcheck:SendCheck,sent:Sent,goals:Goals,resume:Resume,lessons:Lessons,flip:Flip,clock:Clock,total:Total,chart:Chart,week:Bar,find:Find,ring:Ring,big:Big,streak:Streak,trio:Trio,today:undefined,todo:undefined,pack:undefined,next:Next,agenda:Agenda,timeline:Timeline,dday:Dday,notes:Notes,list:undefined,ledger:undefined}[view]
  const Body=body
- return <div className="pt" data-view={view}>{Body?<Body {...props}/>:view==='today'||view==='todo'||view==='pack'?<Tasks {...props} view={view}/>:<Rows {...props} view={view}/>}</div>
+ return <div className="pt" data-view={view}>{Body?<Body {...props}/>:view==='list'&&input.part.big?<Wide {...props}/>:view==='today'||view==='todo'||view==='pack'?<Tasks {...props} view={view}/>:<Rows {...props} view={view}/>}</div>
 }

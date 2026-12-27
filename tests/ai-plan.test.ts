@@ -36,5 +36,7 @@ test('names, details and exclusions from the AI stay',()=>{
  assert.ok(!complete(ai(['cards'],own),'맛집 추천 앱').required.includes('cards'))
  assert.ok(!complete(ai(['list'],own),'지도 빼고 맛집 추천 앱').required.includes('map'))
  const seats=ai(['seats','list'],['창가','일반','집중']);assert.equal(complete(seats,'스터디 카페 빈자리 앱'),seats)
- const other=ai(['list','calendar'],['초진','재진','검진']);assert.equal(complete(other,'병원 예약 앱'),other)
+ const other=ai(['list','calendar'],['초진','재진','검진']),visit=complete(other,'병원 예약 앱')
+ // A booking takes nothing more than details, when the AI gave none, and drops a colour nobody named.
+ assert.deepEqual({...visit,examples:0,details:0},{...other,style:'',examples:0,details:0});assert.deepEqual(visit.required,other.required)
 })

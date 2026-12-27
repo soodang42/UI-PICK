@@ -52,5 +52,14 @@ async function money(){
  await open('total');assert.match(await live.locator('.pt-total').innerText(),/684,500원/)
  await end()
 }
+// The fourth card leads to the calendar and the corner link to the bookings.
+async function links(){
+ const {live,open,end}=await start(390,844,'병원 예약')
+ await open('times');await live.locator('.pt-other').click();await live.locator('.pt-month,.pt-slots,[data-view=slots]').first().waitFor()
+ await open('list');await live.locator('.pt-wide button').nth(1).click();assert.equal(await live.locator('.pt-choice [aria-pressed=true] b').innerText(),'피부과 진료')
+ await open('dates');await live.locator('.pt-fast').click();assert.match(await live.locator('.pt-fast').innerText(),/피부과 진료/)
+ await live.locator('.co-mine').click();await live.locator('[data-view=mine]').waitFor()
+ await end()
+}
 async function other(idea){const {end}=await start(1440,1000,idea);await end()}
-try{await Promise.all([salon(),shop(),money()]);await Promise.all(['병원 예약','숙소 예약','영화 예매','립스틱 쇼핑몰'].map(other))}finally{await b.close()}
+try{await Promise.all([salon(),shop(),money()]);for(const l of [['병원 예약','숙소 예약','영화 예매','립스틱 쇼핑몰'],['풋살장 예약','캠핑장 예약','기차표 예매','강아지 유치원 예약']])await Promise.all(l.map(other));await links()}finally{await b.close()}

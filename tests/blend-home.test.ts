@@ -5,6 +5,7 @@ import {devicePlan,finish,matches,type StudioPlan} from '../src/composed/guide'
 import {validBlock,validDesign,type Design} from '../src/composed/schema'
 import {pairs,typesOf} from '../src/composed/blend'
 import {complete} from '../src/composed/guide'
+import {pictured} from '../src/composed/artCues'
 import {luminance} from '../src/composed/colors'
 
 const parts=(d:Design)=>d.variants.map(v=>v.pages[0].blocks.flatMap(b=>b.part?[b.part.view]:[]))
@@ -87,5 +88,14 @@ test('a colour asked for is worn in three ways and stays readable',()=>{
    assert.ok(ratio(v.accent,v.tones!.onAccent)>=4.5,hex+v.accent)
    for(const paper of [v.bg,v.tones!.surface])assert.ok(ratio(paper,v.ink)>=4.5&&ratio(paper,v.tones!.muted)>=4.4,hex+paper)
   }
+ }
+})
+test('every booking app opens on large pictures of its own kind of place',()=>{
+ for(const [text,scene] of [['네일샵 예약','salon'],['강아지 미용 예약','pet'],['강아지 유치원 예약','pet'],['동물병원 예약','clinic'],['마사지 예약','spa'],['치과 예약','clinic'],['레스토랑 예약','table'],['카페 예약','cafe'],['펜션 예약','stay'],['캠핑장 예약','camp'],['풋살장 예약','futsal'],['농구장 예약','indoor'],['배드민턴 예약','badminton'],['헬스장 PT 예약','fitness'],['필라테스 수업 예약','yoga'],['뮤지컬 예매','stage'],['전시회 예매','gallery'],['회의실 예약','desk'],['기차표 예매','train'],['항공권 예약','plane'],['세차 예약','wash'],['사진관 예약','studio']] as const){
+  const homes=make(text).design.variants.slice(0,3).map(v=>v.pages[0].blocks)
+  assert.ok(homes.every(h=>h.filter(b=>b.part).length===2&&h.some(b=>b.part?.big)),text)
+  assert.deepEqual([...new Set(homes.flatMap(h=>h.flatMap(b=>b.part?.scene||[])))],[scene],text)
+  const rows=homes.flatMap(h=>h.filter(b=>b.part&&b.items.length))
+  assert.ok(rows.length&&(['stage','gallery'].includes(scene)||rows.every(b=>pictured(b.items.map(i=>i.split('|')[0]),b.label))),text)
  }
 })
