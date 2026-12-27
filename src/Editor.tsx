@@ -490,7 +490,7 @@ export default function Editor({planning,request,handled,p,commit,copyProject,sc
    {left==='saved'&&<div className="ed-layers"><header>내 조합</header>{combos.length?combos.map((a,i)=><div className="ed-layer" key={i}><button onClick={()=>clone(a)}>{a.label} · {typeName(a)}</button><button title="보관함에서 지우기" onClick={()=>save(combos.filter((_,j)=>j!==i))}><X size={16}/></button></div>):<p className="u-sub">요소를 선택하고 ‘내 조합 저장’을 누르면 다른 프로젝트에서도 꺼내 쓸 수 있어요.</p>}
     <header>즐겨찾기</header>{!favorites.length&&<p className="u-sub">UI 요소의 북마크를 눌러 저장하세요.</p>}{favorites.map(pattern).map(it=>it&&<div className="ed-layer" key={it.id}><button onClick={()=>preview(it)}>{it.name}</button><button onClick={()=>add(makeEl(p,it))}><Plus size={16}/></button></div>)}</div>}
    <div className="thread-pane" data-compact={compactThread}>
-    <DesignThread compact={compactThread} openChat={openChat} key={p.id} add={add} p={p} screen={screen} el={el} planning={planning} commit={commit}
+    <DesignThread compact={compactThread} openChat={openChat} key={p.id} add={add} p={p} screen={screen} el={el} remove={item=>askRemove([item],item.label||typeName(item))} planning={planning} commit={commit}
      after={()=>hover(undefined)} tools={(id,q)=>{setInstruction(q);setModal(id)}}/>
    </div>
   </aside>

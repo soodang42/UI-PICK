@@ -13,9 +13,10 @@ import {button,changesFor} from './changes'
 import {planEdits,applyPlan} from '../studio-commands'
 import {measureLayer} from '../studio-metrics'
 import {chatEdit} from './chatEdits'
+import {feedbackQuestion,removalRequest} from './feedback'
 
 type Line={ask:string;answer:string|MatchRequest}
-type Props={compact:boolean;openChat:()=>void;add:(el:El)=>void;p:Project;screen:Screen;el?:El;webPart?:WebSection;planning:()=>void;commit:Commit;after:()=>void;tools?:(id:string,text:string)=>void}
+type Props={compact:boolean;openChat:()=>void;add:(el:El)=>void;p:Project;screen:Screen;el?:El;remove?:(el:El)=>void;webPart?:WebSection;planning:()=>void;commit:Commit;after:()=>void;tools?:(id:string,text:string)=>void}
 type Pending={ask:string;text:string;files:BriefFile[];changes:Suggestion[];version:number;owner:string;target?:string}
 const chats=new Map<string,Line[]>()
 const drafts=new Map<string,string>()
@@ -93,6 +94,17 @@ export function DesignThread(props:Props){
    return
   }
   if(teamServer&&!web&&!files.length){
+   const removal=props.remove&&removalRequest(screen,el,q)
+   if(removal){
+    if(removal.el?.locked||Object.values(removal.el?.locks??{}).some(Boolean)){
+     log(label,'잠긴 요소예요. 삭제하려면 먼저 잠금을 풀어 주세요.')
+    }else if(removal.el){
+     log(label,'‘'+removal.el.label+'’ 영역을 빼기 전에 확인해 주세요.')
+     props.remove?.(removal.el)
+    }else log(label,'어느 영역을 뺄까요? 화면에 보이는 요소 이름을 알려 주세요.')
+    write('')
+    return
+   }
    const edit=chatEdit(p,screen,el,q)
    if(edit){
     if(edit.next){
@@ -103,6 +115,8 @@ export function DesignThread(props:Props){
     write('')
     return
    }
+   const question=feedbackQuestion(screen,el,q)
+   if(question){log(label,question);write('');return}
   }
   let changes=changesFor(q,props)
   // Fall back to main's edit commands, which also read relative requests
