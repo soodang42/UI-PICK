@@ -29,7 +29,7 @@ try{
    if(drop)assert.ok(excluded.includes(drop)&&!required.includes(drop),JSON.stringify({text,required,excluded}))
    await button('3개 시안 만들기').click()
    await page.locator('.cg-option').nth(2).waitFor()
-   if(i===0)assert.equal(await page.locator('.cg-option .seat-count').count(),3)
+   if(i===0)assert.equal(await page.locator('.cg-option :is([data-form=hall],[data-form=desks],[data-form=roomplan])').count(),3)
    assert.deepEqual(errors,[])
    console.log('PASS',text,required,excluded)
   }finally{await page.close()}

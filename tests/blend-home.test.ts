@@ -34,8 +34,9 @@ test('a home follows the colours of its lead, but not over a colour asked for',(
  assert.ok(asked.every(v=>!plain.some(p=>p.accent===v.accent)))
 })
 test('requests the liked homes do not suit keep their own layouts',()=>{
- for(const text of ['스터디 카페 빈자리를 보여줘','친구들과 같이 공부하는 화상 앱','세탁기가 비었는지 확인','예약 손님 명단 관리'])
+ for(const text of ['친구들과 같이 공부하는 화상 앱','세탁기가 비었는지 확인','예약 손님 명단 관리'])
   assert.ok(localComposition(text).variants.every(v=>v.pages[0].blocks.every(b=>!b.part||/^(?:write|trio|all|today|week|clock|find)$/.test(b.part.view)&&!b.part.big)),text)
+ assert.ok(localComposition('스터디 카페 빈자리를 보여줘').variants.every(v=>v.pages[0].blocks.find(b=>b.part)?.part?.view==='tool'))
 })
 test('exclusions and requested details hold inside a blend',()=>{
  const none=make('달력 빼고 미용실 예약').design

@@ -25,7 +25,7 @@ import {readRows,detailRows,type Rows} from './records'
 import {prioritize,tool,collections,headline} from './priority'
 import {neutral,neutralPlaces,sampleFor} from './samples'
 import {goodsFor,sells,shopHome,usedGoods} from './goods'
-import {renewPages,blendHome,openHome,fullSize} from './blend'
+import {renewPages,blendHome,openHome,toolHome,fullSize} from './blend'
 import {serviceFor} from './services'
 import type {Block,Design,Kind,Page,Variant,Look,Dock} from './schema'
 
@@ -85,7 +85,7 @@ export function prefersComposition(input:string){
 }
 
 const cues:Partial<Record<Kind,RegExp>>={
- seats:/(?:빈|비어\s*있는|남은|잔여|이용\s*가능한?)\s*(?:좌석|자리)|좌석\s*(?:수|배치|현황|목록|상태|조회|확인)|available seats?/i,
+ seats:/(?:빈|비어\s*있는|남은|잔여|이용\s*가능한?)\s*(?:좌석|자리)|좌석\s*(?:수|배치|현황|목록|상태|조회|확인)|(?:^|도서관|독서실|열람실|카페|사무실|오피스)\s*(?:좌석|자리)\s*(?:선택\s*)?(?:예약|앱|찾기|고르기)|available seats?/i,
  timer:/시간(?:을|은|도)?\s*재[고는기면며지]|타이머|스톱워치|카운트다운|뽀모도로|포모도로|시간(?:을)?\s*(?:측정|재기|재고|잴)|분\s*(?:단위|집중|동안|씩)|시간\s*\d{1,3}\s*(?:초|분)(?:를|을)?\s*(?:재|잴)|timer|pomodoro|countdown/i,
  invite:/초대|공유|링크\s*보내|invite|share/i,
  people:/(?:부원|회원|팀원|직원)\s*(?:명단|목록)|참여자|참가자|참여\s*현황|출석|멤버|참석자|접속\s*상태|participants/i,
@@ -641,7 +641,7 @@ function arrange(view:Variant,slot:number,intent:Intent):Variant{
  const painted=intent.painted??(intent.appearance.search(colorWord)>=0||tinted.test(intent.appearance))
  // Studying together is timed like studying alone, next to the others' time.
  const room=intent.focus&&intent.shared&&!intent.video&&kinds.includes('people')&&!/화상(?!\s*(?:없|빼|말고|제외|안))/.test(intent.text),plain=content(intent),block=room?(k:Kind)=>k in together?{...plain(k),guests:undefined,items:together[k]!}:plain(k):plain
- const ask={text:intent.text,said:topic.said,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,hue:painted&&colored(intent.appearance)&&!moody.test(intent.appearance)?view.accent:undefined,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(room||intent.focus&&!intent.shared&&!intent.video?{mode:room?'group' as const:'focus' as const,noun:topic.subject==='집중'?'집중':'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block,step:(page:Page,kind:Kind)=>nextStep(page,intent,kind)},blended=blendHome(view,slot,ask)
+ const ask={text:intent.text,said:topic.said,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,hue:painted&&colored(intent.appearance)&&!moody.test(intent.appearance)?view.accent:undefined,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(room||intent.focus&&!intent.shared&&!intent.video?{mode:room?'group' as const:'focus' as const,noun:topic.subject==='집중'?'집중':'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block,step:(page:Page,kind:Kind)=>nextStep(page,intent,kind)},blended=toolHome(view,slot,ask)||blendHome(view,slot,ask)
  if(blended)return blended
  if(!topic.shop||slot>2||!collections.includes(kinds[0]))return !topic.shop&&!topic.rows?.states.length&&!named[rank.main[0]]?.test(intent.text)&&openHome(view,slot,{...ask,asked:rank.asked})||renewPages(view)
  return renewPages(shopHome(view,slot,{name,text:intent.text,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)}))
@@ -701,7 +701,7 @@ export function repairDirection(input:string,plan:StudioPlan,draft:Design,slot:n
  const docks=prior.map(v=>v.suggestedDock??'classic')
  const next=variant(intent,'app',slot,directions(intent.text)[slot],[],buttons,docks,prior,0,lead)
  const arranged=arrange(next,slot,intent)
- if(arranged!==next&&(lead===intent.kinds.find(k=>k==='cards'||k==='list')||arranged.pages[0].blocks.find(b=>b.part)?.kind===lead))return arranged
+ if(arranged!==next&&(arranged.pages[0].blocks.some(b=>b.part?.view==='tool')||lead===intent.kinds.find(k=>k==='cards'||k==='list')||arranged.pages[0].blocks.find(b=>b.part)?.kind===lead))return arranged
  if(draft.variants.some((v,i)=>i!==slot&&v.title===next.title))next.title=next.title.slice(0,21)+' · '+(slot+1)
  return next
 }

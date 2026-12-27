@@ -59,7 +59,7 @@ async function bench(){
      const frame=rect(f),scroll=f.querySelector('.ph-scroll'),nav=f.querySelector('.uip-dock,.co-nav,nav')
      const top=rect(scroll).top,bottom=rect(scroll).bottom
      const relative=r=>[r.left-frame.left,r.top-frame.top,r.width,r.height].map(Math.round)
-     const cta=f.querySelector('.co-cta,.pt-go')
+     const cta=f.querySelector('.co-cta,.pt-go,.th-play,.th-red,.th-shutter')
      const box=e=>relative(rect(e))
      const rows=[...scroll.querySelectorAll('.co-block[data-kind]')].map(e=>[e.dataset.kind,...box(e)])
      const reporting={scale:frame.width/f.offsetWidth,cssWidth:f.offsetWidth,cssHeight:f.offsetHeight,option:i+1,rows,width:frame.width,height:frame.height,heading:f.querySelector('.co-story strong')?.textContent,scroll:box(scroll),nav:nav&&box(nav),dock:nav?.dataset.dock}

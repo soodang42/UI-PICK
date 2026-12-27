@@ -63,7 +63,7 @@ async function run(mode){
   if(ai)await page.getByLabel('AI 검수와 추천 1회 추가').check()
   await button('시안 만들기').last().click()
   const cards=page.locator('.cg-option');await cards.nth(2).waitFor()
-  assert.equal(await cards.locator('.seat-count').count(),3)
+  assert.equal(await cards.locator(':is([data-form=hall],[data-form=desks],[data-form=roomplan])').count(),3)
   await page.screenshot({path:fileURLToPath(new URL('../dist/refine-'+mode+'-7.png',import.meta.url))})
   await button('기획 수정').click()
   await page.getByRole('heading',{name:'이렇게 만들게요'}).waitFor()

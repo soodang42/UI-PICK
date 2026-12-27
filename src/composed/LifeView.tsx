@@ -74,8 +74,8 @@ export function Flip({label,items,part,session,all,made}:Props){
 }
 
 // ---- A timer that runs on while other pages are open.
-function useClock({label,items,session,part,all}:Props){
- const doing=/운동|요가|필라테스|명상|독서|공부/.exec(label)?.[0]||'집중',spentOn=doing+'한 시간'
+export function useClock({label,items,session,part,all}:Props){
+ const doing=/운동|요가|필라테스|명상|독서|공부|요리|수면|휴식/.exec(label)?.[0]||'집중',spentOn=doing+'한 시간'
  const options=items.map(s=>parseInt(s,10)).filter(n=>n>0),[picked,choose]=useShared(session,'clockMin'),minutes=picked||options[0]||25
  const [end,run]=useShared(session,'clockEnd'),[rest,keep]=useShared(session,'clockRest',-1),[,tick]=useState(0)
  const left=end?Math.max(0,Math.ceil((end-Date.now())/1000)):rest>=0?rest:minutes*60,spent=minutes*60-left,total=all.filter(e=>e.name===spentOn).reduce((n,e)=>n+(sizeOf(e.detail)?.n||0),0)

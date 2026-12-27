@@ -1,7 +1,7 @@
 import {columnsFor} from './collectionFit'
 import {Goal,Trend} from './Measures'
 import {useState,useEffect,type CSSProperties,type ReactNode} from 'react'
-import {ArrowRight,ArrowUpRight,Check,Plus,Minus,Send,Search,ChevronRight,BedDouble,CalendarDays,Camera,Car,Clapperboard,Coffee,Dumbbell,Flower2,Image as Picture,Palette,PawPrint,Plane,Scissors,ShoppingBag,Stethoscope,Tent,Ticket,TrainFront,Baby,BookOpen,Landmark,PiggyBank,MessageCircle,MessagesSquare,Users,Bus,Compass,CookingPot,Headphones,MapPin,Music,Newspaper,Bookmark,Luggage,Package,ShoppingBasket,Sparkles,Clock,Gift,Droplet,Footprints,HeartPulse,History,Leaf,Medal,Moon,PenLine,Pill,Scale,Wallet,Trophy,Utensils,type LucideIcon} from 'lucide-react'
+import {ArrowRight,ArrowUpRight,Check,Plus,Minus,Send,Search,ChevronRight,BedDouble,CalendarDays,Camera,Car,Clapperboard,Coffee,Dumbbell,Flower2,Image as Picture,Palette,PawPrint,Plane,Scissors,ShoppingBag,Stethoscope,Tent,Ticket,TrainFront,Baby,BookOpen,Landmark,PiggyBank,MessageCircle,MessagesSquare,Users,Bus,Compass,CookingPot,Headphones,MapPin,Music,Newspaper,Bookmark,Luggage,Package,ShoppingBasket,Sparkles,Clock,Gift,Droplet,Footprints,HeartPulse,History,Leaf,Medal,Moon,PenLine,Pill,Scale,Wallet,Trophy,Utensils,type LucideIcon,Armchair,Vote} from 'lucide-react'
 import {OpenTool} from '../open/Tools'
 import {Meeting,useElapsed,chooseMinutes,useSelectedMinutes} from './Meeting'
 import {type El,type Project} from '../types'
@@ -31,6 +31,8 @@ import './collection.css'
 // What stands before the name of a place to book.
 // Money keeps its own sign; its parts share pictures with other apps.
 const moneySign=(text:string)=>/적금|저축|저금|예금|돈\s*모으/.test(text)?PiggyBank:/은행|뱅킹|송금|계좌|통장|이체/.test(text)?Landmark:undefined
+// A home made for one tool wears its sign.
+const toolSigns:Partial<Record<string,LucideIcon>>={seats:Armchair,vote:Vote,timer:Clock,camera:Camera,photo:Camera}
 const clubSign=(views:string[])=>views.some(v=>/^(?:posts|gallery)$/.test(v))?Picture:views.some(v=>/^(?:rooms|latest)$/.test(v))?MessageCircle:views.some(v=>/^(?:gather|meets)$/.test(v))?Users:views.some(v=>/^(?:hot|threads)$/.test(v))?MessagesSquare:undefined
 // Where the way leads, or what is played, read or cooked.
 const roamSign=(views:string[],text:string)=>{
@@ -86,7 +88,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
  const layout=variant?.nav||'tabs'
  const brand=kind==='text'&&!mark&&p.composed?.origin==='local'&&variant?.proportions&&layout==='tabs'
   &&el.id.startsWith('co-a-0-0')?homeMark(p.idea,variant.pages[0]?.blocks.find(b=>b.kind!=='text'&&b.kind!=='button')?.kind||''):''
- const large=kind==='text'&&!mark&&p.screens.find(s=>s.id==='home')?.elements,Sign=large&&large[0]?.id===el.id?(b=>b?.big?b.scene?/^(?:desk|gift)$/.test(b.scene)&&moneySign(p.idea)||signs[b.scene]||CalendarDays:clubSign(large.map(e=>generated(e)?.part?.view||''))||roamSign(large.map(e=>generated(e)?.part?.view||''),p.idea)||shopSign(p.idea):undefined)(large.map(e=>generated(e)?.part).find(b=>b?.big)):undefined
+ const large=kind==='text'&&!mark&&p.screens.find(s=>s.id==='home')?.elements,Sign=large&&large[0]?.id===el.id?toolSigns[large.map(e=>generated(e)).find(b=>b?.part?.view==='tool')?.kind||'']||(b=>b?.big?b.scene?/^(?:desk|gift)$/.test(b.scene)&&moneySign(p.idea)||signs[b.scene]||CalendarDays:clubSign(large.map(e=>generated(e)?.part?.view||''))||roamSign(large.map(e=>generated(e)?.part?.view||''),p.idea)||shopSign(p.idea):undefined)(large.map(e=>generated(e)?.part).find(b=>b?.big)):undefined
  const session=p.id+'-'+(p.composed?.index??0),bagged=useBag(session).some(Boolean)
  const everything=()=>p.screens.flatMap(s=>s.elements).map(e=>generated(e))
  const sums=(part||kind==='button')&&everything().find(b=>b?.kind==='stats')?.items||undefined,sending=kind==='button'?everything().find(b=>b?.part?.view==='send'):undefined

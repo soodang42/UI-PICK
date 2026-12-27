@@ -35,16 +35,17 @@ test('colours and moods are shared out and stay readable',()=>{
  for(const palette of palettes)for(const mood of ['',...moods]){
   const p={...devicePlan(text),style:writeLook({colors:[palette.name],moods:mood?[mood]:[],rest:''})}
   const {variants}=localComposition(text,'app',9,p)
-  assert.equal(new Set(variants.map(v=>v.accent)).size,3)
-  for(const v of variants){
+  // The first three wear the colour the way their liked home does.
+  assert.equal(new Set(variants.slice(3).map(v=>v.accent)).size,3)
+  for(const [i,v] of variants.entries()){
    assert.ok(contrast(v.ink,v.bg)>=7,palette.name+mood)
    assert.ok(contrast(v.accent,v.bg)>=4.3,palette.name+mood+v.accent+v.bg+contrast(v.accent,v.bg))
-   assert.equal(contrast(v.bg,'#ffffff')>8,palette.name==='어두운 배경')
+   if(i>2||palette.name==='어두운 배경')assert.equal(contrast(v.bg,'#ffffff')>8,palette.name==='어두운 배경')
   }
  }
  const three={...devicePlan(text),style:'차가운 색/자연의 색/#d45b89, 깔끔한 느낌/고급스러운 느낌'}
  const {variants}=localComposition(text,'app',9,three)
- assert.ok([2,5,8].every(i=>variants[i].accent==='#d45b89'))
+ assert.ok([5,8].every(i=>variants[i].accent==='#d45b89'))
  assert.deepEqual([0,3].map(i=>variants[i].font),['sans','serif'])
 })
 test('style line keeps picks and typeface, replaces a written colour',()=>{

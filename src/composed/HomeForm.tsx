@@ -36,6 +36,8 @@ import {useLikes} from './GoodsView'
 import {addEntry} from './entries'
 import {goodsPictures} from './ShopArt'
 import {PartArt} from './PartArt'
+import {goodsPhotos} from './goodsPhotos'
+import {ToolHome} from './ToolHome'
 import type {HomeForm} from './homeForms'
 import './home-form.css'
 
@@ -49,13 +51,13 @@ const own:[RegExp,(name:string)=>Pic][]=[
  [/생수병|페트/,()=>({view:<Sample n={0}/>})],[/음료\s*캔|^캔|알루미늄/,()=>({view:<Sample n={1}/>})],[/우유\s*팩|종이\s*팩/,()=>({view:<Sample n={2}/>})],[/유리병|주스병/,()=>({view:<Sample n={3}/>})],
  [/컵받침|코스터/,()=>({view:<Motif v={0}/>})],[/뜨개\s*가방|손가방/,()=>({view:<Motif v={1}/>})],[/털모자|비니|뜨개\s*모자/,()=>({view:<Motif v={2}/>})],
  [/영수증/,()=>({view:<Paper n={0}/>})],[/포스터|안내문|전시/,()=>({view:<Paper n={1}/>})],[/계약서|기획|회의록|노트|서류/,()=>({view:<Paper n={2}/>})],
- [/텃밭|온실|수목원|식물원|정원|화단|숲/,()=>photo(greenhouse)],[/몬스테라|아레카|잎|화분|선반|새싹/,()=>photo(leaves)],[/토마토|모종|열매/,()=>photo(tomatoes)],[/보호견|유기견|강아지/,()=>photo(dog)],[/바다|해변|해안|섬/,()=>photo(coast)],[/유리\s*조각|비취/,()=>photo(glass)],[/도자기|그릇|유약|도예/,()=>photo(bowl)],
+ [/텃밭|온실|수목원|식물원|정원|화단|숲/,()=>photo(greenhouse)],[/몬스테라|아레카|잎|화분|선반|새싹/,()=>photo(leaves)],[/토마토|모종|열매/,()=>photo(tomatoes)],[/보호견|유기견|강아지/,()=>photo(dog)],[/바다|해변|해안|섬/,()=>photo(coast)],[/유리\s*조각|비취/,()=>photo(glass)],[/도자기|그릇|유약|도예/,()=>photo(bowl)],[/덮밥|비빔밥/,()=>photo(goodsPhotos.foodRice)],
  [/카약|물길|보트|호수/,()=>({photo:'scene',view:<Lake v={0}/>})],[/드립|원두|에티오피아|콜롬비아|과테말라|블렌드/,()=>({view:<Drip v={0}/>})],
 ]
 const ownOf=(name:string)=>own.find(([c])=>c.test(name))?.[1](name)
 const goods=/^(?:hero|grid|market)$/,booked=/^(?:choices|ticket|dates)$/,shown=/^(?:feature|shelf|titles|playing|resume)$/,ground=/^(?:spot|places|mapview)$/
 
-function useRows(p:Props){
+export function useRows(p:Props){
  const {part,session,label}=p,view=part.view,sold=goods.test(view)
  const rows:Row[]=ground.test(view)?placesOf(view==='mapview'?p.rows||[]:p.items,p.made):rowsOf(p.items,sold||booked.test(view)?[]:p.made),names=rows.map(r=>r.name)
  const art:(Pic|undefined)[]=sold?goodsPictures(names,part.fields?.[0]):booked.test(view)?drawn(rows.map(r=>({name:r.name,detail:'',state:''})),label,part.scene)||[]:[]
@@ -72,7 +74,7 @@ type Model=ReturnType<typeof useRows>
 const sumOf=(r?:Row)=>r?.parts.find(d=>/\d원/.test(d))
 const rest=(r?:Row)=>r?.parts.filter(d=>d!==sumOf(r))||[]
 const said=(r?:Row,n=9)=>r?.parts.slice(0,n).join(' · ')||''
-const Pic=({pic,className=''}:{pic:Pic;className?:string})=><span className={'pf-pic '+className} data-photo={pic.photo} aria-hidden>{pic.view}</span>
+export const Pic=({pic,className=''}:{pic:Pic;className?:string})=><span className={'pf-pic '+className} data-photo={pic.photo} aria-hidden>{pic.view}</span>
 const Label=({m,className='pf-over'}:{m:Model;className?:string})=><small className={className} data-edit-label="label">{m.label}</small>
 const Name=({m}:{m:Model})=><b className="pt-name" aria-live="polite">{m.row?.name}</b>
 const turn=(i:number,n:number)=>`${String(i+1).padStart(2,'0')} / ${String(n).padStart(2,'0')}`
@@ -214,6 +216,7 @@ function Way({p}:{p:Props}){
 
 const drawings={film:Film,page:Page,covers:Covers,bento:Bento,planet:Planet,stars:Stars,snap:Snap,outfit:Outfit,sleeves:Sleeves,score:Score,banner:Banner,menu:Menu,tally:Tally,bubble:Bubble,seek:Asking,board:Board,course:Course,dish:Dish,brew:Brew,index:Index,folder:Folder,tints:Tints,arch:Arch,tabs:Tabs,night:Night,lesson:Lesson,cause:Cause,onair:OnAir} as Partial<Record<HomeForm,(m:Model)=>ReactNode>>
 export function HomeFormBlock({form,...p}:Props&{form:HomeForm}){
+ if(p.part.view==='tool')return <ToolHome key={form} p={p} form={form}/>
  if(p.part.view==='playing')return <Listen p={p} form={form as keyof typeof decks}/>
  if(form==='pins'||form==='docks'||form==='prices')return <MapForm p={p} form={form}/>
  const Own=({way:Way,floor:FloorPlan,lockers:Lockers,zones:Zones,trail:Trail,recorder:Recorder,arrived:Arrived,voucher:Voucher,pass:Pass} as Partial<Record<HomeForm,(q:{p:Props})=>ReactNode>>)[form]

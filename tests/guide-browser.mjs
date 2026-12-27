@@ -10,10 +10,17 @@ const prompt='대학생이 쓰는 스터디 카페 빈자리와 좌석 목록을
 const plan={purpose:'빈자리 확인',subject:'좌석',style:'파란색',audience:'대학생',required:['seats','list'],excluded:['timer'],examples:['창가','일반','집중'],details:[{name:'이용 요금',values:['1,500원','1,200원','2,000원'],badge:false}],unsupported:[]}
 const review={best:2,notes:Array.from({length:3},(_,i)=>({slot:i+1,reason:'빈자리 수를 보고 좌석을 선택해요.',promote:'keep'}))}
 const browser=await chromium.launch({executablePath:process.env.UIPICK_CHROMIUM,channel:'chrome',headless:true})
+// Picking a free seat marks it and names it on the button below.
+async function takeSeat(box){
+ const name=await box.locator('button[aria-label*="빈자리"][aria-pressed=false]').first().getAttribute('aria-label'),seat=box.locator('button[aria-label="'+name+'"]')
+ await seat.click()
+ assert.equal(await seat.getAttribute('aria-pressed'),'true')
+ assert.ok((await box.locator('.th-do').innerText()).includes(name.split(/ 빈자리|,/)[0]))
+}
 async function verifyProject(page,mobile){
  const current=()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0]
  const home=page.locator('.editor .ed-phone-wrap > .ph-frame[data-screen=home]')
- const label=home.locator('.seat-title strong')
+ const label=home.locator('[data-view=tool] [data-edit-label=label]').first()
  await label.waitFor()
  const original=await page.evaluate(current)
  if(mobile)assert.equal(original.device,'Android')
@@ -34,7 +41,7 @@ async function verifyProject(page,mobile){
  await saved(edited)
  if(!mobile){
   await page.locator('.ed-toolbar [title="실행 취소"]').click()
-  await saved('빈자리 현황')
+  await saved('어디에 앉을까요?')
   await page.locator('.ed-toolbar [title="다시 실행"]').click()
   await saved(edited)
  }
@@ -54,10 +61,9 @@ async function verifyProject(page,mobile){
  player.setDefaultTimeout(6000)
  await player.route('**/*',r=>r.abort())
  await player.setContent(exported)
- await player.locator('.seat-count').first().waitFor({timeout:4500})
+ await player.locator('[data-view=tool]').first().waitFor({timeout:4500})
  assert.ok((await player.locator('body').innerText()).includes(edited))
- await player.getByRole('button',{name:'2번 빈자리',exact:true}).first().click()
- await player.getByText(/2번 선택됨/).first().waitFor()
+ await takeSeat(player.locator('[data-view=tool]').first())
  await player.close()
  await page.getByText('개발 지시서 · 백업',{exact:true}).first().click()
  const backup=async()=>{
@@ -168,7 +174,7 @@ async function run(mode, bridge=''){
   const cards=page.locator('.cg-option')
   await cards.nth(2).waitFor()
   assert.equal(await cards.count(),3)
-  assert.equal(await cards.locator('.seat-count').count(),3)
+  assert.equal(await cards.locator('[data-view=tool]').count(),3)
   assert.equal(calls.length,expected)
   if(calls.length===2){
    assert.equal(calls[1].cards.length,3)
@@ -180,17 +186,15 @@ async function run(mode, bridge=''){
   const summary=await page.locator('.gs-recommend').innerText()
   assert.ok(summary.includes(mode==='ok'?'AI 추천 · 2번':'추천 ·'),summary)
   await button('추천안 체험').click()
-  const live=page.locator('.cg-try .seat-board')
-  assert.ok(await live.getByRole('button',{name:'1번 사용 중',exact:true}).isDisabled())
-  await live.getByRole('button',{name:'2번 빈자리',exact:true}).click()
-  await live.getByText(/2번 선택됨/).waitFor()
+  const live=page.locator('.cg-try [data-view=tool]')
+  await takeSeat(live)
   await button('전체 시안').click()
   await button('시안 조합하기').click()
   await page.locator('.gs-mix input').fill('1번 배치, 2번 하단 메뉴, 3번 색상')
   assert.deepEqual(await page.locator('.gs-mix select').evaluateAll(nodes=>nodes.map(n=>n.value)),['0','1','2'])
   if(mode==='ok'||offline)await capture('mix')
   await button('이 조합으로 시작').click()
-  await page.locator('.editor .seat-count').first().waitFor({state:'attached'})
+  await page.locator('.editor [data-view=tool]').first().waitFor({state:'attached'})
   if(mode==='ok'||offline)await verifyProject(page,offline)
   assert.equal(calls.length,expected)
   assert.deepEqual(errors,[])

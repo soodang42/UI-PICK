@@ -1,7 +1,10 @@
 // The shapes of the liked homes. A shape is another way to draw a part that is
 // already there, so what the part shows and where it leads stay the same.
 import type {PartView} from './blend'
+import type {Kind} from './schema'
 type Shape={name:string;of:PartView[];
+ // A home that opens on a tool shows only these kinds.
+ tool?:Kind[];
  // Only for requests about these things: the picture would say something wrong elsewhere.
  only?:RegExp;
  // Comes first for these, as in the app it was made for.
@@ -54,9 +57,25 @@ export const homeForms=shape({
  night:{best:/영화|드라마|공연/,name:'화면 가득한 사진',of:['feature','hero'],height:340,about:['화면 가득 보기','사진을 화면 가득 보여 주고']},
  lesson:{best:/클래스|수업|강좌|배우기/,name:'한 장 카드와 순서',of:['resume','feature','titles'],height:330,about:['순서대로 따라가기','다음에 볼 것을 순서대로 보여 주고']},
  cause:{best:/봉사|기부|후원|캠페인/,name:'사진 카드와 모집 표시',of:['gather','spot','browse'],height:300,about:['사진 보고 참여하기','사진과 모집 상태를 함께 보여 주고']},
+ // The tool itself, large. ToolHome.tsx draws these.
+ hall:{name:'줄마다 놓인 좌석',of:['tool'],tool:['seats'],best:/영화|공연|극장|콘서트|경기|기차|버스/,height:560,about:['좌석표에서 바로 고르기','빈자리를 줄마다 보여 주고']},
+ desks:{name:'열람실 자리',of:['tool'],tool:['seats'],best:/도서관|독서실|열람실|스터디/,height:540,about:['구역마다 자리 고르기','빈자리 수를 먼저 보여 주고']},
+ roomplan:{name:'책상 배치 그림',of:['tool'],tool:['seats'],best:/카페|사무실|식당|회의실|오피스/,height:510,about:['방 그림에서 고르기','책상이 놓인 모습을 그림으로 보여 주고']},
+ ballot:{name:'색 동그라미 투표',of:['tool'],tool:['vote'],height:520,about:['한눈에 비교하고 투표하기','표가 몇 개인지 색으로 나누어 보여 주고']},
+ leader:{name:'지금 1등 크게',of:['tool'],tool:['vote'],best:/음식|메뉴|점심|저녁|맛집|간식/,height:520,about:['1등부터 보고 투표하기','가장 많이 고른 것을 크게 보여 주고']},
+ versus:{name:'둘을 나란히',of:['tool'],tool:['vote'],best:/여행|장소|밸런스|둘\s*중|사진/,height:520,about:['나란히 보고 고르기','두 가지를 크게 놓고 비교하고']},
+ dial:{name:'눈금 시계',of:['tool'],tool:['timer'],height:520,about:['남은 시간 크게 보기','남은 시간을 눈금 시계로 보여 주고']},
+ nightfall:{name:'풍경과 큰 시간',of:['tool'],tool:['timer'],best:/수면|잠|명상|휴식/,height:560,about:['풍경 보며 시간 재기','풍경 위에 남은 시간을 크게 보여 주고']},
+ console:{name:'탁상시계',of:['tool'],tool:['timer'],best:/요리|운동|게임|스톱워치/,height:520,about:['돌리고 눌러서 시작하기','탁상시계처럼 시간을 맞추고']},
+ finder:{name:'모서리를 맞추는 카메라',of:['tool'],tool:['camera','photo'],best:/문서|서류|스캔|영수증|명함/,height:560,about:['모서리 맞춰 찍기','찍을 것을 화면에 크게 보여 주고']},
+ reel:{name:'필름 카메라',of:['tool'],tool:['camera','photo'],best:/필름|여행|풍경/,height:570,about:['필름처럼 찍기','찍은 사진을 필름에 이어 보여 주고']},
+ instant:{name:'즉석 사진',of:['tool'],tool:['camera','photo'],best:/즉석|친구|일상|추억/,height:560,about:['즉석 사진으로 남기기','찍은 사진을 종이 사진처럼 보여 주고']},
+ crop:{name:'테두리 맞추기',of:['tool'],tool:['photo'],best:/자르기|증명/,height:560,about:['자르기부터 시작하기','사진 테두리를 바로 맞추고']},
+ compare:{name:'전과 후 비교',of:['tool'],tool:['photo'],best:/보정|편집/,height:590,about:['전과 후 비교하기','고치기 전과 후를 나란히 보여 주고']},
+ darkroom:{name:'어두운 작업실',of:['tool'],tool:['photo'],best:/필터|필름/,height:580,about:['필터부터 고르기','사진을 화면 가득 보여 주고']},
 } satisfies Record<string,Shape>)
 export type HomeForm=keyof typeof homeForms
 export const formNames=Object.keys(homeForms) as HomeForm[]
 export const shapeOf=(f:HomeForm):Shape=>homeForms[f]
-export const formsFor=(view:PartView)=>formNames.filter(f=>shapeOf(f).of.includes(view))
+export const formsFor=(view:PartView,kind?:Kind)=>formNames.filter(f=>shapeOf(f).of.includes(view)&&(!kind||!shapeOf(f).tool||shapeOf(f).tool!.includes(kind)))
 export const drawnAs=(part:{view:PartView;form?:HomeForm;calendar?:string}|undefined)=>part?.form&&shapeOf(part.form)?.of.includes(part.view)&&part.calendar!=='month'?part.form:undefined
