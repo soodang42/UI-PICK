@@ -63,7 +63,7 @@ const hours=['10:00','11:30','13:00','14:00','15:30','16:30','18:00','19:00'],fe
 const taken=(on:number,i:number)=>i===few[(on+2)%4]||i===[0,2,5,7][on%4]
 const open=(on:number,i:number)=>{while(taken(on,i))i=(i+1)%8;return i}
 type Row={name:string;detail:string;state:string}
-export type Props={label:string;items:string[];part:Part;session:string;made:Entry[];all:Entry[];sums?:string[];lesson?:()=>void;open?:()=>void;talk?:()=>void;write?:()=>void;browse?:()=>void;people?:string[];topics?:string[];rows?:string[];tasks?:string[];home?:()=>void;live?:boolean;book?:()=>void;find?:()=>void;detail?:()=>void;bag?:()=>void}
+export type Props={label:string;items:string[];part:Part;session:string;made:Entry[];all:Entry[];sums?:string[];lesson?:()=>void;open?:()=>void;talk?:()=>void;write?:()=>void;every?:()=>void;browse?:()=>void;people?:string[];topics?:string[];rows?:string[];tasks?:string[];home?:()=>void;live?:boolean;book?:()=>void;find?:()=>void;detail?:()=>void;bag?:()=>void}
 const read=(items:string[]):Row[]=>items.map(s=>{const [name,detail='',state='']=s.split('|');return {name,detail,state}})
 const amount=(s:string)=>{const m=/^(\D*)([\d,]+(?:\.\d+)?)(.*)$/.exec(s);return m?{n:Number(m[2].replaceAll(',','')),unit:m[3]}:{n:0,unit:''}}
 const show=(n:number,unit:string)=>(Number.isInteger(n)||n>=100?Math.round(n):Math.round(n*10)/10).toLocaleString('ko-KR')+unit
@@ -153,19 +153,19 @@ function Wide({label,items,part,session,book}:Props){
  return <div><Title small side={<b>{rows.length}</b>}>{label}</Title><div className="pt-wide">{rows.map((r,i)=>{const all=r.detail.split(' · '),sum=priceOf(r)||all[0],rest=all.filter(d=>d!==sum).join(' · ')
   return <button type="button" key={i} onClick={()=>{pick(i);book?.()}}><i aria-hidden data-photo={art?.[i].photo}>{art?art[i].view:sign[i]}</i><span>{rest&&<small>{rest}</small>}<b>{r.name}</b><strong>{sum}</strong></span>{r.state&&<em>{r.state}</em>}<ChevronRight aria-hidden size={17}/></button>})}</div></div>
 }
-function Rows({label,items,view}:Props&{view:PartView}){
- const rows=read(items),sign=marks(rows.map(r=>r.name)),art=view==='list'?pictures(rows.map(r=>r.name),label):undefined
- return <div><Title small>{label}</Title><div className="pt-rows">{rows.map((r,i)=>{const [first,...more]=r.detail.split(' · '),sub=[...more,r.state].filter(Boolean).join(' · ')
+function Rows({label,items,part,view}:Props&{view:PartView}){
+ const rows=read(part.tight?items.slice(0,2):items),sign=marks(rows.map(r=>r.name)),art=view==='list'?pictures(rows.map(r=>r.name),label):undefined
+ return <div data-big={part.big||undefined}><Title small>{label}</Title><div className="pt-rows">{rows.map((r,i)=>{const [first,...more]=r.detail.split(' · '),sub=[...more,r.state].filter(Boolean).join(' · ')
   return <div key={i}>{art?<i className="pt-thumb" data-tint={i%3} data-photo={art[i].photo} aria-hidden>{art[i].view}</i>:sign[i]}<span><b>{r.name}</b>{sub&&<small>{sub}</small>}</span><strong>{first}</strong></div>})}</div></div>
 }
-function Bars({label,items}:Props){
- const rows=read(items),first=rows.map(r=>r.detail.split(' · ')[0]),size=measure(first),sign=marks(rows.map(r=>r.name))
- return <div><Title small>{label}</Title><div className="pt-rows pt-bars">{rows.map((r,i)=><div key={i}>{sign[i]}<span><b>{r.name}</b><strong>{first[i]}</strong>{size&&<i aria-hidden><i style={{width:size[i]+'%'}}/></i>}</span></div>)}</div></div>
+function Bars({label,items,part}:Props){
+ const rows=read(part.tight?items.slice(0,2):items),first=rows.map(r=>r.detail.split(' · ')[0]),size=measure(first),sign=marks(rows.map(r=>r.name))
+ return <div data-big={part.big||undefined}><Title small>{label}</Title><div className="pt-rows pt-bars">{rows.map((r,i)=><div key={i}>{sign[i]}<span><b>{r.name}</b><strong>{first[i]}</strong>{size&&<i aria-hidden><i style={{width:size[i]+'%'}}/></i>}</span></div>)}</div></div>
 }
 const spread=(detail:string,i:number)=>dueOf(detail)??(clockOf(detail)?i:1+i*3)
 function Days({label,items,part,made}:Props){
  const list=part.past?[...made.map(e=>({line:lineOf(e),day:0})),...items.map((line,i)=>({line,day:-i*2}))]:ahead(items,made,spread)
- return <div><Title small>{label}</Title><div className="pt-rows pt-days">{read(list.map(l=>l.line)).map((r,i)=>{const d=day(list[i].day);return <div key={i}><time><small>{d.name}</small><b>{d.n}</b></time><span><b>{r.name}</b>{(r.detail||r.state)&&<small>{line(r)}</small>}</span></div>})}</div></div>
+ return <div data-big={part.big||undefined}><Title small>{label}</Title><div className="pt-rows pt-days">{read(list.slice(0,part.fields?1:part.tight?2:99).map(l=>l.line)).map((r,i)=>{const d=day(list[i].day);return <div key={i}><time><small>{d.name}</small><b>{d.n}</b></time><span><b>{r.name}</b>{(r.detail||r.state)&&<small>{line(r)}</small>}</span></div>})}</div></div>
 }
 const costOf=(r?:Row)=>amount(r?.detail.split(' · ').find(d=>/\d원/.test(d))||'')
 function Cart({label,items,part,session,bag,detail}:Props){
@@ -273,38 +273,38 @@ function Placed({part,label,items,session,live}:Props){
   <div className="pt-check"><div className="pt-bag">{lines.map(({row,i,n})=><div key={i}><Thumb art={art} i={i} name={row.name}/><span><b>{row.name}</b><small>{n}개</small></span><b>{show(costOf(row).n*n,'원')}</b></div>)}</div><dl><div data-sum><dt>합계</dt><dd>{sumOf(lines)}</dd></div></dl></div>
   <p className="pt-hint">체험용 화면이라 실제로 주문되지는 않아요.</p></div>
 }
-function Total({label,items,part}:Props){
+function Total({label,items,part,every}:Props){
  const rows=read(items),[from,to]=part.tones||[]
- return <div className="pt-total" style={from?{background:`linear-gradient(132deg,${from},${to||from})`,color:contrast(from)}:undefined}><svg viewBox="0 0 360 244" preserveAspectRatio="none" aria-hidden>{Array.from({length:36},(_,j)=><path key={j} d={`M-5 ${184+j*3} C70 ${277+j*3} ${145+j*3} 21 ${200+j*3} ${114+j} S351 ${201-j*3} 423 30`} fill="none" stroke="currentColor" opacity={.1+j*.008}/>)}</svg>
-  <span data-edit-label="label">{label}</span><small>{rows[0]?.name}</small><strong>{rows[0]?.detail}</strong>{rows.length>1&&<div>{rows.slice(1,3).map((r,i)=><span key={i}><small>{r.name}</small><b>{r.detail}</b></span>)}</div>}</div>
+ return <div className="pt-total" data-big={part.big||undefined} style={from?{background:`linear-gradient(132deg,${from},${to||from})`,color:contrast(from)}:undefined}><svg viewBox="0 0 360 244" preserveAspectRatio="none" aria-hidden>{Array.from({length:36},(_,j)=><path key={j} d={`M-5 ${184+j*3} C70 ${277+j*3} ${145+j*3} 21 ${200+j*3} ${114+j} S351 ${201-j*3} 423 30`} fill="none" stroke="currentColor" opacity={.1+j*.008}/>)}</svg>
+  <span data-edit-label="label">{label}</span><small>{rows[0]?.name}</small><strong>{rows[0]?.detail}</strong>{rows.length>1&&<div>{rows.slice(1,3).map((r,i)=><span key={i}><small>{r.name}</small><b>{r.detail}</b></span>)}</div>}{part.big&&every&&<button type="button" className="pt-all" onClick={every}>내역 모두 보기<ChevronRight aria-hidden size={15}/></button>}</div>
 }
 const Figure=({children}:{children:string})=><>{children.split(/([\d.,/+-]+)/).filter(Boolean).map((s,i)=>/\d/.test(s)?<b key={i}>{s}</b>:<em key={i}>{s}</em>)}</>
-function Ring({label,items}:Props){
+function Ring({label,items,part}:Props){
  const rows=read(items),share=goalOf(items)??0,[at,pick]=useState(0),row=rows[at]||rows[0],goal=rows.find(r=>r.name==='목표')
  const full=row===goal?1:share,turn=full*2*Math.PI,X=80+68*Math.sin(turn),Y=80-68*Math.cos(turn)
- return <div className="pt-ring"><Title side={goal&&'목표의 '+Math.round(share*100)+'%'}>{label}</Title>
-  <div><svg viewBox="0 0 160 160" aria-hidden><circle cx="80" cy="80" r="68" fill="none" stroke="var(--co-line)" strokeWidth="9"/><circle cx="80" cy="80" r="68" fill="none" stroke="var(--co-accent)" strokeWidth="9" strokeLinecap="round" pathLength="100" strokeDasharray={full*100+' 100'} transform="rotate(-90 80 80)"/><circle cx={X} cy={Y} r="8" fill="var(--co-bg)" stroke="var(--co-accent)" strokeWidth="4"/></svg>
+ return <div className="pt-ring" data-big={part.big||undefined}><Title small={part.big} side={goal&&'목표의 '+Math.round(share*100)+'%'}>{label}</Title>
+  <div><svg viewBox="0 0 160 160" aria-hidden>{part.big&&Array.from({length:54},(_,k)=>{const a=k*2.4,d=74+k*7%19;return <circle key={k} cx={80+d*Math.cos(a)} cy={80+d*Math.sin(a)} r={.5+k%3*.35} fill="var(--co-accent)" opacity={.25+k%4*.15}/>})}<circle cx="80" cy="80" r="68" fill="none" stroke="var(--co-line)" strokeWidth="9"/><circle cx="80" cy="80" r="68" fill="none" stroke="var(--co-accent)" strokeWidth="9" strokeLinecap="round" pathLength="100" strokeDasharray={full*100+' 100'} transform="rotate(-90 80 80)"/>{part.big?<><circle cx={X} cy={Y} r="17" fill="var(--co-accent)" opacity=".18"/><path transform={`translate(${X} ${Y})`} d="M0-13C2-3 3-2 13 0 3 2 2 3 0 13-2 3-3 2-13 0-3-2-2-3 0-13z" fill="var(--co-bg)" stroke="var(--co-accent)" strokeWidth="2"/></>:<circle cx={X} cy={Y} r="8" fill="var(--co-bg)" stroke="var(--co-accent)" strokeWidth="4"/>}</svg>
    <p aria-live="polite"><small>{row?.name}</small><strong data-long={(n=>n>9?'most':n>6||undefined)(row?.detail.length||0)}><Figure>{row?.detail||''}</Figure></strong></p></div>
   <div className="pt-pick" role="group" aria-label={label}>{rows.map((r,i)=><button type="button" key={i} aria-pressed={r===row} onClick={()=>pick(i)}>{r.name}</button>)}</div></div>
 }
 function Big({label,items,part}:Props){
  const rows=read(items),[at,pick]=useState(0),row=rows[at]||rows[0]
- return <div className="pt-huge"><Title small>{label}</Title><div><strong data-long={(row?.detail.length||0)>6||row?.detail.includes('/')||undefined} aria-live="polite"><Figure>{row?.detail||''}</Figure></strong><span aria-hidden><PartArt name={part.scene||'streak'}/></span></div>
+ return <div className="pt-huge" data-big={part.big||undefined}><Title small>{label}</Title><div><strong data-wide={(row?.detail.length||0)>4||undefined} data-long={(row?.detail.length||0)>6||row?.detail.includes('/')||undefined} aria-live="polite"><Figure>{row?.detail||''}</Figure></strong><span aria-hidden><PartArt name={part.scene||'streak'}/></span>{part.big&&<svg viewBox="0 0 120 40" aria-hidden><path d="M44 8h56M20 20h34M66 32h46" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>}</div>
   <div className="pt-pick" role="group" aria-label={label}>{rows.map((r,i)=><button type="button" key={i} aria-pressed={r===row} onClick={()=>pick(i)}>{r.name}</button>)}</div></div>
 }
-function Streak({label,items,all:made}:Props){
+function Streak({label,items,part,all:made}:Props){
  const rows=read(items),run=runOf(items),[ticked,mark]=useState(false),done=ticked||made.length>0,rest=rows.filter(r=>r.name!=='연속').slice(0,2)
- return <div className="pt-streak"><div><span><small data-edit-label="label">{label}</small><strong aria-live="polite">{run+(done?1:0)}<em>일째</em></strong><small>{rest.map(r=>r.name+' '+r.detail).join(' · ')}</small></span><i aria-hidden><PartArt name="streak"/></i></div>
+ return <div className="pt-streak" data-big={part.big||undefined}><div><span><small data-edit-label="label">{label}</small><strong aria-live="polite">{run+(done?1:0)}<em>일째</em></strong><small>{rest.map(r=>r.name+' '+r.detail).join(' · ')}</small></span><i aria-hidden><PartArt name="streak"/></i></div>
   <div className="pt-week" data-round>{[-6,-5,-4,-3,-2,-1,0].map(k=>{const d=day(k),on=k?-k<=run:done;return k?<span key={k} data-on={on||undefined}><small>{d.name}</small><i>{on&&<Check aria-hidden size={15}/>}</i></span>:<button type="button" key={k} aria-label="오늘 체크하기" aria-pressed={done} onClick={()=>mark(!done)}><small>오늘</small><i>{on?<Check aria-hidden size={15}/>:<Plus aria-hidden size={15}/>}</i></button>})}</div></div>
 }
-function Trio({label,items}:Props){
- return <div><Title small>{label}</Title><div className="pt-trio" data-long={(n=>n>8?'rows':n>7||undefined)(Math.max(...read(items).slice(0,3).map(r=>r.detail.length)))}>{read(items).slice(0,3).map((r,i)=><span key={i}><small>{r.name}</small><strong><Figure>{r.detail}</Figure></strong></span>)}</div></div>
+function Trio({label,items,part}:Props){
+ return <div data-big={part.big||undefined} aria-label={label}>{!part.tight&&<Title small>{label}</Title>}<div className="pt-trio" data-long={(n=>n>8?'rows':n>7||undefined)(Math.max(...read(items).slice(0,3).map(r=>r.detail.length)))}>{read(items).slice(0,3).map((r,i)=><span key={i}><small>{r.name}</small><strong><Figure>{r.detail}</Figure></strong></span>)}</div></div>
 }
 // Ticks are shared, so a banner above and boxes below never disagree.
 function Tasks({label,items,part,session,view,made}:Props&{view:PartView}){
  const own=made.filter(e=>e.task).reverse(),old=items.length,rows=read([...items,...own.map(lineOf)]),[mask,set]=useShared(session,'done',1),sign=marks(rows.map(r=>r.name)),isOn=(i:number)=>i<old?!!(mask>>i&1):!!own[i-old].done,n=rows.filter((_,i)=>isOn(i)).length
- return <div>{view==='pack'?<div className="pt-pack"><b className="pt-name" data-edit-label="label">{label}</b><small aria-live="polite">{rows.length}개 중 {n}개 했어요</small><i aria-hidden><PartArt name={part.scene||'suitcase'}/></i></div>:view==='today'?<div className="pt-cheer"><span><b className="pt-name" data-edit-label="label">{label}</b><small aria-live="polite">{rows.length}개 중 {n}개 했어요</small><i aria-hidden><i style={{width:n/Math.max(1,rows.length)*100+'%'}}/></i></span><i aria-hidden><PartArt name={part.scene||'streak'}/></i></div>:<Title small side={n+' / '+rows.length}>{label}</Title>}
-  <div className="pt-tasks" data-plain={view==='pack'||undefined}>{rows.map((r,i)=>{const on=isOn(i);return <button type="button" key={i} aria-pressed={on} onClick={()=>i<old?set(mask^1<<i):tickEntry(session,own[i-old].id)}>{sign[i]}<span><b>{r.name}</b>{line(r)&&<small>{line(r)}</small>}</span><i className="pt-box">{on&&<Check aria-hidden size={15}/>}</i></button>})}</div></div>
+ return <div data-big={part.big||undefined}>{view==='pack'?<div className="pt-pack"><b className="pt-name" data-edit-label="label">{label}</b><small aria-live="polite">{rows.length}개 중 {n}개 했어요</small><i aria-hidden><PartArt name={part.scene||'suitcase'}/></i></div>:view==='today'?<div className="pt-cheer"><span><b className="pt-name" data-edit-label="label">{label}</b><small aria-live="polite">{rows.length}개 중 {n}개 했어요</small><i aria-hidden><i style={{width:n/Math.max(1,rows.length)*100+'%'}}/></i></span><i aria-hidden><PartArt name={part.scene||'streak'}/></i></div>:<Title small side={n+' / '+rows.length}>{label}</Title>}
+  <div className="pt-tasks" data-plain={view==='pack'||undefined}>{rows.map((r,i)=>{const on=isOn(i);return part.big&&part.tight&&i>1&&i<old?null: <button type="button" key={i} aria-pressed={on} onClick={()=>i<old?set(mask^1<<i):tickEntry(session,own[i-old].id)}>{sign[i]}<span><b>{r.name}</b>{line(r)&&<small>{line(r)}</small>}</span><i className="pt-box">{on&&<Check aria-hidden size={15}/>}</i></button>})}</div></div>
 }
 function useDay(items:string[],session:string,made:Entry[]){
  const [at]=useShared(session,'day',0)
@@ -333,6 +333,9 @@ function Dday({label,items,made}:Props){
 }
 function Notes({label,items,part,made}:Props){
  const rows=read([...made.map(lineOf),...items]),back=(k:number)=>k<made.length?0:(made.length-k)*2,[at,pick]=useState(0),i=at<rows.length?at:0,row=rows[i],d=day(back(i))
+ // Two cards on the table; the one below comes up when it is picked.
+ if(part.big)return <div className="pt-letters" data-big><Title side={rows.length+'장'}>{label}</Title>{[0,1].map(k=>{const n=(i+k)%rows.length,r=rows[n],w=day(back(n)),body=<><span><small>{w.month}월 {w.n}일 {w.name}요일</small><b className="pt-name">{r?.name}</b><em>{r&&line(r)}</em></span><i aria-hidden><PartArt name={part.scene||'diary'}/></i></>
+  return k?rows.length>1&&<button type="button" className="pt-post" key={k} aria-label={'다음 기록, '+r.name} onClick={()=>pick(n)}>{body}</button>:<div className="pt-post" key={k} aria-live="polite">{body}</div>})}</div>
  return <div><Title>{label}</Title><div className="pt-post"><span><small>{d.month}월 {d.n}일 {d.name}요일</small><b className="pt-name">{row?.name}</b><p>{row&&line(row)}</p></span><i aria-hidden><PartArt name={part.scene||'diary'}/></i></div>
   {rows.length>1&&<div className="pt-slips">{rows.slice(0,6).map((r,k)=>{const w=day(back(k));return <button type="button" key={k} aria-pressed={k===i} onClick={()=>pick(k)}><small>{w.month}월 {w.n}일</small><b>{r.name}</b></button>})}</div>}</div>
 }
@@ -346,18 +349,19 @@ function useSeries(items:string[],label=''){
   // A weight or a temperature does not add up over a week.
   head:!/수면/.test(label)&&/^(?:원|분|시간|건|개|회|잔|km|ml|쪽|편|알)$/.test(unit)?['모두',sum] as const:['최근',rows[rows.length-1]?.n||0] as const}
 }
-function Chart({label,items}:Props){
+function Chart({label,items,part}:Props){
  const {rows,i,pick,say,max,low,mean,head}=useSeries(items,label),floor=low>max*.6?low-(max-low):0
- const X=(k:number)=>14+k*(244/Math.max(1,rows.length-1)),Y=(v:number)=>92-(v-floor)/Math.max(1,max-floor)*80,d=rows.map((r,k)=>(k?'L':'M')+X(k)+' '+Y(r.n)).join('')
- return <div className="pt-chart"><Title small side={'평균 '+say(mean)}>{label}</Title><p>{head[0]} <strong>{say(head[1])}</strong></p>
-  <svg viewBox="0 0 272 116" role="group" aria-label={label}>{[12,52,92].map(y=><path key={y} d={`M0 ${y}H272`} stroke="var(--co-line)" strokeDasharray="2 5"/>)}{rows.length>1&&<path d={d+`L${X(rows.length-1)} 92L14 92Z`} fill="var(--co-accent)" opacity=".16"/>}<path d={d} fill="none" stroke="var(--co-accent)" strokeWidth="2.4" strokeLinejoin="round"/>
-   {rows.map((r,k)=><g key={k} onClick={()=>pick(k)}><rect x={X(k)-20} width="40" height="116" fill="transparent"/><circle cx={X(k)} cy={Y(r.n)} r={k===i?6.5:3.5} fill={k===i?'var(--co-ink)':'var(--co-accent)'}/><text x={X(k)} y="111" textAnchor="middle" fontSize="12.5" fill={k===i?'var(--co-ink)':'var(--co-muted)'}>{r.name}</text></g>)}</svg>
-  {rows[i]&&<div className="pt-note"><b>{rows[i].name}</b><b>{say(rows[i].n)}</b></div>}</div>
+ const X=(k:number)=>14+k*(244/Math.max(1,rows.length-1)),base=part.big?98:92,Y=(v:number)=>base-(v-floor)/Math.max(1,max-floor)*(base-12),d=rows.map((r,k)=>(k?'L':'M')+X(k)+' '+Y(r.n)).join('')
+ const turn=(n:number)=>pick((n+rows.length)%rows.length)
+ return <div className="pt-chart" data-big={part.big||undefined}><Title small side={'평균 '+say(mean)}>{label}</Title>{part.big?<div className="pt-lead"><p data-long={say(head[1]).length>6||undefined}><small>{head[0]}</small><strong><Figure>{say(head[1])}</Figure></strong></p>{rows[i]&&<div className="pt-note"><button type="button" aria-label="이전 날" onClick={()=>turn(i-1)}><ChevronLeft size={16}/></button><span aria-live="polite"><small>{rows[i].name}</small><b>{say(rows[i].n)}</b></span><button type="button" aria-label="다음 날" onClick={()=>turn(i+1)}><ChevronRight size={16}/></button></div>}</div>:<p>{head[0]} <strong>{say(head[1])}</strong></p>}
+  <svg viewBox={`0 0 272 ${base+24}`} role="group" aria-label={label}>{part.big&&rows[i]&&<path d={`M${X(i)} 4V${base}`} stroke="var(--co-muted)" strokeDasharray="3 4"/>}{[12,(base+12)/2,base].map(y=><path key={y} d={`M0 ${y}H272`} stroke="var(--co-line)" strokeDasharray="2 5"/>)}{rows.length>1&&<path d={d+`L${X(rows.length-1)} ${base}L14 ${base}Z`} fill="var(--co-accent)" opacity=".16"/>}<path d={d} fill="none" stroke="var(--co-accent)" strokeWidth="2.4" strokeLinejoin="round"/>
+   {rows.map((r,k)=><g key={k} onClick={()=>pick(k)}><rect x={X(k)-20} width="40" height={base+24} fill="transparent"/><circle cx={X(k)} cy={Y(r.n)} r={k===i?6.5:3.5} fill={k===i?'var(--co-ink)':'var(--co-accent)'}/><text x={X(k)} y={base+19} textAnchor="middle" fontSize="12.5" fill={k===i?'var(--co-ink)':'var(--co-muted)'}>{r.name}</text></g>)}</svg>
+  {!part.big&&rows[i]&&<div className="pt-note"><b>{rows[i].name}</b><b>{say(rows[i].n)}</b></div>}</div>
 }
-function Bar({label,items}:Props){
+function Bar({label,items,part}:Props){
  const {rows,i,pick,say,max,low,mean}=useSeries(items),floor=low>max*.6?low-(max-low)*.5:0
- return <div><Title side={'평균 '+say(mean)}>{label}</Title><div className="pt-day"><small>{rows[i]?.name}</small><strong>{rows[i]&&say(rows[i].n)}</strong>
-  <div role="group" aria-label={label}>{rows.map((r,k)=><button type="button" key={k} aria-label={r.name+' '+say(r.n)} aria-pressed={k===i} onClick={()=>pick(k)}><i style={{height:12+(r.n-floor)/Math.max(1e-6,max-floor)*62}}/><small>{r.name}</small></button>)}</div></div></div>
+ return <div data-big={part.big||undefined}><Title side={'평균 '+say(mean)}>{label}</Title><div className="pt-day"><small>{rows[i]?.name}</small><strong>{rows[i]&&say(rows[i].n)}</strong>
+  <div role="group" aria-label={label}>{rows.map((r,k)=><button type="button" key={k} aria-label={r.name+' '+say(r.n)} aria-pressed={k===i} onClick={()=>pick(k)}><i style={{height:`calc(${12+(r.n-floor)/Math.max(1e-6,max-floor)*(part.big?64:62)}px*var(--pt-tall,1))`}}/><small>{r.name}</small></button>)}</div></div></div>
 }
 function Find({label,items,part,open,session}:Props){
  const rows=read(items),[value,type]=useState(''),q=value.trim(),hits=q?rows.filter(r=>[r.name,r.detail,r.state].join(' ').includes(q)):[],tags=[...new Set(rows.map(r=>r.state||r.name))].slice(0,3)

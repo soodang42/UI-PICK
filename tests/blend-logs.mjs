@@ -9,6 +9,9 @@ async function start(width,height,idea){
  await p.locator('.cg-scene').nth(2).waitFor()
  const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[r,...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').map(e=>e.textContent.slice(0,30)))
  assert.deepEqual(wide,[],idea)
+ // The button that adds a record is seen whole, above the menu, without scrolling.
+ const cut=await p.locator('.cg-scene').evaluateAll(l=>l.slice(0,3).map(s=>{const f=s.querySelector('.ph-frame'),z=f.getBoundingClientRect().width/f.offsetWidth,end=Math.min(f.querySelector('.ph-scroll').getBoundingClientRect().bottom,f.querySelector('.uip-dock').getBoundingClientRect().top);return Math.round((f.querySelector('.co-cta').getBoundingClientRect().bottom-end)/z)}).filter(n=>n>1))
+ assert.deepEqual(cut,[],idea+' button')
  const live=p.locator('.cg-try')
  const open=async view=>{const back=p.getByRole('button',{name:'전체 시안'});if(await back.isVisible())await back.click()
   const i=await p.locator('.cg-scene').evaluateAll((l,v)=>l.findIndex(s=>s.querySelector(`.pt[data-view=${v}]`)),view);assert.ok(i>=0,idea+' '+view)
@@ -38,8 +41,8 @@ async function pills(){
 }
 async function diary(){
  const {live,open,end}=await start(1440,1000,'일기')
- await open('notes');await live.locator('.pt-slips button').nth(2).click();assert.match(await live.locator('.pt-post').innerText(),/친구와 많이 웃은 날/)
+ await open('notes');await live.locator('button.pt-post').click();await live.locator('button.pt-post').click();assert.match(await live.locator('div.pt-post').innerText(),/친구와 많이 웃은 날/)
  await end()
 }
 async function other(idea,width=1440){const {end}=await start(width,width<500?844:1000,idea);await end()}
-try{await Promise.all([sleep(),pills(),diary()]);await Promise.all([other('러닝 기록 앱'),other('걷기 앱',390),other('혈압 기록'),other('운동 기록',390)])}finally{await b.close()}
+try{await Promise.all([sleep(),pills(),diary()]);await Promise.all([other('러닝 기록 앱'),other('걷기 앱',390),other('혈압 기록'),other('운동 기록',390),other('가계부')])}finally{await b.close()}

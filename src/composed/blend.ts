@@ -144,6 +144,8 @@ export function pairs(ask:Ask){
  const suits=(v:PartView)=>mode?suited[mode][v]||0:ask.plan?v==='pack'||v==='dday'?3:v==='dates'?-1:v==='strip'||v==='next'&&!timed?0:2:!ask.log?0:v==='streak'?runOf(sums)>=5?3:0:v==='notes'?3:v==='ring'||v==='today'?2:v==='week'?-1:1
  const led:Record<string,number>=full?{'choices+times':12,'dates+choices':12,'strip+list':/^(?:clinic|stay|court|tennis|futsal|indoor|badminton|craft|camp|desk|stage|gallery|train|plane)$/.test(sceneFor(ask.text+' '+ask.subject)!)?10:0,'ticket+list':8,'hero+cart':14,'market+cart':groceries(ask.said||ask.text)?18:12,'swatch+cart':13,'grid+find':10,'grid+cart':8}:{}
  const all=leads.flatMap(main=>sides.filter(side=>(app(side.home)!==app(main.home)||main.view==='market')&&together(main.view,side.view)&&
+  // Below a banner and its boxes there is room for figures, not for more rows.
+  !(main.view==='today'&&rowViews.includes(side.view)&&wholeLog(ask))&&
   // Rows the person asked for first have to be on the home.
   (!rowKinds.includes(ask.kinds[0])||rowViews.includes(main.view)||rowViews.includes(side.view))).map(side=>{
    const met=[...feats].filter(f=>has(main.home,f)||has(side.home,f)).length,fresh=[...feats].some(f=>has(side.home,f)&&!has(main.home,f))
@@ -154,7 +156,7 @@ export function pairs(ask:Ask){
   const graph=(v:PartView)=>v==='chart'||v==='week'
   const free=all.filter(p=>!out.some(o=>o.main.view===p.main.view||app(o.main.home)===app(p.main.home))),varied=ask.log&&!ask.asked?.includes('chart')?free.filter(p=>!graph(p.main.view)||!out.some(o=>graph(o.main.view))):free
   const left=varied.length?varied:free
-  const next=!full&&left.find(p=>!out.some(o=>o.side.view===p.side.view))||left[0]
+  const next=(!full||wholeLog(ask))&&left.find(p=>!out.some(o=>o.side.view===p.side.view))||left[0]
   if(!next)break
   out.push(next)
  }
@@ -302,11 +304,13 @@ const wholeHome=(ask:Ask)=>fullSize(ask.text)&&!ask.shop&&!ask.log&&!ask.plan&&a
 // The two shop homes with rows of pictures are both green; when they meet, the
 // second wears the colours of another liked home that shows goods.
 const blue=homes.find(h=>h.screen==='sj-app-02')!
+// And so are records of one's own days.
+const wholeLog=(ask:Ask)=>!ask.shop&&!ask.plan&&(!!ask.log&&!ask.log.mode||!ask.log&&/가계부|지출|용돈|생활비/.test(ask.text))&&!/예약|예매/.test(ask.text)
 const wholeShop=(ask:Ask)=>!!ask.shop&&!ask.log&&!ask.plan
 export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
  const chosen=pairs(ask),pair=chosen[slot]
  if(!pair)return
- const {main,side}=pair,theme=(main.view==='grid'&&chosen.slice(0,slot).some(p=>p.main.view==='market')?blue:(ask.log||ask.plan)&&dark(main.home)&&!dark(side.home)&&chosen.slice(0,slot).some(p=>dark(p.main.home))?side.home:main.home).theme,visit=wholeHome(ask),full=visit||wholeShop(ask),shown=full&&ask.hue?inColor(theme,ask.hue,slot===1):theme,own=full&&!!ask.hue||!ask.painted,noun=ask.shop&&!ask.noun&&/^(?:온라인\s*)?(?:쇼핑몰?|구매|거래)(?:\s*앱)?$/.test(ask.subject)?'상품':ask.shop&&!ask.noun&&/^(?:장\s*보기|마트)(?:\s*앱)?$/.test(ask.subject)?'식료품':ask.noun||ask.subject,ware=ask.shop&&wareOf(noun,ask.said||ask.text),spent=/가계부|지출|용돈|생활비/.test(ask.text)
+ const {main,side}=pair,theme=(main.view==='grid'&&chosen.slice(0,slot).some(p=>p.main.view==='market')?blue:(ask.log||ask.plan)&&dark(main.home)&&!dark(side.home)&&chosen.slice(0,slot).some(p=>dark(p.main.home))?side.home:main.home).theme,visit=wholeHome(ask),diary=wholeLog(ask),full=visit||diary||wholeShop(ask),shown=full&&ask.hue?inColor(theme,ask.hue,slot===1):theme,own=full&&!!ask.hue||!ask.painted,noun=ask.shop&&!ask.noun&&/^(?:온라인\s*)?(?:쇼핑몰?|구매|거래)(?:\s*앱)?$/.test(ask.subject)?'상품':ask.shop&&!ask.noun&&/^(?:장\s*보기|마트)(?:\s*앱)?$/.test(ask.subject)?'식료품':ask.noun||ask.subject,ware=ask.shop&&wareOf(noun,ask.said||ask.text),spent=/가계부|지출|용돈|생활비/.test(ask.text)
  const plan=ask.plan,past=!plan&&(spent||!ask.kinds.includes('calendar')),booking=/예약|예매/.test(ask.text),log=ask.log
  const stay=booking&&/^(?:stay|camp)$/.test(sceneFor(ask.text+' '+ask.subject)!)
  const span=log&&ask.kinds.includes('stats')?ask.block('stats').items[0].split('|')[0]:''
@@ -327,7 +331,7 @@ export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
   if(social)block.items=socialItems(ask,kind,block.items)
   if(place)block.items=placeItems(ask,kind,block.items)
   if(show)block.items=showItems(ask,kind,block.items)
-  return {...block,span:'full',label:label[view]||block.label,part:{view,...(visit&&/^(?:dates|choices|ticket|strip|list)$/.test(view)?{big:true,scene:sceneFor(ask.text+' '+ask.subject)}:full&&!visit&&(single.test(view)||view==='cart')?{big:true,...(ware?{fields:[ware]}:{}),...(view==='cart'?main.view==='market'?{}:{tight:true}:(side.view==='find')!==(view==='grid')?{tight:true}:{})}:{}),...(view==='clock'&&main.view!=='clock'||view==='topics'&&main.view!=='topics'?{tight:true}:{}),...(view==='friends'&&log?.mode==='feed'?{past:true}:{}),...(view==='mapview'||view==='where'?{fields:[ground[log!.mode!]]}:{}),...(show&&view==='feature'?{fields:[useOf(ask)]}:{}),...(view==='playing'&&main.view!=='playing'?{tight:true}:{}),...(view==='mapview'&&main.view!=='mapview'?{tight:true}:{}),...(tones?{tones}:{}),...(view==='days'&&past?{past}:{}),...(view==='choices'&&main.view!=='choices'||view==='find'&&(ask.shop?.meals||full&&main.view==='dates'||/^(?:hero|grid|swatch)$/.test(main.view))?{tight:true}:{}),...(view==='dates'||view==='times'&&stay?{scene:sceneFor(ask.text+' '+ask.subject)}:(log||plan)&&/^(?:big|notes|today|pack|next)$/.test(view)?{scene:(log||plan)!.scene}:{}),...(plan&&(view==='dates'||view==='strip')?{tight:true,...(view==='dates'?{scene:plan.scene}:{})}:{})}}
+  return {...block,span:'full',label:label[view]||block.label,part:{view,...(diary?{big:true,...(view!==main.view?{tight:true,...(main.view==='ring'&&view==='days'?{fields:['하나']}:{})}:{})}:{}),...(visit&&/^(?:dates|choices|ticket|strip|list)$/.test(view)?{big:true,scene:sceneFor(ask.text+' '+ask.subject)}:full&&!visit&&(single.test(view)||view==='cart')?{big:true,...(ware?{fields:[ware]}:{}),...(view==='cart'?main.view==='market'?{}:{tight:true}:(side.view==='find')!==(view==='grid')?{tight:true}:{})}:{}),...(view==='clock'&&main.view!=='clock'||view==='topics'&&main.view!=='topics'?{tight:true}:{}),...(view==='friends'&&log?.mode==='feed'?{past:true}:{}),...(view==='mapview'||view==='where'?{fields:[ground[log!.mode!]]}:{}),...(show&&view==='feature'?{fields:[useOf(ask)]}:{}),...(view==='playing'&&main.view!=='playing'?{tight:true}:{}),...(view==='mapview'&&main.view!=='mapview'?{tight:true}:{}),...(tones?{tones}:{}),...(view==='days'&&past?{past}:{}),...(view==='choices'&&main.view!=='choices'||view==='find'&&(ask.shop?.meals||full&&main.view==='dates'||/^(?:hero|grid|swatch)$/.test(main.view))?{tight:true}:{}),...(view==='dates'||view==='times'&&stay?{scene:sceneFor(ask.text+' '+ask.subject)}:(log||plan)&&(diary||/^(?:big|notes|today|pack|next)$/.test(view))?{scene:(log||plan)!.scene}:{}),...(plan&&(view==='dates'||view==='strip')?{tight:true,...(view==='dates'?{scene:plan.scene}:{})}:{})}}
  }
  const blocks:Block[]=[{kind:'text',label:ask.name,span:'full',items:[]},make(main),make(side)]
  const names:Partial<Record<Kind,string>>={search:'검색',chat:'채팅',map:'지도',calendar:booking?'예약':'일정',photo:'사진 기록',field:plan?'추가하기':'기록하기',stats:'통계',chart:'그래프',checklist:'할 일',choice:ask.shop?.meals?'수령':'조건',progress:'진행 상황',
@@ -365,7 +369,7 @@ export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
  const next=(log||plan||ask.shop?.meals?((log||plan?['timer','field']:['list']) as Kind[]).find(k=>ask.kinds.includes(k)):undefined)||(flow.length?'calendar':undefined)||ask.kinds.find(k=>!home.includes(k)&&pages.some(p=>p.blocks.some(b=>b.kind===k)))||(booking?'calendar':plan?pages[0]?.blocks[0].kind:undefined)
  const target=place||show?pages[0]:social?pages.find(p=>p.blocks.some(b=>b.kind==='field'||mode==='talk'&&b.part?.view==='friends')):sale?.[0]||money[0]||mode==='focus'&&[main.view,side.view].includes('clock')&&pages.find(p=>p.blocks.some(b=>b.kind==='checklist'&&main.kind!=='checklist'||b.kind==='chart'&&main.kind==='checklist'))||mode==='course'&&pages.find(p=>p.blocks.some(b=>b.part?.view==='lessons'))||mode==='words'&&pages.find(p=>p.blocks.some(b=>b.kind===(main.view==='flip'?'field':'cards')))||next&&pages.find(p=>p.blocks.some(b=>b.kind===next))
  // A long list may run on below the fold; the button may not.
- const early=main.view==='ticket'||main.view==='today'||main.view!=='strip'&&['list','ledger','bars','days','todo','timeline','goals','rooms','posts','threads','meets','topics','places','ways','cars','arrivals','mapview','titles'].includes(side.view)||main.view==='pack'||main.view==='agenda'
+ const early=!diary&&(main.view==='ticket'||main.view==='today'||main.view!=='strip'&&['list','ledger','bars','days','todo','timeline','goals','rooms','posts','threads','meets','topics','places','ways','cars','arrivals','mapview','titles'].includes(side.view)||main.view==='pack'||main.view==='agenda')
  // On the shelf every picture leads on, so the search goes on top instead.
  const shelf=!!sale&&full&&main.view==='grid'&&side.view==='find'
  if(shelf)blocks.splice(1,2,blocks[2],blocks[1])
