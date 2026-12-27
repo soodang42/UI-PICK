@@ -81,7 +81,6 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
  const [ai,analyzed]=useState(false),[review,check]=useState(false)
  const [message,report]=useState(''),[busy,wait]=useState('')
  const [result,show]=useState<{draft:Composition;guidance:Guidance}>()
- const [cost,spent]=useState(0)
  const [more,expand]=useState(false)
  const pending=useRef<AbortController|undefined>(undefined)
  useEffect(()=>{
@@ -103,7 +102,6 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
    if(!r.ok)throw Error()
    const data=await r.json()
    if(Number.isFinite(data.remaining_krw))connect({...status,remaining_krw:data.remaining_krw})
-   if(Number.isFinite(data.cost_krw))spent(n=>n+data.cost_krw)
    if(data.source!=='ai')throw Error()
    return data.guide
   }finally{clearTimeout(timeout)}
@@ -159,9 +157,9 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
  }
  if(result&&plan)return <Choices p={p} {...result} close={close} editPlan={()=>{show(undefined);check(false)}}
   apply={next=>apply({...next,plan:{...next.plan,purpose:plan.purpose,roles:[plan.audience],cautions:plan.unsupported}})}/>
- const price=status&&canPay?status.model+' · 1회 최대 '+won(status.guide_max_krw)+' · 남은 예산 '+won(status.remaining_krw):status===undefined?'AI 연결 확인 중…':'지금은 기기에서만 만들 수 있어요.'
+ const price=status&&canPay?status.model+' · 1회 최대 '+won(status.guide_max_krw):status===undefined?'AI 연결 확인 중…':'지금은 기기에서만 만들 수 있어요.'
  const sending=hasServer&&!!text.trim()&&<div className="gs-notice">{canPay&&<label className="gs-check"><input type="checkbox" disabled={!!busy} checked={review} onChange={e=>check(e.target.checked)}/>AI 검수와 추천 1회 추가</label>}
-     {price}{cost>0?' · 사용액 약 '+won(cost):''}
+     {price}
      {review&&<div>입력한 요청, 위 기획과 예시, {draftCount}개 시안의 제목·첫 화면 문구와 목록·기능 목록을 외부 AI에 전송해요. 수정은 시안당 한 번만 진행해요.
       <details><summary>전송할 요청 확인</summary>{text}</details></div>}</div>
  return <Dialog title={refine?'기획 다듬기':plan?'기획 확인':'요청 분석'} close={close} width={640}>
