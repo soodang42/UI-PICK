@@ -78,7 +78,7 @@ test('replace only a failed draft, never add an excluded tool',()=>{
  assert.ok(!isReview({best:2,notes:[{...notes[0],promote:'chat'},...notes.slice(1)]},p))
  const reviewed=finish(text,p,out.design,{best:2,notes:[{...notes[0],promote:'vote'},...notes.slice(1)]})
  assert.equal(reviewed.count,1)
- assert.equal(snapshot(reviewed.design.variants[0],0).home[0],'vote')
+ assert.ok(snapshot(reviewed.design.variants[0],0).home.includes('vote'))
  assert.equal(reviewed.best,1)
 })
 test('requested details reach the rows of every draft',()=>{

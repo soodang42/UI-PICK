@@ -24,7 +24,7 @@ test('co-study offers distinct starting actions, preserving real camera, timer a
    assert.ok(blocks.some(b=>b.kind==='timer'))
    assert.equal(new Set(v.pages.map(page=>page.name)).size,v.pages.length)
    for(const link of blocks.filter(b=>b.kind==='button'))assert.ok(v.pages.some(page=>page.name===link.items[0]))
-   assert.deepEqual(blocks.find(b=>b.kind==='people')?.items,camera.items)
+   assert.deepEqual(blocks.find(b=>b.kind==='people')?.items.map(s=>s.split('|')[0]).filter(s=>s!=='나'),camera.items)
    assert.ok(blocks.find(b=>b.kind==='invite')?.items.every(person=>!camera.items.includes(person)))
   }
  }

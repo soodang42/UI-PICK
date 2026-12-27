@@ -238,10 +238,13 @@ function parse(input:string){
   seating?{name:'자리봄',subject:'좌석',examples:['02 · 창가','13 · 일반석','25 · 집중석'],support:[],accent:'#28746a'}:
   focus?vocabulary(wanted(text),focus,video,shared,known?.name):
   withRows(vocabulary(wanted(text),focus,video,shared,known?.name),wanted(text))
+ // A list of people holds names, not notes.
+ const folk=!goods&&!seating&&!focus&&!video&&!life&&!topic.rows&&/(환자|손님|고객|회원|직원|학생|부원)\s*(?:명단|명부|목록|관리)/.exec(wanted(text))?.[1]
+ if(folk)topic={...topic,name:folk+' 명단',subject:folk,examples:['김하늘','이준서','박서연'],plain:false,rows:{subject:folk,details:['오늘','3일 전','지난주'],states:[],columns:[{name:'최근 방문',values:['오늘','3일 전','지난주'],badge:false}]}}
  const service=goods||seating||focus||video||life?undefined:serviceFor(wanted(text),topic.rows)
  if(service)topic={...topic,name:/^(?:오늘의 조각|음료|경기|모인)$/.test(topic.name)?/사진관|풋살장|축구장|농구장|배드민턴/.exec(text)?.[0]||(service.noun==='촬영'?'사진관':service.noun):topic.name,examples:service.examples,rows:service.rows,noun:service.noun,open:topic.open,plain:false,tasks:undefined}
- let log=life||(goods||seating||focus||video||shared||service?undefined:logFor(wanted(text),topic.rows))
- if(!log&&!goods&&!seating&&!focus&&!video&&!shared&&!service&&topic.open&&topic.plain&&!planFor(wanted(text),topic.rows,topic.subject)&&!(Object.keys(cues) as Kind[]).some(k=>!/^(?:field|list|cards|search|stats|chart)$/.test(k)&&mention(text,cues[k]!).yes))log=anyLog(wanted(text),topic.subject)
+ let log=life||(folk||goods||seating||focus||video||shared||service?undefined:logFor(wanted(text),topic.rows))
+ if(!log&&!folk&&!goods&&!seating&&!focus&&!video&&!shared&&!service&&topic.open&&topic.plain&&!planFor(wanted(text),topic.rows,topic.subject)&&!(Object.keys(cues) as Kind[]).some(k=>!/^(?:field|list|cards|search|stats|chart)$/.test(k)&&mention(text,cues[k]!).yes))log=anyLog(wanted(text),topic.subject)
  if(log)topic={...topic,name:topic.name==='오늘의 조각'||(log.mode==='spots'||isShow(log.mode))&&topic.name===topic.subject?log.noun:topic.name,subject:log.noun,examples:log.examples,rows:log.rows,noun:log.noun,plain:false,tasks:undefined,support:[],log}
  const plan=goods||seating||focus||video||service||log?undefined:planFor(wanted(text),topic.rows,topic.subject)
  if(plan)topic={...topic,name:topic.name===topic.subject?plan.noun:topic.name,subject:plan.noun,examples:plan.examples,rows:{...plan.rows,filter:topic.rows?.filter},noun:plan.noun,plain:false,tasks:plan.tasks,support:[],plan}
@@ -303,6 +306,8 @@ function parse(input:string){
  if(plan&&!onlyDirect)for(const kind of plan.kinds)if(!blocked.has(kind)&&!kinds.includes(kind)&&kinds.length<6&&(text.length<16||kind==='list'||!direct.length))kinds.push(kind)
  // Booking always needs a day, also when the brief only says "예매".
  if(service&&!onlyDirect&&!blocked.has('calendar')&&!kinds.includes('calendar'))kinds.push('calendar')
+ // Finding, recommending, booking or keeping something needs the things themselves.
+ if(!onlyDirect&&!seating&&!focus&&!video&&text.length<30&&/찾|추천|예약|예매|기록/.test(text)&&!blocked.has('list')&&twin!=='list'&&!kinds.some(k=>['list','cards','vote','chat'].includes(k)))kinds.push('list')
  const relevant=kinds.slice()
  const rank=prioritize({text:wanted(text),rows:plan&&text.length>=16&&direct.some(k=>k==='calendar'||k==='checklist')&&!direct.includes('list')&&!topic.rows?.filter&&!/마감|중요도|순위/.test(text)?undefined:topic.rows,direct:direct.filter(k=>!blocked.has(k)),essentials,primary,
   inferred:inferred.filter(k=>kinds.includes(k)),support:topic.support,kinds:pick?kinds.filter(k=>k!=='choice'):kinds,rich,log:!!log})
@@ -635,16 +640,28 @@ const together:Partial<Record<Kind,string[]>>={people:['다은|2시간 40분|공
  stats:['오늘|1시간 32분','이번 주|7시간 22분','연속|5일'],chart:['월|40분','화|80분','수|65분','목|95분','금|70분','토|92분']}
 // A tool named outright leads the home itself.
 const named:Partial<Record<Kind,RegExp>>={checklist:/체크\s*리스트/,photo:/사진/,calendar:/달력|일정/,map:/지도/,search:/검색/}
+// Looking something up comes first: the search field stands right under the title.
 function arrange(view:Variant,slot:number,intent:Intent):Variant{
+ const v=laidOut(view,slot,intent),[home,...pages]=v.pages,at=home.blocks.findIndex(b=>b.part?.view==='find'),top=home.blocks.findIndex(b=>b.kind!=='text')
+ if(slot>2||at<0||at===top)return v
+ const blocks=home.blocks.filter((_,i)=>i!==at)
+ blocks.splice(top,0,home.blocks[at])
+ return {...v,pages:[{...home,blocks},...pages]}
+}
+function laidOut(view:Variant,slot:number,intent:Intent):Variant{
  const {topic,name,kinds,rank}=intent
  if(slot>2)return view
  const painted=intent.painted??(intent.appearance.search(colorWord)>=0||tinted.test(intent.appearance))
  // Studying together is timed like studying alone, next to the others' time.
- const room=intent.focus&&intent.shared&&!intent.video&&kinds.includes('people')&&!/화상(?!\s*(?:없|빼|말고|제외|안))/.test(intent.text),plain=content(intent),block=room?(k:Kind)=>k in together?{...plain(k),guests:undefined,items:together[k]!}:plain(k):plain
+ // On camera, the list holds the people in the room and nobody else.
+ const inRoom=intent.guests.flatMap(g=>{const known=together.people!.find(s=>s.startsWith(g+'|'));return [known||g+'|56분|공부 중']}).concat('나|1시간 32분')
+ const room=intent.focus&&intent.shared&&(!intent.video||kinds.includes('timer'))&&kinds.includes('people'),plain=content(intent),block=room?(k:Kind)=>k in together?{...plain(k),guests:undefined,items:k==='people'&&intent.video?inRoom:together[k]!}:plain(k):plain
  const ask={text:intent.text,said:topic.said,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,hue:painted&&colored(intent.appearance)&&!moody.test(intent.appearance)?view.accent:undefined,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(room||intent.focus&&!intent.shared&&!intent.video?{mode:room?'group' as const:'focus' as const,noun:topic.subject==='집중'?'집중':'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block,step:(page:Page,kind:Kind)=>nextStep(page,intent,kind)},blended=toolHome(view,slot,ask)||blendHome(view,slot,ask)
+ // Studying on camera opens on the camera once, and on the time spent twice.
+ if(blended&&room&&intent.video&&slot===0&&kinds.includes('camera'))blended.pages[0].blocks.splice(1,0,content(intent)('camera'))
  if(blended)return blended
- if(!topic.shop||slot>2||!collections.includes(kinds[0]))return !topic.shop&&!topic.rows?.states.length&&!named[rank.main[0]]?.test(intent.text)&&openHome(view,slot,{...ask,asked:rank.asked})||renewPages(view)
- return renewPages(shopHome(view,slot,{name,text:intent.text,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)}))
+ // Every draft opens on a liked home, whatever the app is about.
+ return !topic.shop&&!topic.rows?.states.length&&!named[rank.main[0]]?.test(intent.text)&&openHome(view,slot,{...ask,asked:rank.asked})||openHome(topic.shop&&collections.includes(kinds[0])?shopHome(view,slot,{name,text:intent.text,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)}):view,slot,{...ask,asked:rank.asked},true)||renewPages(view)
 }
 export function deviceIntent(input:string){
  const {topic,relevant,blocked}=parse(input)
@@ -701,7 +718,12 @@ export function repairDirection(input:string,plan:StudioPlan,draft:Design,slot:n
  const docks=prior.map(v=>v.suggestedDock??'classic')
  const next=variant(intent,'app',slot,directions(intent.text)[slot],[],buttons,docks,prior,0,lead)
  const arranged=arrange(next,slot,intent)
- if(arranged!==next&&(arranged.pages[0].blocks.some(b=>b.part?.view==='tool')||lead===intent.kinds.find(k=>k==='cards'||k==='list')||arranged.pages[0].blocks.find(b=>b.part)?.kind===lead))return arranged
+ if(arranged.pages[0].blocks.some(b=>b.part?.big||b.part?.form)){
+  // The tool to bring forward joins the liked home instead of replacing it.
+  const home=arranged.pages[0],moved=home.blocks.some(b=>b.kind===lead)||home.blocks.some(b=>b.part?.view==='tool')?undefined:arranged.pages.flatMap(p=>p.blocks).find(b=>b.kind===lead),at=home.blocks.findIndex(b=>b.kind==='button')
+  if(moved)home.blocks.splice(at<0?home.blocks.length:at,0,{...moved,...(moved.part?{part:{...moved.part,page:undefined}}:{})})
+  return arranged
+ }
  if(draft.variants.some((v,i)=>i!==slot&&v.title===next.title))next.title=next.title.slice(0,21)+' · '+(slot+1)
  return next
 }

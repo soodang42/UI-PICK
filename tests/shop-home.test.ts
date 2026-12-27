@@ -19,7 +19,7 @@ test('a shop request shows goods in three different ways',()=>{
    // Used goods are not collected in a cart, so those are compared instead.
    const seen=first(d)
    assert.equal(new Set(seen).size,3,text)
-   assert.deepEqual([...seen].sort(),/중고/.test(text)?['grid','hero','versus']:['grid','hero','market'],text)
+   assert.deepEqual([...seen].sort(),/중고/.test(text)?['browse','grid','hero']:['grid','hero','market'],text)
    for(const v of d.variants.slice(0,3)){
     const shop=v.pages[0].blocks.find(b=>b.shop||b.part)!
     assert.match(shop.items[0],new RegExp('^'+item+'\\|[\\d,]+원'),text)
@@ -75,10 +75,10 @@ test('an AI plan fills the same layouts with its own goods and tools',()=>{
  }
  const review:Review={best:1,notes:Array.from({length:9},(_,i)=>({slot:i+1,reason:'검색부터 보여요',promote:i===1?'search':'keep'}))}
  const next=finish(text,ai,draft,review).design
- assert.deepEqual(first(next),['hero',undefined,'grid'])
+ assert.deepEqual(first(next),all)
  // Without a price nothing can be put in a cart; the goods are still shown.
  const bare={...ai,details:[]}
- assert.deepEqual(first(finish(text,bare,localComposition(text,'app',9,bare)).design),['grid','hero',undefined])
+ assert.deepEqual(first(finish(text,bare,localComposition(text,'app',9,bare)).design),['grid','hero','browse'])
 })
 
 test('more tools than tabs stay reachable',()=>{

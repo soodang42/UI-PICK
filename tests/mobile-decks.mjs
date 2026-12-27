@@ -11,7 +11,7 @@ const plan=[]
 // A home keeps to what the request asks for, so a request about one thing has
 // few block orders to offer. The form of the leading part then tells homes apart.
 const shape=v=>{
- const blocks=v.pages[0].blocks,lead=blocks.find(b=>!['button','text'].includes(b.kind))
+ const blocks=v.pages[0].blocks,lead=blocks.find(b=>!['button','text'].includes(b.kind)&&b.part?.view!=='find')
  return blocks.map(b=>b===lead?b.kind+':'+(b.part?.form||b.look||''):b.kind).join(',')
 }
 for(const test of tests){

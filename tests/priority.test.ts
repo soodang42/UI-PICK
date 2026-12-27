@@ -21,7 +21,8 @@ test('homes open on what was asked and leave out parts nobody asked for',()=>{
    first+=+(wanted.includes(group(home[0].kind))||summed(home[0]))
    // A calendar comes with the entries of its days.
    const entries=(b:Block)=>!!b.part&&b.kind==='list'&&wanted.includes('calendar')
-   clean+=+home.every(b=>asked.includes(group(b.kind))||summed(b)||entries(b)||wanted.includes('rows')&&(group(b.kind)==='rows'||b.kind==='choice'))
+   // The picture of a liked home stands beside the tool.
+   clean+=+home.every(b=>asked.includes(group(b.kind))||summed(b)||entries(b)||b.part?.view==='browse'||wanted.includes('rows')&&(group(b.kind)==='rows'||b.kind==='choice'))
    assert.ok(v.pages.length>1&&v.pages[0].blocks.some(b=>b.kind==='button'||/^(?:cart|grid|tool)$/.test(b.part?.view||'')),id+' keeps a next step')
   }
  }

@@ -36,7 +36,7 @@ export function viewsFor(kind:Kind):PartView[]{
  return kind==='list'||kind==='cards'?rowViews:kind==='calendar'?['dates','strip','times','slots','month','review','mine','planner']:kind==='field'?['write','people','send','sendcheck','sent','post','where']:kind==='people'?['friends','shares','faces','voices']:kind==='chat'?['talk','comments']:kind==='choice'?['topics']:kind==='timer'?['clock','orbit','tool']:kind==='seats'||kind==='vote'||kind==='camera'||kind==='photo'?['tool']:kind==='chart'?['chart','week']:kind==='stats'?['total','ring','big','streak','trio']:kind==='checklist'?['today','todo','pack']:kind==='search'?['find','where']:kind==='map'?['mapview']:kind==='audio'?['playing','player']:[]
 }
 export function validPart(p:any,kind:Kind):p is Part{
- return !!p&&viewsFor(kind).includes(p.view)&&(p.form===undefined?p.view!=='browse'&&p.view!=='tool':formNames.includes(p.form)&&(p.view!=='tool'||!!shapeOf(p.form).tool?.includes(kind)))&&(p.calendar===undefined||bookingCalendarViews.includes(p.view)&&(p.calendar==='week'||p.calendar==='month'))&&(p.past===undefined||typeof p.past==='boolean')&&(p.tight===undefined||typeof p.tight==='boolean')&&(p.big===undefined||typeof p.big==='boolean')&&(p.page===undefined||p.page==='roomy'||p.page==='full')&&(p.scene===undefined||scenes.includes(p.scene))&&(p.fields===undefined||Array.isArray(p.fields)&&p.fields.length<=6&&p.fields.every((f:unknown)=>typeof f==='string'&&f.length>0&&f.length<=20))&&
+ return !!p&&(viewsFor(kind).includes(p.view)||p.view==='browse'&&!/^(?:text|button|hero|scene|layout|illustration)$/.test(kind))&&(p.form===undefined?p.view!=='browse'&&p.view!=='tool':formNames.includes(p.form)&&(p.view!=='tool'||!!shapeOf(p.form).tool?.includes(kind)))&&(p.calendar===undefined||bookingCalendarViews.includes(p.view)&&(p.calendar==='week'||p.calendar==='month'))&&(p.past===undefined||typeof p.past==='boolean')&&(p.tight===undefined||typeof p.tight==='boolean')&&(p.big===undefined||typeof p.big==='boolean')&&(p.page===undefined||p.page==='roomy'||p.page==='full')&&(p.scene===undefined||scenes.includes(p.scene))&&(p.fields===undefined||Array.isArray(p.fields)&&p.fields.length<=6&&p.fields.every((f:unknown)=>typeof f==='string'&&f.length>0&&f.length<=20))&&
   (p.tones===undefined||Array.isArray(p.tones)&&p.tones.length>0&&p.tones.length<=6&&p.tones.every((c:unknown)=>typeof c==='string'&&/^#[a-f\d]{6}$/i.test(c)))
 }
 
@@ -150,7 +150,7 @@ export function pairs(ask:Ask){
  // Anything sold is looked through like a shop, whatever it is called.
  if(!types.length&&ask.shop)types.push(...ask.shop.used?[3]:ask.shop.meals?[5]:[1,2])
  // Lists of people belong to whoever runs the place, not to a visitor.
- if(!types.length||/손님|고객|회원|명단/.test(ask.text)&&!ask.plan||ask.kinds.some(k=>['seats','camera'].includes(k)))return []
+ if(!types.length||/손님|고객|회원|명단/.test(ask.text)&&!ask.plan||ask.kinds.some(k=>k==='seats'||k==='camera'&&ask.log?.mode!=='group'))return []
  // Whoever asks for a timer opens on it; elsewhere it waits behind the button.
  if(ask.kinds.includes('timer')&&!onClock(ask.log?.mode)&&(!ask.log||ask.kinds[0]==='timer'||/타이머|스톱워치/.test(ask.text)))return []
  const rowKinds=(['cards','list'] as Kind[]).filter(k=>ask.kinds.includes(k)),rows=rowKinds[0]&&ask.block(rowKinds[0])
@@ -395,22 +395,37 @@ export function renewPages(v:Variant):Variant{
 // Apps that look through one set of rows and are neither a shop, a diary nor a
 // booking open on a liked home as well. Every tool the draft had stays.
 const openers=/^(?:list|cards|search|field|photo|calendar|map|choice|checklist|audio)$/
-export function openHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
+// With `any`, every other app does too: what it is about fills the picture, also
+// when no list was asked for. An app made for one tool opens on that tool.
+const handy=/^(?:camera|seats|counter|timer|progress|stats|chart|calendar|checklist|people|invite|chat|vote|audio|map)$/
+const dressed=(b?:Block):Block|undefined=>{
+ if(!b||b.part)return b
+ const view=({calendar:'strip',chart:'chart',people:'faces'} as Partial<Record<Kind,PartView>>)[b.kind],{look:_,month:__,...rest}=b
+ return view?{...rest,...(b.kind==='calendar'?{items:[]}:{}),span:'full',part:{view}}:b.kind==='counter'?{...b,look:'print'}:b
+}
+export function openHome(view:Variant,slot:number,ask:Ask,any=false):Variant|undefined{
  // Both row tools asked for: the home takes the one the other pages lack.
- const rowKinds=(['cards','list'] as Kind[]).filter(k=>ask.kinds.includes(k)),kind=rowKinds.find(k=>!view.pages.slice(1).some(p=>p.blocks.some(b=>b.kind===k)))||rowKinds[0],block=kind&&ask.block(kind)
- if(!kind||!block||block.items.length<2||!ask.log&&!openers.test(ask.kinds[0])||ask.kinds.some(k=>['seats','camera','vote','chat','timer','counter'].includes(k))||/손님|고객|회원|명단|직원|학생|환자|관리자/.test(ask.said||ask.text))return
- const all=formHomes('browse',ask),first=all.filter(h=>fitting(h,ask)>0),told=all.filter(h=>!first.includes(h)&&shapeOf(lends[h.screen].form!).only),others=all.filter(h=>!first.includes(h)&&!told.includes(h)),seed=seedOf(telling(ask)),used:Home[]=[]
+ const rowKinds=(['cards','list'] as Kind[]).filter(k=>ask.kinds.includes(k)),kind=any&&ask.kinds[0]==='photo'?'photo' as Kind:rowKinds.find(k=>!view.pages.slice(1).some(p=>p.blocks.some(b=>b.kind===k)))||rowKinds[0]||(any?(ask.kinds[0]==='audio'?'audio':ask.kinds.find(k=>k==='search'||k==='photo'||k==='field'))||ask.kinds[0]:undefined),held=kind==='list'||kind==='cards',source=kind&&ask.block(held?kind:'list'),block=source&&{...source,kind:kind!}
+ if(!kind||!block||block.items.length<2)return
+ if(!any&&(!ask.log&&!openers.test(ask.kinds[0])||ask.kinds.some(k=>['seats','camera','vote','chat','timer','counter'].includes(k))||/손님|고객|회원|명단|직원|학생|환자|관리자/.test(ask.said||ask.text)))return
+ const all=formHomes('browse',ask),first=all.filter(h=>fitting(h,ask)>0),told=all.filter(h=>!first.includes(h)&&shapeOf(lends[h.screen].form!).only),others=all.filter(h=>!first.includes(h)&&!told.includes(h)),seed=seedOf(telling(ask)),used:Home[]=pairs(ask).slice(0,slot).map(p=>p.main.home)
  while(used.length<=slot){const next=inTurn(first,used,seed,undefined,ask)||used.length<2&&inTurn(told,used,seed,undefined,ask)||inTurn(others,used,seed+used.length*5,undefined,ask);if(!next)return;used.push(next)}
  const home=used[slot],form=lends[home.screen].form!,theme=home.theme,shown=ask.hue?inColor(theme,ask.hue,slot===1):theme,own=!!ask.hue||!ask.painted,noun=ask.noun||ask.subject
  const {look:_,month:__,...rows}=block,fresh=renewPages(view),[was,...pages]=fresh.pages.map(p=>({...p,blocks:[...p.blocks]}))
  const main:Block={...rows,span:'full',part:{view:'browse',form,big:true}},rowsAt=()=>pages.find(p=>p.blocks.some(b=>b.kind==='list'||b.kind==='cards'))
  const names=new Set(['홈 화면',was.name,...pages.map(p=>p.name)]),add=(name:string,b:Block)=>{name=name.slice(0,24);while(names.has(name))name+=' 보기';names.add(name);if(pages.length<4)pages.push(paged({name,blocks:[b]}));else pages[pages.length-1].blocks.push(b)}
- if(!rowsAt())add('모아보기',{...rows,span:'full',part:{view:'all',tight:true}})
- for(const b of was.blocks)if(!['text','button','list','cards'].includes(b.kind)&&!pages.some(p=>p.blocks.some(x=>x.kind===b.kind)))add(({search:'찾기',field:'기록',calendar:'일정',photo:'사진',map:'지도',choice:'고르기',checklist:'할 일',stats:'통계',chart:'그래프',people:'함께',progress:'진행',audio:'듣기'} as Partial<Record<Kind,string>>)[b.kind]||b.label,b)
- const search=ask.kinds.includes('search')&&form!=='seek'?ask.block('search'):undefined,lead=(p:Page)=>p.blocks.find(b=>!['text','button'].includes(b.kind))?.kind,target=ask.kinds.filter(k=>!['list','cards','search'].includes(k)&&(!ask.asked||ask.asked.includes(k))).map(k=>pages.find(p=>lead(p)===k)).find(Boolean)||rowsAt()!
+ if(held&&!rowsAt())add('모아보기',{...rows,span:'full',part:{view:'all',tight:true}})
+ for(const b of was.blocks)if(!['text','button',...(held?['list','cards']:[])].includes(b.kind)&&!pages.some(p=>p.blocks.some(x=>x.kind===b.kind)))add(({search:'찾기',field:'기록',calendar:'일정',photo:'사진',map:'지도',choice:'고르기',checklist:'할 일',stats:'통계',chart:'그래프',people:'함께',progress:'진행',audio:'듣기',list:'모아보기',cards:'둘러보기'} as Partial<Record<Kind,string>>)[b.kind]||b.label,b)
+ // Narrowing chips stand with the rows they narrow.
+ const chips=any&&rowsAt()&&pages.find(p=>p!==rowsAt()&&p.blocks.length===1&&p.blocks[0].kind==='choice'&&ask.columns?.some(c=>c.badge))
+ if(chips){pages.splice(pages.indexOf(chips),1);rowsAt()!.blocks.unshift(chips.blocks[0])}
+ const near=any?ask.kinds.find((k,i)=>k!==kind&&(i===0&&handy.test(k)||k==='counter')):undefined,tool=near&&dressed(pages.flatMap(p=>p.blocks).find(b=>b.kind===near)),ahead=!!tool&&near===ask.kinds[0]&&near!=='audio'
+ const low=tool&&[tool.part?{...tool,part:{...tool.part,page:undefined}}:tool]||[]
+ const search=!tool&&ask.kinds.includes('search')&&form!=='seek'?ask.block('search'):undefined,lead=(p:Page)=>p.blocks.find(b=>!['text','button'].includes(b.kind))?.kind,target=ask.kinds.filter(k=>!['list','cards','search'].includes(k)&&(!ask.asked||ask.asked.includes(k))).map(k=>pages.find(p=>lead(p)===k)).find(Boolean)||rowsAt()||pages[0]
+ const go:Block={kind:'button',label:ask.step(target,lead(target)||kind),items:[target.name],span:'full',look:'plain'}
  const [title,reason]=shapeOf(form).about!
  return {...fresh,title,reason:reason+' '+(form==='seek'?'찾은 것을 바로 열어 봐요.':search?'아래에서 이름으로도 찾아요.':'아래 버튼으로 다음 일을 이어 가요.'),
-  pages:[{...was,blocks:[{kind:'text',label:ask.name,span:'full',items:[]},main,...(search?[{kind:'search' as const,label:noun+' 검색',items:block.items,span:'full' as const,part:{view:'find' as const,tight:true}}]:[]),{kind:'button',label:ask.step(target,lead(target)||kind),items:[target.name],span:'full',look:'plain'}]},...pages],suggestedDock:lends[home.screen].dock,
+  pages:[{...was,blocks:[{kind:'text',label:ask.name,span:'full',items:[]},...(ahead?[...low,go,main]:tool?[main,go,...low]:[main,...(search?[{kind:'search' as const,label:noun+' 검색',items:block.items,span:'full' as const,part:{view:'find' as const,tight:true}}]:[]),go])]},...pages],suggestedDock:lends[home.screen].dock,
   ...(own?{bg:shown.bg,ink:shown.ink,accent:shown.accent,round:parseInt(theme.radius,10),font:'sans' as const,tones:{surface:shown.surface,muted:shown.muted,line:shown.line,onAccent:shown['on-accent']}}:{})}
 }
 // Apps made for one tool open on that tool: seats, a vote, a timer, a camera, a

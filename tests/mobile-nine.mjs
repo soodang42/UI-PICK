@@ -36,10 +36,12 @@ function signatures(cards){
     const title=card.querySelector('.cg-name strong').textContent.trim()
     const nav=frame.querySelector('.uip-dock')
     const blocks=Array.from(frame.querySelectorAll('.ph-scroll>.ph-el .co-block'),b=>b.dataset.kind)
+    // Homes of the same kinds still differ in the shape they are drawn in.
+    const shapes=Array.from(frame.querySelectorAll('.pt[data-form],.pt [data-form]'),e=>e.dataset.form)
     const cta=frame.querySelector('.co-cta')
     return {title,nav:frame.dataset.composed,dock:nav?.dataset.dock,
       tabs:Array.from(nav?.querySelectorAll('button')||[],b=>b.ariaLabel||b.textContent.trim()),
-      blocks,heading:frame.querySelector('.co-story strong')?.textContent.trim(),
+      blocks,shapes,heading:frame.querySelector('.co-story strong')?.textContent.trim(),
       cta:cta?.textContent.trim(),form:cta?.dataset.form,
       accent:frame.style.getPropertyValue('--p-accent'),paper:frame.style.getPropertyValue('--p-bg')}
   })
@@ -111,9 +113,9 @@ async function run(mobile){
       previous=current
     }
     const distinct=f=>new Set(previous.map(f)).size
-    const diversity={blockOrders:distinct(v=>v.blocks.join('/')),navFamilies:distinct(v=>v.nav),
+    const diversity={blockOrders:distinct(v=>[...v.blocks,...v.shapes].join('/')),navFamilies:distinct(v=>v.nav),
       dockStyles:distinct(v=>v.dock),buttonForms:distinct(v=>v.form),
-      arrangements:distinct(v=>[v.blocks.join('/'),v.nav,v.dock,v.form].join(':'))}
+      arrangements:distinct(v=>[v.blocks.join('/'),v.shapes.join('/'),v.nav,v.dock,v.form].join(':'))}
     assert.ok(diversity.blockOrders>=3&&diversity.navFamilies>=2&&diversity.dockStyles>=3)
     assert.ok(diversity.arrangements>=3,name+' insufficiently varied block and menu combinations')
     if(!mobile)await contactSheet(page,previous)

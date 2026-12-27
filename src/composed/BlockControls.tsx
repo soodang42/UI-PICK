@@ -128,19 +128,21 @@ export function BlockControls({el,change,web}:Props){
    </details>}
   </div>
  }
- const participant=kind==='camera'||kind==='people'
- const names=participant||kind==='invite'
- const timer=kind==='timer'
+ // A liked home shows rows, whichever tool it stands for.
+ const shelf=block.part?.view==='browse'
+ const participant=!shelf&&(kind==='camera'||kind==='people')
+ const names=participant||!shelf&&kind==='invite'
+ const timer=!shelf&&kind==='timer'
  const canSplit=web||['button','text','photo'].includes(kind)
- const paired=['people','chat','stats','chart','progress','cards','list','checklist','vote','choice','search'].includes(kind)
+ const paired=shelf||['people','chat','stats','chart','progress','cards','list','checklist','vote','choice','search'].includes(kind)
  const rows=participant?items.filter(s=>s!=='나'):items
- const max=timer?3:kind==='counter'||kind==='field'&&!/^(?:people|send)$/.test(block.part?.view||'')?1:6
- const label=block.shop?'상품':itemNames[kind]
+ const max=timer?3:!shelf&&kind==='counter'||!shelf&&kind==='field'&&!/^(?:people|send)$/.test(block.part?.view||'')?1:6
+ const label=block.shop?'상품':shelf?itemNames[kind==='cards'?'cards':'list']:itemNames[kind]
  const editRows=(rows:string[])=>set({items:participant&&!rows.length?['나']:rows})
  const edit=(index:number,value:string)=>editRows(rows.map((s,j)=>index===j?value:s))
  function add(){
   const next=timer?[25,50,5,10,15,30].find(n=>!rows.some(s=>Number.parseInt(s,10)===n))!.toString():
-    kind==='counter'?'0':names?'친구 '+(rows.length+1):kind==='field'?'여기에 입력해 주세요':
+    shelf?'새 항목 '+(rows.length+1):kind==='counter'?'0':names?'친구 '+(rows.length+1):kind==='field'?'여기에 입력해 주세요':
     kind==='chat'?'친구|안녕하세요!':kind==='chart'||kind==='progress'?'새 항목|50%':'새 항목 '+(rows.length+1)
   editRows([...rows,next])
  }
@@ -162,7 +164,7 @@ export function BlockControls({el,change,web}:Props){
    {block.shop&&<label>상품 배치<select value={block.shop.form} onChange={e=>set({shop:{...block.shop!,form:e.target.value as ShopForm}},'상품 배치 변경')}>
     {Object.entries(shopForms).map(([key,name])=><option key={key} value={key}>{name}</option>)}
    </select></label>}
-   {block.part&&viewsFor(kind).length>1&&<label>보여 주는 방식<select value={block.part.view} onChange={e=>set({part:{...block.part!,view:e.target.value as PartView,...(block.part!.form?{form:e.target.value==='browse'?block.part!.form:undefined}:{})}},'보여 주는 방식 변경')}>
+   {block.part&&viewsFor(kind).length>1&&(!shelf||viewsFor(kind).includes('browse'))&&<label>보여 주는 방식<select value={block.part.view} onChange={e=>set({part:{...block.part!,view:e.target.value as PartView,...(block.part!.form?{form:e.target.value==='browse'?block.part!.form:undefined}:{})}},'보여 주는 방식 변경')}>
     {viewsFor(kind).filter(key=>key!=='tool'||block.part!.view==='tool').map(key=><option key={key} value={key}>{partViews[key]}</option>)}
    </select></label>}
    {block.part&&formsFor(block.part.view,kind).length>0&&<label>홈 모양<select value={drawnAs(block.part)||''} onChange={e=>set({part:{...block.part!,form:(e.target.value||undefined) as HomeForm|undefined}},'홈 모양 변경')}>
