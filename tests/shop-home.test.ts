@@ -5,7 +5,7 @@ import {devicePlan,finish,matches,type Review,type StudioPlan} from '../src/comp
 import {goodsFor,measure,type ShopForm} from '../src/composed/goods'
 import {validBlock,validDesign,type Design} from '../src/composed/schema'
 
-const main=(d:Design,i:number)=>d.variants[i].pages[0].blocks.find(b=>b.shop||b.part)
+const main=(d:Design,i:number)=>d.variants[i].pages[0].blocks.find(b=>b.shop||b.part&&b.part.view!=='find')
 const forms=(d:Design)=>d.variants.map((_,i)=>{const b=main(d,i);return b?.shop?.form||b?.part?.view})
 const first=(d:Design)=>forms(d).slice(0,3)
 const all:ShopForm[]=['feature','shelf','versus']
@@ -16,9 +16,10 @@ test('a shop request shows goods in three different ways',()=>{
   const plan=devicePlan(text),{design}=finish(text,plan,localComposition(text,'app',9,plan))
   for(const d of [localComposition(text),design]){
    // Goods with pictures use the homes the team liked; others keep the shop layouts.
+   // Used goods are not collected in a cart, so those are compared instead.
    const seen=first(d)
    assert.equal(new Set(seen).size,3,text)
-   assert.deepEqual([...seen].sort(),item.startsWith('키링')?[...all].sort():['grid','hero','versus'],text)
+   assert.deepEqual([...seen].sort(),item.startsWith('키링')?[...all].sort():/중고/.test(text)?['grid','hero','versus']:['grid','hero','market'],text)
    for(const v of d.variants.slice(0,3)){
     const shop=v.pages[0].blocks.find(b=>b.shop||b.part)!
     assert.match(shop.items[0],new RegExp('^'+item+'\\|[\\d,]+원'),text)
@@ -26,7 +27,7 @@ test('a shop request shows goods in three different ways',()=>{
     assert.equal(new Set(names).size,names.length)
     assert.ok(names.length>=2&&names.length<=5)
     const next=v.pages[0].blocks.find(b=>b.kind==='button')
-    assert.ok(next?names.includes(next.items[0]):v.pages[0].blocks.some(b=>b.part?.view==='cart'))
+    assert.ok(next?names.includes(next.items[0]):v.pages[0].blocks.some(b=>b.part?.view==='cart'||b.part?.view==='grid'&&v.pages.some(p=>p.blocks.some(b=>b.part?.view==='detail'))))
    }
   }
   assert.ok(validDesign(design,undefined,9))
@@ -51,6 +52,7 @@ test('requested details and exclusions win over the samples',()=>{
  assert.ok(!plain.variants.some(v=>v.pages.some(p=>p.blocks.some(b=>b.kind==='search'))))
  assert.ok(cameraRequested('카메라 켜고 같이 공부'))
  assert.ok(!cameraRequested('중고 카메라를 비교하고 사는 앱'))
+ assert.ok(!cameraRequested('카메라 쇼핑몰'));assert.ok(cameraRequested('카메라로 식물을 비추는 앱'))
 })
 
 // The same shape the AI returns, for goods this device knows nothing about.

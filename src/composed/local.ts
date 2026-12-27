@@ -70,7 +70,7 @@ export function cameraRequested(input:string){
  const text=normalize(input)
  const direct=mention(text,device),call=mention(text,conference)
  // A camera for sale is goods, not a live view.
- if(!call.yes&&/중고|필름|필카/.test(text)&&sells(text)&&!/웹\s*캠|화상/.test(text))return false
+ if(!call.yes&&/중고|필름|필카|카메라\s*(?:쇼핑|판매|구매|파는|매장|상점|가게)/.test(text)&&sells(text)&&!/웹\s*캠|화상/.test(text))return false
  if(direct.blocked||call.blocked||/(?:캠|카메라)(?:은|는|을|를)?\s*(?:안\s*켜|안\s*키|켜지\s*말|키지\s*말)|목소리로만|음성\s*(?:만|전용)|오디오\s*(?:만|전용)/i.test(text))return false
  return call.yes||direct.yes&&(!stillImage.test(text)||streaming.test(text)||/웹\s*캠|\bcam\b/i.test(text))
 }

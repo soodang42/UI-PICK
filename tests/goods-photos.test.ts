@@ -38,5 +38,5 @@ test('goods an AI names for any shop come with pictures',()=>{
  // A shop that says what it sells keeps its goods, pictured or not.
  const named=ai(['고래 키링','별 키링','달 키링']);assert.deepEqual(complete(named,'키링 쇼핑몰').examples,named.examples)
  const plan=complete(own,'쇼핑앱'),{design}=finish('쇼핑앱',plan,localComposition('쇼핑앱','app',9,plan))
- assert.deepEqual(parts(design).slice(0,2).map(p=>p[0]),['hero','grid'])
+ assert.deepEqual(parts(design).slice(0,2).map(p=>p[0]),['hero','market'])
 })

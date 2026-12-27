@@ -70,7 +70,7 @@ export function goodsFor(text:string,asked?:Rows):GoodsTopic|undefined{
   const subject=subjectOf(nouns(text).map(s=>s.replace(/(?:앱|어플)$/,'').replace(/(?:쇼핑몰|거래|판매|구매|주문)$/,'')).filter(s=>s.length>1&&!vague.test(s)))
   goods=subject?[anything[0],subject+(used?' 장터':' 상점'),subject,[subject+' 기본형',subject+' 소형',subject+' 대형'],[price('24,000','18,000','35,000'),...anything[4].slice(1)]]:anything
  }
- const [,name,noun,examples,own]=goods
+ const [,name,kind,examples,own]=goods,noun=used?kind:kind.replace(/^중고 /,'')
  const samples=own.filter(([key])=>used||known||key==='가격').map(([name,values,badge])=>({name,values:[...values],badge:!!badge}))
  if(!used&&!known)samples.push({name:'별점',values:['4.8점','4.6점','4.9점'],badge:false})
  // Whatever the request asked to see comes first, then what helps to choose.

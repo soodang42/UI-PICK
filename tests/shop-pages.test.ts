@@ -17,8 +17,10 @@ test('a shop leads from the home to a placed order',()=>{
   const step=(name:string)=>v.pages.find(p=>view(p)===name)!
   assert.ok(step('detail')&&step('bag')&&step('placed'),text+' '+v.title)
   assert.equal(to(step('detail')),step('bag').name);assert.equal(to(step('bag')),step('placed').name);assert.equal(to(step('placed')),v.pages[0].name)
-  // Without a cart on the home, its button opens the product.
-  if(!v.pages[0].blocks.some(b=>b.part?.view==='cart'))assert.equal(to(v.pages[0]),step('detail').name,text)
+  // Without a cart on the home, its button or its pictures open the product.
+  const shelf=v.pages[0].blocks.some(b=>b.part?.view==='grid')
+  if(shelf)assert.ok(!v.pages[0].blocks.some(b=>b.kind==='button'),text)
+  else if(!v.pages[0].blocks.some(b=>b.part?.view==='cart'))assert.equal(to(v.pages[0]),step('detail').name,text)
   assert.ok(v.pages.filter(p=>!['detail','placed'].includes(view(p)!)).length<=5,text+' keeps five places in the menu')
  }
 })

@@ -1,7 +1,7 @@
 import {columnsFor} from './collectionFit'
 import {Goal,Trend} from './Measures'
 import {useState,useEffect,type CSSProperties,type ReactNode} from 'react'
-import {ArrowRight,ArrowUpRight,Check,Plus,Minus,Send,Search,ChevronRight,BedDouble,CalendarDays,Camera,Car,Clapperboard,Coffee,Dumbbell,Flower2,Image as Picture,Palette,PawPrint,Plane,Scissors,Stethoscope,Tent,Ticket,TrainFront,Trophy,Utensils,type LucideIcon} from 'lucide-react'
+import {ArrowRight,ArrowUpRight,Check,Plus,Minus,Send,Search,ChevronRight,BedDouble,CalendarDays,Camera,Car,Clapperboard,Coffee,Dumbbell,Flower2,Image as Picture,Palette,PawPrint,Plane,Scissors,ShoppingBag,Stethoscope,Tent,Ticket,TrainFront,Trophy,Utensils,type LucideIcon} from 'lucide-react'
 import {OpenTool} from '../open/Tools'
 import {Meeting,useElapsed,chooseMinutes,useSelectedMinutes} from './Meeting'
 import {type El,type Project} from '../types'
@@ -29,6 +29,7 @@ import './block-details.css'
 import './collection.css'
 
 // What stands before the name of a place to book.
+const shopSign=(text:string)=>/꽃/.test(text)?Flower2:/카페|커피|음료/.test(text)?Coffee:/배달|음식|식당|도시락|버거|치킨|피자|빵/.test(text)?Utensils:ShoppingBag
 const signs:Record<string,LucideIcon>={salon:Scissors,clinic:Stethoscope,table:Utensils,cafe:Coffee,stay:BedDouble,stage:Clapperboard,craft:Palette,fitness:Dumbbell,yoga:Flower2,spa:Flower2,pet:PawPrint,studio:Camera,wash:Car,camp:Tent,train:TrainFront,plane:Plane,gallery:Picture,tennis:Trophy,futsal:Trophy,indoor:Trophy,badminton:Trophy,court:Trophy}
 function homeMark(brief:string,first:string){
  if(first==='seats')return 'grid'
@@ -75,7 +76,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
  const layout=variant?.nav||'tabs'
  const brand=kind==='text'&&!mark&&p.composed?.origin==='local'&&variant?.proportions&&layout==='tabs'
   &&el.id.startsWith('co-a-0-0')?homeMark(p.idea,variant.pages[0]?.blocks.find(b=>b.kind!=='text'&&b.kind!=='button')?.kind||''):''
- const large=kind==='text'&&!mark&&p.screens.find(s=>s.id==='home')?.elements,Sign=large&&large[0]?.id===el.id?(s=>s&&(signs[s]||CalendarDays))(large.map(e=>generated(e)?.part).find(b=>b?.big)?.scene):undefined
+ const large=kind==='text'&&!mark&&p.screens.find(s=>s.id==='home')?.elements,Sign=large&&large[0]?.id===el.id?(b=>b?.big?b.scene?signs[b.scene]||CalendarDays:shopSign(p.idea):undefined)(large.map(e=>generated(e)?.part).find(b=>b?.big)):undefined
  const session=p.id+'-'+(p.composed?.index??0),bagged=useBag(session).some(Boolean)
  const everything=()=>p.screens.flatMap(s=>s.elements).map(e=>generated(e))
  const sums=(part||kind==='button')&&everything().find(b=>b?.kind==='stats')?.items||undefined,sending=kind==='button'?everything().find(b=>b?.part?.view==='send'):undefined
@@ -157,7 +158,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
   }
   if(part){
    const social=/^(?:rooms|latest|friends|posts|gallery|hot|topics|threads|gather|meets|meetup|joined|talk|comments|post|find|mapview|places|spot|saved|spotinfo|where|ways|guide|cars|called|trips|soon|arrivals|stops|playing|feature|shelf|titles|kept|player|reader|recipe)$/.test(part.view),all=part.view==='write'||kind==='field'||social?everything():[],first=p.screens.find(s=>s.id==='home')||p.screens[0]
-   return <PartBlock label={label} items={part.view==='sendcheck'||part.view==='sent'?all.find(b=>b?.part?.view==='send')?.items||[]:items} part={part} session={session} live={live} sums={sums} lesson={opens('lessons')} {...(social?{open:opens('meetup')||opens('comments')||opens('talk')||opens('player')||opens('reader')||opens('recipe')||opens('spotinfo')||opens('stops')||(part.view==='mapview'||part.view==='where'?away(['cars','ways']):opens('guide')||(part.view==='cars'?opens('called'):undefined)),talk:opens('talk'),write:opens('post'),browse:away(['threads','meets','places','trips','titles']),people:(all.find(b=>b?.part?.view==='friends')||all.find(b=>b?.part?.view==='where')||all.find(b=>b?.part?.view==='mapview'))?.items,topics:all.find(b=>b?.part?.view==='topics')?.items}:{})} book={opens('month')||opens('slots')} detail={opens('detail')} bag={opens('bag')} home={navigate&&first?()=>navigate(first.name):undefined}
+   return <PartBlock label={label} items={part.view==='sendcheck'||part.view==='sent'?all.find(b=>b?.part?.view==='send')?.items||[]:items} part={part} session={session} live={live} sums={sums} lesson={opens('lessons')} {...(social?{open:opens('meetup')||opens('comments')||opens('talk')||opens('player')||opens('reader')||opens('recipe')||opens('spotinfo')||opens('stops')||(part.view==='mapview'||part.view==='where'?away(['cars','ways']):opens('guide')||(part.view==='cars'?opens('called'):part.view==='find'?opens('detail'):undefined)),talk:opens('talk'),write:opens('post'),browse:away(['threads','meets','places','trips','titles']),people:(all.find(b=>b?.part?.view==='friends')||all.find(b=>b?.part?.view==='where')||all.find(b=>b?.part?.view==='mapview'))?.items,topics:all.find(b=>b?.part?.view==='topics')?.items}:{})} find={((s?:string)=>s&&navigate?()=>navigate(s):undefined)(p.screens.find(s=>s.id!=='home'&&s.elements.some(e=>generated(e)?.kind==='search'))?.name)} book={opens('month')||opens('slots')} detail={opens('detail')} bag={opens('bag')} home={navigate&&first?()=>navigate(first.name):undefined}
     rows={(all.find(b=>(b?.kind==='list'||b?.kind==='cards')&&b.items.length)||all.find(b=>b?.kind==='checklist'))?.items} tasks={all.find(b=>b?.kind==='checklist')?.items}/>
   }
   if(shop)return <Goods label={label} items={items} shop={shop} session={session} detail={opens('detail')}/>
@@ -186,7 +187,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
    {done?<><Check aria-hidden size={17}/>완료 · {label}</>:<>{mark}{label}{!mark&&move&&(treatment==='arrow'?<ArrowUpRight aria-hidden size={17}/>:<ArrowRight aria-hidden size={17}/>)}</>}</button>
   }
   if(kind==='hero'||kind==='text')return <div className="co-story" data-cover={kind==='hero'?look||'plain':undefined}>
-   {kind==='hero'&&look&&look!=='plain'&&<ArtSurface look={look}/>}<strong data-edit-label="label">{mark}{Sign?<i className="co-home-symbol" aria-hidden><Sign size={21}/></i>:brand&&<i className="co-home-symbol" aria-hidden><CraftGlyph name={brand} size={22} fixed active/></i>}{label}</strong>{Sign&&screenOf('mine')&&<button type="button" className="co-mine" aria-label="내 예약 바로 보기" onClick={live?opens('mine'):undefined}><Ticket aria-hidden size={16}/>내 예약</button>}{items.map((s,i)=><span key={i}>{s}</span>)}</div>
+   {kind==='hero'&&look&&look!=='plain'&&<ArtSurface look={look}/>}<strong data-edit-label="label">{mark}{Sign?<i className="co-home-symbol" aria-hidden><Sign size={21}/></i>:brand&&<i className="co-home-symbol" aria-hidden><CraftGlyph name={brand} size={22} fixed active/></i>}{label}</strong>{Sign&&screenOf('mine')&&<button type="button" className="co-mine" aria-label="내 예약 바로 보기" onClick={live?opens('mine'):undefined}><Ticket aria-hidden size={16}/>내 예약</button>}{Sign&&screenOf('bag')&&<button type="button" className="co-mine" aria-label="장바구니 바로 보기" onClick={live?opens('bag'):undefined}><ShoppingBag aria-hidden size={16}/>장바구니</button>}{items.map((s,i)=><span key={i}>{s}</span>)}</div>
   if(kind==='map'||kind==='calendar'||kind==='audio')return <div className="co-tool"><OpenTool kind={({map:'map',calendar:'schedule',audio:'play'} as const)[kind]} live={live} subject={label} sessionId={p.id} accent={color} month={month} locations={kind==='map'?items:undefined}/>{!!items.length&&kind!=='map'&&<small>{items.join(' · ')}</small>}</div>
   if(kind==='chart'){
    const plot=columns(items,look==='contour')

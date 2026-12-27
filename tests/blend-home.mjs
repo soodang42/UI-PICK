@@ -42,6 +42,8 @@ async function shop(){
  await live.locator('.pt-go').click();assert.equal(await live.locator('.pt-go em').innerText(),'2')
  await open('grid')
  await live.locator('.pt-chips button').nth(1).click();assert.equal(await live.locator('.pt-shot').count(),2)
+ await live.locator('.pt-chips button').first().click();await live.locator('.pt-hunt button').click();await live.locator('.pt-shelves').waitFor({state:'detached'})
+ await open('grid')
  await live.locator('.pt-find input').fill('쿠션');assert.match(await live.locator('.pt-hits').innerText(),/데일리 톤 쿠션/)
  await end()
 }

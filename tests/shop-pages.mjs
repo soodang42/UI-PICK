@@ -61,9 +61,14 @@ async function used(){
 }
 async function meal(){
  const {live,open,end}=await start(1440,1000,'배달 앱')
- await open('grid');await live.locator('.pt-shot').nth(1).click();await live.locator('.pt-go').click();await live.locator('.pt-more[data-wide]').click()
+ // Counters under the menu fill one bar, which leads to the cart.
+ await open('market');await live.getByRole('button',{name:'숯불 치킨 덮밥 하나 더'}).click();await live.getByRole('button',{name:'숯불 치킨 덮밥 하나 더'}).click()
+ assert.match(await live.locator('.pt-bar').innerText(),/2[\s\S]*19,000원/);await live.locator('.pt-bar').click()
  assert.match(await live.locator('.pt-bag').innerText(),/숯불 치킨 덮밥/);await next(live)
  assert.match(await live.locator('.pt-placed').innerText(),/약 30분/)
+ // A picture on the shelf opens the product; the corner link opens the cart.
+ await open('grid');await live.locator('.pt-shot').nth(2).click();assert.equal(await live.locator('.pt-detail .pt-name').innerText(),'아보카도 샐러드')
+ await open('hero');await live.locator('.co-mine').click();await live.getByText('아직 담은 것이 없어요').waitFor()
  await end()
 }
 try{await Promise.all([shop(1440,1000),shop(390,844),used(),meal()])}finally{await b.close()}
