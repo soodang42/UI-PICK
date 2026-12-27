@@ -12,7 +12,7 @@ import {Reply} from './Reply'
 import {button,changesFor} from './changes'
 import {planEdits,applyPlan} from '../studio-commands'
 import {measureLayer} from '../studio-metrics'
-import {chatEdit} from './chatEdits'
+import {chatEdit,isFollowUp} from './chatEdits'
 import {feedbackQuestion,removalRequest} from './feedback'
 
 type Line={ask:string;answer:string|MatchRequest}
@@ -55,6 +55,7 @@ export function DesignThread(props:Props){
  const [excluded,exclude]=useState<number[]>([])
  const [full,expand]=useState(false)
  const ref=useRef<HTMLTextAreaElement>(null),feed=useRef<HTMLDivElement>(null)
+ const lastEdit=useRef<{screenId:string;id:string;selection?:string}|undefined>(undefined)
  const scroll=()=>{
   const node=feed.current
   if(!node||node.hidden)return
@@ -68,6 +69,10 @@ export function DesignThread(props:Props){
  const target=web?props.webPart?.id:el?.id
  const changed=!!pending&&(pending.version!==(p.revision||0)||pending.owner!==owner||target!==pending.target)
  useEffect(scroll,[lines,pending,changed,compact])
+ useEffect(()=>{
+  const last=lastEdit.current
+  if(last&&(last.screenId!==screen.id||last.selection!==el?.id))lastEdit.current=undefined
+ },[screen.id,el?.id])
  const write=(value:string)=>{drafts.set(key,value);set(value)}
  const log=(ask:string,answer:Line['answer'])=>{
   const next=[...lines,{ask,answer}].slice(-30)
@@ -88,6 +93,7 @@ export function DesignThread(props:Props){
   }
   const label=[v.trim(),...files.map(f=>'첨부 · '+f.name)].filter(Boolean).join('\n')
   if(!web&&tools&&wantsVariants(v)){
+   lastEdit.current=undefined
    log(label,'시안 3개를 준비했어요. 선택한 시안을 적용하면 해당 화면의 배치와 앱 공통 스타일이 바뀔 수 있어요.')
    tools('brief',q)
    write('');attach([])
@@ -105,9 +111,12 @@ export function DesignThread(props:Props){
     write('')
     return
    }
-   const edit=chatEdit(p,screen,el,q)
+   const last=lastEdit.current
+   const previous=isFollowUp(text)&&last?.screenId===screen.id&&last.selection===el?.id?screen.elements.find(item=>item.id===last.id):undefined
+   const edit=chatEdit(p,screen,previous??el,q)
    if(edit){
     if(edit.next){
+     lastEdit.current=edit.targetId?{screenId:screen.id,id:edit.targetId,selection:el?.id}:undefined
      commit(edit.next,'대화 · 디자인 수정')
      after()
     }

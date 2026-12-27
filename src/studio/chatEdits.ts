@@ -9,11 +9,17 @@ import {calendarEdit} from './calendarEdit'
 import {button,changesFor} from './changes'
 import {renameText} from './InlineText'
 
-type Result={next?:Project;message:string;unchanged?:boolean}
+type Result={next?:Project;message:string;unchanged?:boolean;targetId?:string}
 const compact=(text:string)=>text.normalize('NFKC').toLowerCase().replace(/\s/g,'')
 const all=/모든|전체|모두|전부|다같이/
 const title=(el:El)=>el.type==='title'||generated(el)?.kind==='text'
 const name=(el:El)=>el.label.trim()||'요소'
+
+export function isFollowUp(text:string){
+ const query=compact(text)
+ return !/^(?:앱전체|앱배경|화면전체|화면배경|모든|전부|전체|포인트색)/.test(query)&&
+  /조금더|좀더|조금만|한번더|한단계더|그(?:거|것|버튼|요소|제목)|방금|아까|이어서|^(?:위로|아래로|왼쪽으로|오른쪽으로)/.test(query)
+}
 
 function namedElement(screen:Screen,text:string){
  const query=compact(text)
@@ -109,7 +115,7 @@ function order(p:Project,screen:Screen,selected:El|undefined,text:string):Result
  const elements=screen.elements.filter(el=>el.id!==from.id)
  elements.splice(elements.indexOf(to)+(match[3]==='아래'?1:0),0,from)
  if(elements.every((el,i)=>el===screen.elements[i]))return {message:'이미 그렇게 배치되어 있어요.',unchanged:true}
- return {next:withElements(p,screen,elements),message:name(from)+' 요소를 '+name(to)+' '+match[3]+'로 옮겼어요.'}
+ return {next:withElements(p,screen,elements),targetId:from.id,message:name(from)+' 요소를 '+name(to)+' '+match[3]+'로 옮겼어요.'}
 }
 
 function one(p:Project,screen:Screen,selected:El|undefined,text:string):Result|undefined{
@@ -171,6 +177,8 @@ export function chatEdit(p:Project,screen:Screen,selected:El|undefined,text:stri
  const instructions=steps(text)
  let current=p
  let focus=selected?.id
+ const touched=new Set<string>()
+ let hasUnscopedChange=false
  const summary:string[]=[]
  for(const request of instructions){
   const active=current.screens.find(s=>s.id===screen.id)??screen
@@ -180,16 +188,19 @@ export function chatEdit(p:Project,screen:Screen,selected:El|undefined,text:stri
    if(instructions.length===1)return result
    return {message:'한 번에 적용하지 못했어요. “'+request+'” · '+(result?.message??'대상과 바꿀 내용을 조금 더 구체적으로 적어 주세요.')}
   }
-  if(result.next)current=result.next
-  if(!all.test(compact(request))){
-   const updated=current.screens.find(s=>s.id===screen.id)
-   const added=updated?.elements.filter(el=>!active.elements.some(old=>old.id===el.id))
-   focus=added?.length===1?added[0].id:findElement(active,selection,request)?.id??focus
+  if(result.next){
+   const updated=result.next.screens.find(s=>s.id===screen.id)
+   const previous=new Map(active.elements.map(el=>[el.id,el]))
+   const affected=result.targetId?[result.targetId]:(updated?.elements??[]).filter(el=>previous.get(el.id)!==el).map(el=>el.id)
+   affected.forEach(id=>touched.add(id))
+   if(affected.length!==1)hasUnscopedChange=true
+   focus=affected.length===1?affected[0]:undefined
+   current=result.next
   }
   summary.push(result.message)
  }
  if(current===p)return summary.length?{message:summary.join(' / ')}:undefined
  const checked=guardProject(p,current)
  if(checked.blocked.length)return {message:'잠금과 충돌해 변경을 적용하지 않았어요. '+checked.blocked.join(' · ')}
- return {next:checked.project,message:summary.join(' / ')}
+ return {next:checked.project,message:summary.join(' / '),targetId:!hasUnscopedChange&&touched.size===1?touched.values().next().value:undefined}
 }
