@@ -336,6 +336,11 @@
 .dr-thread .dr-field .ip-files{justify-content:flex-start;margin-top:0}
 .dr-thread .dr-field .ip-file b{max-width:120px}
 .dr-review{margin-top:18px}
+.dr-review>.btn{margin-bottom:9px}
+.dr-polish-phones{display:grid;grid-template-columns:repeat(2,minmax(258px,1fr));gap:12px;overflow:auto;padding:8px}
+.dr-polish-phones>section{display:grid;justify-items:center;gap:12px;padding:8px 0 14px}
+.dr-polish-phones .ph-frame{zoom:.78}
+.dr-polish-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .dr-review-title,.dr-resolution>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dr-review-title b{font-size:15px;font-weight:720}
 .dr-review-title span,.dr-diff em{color:var(--muted);font-size:11.5px;font-style:normal;display:inline-flex;align-items:center;gap:4px;font-weight:580}

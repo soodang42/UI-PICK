@@ -9,6 +9,9 @@ import type {Suggestion} from '../Suggestions'
 import {guardProject} from '../edits/locks'
 import {hasServer,teamServer} from '../ai/connection'
 import {Reply} from './Reply'
+import {Phone} from '../Phone'
+import {Dialog} from '../Home'
+import {polishScreen} from './polish'
 import {button,changesFor} from './changes'
 import {planEdits,applyPlan} from '../studio-commands'
 import {measureLayer} from '../studio-metrics'
@@ -17,7 +20,7 @@ import {feedbackQuestion,removalRequest} from './feedback'
 
 type Line={ask:string;answer:string|MatchRequest}
 type Props={compact:boolean;openChat:()=>void;add:(el:El)=>void;p:Project;screen:Screen;el?:El;remove?:(el:El)=>void;webPart?:WebSection;planning:()=>void;commit:Commit;after:()=>void;tools?:(id:string,text:string)=>void}
-type Pending={ask:string;text:string;files:BriefFile[];changes:Suggestion[];version:number;owner:string;target?:string}
+type Pending={ask:string;text:string;files:BriefFile[];changes:Suggestion[];version:number;owner:string;target?:string;visual?:boolean}
 const chats=new Map<string,Line[]>()
 const drafts=new Map<string,string>()
 // Keep ordinary edits in the checklist. Open the existing comparison only on request.
@@ -53,7 +56,7 @@ export function DesignThread(props:Props){
  const intake=useAttachments(files,attach,openImage)
  const [pending,suggest]=useState<Pending>()
  const [excluded,exclude]=useState<number[]>([])
- const [full,expand]=useState(false)
+ const [full,expand]=useState(false),[preview,showPreview]=useState(false)
  const ref=useRef<HTMLTextAreaElement>(null),feed=useRef<HTMLDivElement>(null)
  const lastEdit=useRef<{screenId:string;id:string;selection?:string}|undefined>(undefined)
  const scroll=()=>{
@@ -76,12 +79,13 @@ export function DesignThread(props:Props){
  const write=(value:string)=>{drafts.set(key,value);set(value)}
  const log=(ask:string,answer:Line['answer'])=>{
   const next=[...lines,{ask,answer}].slice(-30)
-  chats.set(key,next);put(next);suggest(undefined)
+  chats.set(key,next);put(next);suggest(undefined);showPreview(false)
  }
  const ask=(v:string)=>{
   const q=combine(v,files).trim()
   if(intake.busy||image||(!q&&!crop))return
   openChat()
+  showPreview(false)
   const text=v.trim()
   const finding=/(?:찾아|검색해)\s*(?:줘|주세요)[.!? ]*$/.test(text)
   if(crop||(!files.length&&finding&&!wantsVariants(text))){
@@ -108,6 +112,16 @@ export function DesignThread(props:Props){
      log(label,'‘'+removal.el.label+'’ 영역을 빼기 전에 확인해 주세요.')
      props.remove?.(removal.el)
     }else log(label,'어느 영역을 뺄까요? 화면에 보이는 요소 이름을 알려 주세요.')
+    write('')
+    return
+   }
+   const polish=polishScreen(p,screen,el,q)
+   if(polish){
+    if(polish.changes.length){
+     exclude([])
+     suggest({ask:label,text:v,files,changes:polish.changes,version:p.revision||0,owner,target,visual:true})
+     showPreview(polish.changes.some(editable))
+    }else log(label,polish.message)
     write('')
     return
    }
@@ -157,18 +171,21 @@ export function DesignThread(props:Props){
  const locks=rows.filter(row=>row.locked).length
  const cancel=(revise=false)=>{
   if(revise&&pending){write(pending.text);attach(pending.files)}
-  suggest(undefined)
+  suggest(undefined);showPreview(false)
   requestAnimationFrame(()=>ref.current?.focus())
  }
+ const checkedChanges=()=>guardProject(p,selected.reduce((project,i)=>rows[i].apply(project),p))
+ const previewProject=preview&&pending?.visual&&!changed&&selected.length?checkedChanges().project:undefined
+ const previewScreen=previewProject?.screens.find(s=>s.id===screen.id)
  const accept=()=>{
   if(!pending||changed||!selected.length)return
-  const next=selected.reduce((project,i)=>rows[i].apply(project),p)
-  const checked=guardProject(p,next)
+  const checked=checkedChanges()
   if(checked.blocked.length){
    log(pending.ask,'잠금과 충돌해 적용하지 않았어요. '+checked.blocked.join(' · '))
    return
   }
   const title=selected.length===1?rows[selected[0]].title:'선택한 항목 '+selected.length+'개'
+  lastEdit.current=undefined
   commit(checked.project,'대화 · '+title+' 적용')
   log(pending.ask,(selected.length===1?rows[selected[0]].title+' 변경 완료. ':selected.length+'개 항목을 변경했어요. ')+(rows.length>selected.length?'나머지는 그대로 뒀어요. ':'')+'실행 취소로 되돌릴 수 있어요.')
   after()
@@ -181,6 +198,14 @@ export function DesignThread(props:Props){
  const variant=p.composed?.design.variants[p.composed.index]
  const tool=(mode:string)=>tools?.(mode,combine(text,files).trim())
  return <div className="dr-thread" data-compact={compact} data-review={!!pending}>
+  {previewProject&&previewScreen&&<Dialog title="이 화면 다듬기" width={720} close={()=>showPreview(false)}>
+   <div className="dr-polish-phones">
+    <section aria-label="변경 전"><b>변경 전</b><div inert><Phone p={p} screen={screen}/></div></section>
+    <section aria-label="변경 후"><b>변경 후</b><div inert><Phone p={previewProject} screen={previewScreen}/></div></section>
+   </div>
+   <div className="dr-polish-actions"><button className="btn" onClick={()=>showPreview(false)}>변경 항목 보기</button>
+    <button className="btn primary" onClick={accept}>이 화면에 적용</button></div>
+  </Dialog>}
   {image&&<Screenshot file={image} close={()=>{openImage(undefined);requestAnimationFrame(()=>ref.current?.focus())}} attach={setCrop}/>}
   <div className="dr-log" hidden={compact} ref={feed} aria-live="polite">
    <div className="dr-caption">처음 요청<button onClick={planning}><PenLine size={13}/>기획 수정</button></div>
@@ -197,6 +222,7 @@ export function DesignThread(props:Props){
      <div className="dr-review" role="group" aria-label="변경 미리보기">
       <div className="dr-review-title"><b>변경 미리보기</b>{locks>0&&<span><Lock size={12}/>잠금 {locks}개</span>}</div>
       <p>{options.length?'바꾸지 않을 항목만 체크를 해제해 주세요.':locks?'변경할 수 있는 항목이 없어요. 잠금은 유지돼요.':'이미 모두 적용된 설정이에요.'}</p>
+      {pending.visual&&!!selected.length&&<button className="btn small" onClick={()=>showPreview(true)}>변경 전후 보기</button>}
       <div className="dr-changes">
        {rows.map((row,i)=><ReviewRow key={i} row={row} checked={!excluded.includes(i)}
         toggle={()=>exclude(ids=>ids.includes(i)?ids.filter(id=>id!==i):[...ids,i])}/>)}

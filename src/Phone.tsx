@@ -1,5 +1,5 @@
 import {shiftedGroup} from './edits/groups'
-import {deviceElement} from './edits/platform'
+import {deviceElement,screenGap} from './edits/platform'
 import {elementProject,propertyLocked} from './edits/locks'
 import './composed/local-detail.css'
 import {AppNavigation} from './composed/AppNavigation'
@@ -292,7 +292,7 @@ export function Phone({onEditText,runAs,parts,p,free,onLayoutPreview,onPosition,
    <div className="ph-stats"><b>9:41</b><i/><span><Signal size={14} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={19}/></span></div>
    {!scene&&!p.composed&&<div className="ph-nav">{homeId&&screen.id!==homeId&&(plannedHome?!isSignIn(screen):actor!=='admin')?<button aria-label="처음 화면" onClick={()=>onPage?.(homeId)}><ChevronLeft size={19}/></button>:quest?<Sprout size={20}/>:<Logo size={19} strokeWidth={2.4}/>}<b>{screen.id==='home'||quest&&screen.id===plannedHome?p.name:screen.name}</b>
      {live&&screen.id==='home'?<button aria-label="관심 표시" onClick={()=>{setSaved(!saved);setInfo(saved?'관심 표시를 해제했어요.':'관심 목록에 추가했어요.')}}><Heart size={19} fill={saved?'currentColor':'none'}/></button>:quest?null:<Sparkles size={18}/>}</div>}
-   <div key={screen.id} data-live={live} ref={body} className="ph-scroll" data-canvas={canvas?.height} data-dragging={!!drag} onClick={e=>{if(edit&&selected&&e.target===e.currentTarget)onSelect?.('')}} onDragOver={e=>{if(edit)e.preventDefault()}} onDrop={e=>{e.preventDefault();onMove?.(e.dataTransfer.getData('text/plain'),screen.elements.length);setHover(-1)}}>
+   <div key={screen.id} data-live={live} ref={body} className="ph-scroll" style={{rowGap:screenGap(screen,p.device)}} data-canvas={canvas?.height} data-dragging={!!drag} onClick={e=>{if(edit&&selected&&e.target===e.currentTarget)onSelect?.('')}} onDragOver={e=>{if(edit)e.preventDefault()}} onDrop={e=>{e.preventDefault();onMove?.(e.dataTransfer.getData('text/plain'),screen.elements.length);setHover(-1)}}>
     {canvas&&<div aria-hidden style={{height:units(canvas.height)}}/>}
     {renderLayers(screen.elements,p,live,setInfo,(original,i)=>{
      const el=resize?.id===original.id?resize:original

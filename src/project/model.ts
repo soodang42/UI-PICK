@@ -222,6 +222,9 @@ export function readProject(raw:unknown):Project{
   if(p.web?.pages.some(page=>!inactive(page.id)&&page.roles&&!page.roles.some(id=>roles.has(id))))
     fail('접근할 수 있는 역할이 없는 웹 페이지예요.')
   for(const s of p.screens){
+    if(s.contentGap!==undefined&&!range(s.contentGap,0,40)||s.deviceGap!==undefined&&
+       (!object(s.deviceGap)||Object.entries(s.deviceGap).some(([os,gap])=>!['iOS','Android'].includes(os)||!range(gap,0,40))))
+      fail('화면의 요소 간격을 확인해 주세요.')
     if(inactive(s.id))continue
     if(!s.roles.some(r=>roles.has(r)))fail('접근할 수 있는 역할이 없는 화면이 있어요.')
     for(const e of s.elements){
