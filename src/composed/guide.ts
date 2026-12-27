@@ -95,7 +95,7 @@ export function devicePlan(brief:string):StudioPlan{
  const required=relevant.filter(isTool).filter(k=>!excluded.includes(k)).slice(0,12)
  const subject=topic.subject.slice(0,12).replaceAll('|','')||'오늘'
  const examples=[...new Set([...topic.examples,...[1,2,3].map(n=>subject+' '+n)].map(s=>s.split('|')[0].trim().slice(0,32)).filter(Boolean))].slice(0,3)
- const style=text.match(/#[a-fA-F0-9]{6}|파란색?|블루|민트|핑크|노란색?|보라|초록|빨간색?|다크|화이트|검정|고딕|명조|미니멀|깔끔|심플|파스텔|따뜻|귀여운|세리프|모노톤|고정폭|네온|각진|둥근|\b(?:sans(?:-serif)?|serif|monospace|mono|dark|light|blue|green|teal|pink|purple|warm|soft|simple|black|white)\b/gi)?.join(' ')||''
+ const style=text.match(/#[a-fA-F0-9]{6}|(?:분홍|주황|살구|하늘|연두|청록|녹|오렌지|빨강|노랑|파랑)색|파란색?|블루|민트|핑크|노란색?|보라|초록|빨간색?|다크|화이트|검정|고딕|명조|미니멀|깔끔|심플|파스텔|따뜻|귀여운|세리프|모노톤|고정폭|네온|각진|둥근|\b(?:sans(?:-serif)?|serif|monospace|mono|dark|light|blue|green|teal|pink|purple|warm|soft|simple|black|white)\b/gi)?.join(' ')||''
  // An amount written into every sample is a detail of its own.
  const amounts=examples.map(s=>/^(.+?)\s+([\d,]+원)$/.exec(s))
  const priced=amounts.every(Boolean)&&new Set(amounts.map(m=>m![1])).size===3

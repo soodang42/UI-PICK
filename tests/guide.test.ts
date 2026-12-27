@@ -1,3 +1,4 @@
+import {toHsl} from '../src/composed/colors'
 import {strict as assert} from 'node:assert'
 import {test} from 'node:test'
 import {localComposition} from '../src/composed/local'
@@ -31,11 +32,17 @@ test('ten approved plans, nine drafts each',()=>{
   for(const v of d.variants){
    assert.ok(matches(v,p))
    assert.equal(v.font,'sans')
-   assert.ok(['#285fca','#8ab5ff'].includes(v.accent))
+   // Blended homes keep to the family of the colour asked for.
+   const [hue,sat]=toHsl(v.accent);assert.ok(hue>205&&hue<235&&sat>.4,v.accent)
   }
  }
  assert.equal(hits,cases.length)
  console.log('Required/excluded checks, device',hits,'/10, human plans 10/10')
+})
+test('every named colour reaches the drafts',()=>{
+ for(const [name,from,to] of [['분홍색',310,350],['핑크색',310,350],['주황색',10,40],['하늘색',200,235],['연두색',90,160],['청록색',160,190]] as const)for(const v of localComposition(name+' 가계부','app',9,devicePlan(name+' 가계부')).variants.slice(0,3)){
+  const hue=toHsl(v.accent)[0];assert.ok(hue>=from&&hue<=to,name+' '+v.accent)
+ }
 })
 test('negative clauses stay in their sentence and explicit limits survive',()=>{
  for(const text of ['운동 횟수와 진행률만 표시해. 시간은 재지 마','횟수와 진행률만 보여줘! 타이머는 생략해']){

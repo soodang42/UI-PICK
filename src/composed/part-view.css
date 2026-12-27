@@ -592,6 +592,8 @@
 .co-block .pt .pt-total[data-big]>small{margin-top:18px;font-size:13.5px}
 .pt-total[data-big]>div{gap:14px;margin:4px 0 0;padding:0;border:0;white-space:nowrap}
 .co-block .pt .pt-total[data-big]>div :is(small,b){font-size:12.5px}
+.pt-total[data-big]>div[data-long]{gap:26px;margin:5px 0 8px}.pt-total[data-big]>div[data-long] span{display:block}.co-block .pt .pt-total[data-big]>div[data-long] b{font-size:14px}
+.co-block .pt .pt-total[data-big]:not(:has(.pt-all)){min-height:176px}
 .pt-total[data-big]>div span{display:flex;align-items:baseline;gap:5px}
 .co-block .pt .pt-total[data-big] .pt-all{display:flex;align-items:center;gap:4px;align-self:flex-start;min-height:36px;margin-top:auto;padding:0 10px 0 15px;border-radius:19px;background:#1b14408c;color:#fff;font-size:13.5px;font-weight:680}
 .pt-lead{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
@@ -610,10 +612,10 @@
 .co-block .pt [data-big] .pt-day>div{margin-top:4px}
 .co-block .pt [data-big] .pt-day>strong{font-size:31px;font-weight:820}
 .co-block .pt [data-big] .pt-day button{min-height:82px}
-.ph-scroll:has(.pt [data-big] .pt-trio) .pt [data-big] .pt-day{--pt-tall:1.75}
+.ph-scroll:has(.pt [data-big] .pt-trio:not([data-long=rows])) .pt [data-big] .pt-day{--pt-tall:1.75}
 .co-block .pt [data-big] .pt-bars>div{min-height:40px}
 .pt [data-big] .pt-day button i{width:76%;max-width:32px;border-radius:9px}
-.pt-ring[data-big]>div:nth-child(2){width:184px;height:184px;margin:4px auto 14px}
+.pt-ring[data-big]>div:nth-child(2){width:180px;height:180px;margin:4px auto 13px}
 .co-block .pt .pt-ring[data-big] p strong{font-size:37px;font-weight:820}
 .co-block .pt .pt-ring[data-big] p strong[data-long]{font-size:28px}
 .co-block .pt .pt-ring[data-big] p strong[data-long=most]{font-size:21px}
@@ -666,3 +668,33 @@
 .pt [data-big] .pt-pack>i{height:150px;margin:6px 0 2px}
 .ph-scroll:has(.pt [data-big] .pt-rows) .pt [data-big] .pt-pack>i{height:70px}
 .co-block .pt [data-big] .pt-tasks[data-plain]>button{min-height:46px;padding:4px 2px}
+
+/* Money and learning at that size: faces, a word card, a course and a dial. */
+.co-block .pt [data-big]:has(>:is(.pt-people,.pt-card)) .pt-title{font-size:21px}
+.co-block .pt [data-big] .pt-people button{padding:12px 4px 11px;border-radius:var(--pt-r)}
+.pt [data-big] .pt-people .pt-face{width:62px;height:62px;font-size:23px;margin-bottom:6px}
+.co-block .pt [data-big] .pt-people b{font-size:16px}
+.co-block .pt [data-big] .pt-people [aria-pressed=true]{background:var(--co-accent);color:var(--co-on);box-shadow:none}
+.co-block .pt [data-big] .pt-people [aria-pressed=true] small{color:inherit}
+.co-block .pt [data-big] .pt-goals button{padding:9px 13px 10px;grid-template-columns:1fr auto;column-gap:9px}
+.co-block .pt [data-big] .pt-goals button>span{display:contents}
+.co-block .pt [data-big] .pt-goals button b{grid-area:1/1}
+.co-block .pt [data-big] .pt-goals button em{grid-area:1/3}
+.co-block .pt [data-big] .pt-goals button small{grid-area:1/2;align-self:center}
+.co-block .pt [data-big] .pt-goals button>i{grid-area:2/1/auto/4}
+.co-block .pt .pt-flip[data-big] .pt-card{height:196px;margin:2px 0 18px;padding:18px 14px;box-shadow:0 8px 0 -3px color-mix(in srgb,var(--co-accent) 45%,var(--co-bg)),0 15px 0 -8px color-mix(in srgb,var(--co-accent) 22%,var(--co-bg))}
+.co-block .pt .pt-flip[data-big] .pt-card[data-open]{box-shadow:inset 0 0 0 2px var(--co-accent),0 8px 0 -3px color-mix(in srgb,var(--co-accent) 45%,var(--co-bg)),0 15px 0 -8px color-mix(in srgb,var(--co-accent) 22%,var(--co-bg))}
+.co-block .pt .pt-flip[data-big] .pt-card strong{font-size:44px;line-height:1.15;letter-spacing:-.04em}
+.co-block .pt .pt-flip[data-big] .pt-card[data-open] strong{font-size:34px}
+.co-block .pt .pt-resume[data-big]{min-height:194px}
+.co-block .pt .pt-resume[data-big] .pt-name{margin-top:14px;font-size:27px;line-height:1.2;max-width:58%}
+.pt-resume[data-big]>.pt-cover{width:112px;height:112px;right:14px;top:14px;bottom:auto}
+.pt-resume[data-big]>div{position:absolute;left:18px;right:84px;bottom:28px;margin:0}
+.co-block .pt .pt-resume[data-big] .pt-play{top:auto;bottom:14px;right:16px;min-height:0;padding:0;margin:0;border-radius:50%}
+.pt-clock[data-big] .pt-dial{height:238px}.pt-clock[data-big] .pt-dial>svg{width:238px;height:238px}
+.co-block .pt .pt-clock[data-big] .pt-dial strong{font-size:54px;letter-spacing:-.05em;font-weight:820}
+.co-block .pt .pt-clock[data-big]:not([data-tight]) .pt-play{width:58px;height:58px}
+.co-block .pt .pt-clock[data-tight][data-big] strong{font-size:36px}
+.co-block .pt [data-big] .pt-trio[data-long=rows]{gap:0}.co-block .pt [data-big] .pt-trio[data-long=rows]>span{padding:5px 0}
+.co-block .pt .pt-total[data-big]:has(>div[data-long]){padding:14px 20px 12px}.co-block .pt .pt-total[data-big]:has(>div[data-long])>small{margin-top:8px}
+.ph-scroll:has(.pt [data-big] .pt-trio[data-long=rows]) .pt [data-big] .pt-day{--pt-tall:1.35}
