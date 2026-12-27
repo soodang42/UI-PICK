@@ -156,7 +156,7 @@ export function pairs(ask:Ask){
   const graph=(v:PartView)=>v==='chart'||v==='week'
   const free=all.filter(p=>!out.some(o=>o.main.view===p.main.view||app(o.main.home)===app(p.main.home))),varied=ask.log&&!ask.asked?.includes('chart')?free.filter(p=>!graph(p.main.view)||!out.some(o=>graph(o.main.view))):free
   const left=varied.length?varied:free
-  const next=(!full||wholeLog(ask))&&left.find(p=>!out.some(o=>o.side.view===p.side.view))||left[0]
+  const next=(!full||wholeLog(ask)||wholePlan(ask))&&left.find(p=>!out.some(o=>o.side.view===p.side.view))||left[0]
   if(!next)break
   out.push(next)
  }
@@ -306,11 +306,12 @@ const wholeHome=(ask:Ask)=>fullSize(ask.text)&&!ask.shop&&!ask.log&&!ask.plan&&a
 const blue=homes.find(h=>h.screen==='sj-app-02')!
 // And so are records of one's own days.
 const wholeLog=(ask:Ask)=>!ask.shop&&!ask.plan&&(!!ask.log&&!ask.log.mode||!ask.log&&/가계부|지출|용돈|생활비/.test(ask.text))&&!/예약|예매/.test(ask.text)
+const wholePlan=(ask:Ask)=>!!ask.plan&&!ask.shop&&!ask.log&&!/예약|예매/.test(ask.text)
 const wholeShop=(ask:Ask)=>!!ask.shop&&!ask.log&&!ask.plan
 export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
  const chosen=pairs(ask),pair=chosen[slot]
  if(!pair)return
- const {main,side}=pair,theme=(main.view==='grid'&&chosen.slice(0,slot).some(p=>p.main.view==='market')?blue:(ask.log||ask.plan)&&dark(main.home)&&!dark(side.home)&&chosen.slice(0,slot).some(p=>dark(p.main.home))?side.home:main.home).theme,visit=wholeHome(ask),diary=wholeLog(ask),full=visit||diary||wholeShop(ask),shown=full&&ask.hue?inColor(theme,ask.hue,slot===1):theme,own=full&&!!ask.hue||!ask.painted,noun=ask.shop&&!ask.noun&&/^(?:온라인\s*)?(?:쇼핑몰?|구매|거래)(?:\s*앱)?$/.test(ask.subject)?'상품':ask.shop&&!ask.noun&&/^(?:장\s*보기|마트)(?:\s*앱)?$/.test(ask.subject)?'식료품':ask.noun||ask.subject,ware=ask.shop&&wareOf(noun,ask.said||ask.text),spent=/가계부|지출|용돈|생활비/.test(ask.text)
+ const {main,side}=pair,theme=(main.view==='grid'&&chosen.slice(0,slot).some(p=>p.main.view==='market')?blue:(ask.log||ask.plan)&&dark(main.home)&&!dark(side.home)&&chosen.slice(0,slot).some(p=>dark(p.main.home))?side.home:main.home).theme,visit=wholeHome(ask),diary=wholeLog(ask)||wholePlan(ask),full=visit||diary||wholeShop(ask),shown=full&&ask.hue?inColor(theme,ask.hue,slot===1):theme,own=full&&!!ask.hue||!ask.painted,noun=ask.shop&&!ask.noun&&/^(?:온라인\s*)?(?:쇼핑몰?|구매|거래)(?:\s*앱)?$/.test(ask.subject)?'상품':ask.shop&&!ask.noun&&/^(?:장\s*보기|마트)(?:\s*앱)?$/.test(ask.subject)?'식료품':ask.noun||ask.subject,ware=ask.shop&&wareOf(noun,ask.said||ask.text),spent=/가계부|지출|용돈|생활비/.test(ask.text)
  const plan=ask.plan,past=!plan&&(spent||!ask.kinds.includes('calendar')),booking=/예약|예매/.test(ask.text),log=ask.log
  const stay=booking&&/^(?:stay|camp)$/.test(sceneFor(ask.text+' '+ask.subject)!)
  const span=log&&ask.kinds.includes('stats')?ask.block('stats').items[0].split('|')[0]:''
@@ -331,9 +332,11 @@ export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
   if(social)block.items=socialItems(ask,kind,block.items)
   if(place)block.items=placeItems(ask,kind,block.items)
   if(show)block.items=showItems(ask,kind,block.items)
-  return {...block,span:'full',label:label[view]||block.label,part:{view,...(diary?{big:true,...(view!==main.view?{tight:true,...(main.view==='ring'&&view==='days'?{fields:['하나']}:{})}:{})}:{}),...(visit&&/^(?:dates|choices|ticket|strip|list)$/.test(view)?{big:true,scene:sceneFor(ask.text+' '+ask.subject)}:full&&!visit&&(single.test(view)||view==='cart')?{big:true,...(ware?{fields:[ware]}:{}),...(view==='cart'?main.view==='market'?{}:{tight:true}:(side.view==='find')!==(view==='grid')?{tight:true}:{})}:{}),...(view==='clock'&&main.view!=='clock'||view==='topics'&&main.view!=='topics'?{tight:true}:{}),...(view==='friends'&&log?.mode==='feed'?{past:true}:{}),...(view==='mapview'||view==='where'?{fields:[ground[log!.mode!]]}:{}),...(show&&view==='feature'?{fields:[useOf(ask)]}:{}),...(view==='playing'&&main.view!=='playing'?{tight:true}:{}),...(view==='mapview'&&main.view!=='mapview'?{tight:true}:{}),...(tones?{tones}:{}),...(view==='days'&&past?{past}:{}),...(view==='choices'&&main.view!=='choices'||view==='find'&&(ask.shop?.meals||full&&main.view==='dates'||/^(?:hero|grid|swatch)$/.test(main.view))?{tight:true}:{}),...(view==='dates'||view==='times'&&stay?{scene:sceneFor(ask.text+' '+ask.subject)}:(log||plan)&&(diary||/^(?:big|notes|today|pack|next)$/.test(view))?{scene:(log||plan)!.scene}:{}),...(plan&&(view==='dates'||view==='strip')?{tight:true,...(view==='dates'?{scene:plan.scene}:{})}:{})}}
+  return {...block,span:'full',label:label[view]||block.label,part:{view,...(diary?{big:true,...(view!==main.view?{...(main.view==='strip'?{}:{tight:true}),...(main.view==='ring'&&view==='days'||main.view==='notes'&&view==='todo'||ask.plan&&/^(?:dday|today|agenda|pack)$/.test(main.view)?{fields:['하나']}:{})}:{})}:{}),...(visit&&/^(?:dates|choices|ticket|strip|list)$/.test(view)?{big:true,scene:sceneFor(ask.text+' '+ask.subject)}:full&&!visit&&(single.test(view)||view==='cart')?{big:true,...(ware?{fields:[ware]}:{}),...(view==='cart'?main.view==='market'?{}:{tight:true}:(side.view==='find')!==(view==='grid')?{tight:true}:{})}:{}),...(view==='clock'&&main.view!=='clock'||view==='topics'&&main.view!=='topics'?{tight:true}:{}),...(view==='friends'&&log?.mode==='feed'?{past:true}:{}),...(view==='mapview'||view==='where'?{fields:[ground[log!.mode!]]}:{}),...(show&&view==='feature'?{fields:[useOf(ask)]}:{}),...(view==='playing'&&main.view!=='playing'?{tight:true}:{}),...(view==='mapview'&&main.view!=='mapview'?{tight:true}:{}),...(tones?{tones}:{}),...(view==='days'&&past?{past}:{}),...(view==='choices'&&main.view!=='choices'||view==='find'&&(ask.shop?.meals||full&&main.view==='dates'||/^(?:hero|grid|swatch)$/.test(main.view))?{tight:true}:{}),...(view==='dates'||view==='times'&&stay?{scene:sceneFor(ask.text+' '+ask.subject)}:(log||plan)&&(diary||/^(?:big|notes|today|pack|next)$/.test(view))?{scene:(log||plan)!.scene}:{}),...(plan&&(view==='dates'||view==='strip')?{tight:true,...(view==='dates'?{scene:plan.scene}:{})}:{})}}
  }
- const blocks:Block[]=[{kind:'text',label:ask.name,span:'full',items:[]},make(main),make(side)]
+ // The large picture fills the home, unless rows were asked for first.
+ const alone=!!ask.plan&&diary&&main.view==='pack'&&!/^(?:list|cards)$/.test(ask.kinds[0])
+ const blocks:Block[]=[{kind:'text',label:ask.name,span:'full',items:[]},make(main),...(alone?[]:[make(side)])]
  const names:Partial<Record<Kind,string>>={search:'검색',chat:'채팅',map:'지도',calendar:booking?'예약':'일정',photo:'사진 기록',field:plan?'추가하기':'기록하기',stats:'통계',chart:'그래프',checklist:'할 일',choice:ask.shop?.meals?'수령':'조건',progress:'진행 상황',
   list:ask.shop?.meals?'주문함':ask.shop?ask.shop.used?'찜':'장바구니':spent?'내역':noun+' 목록',cards:'둘러보기'}
  if(log?.mode)Object.assign(names,({words:{field:'추가',cards:'외우기',list:'단어장'},course:{list:'듣기'},bank:{list:'내역'},save:{list:'목록'},focus:{},talk:{},feed:{},board:{},meet:{},spots:{},route:{},ride:{},bus:{},listen:{},watch:{},read:{},cook:{}} as Record<Mode,Partial<Record<Kind,string>>>)[log.mode])
@@ -373,13 +376,13 @@ export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
  // On the shelf every picture leads on, so the search goes on top instead.
  const shelf=!!sale&&full&&main.view==='grid'&&side.view==='find'
  if(shelf)blocks.splice(1,2,blocks[2],blocks[1])
- if(target&&!shelf&&side.view!=='cart'&&main.view!=='clock'&&side.view!=='clock')blocks.splice(early?2:3,0,{kind:'button',span:'full',look:press,items:[target.name],label:show?noun+' 모두 보기':place?({spots:'가까운 곳 모두 보기',route:'길찾기 시작하기',ride:'택시 부르기',bus:'도착 정보 모두 보기'} as Record<string,string>)[mode!]:social?({talk:'새 대화 시작하기',feed:'게시물 올리기',board:'글쓰기',meet:'모임 만들기'} as Record<string,string>)[mode!]:money.length?target.name:mode==='course'?'이어서 듣기':mode==='words'?target.name==='외우기'?'단어 외우기':'단어 추가하기':mode==='focus'?target.blocks.some(b=>b.kind==='timer')?'집중 시작하기':target.blocks.some(b=>b.kind==='checklist')?'오늘 할 공부 보기':'이번 주 그래프 보기':sale?(ask.shop!.meals?'메뉴':'상품')+' 자세히 보기':next==='calendar'&&booking?(full&&/예매/.test(ask.text)?'예매하기':'예약하기'):next==='list'&&ask.shop&&!ask.shop.meals?(ask.shop.used?'찜한 상품 보기':'장바구니 보기'):ask.step(target,next!)})
+ if(target&&!shelf&&side.view!=='cart'&&main.view!=='clock'&&side.view!=='clock')blocks.splice(early?2:blocks.length,0,{kind:'button',span:'full',look:press,items:[target.name],label:show?noun+' 모두 보기':place?({spots:'가까운 곳 모두 보기',route:'길찾기 시작하기',ride:'택시 부르기',bus:'도착 정보 모두 보기'} as Record<string,string>)[mode!]:social?({talk:'새 대화 시작하기',feed:'게시물 올리기',board:'글쓰기',meet:'모임 만들기'} as Record<string,string>)[mode!]:money.length?target.name:mode==='course'?'이어서 듣기':mode==='words'?target.name==='외우기'?'단어 외우기':'단어 추가하기':mode==='focus'?target.blocks.some(b=>b.kind==='timer')?'집중 시작하기':target.blocks.some(b=>b.kind==='checklist')?'오늘 할 공부 보기':'이번 주 그래프 보기':sale?(ask.shop!.meals?'메뉴':'상품')+' 자세히 보기':next==='calendar'&&booking?(full&&/예매/.test(ask.text)?'예매하기':'예약하기'):next==='list'&&ask.shop&&!ask.shop.meals?(ask.shop.used?'찜한 상품 보기':'장바구니 보기'):ask.step(target,next!)})
  const tabIcons:Record<string,string>={}
  if(flow.length)tabIcons['예약']='calendar'
  for(const p of pages){const icon=({'찜':'heart','장바구니':'bag','내 예약':'bookmark',...(log?.mode?{'보내기':'send','저금하기':'plus','외우기':'book','듣기':'book','내역':'list','추가':'plus','채팅':'chat','둘러보기':'search','찾기':'search','모든 글':'list','친구':'user','올리기':'plus','만들기':'plus','글쓰기':'edit','내 모임':'bookmark','지도':'map','저장':'bookmark','길찾기':'compass','부르기':'send','도착':'timer','재생':'play','보관함':'bookmark'}:{})} as Record<string,string>)[p.name];if(icon)tabIcons[p.name]=icon}
  const [title,reason]=about[main.view]!
  const dock=lends[main.home.screen].dock
- return {...view,title,reason:reason+' '+(shelf?'위에서 이름으로도 찾아요.':main.view==='market'?'아래에서 합계를 보고 주문해요.':stay&&side.view==='times'?'이어서 며칠 묵을지 골라요.':then[side.view]),pages:[{name:'홈 화면',blocks},...pages],...(dock?{suggestedDock:dock}:{}),
+ return {...view,title,reason:reason+' '+(shelf?'위에서 이름으로도 찾아요.':main.view==='market'?'아래에서 합계를 보고 주문해요.':stay&&side.view==='times'?'이어서 며칠 묵을지 골라요.':alone?'챙긴 것은 바로 표시해요.':then[side.view]),pages:[{name:'홈 화면',blocks},...pages],...(dock?{suggestedDock:dock}:{}),
   ...(own?{bg:shown.bg,ink:shown.ink,accent:shown.accent,round:parseInt(theme.radius,10),font:'sans' as const,tones:{surface:shown.surface,muted:shown.muted,line:shown.line,onAccent:shown['on-accent']}}:{}),
   ...(Object.keys(tabIcons).length?{tabIcons}:{tabIcons:undefined})}
 }

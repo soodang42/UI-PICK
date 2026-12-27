@@ -639,3 +639,30 @@
 .pt-letters .pt-post span>*{display:block}
 .co-block .pt .pt-letters .pt-post em{padding-top:7px;margin-top:7px;border-top:1.5px dashed var(--co-line);font-style:normal;font-size:13px;color:var(--co-muted)}
 .pt-letters .pt-post>i{width:80px;height:86px}
+.co-block:has(.pt-letters)+.co-block .pt-tasks{gap:5px}
+.ph-scroll:has(.pt-letters):has(.pt-tasks) .pt .pt-letters .pt-post{min-height:92px;padding-block:2px}
+.ph-scroll:has(.pt-letters):has(.pt-tasks) .pt .pt-letters .pt-post>i{width:68px;height:72px}
+
+/* Plans at that size: the days left, the next thing, the week and the bag. */
+.co-block .pt .pt-ring[data-big] p strong.pt-left{font-size:48px;font-weight:820}
+.co-block .pt .pt-next[data-big]{min-height:196px;padding:15px 18px 14px}
+.co-block .pt .pt-next[data-big] strong{font-size:34px;line-height:1.18;margin-top:2px}
+.co-block .pt .pt-next[data-big]>b{font-size:18px}
+.pt-next[data-big]>i{width:112px;height:112px;right:10px;top:auto;bottom:10px}
+.co-block .pt .pt-next[data-big] :is(small,strong,b,p){position:relative;z-index:1}
+.co-block .pt .pt-next[data-big] button{min-height:36px;margin-top:8px;padding:0 10px 0 15px;border-radius:19px;background:var(--co-on);color:var(--co-accent)}
+.ph-scroll:has(.pt-next[data-big]) .pt [data-big] .pt-days{padding:2px 14px;border:1px solid var(--co-line);border-radius:var(--pt-r);background:var(--co-card)}
+.co-block .pt [data-big]:not(.pt-dates):has(>.pt-week) .pt-title{font-size:25px}
+.co-block .pt [data-big]:not(.pt-streak,.pt-dates)>.pt-week button{min-height:56px;font-size:18px}
+.co-block .pt [data-big]:not(.pt-streak,.pt-dates)>.pt-week[data-round] button{min-height:74px;border-radius:24px}
+.ph-scroll:has(.pt [data-big]:not(.pt-streak,.pt-dates)>.pt-week[data-round]) .pt [data-big] .pt-tasks>button{min-height:52px!important}
+.pt [data-big] .pt-cards{gap:6px;margin-top:8px}.co-block .pt [data-big] .pt-cards>div{min-height:47px;padding-block:3px}
+.ph-scroll:has(.pt [data-big] :is(.pt-rows,.pt-line)) .pt [data-big] .pt-cheer{min-height:104px;padding-block:6px}
+.ph-scroll:has(.pt [data-big] :is(.pt-rows,.pt-line)) .pt [data-big] .pt-cheer>i{width:92px;height:92px}
+.pt-ring[data-big]>div:nth-child(2):has(.pt-left){width:176px;height:176px}
+.co-block .pt [data-big] .pt-cards b{font-size:15.5px}
+.pt [data-big] .pt-pack{margin:0 0 6px}
+.co-block .pt [data-big] .pt-pack .pt-name{font-size:26px;font-weight:800}
+.pt [data-big] .pt-pack>i{height:150px;margin:6px 0 2px}
+.ph-scroll:has(.pt [data-big] .pt-rows) .pt [data-big] .pt-pack>i{height:70px}
+.co-block .pt [data-big] .pt-tasks[data-plain]>button{min-height:46px;padding:4px 2px}

@@ -12,7 +12,7 @@ const blocks=(d:Design)=>d.variants.flatMap(v=>v.pages.flatMap(p=>p.blocks))
 test('things to do, dates and times open on three different blends',()=>{
  for(const text of ['할 일 관리','투두리스트','일정 관리','캘린더 앱','플래너','시간표 앱','대학교 시간표','근무표','과제 마감 관리','팀 프로젝트 관리','회의 일정 관리','가족 일정 공유','집안일 관리','장보기 목록','여행 일정','여행 준비물 체크','기념일 디데이','약속 관리','시험 디데이','버킷리스트','이사 준비 체크리스트']){
   const {plan,design}=make(text),first=parts(design).slice(0,3)
-  assert.ok(first.every(p=>p.length===2),text+JSON.stringify(first))
+  assert.ok(first.every(p=>p.length===(p[0]==='pack'&&plan.required[0]!=='list'?1:2)),text+JSON.stringify(first))
   assert.equal(new Set(first.map(p=>p[0])).size,3,text+JSON.stringify(first))
   assert.ok(validDesign(design,undefined,9)&&design.variants.every(v=>matches(v,plan)),text)
   assert.ok(!blocks(design).some(b=>b.items.some(i=>/남긴.*기록|지난주/.test(i))),text+' is not a diary')
