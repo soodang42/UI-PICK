@@ -4,6 +4,8 @@ import {localComposition} from '../src/composed/local'
 import {devicePlan,finish,matches,type StudioPlan} from '../src/composed/guide'
 import {validBlock,validDesign,type Design} from '../src/composed/schema'
 import {pairs,typesOf} from '../src/composed/blend'
+import {complete} from '../src/composed/guide'
+import {luminance} from '../src/composed/colors'
 
 const parts=(d:Design)=>d.variants.map(v=>v.pages[0].blocks.flatMap(b=>b.part?[b.part.view]:[]))
 const make=(text:string)=>{const plan=devicePlan(text);return {plan,design:finish(text,plan,localComposition(text,'app',9,plan)).design}}
@@ -63,4 +65,27 @@ test('pairs are chosen per request and saved parts are checked',()=>{
  assert.ok(!validBlock({...block,part:{view:'dates'}}))
  assert.ok(!validBlock({...block,part:{view:'swatch',tones:['red']}}))
  assert.ok(!validBlock({...block,shop:{form:'shelf',columns:[]}}))
+})
+
+const ratio=(a:string,b:string)=>{const y=luminance(a),z=luminance(b);return (Math.max(y,z)+.05)/(Math.min(y,z)+.05)}
+test('a salon keeps the colours of the homes it comes from until somebody asks for one',()=>{
+ const text='미용실 예약 앱',plain=make(text).design.variants.slice(0,3)
+ assert.deepEqual(plain.map(v=>v.pages[0].blocks.find(b=>b.part)!.part!.view),['choices','dates','ticket'])
+ assert.ok(plain.every(v=>v.pages[0].blocks.find(b=>b.part)!.part!.big))
+ // An AI that adds a colour of its own changes nothing; its other words stay.
+ const ai:StudioPlan={...devicePlan(text),style:'밝은 보라색 세련된 분위기'},kept=complete(ai,text)
+ assert.equal(kept.style,'세련된 분위기')
+ const drawn=finish(text,kept,localComposition(text,'app',9,kept)).design.variants.slice(0,3)
+ assert.deepEqual(drawn.map(v=>v.accent).sort(),plain.map(v=>v.accent).sort())
+ assert.equal(complete(ai,text+'. 보라색으로').style,'보라색 세련된 분위기')
+})
+test('a colour asked for is worn in three ways and stays readable',()=>{
+ for(const hex of ['#8971DE','#F1B644','#35383F','#148875','#D45B89','#3565E5']){
+  const three=make('미용실 예약 앱. 대표색 '+hex).design.variants.slice(0,3)
+  assert.equal(new Set(three.map(v=>v.bg)).size,3,hex)
+  for(const v of three){
+   assert.ok(ratio(v.accent,v.tones!.onAccent)>=4.5,hex+v.accent)
+   for(const paper of [v.bg,v.tones!.surface])assert.ok(ratio(paper,v.ink)>=4.5&&ratio(paper,v.tones!.muted)>=4.4,hex+paper)
+  }
+ }
 })

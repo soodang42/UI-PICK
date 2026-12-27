@@ -85,6 +85,7 @@
 .pt-cut:before,.pt-cut:after{content:"";position:absolute;top:-10px;left:-9px;width:18px;height:18px;border-radius:50%;background:var(--co-bg)}
 .pt-cut:after{left:auto;right:-9px}
 .pt-foot{display:flex;align-items:center;justify-content:space-between;min-height:32px}
+.co-block .pt .pt-ticket .pt-foot{gap:8px;margin:0;padding:0;border:0}
 .pt-foot>i{width:100px;height:26px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 8px,transparent 8px 11px,currentColor 11px 12px,transparent 12px 15px)}
 .co-block .pt .pt-foot button{display:flex;align-items:center;gap:3px;min-height:32px;font-size:13.5px;font-weight:680}
 
@@ -440,3 +441,40 @@
 .co-block .pt .pt-comic{display:grid;gap:10px;margin-bottom:12px}.co-block .pt .pt-comic figure{position:relative;height:172px;margin:0;overflow:hidden;border-radius:min(var(--pt-s),8px)}.co-block .pt .pt-comic svg{display:block;width:100%;height:100%}.co-block .pt .pt-comic figcaption{position:absolute;left:12px;top:12px;max-width:76%;padding:9px 13px;border-radius:17px 17px 17px 4px;background:#fff;color:#1b2126;font-size:14px;font-weight:650;word-break:keep-all}.co-block .pt .pt-comic figure:nth-child(2) figcaption{left:auto;right:12px;top:auto;bottom:12px;border-radius:17px 17px 4px 17px}
 .co-block .pt .pt-reader .pt-go[data-on]{background:var(--pt-soft);color:var(--row-ink,var(--co-ink))}.co-block .pt .pt-turn{display:flex;justify-content:space-between;margin-top:8px}.co-block .pt .pt-turn button:disabled{opacity:.35}
 .co-block .pt .pt-recipe>.pt-showart{height:142px;margin-bottom:10px}.co-block .pt .pt-recipe>.pt-head:nth-child(2){margin-bottom:0}.co-block .pt .pt-needs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px}.co-block .pt .pt-needs button{display:grid;grid-template-columns:20px 1fr;gap:0 8px;align-items:center;padding:8px 10px;border:1px solid var(--co-line);border-radius:var(--pt-s);background:var(--co-card);text-align:left}.co-block .pt .pt-needs i{grid-row:1/3;display:grid;place-items:center;width:19px;height:19px;border:1.5px solid var(--co-muted);border-radius:6px;box-sizing:border-box}.co-block .pt .pt-needs [aria-pressed=true] i{background:var(--co-accent);border-color:transparent;color:var(--co-on)}.co-block .pt .pt-needs b{font-size:14px}.co-block .pt .pt-needs span{font-size:13px;color:var(--co-muted)}.co-block .pt .pt-recipe .pt-guide li{min-height:48px;padding:4px 0;box-sizing:border-box}.co-block .pt .pt-recipe .pt-guide b{word-break:keep-all}
+
+/* Homes at the size of the ones they come from: a small brand line, one big
+   picture and, under the dates, a white tray that runs to the menu. */
+.ph-frame[data-reference] .ph-scroll:has(.pt [data-big])>.ph-el:first-child .co-block[data-kind=text] .co-story{align-items:flex-start;border:0;padding:4px 1px 0}
+.ph-frame[data-reference] .ph-scroll:has(.pt [data-big])>.ph-el:first-child .co-story strong{font-size:20px;font-weight:800}
+.ph-frame[data-reference] .ph-scroll:has(.pt [data-big]) .co-home-symbol{background:none;color:var(--co-accent);width:1.2em;height:1.2em}
+.co-block .pt:has(>div>.pt-choice[data-big]:not([data-tight])) .pt-title{font-size:25px}
+.co-block .pt .pt-choice[data-big]:not([data-tight]) button{min-height:100px;justify-content:flex-end;gap:4px;padding:8px 11px}
+.co-block .pt .pt-beside{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 6px}
+.co-block .pt .pt-choice[data-big]:not([data-tight]) button i:not(.pt-mark){width:48px;height:48px;margin:0 auto auto}
+.co-block .pt .pt-choice[data-big]:not([data-tight]) button:first-child:nth-last-child(odd){grid-column:1/-1;flex-direction:row-reverse;align-items:center;justify-content:space-between;min-height:94px;padding:7px 46px 7px 16px}
+.co-block .pt .pt-choice[data-big]:not([data-tight]) button:first-child:nth-last-child(odd) i:not(.pt-mark){width:80px;height:80px;margin:0}
+.co-block .pt .pt-choice[data-big]:not([data-tight]) button:first-child:nth-last-child(odd) b{font-size:20px;font-weight:780}
+.co-block .pt .pt-choice[data-big]:not([data-tight]) button:last-child:nth-child(odd):not(:first-child){grid-column:auto;flex-direction:column;align-items:stretch}
+.co-block .pt:has(.pt-choice[data-big][data-tight]) .pt-title{font-size:16px;font-weight:750}
+.co-block .pt .pt-choice[data-big][data-tight]{grid-template-columns:repeat(3,auto);gap:6px}
+.co-block .pt .pt-choice[data-big][data-tight] button:nth-child(n){flex-direction:row;justify-content:center;gap:4px;min-height:50px;padding:5px 3px;text-align:left}
+.co-block .pt .pt-choice[data-big][data-tight] i:not(.pt-mark){width:24px;height:30px;flex:none}
+.co-block .pt .pt-choice[data-big][data-tight] :is(b,small){white-space:nowrap}
+.co-block .pt .pt-choice[data-big][data-tight] small{font-size:12px;letter-spacing:-.05em}
+
+.co-block .pt-dates[data-big] .pt-title{font-size:28px;letter-spacing:-.055em}
+.pt-dates[data-big] .pt-scene{height:168px;margin:-2px 0 0}
+.pt-dates[data-big] .pt-week{position:relative;padding-top:11px}
+.ph-scroll>.ph-el:has(.pt-dates[data-big]):before{content:"";position:absolute;z-index:-1;inset:auto -17px 0;height:66px;pointer-events:none;border-radius:28px 28px 0 0;background:var(--co-card)}
+.ph-scroll>.ph-el:has(.pt-dates[data-big])~.ph-el:before{content:"";position:absolute;z-index:-1;inset:-30px -17px -15px;background:var(--co-card);pointer-events:none}
+.co-block .pt .pt-dates[data-big] .pt-week button{min-height:54px;border-radius:22px;font-size:17px}
+.ph-scroll:has(.pt-dates[data-big]){isolation:isolate}
+.ph-scroll:has(.pt-dates[data-big])>.ph-el{position:relative}
+
+.co-block .pt .pt-ticket[data-big]{padding:16px 18px 9px}
+.co-block .pt .pt-ticket[data-big] .pt-name{font-size:32px;margin-top:22px;font-weight:840}
+.co-block .pt .pt-ticket[data-big]>strong{font-size:18px;margin-top:10px;font-weight:780}
+.pt-ticket[data-big]>svg{width:120px;right:4px;top:4px;opacity:.75}
+.pt-ticket[data-big] .pt-cut{margin:18px -18px 8px}
+/* A menu with a raised button takes a little more of the screen. */
+.ph-frame:has(.uip-dock[data-dock=split]) .pt-dates[data-big] .pt-scene{height:146px}

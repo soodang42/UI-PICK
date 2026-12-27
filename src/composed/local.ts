@@ -1,4 +1,4 @@
-import {colorWord,lookFor} from './looks'
+import {colorWord,lookFor,readLook} from './looks'
 import type {StudioPlan,Tool} from './guide'
 import {readings} from './reading'
 import {harmonize,type Palette,type Style} from '../../training/mobile_palette'
@@ -24,7 +24,7 @@ import {readRows,detailRows,type Rows} from './records'
 import {prioritize,tool,collections,headline} from './priority'
 import {neutral,neutralPlaces,sampleFor} from './samples'
 import {goodsFor,sells,shopHome,usedGoods} from './goods'
-import {blendHome} from './blend'
+import {blendHome,fullSize} from './blend'
 import {serviceFor} from './services'
 import type {Block,Design,Kind,Page,Variant,Look,Dock} from './schema'
 
@@ -618,11 +618,14 @@ function variant(intent:Intent,surface:Surface,slot:number,ref:Direction,previou
 // The first three drafts of a shop differ in how goods are looked at.
 // Before that, two homes the team liked are blended when they suit the brief.
 const tinted=/다크|어두|검은|블랙|따뜻|차가운|감성|빈티지|귀여|파스텔|고급|미래|네온|미니멀|심플|깔끔|밝|cute|dark|warm|minimal|simple/i
+// Words that set the light of the whole screen, not only a mood.
+export const moody=/다크|어두|검은|검정|블랙|밤|야간|네온|따뜻|차가운|감성|빈티지|파스텔|밝|라이트|화이트|하얀|흰|무채|모노톤|dark|black|light|white|warm/i
+const colored=(s:string)=>s.search(colorWord)>=0||readLook(s).colors.length>0
 function arrange(view:Variant,slot:number,intent:Intent):Variant{
  const {topic,name,kinds,rank}=intent
  if(slot>2)return view
  const painted=intent.painted??(intent.appearance.search(colorWord)>=0||tinted.test(intent.appearance))
- const blended=blendHome(view,slot,{text:intent.text,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(intent.focus&&!intent.shared&&!intent.video?{mode:'focus' as const,noun:'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block:content(intent),step:(page,kind)=>nextStep(page,intent,kind)})
+ const blended=blendHome(view,slot,{text:intent.text,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,hue:painted&&colored(intent.appearance)&&!moody.test(intent.appearance)?view.accent:undefined,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(intent.focus&&!intent.shared&&!intent.video?{mode:'focus' as const,noun:'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block:content(intent),step:(page,kind)=>nextStep(page,intent,kind)})
  if(blended)return blended
  if(!topic.shop||slot>2||!collections.includes(kinds[0]))return view
  return shopHome(view,slot,{name,text:intent.text,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)})
@@ -667,7 +670,7 @@ function approved(plan:StudioPlan,brief:string):Intent{
   const agenda=planFor(input)||planFor(plan.purpose)
   if(agenda){topic.plan=agenda;topic.noun=agenda.noun}
  }
- return {strict:true,painted:!!plan.style.trim(),text,appearance:plan.style,topic,name,kinds,direct:kinds,relevant:kinds,minutes,blocked,named:kinds,rich:false,
+ return {strict:true,painted:fullSize(input)?colored(plan.style)||moody.test(plan.style):!!plan.style.trim(),text,appearance:plan.style,topic,name,kinds,direct:kinds,relevant:kinds,minutes,blocked,named:kinds,rich:false,
   rank:{main,asked:kinds,few:main.length<4},
   shared,guests:shared?['다은','우진','지윤']:['나'],focus:study.test(text)&&kinds.includes('timer')&&!kinds.includes('seats'),video:kinds.includes('camera')}
 }

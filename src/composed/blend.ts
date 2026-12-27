@@ -1,5 +1,6 @@
 import homes from './blend-homes.json'
 import {pictured,shadeOf} from './artCues'
+import {fromHsl,inColor,toHsl} from './colors'
 import {measure} from './goods'
 import {clockOf,dueOf,entryOf} from './plans'
 import {shareOf} from './entries'
@@ -18,7 +19,9 @@ export const partViews={hero:'크게 하나',grid:'사진 두 줄',swatch:'색 �
  dates:'날짜와 그림',strip:'날짜 띠',times:'시간 고르기',slots:'한 주 날짜와 시간',month:'월간 달력과 시간',review:'예약 확인',mine:'내 예약',total:'큰 합계',ring:'동그란 진행률',big:'큰 숫자와 그림',streak:'이어 온 날',trio:'숫자 나란히',chart:'꺾은선',week:'요일 막대',find:'검색칸'} as const
 export type PartView=keyof typeof partViews
 export const scenes=['salon','clinic','table','stay','court','stage','craft','desk','tennis','futsal','indoor','fitness','sleep','weight','heart','water','pill','meal','run','calm','gym','streak','book','diary','baby','suitcase','boxes','basket','broom','clock','gift'] as const
-export type Part={view:PartView;tones?:string[];past?:boolean;tight?:boolean;scene?:typeof scenes[number];
+export type Part={view:PartView;tones?:string[];past?:boolean;tight?:boolean;
+ // Drawn at the size of the home it came from.
+ big?:boolean;scene?:typeof scenes[number];
  // What each detail of a row is called, for the form that asks for them.
  fields?:string[]}
 const rowViews:PartView[]=['hero','grid','swatch','choices','ticket','list','cart','ledger','bars','days','notes','next','agenda','timeline','dday','detail','bag','placed','all','goals','resume','lessons','flip','rooms','latest','posts','gallery','hot','threads','gather','meets','meetup','joined','places','spot','saved','spotinfo','ways','guide','cars','called','trips','soon','arrivals','stops','feature','shelf','titles','kept','player','reader','recipe']
@@ -27,7 +30,7 @@ export function viewsFor(kind:Kind):PartView[]{
  return kind==='list'||kind==='cards'?rowViews:kind==='calendar'?['dates','strip','times','slots','month','review','mine','planner']:kind==='field'?['write','people','send','sendcheck','sent','post','where']:kind==='people'?['friends']:kind==='chat'?['talk','comments']:kind==='choice'?['topics']:kind==='timer'?['clock']:kind==='chart'?['chart','week']:kind==='stats'?['total','ring','big','streak','trio']:kind==='checklist'?['today','todo','pack']:kind==='search'?['find','where']:kind==='map'?['mapview']:kind==='audio'?['playing','player']:[]
 }
 export function validPart(p:any,kind:Kind):p is Part{
- return !!p&&viewsFor(kind).includes(p.view)&&(p.past===undefined||typeof p.past==='boolean')&&(p.tight===undefined||typeof p.tight==='boolean')&&(p.scene===undefined||scenes.includes(p.scene))&&(p.fields===undefined||Array.isArray(p.fields)&&p.fields.length<=6&&p.fields.every((f:unknown)=>typeof f==='string'&&f.length>0&&f.length<=20))&&
+ return !!p&&viewsFor(kind).includes(p.view)&&(p.past===undefined||typeof p.past==='boolean')&&(p.tight===undefined||typeof p.tight==='boolean')&&(p.big===undefined||typeof p.big==='boolean')&&(p.scene===undefined||scenes.includes(p.scene))&&(p.fields===undefined||Array.isArray(p.fields)&&p.fields.length<=6&&p.fields.every((f:unknown)=>typeof f==='string'&&f.length>0&&f.length<=20))&&
   (p.tones===undefined||Array.isArray(p.tones)&&p.tones.length>0&&p.tones.length<=6&&p.tones.every((c:unknown)=>typeof c==='string'&&/^#[a-f\d]{6}$/i.test(c)))
 }
 
@@ -52,7 +55,9 @@ export function typesOf(text:string){return [...new Set(types.filter(([,cue])=>c
 
 export type Ask={text:string;name:string;subject:string;noun?:string;kinds:Kind[];shop?:{used:boolean;meals?:boolean};
  // Colours asked for by the person stay; otherwise the main home lends its own.
- painted:boolean;log?:{topics?:string[];lines?:string[];friends?:string[];mode?:Mode;noun:string;types:number[];scene:Part['scene']};plan?:{noun:string;types:number[];scene:Part['scene'];pack?:string};
+ painted:boolean;
+ // Only a colour was asked for, so each home may wear it in its own way.
+ hue?:string;log?:{topics?:string[];lines?:string[];friends?:string[];mode?:Mode;noun:string;types:number[];scene:Part['scene']};plan?:{noun:string;types:number[];scene:Part['scene'];pack?:string};
  // What a longer request spelled out; a home should open on that.
  asked?:Kind[];columns?:{name:string;badge?:boolean}[];block:(kind:Kind)=>Block;step:(page:Page,kind:Kind)=>string}
 type Slot={home:Home;view:PartView;kind:Kind}
@@ -139,7 +144,7 @@ export function pairs(ask:Ask){
   // Rows the person asked for first have to be on the home.
   (!rowKinds.includes(ask.kinds[0])||rowViews.includes(main.view)||rowViews.includes(side.view))).map(side=>{
    const met=[...feats].filter(f=>has(main.home,f)||has(side.home,f)).length,fresh=[...feats].some(f=>has(side.home,f)&&!has(main.home,f))
-   return {main,side,score:near(main.home)+near(side.home)+met*2+(fresh?1:-1)+(ask.kinds.indexOf(main.kind)===0?1.5:0)-(main.view==='ticket'?3:0)+suits(main.view)+(isSocial(mode)||isPlace(mode)||isShow(mode)?side.view==='find'?-2:side.view==='topics'||side.view==='friends'?0:2:0)+((ask.log||ask.plan)&&(ask.asked?.includes(main.kind)||main.view==='agenda'&&ask.asked?.includes('calendar'))?4:0)}
+   return {main,side,score:near(main.home)+near(side.home)+met*2+(fresh?1:-1)+(ask.kinds.indexOf(main.kind)===0?1.5:0)-(main.view==='ticket'?3:main.view==='strip'&&fullSize(ask.text+' '+ask.subject)?6:0)+suits(main.view)+(isSocial(mode)||isPlace(mode)||isShow(mode)?side.view==='find'?-2:side.view==='topics'||side.view==='friends'?0:2:0)+((ask.log||ask.plan)&&(ask.asked?.includes(main.kind)||main.view==='agenda'&&ask.asked?.includes('calendar'))?4:0)}
   })).sort((a,b)=>b.score-a.score)
  const out:typeof all=[]
  while(out.length<3){
@@ -284,12 +289,15 @@ function innerBlock(ask:Ask,kind:Kind,home:PartView[],noun:string):Block|undefin
   return view&&put(view,view==='trio'?noun+' 한눈에 보기':mode?({bank:'쓸 수 있는 돈',save:'지금까지 모은 돈',words:'오늘 외운 단어',course:'이번 주 강의',focus:block.label} as Record<Mode,string>)[mode]:block.label,view==='big'?{scene}:{})
  }
 }
+const warmer=(c:string)=>{const [h,s,l]=toHsl(c);return [c,fromHsl(h+34,Math.min(1,s+.12),Math.min(.86,l+.1))]}
 // Turns one of the first three drafts into a blended home. Every tool the
 // draft had stays reachable and nothing outside its list is added.
+// Homes shown at full size so far; the others follow once these are liked.
+export const fullSize=(text:string)=>/예약/.test(text)&&/미용실|헤어(?!팩|밴드)|이발|바버|미장원/.test(text)
 export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
  const chosen=pairs(ask),pair=chosen[slot]
  if(!pair)return
- const {main,side}=pair,theme=((ask.log||ask.plan)&&dark(main.home)&&!dark(side.home)&&chosen.slice(0,slot).some(p=>dark(p.main.home))?side:main).home.theme,noun=ask.noun||ask.subject,spent=/가계부|지출|용돈|생활비/.test(ask.text)
+ const {main,side}=pair,theme=((ask.log||ask.plan)&&dark(main.home)&&!dark(side.home)&&chosen.slice(0,slot).some(p=>dark(p.main.home))?side:main).home.theme,full=fullSize(ask.text+' '+ask.subject),shown=full&&ask.hue?inColor(theme,ask.hue,slot===1):theme,own=full&&!!ask.hue||!ask.painted,noun=ask.noun||ask.subject,spent=/가계부|지출|용돈|생활비/.test(ask.text)
  const plan=ask.plan,past=!plan&&(spent||!ask.kinds.includes('calendar')),booking=/예약|예매/.test(ask.text),log=ask.log
  const stay=booking&&sceneFor(ask.text+' '+ask.subject)==='stay'
  const span=log&&ask.kinds.includes('stats')?ask.block('stats').items[0].split('|')[0]:''
@@ -305,18 +313,18 @@ export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
   ledger:log.mode==='bank'?'최근 거래':'최근에 넣은 단어',days:'최근 거래',ring:({save:'목표까지 모은 돈',words:'오늘 외운 단어',course:'이번 주 강의'} as Record<string,string>)[log.mode]||label.ring})
  const make=({kind,view}:Slot):Block=>{
   const {look:_,month:__,...block}=ask.block(kind)
-  const tones=view==='swatch'?block.items.map(s=>shadeOf(s.split('|')[0])!):ask.painted?undefined:view==='total'?['#4C4DCA','#8A5FEA']:view==='ticket'?['#FF7D45','#FFB45F']:undefined
+  const tones=view==='swatch'?block.items.map(s=>shadeOf(s.split('|')[0])!):view==='ticket'&&full&&ask.hue?warmer(shown.accent):ask.painted?undefined:view==='total'?['#4C4DCA','#8A5FEA']:view==='ticket'?['#FF7D45','#FFB45F']:undefined
   if(view==='people')block.items=receivers(ask)
   if(social)block.items=socialItems(ask,kind,block.items)
   if(place)block.items=placeItems(ask,kind,block.items)
   if(show)block.items=showItems(ask,kind,block.items)
-  return {...block,span:'full',label:label[view]||block.label,part:{view,...(view==='clock'&&main.view!=='clock'||view==='topics'&&main.view!=='topics'?{tight:true}:{}),...(view==='friends'&&log?.mode==='feed'?{past:true}:{}),...(view==='mapview'||view==='where'?{fields:[ground[log!.mode!]]}:{}),...(show&&view==='feature'?{fields:[useOf(ask)]}:{}),...(view==='playing'&&main.view!=='playing'?{tight:true}:{}),...(view==='mapview'&&main.view!=='mapview'?{tight:true}:{}),...(tones?{tones}:{}),...(view==='days'&&past?{past}:{}),...(view==='choices'&&main.view!=='choices'||view==='find'&&(ask.shop?.meals||/^(?:hero|grid|swatch)$/.test(main.view))?{tight:true}:{}),...(view==='dates'||view==='times'&&stay?{scene:sceneFor(ask.text+' '+ask.subject)}:(log||plan)&&/^(?:big|notes|today|pack|next)$/.test(view)?{scene:(log||plan)!.scene}:{}),...(plan&&(view==='dates'||view==='strip')?{tight:true,...(view==='dates'?{scene:plan.scene}:{})}:{})}}
+  return {...block,span:'full',label:label[view]||block.label,part:{view,...(full&&/^(?:dates|choices|ticket)$/.test(view)?{big:true}:{}),...(view==='clock'&&main.view!=='clock'||view==='topics'&&main.view!=='topics'?{tight:true}:{}),...(view==='friends'&&log?.mode==='feed'?{past:true}:{}),...(view==='mapview'||view==='where'?{fields:[ground[log!.mode!]]}:{}),...(show&&view==='feature'?{fields:[useOf(ask)]}:{}),...(view==='playing'&&main.view!=='playing'?{tight:true}:{}),...(view==='mapview'&&main.view!=='mapview'?{tight:true}:{}),...(tones?{tones}:{}),...(view==='days'&&past?{past}:{}),...(view==='choices'&&main.view!=='choices'||view==='find'&&(ask.shop?.meals||/^(?:hero|grid|swatch)$/.test(main.view))?{tight:true}:{}),...(view==='dates'||view==='times'&&stay?{scene:sceneFor(ask.text+' '+ask.subject)}:(log||plan)&&/^(?:big|notes|today|pack|next)$/.test(view)?{scene:(log||plan)!.scene}:{}),...(plan&&(view==='dates'||view==='strip')?{tight:true,...(view==='dates'?{scene:plan.scene}:{})}:{})}}
  }
  const blocks:Block[]=[{kind:'text',label:ask.name,span:'full',items:[]},make(main),make(side)]
  const names:Partial<Record<Kind,string>>={search:'검색',chat:'채팅',map:'지도',calendar:booking?'예약':'일정',photo:'사진 기록',field:plan?'추가하기':'기록하기',stats:'통계',chart:'그래프',checklist:'할 일',choice:ask.shop?.meals?'수령':'조건',progress:'진행 상황',
   list:ask.shop?.meals?'주문함':ask.shop?ask.shop.used?'찜':'장바구니':spent?'내역':noun+' 목록',cards:'둘러보기'}
  if(log?.mode)Object.assign(names,({words:{field:'추가',cards:'외우기',list:'단어장'},course:{list:'듣기'},bank:{list:'내역'},save:{list:'목록'},focus:{},talk:{},feed:{},board:{},meet:{},spots:{},route:{},ride:{},bus:{},listen:{},watch:{},read:{},cook:{}} as Record<Mode,Partial<Record<Kind,string>>>)[log.mode])
- const pages:Page[]=[],press=view.pages[0].blocks.find(b=>b.kind==='button')?.look||'plain'
+ const pages:Page[]=[],press=full?'plain':view.pages[0].blocks.find(b=>b.kind==='button')?.look||'plain'
  const flow=booking&&ask.kinds.includes('calendar')?bookingPages(ask,slot===1,press):[]
  const mode=log?.mode,money=(mode==='bank'||mode==='save')&&ask.kinds.includes('field')?moneyPages(ask,press):[]
  const inner=!booking&&!ask.shop&&!!(log||plan||spent),paired=inner&&ask.kinds.includes('stats')&&ask.kinds.includes('chart')
@@ -356,6 +364,6 @@ export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
  const [title,reason]=about[main.view]!
  const dock=lends[main.home.screen].dock
  return {...view,title,reason:reason+' '+(stay&&side.view==='times'?'이어서 며칠 묵을지 골라요.':then[side.view]),pages:[{name:'홈 화면',blocks},...pages],...(dock?{suggestedDock:dock}:{}),
-  ...(ask.painted?{}:{bg:theme.bg,ink:theme.ink,accent:theme.accent,round:parseInt(theme.radius,10),font:'sans' as const,tones:{surface:theme.surface,muted:theme.muted,line:theme.line,onAccent:theme['on-accent']}}),
+  ...(own?{bg:shown.bg,ink:shown.ink,accent:shown.accent,round:parseInt(theme.radius,10),font:'sans' as const,tones:{surface:shown.surface,muted:shown.muted,line:shown.line,onAccent:shown['on-accent']}}:{}),
   ...(Object.keys(tabIcons).length?{tabIcons}:{tabIcons:undefined})}
 }

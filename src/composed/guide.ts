@@ -1,4 +1,6 @@
-import {deviceIntent,featureCues,lifeOf,repairDirection,twinOf} from './local'
+import {deviceIntent,featureCues,lifeOf,moody,repairDirection,twinOf} from './local'
+import {fullSize} from './blend'
+import {colorWord} from './looks'
 import {askedOf,ideaOf,looksOf} from './brief'
 import {readClauses,wanted} from './exclusions'
 import type {Detail} from './records'
@@ -44,7 +46,17 @@ export function isReview(v:any,p:StudioPlan):v is Review{
 // is shown and can still be taken out there. What was ruled out stays out.
 const exact=/^(?:route|ride|bus|words)$/
 const general=/추천|음악|노래|채팅|메신저|영화|드라마|뉴스|소식|웹툰|만화|책|단어|외우기|적금|은행|지도|길|택시|버스|지하철|찾아\s*(?:주는|보는)?|찾기|찾는|검색|보기|보는|듣기|듣는|읽기|읽는|부르는|호출|도착|스트리밍|공유|간단한|편하게|예쁜|나만의|우리|내|주변|근처|가까운|동네|요리|레시피|영상|모바일|앱|어플(?:리케이션)?|서비스|플랫폼|만들어\s*(?:줘|주세요)|만들고\s*싶어요?|하는|있는|같은|을|를|은|는|이|가|의|[\s.,!?]/g
+// A colour the AI made up is not one somebody asked for. Sizes and rows of a
+// booking left without details come from the request itself.
+function asSaid(p:StudioPlan,text:string):StudioPlan{
+ const said=text.toLowerCase(),cue=new RegExp(colorWord.source+'|'+moody.source,'i')
+ const style=p.style.split(/\s+/).filter(w=>{const hit=cue.exec(w);return !hit||said.includes(hit[0].toLowerCase())}).join(' ').replace(/^[\s,·]+|[\s,·]+$/g,'')
+ const mine=p.details.length?undefined:devicePlan(text)
+ const next={...p,style,...(mine?.details.length&&p.required.some(k=>carriers.includes(k))?{examples:mine.examples,details:mine.details}:{})}
+ return isPlan(next)?next:p
+}
 export function complete(p:StudioPlan,text:string):StudioPlan{
+ if(fullSize(ideaOf(text)))return asSaid(p,text)
  if(p.required.some(k=>k==='seats'||k==='camera'))return p
  const life=lifeOf(text,p.purpose)
  if(!life)return p
