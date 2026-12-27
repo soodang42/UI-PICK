@@ -11,7 +11,8 @@ import {hasServer,teamServer} from '../ai/connection'
 import {Reply} from './Reply'
 import {button,changesFor} from './changes'
 import {planEdits,applyPlan} from '../studio-commands'
-import {measureLayer,roomBelowContent} from '../studio-metrics'
+import {measureLayer} from '../studio-metrics'
+import {chatEdit} from './chatEdits'
 
 type Line={ask:string;answer:string|MatchRequest}
 type Props={compact:boolean;openChat:()=>void;add:(el:El)=>void;p:Project;screen:Screen;el?:El;webPart?:WebSection;planning:()=>void;commit:Commit;after:()=>void;tools?:(id:string,text:string)=>void}
@@ -92,40 +93,13 @@ export function DesignThread(props:Props){
    return
   }
   if(teamServer&&!web&&!files.length){
-   const compactRequest=q.replace(/\s/g,'')
-   const below=/(?:아래|아랫부분|하단|밑)(?:의|쪽)?(?:여백|빈공간)/.test(compactRequest)
-   let instruction=q
-   let ids=el?[el.id]:[]
-   if(below&&!/말고|하지|않|제외|취소/.test(compactRequest)&&/줄여|줄이|좁혀|너무많/.test(compactRequest)){
-    const space=roomBelowContent(screen)
-    const named=screen.elements.filter(item=>item.label.trim().length>1&&compactRequest.includes(item.label.replace(/\s/g,'')))
-    if(!space||named.some(item=>item.id!==space.el.id)){
-     log(label,'현재 화면에서 줄일 수 있는 하단 빈 공간을 찾지 못했어요.')
-     write('')
-     return
+   const edit=chatEdit(p,screen,el,q)
+   if(edit){
+    if(edit.next){
+     commit(edit.next,'대화 · 디자인 수정')
+     after()
     }
-    ids=[space.el.id]
-    instruction='선택한 요소를 아래로 '+space.amount+'px 옮겨 줘'
-   }else if(below||/(?:위쪽|상단|왼쪽|오른쪽)(?:의|쪽)?(?:여백|패딩|빈공간)/.test(compactRequest)){
-    log(label,'한쪽 여백만 따로 조절하기 어려워요. 요소 이름과 함께 안쪽 여백을 줄이거나 늘려 달라고 적어 주세요.')
-    write('')
-    return
-   }
-   const plan=planEdits(p,screen,ids,instruction,measureLayer)
-   if((plan.rows.length===1||plan.rows.length>1&&/모든|전체|모두|전부|다같이/.test(compactRequest))&&!plan.skipped){
-    const checked=guardProject(p,applyPlan(p,plan.rows))
-    if(!checked.blocked.length){
-     const row=plan.rows[0]
-     const title=below?'화면 하단 빈 공간':plan.rows.length===1?row.title:plan.rows.length+'개 요소'
-     const detail=below?'맨 아래 요소를 내려 빈 공간을 줄였어요.':plan.rows.length===1?row.before+' → '+row.after+'.':'요청한 변경을 적용했어요.'
-     commit(checked.project,'대화 · '+title+' 적용')
-     log(label,title+' · '+detail+' 실행 취소로 되돌릴 수 있어요.')
-     write('');after()
-     return
-    }
-   }
-   if(!plan.rows.length&&(plan.skipped||plan.unchanged)){
-    log(label,plan.message)
+    log(label,edit.next?edit.message.replace(/\.?$/,'.')+' 실행 취소로 되돌릴 수 있어요.':edit.message)
     write('')
     return
    }

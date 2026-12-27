@@ -15,6 +15,11 @@ const shades:[RegExp,string][]=[
  [/노란|노랑|노랗|옐로|yellow/,'#ffcd35'],[/흰색|하얀|하얗|화이트|white/,'#ffffff'],
  [/검정|검은|검게|블랙|검은색|black/,'#18202d'],[/회색|그레이|gr[ae]y/,'#6a7281']
 ]
+const fonts:[RegExp,string][]=[
+ [/프리텐다드|pretendard/,'Pretendard'],[/맑은고딕|malgungothic/,'Malgun Gothic'],
+ [/바탕체|바탕글꼴|batang/,'Batang'],[/궁서체|궁서글꼴|gungsuh/,'Gungsuh'],
+ [/고정폭|monospace/,'monospace'],[/아리알|arial/,'Arial'],[/조지아|georgia/,'Georgia']
+]
 const normalize=(q:string)=>q.normalize('NFKC').toLowerCase().replace(/\s+/g,'')
 const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n))
 const button=(e:El)=>generated(e)?generated(e)?.kind==='button':isButton(e)
@@ -54,8 +59,10 @@ export function planEdits(p:Project,screen:Screen,ids:string[],request:string,me
  const direction=q.match(/왼쪽|오른쪽|위로|아래로|밑으로|올려|내려/)
  const reset=/기본색|원래색|색상?초기화|(?:배경색?|글자색|색상?)(?:을|를)?기본으로/.test(q)
  const size=/글자|폰트|텍스트|글씨/.test(q)
+ const family=/글꼴|서체|폰트/.test(q)&&fonts.find(([pattern])=>pattern.test(q))?.[1]
+ const shadow=/그림자/.test(q)&&/없애|빼|제거|끄|넣|추가|켜|살려/.test(q)
  const count=/모서리|둥글|둥근|각지게|라운드/.test(q)
- const candidates=[!!color||reset,count,/여백|패딩/.test(q),/너비|가로폭/.test(q),/높이|세로폭/.test(q),/굵기|굵게|얇게|두껍|진하게|볼드/.test(q),!!direction||/정렬/.test(q)]
+ const candidates=[!!color||reset,!!family,shadow,count,/여백|패딩/.test(q),/너비|가로폭/.test(q),/높이|세로폭/.test(q),/굵기|굵게|얇게|두껍|진하게|볼드/.test(q),!!direction||/정렬/.test(q)]
  if(colors.length>1||candidates.filter(Boolean).length>1||color&&/\d+(px|픽셀|%)/.test(q.replace(/#[a-f\d]{6}/g,'')))return explain('변경할 속성을 한 가지씩 요청해 주세요. 여러 요소는 한꺼번에 선택할 수 있어요.')
  const device=p.layoutScope==='device'
  for(const s of targets)for(const raw of s.elements){
@@ -88,6 +95,12 @@ export function planEdits(p:Project,screen:Screen,ids:string[],request:string,me
    patch={[field]:reset?undefined:color}
    // Preserve an explicitly chosen text color. Give unstyled buttons legible text.
    if(field==='bg'&&button(e)&&(!style.color||style.bg&&/^#[\da-f]{6}$/i.test(style.bg)&&ink(style.bg)===style.color))patch.color=reset?undefined:ink(color)
+  }else if(family){
+   field='font';name='글꼴';before=style.font||p.design.font||'Pretendard';after=family;patch={font:family}
+  }else if(shadow){
+   field='shadow';name='그림자';before=style.shadow==null?'기본':style.shadow?'있음':'없음'
+   const show=!/없애|빼|제거|끄/.test(q)
+   after=show?'있음':'없음';patch={shadow:show}
   }else if(count){
    numeric('radius','모서리',style.radius??plane?.radius??sample.radius??look.radius,0,100,4)
    if(unit==null&&!diff){const v=/각지게/.test(q)?0:20;patch.radius=v;after=v+'px'}
