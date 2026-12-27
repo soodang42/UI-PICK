@@ -48,7 +48,7 @@ export function planEdits(p:Project,screen:Screen,ids:string[],request:string,me
  const color=colors[0],text=/글자|텍스트|글씨|폰트|문구/.test(q)
  const dim=q.match(/(\d+(?:\.\d+)?)(?:px|픽셀|%|퍼센트)?/)
  const unit=dim?Number(dim[1]):undefined
- const diff=/작게|작아|줄여|줄이|낮춰|좁혀|축소|얇게/.test(q)?-1:/크게|늘려|키워|키우|높여|넓혀|확대|굵게|두껍게|진하게/.test(q)?1:0
+ const diff=/작게|작아|줄여|줄이|낮춰|좁혀|좁게|덜|축소|얇게/.test(q)?-1:/크게|늘려|늘리|키워|키우|높여|넓혀|넓게|확대|굵게|두껍게|진하게/.test(q)?1:0
  const by=/만큼|씩|정도|(?:픽셀|px|%|퍼센트)(?:더|줄|키|높|넓|낮|작|크|확|늘)/.test(q)
  const bg=/배경/.test(q)
  const direction=q.match(/왼쪽|오른쪽|위로|아래로|밑으로|올려|내려/)
@@ -104,7 +104,7 @@ export function planEdits(p:Project,screen:Screen,ids:string[],request:string,me
    before=cur+'px';after=next+'px';patch={[field]:next}
   }else if(/굵기|굵게|얇게|두껍|진하게|볼드/.test(q))numeric('weight','굵기',style.weight??plane?.weight??sample.weight??600,100,900,100,'')
   else if(unit==null&&!diff)return explain('크기나 색을 알려 주세요. “선택한 요소를 조금 작게”처럼 말해도 돼요.')
-  else if(/여백|패딩/.test(q))numeric('pad','여백',style.pad??0,0,60,4)
+  else if(/여백|패딩/.test(q))numeric('pad','여백',style.pad??sample.pad??0,0,60,4)
   else if(/너비|가로폭/.test(q)&&(!unit||/%|퍼센트/.test(q)))numeric('width','너비',style.width??100,20,100,10,'%')
   else if(/높이|세로폭/.test(q)&&unit!=null&&!/%|퍼센트/.test(q)){
    if(diff&&by&&!style.boxH&&!plane?.h)return explain('높이가 자동이에요. “높이 48px”처럼 원하는 값을 적어 주세요.')

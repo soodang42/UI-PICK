@@ -7,11 +7,11 @@ import {Screenshot,type ImageSelection} from '../recommendation/Screenshot'
 import {CropChip,ImageMatches,type MatchRequest} from './ImageMatches'
 import type {Suggestion} from '../Suggestions'
 import {guardProject} from '../edits/locks'
-import {hasServer} from '../ai/connection'
+import {hasServer,teamServer} from '../ai/connection'
 import {Reply} from './Reply'
 import {button,changesFor} from './changes'
 import {planEdits,applyPlan} from '../studio-commands'
-import {measureLayer} from '../studio-metrics'
+import {measureLayer,roomBelowContent} from '../studio-metrics'
 
 type Line={ask:string;answer:string|MatchRequest}
 type Props={compact:boolean;openChat:()=>void;add:(el:El)=>void;p:Project;screen:Screen;el?:El;webPart?:WebSection;planning:()=>void;commit:Commit;after:()=>void;tools?:(id:string,text:string)=>void}
@@ -91,6 +91,45 @@ export function DesignThread(props:Props){
    write('');attach([])
    return
   }
+  if(teamServer&&!web&&!files.length){
+   const compactRequest=q.replace(/\s/g,'')
+   const below=/(?:아래|아랫부분|하단|밑)(?:의|쪽)?(?:여백|빈공간)/.test(compactRequest)
+   let instruction=q
+   let ids=el?[el.id]:[]
+   if(below&&!/말고|하지|않|제외|취소/.test(compactRequest)&&/줄여|줄이|좁혀|너무많/.test(compactRequest)){
+    const space=roomBelowContent(screen)
+    const named=screen.elements.filter(item=>item.label.trim().length>1&&compactRequest.includes(item.label.replace(/\s/g,'')))
+    if(!space||named.some(item=>item.id!==space.el.id)){
+     log(label,'현재 화면에서 줄일 수 있는 하단 빈 공간을 찾지 못했어요.')
+     write('')
+     return
+    }
+    ids=[space.el.id]
+    instruction='선택한 요소를 아래로 '+space.amount+'px 옮겨 줘'
+   }else if(below||/(?:위쪽|상단|왼쪽|오른쪽)(?:의|쪽)?(?:여백|패딩|빈공간)/.test(compactRequest)){
+    log(label,'한쪽 여백만 따로 조절하기 어려워요. 요소 이름과 함께 안쪽 여백을 줄이거나 늘려 달라고 적어 주세요.')
+    write('')
+    return
+   }
+   const plan=planEdits(p,screen,ids,instruction,measureLayer)
+   if((plan.rows.length===1||plan.rows.length>1&&/모든|전체|모두|전부|다같이/.test(compactRequest))&&!plan.skipped){
+    const checked=guardProject(p,applyPlan(p,plan.rows))
+    if(!checked.blocked.length){
+     const row=plan.rows[0]
+     const title=below?'화면 하단 빈 공간':plan.rows.length===1?row.title:plan.rows.length+'개 요소'
+     const detail=below?'맨 아래 요소를 내려 빈 공간을 줄였어요.':plan.rows.length===1?row.before+' → '+row.after+'.':'요청한 변경을 적용했어요.'
+     commit(checked.project,'대화 · '+title+' 적용')
+     log(label,title+' · '+detail+' 실행 취소로 되돌릴 수 있어요.')
+     write('');after()
+     return
+    }
+   }
+   if(!plan.rows.length&&(plan.skipped||plan.unchanged)){
+    log(label,plan.message)
+    write('')
+    return
+   }
+  }
   let changes=changesFor(q,props)
   // Fall back to main's edit commands, which also read relative requests
   // such as "선택한 글자를 조금 크게" against the rendered size.
@@ -100,7 +139,7 @@ export function DesignThread(props:Props){
     apply:(current:Project)=>applyPlan(current,[row])}))
   }
   if(!changes.length){
-   if(hasServer&&tools&&!files.length&&!/버튼/.test(q)){
+   if(hasServer&&!teamServer&&tools&&!files.length&&!/버튼/.test(q)){
     log(label,'기기에서 처리하기 어려운 요청이에요. AI 부분 수정에서 범위와 전송 내용을 확인해 주세요.')
     tools('ai-edit',q)
     return
@@ -151,7 +190,7 @@ export function DesignThread(props:Props){
    <div className="dr-ask">{question?(full?question:question.slice(0,175)):p.attachments?.length?'첨부한 문서로 시작':'빈 화면에서 시작'}{!full&&question.length>175&&'…'}
     {question.length>175&&<button onClick={()=>expand(!full)}>{full?'접기':'전체 보기'}</button>}
    </div>
-   <Reply>{variant?<><b>{variant.title}</b> 시안을 골랐어요. </>:null}바꾸고 싶은 부분을 적어 주세요. 변경 전후를 보고 적용할 항목을 고를 수 있어요.</Reply>
+   <Reply>{variant?<><b>{variant.title}</b> 시안을 골랐어요. </>:null}{teamServer&&!web?'바꾸고 싶은 요소와 내용을 적어 주세요. 대상과 변경이 명확하면 바로 반영되고, 실행 취소로 되돌릴 수 있어요.':'바꾸고 싶은 부분을 적어 주세요. 변경 전후를 보고 적용할 항목을 고를 수 있어요.'}</Reply>
    {lines.map((l,i)=><div key={i}><div className="dr-ask">{l.ask}</div>
     {typeof l.answer==='string'?<Reply>{l.answer}</Reply>:<ImageMatches p={p} screen={screen} request={l.answer} add={props.add}/>}
    </div>)}
@@ -188,7 +227,7 @@ export function DesignThread(props:Props){
     {crop&&!!files.length&&<small className="dr-doc-note">요소를 찾는 동안 문서는 다음 메시지에 남겨 둬요.</small>}
     <textarea ref={ref} aria-label="디자인 변경 대화" value={text} rows={2} onChange={e=>write(e.target.value)} placeholder={crop?'비슷한 요소를 찾을게요. 설명은 선택이에요.':pending?'새 요청을 보내면 이전 제안을 대체해요.':'요청을 적거나 이미지를 첨부해 보세요.'} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229){e.preventDefault();ask(text)}}}/>
     <div>{intake.button}<span title="기기 안에서 규칙에 맞는 변경을 제안해요">{web?'웹':el?el.label:screen.name}</span>
-     <button className="dr-submit" disabled={(!text.trim()&&!files.length&&!crop)||intake.busy} onClick={()=>ask(text)} aria-label={crop?'비슷한 요소 찾기':'변경 제안 보기'}><ArrowUp/></button></div>
+     <button className="dr-submit" disabled={(!text.trim()&&!files.length&&!crop)||intake.busy} onClick={()=>ask(text)} aria-label={crop?'비슷한 요소 찾기':teamServer&&!web?'변경 요청 보내기':'변경 제안 보기'}><ArrowUp/></button></div>
    </div>
   </div>
  </div>
