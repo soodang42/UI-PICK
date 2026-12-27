@@ -19,7 +19,8 @@ export const partViews={hero:'크게 하나',grid:'사진 두 줄',market:'바�
  dates:'날짜와 그림',strip:'날짜 띠',times:'시간 고르기',slots:'한 주 날짜와 시간',month:'월간 달력과 시간',review:'예약 확인',mine:'내 예약',total:'큰 합계',ring:'동그란 진행률',big:'큰 숫자와 그림',streak:'이어 온 날',trio:'숫자 나란히',chart:'꺾은선',week:'요일 막대',find:'검색칸'} as const
 export type PartView=keyof typeof partViews
 export const scenes=['salon','clinic','table','stay','court','stage','craft','desk','tennis','futsal','indoor','fitness','sleep','weight','heart','water','pill','meal','run','calm','gym','streak','book','diary','baby','suitcase','boxes','basket','broom','clock','gift','cafe','gallery','yoga','spa','pet','studio','wash','camp','train','plane','badminton'] as const
-export type Part={view:PartView;tones?:string[];past?:boolean;tight?:boolean;
+export const bookingCalendarViews:readonly PartView[]=['dates','strip','slots','month']
+export type Part={view:PartView;tones?:string[];past?:boolean;tight?:boolean;calendar?:'week'|'month';
  // Drawn at the size of the home it came from.
  big?:boolean;scene?:typeof scenes[number];
  // What each detail of a row is called, for the form that asks for them.
@@ -30,7 +31,7 @@ export function viewsFor(kind:Kind):PartView[]{
  return kind==='list'||kind==='cards'?rowViews:kind==='calendar'?['dates','strip','times','slots','month','review','mine','planner']:kind==='field'?['write','people','send','sendcheck','sent','post','where']:kind==='people'?['friends']:kind==='chat'?['talk','comments']:kind==='choice'?['topics']:kind==='timer'?['clock']:kind==='chart'?['chart','week']:kind==='stats'?['total','ring','big','streak','trio']:kind==='checklist'?['today','todo','pack']:kind==='search'?['find','where']:kind==='map'?['mapview']:kind==='audio'?['playing','player']:[]
 }
 export function validPart(p:any,kind:Kind):p is Part{
- return !!p&&viewsFor(kind).includes(p.view)&&(p.past===undefined||typeof p.past==='boolean')&&(p.tight===undefined||typeof p.tight==='boolean')&&(p.big===undefined||typeof p.big==='boolean')&&(p.scene===undefined||scenes.includes(p.scene))&&(p.fields===undefined||Array.isArray(p.fields)&&p.fields.length<=6&&p.fields.every((f:unknown)=>typeof f==='string'&&f.length>0&&f.length<=20))&&
+ return !!p&&viewsFor(kind).includes(p.view)&&(p.calendar===undefined||bookingCalendarViews.includes(p.view)&&(p.calendar==='week'||p.calendar==='month'))&&(p.past===undefined||typeof p.past==='boolean')&&(p.tight===undefined||typeof p.tight==='boolean')&&(p.big===undefined||typeof p.big==='boolean')&&(p.scene===undefined||scenes.includes(p.scene))&&(p.fields===undefined||Array.isArray(p.fields)&&p.fields.length<=6&&p.fields.every((f:unknown)=>typeof f==='string'&&f.length>0&&f.length<=20))&&
   (p.tones===undefined||Array.isArray(p.tones)&&p.tones.length>0&&p.tones.length<=6&&p.tones.every((c:unknown)=>typeof c==='string'&&/^#[a-f\d]{6}$/i.test(c)))
 }
 

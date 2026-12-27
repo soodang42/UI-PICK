@@ -177,20 +177,27 @@ function Cart({label,items,part,session,bag,detail}:Props){
  return <div className="pt-cart"><div><span><b>{price.n?show(price.n*n,price.unit):row?.name}</b>{!!price.n&&(detail?<button type="button" className="pt-link" aria-label={row?.name+' 자세히 보기'} onClick={detail}>{row?.name}<ChevronRight aria-hidden size={13}/></button>:<small>{row?.name}</small>)}</span><span className="pt-step"><button type="button" aria-label="하나 빼기" disabled={n<2} onClick={()=>count(n-1)}><Minus size={16}/></button><b aria-live="polite">{n}</b><button type="button" aria-label="하나 더" onClick={()=>count(n+1)}><Plus size={16}/></button></span></div>
   <button type="button" className="pt-go" onClick={()=>fillBag(session)}><ShoppingBag aria-hidden size={18}/><span data-edit-label="label">{label}</span>{added>0&&<em>{added}</em>}</button>{added>0&&bag&&<button type="button" className="pt-more" data-wide onClick={bag}>담은 상품 {added}개 보기<ChevronRight aria-hidden size={14}/></button>}</div>
 }
-export function Week({session,round,today,what='day'}:{session:string;round?:boolean;today?:boolean;what?:string}){
+export function Week({session,round,today,what='day',selectedWeek}:{session:string;round?:boolean;today?:boolean;what?:string;selectedWeek?:boolean}){
  const [at,pick]=useShared(session,what,today?0:1)
- return <div className="pt-week" data-round={round||undefined} role="group" aria-label="날짜">{[0,1,2,3,4,5,6].map(k=>{const d=day(k);return <button type="button" key={k} aria-pressed={at===k} aria-label={`${d.month}월 ${d.n}일`} onClick={()=>pick(k)}><small>{d.name}</small>{d.n}</button>})}</div>
+ const start=selectedWeek?Math.floor(at/7)*7:0
+ return <div className="pt-week" data-round={round||undefined} role="group" aria-label="날짜">{[0,1,2,3,4,5,6].map(i=>{const k=start+i,d=day(k);return <button type="button" key={k} disabled={selectedWeek&&k>38} aria-pressed={at===k} aria-label={`${d.month}월 ${d.n}일`} onClick={()=>pick(k)}><small>{d.name}</small>{d.n}</button>})}</div>
+}
+function BookingCalendar({part,session,round,today}:{part:Part;session:string;round?:boolean;today?:boolean}){
+ return (part.calendar??(part.view==='month'?'month':'week'))==='month'
+  ?<Month session={session} start={today?0:1}/>
+  :<Week session={session} round={round} today={today} selectedWeek={part.calendar==='week'}/>
 }
 const places:Record<string,string>={tennis:'courtTennis',futsal:'courtFutsal',indoor:'courtIndoor',fitness:'courtGym'}
-const Dates=({label,part,session}:Props)=><div className="pt-dates" data-big={part.big||undefined}><Title>{label}</Title><div className="pt-scene" aria-hidden>{part.big?<Room name={part.scene||'desk'} tone="var(--co-accent)"/>:places[part.scene||'']?<img src={goodsPhotos[places[part.scene!]]} alt="" draggable={false}/>:<PartArt name={part.scene||'desk'} tone="var(--co-accent)"/>}</div>{part.big&&<MonthRow session={session}/>}<Week session={session} round today={part.tight}/></div>
+const Dates=({label,part,session}:Props)=><div className="pt-dates" data-big={part.big||undefined}><Title>{label}</Title><div className="pt-scene" aria-hidden>{part.big?<Room name={part.scene||'desk'} tone="var(--co-accent)"/>:places[part.scene||'']?<img src={goodsPhotos[places[part.scene!]]} alt="" draggable={false}/>:<PartArt name={part.scene||'desk'} tone="var(--co-accent)"/>}</div>{part.big&&part.calendar!=='month'&&<MonthRow session={session}/>}<BookingCalendar part={part} session={session} round today={part.tight}/></div>
 function MonthRow({session}:{session:string}){const [at]=useShared(session,'day',1);return <div className="pt-moon"><b>{day(at).month}월</b><small>이번 주</small></div>}
 const spans=['오전','오후','저녁'],spanOf=(time:number)=>time<2?0:time<6?1:2
-function Strip({label,session,part:{tight,big,scene}}:Props){
+function Strip({label,session,part:format}:Props){
+ const {tight,big,scene,calendar}=format
  const [part,pick]=useState(1),[at]=useShared(session,'day',1),[time,go]=useShared(session,'time',3),[nights,stay]=useShared(session,'nights',1),from=day(at),to=day(at+nights)
- if(big&&tight)return <div data-big><Title side={day(0).month+'월'}>{label}</Title><Week session={session} round today/></div>
- if(big)return <div className="pt-strip"><Title side={<>{from.month}월<CalendarDays aria-hidden size={16}/></>}>{label}</Title><Week session={session} round/>
+ if(big&&tight)return <div data-big><Title side={calendar!=='month'&&day(0).month+'월'}>{label}</Title><BookingCalendar part={format} session={session} round today/></div>
+ if(big)return <div className="pt-strip"><Title side={calendar!=='month'&&<>{from.month}월<CalendarDays aria-hidden size={16}/></>}>{label}</Title><BookingCalendar part={format} session={session} round/>
   {!/^(?:stage|train|plane|gallery)$/.test(scene||'')&&<div className="pt-span"><b>{nightly(scene)?`${from.n}일 – ${to.n}일`:hours[open(at,time)]+' 가능'}</b><div className="pt-seg" role="group" aria-label={nightly(scene)?'며칠':'시간대'}>{nightly(scene)?[1,2,3].map(n=><button type="button" key={n} aria-pressed={n===nights} onClick={()=>stay(n)}>{n}박</button>):spans.map((t,i)=><button type="button" key={t} aria-pressed={spanOf(time)===i} onClick={()=>go([0,3,6][i])}>{t}</button>)}</div></div>}</div>
- return <div><Title side={day(0).month+'월'}>{label}</Title><Week session={session} today={tight}/>{!tight&&<div className="pt-seg" role="group" aria-label="시간대">{['오전','오후','저녁'].map((t,i)=><button type="button" key={t} aria-pressed={part===i} onClick={()=>pick(i)}>{t}</button>)}</div>}</div>
+ return <div><Title side={calendar!=='month'&&day(0).month+'월'}>{label}</Title><BookingCalendar part={format} session={session} today={tight}/>{!tight&&<div className="pt-seg" role="group" aria-label="시간대">{['오전','오후','저녁'].map((t,i)=><button type="button" key={t} aria-pressed={part===i} onClick={()=>pick(i)}>{t}</button>)}</div>}</div>
 }
 function Times({label,session,part:{scene}}:Props){
  const [nights,stay]=useShared(session,'nights',1)
@@ -212,10 +219,11 @@ export function Month({session,start:from0=1,marked}:{session:string;start?:numb
    const n=Math.round((new Date(first.getFullYear(),first.getMonth(),k+1).getTime()-start.getTime())/864e5)
    return <button type="button" key={k} disabled={n<0||n>38} aria-label={`${first.getMonth()+1}월 ${k+1}일`} aria-pressed={n===at} data-mark={n>=0&&n<=38&&marked?.(n)||undefined} onClick={()=>pick(n)}>{k+1}</button>})}</div></div>
 }
-function Slots({label,items,session,part:{view,scene}}:Props){
+function Slots({label,items,session,part}:Props){
+ const {view,scene,calendar}=part
  const [row]=useShared(session,'row'),[at]=useShared(session,'day',1),[time,pick]=useShared(session,'time',3),[people,seat]=useShared(session,'people',2),[nights,stay]=useShared(session,'nights',1)
  const rows=read(items),own=clock(rows[row]||rows[0]),d=day(at),now=open(at,time),out=day(at+nights)
- return <div><Title side={view==='slots'&&d.month+'월'}>{label}</Title>{view==='month'?<Month session={session}/>:<Week session={session}/>}
+ return <div><Title side={(calendar??(view==='month'?'month':'week'))==='week'&&d.month+'월'}>{label}</Title><BookingCalendar part={part} session={session}/>
   {nightly(scene)?<><p className="pt-when">{d.month}월 {d.n}일 ({d.name}) 도착 · {out.month}월 {out.n}일 ({out.name}) 출발</p><div className="pt-counts"><Step name="숙박" unit="박" n={nights} set={stay} max={7}/><Step name="인원" unit="명" n={people} set={seat} max={8}/></div></>:
    <><div className="pt-head pt-gap"><strong className="pt-sub">{own||'시간'}</strong><span>{d.month}월 {d.n}일 ({d.name})</span></div>{own?null:
     <div className="pt-times">{hours.map((t,i)=><button type="button" key={t} disabled={taken(at,i)} aria-pressed={i===now} onClick={()=>pick(i)}><b>{t}</b><small>{taken(at,i)?'마감':'가능'}</small></button>)}</div>}</>}
