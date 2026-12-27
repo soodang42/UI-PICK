@@ -23,6 +23,18 @@ export function roomBelowContent(screen:Screen){
  const gap=Math.floor((edge-bottom)/scale)-12
  return gap>0?{el,amount:Math.min(gap,Math.max(4,Math.round(gap/3)))}:undefined
 }
+export function measureLayers(first:El,second:El){
+ const a=renderedLayer(first.id),b=renderedLayer(second.id),root=a?.closest<HTMLElement>('.ph-scroll')
+ if(!a||!b||!root||b.closest('.ph-scroll')!==root||!a.getClientRects().length||!b.getClientRects().length)return
+ const box=root.getBoundingClientRect()
+ const sx=box.width/root.offsetWidth,sy=box.height/root.offsetHeight
+ if(!Number.isFinite(sx)||!Number.isFinite(sy)||!sx||!sy)return
+ const measure=(node:HTMLElement)=>{
+  const {left,right,top,bottom}=node.getBoundingClientRect()
+  return {x:{start:(left-box.left)/sx,end:(right-box.left)/sx},y:{start:(top-box.top)/sy,end:(bottom-box.top)/sy}}
+ }
+ return [measure(a),measure(b)] as const
+}
 function rgbHex(input:string){
  const values=/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(input)
  return values?'#'+values.slice(1).map(n=>Number(n).toString(16).padStart(2,'0')).join(''):undefined

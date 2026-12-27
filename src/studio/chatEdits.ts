@@ -3,8 +3,8 @@ import {generated,pattern} from '../composed/schema'
 import {uid} from '../data'
 import {guardProject,propertyLocked} from '../edits/locks'
 import {canVisit} from '../planning/access'
-import {applyPlan,planEdits} from '../studio-commands'
-import {measureLayer,roomBelowContent} from '../studio-metrics'
+import {applyPlan,planEdits,planLayerMove} from '../studio-commands'
+import {measureLayer,measureLayers,roomBelowContent} from '../studio-metrics'
 import {calendarEdit} from './calendarEdit'
 import {button,changesFor} from './changes'
 import {renameText} from './InlineText'
@@ -18,7 +18,7 @@ const name=(el:El)=>el.label.trim()||'요소'
 export function isFollowUp(text:string){
  const query=compact(text)
  return !/^(?:앱전체|앱배경|화면전체|화면배경|모든|전부|전체|포인트색)/.test(query)&&
-  /조금더|좀더|조금만|한번더|한단계더|그(?:거|것|버튼|요소|제목)|방금|아까|이어서|^(?:위로|아래로|왼쪽으로|오른쪽으로)/.test(query)
+  /조금더|좀더|조금만|한번더|한단계더|그(?:거|것|버튼|요소|제목)|방금|아까|이어서|^(?:위로|아래로|왼쪽(?:으로|위|아래)|오른쪽(?:으로|위|아래)|[좌우][상하](?:단|향)|[←→↑↓↖↗↙↘])/.test(query)
 }
 
 function namedElement(screen:Screen,text:string){
@@ -118,15 +118,74 @@ function order(p:Project,screen:Screen,selected:El|undefined,text:string):Result
  return {next:withElements(p,screen,elements),targetId:from.id,message:name(from)+' 요소를 '+name(to)+' '+match[3]+'로 옮겼어요.'}
 }
 
-function one(p:Project,screen:Screen,selected:El|undefined,text:string):Result|undefined{
+function pairElement(screen:Screen,text:string){
+ const named=namedElement(screen,text)
+ if(named.length)return named.length===1?named[0]:undefined
+ const candidates=/날짜\s*(?:선택|고르기)|달력|캘린더/.test(text)?screen.elements.filter(el=>generated(el)?.kind==='calendar'):
+  /예약\s*버튼/.test(text)?screen.elements.filter(el=>button(el)&&/예약/.test(el.label)):undefined
+ return candidates?candidates.length===1?candidates[0]:undefined:findElement(screen,undefined,text)
+}
+
+function pairLayout(p:Project,screen:Screen,text:string,measurable:boolean):Result|undefined{
+ const spacing=/(?:사이|두 요소|이랑|하고|[과와랑]\s+).*(?:간격|거리|여백)/.test(text)&&/줄여|줄이|좁혀|좁게|늘려|늘리|넓혀|넓게|맞춰/.test(text)
+ const edge=/(왼쪽|오른쪽|위쪽|아래쪽)\s*(?:끝|선|가장자리)|(가로|세로)\s*(?:가운데|중앙)/.exec(text)
+ const align=!!edge&&/(?:이랑|하고|[과와랑])\s+/.test(text)&&/맞춰|정렬/.test(text)
+ if(!spacing&&!align)return
+ if(!measurable)return {message:'현재 배치를 기준으로 계산해야 해요. 앞의 변경을 먼저 적용한 뒤 간격이나 정렬을 요청해 주세요.'}
+ const pair=/^(.+?)\s*(?:이랑|랑|하고|[과와])\s+(.+?)\s*(?:사이|(?:의\s*)?(?:(?:가로|세로|좌우|상하)?\s*(?:간격|거리)|(?:왼쪽|오른쪽|위쪽|아래쪽)\s*(?:끝|선|가장자리)|(?:가로|세로)\s*(?:가운데|중앙)))/.exec(text)
+ if(!pair)return {message:'간격이나 정렬을 바꿀 두 요소의 이름을 적어 주세요.'}
+ const first=pairElement(screen,pair[1]),second=pairElement(screen,pair[2])
+ if(!first||!second||first.id===second.id)return {message:'이 화면에서 서로 다른 두 요소를 찾지 못했어요. 화면에 보이는 이름을 적어 주세요.'}
+ const boxes=measureLayers(first,second)
+ if(!boxes)return {message:'두 요소를 화면에서 함께 표시한 뒤 다시 요청해 주세요.'}
+ const [a,b]=boxes
+ const gap=(axis:'x'|'y')=>Math.max(b[axis].start-a[axis].end,a[axis].start-b[axis].end)
+ const tail=text.slice(pair[0].length)
+ const wording=text.slice(pair[0].indexOf(pair[2])+pair[2].length)
+ const preferred=/가로|좌우/.test(wording)?'x':/세로|상하/.test(wording)?'y':undefined
+ const gapAxes:('x'|'y')[]=preferred?[preferred]:['x','y']
+ const axes:('x'|'y')[]=align?[edge![3]==='가로'||edge![1]==='왼쪽'||edge![1]==='오른쪽'?'x':'y']:
+  gapAxes.filter(axis=>gap(axis)>=0)
+ if(!axes.length)return {message:'두 요소가 선택한 방향으로 겹쳐 있어요. 먼저 한 요소를 옮긴 뒤 간격을 조절해 주세요.'}
+ if(align&&gap(axes[0]==='x'?'y':'x')<0)return {message:'끝을 맞추면 두 요소가 겹쳐요. 먼저 한 요소의 위치를 옮겨 주세요.'}
+ const anchor=axes.includes('y')&&a.y.start>b.y.start?1:0
+ const fixed=boxes[anchor],moving=boxes[1-anchor],target=anchor===0?second:first
+ if(target.group)return {message:'그룹으로 묶인 요소예요. 그룹에서 분리한 뒤 위치를 조절해 주세요.'}
+ const delta={x:0,y:0}
+ const pixels=tail.match(/(\d+)\s*(?:px|픽셀)/i)
+ const amount=pixels?Number(pixels[1]):undefined
+ const narrower=/줄여|줄이|좁혀|좁게/.test(tail)
+ if(spacing&&!align&&amount===undefined&&!narrower&&!/늘려|늘리|넓혀|넓게/.test(tail))return {message:'두 요소 사이를 더 좁힐까요, 더 넓힐까요?'}
+ for(const axis of axes){
+  if(align){
+   const end=edge![1]==='오른쪽'||edge![1]==='아래쪽'
+   const position=(range:{start:number;end:number})=>edge![3]?(range.start+range.end)/2:end?range.end:range.start
+   delta[axis]=position(fixed[axis])-position(moving[axis])
+   continue
+  }
+  const distance=Math.max(0,gap(axis))
+  const amountToMove=amount??(narrower?Math.max(4,Math.round(distance/3)):8)
+  const targetGap=amount!==undefined&&/(?:px|픽셀)\s*(?:으?로|에)/i.test(tail)?amount:
+   narrower?Math.max(0,distance-amountToMove):distance+amountToMove
+  const sign=moving[axis].start>=fixed[axis].end?1:-1
+  delta[axis]=(targetGap-distance)*sign
+ }
+ const movement=planLayerMove(p,screen,target,delta)
+ if(movement.blocked)return {message:name(target)+' 요소의 위치가 잠겨 있어요.'}
+ if(!movement.row)return {message:'두 요소가 이미 그 위치에 있거나 배치 한계에 도달했어요.',unchanged:true}
+ return {next:applyPlan(p,[movement.row]),targetId:target.id,message:align?'‘'+name(first)+'’와 ‘'+name(second)+'’의 정렬을 맞췄어요.':'‘'+name(first)+'’와 ‘'+name(second)+'’ 사이 간격을 조절했어요.'}
+}
+
+function one(p:Project,screen:Screen,selected:El|undefined,text:string,measurable:boolean):Result|undefined{
  const query=compact(text)
  if(/하지마|하지않|바꾸지|제외하고|그대로둬|취소해/.test(query))return
- const structural=connectScreen(p,screen,selected,text)??calendarEdit(p,screen,selected,text)??wording(p,screen,selected,text)??order(p,screen,selected,text)??addElement(p,screen,text)
+ const structural=pairLayout(p,screen,text,measurable)??connectScreen(p,screen,selected,text)??calendarEdit(p,screen,selected,text)??wording(p,screen,selected,text)??order(p,screen,selected,text)??addElement(p,screen,text)
  if(structural)return structural
  const below=/(?:아래|아랫부분|하단|밑)(?:의|쪽)?(?:여백|빈공간)/.test(query)
  let instruction=text
  let ids=selected?[selected.id]:[]
  if(below&&!/말고|제외/.test(query)&&/줄여|줄이|좁혀|너무많/.test(query)){
+  if(!measurable)return {message:'앞의 변경을 먼저 적용한 뒤 화면 아래 여백을 줄여 달라고 요청해 주세요.'}
   const space=roomBelowContent(screen)
   if(!space||namedElement(screen,text).some(el=>el.id!==space.el.id))return {message:'현재 화면에서 줄일 수 있는 하단 빈 공간을 찾지 못했어요.'}
   ids=[space.el.id]
@@ -183,7 +242,7 @@ export function chatEdit(p:Project,screen:Screen,selected:El|undefined,text:stri
  for(const request of instructions){
   const active=current.screens.find(s=>s.id===screen.id)??screen
   const selection=active.elements.find(el=>el.id===focus)
-  const result=one(current,active,selection,request)
+  const result=one(current,active,selection,request,current===p)
   if(!result?.next&&!result?.unchanged){
    if(instructions.length===1)return result
    return {message:'한 번에 적용하지 못했어요. “'+request+'” · '+(result?.message??'대상과 바꿀 내용을 조금 더 구체적으로 적어 주세요.')}

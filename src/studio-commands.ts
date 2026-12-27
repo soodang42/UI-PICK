@@ -23,6 +23,34 @@ const fonts:[RegExp,string][]=[
 const normalize=(q:string)=>q.normalize('NFKC').toLowerCase().replace(/\s+/g,'')
 const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n))
 const button=(e:El)=>generated(e)?generated(e)?.kind==='button':isButton(e)
+function directionOf(q:string){
+ const left=/왼쪽|좌측|좌[상하](?:단|향)|[←↖↙]/.test(q)
+ const right=/오른쪽|우측|우[상하](?:단|향)|[→↗↘]/.test(q)
+ const up=/위로|위쪽으로|올려|올리고|[좌우]상(?:단|향)|[↑↖↗]/.test(q)||/(?:왼쪽|오른쪽|좌측|우측)(?:으로)?(?:위|상단)/.test(q)
+ const down=/아래로|아래쪽으로|밑으로|내려|내리고|[좌우]하(?:단|향)|[↓↙↘]/.test(q)||/(?:왼쪽|오른쪽|좌측|우측)(?:으로)?(?:아래|하단)/.test(q)
+ return {x:Number(right)-Number(left),y:Number(down)-Number(up),conflict:left&&right||up&&down}
+}
+
+export function planLayerMove(p:Project,screen:Screen,raw:El,delta:{x:number;y:number}){
+ const e=p.layoutScope==='device'?deviceElement(raw,p.device):raw
+ const axes=(['x','y'] as const).filter(axis=>delta[axis]!==0)
+ const locked=(item:El)=>axes.some(axis=>propertyLocked(item,axis))
+ if(locked(e)||e.group&&screen.elements.some(item=>item.group===e.group&&locked(item)))return {blocked:true}
+ const plane=generated(e)?.plane
+ const x=e.style?.x??0,y=e.style?.y??0
+ const reach=plane?360:130
+ const nextX=delta.x?clamp(Math.round(x+delta.x),-reach,reach):x
+ const minY=plane?-plane.y:screen.elements[0]?.id===e.id?0:-300
+ const nextY=delta.y&&(plane||e.zone!=='top'&&e.zone!=='bottom')?clamp(Math.round(y+delta.y),minY,1200):y
+ if(x===nextX&&y===nextY)return {blocked:false}
+ const style={...e.style,...(x!==nextX?{x:nextX}:{}),...(y!==nextY?{y:nextY}:{})}
+ const label=axes.length===2?'대각선 위치':axes[0]==='x'?'가로 위치':'세로 위치'
+ const value=(a:number,b:number)=>axes.length===2?a+'px, '+b+'px':(axes[0]==='x'?a:b)+'px'
+ const row:Change={screen:screen.id,id:e.id,title:[screen.name,e.label||e.type,label,p.layoutScope==='device'?p.device||'iOS':''].filter(Boolean).join(' · '),
+  before:value(x,y),after:value(nextX,nextY),next:writeElement(raw,{...e,style},p.device,p.layoutScope==='device')}
+ return {row,blocked:false}
+}
+
 function ink(bg:string){
  const [r,g,b]=bg.slice(1).match(/../g)!.map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
  return r*.2126+g*.7152+b*.0722>.179?'#000000':'#ffffff'
@@ -56,7 +84,10 @@ export function planEdits(p:Project,screen:Screen,ids:string[],request:string,me
  const diff=/작게|작아|줄여|줄이|낮춰|좁혀|좁게|덜|축소|얇게/.test(q)?-1:/크게|늘려|늘리|키워|키우|높여|넓혀|넓게|확대|굵게|두껍게|진하게/.test(q)?1:0
  const by=/만큼|씩|정도|(?:픽셀|px|%|퍼센트)(?:더|줄|키|높|넓|낮|작|크|확|늘)/.test(q)
  const bg=/배경/.test(q)
- const direction=q.match(/왼쪽|오른쪽|위로|아래로|밑으로|올려|내려/)
+ const movementText=label?q.replace(label,''):q
+ const vector=directionOf(movementText)
+ const direction=!!(vector.x||vector.y)
+ if(vector.conflict&&!/정렬/.test(q))return explain('이동 방향을 하나로 정해 주세요. “오른쪽 위로”처럼 두 방향을 묶어서 말할 수 있어요.')
  const reset=/기본색|원래색|색상?초기화|(?:배경색?|글자색|색상?)(?:을|를)?기본으로/.test(q)
  const size=/글자|폰트|텍스트|글씨/.test(q)
  const family=/글꼴|서체|폰트/.test(q)&&fonts.find(([pattern])=>pattern.test(q))?.[1]
@@ -110,11 +141,12 @@ export function planEdits(p:Project,screen:Screen,ids:string[],request:string,me
    const label={left:'왼쪽',right:'오른쪽',center:'가운데'}
    before=style.align?label[style.align]:sample.align?label[sample.align]:'기본';after=label[align];patch={align}
   }else if(direction){
-   const x=/왼쪽|오른쪽/.test(q)
-   field=x?'x':'y';name=x?'가로 위치':'세로 위치'
-   const cur=style[field]??0,delta=(unit??8)*(/왼쪽|위로|올려/.test(q)?-1:1)
-   const next=clamp(Math.round(cur+delta),x?-130:s.elements[0].id===e.id?0:-300,x?130:1200)
-   before=cur+'px';after=next+'px';patch={[field]:next}
+   const distance=Number(movementText.match(/\d+(?:\.\d+)?/)?.[0]??8)
+   const movement=planLayerMove(p,s,raw,{x:vector.x*distance,y:vector.y*distance})
+   if(movement.blocked)result.skipped++
+   else if(movement.row)result.rows.push(movement.row)
+   else result.unchanged++
+   continue
   }else if(/굵기|굵게|얇게|두껍|진하게|볼드/.test(q))numeric('weight','굵기',style.weight??plane?.weight??sample.weight??600,100,900,100,'')
   else if(unit==null&&!diff)return explain('크기나 색을 알려 주세요. “선택한 요소를 조금 작게”처럼 말해도 돼요.')
   else if(/여백|패딩/.test(q))numeric('pad','여백',style.pad??sample.pad??0,0,60,4)
@@ -128,7 +160,7 @@ export function planEdits(p:Project,screen:Screen,ids:string[],request:string,me
   else if(size)numeric('size','글자 크기',style.size??plane?.size??sample.size??15,9,plane?96:52,2)
   else if((diff||/%|퍼센트/.test(q))&&!/높이|너비|세로폭|가로폭/.test(q))numeric('scale','크기',style.scale??100,50,160,10,'%')
   else return explain('너비와 전체 크기는 %로, 높이와 글자는 px로 알려 주세요.')
-  if(e.locked||propertyLocked(e,field)||((field==='x'||field==='y')&&e.group&&s.elements.some(a=>a.group===e.group&&propertyLocked(a,field)))){
+  if(propertyLocked(e,field)){
    result.skipped++;continue
   }
   if(before.toLowerCase()===after.toLowerCase()&&!reset){result.unchanged++;continue}
