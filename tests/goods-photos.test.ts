@@ -3,7 +3,7 @@ import {existsSync} from 'node:fs'
 import test from 'node:test'
 import {artFor,pictured} from '../src/composed/artCues'
 import {localComposition} from '../src/composed/local'
-import {devicePlan,finish,matches} from '../src/composed/guide'
+import {complete,devicePlan,finish,matches,type StudioPlan} from '../src/composed/guide'
 import {validDesign,type Design} from '../src/composed/schema'
 
 const art=(name:string)=>artFor(name,'',0)?.art
@@ -30,4 +30,13 @@ test('food delivery opens on three blends with prices',()=>{
 test('a restaurant keeps its whole name',()=>assert.equal(localComposition('레스토랑 예약').variants[0].pages[0].blocks[0].label,'레스토랑'))
 test('the state of an order is not a menu',()=>{
  assert.ok(parts(localComposition('배달 상태를 확인하는 앱. 조리 중인지 출발했는지')).every(p=>!p.includes('cart')))
+})
+test('goods an AI names for any shop come with pictures',()=>{
+ const ai=(examples:string[]):StudioPlan=>({purpose:'상품을 산다',audience:'일반 사용자',subject:'쇼핑',style:'',required:['cards','list'],excluded:[],examples,unsupported:[],details:[{name:'가격',values:['59,000원','24,000원','45,000원'],badge:false}]})
+ const own=ai(['무선 이어폰','텀블러','백팩']);assert.ok(pictured(own.examples,''));assert.equal(complete(own,'쇼핑앱'),own)
+ const swapped=complete(ai(['무선 이어폰','행운 상자','백팩']),'쇼핑 앱');assert.ok(pictured(swapped.examples,''));assert.equal(swapped.details[0].values.length,3)
+ // A shop that says what it sells keeps its goods, pictured or not.
+ const named=ai(['고래 키링','별 키링','달 키링']);assert.deepEqual(complete(named,'키링 쇼핑몰').examples,named.examples)
+ const plan=complete(own,'쇼핑앱'),{design}=finish('쇼핑앱',plan,localComposition('쇼핑앱','app',9,plan))
+ assert.deepEqual(parts(design).slice(0,2).map(p=>p[0]),['hero','grid'])
 })

@@ -1,5 +1,7 @@
 import {deviceIntent,featureCues,lifeOf,moody,repairDirection,twinOf} from './local'
 import {fullSize} from './blend'
+import {sellsAnything} from './goods'
+import {pictured} from './artCues'
 import {colorWord} from './looks'
 import {askedOf,ideaOf,looksOf} from './brief'
 import {readClauses,wanted} from './exclusions'
@@ -58,6 +60,12 @@ function asSaid(p:StudioPlan,text:string):StudioPlan{
 export function complete(p:StudioPlan,text:string):StudioPlan{
  if(fullSize(ideaOf(text)))return asSaid(p,text)
  if(p.required.some(k=>k==='seats'||k==='camera'))return p
+ // Where nothing in particular is sold, goods without a picture give way to
+ // samples that have one. A shop that names its goods keeps the AI's.
+ if(sellsAnything(wanted(ideaOf(text)))&&!pictured(p.examples,'')){
+  const own=devicePlan(text),next={...p,examples:own.examples,details:p.required.some(k=>carriers.includes(k))?own.details:[]}
+  return isPlan(next)?next:p
+ }
  const life=lifeOf(text,p.purpose)
  if(!life)return p
  const twin=twinOf(life,ideaOf(text)),own=devicePlan(text),out=new Set([...p.excluded,...own.excluded])

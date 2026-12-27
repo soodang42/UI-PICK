@@ -56,6 +56,8 @@ const catalogue:Goods[]=[
 const anything:Goods=[/$/,'고르는 재미','상품',['블루투스 헤드폰','가죽 카드 지갑','가벼운 자동 우산'],[price('89,000','35,000','18,000'),['거리',['350m','800m','1.2km']],['상태',['거의 새것','상태 좋음','생활 흠집'],true]]]
 const vague=/^(?:중고|수제|거래|직거래|판매|구매|구입|주문|쇼핑|쇼핑몰|온라인|마켓|장터|상품|물건|제품|스토어|가게|매장|배달|장바구니|상점|플랫폼|물품|용품|비교)$/
 
+// "A shopping app" that does not say what it sells.
+export const sellsAnything=(text:string)=>goodsFor(text)?.name===anything[1]
 export type GoodsTopic={name:string;subject:string;examples:string[];used:boolean;rows:Rows}
 // Delivery alone keeps its own food samples; flowers or groceries do not.
 export function goodsFor(text:string,asked?:Rows):GoodsTopic|undefined{
@@ -65,7 +67,7 @@ export function goodsFor(text:string,asked?:Rows):GoodsTopic|undefined{
  const used=secondHand.test(text)
  let goods=known
  if(!goods){
-  const subject=subjectOf(nouns(text).map(s=>s.replace(/(?:쇼핑몰|거래|판매|구매|주문)$/,'')).filter(s=>s.length>1&&!vague.test(s)))
+  const subject=subjectOf(nouns(text).map(s=>s.replace(/(?:앱|어플)$/,'').replace(/(?:쇼핑몰|거래|판매|구매|주문)$/,'')).filter(s=>s.length>1&&!vague.test(s)))
   goods=subject?[anything[0],subject+(used?' 장터':' 상점'),subject,[subject+' 기본형',subject+' 소형',subject+' 대형'],[price('24,000','18,000','35,000'),...anything[4].slice(1)]]:anything
  }
  const [,name,noun,examples,own]=goods
