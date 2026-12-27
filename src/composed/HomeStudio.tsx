@@ -1,7 +1,7 @@
 import {commission,needsPicture,useDrawingOnly,subjectsFor,withArt,type Painting} from './Commission'
 import {originalSlot,skipInvalid,visualRequest} from './VisualRequest'
 import {generationHints} from './taste'
-import {apiFetch} from '../ai/connection'
+import {apiFetch,teamServer} from '../ai/connection'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowRight,Check,LoaderCircle,Monitor,Smartphone} from 'lucide-react'
 import {Dialog} from '../Home'
@@ -212,7 +212,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
     {!choice&&!homes.length&&<>
      <details><summary>디자인 방향 미리 보기</summary>{(plan.studies?.slice(0,amount)??plan.directions).map(d=><p key={d}>{d}</p>)}</details>
      <div className="co-amount"><strong>{anchor} 시안 수</strong>
-      <div role="group" aria-label="받아볼 시안 수">{[3,6,9].map(n=><button type="button" key={n} aria-pressed={n===amount} onClick={()=>amountTo(n)}>{n}개</button>)}</div>
+      {teamServer?<span>3개</span>:<div role="group" aria-label="받아볼 시안 수">{[3,6,9].map(n=><button type="button" key={n} aria-pressed={n===amount} onClick={()=>amountTo(n)}>{n}개</button>)}</div>}
      </div>
      {canPaint&&!requested.current&&<label className="co-detail project-commission">
       <input type="checkbox" checked={illustrate} onChange={e=>setIllustrate(e.target.checked)}/>

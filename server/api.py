@@ -69,8 +69,9 @@ def build_api(service, *, team_host=None, nonce=None):
     def status():
         model = service.model()
         ledger = service.budget.status()
+        direct_available = not team_host and model in DIRECT_MODELS
         return {"available": bool(model) and ledger["remaining_krw"] > 0,
-                "direct": model in DIRECT_MODELS, "direct_models": list(DIRECT_MODELS) if model in DIRECT_MODELS else [],
+                "direct": direct_available, "direct_models": list(DIRECT_MODELS) if direct_available else [],
                 "printArt": True, "vision": model == TERRA,
                 "plates": image_requests_enabled() and model == TERRA and ledger["remaining_krw"] >= MAX_KRW,
                 "plates_max_krw": MAX_KRW,
@@ -109,6 +110,8 @@ def build_api(service, *, team_host=None, nonce=None):
 
     @app.post("/api/direct")
     def direct(req: Direct):
+        if team_host:
+            return JSONResponse({"error": "unavailable"}, 403)
         return create(req)
 
     @app.post("/api/plates")

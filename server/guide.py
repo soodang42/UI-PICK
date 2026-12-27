@@ -88,8 +88,9 @@ class Guide(ConsentedBrief):
         if self.phase != "review":
             if self.plan or self.cards:
                 raise ValueError("Unexpected design")
-        elif not self.plan or [c.slot for c in self.cards] != list(range(1, 10)):
-            raise ValueError("Nine designs required")
+        elif (not self.plan or len(self.cards) not in (3, 9) or
+              [c.slot for c in self.cards] != list(range(1, len(self.cards) + 1))):
+            raise ValueError("Three or nine designs required")
         _clean(self.model_dump(exclude={"text", "project_id"}))
         return self
 
@@ -103,7 +104,7 @@ class Choice(Strict):
 
 class Review(Strict):
     best: Slot
-    notes: list[Choice] = Field(min_length=9, max_length=9)
+    notes: list[Choice] = Field(min_length=3, max_length=9)
 
 
 def _clean(value):
@@ -210,7 +211,7 @@ def prompt(req):
         shape = _object(best=slot, notes={"type": "array", "items": _object(
             slot=slot, reason=string, promote={"type": "string", "enum": ["keep", *tools]})})
         task = ("확정한 plan을 우선한다. 각 시안의 첫 화면(rows는 화면에 보이는 목록)과 전체 기능을 비교하고 목적에 가장 맞는 번호를 best에 쓴다. "
-                "1~9 순서대로 각 안의 실제 첫 동작과 장점 또는 한계를 reason에 100자 이내 한 문장으로 적는다. "
+                f"1~{len(req.cards)} 순서대로 각 안의 실제 첫 동작과 장점 또는 한계를 reason에 100자 이내 한 문장으로 적는다. "
                 "보이지 않는 색이나 미감을 평가하지 않는다. 핵심 기능이 잘못 배치된 경우에만 "
                 "promote에 required 중 첫 화면으로 이동할 기능을 쓰고 나머지는 keep이다. best는 수정이 필요 없는 안에서 고른다.")
     data = req.model_dump(exclude={"consent", "project_id", "surface", "task"}, exclude_none=True)
@@ -222,7 +223,7 @@ def parse(req, raw):
         cls = {"interpret": Plan, "refine": Refinement, "review": Review}[req.phase]
         result = cls.model_validate_json(raw if cls is Review else _tidy(raw))
         if isinstance(result, Review):
-            if [x.slot for x in result.notes] != list(range(1, 10)):
+            if result.best > len(req.cards) or [x.slot for x in result.notes] != [c.slot for c in req.cards]:
                 raise ValueError("Missing or duplicate slot")
             if any(x.promote != "keep" and x.promote not in req.plan.required for x in result.notes):
                 raise ValueError("Feature outside plan")

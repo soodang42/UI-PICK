@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {ArrowUpRight,Check,Columns2,Grid2x2,Layers,PenTool,Trash2} from 'lucide-react'
 import {appOnlyMessage,requestsWebsite} from '../intake/mobile'
-import {apiFetch,hasServer} from '../ai/connection'
+import {apiFetch,hasServer,teamServer} from '../ai/connection'
 import {names,readWorks,writeWork,forgetWork,heading,uuid,type Work,type Effort,type Model} from './store'
 import {directions} from '../composed/directions'
 import {Studio} from './Studio'
@@ -36,7 +36,7 @@ export function useDirect(idea:string,attached:boolean){
  const [guide,setGuide]=useState(true)
  const [effort,think]=useState<Effort>('low')
  const [classic,setClassic]=useState(true)
- const [pending,wait]=useState(hasServer)
+ const [pending,wait]=useState(hasServer&&!teamServer)
  const [err,say]=useState('')
  const [works,list]=useState<Work[]>([])
  const [session,set]=useState<Session>()
@@ -47,7 +47,7 @@ export function useDirect(idea:string,attached:boolean){
  const writes=useRef(0)
  const sent=useRef(false)
  useEffect(()=>{
-  if(!hasServer)return
+  if(!hasServer||teamServer)return
   const probe=new AbortController()
   const timer=setTimeout(()=>probe.abort(),15000)
   let open=true

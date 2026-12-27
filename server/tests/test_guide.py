@@ -53,6 +53,13 @@ class GuideTests(unittest.TestCase):
         self.assertEqual(len(self.sent), 2)
         self.assertEqual(self.service.budget.report()["total"]["calls"], 2)
 
+    def test_review_of_three_designs(self):
+        request = dict(SECOND, cards=CARDS[:3])
+        self.result = dict(REVIEW, notes=REVIEW["notes"][:3])
+        self.assertEqual(self.send(request).json()["guide"], self.result)
+        self.result = dict(self.result, best=4)
+        self.assertIsNone(self.send(request).json()["guide"])
+
     def test_guard_before_call(self):
         for change in [dict(text="person@example.com"), dict(consent=False), dict(surface="web"),
                        dict(phase="review"), dict(cards=CARDS), dict(text="웹사이트를 만들어 줘")]:

@@ -193,7 +193,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
      <strong>{job.plan.name} · 필요한 화면 {job.plan.screens.length}개</strong>
      <ol>{job.plan.screens.map((x,i)=><li key={x.name}><b>{i<job.offset?'✓ ':''}{x.name}</b><small>{x.goal}</small></li>)}</ol>
      <details><summary>세 가지 디자인 방향</summary>{job.plan.directions.map(d=><p key={d}>{d}</p>)}</details>
-     {status?.explore&&<div className="co-amount">
+     {!teamServer&&status?.explore&&<div className="co-amount">
       <strong>받아볼 시안</strong>
       <div role="group" aria-label="받아볼 시안 수">{[3,6,9].map(n=><button type="button" key={n} aria-pressed={n===amount} onClick={()=>amountTo(n)}>{n}개</button>)}</div>
      </div>}
@@ -203,7 +203,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
       <span><b>세 시안을 각각 설계</b><small>시안마다 따로 요청해요. 제작 요청이 세 배로 늘어요.</small></span>
      </label>}
      {job.independent&&checkpoint?.done?<small>총 {checkpoint.max}개 중 {checkpoint.done}개 완성 · {checkpoint.direction+1}번째 시안부터 이어서 만들어요.</small>:
-      <small>{amount>3?'먼저 3개를 보여주고 나머지 '+(amount-3)+'개를 하나씩 이어서 만들어요.':'먼저 3개를 만들어요. 완성된 시안을 보고 더 요청할 수 있어요.'}</small>}
+      <small>{teamServer?'시안 3개를 만들어요.':amount>3?'먼저 3개를 보여주고 나머지 '+(amount-3)+'개를 하나씩 이어서 만들어요.':'먼저 3개를 만들어요. 완성된 시안을 보고 더 요청할 수 있어요.'}</small>}
      {status?.adaptive&&<small>응답이 끊기거나 구성이 겹치면 해당 부분만 최대 두 번 다시 요청해요.</small>}
      {issue&&<p role="alert">{issue}</p>}
      {!canPay&&issue!==serverMessage('budget')&&<p role="alert">{serverMessage('budget')}</p>}

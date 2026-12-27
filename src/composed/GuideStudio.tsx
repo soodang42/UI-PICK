@@ -1,6 +1,6 @@
 import {Fragment,useEffect,useRef,useState} from 'react'
 import {ArrowRight,Sparkles,X} from 'lucide-react'
-import {apiFetch,hasServer} from '../ai/connection'
+import {apiFetch,hasServer,teamServer} from '../ai/connection'
 import {Dialog} from '../Home'
 import {originalText} from '../intake/model'
 import type {Project} from '../types'
@@ -134,19 +134,20 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
    onDevice()
   }finally{wait('');pending.current=undefined}
  }
+ const draftCount=teamServer?3:9
  async function make(){
   if(!plan||!isPlan(plan)||pending.current)return
   const c=pending.current=new AbortController()
   const prompt=text.trim()||p.idea
-  wait('시안 9개의 필수·제외 기능을 확인하고 있어요.')
+  wait(`시안 ${draftCount}개의 필수·제외 기능을 확인하고 있어요.`)
   try{
-   const draft=localComposition(prompt,'app',9,plan)
+   const draft=localComposition(prompt,'app',draftCount,plan)
    let notes
    if(review&&canPay){
-    wait('AI가 시안 9개의 첫 화면과 기능을 비교하고 있어요.')
+    wait(`AI가 시안 ${draftCount}개의 첫 화면과 기능을 비교하고 있어요.`)
     try{
      const value=await request(c,{phase:'review',plan,cards:draft.variants.map(snapshot)})
-     if(isReview(value,plan))notes=value
+     if(isReview(value,plan,draft.variants.length))notes=value
     }catch{/* Device validation still runs. */}
    }
    const {design,best}=finish(prompt,plan,draft,notes)
@@ -161,7 +162,7 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
  const price=status&&canPay?status.model+' · 1회 최대 '+won(status.guide_max_krw)+' · 남은 예산 '+won(status.remaining_krw):status===undefined?'AI 연결 확인 중…':'지금은 기기에서만 만들 수 있어요.'
  const sending=hasServer&&!!text.trim()&&<div className="gs-notice">{canPay&&<label className="gs-check"><input type="checkbox" disabled={!!busy} checked={review} onChange={e=>check(e.target.checked)}/>AI 검수와 추천 1회 추가</label>}
      {price}{cost>0?' · 사용액 약 '+won(cost):''}
-     {review&&<div>입력한 요청, 위 기획과 예시, 9개 시안의 제목·첫 화면 문구와 목록·기능 목록을 외부 AI에 전송해요. 수정은 시안당 한 번만 진행해요.
+     {review&&<div>입력한 요청, 위 기획과 예시, {draftCount}개 시안의 제목·첫 화면 문구와 목록·기능 목록을 외부 AI에 전송해요. 수정은 시안당 한 번만 진행해요.
       <details><summary>전송할 요청 확인</summary>{text}</details></div>}</div>
  return <Dialog title={refine?'기획 다듬기':plan?'기획 확인':'요청 분석'} close={close} width={640}>
   <div className="gs">
@@ -192,7 +193,7 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
     </details>
     {!!plan.unsupported.length&&<div className="gs-notice">시안에서 지원하지 않는 요청 · {plan.unsupported.join(', ')}</div>}
     {sending}
-    <footer><span/><button className="btn primary" disabled={!!busy||!ready} onClick={make}>9개 시안 만들기<ArrowRight size={15}/></button></footer>
+    <footer><span/><button className="btn primary" disabled={!!busy||!ready} onClick={make}>{draftCount}개 시안 만들기<ArrowRight size={15}/></button></footer>
     {!ready&&<small role="status">{!plan.required.length?'필요한 기능을 하나 이상 골라 주세요.':plan.details.length&&!plan.required.some(k=>carriers.includes(k))?'정보를 보여 주려면 목록, 카드 비교, 검색 중 하나가 필요해요.':'빈칸이나 똑같은 이름이 있는지 확인해 주세요.'}</small>}</>}
    {busy&&<div className="gs-notice" role="status">{busy}</div>}
   </div>

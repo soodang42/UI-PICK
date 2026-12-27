@@ -39,8 +39,8 @@ export function isPlan(p:any):p is StudioPlan{
  return keys.every(isTool)&&new Set(keys).size===keys.length&&Array.isArray(p.examples)&&p.examples.length===3&&
   new Set(p.examples).size===3&&Array.isArray(p.unsupported)&&p.unsupported.length<=6&&[...p.examples,...p.unsupported].every(s=>line(s,32))
 }
-export function isReview(v:any,p:StudioPlan):v is Review{
- return Number.isInteger(v?.best)&&v.best>=1&&v.best<=9&&Array.isArray(v.notes)&&v.notes.length===9&&
+export function isReview(v:any,p:StudioPlan,count=9):v is Review{
+ return Number.isInteger(v?.best)&&v.best>=1&&v.best<=count&&Array.isArray(v.notes)&&v.notes.length===count&&
   v.notes.every((n:Review['notes'][number],i:number)=>n?.slot===i+1&&line(n.reason,100)&&(n.promote==='keep'||p.required.includes(n.promote)))
 }
 // An AI plan names what the request says. A known kind of app also needs the
@@ -136,7 +136,7 @@ export function finish(text:string,p:StudioPlan,draft:Design,review?:Review){
   return reason?{...v,reason}:v
  })
  const design={...draft,variants}
- if(!validDesign(design,undefined,9)||variants.some(v=>!matches(v,p)))throw Error('invalid design')
+ if(!validDesign(design,undefined,draft.variants.length)||variants.some(v=>!matches(v,p)))throw Error('invalid design')
  const rank=(v:Variant)=>snapshot(v,0).home.reduce((s,k,i)=>s+(p.required.length-p.required.indexOf(k))/(i+1),0)
  const best=review?review.best-1:variants.reduce((a,v,i)=>rank(v)>rank(variants[a])?i:a,0)
  return {design,best,count}

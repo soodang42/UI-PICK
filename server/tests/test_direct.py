@@ -50,6 +50,17 @@ class DirectTests(unittest.TestCase):
     def post(self, **changes):
         return self.site.post("/api/direct", headers=self.headers, json=REQUEST | changes)
 
+    def test_team_server_disables_free_design(self):
+        app = build_api(self.service, team_host="team.test")
+        with TestClient(app, base_url="https://team.test") as team:
+            status = team.get("/api/status").json()
+            self.assertFalse(status["direct"])
+            self.assertEqual(status["direct_models"], [])
+            response = team.post("/api/direct", headers={"X-UI-Pick": status["token"]}, json=REQUEST)
+            self.assertEqual(response.status_code, 403)
+            self.assertEqual(response.json(), {"error": "unavailable"})
+        self.assertFalse(self.calls)
+
     def test_exact_wire_and_terra_billing(self):
         self.assertTrue(self.status["direct"])
         self.assertEqual(self.status["direct_models"], [TERRA])

@@ -89,14 +89,14 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
      <button className="btn" onClick={()=>mix(true)}>시안 조합하기</button>}
     {homePick?<span className="cg-tip" style={{display:'block',margin:0}}>홈 화면을 먼저 눌러 보세요. 화면 이동은 제작 후에 가능해요.</span>:
      design.variants.length>1&&<button className="btn" onClick={()=>compare(true)}>{design.variants.length}안 동시에 실행·비교·재추천</button>}
-    {origin==='local'&&!web&&!variant&&!homePick&&!partial&&!!p.idea&&design.variants.length<9&&
+    {!teamServer&&origin==='local'&&!web&&!variant&&!homePick&&!partial&&!!p.idea&&design.variants.length<9&&
       design.variants.every(v=>v.proportions)&&<button className="btn" onClick={()=>{
        const count=design.variants.length
        const variants=localComposition(draft.prompt||p.idea,'app',count<=3?6:9).variants
        add(prev=>[...prev,...variants.slice(count,count+3)])
       }}>시안 3개 더 보기</button>}
     {partial?<button className="btn" onClick={close}><ArrowLeft size={15}/>제작 화면으로 돌아가기</button>:
-     <Explore art={art} omitted={omitted} onSkip={()=>refresh(n=>n+1)} initialExtra={initialExtra} draft={draft} project={p} homeSession={homeSession} append={homeSession?.append??(v=>add(previous=>[...previous,v]))} hide={!!variant}
+     !teamServer&&<Explore art={art} omitted={omitted} onSkip={()=>refresh(n=>n+1)} initialExtra={initialExtra} draft={draft} project={p} homeSession={homeSession} append={homeSession?.append??(v=>add(previous=>[...previous,v]))} hide={!!variant}
       homeOnly={!!homePick} stopSignal={homePick?homeRequests.signal:undefined}/>}
    </div>
    {appeal.controls}
