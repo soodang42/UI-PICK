@@ -12,7 +12,7 @@ const picturesOf=({items,part}:Props)=>goodsPictures(read(items).map(r=>r.name),
 function Wares({only,...props}:Props&{only:number[]}){
  const {items,session,detail}=props,rows=read(items),art=picturesOf(props),[liked,like]=useLikes(session),[,pick]=useShared(session,'row')
  return <div className="pt-wares">{only.map(i=>{const r=rows[i],sum=r.detail.split(' · ').find(d=>/\d원/.test(d)),rest=[...r.detail.split(' · ').filter(d=>d!==sum),r.state].filter(Boolean).join(' · ')
-  return <div key={i}><button type="button" aria-label={r.name+' 자세히 보기'} onClick={()=>{pick(i);detail?.()}}><Thumb art={art} i={i} name={r.name}/><span><b>{r.name}</b>{rest&&<small>{rest}</small>}<strong>{sum}</strong></span></button>
+  return <div key={i}><button type="button" aria-label={r.name+' 자세히 보기'} onClick={()=>{pick(i);detail?.()}}><Thumb art={art} i={i} name={r.name}/><span><b>{r.name}</b>{rest&&<small>{rest}</small>}<strong data-long={(sum||'').length>10||undefined}>{sum}</strong></span></button>
    <button type="button" className="pt-like" aria-label={r.name+' 찜'} aria-pressed={liked(i)} onClick={()=>like(i)}><Heart aria-hidden size={19} fill={liked(i)?'currentColor':'none'}/></button></div>})}</div>
 }
 export function Goods(props:Props){

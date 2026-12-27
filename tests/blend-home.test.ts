@@ -35,7 +35,7 @@ test('a home follows the colours of its lead, but not over a colour asked for',(
 })
 test('requests the liked homes do not suit keep their own layouts',()=>{
  for(const text of ['스터디 카페 빈자리를 보여줘','친구들과 같이 공부하는 화상 앱','세탁기가 비었는지 확인','바다 유리 채집 기록','예약 손님 명단 관리'])
-  assert.ok(parts(localComposition(text)).every(p=>!p.length),text)
+  assert.ok(localComposition(text).variants.every(v=>v.pages[0].blocks.every(b=>!b.part||/^(?:write|trio|all|today|week|clock|find)$/.test(b.part.view)&&!b.part.big)),text)
 })
 test('exclusions and requested details hold inside a blend',()=>{
  const none=make('달력 빼고 미용실 예약').design

@@ -957,3 +957,11 @@
 .pt[data-page] .pt-chosen+span{display:block;margin-bottom:9px}
 .co-block .pt[data-page] .pt-send .pt-money input{font-size:38px}.pt[data-page] .pt-send .pt-money{margin-top:10px}
 .co-block .pt[data-page] .pt-send .pt-people button{padding:8px 4px 7px}.pt[data-page] .pt-send .pt-people .pt-face{width:38px;height:38px;font-size:16px}
+/* The last button of a page stays in reach while the rows above it scroll. A
+   grid cell would hold it back, so these pages are one column. */
+.ph-frame[data-composed]>.ph-scroll:not([data-canvas],[data-dragging=true]):has(.pt):has(>.ph-el:last-child .co-cta):not(:has(>[data-co-span=half])):not(:has(.pt-dates[data-big])){display:flex;flex-direction:column;align-items:center}
+.ph-frame[data-composed]>.ph-scroll:not([data-canvas],[data-dragging=true]):has(.pt):not(:has(>[data-co-span=half])):not(:has(.pt-dates[data-big]))>.ph-el{flex:none}
+.ph-frame[data-composed]>.ph-scroll:not([data-canvas],[data-dragging=true]):has(.pt):not(:has(>[data-co-span=half])):not(:has(.pt-dates[data-big]))>.ph-el:last-child:has(.co-cta){position:sticky;bottom:-14px;z-index:3}
+.ph-frame[data-composed]>.ph-scroll:not([data-canvas],[data-dragging=true]):has(.pt):not(:has(>[data-co-span=half])):not(:has(.pt-dates[data-big]))>.ph-el:last-child:has(.co-cta):before{content:"";position:absolute;z-index:-1;inset:-8px -5px -20px;pointer-events:none;background:linear-gradient(transparent,var(--co-bg) 12px)}
+.co-block .pt .pt-wares strong{white-space:nowrap}
+.pt-wares button:first-child:has([data-long]){gap:11px!important}.co-block .pt .pt-wares strong[data-long]{font-size:16.5px;letter-spacing:-.065em}.co-block .pt .pt-wares button:has([data-long]) small{font-size:12.5px;letter-spacing:-.04em}

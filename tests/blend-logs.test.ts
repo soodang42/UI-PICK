@@ -29,7 +29,7 @@ test('each topic keeps its own units, and exclusions still hold',()=>{
 })
 test('shops, bookings, clubs and other people\'s records are not a diary',()=>{
  for(const text of ['운동화 쇼핑몰','요가 수업 예약','러닝 크루 모집','회원 체중 관리','강아지 체중 기록','독서 모임','바다 유리 채집 기록','공부 타이머'])assert.equal(logFor(text),undefined,text)
- assert.ok(parts(localComposition('운동 타이머')).every(p=>!p.length))
+ assert.ok(localComposition('운동 타이머').variants.every(v=>v.pages[0].blocks.every(b=>!b.part||b.part.view==='all'&&!b.part.past)))
 })
 test('a goal, a run of days and hours are read from the written values',()=>{
  assert.deepEqual(quantity('7시간 20분'),{n:440,unit:'분'});assert.deepEqual(quantity('1,250ml'),{n:1250,unit:'ml'});assert.equal(quantity('118/76'),undefined)

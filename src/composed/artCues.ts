@@ -20,6 +20,7 @@ const cues:Cue[]=[
  [/한옥/,'stayHanok','scene'],[/바닷가.*(?:별채|숙소|펜션|방)|오션\s*뷰|바다.*(?:숙소|객실|방)/,'staySea','scene'],[/다락/,'stayAttic','scene'],[/펜션|독채/,'stayPension','scene'],[/호텔|객실|스위트/,'stayHotel','scene'],
  [/국숫집|국수집|칼국숫집|라멘집/,'placeNoodle','scene'],[/분식집/,'placeSnack','scene'],[/레스토랑|비스트로|다이닝|양식당/,'placeRestaurant','scene'],[/식당|한식집|밥집|한정식/,'placeKorean','scene'],
  [/막국수|비빔국수|쫄면/,'foodNoodle','scene'],[/치킨.*덮밥|닭.*덮밥/,'foodRice','scene'],[/찌개/,'foodStew','scene'],[/떡볶이/,'foodTteok','scene'],[/김밥/,'foodGimbap','scene'],[/샐러드(?!\s*(?:채소|파스타|드레싱))/,'foodSalad','scene'],[/피자/,'foodPizza','scene'],[/버거/,'foodBurger','scene'],
+ [/경차/,'autoA'],[/SUV|승합차/i,'autoB'],[/전기차|세단|승용차/,'autoC'],
  [/자전거|바이크/,'bike'],
  [/이안|중형.*카메라/,'camera2','product'],
  [/(?:소형|자동|콤팩트|컴팩트|미니).*카메라|카메라.*(?:소형|자동)/,'camera1','product'],

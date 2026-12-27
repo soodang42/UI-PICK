@@ -380,7 +380,8 @@ function Find({label,items,part,open,session}:Props){
  const rows=read(items),[value,type]=useState(''),q=value.trim(),hits=q?rows.filter(r=>[r.name,r.detail,r.state].join(' ').includes(q)):[],tags=[...new Set(rows.map(r=>r.state||r.name))].slice(0,3)
  return <div><label className="pt-find"><Search aria-hidden size={17}/><input type="search" aria-label={label} placeholder={label} value={value} onChange={e=>type(e.target.value)}/></label>
   {q&&(hits.length||!tags.includes(q))?<div className="pt-hits" role="status">{hits.length?hits.map((r,i)=>open?<button type="button" key={i} onClick={()=>{setShared(session,'row',rows.indexOf(r));open()}}><b>{r.name}</b><small>{r.detail}</small></button>:<span key={i}><b>{r.name}</b><small>{r.detail}</small></span>):'검색 결과가 없어요.'}</div>:null}
-  {!part.tight&&<div className="pt-chips">{tags.map(t=><button type="button" key={t} aria-pressed={q===t} onClick={()=>type(q===t?'':t)}>{t}</button>)}</div>}</div>
+  {!part.tight&&<div className="pt-chips">{tags.map(t=><button type="button" key={t} aria-pressed={q===t} onClick={()=>type(q===t?'':t)}>{t}</button>)}</div>}
+  {part.page&&!part.tight&&!q&&<div className="pt-rows pt-all">{rows.map((r,i)=><div key={i}>{marks(rows.map(x=>x.name))[i]}<span><b>{r.name}</b><small>{[r.detail,r.state].filter(Boolean).join(' · ')}</small></span></div>)}</div>}</div>
 }
 // New entries join the rows and today's numbers of every page.
 export function PartBlock(input:Omit<Props,'made'|'all'>){

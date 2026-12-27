@@ -4,7 +4,9 @@ import type {Part} from './blend'
 // What a person keeps about their own days. Names, values, the graph and the
 // summary of one topic belong together, so a weight never reads "5건".
 type Triple=[string,string,string]
-export type Log={topics?:string[];lines?:string[];friends?:string[];mode?:import('./studyMoney').Mode;noun:string;types:number[];scene:Part['scene'];measured:{label:string;items:string[];summary:string[]};kinds:Kind[];examples:string[];rows:Rows}
+export type Log={topics?:string[];lines?:string[];friends?:string[];mode?:import('./studyMoney').Mode;noun:string;
+ // Only looked at, never written into: the weather, prices, results.
+ look?:string;types:number[];scene:Part['scene'];measured:{label:string;items:string[];summary:string[]};kinds:Kind[];examples:string[];rows:Rows}
 type Entry=[cue:RegExp,noun:string,types:number[],scene:NonNullable<Part['scene']>,examples:Triple,details:[string,Triple][],graph:[label:string,unit:string,values:(number|string)[]],summary:string[],extra?:Kind[]]
 const list:Entry[]=[
  [/수면|잠을|취침|기상\s*시간/,'수면',[24],'sleep',['일찍 잠든 날','중간에 한 번 깬 밤','푹 잔 주말 아침'],[['잔 시간',['7시간 20분','5시간 50분','8시간 30분']],['기분',['개운해요','조금 피곤해요','상쾌해요']]],['수면 시간','',['6시간 30분','7시간','5시간 50분','8시간 30분','6시간 50분','7시간 20분']],['어젯밤|7시간 20분','일주일 평균|7시간','목표|8시간']],
@@ -26,10 +28,47 @@ const list:Entry[]=[
  [/육아|수유|이유식|신생아/,'육아',[25],'baby',['아침 수유','낮잠','저녁 목욕'],[['시각',['오전 7:30','오후 1:10','저녁 7:00']],['기록',['120ml','1시간 20분','15분']]],['하루 수유량','ml',[720,760,700,780,740,760]],['오늘 수유|5회','낮잠|2시간 10분','기저귀|6회']]
 ]
 // Someone else's numbers, a shop, a booking or a club is not a diary.
+// Living things and machines that are looked after; a clinic, a shop or a
+// walk with others is something else.
+const cared:Entry[]=[
+ [/(?:반려|강아지|고양이|애견|펫).{0,10}산책/,'산책',[23],'pet',['공원 한 바퀴','동네 골목 산책','강변 산책로'],[['걸은 시간',['35분','20분','50분']],['거리',['1.8km','0.9km','2.6km']]],['산책 시간','분',[30,45,20,50,35,35]],['이번 주|215분','연속|6일','목표|240분']],
+ [/반려|강아지|고양이|애견|펫/,'돌봄',[25,23],'pet',['아침 사료 주기','저녁 산책','귀 청소'],[['시각',['오전 8:00','저녁 7:00','오후 3:20']],['기록',['120g','35분','깨끗해요']]],['산책 시간','분',[30,45,20,50,35,35]],['오늘 산책|2번','사료|240g','몸무게|5.2kg']],
+ [/차계부|(?:자동차|차량|내\s*차|바이크).{0,10}(?:정비|관리|기록|점검)|정비\s*(?:기록|일지)|주유\s*(?:기록|일지)/,'차량',[14],'car',['엔진 오일 교체','타이어 공기압 점검','셀프 주유'],[['비용',['68,000원','5,000원','50,000원']],['달린 거리',['32,400km','32,150km','31,900km']]],['이번 주 달린 거리','km',[24,18,32,20,41,36]],['이번 주|171km','이번 달 비용|123,000원','목표|200km']],
+ [/식물|화분|반려목/,'식물',[24,26],'plant',['몬스테라','페페로미아','아레카야자'],[['물 준 날',['오늘','2일 전','4일 전']],['상태',['새잎이 났어요','건강해요','햇빛이 필요해요']]],['물 준 횟수','번',[1,2,0,2,1,3]],['이번 주|9번','연속|3일','목표|12번']],
+ [/^(?:메모장?|노트|메모\s*(?:기록|관리))(?:\s*(?:앱|어플))?$/,'메모',[26,22],'diary',['주말에 살 것','떠오른 생각','읽고 싶은 책'],[['내용',['우유, 달걀, 식빵','창가에 책상 두기','여름 숲의 편지']],['분류',['집','생각','취미']]],['남긴 메모','개',[2,4,1,3,5,3]],['이번 주|18개','연속|6일','전체|124개']]
+]
+const uncared=/체중|몸무게|접종|혈액|예약|예매|쇼핑|구매|판매|중고|거래|미용|호텔|유치원|입양|분양|용품|병원|찾|추천|모임|크루|친구|커뮤니티|공유|지도|코스|경로|만남|도감|교환|나눔|사진|달력|일정|알림|투표|퀴즈|게임|진단|손님|고객|회원|직원|매장/
+// Looked up, not kept.
+type Look=[cue:RegExp,noun:string,rows:string,scene:NonNullable<Part['scene']>,types:number[],examples:Triple,details:[string,Triple][],graph:Entry[6],summary:string[]]
+const looks:Look[]=[
+ [/날씨|기온/,'날씨','다가오는 날씨','weather',[24],['오늘 오후','내일','모레'],[['기온',['4°C','6°C','2°C']],['하늘',['맑아요','구름이 조금 있어요','눈이 와요']]],['이번 주 기온','°C',[3,5,2,4,6,4]],['지금|4°C','최고|6°C','최저|1°C']],
+ [/주식|증권/,'주식','내가 가진 주식','coins',[16,17],['한빛전자','푸른바이오','새벽항공'],[['가격',['68,400원','24,150원','12,800원']],['오늘',['1.2% 올랐어요','0.4% 내렸어요','2.1% 올랐어요']]],['이번 주 내 주식','만원',[312,318,309,316,321,324]],['내 주식|324만원','오늘|3만원','넣은 돈|300만원']],
+ [/환율/,'환율','지금 환율','coins',[16,17],['미국 1달러','일본 100엔','유럽 1유로'],[['환율',['1,384원','921원','1,502원']],['어제보다',['3원 올랐어요','2원 내렸어요','5원 올랐어요']]],['달러 환율','원',[1379,1382,1376,1380,1381,1384]],['1달러|1,384원','어제|1,381원','한 달 평균|1,379원']],
+ [/(?:축구|야구|농구|배구|경기|스포츠).{0,6}(?:결과|점수|스코어)/,'경기','최근 경기','futsal',[12,24],['서울과 부산','대전과 인천','수원과 광주'],[['점수',['2 : 1','0 : 0','3 : 2']],['상태',['경기 끝','경기 끝','후반 40분']]],['하루 득점','골',[3,5,2,4,6,5]],['오늘|5골','이번 주|25골','이번 시즌|184골']],
+ [/급식/,'급식','이번 주 급식','meal',[24],['현미밥과 미역국','카레라이스','비빔밥'],[['열량',['720kcal','810kcal','690kcal']],['언제',['오늘','내일','모레']]],['이번 주 열량','kcal',[720,810,690,760,740,700]],['오늘|720kcal','단백질|28g','칼슘|310mg']],
+ [/택배/,'택배','오고 있는 택배','boxes',[20],['겨울 이불','무선 키보드','귤 한 상자'],[['도착',['오늘 도착','내일 도착','모레 도착']],['지금',['배달 중','옮기는 중','준비 중']]],['받은 택배','개',[1,2,0,1,3,2]],['오는 중|3개','오늘 도착|1개','이번 주|9개']],
+ [/구인|구직|채용|일자리|알바\s*(?:찾|구)/,'일자리','새로 올라온 일자리','desk',[18],['카페 주말 아르바이트','동네 서점 직원','디자인 인턴'],[['급여',['시급 12,000원','월 230만원','월 210만원']],['거리',['350m','1.2km','2.4km']]],['새로 올라온 일자리','개',[8,12,6,9,14,12]],['오늘|12개','이번 주|61개','지원한 곳|3개']]
+]
+const bare=(text:string)=>text.replace(/\s*(?:앱|어플(?:리케이션)?|서비스)?\s*(?:(?:을|를)?\s*만들어\s*(?:줘|주세요))?[.!]?$/,'').trim()
+const build=(noun:string,types:number[],scene:Part['scene'],examples:readonly string[],details:[string,Triple][],[label,unit,values]:Entry[6],summary:string[],look?:string):Log=>({noun,types,scene,...(look?{look}:{}),examples:[...examples],kinds:['stats','chart','list'],
+ measured:{label,items:values.map((v,i)=>'월화수목금토'[i]+'|'+(typeof v==='number'?v.toLocaleString('ko-KR'):v)+unit),summary},
+ rows:{exact:true,columns:details.map(([name,values])=>({name,values,badge:false})),details:[0,1,2].map(i=>details.map(([,v])=>v[i]).join(' · ')),states:[]} as Rows})
+// A short request about a thing nobody listed is still kept day by day.
+export function anyLog(text:string,subject:string):Log|undefined{
+ const said=bare(text)
+ if(said.length>12||!said)return
+ const noun=subject.replace(/\s*(?:기록|일지|일기|노트|수첩|앱)$/,'').trim()||subject
+ return build(noun,[26,22],'diary',['새로 알게 된 것','기억해 둘 것','다음에 해 볼 것'],[['느낌',['좋았어요','도움이 됐어요','기대돼요']],['분류',['발견','메모','계획']]],['남긴 기록','개',[2,4,1,3,5,3]],['이번 주|18개','연속|6일','전체|42개'])
+}
 const other=/예약|예매|신청|쇼핑|구매|판매|중고|모집|크루|모임|동호회|대회|회원|손님|고객|환자|학생|학급|직원|매장|미션|퀘스트|레벨|게임|교환|나눔|추천|소리\s*(?:듣|모)|반려|강아지|고양이|식물|화분|코치|강사|횡단|탐사|수업|클래스|지도/
 const own=/기록|일지|일기|적(?:고|는|어)|관리|체크|챙|트래커|그래프|통계|측정|재고|습관|루틴|앱|어플/
 export function logFor(text:string,asked?:Rows):Log|undefined{
- if(other.test(text)||!own.test(text)&&text.length>12||asked?.people)return
+ if(asked?.people)return
+ const seen=bare(text).length<=9&&!/예측|기록|일지|투자\s*일기|알림|모집/.test(text)&&looks.find(([cue])=>cue.test(text))
+ if(seen){const [,noun,rows,scene,types,examples,details,graph,summary]=seen;return build(noun,types,scene,examples,details,graph,summary,rows)}
+ const pet=text.length<24&&!uncared.test(text)&&/기록|일지|일기|관리|체크|챙|돌봄|건강|산책|차계부|메모|노트/.test(text)&&!asked?.columns?.length&&cared.find(([cue])=>cue.test(text))
+ if(pet){const [,noun,types,scene,examples,details,graph,summary]=pet;return build(noun,types,scene,examples,details,graph,summary)}
+ if(other.test(text)||!own.test(text)&&text.length>12)return
  const found=list.find(([cue])=>cue.test(text))
  if(!found)return
  const [,noun,types,scene,examples,details,[label,unit,values],summary,extra=[]]=found
