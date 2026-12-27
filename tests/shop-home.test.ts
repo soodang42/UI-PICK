@@ -2,24 +2,24 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {cameraRequested,localComposition} from '../src/composed/local'
 import {devicePlan,finish,matches,type Review,type StudioPlan} from '../src/composed/guide'
-import {goodsFor,measure,type ShopForm} from '../src/composed/goods'
+import {goodsFor,measure} from '../src/composed/goods'
 import {validBlock,validDesign,type Design} from '../src/composed/schema'
 
 const main=(d:Design,i:number)=>d.variants[i].pages[0].blocks.find(b=>b.shop||b.part&&b.part.view!=='find')
 const forms=(d:Design)=>d.variants.map((_,i)=>{const b=main(d,i);return b?.shop?.form||b?.part?.view})
 const first=(d:Design)=>forms(d).slice(0,3)
-const all:ShopForm[]=['feature','shelf','versus']
+const all=['hero','market','grid']
 
 test('a shop request shows goods in three different ways',()=>{
  for(const [text,item] of [['옷 쇼핑몰 앱을 만들고 싶어','리브 가디건'],['중고 자전거 거래 앱을 만들고 싶어','7단 시티 자전거'],['카페 주문 앱을 만들고 싶어','솔티 크림 라테'],
    ['꽃 배달 앱','분홍 작약 꽃다발'],['과일 주문 앱','제주 감귤 1kg'],['키링 쇼핑몰','키링 기본형'],['중고거래 앱','블루투스 헤드폰']]){
   const plan=devicePlan(text),{design}=finish(text,plan,localComposition(text,'app',9,plan))
   for(const d of [localComposition(text),design]){
-   // Goods with pictures use the homes the team liked; others keep the shop layouts.
+   // Everything on sale has a picture, so all shops use the homes the team liked.
    // Used goods are not collected in a cart, so those are compared instead.
    const seen=first(d)
    assert.equal(new Set(seen).size,3,text)
-   assert.deepEqual([...seen].sort(),item.startsWith('키링')?[...all].sort():/중고/.test(text)?['grid','hero','versus']:['grid','hero','market'],text)
+   assert.deepEqual([...seen].sort(),/중고/.test(text)?['grid','hero','versus']:['grid','hero','market'],text)
    for(const v of d.variants.slice(0,3)){
     const shop=v.pages[0].blocks.find(b=>b.shop||b.part)!
     assert.match(shop.items[0],new RegExp('^'+item+'\\|[\\d,]+원'),text)
@@ -40,6 +40,11 @@ test('records, stock, bookings and food delivery are not turned into shops',()=>
   assert.equal(goodsFor(text),undefined,text)
   assert.ok(localComposition(text).variants.every(v=>!v.pages[0].blocks.some(b=>b.shop)),text)
  }
+})
+
+test('following an order is not a shop, unless goods are sold too',()=>{
+ for(const text of ['쇼핑몰 주문이 배송 중인지 완료됐는지 확인하고 싶어요.','택배 조회 앱'])assert.equal(goodsFor(text),undefined,text)
+ for(const text of ['옷 쇼핑몰. 주문 조회도 하고 싶어','물건을 고르고 배송 조회도 하는 쇼핑몰'])assert.ok(goodsFor(text),text)
 })
 
 test('requested details and exclusions win over the samples',()=>{
@@ -64,17 +69,16 @@ test('an AI plan fills the same layouts with its own goods and tools',()=>{
  assert.deepEqual(first(design),all)
  for(const v of design.variants.slice(0,3)){
   assert.ok(matches(v,ai))
-  const shop=v.pages[0].blocks.find(b=>b.shop)!
+  const shop=v.pages[0].blocks.find(b=>b.part&&b.part.view!=='find')!
   assert.deepEqual(shop.items,['밤의 재즈 1집|85,000원 · 1974년|최상','겨울 소나타|42,000원 · 1981년|양호','바다 라이브|60,000원 · 1990년|보통'])
-  assert.deepEqual(shop.shop!.columns,['가격','발매','음반 상태'])
   assert.deepEqual([...new Set(v.pages.flatMap(p=>p.blocks.map(b=>b.kind)).filter(k=>k!=='text'&&k!=='button'))].sort(),['cards','list','map','search'])
  }
  const review:Review={best:1,notes:Array.from({length:9},(_,i)=>({slot:i+1,reason:'검색부터 보여요',promote:i===1?'search':'keep'}))}
  const next=finish(text,ai,draft,review).design
- assert.deepEqual(first(next),['feature',undefined,'versus'])
- // With nothing to compare, the third draft keeps an ordinary layout.
+ assert.deepEqual(first(next),['hero',undefined,'grid'])
+ // Without a price nothing can be put in a cart; the goods are still shown.
  const bare={...ai,details:[]}
- assert.deepEqual(first(finish(text,bare,localComposition(text,'app',9,bare)).design),['feature','shelf',undefined])
+ assert.deepEqual(first(finish(text,bare,localComposition(text,'app',9,bare)).design),['grid','hero',undefined])
 })
 
 test('more tools than tabs stay reachable',()=>{

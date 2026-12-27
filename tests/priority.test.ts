@@ -22,7 +22,7 @@ test('homes open on what was asked and leave out parts nobody asked for',()=>{
    // A calendar comes with the entries of its days.
    const entries=(b:Block)=>!!b.part&&b.kind==='list'&&wanted.includes('calendar')
    clean+=+home.every(b=>asked.includes(group(b.kind))||summed(b)||entries(b)||wanted.includes('rows')&&(group(b.kind)==='rows'||b.kind==='choice'))
-   assert.ok(v.pages.length>1&&v.pages[0].blocks.some(b=>b.kind==='button'),id+' keeps a next step')
+   assert.ok(v.pages.length>1&&v.pages[0].blocks.some(b=>b.kind==='button'||/^(?:cart|grid)$/.test(b.part?.view||'')),id+' keeps a next step')
   }
  }
  assert.ok(first/total>=.88,'main part first '+first+'/'+total)

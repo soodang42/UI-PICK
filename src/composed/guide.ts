@@ -1,6 +1,6 @@
 import {deviceIntent,featureCues,lifeOf,moody,repairDirection,twinOf} from './local'
 import {fullSize} from './blend'
-import {sellsAnything} from './goods'
+import {groceries,sellsAnything} from './goods'
 import {pictured} from './artCues'
 import {colorWord} from './looks'
 import {askedOf,ideaOf,looksOf} from './brief'
@@ -64,6 +64,13 @@ export function complete(p:StudioPlan,text:string):StudioPlan{
  // samples that have one. A shop that names its goods keeps the AI's.
  if(sellsAnything(wanted(ideaOf(text)))&&!pictured(p.examples,'')){
   const own=devicePlan(text),next={...p,examples:own.examples,details:p.required.some(k=>carriers.includes(k))?own.details:[]}
+  return isPlan(next)?next:p
+ }
+ // Shopping for groceries needs goods with a price to pick from, not a memo.
+ if(groceries(ideaOf(text))){
+  const own=devicePlan(text),named=ideaOf(text).replace(/장\s*보기|식료품|온라인|마트|배달|주문/g,'').replace(general,'').length>1,priced=p.details.some(d=>d.values.every(v=>/\d원$/.test(v.trim())))
+  const required=[...new Set([...own.required,...p.required])].filter(k=>!p.excluded.includes(k)&&!['checklist','counter'].includes(k)).slice(0,12)
+  const next={...p,required,...(named&&priced?{}:{details:own.details}),...(named?{}:{examples:own.examples,details:own.details})}
   return isPlan(next)?next:p
  }
  const life=lifeOf(text,p.purpose)

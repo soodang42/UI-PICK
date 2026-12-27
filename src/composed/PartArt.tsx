@@ -2,9 +2,10 @@
 import {useId} from 'react'
 import {itemArt} from './ItemArt'
 import {goodsArt} from './GoodsArt'
+import {stockArt} from './StockArt'
 // A place without a drawing of its own shows what is booked there.
 const alike:Record<string,string>={cafe:'cafeB',gallery:'family',spa:'stones',pet:'dog',studio:'profile',wash:'carwash',camp:'tent',train:'trainA',plane:'planeA',badminton:'netA'}
-export function PartArt({name:k,tone=k==='serum'?'#D98A97':k==='dye'?'#8D4CA8':k==='cut'?'#D9694A':'#C4455A'}:{name:string;tone?:string}){
+export function PartArt({name:k,tone=k==='serum'?'#D98A97':k==='dye'?'#8D4CA8':k==='cut'?'#D9694A':'#C4455A',turn=0}:{name:string;tone?:string;turn?:number}){
  const id=useId().replace(/:/g,''),u=(n:string)=>`url(#${id}${n})`
  const defs=<defs>
   <linearGradient id={id+'m'} x1="0" x2="1"><stop stopColor="#B98B55"/><stop offset=".22" stopColor="#FBE7BE"/><stop offset=".5" stopColor="#D9AF74"/><stop offset=".8" stopColor="#F4D9A6"/><stop offset="1" stopColor="#A4763F"/></linearGradient>
@@ -54,5 +55,5 @@ export function PartArt({name:k,tone=k==='serum'?'#D98A97':k==='dye'?'#8D4CA8':k
   gift:<g>{floor}<rect x="21" y="52" width="78" height="56" rx="6" fill="#E5737A"/><rect x="15" y="38" width="90" height="19" rx="5" fill="#EF8F92"/><path d="M53 38h14v70H53z" fill="#FFE3A3"/><path d="M60 38C40 38 28 30 33 20c6-10 23 0 27 18zM60 38c20 0 32-8 27-18-6-10-23 0-27 18z" fill="#F6C65F"/><path d="M60 38c-10-2-19-7-18-12 4-3 14 3 18 12zM60 38c10-2 19-7 18-12-4-3-14 3-18 12z" fill="#D9A138"/></g>,
   // A salon chair in front of a mirror.
   salon:<g transform="scale(.6)"><rect x="14" y="6" width="172" height="186" rx="86" fill="#CFE6CF"/><circle cx="100" cy="70" r="52" fill="#FDFEFB" stroke="#D3A768" strokeWidth="6"/><path d="M70 92 118 34M88 102l46-54" stroke="#D9ECE8" strokeWidth="9"/><path d="M61 108c0-13 8-20 20-20h38c12 0 20 7 20 20v35H61z" fill="#1F7356"/><path d="M69 109c0-8 5-13 13-13h36c8 0 13 5 13 13v28H69z" fill="#2F8D6B"/><rect x="50" y="132" width="100" height="19" rx="9" fill="#14533D"/><rect x="45" y="112" width="13" height="31" rx="6" fill="#D3A768"/><rect x="142" y="112" width="13" height="31" rx="6" fill="#D3A768"/><rect x="94" y="150" width="12" height="25" fill="#93A19A"/><ellipse cx="100" cy="179" rx="34" ry="7" fill="#5F7069"/><path d="M25 178c-6-16 0-30 7-36 7 10 9 24 3 36z" fill="#5FA36F"/><path d="M34 178c0-14 8-22 16-24 0 11-5 21-12 24z" fill="#86BE85"/><rect x="21" y="173" width="28" height="19" rx="4" fill="#DD8D5B"/></g>}
- return <svg viewBox="0 0 120 120" aria-hidden="true">{defs}{art[k]||itemArt[k]||goodsArt[k]||itemArt[alike[k]]||art.desk}</svg>
+ return <svg viewBox="0 0 120 120" aria-hidden="true" style={turn&&goodsArt[k]?{filter:`hue-rotate(${turn*95}deg)`}:undefined}>{defs}{art[k]||itemArt[k]||goodsArt[k]||stockArt[k]?.(tone)||itemArt[alike[k]]||art.desk}</svg>
 }

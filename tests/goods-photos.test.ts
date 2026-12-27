@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import {existsSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 import test from 'node:test'
-import {artFor,pictured} from '../src/composed/artCues'
+import {artFor,pictured,stocked,wareOf} from '../src/composed/artCues'
 import {localComposition} from '../src/composed/local'
 import {complete,devicePlan,finish,matches,type StudioPlan} from '../src/composed/guide'
 import {validDesign,type Design} from '../src/composed/schema'
@@ -39,4 +39,30 @@ test('goods an AI names for any shop come with pictures',()=>{
  const named=ai(['고래 키링','별 키링','달 키링']);assert.deepEqual(complete(named,'키링 쇼핑몰').examples,named.examples)
  const plan=complete(own,'쇼핑앱'),{design}=finish('쇼핑앱',plan,localComposition('쇼핑앱','app',9,plan))
  assert.deepEqual(parts(design).slice(0,2).map(p=>p[0]),['hero','market'])
+})
+test('anything on sale gets a picture that suits it, and no two look the same',()=>{
+ const art=(sells:string,...titles:string[])=>stocked(titles,sells).map(s=>s.art||'photo')
+ assert.deepEqual(art('생활용품','우디 디퓨저','면 수건','대나무 칫솔'),['diffuser','blanket','toothbrush'])
+ assert.deepEqual(art('LP','밤의 재즈 1집','겨울 소나타','바다 라이브'),['record','record','record'],'a title alone says little; the shop says what it is')
+ assert.deepEqual(art('','공룡 장난감','사과 주스','치즈 피자'),['toy','juice','foodPizza'])
+ assert.deepEqual(art('상품','무언가','거시기','아무개'),['present','paperbag','tin'],'a plain package when nothing is known')
+ for(const l of [['키링 기본형','키링 소형','키링 대형'],['검정 책','빨간 책','파란 책']]){const s=stocked(l,'');assert.equal(new Set(s.map(x=>x.art+(x.tone||''))).size,3)}
+ assert.equal(wareOf('쇼핑','희귀 LP 파는 앱'),'LP');assert.equal(wareOf('상품','아무거나 파는 앱'),undefined)
+})
+test('every picture a shop can pick is drawn, under a name nothing else uses',()=>{
+ const read=(f:string)=>readFileSync(new URL('../src/composed/'+f,import.meta.url),'utf8'),keys=(f:string)=>[...read(f).matchAll(/^ {1,2}([a-zA-Z]\w*):/gm)].map(m=>m[1])
+ const photos=read('goodsPhotos.ts'),files=['StockArt.tsx','GoodsArt.tsx','ItemArt.tsx','PartArt.tsx','ShopArt.tsx'].map(keys),all=files.flat(),stock=files[0]
+ assert.deepEqual(stock.filter(k=>all.filter(x=>x===k).length>1),[])
+ const used=[...read('artCues.ts').split('type Stock=')[1].matchAll(/\/i?,(?:'(\w+)'|\[([^\]]+)\])\]/g)].flatMap(m=>m[1]||m[2].replaceAll("'",'').split(','))
+ assert.ok(used.length>50);assert.deepEqual(used.filter(k=>!all.includes(k)&&!new RegExp('\\b'+k+'\\b').test(photos)),[])
+})
+test('shopping for groceries opens on goods, a grocery list stays a list',()=>{
+ for(const text of ['장보기 앱','온라인 마트 앱','동네 마트 장보기']){
+  const plan=devicePlan(text),{design}=finish(text,plan,localComposition(text,'app',9,plan))
+  assert.deepEqual(parts(design).slice(0,3).map(p=>p.find(v=>v!=='find')),['market','hero','grid'],text)
+ }
+ const memo:StudioPlan={purpose:'장을 본다',audience:'일반 사용자',subject:'장보기',style:'',required:['checklist','counter','list'],excluded:[],examples:['우유','두부','계란'],unsupported:[],details:[]}
+ const next=complete(memo,'장보기 앱');assert.deepEqual(next.required.slice().sort(),['cards','list','search']);assert.ok(next.details.some(d=>d.name==='가격'))
+ assert.deepEqual(complete(memo,'유기농 장보기 앱').examples,memo.examples)
+ for(const text of ['장보기 목록 앱','장보기 체크리스트','가족이 같이 쓰는 장보기 앱','스마트 조명 앱'])assert.ok(!parts(localComposition(text)).flat().includes('market'),text)
 })

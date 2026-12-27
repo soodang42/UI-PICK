@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {Check,ChevronRight,Heart,Repeat2} from 'lucide-react'
-import {pictures} from './ShopArt'
+import {goodsPictures} from './ShopArt'
 import {measure,type Shop} from './goods'
 import {useShared} from './PartView'
 import './shop-view.css'
@@ -10,7 +10,7 @@ type Props={label:string;items:string[];shop:Shop;session:string;detail?:()=>voi
 // so an edit, an AI plan or another subject changes only the content.
 export function Goods({label,items,shop:{form,columns},session,detail}:Props){
  const goods=items.map(line=>{const [name,detail='',state='']=line.split('|');return {name,detail,state,first:detail.split(' · ')[0],more:detail.split(' · ').slice(1).join(' · ')}})
- const art=pictures(goods.map(g=>g.name),label)
+ const art=goodsPictures(goods.map(g=>g.name),label)
  const [lead,choose]=useShared(session,'row'),[likes,like]=useState<number[]>([]),[group,filter]=useState(''),[pair,compare]=useState([0,1])
  const cover=(i:number)=><span className="gd-art" data-photo={art?.[i].photo} data-tint={i%3} aria-hidden>{art?art[i].view:<b className="gd-cover">{goods[i].name}</b>}</span>
  const heart=(i:number)=><button type="button" className="gd-like" aria-label={goods[i].name+' 찜'} aria-pressed={likes.includes(i)}

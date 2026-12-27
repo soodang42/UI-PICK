@@ -1,6 +1,6 @@
 import {useState,useSyncExternalStore,type CSSProperties,type ReactNode} from 'react'
 import {ArrowRight,Bath,CalendarDays,ChevronsUpDown,Bell,Bike,Bus,Check,ChevronLeft,ChevronRight,Clapperboard,ClipboardCheck,Coffee,Droplet,Dumbbell,Footprints,GlassWater,Hand,Heart,House,MapPin,Milk,Minus,Moon,Music,Palette,PenLine,PersonStanding,Pill,Plus,Search,ShoppingBag,Trash2,Smile,Sparkles,Stethoscope,Syringe,Trees,Utensils,Waves,Wind,type LucideIcon} from 'lucide-react'
-import {pictures} from './ShopArt'
+import {goodsPictures,pictures} from './ShopArt'
 import {PartArt} from './PartArt'
 import {Room} from './Rooms'
 import {goodsPhotos} from './goodsPhotos'
@@ -83,7 +83,7 @@ const line=(r:Row)=>[r.detail,r.state].filter(Boolean).join(' · ')
 // A film or a show without a picture gets a cover drawn from its title.
 const drawn=(rows:Row[],label:string,scene?:string):{photo?:string;view:ReactNode}[]|undefined=>pictures(rows.map(r=>r.name),label)||(scene==='stage'||scene==='gallery'?rows.map(r=>({photo:'cover',view:<Cover title={r.name}/>})):undefined)
 function Hero({label,items,part,session,detail}:Props){
- const rows=read(items),art=pictures(rows.map(r=>r.name),label),[at,pick]=useShared(session,'row'),i=at<rows.length?at:0,row=rows[i]
+ const rows=read(items),art=part.big?goodsPictures(rows.map(r=>r.name),part.fields?.[0]):pictures(rows.map(r=>r.name),label),[at,pick]=useShared(session,'row'),i=at<rows.length?at:0,row=rows[i]
  return <div className="pt-hero" data-big={part.big||undefined} data-tight={part.big&&part.tight||undefined}><Title small>{label}</Title><b className="pt-name">{row?.name}</b><p>{row&&line(row)}{detail&&<button type="button" className="pt-more" onClick={detail}>자세히 보기<ChevronRight aria-hidden size={14}/></button>}</p>
   <div className="pt-big" data-photo={art?.[i]?.photo}><i aria-hidden/>{art?.[i]?.view}</div>
   {rows.length>1&&<div className="pt-dots">{rows.map((r,k)=><button type="button" key={k} aria-label={r.name} aria-pressed={k===i} data-tint={k%3} data-photo={art?.[k].photo} onClick={()=>pick(k)}>{art?art[k].view:r.name.slice(0,1)}</button>)}</div>}</div>
@@ -95,10 +95,10 @@ const More=({find,bag,detail}:Pick<Props,'find'|'bag'|'detail'>)=>{const go=find
 const Likes=({on,name,set}:{on:boolean;name:string;set:()=>void})=><button type="button" className="pt-like" aria-label={name+' 찜'} aria-pressed={on} onClick={set}><Heart aria-hidden size={16} fill={on?'currentColor':'none'}/></button>
 // Goods two by two at the size of the shelf, or with a counter under each.
 function Shelves({label,items,session,part,detail,find,bag}:Props){
- const rows=read(items),art=pictures(rows.map(r=>r.name),label),sign=marks(rows.map(r=>r.name)),[group,filter]=useState(''),[likes,like]=useState<number[]>([]),[,pick]=useShared(session,'row'),mine=useBag(session),count=part.view==='market'
+ const rows=read(items),art=goodsPictures(rows.map(r=>r.name),part.fields?.[0]),sign=marks(rows.map(r=>r.name)),[group,filter]=useState(''),[likes,like]=useState<number[]>([]),[,pick]=useShared(session,'row'),mine=useBag(session),count=part.view==='market'
  const groups=[...new Set(rows.map(r=>r.state).filter(Boolean))],now=!count&&groups.includes(group)?group:'',shown=rows.map((r,i)=>({r,i})).filter(({r})=>!now||r.state===now)
  const open=(i:number)=>{pick(i);detail?.()}
- return <div className="pt-shelves" data-big data-count={count||undefined}><Title small={count}>{label}</Title>{!count&&groups.length>1&&<div className="pt-chips" role="group" aria-label="나누어 보기">{['',...groups].map(g=><button type="button" key={g} aria-pressed={g===now} onClick={()=>filter(g)}>{g||'전체'}</button>)}</div>}
+ return <div className="pt-shelves" data-big data-count={count||undefined} data-tight={part.tight||undefined}><Title small={count}>{label}</Title>{!count&&groups.length>1&&<div className="pt-chips" role="group" aria-label="나누어 보기">{['',...groups].map(g=><button type="button" key={g} aria-pressed={g===now} onClick={()=>filter(g)}>{g||'전체'}</button>)}</div>}
   <div className="pt-pairs">{shown.map(({r,i})=>{const sum=priceOf(r),rest=r.detail.split(' · ').filter(d=>d!==sum)
    return <div key={i}><button type="button" className="pt-shot" data-tint={i%3} data-photo={art?.[i].photo} aria-label={r.name+' 보기'} onClick={()=>open(i)}>{art?art[i].view:sign[i]}</button>{!count&&<Likes on={likes.includes(i)} name={r.name} set={()=>like(likes.includes(i)?likes.filter(n=>n!==i):[...likes,i])}/>}
     {count?<><span><b>{r.name}</b><strong>{sum||r.detail}</strong></span><Amount n={mine[i]||0} least={0} name={r.name} set={v=>setBag(session,i,v)}/></>:<button type="button" className="pt-open" aria-label={r.name+' 자세히 보기'} onClick={()=>open(i)}><b>{r.name}</b>{r.detail&&<small>{sum?<><em>{sum}</em>{rest[0]&&' · '+rest[0]}</>:r.detail}</small>}</button>}</div>})}{shown.length%2===1&&shown.length>1&&<More find={find} bag={bag} detail={detail}/>}</div></div>
@@ -245,8 +245,8 @@ function Mine({label,items,session,part}:Props){
 // One product up close. The number chosen here is what goes into the cart.
 const Thumb=({art,i,name}:{art:ReturnType<typeof pictures>;i:number;name:string})=><i className="pt-thumb" data-tint={i%3} data-photo={art?.[i]?.photo} aria-hidden>{art?.[i]?art[i].view:(name.split(' ').at(-1)||name).slice(0,1)}</i>
 const Amount=({n,set,least=1,name}:{n:number;set:(n:number)=>void;least?:number;name:string})=><span className="pt-step"><button type="button" aria-label={name+(n===1&&!least?' 빼기':' 하나 빼기')} disabled={n<=least} onClick={()=>set(n-1)}>{n===1&&!least?<Trash2 size={15}/>:<Minus size={16}/>}</button><b aria-live="polite">{n}</b><button type="button" aria-label={name+' 하나 더'} disabled={n>=most} onClick={()=>set(n+1)}><Plus size={16}/></button></span>
-function Detail({items,label,session,bag}:Props){
- const rows=read(items),art=pictures(rows.map(r=>r.name),label),[at,pick]=useShared(session,'row'),[n,count]=useShared(session,'qty',1),i=at<rows.length?at:0,row=rows[i],cost=costOf(row)
+function Detail({part,items,label,session,bag}:Props){
+ const rows=read(items),art=goodsPictures(rows.map(r=>r.name),part.fields?.[0]),[at,pick]=useShared(session,'row'),[n,count]=useShared(session,'qty',1),i=at<rows.length?at:0,row=rows[i],cost=costOf(row)
  const notes=row?[...row.detail.split(' · ').filter(d=>!/\d원/.test(d)),row.state].filter(Boolean):[]
  return <div className="pt-detail"><div className="pt-cover" data-tint={i%3} data-photo={art?.[i]?.photo}>{art?.[i]?art[i].view:<b>{row?.name}</b>}</div>
   <b className="pt-name">{row?.name}</b>{notes.length>0&&<div className="pt-notes">{notes.map((d,k)=><span key={k}>{d}</span>)}</div>}
@@ -258,14 +258,14 @@ const linesOf=(rows:Row[],list:number[]):Line[]=>rows.flatMap((row,i)=>list[i]?[
 const sumOf=(lines:Line[])=>show(lines.reduce((s,l)=>s+costOf(l.row).n*l.n,0),'원'),pieces=(lines:Line[])=>lines.reduce((s,l)=>s+l.n,0)
 // While editing, an example shows what the page will look like once used.
 const example=[1,1]
-function Bag({label,items,session,live}:Props){
- const rows=read(items),art=pictures(rows.map(r=>r.name),label),bag=useBag(session),mine=linesOf(rows,bag),lines=mine.length||live?mine:linesOf(rows,example)
+function Bag({part,label,items,session,live}:Props){
+ const rows=read(items),art=goodsPictures(rows.map(r=>r.name),part.fields?.[0]),bag=useBag(session),mine=linesOf(rows,bag),lines=mine.length||live?mine:linesOf(rows,example)
  if(!lines.length)return <div><Title>{label}</Title><div className="pt-empty" role="status"><ShoppingBag aria-hidden size={30}/><b>아직 담은 것이 없어요</b><p>홈에서 마음에 드는 것을 담아 보세요.</p></div></div>
  return <div><Title side={pieces(lines)+'개'}>{label}</Title><div className="pt-bag">{lines.map(({row,i,n})=><div key={i}><Thumb art={art} i={i} name={row.name}/><span><b>{row.name}</b><small>{show(costOf(row).n*n,'원')}</small></span><Amount n={n} least={0} name={row.name} set={v=>setBag(session,i,v)}/></div>)}</div>
   <div className="pt-sum"><span>합계</span><strong aria-live="polite">{sumOf(lines)}</strong></div></div>
 }
-function Placed({label,items,session,live}:Props){
- const rows=read(items),art=pictures(rows.map(r=>r.name),label),[made]=useShared(session,'order'),mine=made?linesOf(rows,unpack(made)):[],lines=mine.length||live?mine:linesOf(rows,example)
+function Placed({part,label,items,session,live}:Props){
+ const rows=read(items),art=goodsPictures(rows.map(r=>r.name),part.fields?.[0]),[made]=useShared(session,'order'),mine=made?linesOf(rows,unpack(made)):[],lines=mine.length||live?mine:linesOf(rows,example)
  if(!lines.length)return <div><Title>주문 내역</Title><div className="pt-empty" role="status"><ShoppingBag aria-hidden size={30}/><b>아직 주문한 것이 없어요</b></div></div>
  const minutes=Math.max(...lines.map(l=>Number(/(\d+)분/.exec(l.row.detail)?.[1]||0)))
  return <div className="pt-placed" role="status"><i className="pt-done" aria-hidden><Check size={28}/></i><Title>{label}</Title>{minutes>0&&<p>약 {minutes}분 걸려요.</p>}

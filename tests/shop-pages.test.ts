@@ -29,6 +29,6 @@ test('what a shop leaves out stays out',()=>{
   assert.deepEqual(v.pages.map(view).filter(Boolean),['detail']);assert.equal(to(v.pages[1]),'채팅')
  }
  for(const v of first('장바구니 없이 옷 쇼핑몰'))assert.deepEqual(v.pages.map(view).filter(Boolean),['detail','placed'])
- for(const text of ['미용실 예약','가계부','일정 관리','장보기 앱','수면 기록'])for(const v of first(text))assert.ok(!v.pages.some(view),text)
+ for(const text of ['미용실 예약','가계부','일정 관리','장보기 목록','수면 기록'])for(const v of first(text))assert.ok(!v.pages.some(view),text)
  for(const text of ['배달 앱'])for(const v of first(text))assert.ok(v.pages.find(p=>view(p)==='bag')!.blocks.some(b=>b.kind==='choice'&&!/정렬/.test(b.label)),'receiving is chosen in the cart')
 })

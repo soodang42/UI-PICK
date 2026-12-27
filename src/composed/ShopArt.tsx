@@ -9,7 +9,7 @@ import slr from '../../experiments/ui-d/screens/assets/product0.webp'
 import compact from '../../experiments/ui-d/screens/assets/product1.webp'
 import twin from '../../experiments/ui-d/screens/assets/product2.webp'
 import {photoExample} from './photoExamples'
-import {artFor,pictured} from './artCues'
+import {artFor,pictured,shadeOf,stocked} from './artCues'
 import {PartArt} from './PartArt'
 import {goodsPhotos} from './goodsPhotos'
 
@@ -66,6 +66,15 @@ function find(title:string,label:string,i:number):Picture|undefined{
 }
 export function pictures(titles:string[],label:string):Picture[]|undefined{
  return pictured(titles,label)?titles.map((t,i)=>find(t,label,i)!):undefined
+}
+
+// For goods on sale: every item gets a picture, whatever it is called.
+export function goodsPictures(titles:string[],sells=''):Picture[]{
+ return stocked(titles,sells).map(({art,src,tone,photo:kind,key,again},i)=>{
+  const image=src?photoExample(titles[i],sells,i)?.src:art&&goodsPhotos[art],turn=again%3
+  const view=image?<img src={image} alt="" draggable={false} style={turn?{transform:turn===1?'scaleX(-1)':'scale(1.18)'}:undefined}/>:views[art!]?.(i)??<PartArt name={art||'present'} tone={tone} turn={shadeOf(titles[i])?0:turn}/>
+  return {key,photo:src?'scene':kind,view}
+ })
 }
 
 // The drink from the team's cafe screens, which do not export it.

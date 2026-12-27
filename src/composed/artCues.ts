@@ -34,7 +34,7 @@ const cues:Cue[]=[
  [/노트북(?!\s*(?:가방|거치대|파우치|자리))/,'laptop'],[/키보드/,'keyboard'],[/무선\s*마우스|게이밍\s*마우스/,'mouse'],[/스마트폰|휴대폰(?!\s*케이스)/,'smartphone'],[/보조\s*배터리/,'powerbank'],[/충전기/,'charger'],[/스피커/,'speaker'],
  [/모자|볼캡|비니/,'cap'],[/양말/,'socks'],[/후드|맨투맨/,'hoodie'],[/(?:트렌치|울|롱|더플|모직|캐시미어|겨울)\s*코트|재킷|자켓|점퍼|패딩/,'coat'],[/원피스/,'dress'],[/선글라스/,'glasses'],[/담요|블랭킷|수건|타월/,'blanket'],
  [/다이어리|(?:줄|무지|가죽|미니)\s*노트(?!북)/,'notebook'],[/샴푸|바디\s*워시|핸드\s*워시/,'shampoo'],[/원두/,'beans'],[/인형/,'doll'],[/비누/,'soapbar'],[/랜턴/,'lantern'],[/침낭/,'sleepingbag'],[/\d인용\s*텐트|캠핑\s*텐트/,'tent'],
- [/사료/,'petfood'],[/장난감/,'pettoy'],[/방석/,'petbed'],[/몬스테라|(?:미니|공기\s*정화|다육이?)\s*(?:화분|식물)/,'plant'],
+ [/사료/,'petfood'],[/(?:바스락|강아지|고양이|반려|삑삑|터그|노즈).*장난감/,'pettoy'],[/방석/,'petbed'],[/몬스테라|(?:미니|공기\s*정화|다육이?)\s*(?:화분|식물)/,'plant'],
  [/코트/,''],
  [/셔츠(?!.*(?:티))|블라우스|남방/,'cloth0'],
  [/저지|유니폼/,'cloth1'],
@@ -90,4 +90,38 @@ export function artFor(title:string,label:string,i:number){
 export function pictured(titles:string[],label:string){
  const list=titles.map((t,i)=>artFor(t,label,i))
  return titles.length>0&&list.every(Boolean)&&new Set(list.map(p=>p!.key)).size>titles.length/2
+}
+
+// Goods on sale never go without a picture: a kind of thing, then what the shop
+// sells, then a plain package. Only shops use these, where a "book" is a book.
+type Stock=[cue:RegExp,art:string|string[]]
+// Made things that carry the name of what is in them.
+const made:Stock[]=[[/주스|착즙|(?:사과|배|양파|포도)즙|식혜|콤부차|와인|맥주|막걸리|소주|탄산수|생수|사이다|콜라/,'juice'],[/잼|(?:^|\s)꿀|청$|피클|김치|장아찌|고추장|된장|쌈장|소스$|버터$|치즈$|요거트|요구르트/,'jar'],[/칩|과자|스낵|젤리|사탕|초콜릿|견과|아몬드|시리얼|그래놀라|라면|파스타면/,'snack'],[/아이스크림|젤라또/,'icecream'],[/(?:폰|휴대폰|핸드폰|아이폰|갤럭시)\s*케이스/,'phonecase'],[/(?:쿠션|베개)\s*커버|베개|(?:소파|등받이|거실|리넨|린넨|허리)\s*쿠션/,'pillow'],[/칫솔/,'toothbrush'],[/장난감|블록|레고|퍼즐/,'toy']]
+const stock:Stock[]=[[/책상|데스크/,'home3'],[/키링|열쇠고리|키홀더/,'keyring'],[/(?:^|\s)LP|음반|앨범|레코드|바이닐|\d집/i,'record'],[/책(?!상|장|갈피)|소설|산문|시집|에세이|만화|잡지|교재|서적|도서|입문|원론|개론|이해$|이야기$/,'paperback'],[/반지|귀걸이|귀고리|이어링|피어싱/,'ring'],[/목걸이|팔찌|네크리스|주얼리|액세서리|펜던트/,'necklace'],
+ [/노트|수첩|플래너|메모지/,'notebook'],[/볼펜|연필|만년필|펜$|필통|문구|형광펜|색연필|붓/,'pen'],[/엽서|스티커|카드(?!\s*지갑)|포스터|사진집|티켓|우표/,'card'],[/피규어|굿즈|프라모델/,'figure'],[/게임|콘솔|닌텐도|플레이스테이션|조이스틱|컨트롤러/,'game'],
+ [/낚싯대|낚시|릴$/,'rod'],[/기타(?=$|\s)|우쿨렐레|바이올린|악기/,'guitar'],[/(?:농구|축구|배구|야구|테니스)\s*공|볼$|스포츠\s*용품/,'ball'],[/덤벨|아령|바벨|케틀벨|운동\s*기구/,'dumbbells'],[/영양제|비타민|유산균|오메가|홍삼|단백질|프로틴|건강\s*식품/,'pills'],
+ [/쌀|현미|잡곡|곡물|콩|밀가루|귀리/,'grain'],[/삼겹살|소고기|돼지고기|한우|목살|등심|닭가슴살|닭고기|정육|고기/,'meat'],[/연어|고등어|생선|오징어|새우|회$|수산물|해산물|참치|갈치/,'fish'],[/딸기|체리|블루베리|포도|복숭아|망고|키위|수박|참외|과일/,'berry'],[/시금치|대파|쪽파|배추|깻잎|브로콜리|오이|나물|채소|야채|농산물/,'greens'],[/감자|고구마/,'root'],[/양파|마늘/,'onion'],[/버섯/,'mushroom'],[/두부/,'tofu'],
+ [/도시락|반찬|밀키트|정식|세트\s*메뉴/,'lunchbox'],[/덮밥|볶음밥|비빔밥|국밥|밥(?!솥|그릇)|죽$|국수|우동|라멘|파스타|냉면|짬뽕|짜장|탕$|국$/,'ricebowl'],[/접시|플레이트|찻잔|식기/,'plate'],[/그릇|사발|볼$|대접|도자기|화병|꽃병/,'bowl'],[/프라이팬|냄비|팬$|주방/,'pan'],[/수저|숟가락|포크|나이프|커트러리|식칼/,'cutlery'],
+ [/드라이어|고데기/,'dryer'],[/가습기|공기\s*청정기|제습기|선풍기|밥솥|에어프라이어|토스터|청소기|가전/,'appliance'],[/태블릿|아이패드|모니터|전자책\s*리더|전자\s*(?:기기|제품)/,'tablet'],[/공구|드라이버|망치|드릴|렌치|부품/,'tools'],[/이불|침구|커튼|러그|매트|행주|앞치마|원단|패브릭|손수건|스카프|목도리|머플러/,'cloth'],[/마스크|팩$/,'mask'],
+ [/코트/,'coat'],[/화분|식물|모종|묘목|허브/,'plant'],[/컵|잔$/,'mug'],[/시계/,'watch'],[/화장품|스킨\s*케어|뷰티/,['serum','cream','lipstick']],[/신발/,['shoeRun','shoeLoafer','shoeCanvas']],[/가방/,['bagPack','bagCross','bagEco']],[/(?:^|\s)옷|의류|패션|상의|하의|빈티지/,['cloth2','cloth0','cloth4']],[/가구|인테리어/,['home0','home1','home2']],[/꽃|플라워/,['flower0','flower1','flower2']],[/반려/,['petfood','pettoy','petbed']],[/식료품|장보기|마트|먹거리|식품|농산/,'hamper'],[/생활\s*용품|욕실/,['shampoo','blanket','soapbar']]]
+const paints=['#E07A5F','#3D8C80','#E9B44C','#5E7FB8','#9A7BBF','#D9809A'],plain=['present','paperbag','tin']
+export type Shown={art?:string;src?:string;tone?:string;photo?:'product'|'scene'|'goods';key:string;again:number}
+// What a shop sells, in a word that has a picture: as it is called, or else as
+// the request puts it.
+export function wareOf(noun:string,text:string){
+ for(const s of [noun,text])for(const [cue,art] of [...made,...cues,...stock]){const m=art.length&&cue.exec(s);if(m&&m[0].trim())return m[0].trim().slice(0,20)}
+}
+// Two of the same drawing are told apart by colour, or by how they lie.
+export function stocked(titles:string[],sells=''):Shown[]{
+ const seen:Record<string,number>={}
+ const look=(list:Stock[],text:string,i:number)=>{const art=list.find(([cue])=>cue.test(text))?.[1];return art&&{art:typeof art==='string'?art:art[i%art.length]}}
+ // A topic photo is only a guess, so it comes after what the name says.
+ const drawn=(text:string,i:number)=>{const found=artFor(text,'',i);return found?.art?found:undefined}
+ return titles.map((title,i)=>{
+  const own=look(made,title,i)||drawn(title,i)||look(stock,title,i)||(sells?look(made,sells,i)||drawn(sells,i)||look(stock,sells,i):undefined)||artFor(title,sells,i)||{art:plain[i%plain.length]}
+  const tone='tone' in own&&own.tone||shadeOf(title)||(own.art==='berry'?/포도|블루베리/.test(title)?'#6A4C9C':/망고|참외/.test(title)?'#EBB03F':'#D8495A':paints[i%paints.length]),rule='art' in own&&own.art?cues.find(c=>c[1]===own.art):undefined
+  const art='art' in own?own.art:undefined,photo='photo' in own?own.photo:rule?.[2],same=art||('key' in own?own.key:''),again=seen[same]||0
+  seen[same]=again+1
+  return {art,photo,tone:'tone' in own?own.tone||(tinted.test(art||'')?tone:undefined):tone,...(art?{}:{src:same}),key:same+i,again}
+ })
 }

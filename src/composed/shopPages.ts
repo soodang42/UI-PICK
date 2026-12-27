@@ -1,6 +1,7 @@
+import {wareOf} from './artCues'
 import type {Block,Kind,Page} from './schema'
 
-export type Selling={text:string;noun:string;used?:boolean;meals?:boolean;kinds:Kind[];look?:Block['look'];block:(kind:Kind)=>Block}
+export type Selling={text:string;said?:string;noun:string;used?:boolean;meals?:boolean;kinds:Kind[];look?:Block['look'];block:(kind:Kind)=>Block}
 const without=(what:string,text:string)=>new RegExp(`(?:${what}).{0,6}(?:없|빼|제외|말고)`).test(text)
 export const hasCart=(s:Pick<Selling,'text'|'used'|'kinds'>)=>!s.used&&s.kinds.includes('list')&&!without('장바구니',s.text)
 // After a shop's home: look closely, collect, order. Used goods are asked
@@ -9,7 +10,8 @@ export function shopPages(s:Selling,home:string,others:(skip:Kind[],most:number)
  const main=(['cards','list'] as Kind[]).find(k=>s.kinds.includes(k))
  if(!main||!s.block(main).items.every(i=>/\d원/.test(i.split('|')[1]||'')))return
  const cart=hasCart(s),orders=!s.used&&!without('주문|결제|구매',s.text),kept:Kind=s.kinds.includes('list')?'list':main
- const part=(kind:Kind,view:'detail'|'bag'|'placed',label:string):Block=>{const {look:_,month:__,...b}=s.block(kind);return {...b,items:s.block(main).items,label,span:'full',part:{view}}}
+ const ware=wareOf(s.noun,s.said||s.text)
+ const part=(kind:Kind,view:'detail'|'bag'|'placed',label:string):Block=>{const {look:_,month:__,...b}=s.block(kind);return {...b,items:s.block(main).items,label,span:'full',part:{view,...(ware?{fields:[ware]}:{})}}}
  const go=(label:string,to:string):Block=>({kind:'button',label,items:[to],span:'full',look:s.look})
  // How to receive the food is decided where it is ordered.
  const receive=cart&&s.meals&&s.kinds.includes('choice')&&s.block('choice')

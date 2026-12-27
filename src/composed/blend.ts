@@ -1,7 +1,7 @@
 import homes from './blend-homes.json'
-import {pictured,shadeOf} from './artCues'
+import {pictured,shadeOf,wareOf} from './artCues'
 import {fromHsl,inColor,toHsl} from './colors'
-import {measure} from './goods'
+import {groceries,measure} from './goods'
 import {clockOf,dueOf,entryOf} from './plans'
 import {shareOf} from './entries'
 import {shopPages} from './shopPages'
@@ -53,7 +53,9 @@ const types:[number,RegExp][]=[
  [22,/일정\s*(?:관리|앱|표)|시간표|근무표|플래너/],[2,/쇼핑몰|쇼핑/],[1,/장보기|마트|식료품|과일|채소/]]
 export function typesOf(text:string){return [...new Set(types.filter(([,cue])=>cue.test(text)).map(([n])=>n))]}
 
-export type Ask={text:string;name:string;subject:string;noun?:string;kinds:Kind[];shop?:{used:boolean;meals?:boolean};
+export type Ask={text:string;
+ // The request itself, where the text above is the AI's reading of it.
+ said?:string;name:string;subject:string;noun?:string;kinds:Kind[];shop?:{used:boolean;meals?:boolean};
  // Colours asked for by the person stay; otherwise the main home lends its own.
  painted:boolean;
  // Only a colour was asked for, so each home may wear it in its own way.
@@ -90,7 +92,7 @@ function wants(ask:Ask,types:number[],rows?:Block){
  const has=(k:Kind)=>ask.kinds.includes(k),money=types.includes(17),booking=has('calendar')&&/예약|예매/.test(ask.text)
  const feats=new Set<string>()
  const add=(when:unknown,...names:string[])=>{if(when)names.forEach(n=>feats.add(n))}
- add(rows&&pictured(rowsOf(rows).map(r=>r[0]),rows.label)&&(ask.shop||has('cards')),'가')
+ add(rows&&(ask.shop||has('cards')&&pictured(rowsOf(rows).map(r=>r[0]),rows.label)),'가')
  add(rows&&(!money||ask.log?.mode),'나');add(has('search'),'다');add(booking,'라','머','사')
  add(has('stats')||has('chart'),'아');add(ask.shop&&!ask.shop.used&&has('list')&&!/장바구니.{0,6}(?:없|빼|제외)/.test(ask.text),'러')
  add(has('checklist'),'차');add(ask.log?.mode==='focus'&&has('timer'),'타');add(ask.plan,'퍼','허');add(ask.plan&&has('calendar'),'라');add(ask.log&&has('field'),'자');add(has('choice')||ask.shop?.meals,'머');add(ask.shop,'거')
@@ -140,7 +142,7 @@ export function pairs(ask:Ask){
  const leads=slots('main'),sides=slots('side')
  // What the numbers are good for: a long run of days, a goal within reach.
  const suits=(v:PartView)=>mode?suited[mode][v]||0:ask.plan?v==='pack'||v==='dday'?3:v==='dates'?-1:v==='strip'||v==='next'&&!timed?0:2:!ask.log?0:v==='streak'?runOf(sums)>=5?3:0:v==='notes'?3:v==='ring'||v==='today'?2:v==='week'?-1:1
- const led:Record<string,number>=full?{'choices+times':12,'dates+choices':12,'strip+list':/^(?:clinic|stay|court|tennis|futsal|indoor|badminton|craft|camp|desk|stage|gallery|train|plane)$/.test(sceneFor(ask.text+' '+ask.subject)!)?10:0,'ticket+list':8,'hero+cart':14,'market+cart':12,'swatch+cart':13,'grid+find':10,'grid+cart':8}:{}
+ const led:Record<string,number>=full?{'choices+times':12,'dates+choices':12,'strip+list':/^(?:clinic|stay|court|tennis|futsal|indoor|badminton|craft|camp|desk|stage|gallery|train|plane)$/.test(sceneFor(ask.text+' '+ask.subject)!)?10:0,'ticket+list':8,'hero+cart':14,'market+cart':groceries(ask.said||ask.text)?18:12,'swatch+cart':13,'grid+find':10,'grid+cart':8}:{}
  const all=leads.flatMap(main=>sides.filter(side=>(app(side.home)!==app(main.home)||main.view==='market')&&together(main.view,side.view)&&
   // Rows the person asked for first have to be on the home.
   (!rowKinds.includes(ask.kinds[0])||rowViews.includes(main.view)||rowViews.includes(side.view))).map(side=>{
@@ -304,7 +306,7 @@ const wholeShop=(ask:Ask)=>!!ask.shop&&!ask.log&&!ask.plan
 export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
  const chosen=pairs(ask),pair=chosen[slot]
  if(!pair)return
- const {main,side}=pair,theme=(main.view==='grid'&&chosen.slice(0,slot).some(p=>p.main.view==='market')?blue:(ask.log||ask.plan)&&dark(main.home)&&!dark(side.home)&&chosen.slice(0,slot).some(p=>dark(p.main.home))?side.home:main.home).theme,visit=wholeHome(ask),full=visit||wholeShop(ask),shown=full&&ask.hue?inColor(theme,ask.hue,slot===1):theme,own=full&&!!ask.hue||!ask.painted,noun=ask.noun||ask.subject,spent=/가계부|지출|용돈|생활비/.test(ask.text)
+ const {main,side}=pair,theme=(main.view==='grid'&&chosen.slice(0,slot).some(p=>p.main.view==='market')?blue:(ask.log||ask.plan)&&dark(main.home)&&!dark(side.home)&&chosen.slice(0,slot).some(p=>dark(p.main.home))?side.home:main.home).theme,visit=wholeHome(ask),full=visit||wholeShop(ask),shown=full&&ask.hue?inColor(theme,ask.hue,slot===1):theme,own=full&&!!ask.hue||!ask.painted,noun=ask.shop&&!ask.noun&&/^(?:온라인\s*)?(?:쇼핑몰?|구매|거래)(?:\s*앱)?$/.test(ask.subject)?'상품':ask.shop&&!ask.noun&&/^(?:장\s*보기|마트)(?:\s*앱)?$/.test(ask.subject)?'식료품':ask.noun||ask.subject,ware=ask.shop&&wareOf(noun,ask.said||ask.text),spent=/가계부|지출|용돈|생활비/.test(ask.text)
  const plan=ask.plan,past=!plan&&(spent||!ask.kinds.includes('calendar')),booking=/예약|예매/.test(ask.text),log=ask.log
  const stay=booking&&/^(?:stay|camp)$/.test(sceneFor(ask.text+' '+ask.subject)!)
  const span=log&&ask.kinds.includes('stats')?ask.block('stats').items[0].split('|')[0]:''
@@ -325,7 +327,7 @@ export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
   if(social)block.items=socialItems(ask,kind,block.items)
   if(place)block.items=placeItems(ask,kind,block.items)
   if(show)block.items=showItems(ask,kind,block.items)
-  return {...block,span:'full',label:label[view]||block.label,part:{view,...(visit&&/^(?:dates|choices|ticket|strip|list)$/.test(view)?{big:true,scene:sceneFor(ask.text+' '+ask.subject)}:full&&!visit&&(single.test(view)||view==='cart')?{big:true,...(view==='cart'?main.view==='market'?{}:{tight:true}:side.view==='find'&&view!=='grid'?{tight:true}:{})}:{}),...(view==='clock'&&main.view!=='clock'||view==='topics'&&main.view!=='topics'?{tight:true}:{}),...(view==='friends'&&log?.mode==='feed'?{past:true}:{}),...(view==='mapview'||view==='where'?{fields:[ground[log!.mode!]]}:{}),...(show&&view==='feature'?{fields:[useOf(ask)]}:{}),...(view==='playing'&&main.view!=='playing'?{tight:true}:{}),...(view==='mapview'&&main.view!=='mapview'?{tight:true}:{}),...(tones?{tones}:{}),...(view==='days'&&past?{past}:{}),...(view==='choices'&&main.view!=='choices'||view==='find'&&(ask.shop?.meals||full&&main.view==='dates'||/^(?:hero|grid|swatch)$/.test(main.view))?{tight:true}:{}),...(view==='dates'||view==='times'&&stay?{scene:sceneFor(ask.text+' '+ask.subject)}:(log||plan)&&/^(?:big|notes|today|pack|next)$/.test(view)?{scene:(log||plan)!.scene}:{}),...(plan&&(view==='dates'||view==='strip')?{tight:true,...(view==='dates'?{scene:plan.scene}:{})}:{})}}
+  return {...block,span:'full',label:label[view]||block.label,part:{view,...(visit&&/^(?:dates|choices|ticket|strip|list)$/.test(view)?{big:true,scene:sceneFor(ask.text+' '+ask.subject)}:full&&!visit&&(single.test(view)||view==='cart')?{big:true,...(ware?{fields:[ware]}:{}),...(view==='cart'?main.view==='market'?{}:{tight:true}:(side.view==='find')!==(view==='grid')?{tight:true}:{})}:{}),...(view==='clock'&&main.view!=='clock'||view==='topics'&&main.view!=='topics'?{tight:true}:{}),...(view==='friends'&&log?.mode==='feed'?{past:true}:{}),...(view==='mapview'||view==='where'?{fields:[ground[log!.mode!]]}:{}),...(show&&view==='feature'?{fields:[useOf(ask)]}:{}),...(view==='playing'&&main.view!=='playing'?{tight:true}:{}),...(view==='mapview'&&main.view!=='mapview'?{tight:true}:{}),...(tones?{tones}:{}),...(view==='days'&&past?{past}:{}),...(view==='choices'&&main.view!=='choices'||view==='find'&&(ask.shop?.meals||full&&main.view==='dates'||/^(?:hero|grid|swatch)$/.test(main.view))?{tight:true}:{}),...(view==='dates'||view==='times'&&stay?{scene:sceneFor(ask.text+' '+ask.subject)}:(log||plan)&&/^(?:big|notes|today|pack|next)$/.test(view)?{scene:(log||plan)!.scene}:{}),...(plan&&(view==='dates'||view==='strip')?{tight:true,...(view==='dates'?{scene:plan.scene}:{})}:{})}}
  }
  const blocks:Block[]=[{kind:'text',label:ask.name,span:'full',items:[]},make(main),make(side)]
  const names:Partial<Record<Kind,string>>={search:'검색',chat:'채팅',map:'지도',calendar:booking?'예약':'일정',photo:'사진 기록',field:plan?'추가하기':'기록하기',stats:'통계',chart:'그래프',checklist:'할 일',choice:ask.shop?.meals?'수령':'조건',progress:'진행 상황',

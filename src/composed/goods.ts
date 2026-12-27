@@ -20,7 +20,11 @@ const sale=/구매|구입|판매|주문|파는|팔고|팔\s*수|살\s*수|사는
 const ledger=/기록|일지|가계부|내역|현황|재고|통계|분석|추적|입찰|경매|관리|상태|영수증|수선|세탁|예약|구독|투표|정산/
 const secondHand=/중고|직거래|사고\s*(?:팔|파는)|사고파|나눔|거래/
 export const usedGoods=(text:string)=>secondHand.test(text)
-export function sells(text:string){return store.test(text)||sale.test(text)&&!ledger.test(text)}
+// Shopping for groceries means picking and buying, unless a list is asked for.
+export const groceries=(text:string)=>/장보기|장\s*(?:을\s*)?보는|식료품|(?:온라인|동네|신선)?\s*마트(?!폰|워치)/.test(text)&&!/스마트|목록|리스트|메모|체크|할\s*일|살\s*것|장볼|예산|비용|공유|같이|함께|가족|일정|계획/.test(text)&&!ledger.test(text)
+// Following an order that was placed elsewhere is not a shop.
+const follows=/배송\s*(?:중|조회|상태|추적|현황)|택배|주문.{0,12}(?:확인|조회|추적|상태)|(?:언제|어디).{0,6}(?:도착|왔)/
+export function sells(text:string){return !(follows.test(text)&&!/사고|고르|골라|구매|구입|장바구니|둘러|담아/.test(text)&&!catalogue.some(([cue])=>cue.test(text)))&&(groceries(text)||store.test(text)||sale.test(text)&&!ledger.test(text))}
 
 type Goods=[cue:RegExp,name:string,subject:string,titles:[string,string,string],details:[name:string,values:[string,string,string],badge?:true][]]
 const price=(a:string,b:string,c:string):[string,[string,string,string]]=>['가격',[a+'원',b+'원',c+'원']]

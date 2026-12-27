@@ -568,6 +568,8 @@
 .pt-shelves[data-count] .pt-step{justify-content:space-between;margin-top:5px;border-radius:12px}
 .co-block .pt .pt-shelves[data-count] .pt-step button{height:32px}
 .co-block .pt .pt-cart[data-line]>.pt-go strong{margin-left:auto}
+.co-block .pt .pt-shelves[data-tight] .pt-pairs .pt-shot{height:88px}
+.co-block .pt .pt-shelves[data-tight]:has(.pt-chips) .pt-pairs .pt-shot{height:66px}
 .ph-frame:has(.uip-dock[data-dock=split]) .co-block .pt .pt-pairs .pt-shot{height:96px}
 .ph-frame:has(.uip-dock[data-dock=split]) .co-block .pt .pt-shelves:has(.pt-chips) .pt-shot{height:72px}
 .ph-frame:has(.uip-dock[data-dock=split]) .co-block .pt .pt-shelves[data-count] .pt-shot{height:62px}

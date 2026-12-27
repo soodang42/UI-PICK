@@ -113,7 +113,7 @@ const learned:Record<string,Kind>={
 
 // Descriptive nouns, examples and relevant affordances, not stored screens.
 // A request can combine any of these actions across topics.
-type Topic={name:string;subject:string;examples:string[];support:Kind[];accent:string;open?:boolean;places?:string[];plain?:boolean;rows?:Rows;tasks?:string[];shop?:{used:boolean};noun?:string;log?:Log;plan?:Agenda}
+type Topic={said?:string;name:string;subject:string;examples:string[];support:Kind[];accent:string;open?:boolean;places?:string[];plain?:boolean;rows?:Rows;tasks?:string[];shop?:{used:boolean};noun?:string;log?:Log;plan?:Agenda}
 const recruitment=/(?:스터디|공부\s*모임)\s*(?:원|멤버|참여자|팀원)?\s*(?:을|를)?\s*(?:모집|구하|구해|찾아|찾는)/
 function vocabulary(text:string,focus:boolean,video:boolean,shared:boolean,reference?:string):Topic{
  if(!focus&&recruitment.test(text))return {name:'모여스터디',subject:'스터디 모집',examples:['아침 영어 스터디','주말 코딩 모임','평일 한국사 스터디'],support:['list','people','calendar'],accent:'#285cd6'}
@@ -625,7 +625,7 @@ function arrange(view:Variant,slot:number,intent:Intent):Variant{
  const {topic,name,kinds,rank}=intent
  if(slot>2)return view
  const painted=intent.painted??(intent.appearance.search(colorWord)>=0||tinted.test(intent.appearance))
- const blended=blendHome(view,slot,{text:intent.text,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,hue:painted&&colored(intent.appearance)&&!moody.test(intent.appearance)?view.accent:undefined,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(intent.focus&&!intent.shared&&!intent.video?{mode:'focus' as const,noun:'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block:content(intent),step:(page,kind)=>nextStep(page,intent,kind)})
+ const blended=blendHome(view,slot,{text:intent.text,said:topic.said,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,hue:painted&&colored(intent.appearance)&&!moody.test(intent.appearance)?view.accent:undefined,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(intent.focus&&!intent.shared&&!intent.video?{mode:'focus' as const,noun:'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block:content(intent),step:(page,kind)=>nextStep(page,intent,kind)})
  if(blended)return blended
  if(!topic.shop||slot>2||!collections.includes(kinds[0]))return view
  return shopHome(view,slot,{name,text:intent.text,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)})
@@ -650,7 +650,7 @@ function approved(plan:StudioPlan,brief:string):Intent{
  const rows:Rows={exact:true,details:[0,1,2].map(i=>shown.map(d=>d.values[i].trim()).join(' · ')),states:badge?.values.map(v=>v.trim())||[],
   filter:badge&&[badge.name.trim(),unique(['전체',...badge.values.map(v=>v.trim())])],columns:plan.details}
  const shop=sells(input)||sells(plan.purpose)||goodsFor(input)?{used:usedGoods(input)}:undefined
- const topic:Topic={name,subject,examples:plan.examples,support:[],accent:'#4262ae',open:true,rows,shop}
+ const topic:Topic={name,subject,examples:plan.examples,support:[],accent:'#4262ae',open:true,rows,shop,said:input}
  const shared=kinds.includes('people')||kinds.includes('invite')
  const minutes=input.match(/\b([1-9]\d?|1[0-7]\d|180)\s*분/)?.[1]||'25'
  // Homes open on what the person put first. Requested details open with the
