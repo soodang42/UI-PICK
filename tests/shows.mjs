@@ -7,7 +7,7 @@ async function start(width,height,idea){
  p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message))
  await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(idea);await p.getByRole('button',{name:'시안 만들기',exact:true}).click()
  await p.locator('.cg-scene').nth(2).waitFor()
- const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[r,...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!e.closest('.pt-room,.pt-chips,.pt-shot,.pt-smear')).map(e=>e.className+':'+e.textContent))
+ const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[...(r.dataset.form?[]:[r]),...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!e.closest('.pt-room,.pt-chips,.pt-shot,.pt-smear')).map(e=>e.className+':'+e.textContent))
  assert.deepEqual(wide,[],idea)
  // The button is seen whole, above the menu, without scrolling.
  const cut=await p.locator('.cg-scene').evaluateAll(l=>l.slice(0,3).map(s=>{const f=s.querySelector('.ph-frame'),z=f.getBoundingClientRect().width/f.offsetWidth,end=Math.min(f.querySelector('.ph-scroll').getBoundingClientRect().bottom,f.querySelector('.uip-dock').getBoundingClientRect().top);return Math.round(((f.querySelector('.co-cta')||f.querySelector('.pt-play')).getBoundingClientRect().bottom-end)/z)}).filter(n=>n>1))
@@ -31,19 +31,19 @@ async function music(width,height){
 }
 async function film(){
  const {live,open,end}=await start(1440,1000,'영화 추천 앱')
- await open('feature');await live.getByRole('button',{name:'다음 추천 보기'}).click();await live.locator('[data-main]').click()
+ await open('feature');await live.locator('[data-form] button[aria-label=다음]').click();await live.getByRole('button',{name:'바로 보기',exact:true}).click()
  assert.match(await live.locator('.pt-video').innerText(),/바다가 기억하는 여름/);assert.equal(await live.locator('.uip-dock button').count(),3)
  await end()
 }
 async function news(width,height){
- const {live,open,end}=await start(width,height,'뉴스 앱')
+ const {live,open,end}=await start(width,height,'신문 읽기 앱')
  await open('titles');await live.locator('.pt-room>button:not(.pt-keep)').nth(1).click()
  const size=()=>live.locator('.pt-text').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)),was=await size();await live.getByRole('button',{name:'글자 크게'}).click();assert.ok(await size()>was)
  await live.getByRole('button',{name:'다 읽음으로 표시'}).click();await go(live,'찾기');assert.equal(await live.getByLabel('100% 봤어요').count(),1)
  await end()
 }
 async function cook(){
- const {live,open,end}=await start(1440,1000,'요리 레시피 앱')
+ const {live,open,end}=await start(1440,1000,'레시피 앱')
  await open('shelf');await live.locator('.pt-shelf button').first().click();assert.match(await live.locator('.pt-needs').innerText(),/200g/)
  await live.getByRole('button',{name:'인원 늘리기'}).click();assert.match(await live.locator('.pt-needs').innerText(),/300g/)
  for(let i=0;i<4;i++)await live.locator('.pt-go').click();assert.match(await live.locator('.pt-go').innerText(),/처음부터/)

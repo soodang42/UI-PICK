@@ -65,7 +65,7 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
    <div className="home-inner">
     <img className="home-cursor" alt="" src={art('other')}/>
     <h1>어떤 <span>화면</span>을 만들까요?</h1>
-    <p>{offline?<>시안 3개를 비교하고 대화로 다듬어 보세요. {localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'AI는 HTTPS 팀 주소에서 사용할 수 있어요.'}</>:'AI와 기획을 정리한 뒤 기기에서 만든 시안 3개를 비교해 보세요. AI 없이도 시작할 수 있어요.'}</p>
+    <p>{offline?<>시안 3개를 비교하고 대화로 다듬어 보세요. {localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'AI는 HTTPS 팀 주소에서 사용할 수 있어요.'}</>:'AI와 기획을 정리한 뒤 기기에서 만든 시안 3개를 비교해 보세요.'}</p>
     <div {...intake.drop} className={'home-compose'+(error?' invalid':'')}>
      <ProjectTargets targets={targets} setTargets={setTargets}/>
      <div className="ip-write"><textarea ref={input} value={idea} onChange={e=>update(e.target.value)} aria-label="서비스 아이디어" placeholder={files.length?'첨부한 기획서만으로도 시작할 수 있어요. 추가 요청이 있다면 적어 주세요.':hint} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229&&!e.repeat){e.preventDefault();submit()}}}/>

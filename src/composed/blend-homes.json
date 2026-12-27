@@ -753,5 +753,1183 @@
    "line": "#34415D",
    "radius": "14px"
   }
+ },
+ {
+  "screen": "sj-app-01",
+  "name": "필름 카메라 대여 A",
+  "types": [
+   9,
+   2,
+   11,
+   28
+  ],
+  "feats": [
+   "가",
+   "거"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "surface": "#ffffff",
+   "duration": "220ms",
+   "gap": "16px",
+   "bg": "#FCF8EF",
+   "accent": "#BE381F",
+   "ink": "#24231F",
+   "muted": "#6B645A",
+   "line": "#DFDAD0",
+   "radius": "8px",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-stage-03",
+  "name": "공연장 리허설 C",
+  "types": [
+   12,
+   6,
+   11
+  ],
+  "feats": [
+   "마",
+   "라"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "duration": "220ms",
+   "gap": "16px",
+   "bg": "#E3F2EC",
+   "surface": "#FFFFFF",
+   "ink": "#0E382D",
+   "muted": "#4C7067",
+   "accent": "#036956",
+   "line": "#C6DCD4",
+   "radius": "21px",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-walk-02",
+  "name": "함께 하는 산책 B",
+  "types": [
+   23,
+   13,
+   10
+  ],
+  "feats": [
+   "바",
+   "아"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "210ms",
+   "bg": "#dcecae",
+   "surface": "#fffef4",
+   "ink": "#303d20",
+   "muted": "#5c6d44",
+   "accent": "#be4b16",
+   "line": "#c8dbad",
+   "radius": "18px",
+   "on-accent": "#fffef4"
+  }
+ },
+ {
+  "screen": "sj-clay-01",
+  "name": "소성 실험 노트 A",
+  "types": [
+   26,
+   28,
+   2
+  ],
+  "feats": [
+   "가",
+   "자"
+  ],
+  "theme": {
+   "bg": "#FAF6ED",
+   "surface": "#FFFCF5",
+   "ink": "#332F27",
+   "muted": "#756B5D",
+   "accent": "#7E3924",
+   "line": "#DAD0BD",
+   "radius": "6px",
+   "font": "Pretendard, sans-serif",
+   "gap": "18px",
+   "duration": "280ms",
+   "on-accent": "#FFFAEF"
+  }
+ },
+ {
+  "screen": "sj-audio-01",
+  "name": "현장 소리 수집 A",
+  "types": [
+   31,
+   29
+  ],
+  "feats": [
+   "파",
+   "카"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "240ms",
+   "bg": "#E4E3DE",
+   "surface": "#F7F6F1",
+   "ink": "#252728",
+   "muted": "#5E615F",
+   "accent": "#C1371A",
+   "line": "#C1C2BD",
+   "radius": "11px",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-audio-02",
+  "name": "현장 소리 수집 B",
+  "types": [
+   13,
+   15,
+   6,
+   14
+  ],
+  "feats": [
+   "바"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "240ms",
+   "bg": "#FFFFFF",
+   "surface": "#F1F3F8",
+   "ink": "#20203D",
+   "muted": "#686981",
+   "accent": "#5348DC",
+   "line": "#DFE2EF",
+   "radius": "18px",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-audio-03",
+  "name": "현장 소리 수집 C",
+  "types": [
+   29,
+   28
+  ],
+  "feats": [
+   "타"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "240ms",
+   "bg": "#211921",
+   "surface": "#332933",
+   "ink": "#FFF1DC",
+   "muted": "#C9B8B6",
+   "accent": "#FFAC84",
+   "line": "#493A44",
+   "radius": "22px",
+   "on-accent": "#251621"
+  }
+ },
+ {
+  "screen": "sj-book-01",
+  "name": "동네 책 교환 A",
+  "types": [
+   28,
+   26,
+   11
+  ],
+  "feats": [
+   "가",
+   "거",
+   "러"
+  ],
+  "theme": {
+   "bg": "#F8F8F6",
+   "surface": "#FFFFFF",
+   "ink": "#161D20",
+   "muted": "#616C6C",
+   "accent": "#164EC1",
+   "line": "#DBDEDE",
+   "radius": "16px",
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "240ms",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-garden-02",
+  "name": "온실 관리 B",
+  "types": [
+   15,
+   9,
+   28,
+   31
+  ],
+  "feats": [
+   "가",
+   "커"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "230ms",
+   "bg": "#fffcf5",
+   "surface": "#ffffff",
+   "ink": "#203724",
+   "muted": "#65725e",
+   "accent": "#27533a",
+   "line": "#e0e4d8",
+   "radius": "24px",
+   "on-accent": "#fffefa"
+  }
+ },
+ {
+  "screen": "sj-garden-03",
+  "name": "온실 관리 C",
+  "types": [
+   21,
+   19
+  ],
+  "feats": [
+   "터",
+   "아",
+   "커"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "230ms",
+   "bg": "#122239",
+   "surface": "#1b324b",
+   "ink": "#f1f6ff",
+   "muted": "#abc0d8",
+   "accent": "#c3d3ff",
+   "line": "#354c64",
+   "radius": "19px",
+   "on-accent": "#0d1d33"
+  }
+ },
+ {
+  "screen": "sj-route-01",
+  "name": "무장애 길찾기 A",
+  "types": [
+   13,
+   10,
+   14
+  ],
+  "feats": [
+   "바"
+  ],
+  "theme": {
+   "gap": "16px",
+   "font": "Pretendard, sans-serif",
+   "duration": "200ms",
+   "bg": "#112329",
+   "surface": "#1C353B",
+   "ink": "#FBFFFD",
+   "muted": "#B4C9CD",
+   "line": "#324E56",
+   "accent": "#CBF979",
+   "radius": "17px",
+   "on-accent": "#192C13"
+  }
+ },
+ {
+  "screen": "sj-orbit-01",
+  "name": "천체 관측 수첩 A",
+  "types": [
+   27,
+   28
+  ],
+  "feats": [
+   "가"
+  ],
+  "theme": {
+   "bg": "#080A10",
+   "surface": "#171A21",
+   "ink": "#FFFBF1",
+   "muted": "#A5AAB3",
+   "accent": "#F3D0A4",
+   "line": "#373942",
+   "radius": "17px",
+   "font": "Pretendard, sans-serif",
+   "gap": "17px",
+   "duration": "260ms",
+   "on-accent": "#251B11"
+  }
+ },
+ {
+  "screen": "sj-orbit-02",
+  "name": "천체 관측 수첩 B",
+  "types": [
+   27,
+   21
+  ],
+  "feats": [
+   "바",
+   "카"
+  ],
+  "theme": {
+   "bg": "#061128",
+   "surface": "#112346",
+   "ink": "#F3F8FF",
+   "muted": "#B6C8E3",
+   "accent": "#A3E0FF",
+   "line": "#2D4364",
+   "radius": "23px",
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "210ms",
+   "on-accent": "#0D2038"
+  }
+ },
+ {
+  "screen": "sj-tide-01",
+  "name": "바다 유리 수집 A",
+  "types": [
+   26,
+   31,
+   9
+  ],
+  "feats": [
+   "가",
+   "자"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "280ms",
+   "bg": "#f6faf7",
+   "surface": "#ffffff",
+   "ink": "#102e2a",
+   "muted": "#54726c",
+   "accent": "#11675b",
+   "line": "#dce8e2",
+   "radius": "18px",
+   "on-accent": "#ffffff"
+  }
+ },
+ {
+  "screen": "sj-tide-02",
+  "name": "바다 유리 수집 B",
+  "types": [
+   26,
+   31,
+   9
+  ],
+  "feats": [
+   "가",
+   "자"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "280ms",
+   "bg": "#fffcf3",
+   "surface": "#fffef9",
+   "ink": "#101d43",
+   "muted": "#526088",
+   "accent": "#1c3fb3",
+   "line": "#d9d8d7",
+   "radius": "8px",
+   "on-accent": "#ffffff"
+  }
+ },
+ {
+  "screen": "sj-tide-03",
+  "name": "바다 유리 수집 C",
+  "types": [
+   26,
+   31,
+   9
+  ],
+  "feats": [
+   "가",
+   "자"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "280ms",
+   "bg": "#fff7ee",
+   "surface": "#fffefd",
+   "ink": "#402d28",
+   "muted": "#785f53",
+   "accent": "#422c24",
+   "line": "#eadacd",
+   "radius": "25px",
+   "on-accent": "#fff9ed"
+  }
+ },
+ {
+  "screen": "sj-night-01",
+  "name": "잠들기 전 소리 A",
+  "types": [
+   29,
+   24
+  ],
+  "feats": [
+   "타",
+   "카"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "340ms",
+   "bg": "#101632",
+   "surface": "#202e51",
+   "ink": "#f7fcff",
+   "muted": "#bbcddd",
+   "accent": "#aeefe0",
+   "line": "#36496c",
+   "radius": "26px",
+   "on-accent": "#10223e"
+  }
+ },
+ {
+  "screen": "sj-closet-03",
+  "name": "오늘의 옷장 C",
+  "types": [
+   2,
+   22
+  ],
+  "feats": [
+   "퍼",
+   "머",
+   "거"
+  ],
+  "theme": {
+   "gap": "16px",
+   "duration": "220ms",
+   "font": "Pretendard, sans-serif",
+   "bg": "#fff8f6",
+   "surface": "#ffffff",
+   "ink": "#411d2c",
+   "muted": "#836273",
+   "accent": "#802743",
+   "line": "#ead9db",
+   "radius": "24px",
+   "on-accent": "#fff7f7"
+  }
+ },
+ {
+  "screen": "sj-vinyl-01",
+  "name": "레코드 감상실 A",
+  "types": [
+   29
+  ],
+  "feats": [
+   "타"
+  ],
+  "theme": {
+   "bg": "#F2E5C9",
+   "surface": "#FFF7E5",
+   "ink": "#2A211B",
+   "muted": "#746050",
+   "accent": "#A93716",
+   "line": "#CCBCA4",
+   "radius": "14px",
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "210ms",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-vinyl-02",
+  "name": "레코드 감상실 B",
+  "types": [
+   29,
+   28,
+   26,
+   2
+  ],
+  "feats": [
+   "가",
+   "다"
+  ],
+  "theme": {
+   "bg": "#FCFBF9",
+   "surface": "#FFFFFF",
+   "ink": "#1E2028",
+   "muted": "#64646A",
+   "accent": "#2546C6",
+   "line": "#E4E2E0",
+   "radius": "10px",
+   "font": "Pretendard, sans-serif",
+   "gap": "15px",
+   "duration": "170ms",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-vinyl-03",
+  "name": "레코드 감상실 C",
+  "types": [
+   29,
+   28
+  ],
+  "feats": [
+   "타",
+   "자"
+  ],
+  "theme": {
+   "bg": "#141321",
+   "surface": "#232139",
+   "ink": "#FAF8FF",
+   "muted": "#C3BCD5",
+   "accent": "#E3B6FB",
+   "line": "#3B3755",
+   "radius": "20px",
+   "font": "Pretendard, sans-serif",
+   "gap": "17px",
+   "duration": "280ms",
+   "on-accent": "#2B173A"
+  }
+ },
+ {
+  "screen": "sj-choir-01",
+  "name": "합창단 파트 연습 A",
+  "types": [
+   27,
+   29
+  ],
+  "feats": [
+   "어",
+   "퍼"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "duration": "215ms",
+   "gap": "16px",
+   "bg": "#FBF6E8",
+   "surface": "#FFFDF6",
+   "ink": "#3C2724",
+   "muted": "#755950",
+   "line": "#E8DCCB",
+   "accent": "#973C28",
+   "radius": "15px",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-ferry-01",
+  "name": "공유 자전거 대여 A",
+  "types": [
+   13,
+   14,
+   15
+  ],
+  "feats": [
+   "바",
+   "터"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "duration": "200ms",
+   "gap": "14px",
+   "bg": "#FCFCF6",
+   "ink": "#192C21",
+   "surface": "#EDF1E8",
+   "muted": "#526456",
+   "accent": "#183923",
+   "line": "#D4E2D7",
+   "radius": "19px",
+   "on-accent": "#C3FD80"
+  }
+ },
+ {
+  "screen": "sj-garage-01",
+  "name": "주차장 찾기와 정산 A",
+  "types": [
+   14,
+   13,
+   15
+  ],
+  "feats": [
+   "바",
+   "나"
+  ],
+  "theme": {
+   "bg": "#F8FAFE",
+   "surface": "#FFFFFF",
+   "ink": "#17283C",
+   "muted": "#536579",
+   "accent": "#1554CD",
+   "line": "#DEE5F1",
+   "radius": "16px",
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "180ms",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-kiosk-01",
+  "name": "카페 픽업 주문 A",
+  "types": [
+   5,
+   1
+  ],
+  "feats": [
+   "거",
+   "나"
+  ],
+  "theme": {
+   "bg": "#FCF6EC",
+   "surface": "#FFFDF8",
+   "ink": "#39221A",
+   "muted": "#795D51",
+   "accent": "#AF3319",
+   "line": "#EADCCE",
+   "radius": "15px",
+   "font": "Pretendard, sans-serif",
+   "gap": "18px",
+   "duration": "220ms",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-kiosk-02",
+  "name": "카페 픽업 주문 B",
+  "types": [
+   5,
+   1,
+   2
+  ],
+  "feats": [
+   "가",
+   "다"
+  ],
+  "theme": {
+   "bg": "#F4F9F4",
+   "surface": "#FFFFFF",
+   "ink": "#193C36",
+   "muted": "#536F68",
+   "accent": "#005B4A",
+   "line": "#D9E6DB",
+   "radius": "22px",
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "180ms",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-laundry-01",
+  "name": "비대면 세탁 수거 A",
+  "types": [
+   20,
+   19
+  ],
+  "feats": [
+   "서",
+   "거"
+  ],
+  "theme": {
+   "bg": "#F4FAFA",
+   "surface": "#FFFFFF",
+   "ink": "#132E35",
+   "muted": "#4D696B",
+   "accent": "#006A63",
+   "line": "#D8E7E8",
+   "radius": "19px",
+   "font": "Pretendard, sans-serif",
+   "gap": "18px",
+   "duration": "200ms",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-laundry-02",
+  "name": "비대면 세탁 수거 B",
+  "types": [
+   20,
+   1,
+   5
+  ],
+  "feats": [
+   "나",
+   "카"
+  ],
+  "theme": {
+   "bg": "#F9F6EE",
+   "surface": "#FFFDF8",
+   "ink": "#172940",
+   "muted": "#5D626A",
+   "accent": "#1B4269",
+   "line": "#D8D7CE",
+   "radius": "7px",
+   "font": "Pretendard, sans-serif",
+   "gap": "15px",
+   "duration": "160ms",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-locker-01",
+  "name": "무인 택배함 A",
+  "types": [
+   1,
+   20,
+   19
+  ],
+  "feats": [
+   "사"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "14px",
+   "duration": "200ms",
+   "bg": "#fff9ef",
+   "surface": "#ffffff",
+   "ink": "#3b261c",
+   "muted": "#795c50",
+   "accent": "#c14312",
+   "line": "#ecdfcf",
+   "radius": "22px",
+   "on-accent": "#ffffff"
+  }
+ },
+ {
+  "screen": "sj-locker-02",
+  "name": "무인 택배함 B",
+  "types": [
+   20,
+   14
+  ],
+  "feats": [
+   "마",
+   "사"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "14px",
+   "duration": "200ms",
+   "bg": "#111d26",
+   "surface": "#1f2f3b",
+   "ink": "#f2f9f7",
+   "muted": "#b1c5ca",
+   "accent": "#9af8d4",
+   "line": "#334958",
+   "radius": "12px",
+   "on-accent": "#112922"
+  }
+ },
+ {
+  "screen": "sj-lost-01",
+  "name": "분실물 찾기와 습득 신고 A",
+  "types": [
+   19,
+   3,
+   1
+  ],
+  "feats": [
+   "다",
+   "가"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "13px",
+   "duration": "240ms",
+   "bg": "#fafaf5",
+   "surface": "#ffffff",
+   "ink": "#172d45",
+   "muted": "#56687f",
+   "accent": "#254aca",
+   "line": "#dfe5ef",
+   "radius": "18px",
+   "on-accent": "#ffffff"
+  }
+ },
+ {
+  "screen": "sj-lost-03",
+  "name": "분실물 찾기와 습득 신고 C",
+  "types": [
+   3,
+   19
+  ],
+  "feats": [
+   "처",
+   "나"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "13px",
+   "duration": "240ms",
+   "bg": "#25251f",
+   "surface": "#33352e",
+   "ink": "#fffef6",
+   "muted": "#c8c9bb",
+   "accent": "#ffce4d",
+   "line": "#545447",
+   "radius": "10px",
+   "on-accent": "#23241e"
+  }
+ },
+ {
+  "screen": "sj-paddle-01",
+  "name": "카약 투어 예약 A",
+  "types": [
+   9,
+   12
+  ],
+  "feats": [
+   "가",
+   "라"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "duration": "200ms",
+   "gap": "16px",
+   "bg": "#FAF8EF",
+   "ink": "#103C36",
+   "surface": "#FFFFFF",
+   "muted": "#516D65",
+   "accent": "#076452",
+   "line": "#D0DFD8",
+   "radius": "19px",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-perks-01",
+  "name": "구내식당 식권 A",
+  "types": [
+   5,
+   6
+  ],
+  "feats": [
+   "거",
+   "가"
+  ],
+  "theme": {
+   "bg": "#fff8eb",
+   "surface": "#ffffff",
+   "ink": "#381f15",
+   "muted": "#815746",
+   "accent": "#c33f18",
+   "line": "#eedcca",
+   "font": "Pretendard, sans-serif",
+   "radius": "21px",
+   "gap": "14px",
+   "duration": "210ms",
+   "on-accent": "#ffffff"
+  }
+ },
+ {
+  "screen": "sj-perks-03",
+  "name": "구내식당 식권 C",
+  "types": [
+   5,
+   11
+  ],
+  "feats": [
+   "사",
+   "퍼"
+  ],
+  "theme": {
+   "bg": "#1b2f2e",
+   "surface": "#27403d",
+   "ink": "#fffbea",
+   "muted": "#bed6ce",
+   "accent": "#f8d878",
+   "line": "#45615b",
+   "font": "Pretendard, sans-serif",
+   "radius": "19px",
+   "gap": "14px",
+   "duration": "210ms",
+   "on-accent": "#253c2c"
+  }
+ },
+ {
+  "screen": "sj-podcast-01",
+  "name": "팟캐스트 청취 A",
+  "types": [
+   29,
+   28
+  ],
+  "feats": [
+   "타",
+   "거"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "duration": "230ms",
+   "gap": "15px",
+   "bg": "#F7F4F9",
+   "ink": "#2C2039",
+   "surface": "#FFFFFF",
+   "muted": "#71627F",
+   "accent": "#5937A1",
+   "line": "#E2DCE9",
+   "radius": "20px",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-pour-01",
+  "name": "핸드드립 타이머 A",
+  "types": [
+   5,
+   28,
+   23
+  ],
+  "feats": [
+   "거",
+   "카"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "15px",
+   "duration": "200ms",
+   "bg": "#FFF6E6",
+   "surface": "#F7EBD5",
+   "ink": "#3D2119",
+   "muted": "#7C5B47",
+   "accent": "#9B361D",
+   "line": "#E7D4BA",
+   "radius": "18px",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-pour-03",
+  "name": "핸드드립 타이머 C",
+  "types": [
+   28,
+   26,
+   5
+  ],
+  "feats": [
+   "나"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "15px",
+   "duration": "200ms",
+   "bg": "#FFFEF9",
+   "surface": "#F2F3E9",
+   "ink": "#192B20",
+   "muted": "#637062",
+   "accent": "#215535",
+   "line": "#DFE4D8",
+   "radius": "9px",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-scanner-02",
+  "name": "종이 문서 스캔 B",
+  "types": [
+   19,
+   22,
+   18
+  ],
+  "feats": [
+   "러",
+   "허"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "duration": "220ms",
+   "gap": "14px",
+   "bg": "#E6EFE1",
+   "surface": "#F9FBF3",
+   "ink": "#1F3A2F",
+   "muted": "#526457",
+   "line": "#C8DACA",
+   "accent": "#246443",
+   "radius": "17px",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-shelter-03",
+  "name": "도서관 좌석 예약 C",
+  "types": [
+   6,
+   12,
+   11,
+   18
+  ],
+  "feats": [
+   "사",
+   "마"
+  ],
+  "theme": {
+   "bg": "#1a271f",
+   "surface": "#25342b",
+   "ink": "#f8fff2",
+   "muted": "#bfceb9",
+   "accent": "#c0f693",
+   "line": "#39483f",
+   "font": "Pretendard, sans-serif",
+   "radius": "23px",
+   "gap": "14px",
+   "duration": "210ms",
+   "on-accent": "#172b20"
+  }
+ },
+ {
+  "screen": "sj-sortit-02",
+  "name": "분리배출 도우미 B",
+  "types": [
+   20,
+   1,
+   5
+  ],
+  "feats": [
+   "가",
+   "다"
+  ],
+  "theme": {
+   "bg": "#fff9f0",
+   "surface": "#ffffff",
+   "ink": "#302c29",
+   "muted": "#755e53",
+   "accent": "#9f3c19",
+   "line": "#eadfce",
+   "font": "Pretendard, sans-serif",
+   "radius": "13px",
+   "gap": "14px",
+   "duration": "210ms",
+   "on-accent": "#ffffff"
+  }
+ },
+ {
+  "screen": "sj-stitch-01",
+  "name": "코바늘 단수 기록 A",
+  "types": [
+   27,
+   28,
+   2
+  ],
+  "feats": [
+   "가",
+   "머"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "14px",
+   "duration": "200ms",
+   "bg": "#FFF7EB",
+   "ink": "#412822",
+   "muted": "#755C4D",
+   "surface": "#FFFFFF",
+   "line": "#E9D9C9",
+   "accent": "#A13721",
+   "radius": "16px",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-studio-01",
+  "name": "공예 수업 구독 A",
+  "types": [
+   27,
+   12,
+   28
+  ],
+  "feats": [
+   "가",
+   "거"
+  ],
+  "theme": {
+   "bg": "#FCF9F2",
+   "surface": "#FFFEFA",
+   "ink": "#2F211B",
+   "muted": "#705E51",
+   "accent": "#A93B1A",
+   "line": "#E3D9CA",
+   "radius": "8px",
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "200ms",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-studio-02",
+  "name": "공예 수업 구독 B",
+  "types": [
+   29,
+   27,
+   11
+  ],
+  "feats": [
+   "가",
+   "타",
+   "거"
+  ],
+  "theme": {
+   "bg": "#15171E",
+   "surface": "#22242D",
+   "ink": "#F7F6FC",
+   "muted": "#B7B8C5",
+   "accent": "#BFB2FF",
+   "line": "#383A4A",
+   "radius": "17px",
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "220ms",
+   "on-accent": "#211938"
+  }
+ },
+ {
+  "screen": "sj-studio-03",
+  "name": "공예 수업 구독 C",
+  "types": [
+   27,
+   23
+  ],
+  "feats": [
+   "어"
+  ],
+  "theme": {
+   "bg": "#FFFFFF",
+   "surface": "#F4F8F3",
+   "ink": "#15362A",
+   "muted": "#547065",
+   "accent": "#146549",
+   "line": "#DCE7E0",
+   "radius": "14px",
+   "font": "Pretendard, sans-serif",
+   "gap": "15px",
+   "duration": "180ms",
+   "on-accent": "#FFFFFF"
+  }
+ },
+ {
+  "screen": "sj-volunteer-01",
+  "name": "동네 봉사활동 A",
+  "types": [
+   19,
+   12,
+   32,
+   9
+  ],
+  "feats": [
+   "거",
+   "나"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "14px",
+   "duration": "240ms",
+   "bg": "#f5f8f0",
+   "surface": "#ffffff",
+   "ink": "#103d2c",
+   "muted": "#507161",
+   "accent": "#0e674d",
+   "line": "#d8e7d6",
+   "radius": "22px",
+   "on-accent": "#ffffff"
+  }
  }
 ]

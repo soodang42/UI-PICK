@@ -15,6 +15,8 @@ import {Clock,Orbit,Flip,Goals,Lessons,People,Resume,Send,SendCheck,Sent,balance
 import {Comments,Friends,Gallery,Gather,Hot,Joined,Latest,Meets,Meetup,PostForm,Posts,Rooms,Talk,Threads,Topics} from './SocialView'
 import {Arrivals,Called,Cars,Guide,MapView,Places,Saved,Soon,Spot,SpotInfo,Stops,Trips,Ways,Where} from './PlaceView'
 import {Cover,Feature,Kept,Player,Playing,Reader,RecipeView,Shelf,Titles} from './ShowView'
+import {HomeFormBlock} from './HomeForm'
+import {drawnAs} from './homeForms'
 import {goalOf,quantity,runOf,type Part,type PartView} from './blend'
 import './part-view.css'
 
@@ -49,7 +51,7 @@ export function useBag(session:string){
  return now.split(',').map(Number)
 }
 export const putInBag=(session:string,i:number)=>setBag(session,i,inBag(session)[i]+1)
-const setBag=(session:string,i:number,n:number)=>{shared.set(session+'/bag'+i,Math.max(0,Math.min(most,n)));listeners.forEach(f=>f())}
+export const setBag=(session:string,i:number,n:number)=>{shared.set(session+'/bag'+i,Math.max(0,Math.min(most,n)));listeners.forEach(f=>f())}
 export function fillBag(session:string){
  const i=shared.get(session+'/row')??0
  setBag(session,i,inBag(session)[i]+(shared.get(session+'/qty')??1));shared.set(session+'/qty',1);listeners.forEach(f=>f())
@@ -84,7 +86,7 @@ export function marks(names:string[]){
 const line=(r:Row)=>[r.detail,r.state].filter(Boolean).join(' · ')
 
 // A film or a show without a picture gets a cover drawn from its title.
-const drawn=(rows:Row[],label:string,scene?:string):{photo?:string;view:ReactNode}[]|undefined=>pictures(rows.map(r=>r.name),label)||(scene==='stage'||scene==='gallery'?rows.map(r=>({photo:'cover',view:<Cover title={r.name}/>})):undefined)
+export const drawn=(rows:Row[],label:string,scene?:string):{photo?:string;view:ReactNode}[]|undefined=>pictures(rows.map(r=>r.name),label)||(scene==='stage'||scene==='gallery'?rows.map(r=>({photo:'cover',view:<Cover title={r.name}/>})):undefined)
 function Hero({label,items,part,session,detail}:Props){
  const rows=read(items),art=part.big?goodsPictures(rows.map(r=>r.name),part.fields?.[0]):pictures(rows.map(r=>r.name),label),[at,pick]=useShared(session,'row'),i=at<rows.length?at:0,row=rows[i]
  return <div className="pt-hero" data-big={part.big||undefined} data-tight={part.big&&part.tight||undefined}><Title small>{label}</Title><b className="pt-name">{row?.name}</b><p>{row&&line(row)}{detail&&<button type="button" className="pt-more" onClick={detail}>자세히 보기<ChevronRight aria-hidden size={14}/></button>}</p>
@@ -137,9 +139,15 @@ function Choices({label,items,part,session,book}:Props){
  return <div><Title>{label}</Title><div className="pt-choice" data-tight={part.tight||undefined}>{rows.map((r,i)=><button type="button" key={i} aria-pressed={at===i} onClick={()=>pick(i)}>{art?<i aria-hidden data-photo={art[i].photo}>{art[i].view}</i>:sign[i]}
   <span><b>{r.name}</b>{r.detail&&<small>{part.tight?r.detail.split(' · ')[0]:r.detail}</small>}{r.state&&!part.tight&&<small>{r.state}</small>}</span>{at===i?<Check aria-hidden size={16}/>:<Plus aria-hidden size={16}/>}</button>)}</div></div>
 }
-const priceOf=(r?:Row)=>r?.detail.split(' · ').find(d=>/\d원/.test(d))
+export const priceOf=(r?:Row)=>r?.detail.split(' · ').find(d=>/\d원/.test(d))
 const nightly=(scene?:string)=>scene==='stay'||scene==='camp'
 const samples=['14:00','11:30','16:30']
+// What a booked row says about itself, for the shapes that show it their own way.
+export function useTicket({items,part,session}:Props){
+ const rows=read(items),[k,show]=useState(0),at=k<rows.length?k:0,[made]=useShared(session,'booked'),mine=!at&&made?unpack(made):undefined,row=rows[mine?mine[0]:at]||rows[0],when=day(mine?mine[1]:2+at*5)
+ const own=row?.detail.split(' · ').find(d=>/\d\s*시(?!간)|\d{1,2}:\d\d|\d\s*월/.test(d)),sure=!at||!!mine
+ return {rows,at,row,sure,show,next:()=>show((at+1)%Math.max(1,rows.length)),status:row?.state||(sure?'예약 확정':'예약 대기'),time:own||(nightly(part.scene)?(mine?mine[4]:1)+'박':mine?hours[mine[2]]:samples[at%3]),date:`${when.month}월 ${when.n}일 (${when.name})`,info:(row?.detail||'').split(' · ').filter(d=>d!==own).join(' · ')}
+}
 function Ticket({label,items,part,session}:Props){
  const rows=read(items),[at,go]=useState(0),i=at<rows.length?at:0,[made]=useShared(session,'booked'),mine=!i&&made?unpack(made):undefined,row=rows[mine?mine[0]:i]||rows[0],when=day(mine?mine[1]:2+i*5),[from,to]=part.tones||[]
  // A visit time written into the row wins over the sample one.
@@ -256,7 +264,7 @@ function Mine({label,items,session,part}:Props){
 }
 // One product up close. The number chosen here is what goes into the cart.
 export const Thumb=({art,i,name}:{art:ReturnType<typeof pictures>;i:number;name:string})=><i className="pt-thumb" data-tint={i%3} data-photo={art?.[i]?.photo} aria-hidden>{art?.[i]?art[i].view:(name.split(' ').at(-1)||name).slice(0,1)}</i>
-const Amount=({n,set,least=1,name}:{n:number;set:(n:number)=>void;least?:number;name:string})=><span className="pt-step"><button type="button" aria-label={name+(n===1&&!least?' 빼기':' 하나 빼기')} disabled={n<=least} onClick={()=>set(n-1)}>{n===1&&!least?<Trash2 size={15}/>:<Minus size={16}/>}</button><b aria-live="polite">{n}</b><button type="button" aria-label={name+' 하나 더'} disabled={n>=most} onClick={()=>set(n+1)}><Plus size={16}/></button></span>
+export const Amount=({n,set,least=1,name}:{n:number;set:(n:number)=>void;least?:number;name:string})=><span className="pt-step"><button type="button" aria-label={name+(n===1&&!least?' 빼기':' 하나 빼기')} disabled={n<=least} onClick={()=>set(n-1)}>{n===1&&!least?<Trash2 size={15}/>:<Minus size={16}/>}</button><b aria-live="polite">{n}</b><button type="button" aria-label={name+' 하나 더'} disabled={n>=most} onClick={()=>set(n+1)}><Plus size={16}/></button></span>
 function Detail({part,items,label,session,bag}:Props){
  const rows=read(items),art=goodsPictures(rows.map(r=>r.name),part.fields?.[0]),[at,pick]=useShared(session,'row'),[n,count]=useShared(session,'qty',1),i=at<rows.length?at:0,row=rows[i],cost=costOf(row)
  const notes=row?[...row.detail.split(' · ').filter(d=>!/\d원/.test(d)),row.state].filter(Boolean):[]
@@ -388,7 +396,8 @@ function Find({label,items,part,open,session}:Props){
 export function PartBlock(input:Omit<Props,'made'|'all'>){
  const view=input.part.view,all=useEntries(input.session),made=all.filter(e=>!e.into&&!e.quiet)
  const props:Props={...input,made,all,items:!all.length?input.items:/^(?:total|ring|big|trio|streak)$/.test(view)?grow(input.items,all):/^(?:chart|week)$/.test(view)?grow(input.items,all,true):/^(?:ledger|bars)$/.test(view)?[...made.map(lineOf),...growRows(input.items,all)].slice(0,8):growRows(input.items,all)}
- const body={hero:Hero,grid:input.part.big?Shelves:Grid,market:Shelves,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,slots:Slots,month:Slots,review:Review,mine:Mine,detail:Detail,goods:Goods,wish:Wish,bag:Bag,placed:Placed,write:Write,all:All,planner:Planner,playing:Playing,feature:Feature,shelf:Shelf,titles:Titles,kept:Kept,player:Player,reader:Reader,recipe:RecipeView,mapview:MapView,places:Places,spot:Spot,saved:Saved,spotinfo:SpotInfo,where:Where,ways:Ways,guide:Guide,cars:Cars,called:Called,trips:Trips,soon:Soon,arrivals:Arrivals,stops:Stops,rooms:Rooms,latest:Latest,friends:Friends,shares:Shares,faces:Faces,voices:Voices,posts:Posts,gallery:Gallery,hot:Hot,topics:Topics,threads:Threads,gather:Gather,meets:Meets,meetup:Meetup,joined:Joined,talk:Talk,comments:Comments,post:PostForm,people:People,send:Send,sendcheck:SendCheck,sent:Sent,goals:Goals,resume:Resume,lessons:Lessons,flip:Flip,clock:Clock,orbit:Orbit,total:Total,chart:Chart,week:Bar,find:Find,ring:Ring,big:Big,streak:Streak,trio:Trio,today:undefined,todo:undefined,pack:undefined,next:Next,agenda:Agenda,timeline:Timeline,dday:Dday,notes:Notes,list:undefined,ledger:undefined}[view]
- const Body=body
+ const body={hero:Hero,grid:input.part.big?Shelves:Grid,market:Shelves,swatch:Swatch,choices:Choices,ticket:Ticket,bars:Bars,days:Days,cart:Cart,dates:Dates,strip:Strip,times:Times,slots:Slots,month:Slots,review:Review,mine:Mine,detail:Detail,goods:Goods,wish:Wish,bag:Bag,placed:Placed,write:Write,all:All,planner:Planner,playing:Playing,feature:Feature,shelf:Shelf,titles:Titles,kept:Kept,player:Player,reader:Reader,recipe:RecipeView,mapview:MapView,places:Places,spot:Spot,saved:Saved,spotinfo:SpotInfo,where:Where,ways:Ways,guide:Guide,cars:Cars,called:Called,trips:Trips,soon:Soon,arrivals:Arrivals,stops:Stops,rooms:Rooms,latest:Latest,friends:Friends,shares:Shares,faces:Faces,voices:Voices,posts:Posts,gallery:Gallery,hot:Hot,topics:Topics,threads:Threads,gather:Gather,meets:Meets,meetup:Meetup,joined:Joined,talk:Talk,comments:Comments,post:PostForm,people:People,send:Send,sendcheck:SendCheck,sent:Sent,goals:Goals,resume:Resume,lessons:Lessons,flip:Flip,clock:Clock,orbit:Orbit,total:Total,chart:Chart,week:Bar,find:Find,ring:Ring,big:Big,streak:Streak,trio:Trio,today:undefined,todo:undefined,pack:undefined,next:Next,agenda:Agenda,timeline:Timeline,dday:Dday,notes:Notes,browse:undefined,list:undefined,ledger:undefined}[view]
+ const Body=body,form=drawnAs(input.part)
+ if(form)return <div className="pt" data-view={view} data-form={form} data-page={input.part.page}><div data-big><HomeFormBlock {...props} form={form}/></div></div>
  return <div className="pt" data-view={view} data-page={input.part.page}>{Body?<Body {...props}/>:view==='list'&&input.part.big?<Wide {...props}/>:view==='today'||view==='todo'||view==='pack'?<Tasks {...props} view={view}/>:<Rows {...props} view={view}/>}</div>
 }

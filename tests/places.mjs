@@ -7,7 +7,7 @@ async function start(width,height,idea){
  p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message))
  await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(idea);await p.getByRole('button',{name:'시안 만들기',exact:true}).click()
  await p.locator('.cg-scene').nth(2).waitFor()
- const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[r,...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!e.closest('.pt-room,.pt-chips,.pt-shot,.pt-smear')).map(e=>e.className+':'+e.textContent))
+ const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[...(r.dataset.form?[]:[r]),...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!e.closest('.pt-room,.pt-chips,.pt-shot,.pt-smear')).map(e=>e.className+':'+e.textContent))
  assert.deepEqual(wide,[],idea)
  // The button is seen whole, above the menu, without scrolling.
  const cut=await p.locator('.cg-scene').evaluateAll(l=>l.slice(0,3).map(s=>{const f=s.querySelector('.ph-frame'),z=f.getBoundingClientRect().width/f.offsetWidth,end=Math.min(f.querySelector('.ph-scroll').getBoundingClientRect().bottom,f.querySelector('.uip-dock').getBoundingClientRect().top);return Math.round(((f.querySelector('.co-cta')||f.querySelector('.pt-play')).getBoundingClientRect().bottom-end)/z)}).filter(n=>n>1))
@@ -21,7 +21,7 @@ async function start(width,height,idea){
 const go=(l,name)=>l.locator('.uip-dock button').filter({hasText:name}).first().click()
 const next=l=>l.locator('.co-cta').first().click()
 async function spots(width,height){
- const {live,open,end}=await start(width,height,'맛집 찾기 앱')
+ const {live,open,end}=await start(width,height,'맛집 앱')
  await open('mapview');await live.locator('.pt-pin').nth(1).click();assert.match(await live.locator('.pt-mapcard').innerText(),/분식집/)
  await live.locator('.pt-mapcard button').click();assert.match(await live.locator('.pt-meetup').innerText(),/모퉁이 분식집[\s\S]*걸어서[\s\S]*9분/)
  await live.getByRole('button',{name:'가는 길 보기'}).click();assert.equal(await live.locator('.pt-map').count(),1)

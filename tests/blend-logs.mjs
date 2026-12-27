@@ -7,7 +7,7 @@ async function start(width,height,idea){
  p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message))
  await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(idea);await p.getByRole('button',{name:'시안 만들기',exact:true}).click()
  await p.locator('.cg-scene').nth(2).waitFor()
- const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[r,...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').map(e=>e.textContent.slice(0,30)))
+ const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[...(r.dataset.form?[]:[r]),...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').map(e=>e.textContent.slice(0,30)))
  assert.deepEqual(wide,[],idea)
  // The button that adds a record is seen whole, above the menu, without scrolling.
  const cut=await p.locator('.cg-scene').evaluateAll(l=>l.slice(0,3).map(s=>{const f=s.querySelector('.ph-frame'),z=f.getBoundingClientRect().width/f.offsetWidth,end=Math.min(f.querySelector('.ph-scroll').getBoundingClientRect().bottom,f.querySelector('.uip-dock').getBoundingClientRect().top);return Math.round((f.querySelector('.co-cta').getBoundingClientRect().bottom-end)/z)}).filter(n=>n>1))
@@ -40,7 +40,7 @@ async function pills(){
  await end()
 }
 async function diary(){
- const {live,open,end}=await start(1440,1000,'일기')
+ const {live,open,end}=await start(1440,1000,'감정 일기')
  await open('notes');await live.locator('button.pt-post').click();await live.locator('button.pt-post').click();assert.match(await live.locator('div.pt-post').innerText(),/친구와 많이 웃은 날/)
  await end()
 }

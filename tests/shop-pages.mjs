@@ -7,7 +7,7 @@ async function start(width,height,idea){
  p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message))
  await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(idea);await p.getByRole('button',{name:'시안 만들기',exact:true}).click()
  await p.locator('.cg-scene').nth(2).waitFor()
- const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[r,...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!e.closest('.pt-chips,.pt-shot,.pt-smear')).map(e=>e.className+':'+e.textContent))
+ const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[...(r.dataset.form?[]:[r]),...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!e.closest('.pt-chips,.pt-shot,.pt-smear')).map(e=>e.className+':'+e.textContent))
  assert.deepEqual(wide,[],idea)
  const live=p.locator('.cg-try')
  const open=async view=>{const back=p.getByRole('button',{name:'전체 시안'});if(await back.isVisible())await back.click()
@@ -18,7 +18,7 @@ async function start(width,height,idea){
 const next=async l=>l.locator('.co-cta').first().click()
 const tab=(l,n)=>l.locator('.uip-dock button').nth(n)
 async function shop(width,height){
- const {p,live,open,end}=await start(width,height,'화장품 쇼핑몰')
+ const {p,live,open,end}=await start(width,height,'화장품 쇼핑몰 앱')
  const i=await open('hero')
  // An empty cart cannot be ordered.
  await tab(live,2).click();await live.getByText('아직 담은 것이 없어요').waitFor();assert.ok(await live.locator('.co-cta').isDisabled())
@@ -53,7 +53,7 @@ async function shop(width,height){
  await end()
 }
 async function used(){
- const {live,open,end}=await start(1440,1000,'중고 카메라 거래')
+ const {live,open,end}=await start(1440,1000,'중고 카메라 판매')
  await open('grid');await live.locator('.pt-open').nth(1).click()
  assert.equal(await live.locator('.pt-detail .pt-name').innerText(),'은색 소형 카메라');assert.equal(await live.locator('.pt-detail .pt-step').count(),0)
  await next(live);assert.equal(await live.locator('[data-view=talk]').count(),1,'leads to the chat');assert.match(await live.locator('.pt-deal').innerText(),/은색 소형 카메라/)
@@ -65,7 +65,7 @@ async function used(){
  await end()
 }
 async function meal(){
- const {live,open,end}=await start(1440,1000,'배달 앱')
+ const {live,open,end}=await start(1440,1000,'음식 배달 앱')
  // Counters under the menu fill one bar, which leads to the cart.
  await open('market');await live.getByRole('button',{name:'숯불 치킨 덮밥 하나 더'}).click();await live.getByRole('button',{name:'숯불 치킨 덮밥 하나 더'}).click()
  assert.match(await live.locator('.pt-bar').innerText(),/2[\s\S]*19,000원/);await live.locator('.pt-bar').click()

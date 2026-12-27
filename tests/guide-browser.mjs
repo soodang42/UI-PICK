@@ -147,12 +147,12 @@ async function run(mode, bridge=''){
    await button('기획 수정').click()
   }else{
    if(await button('없어요, AI에 맡길게요').isVisible())await button('없어요, AI에 맡길게요').click()
-   await button('AI로 요청 분석').waitFor()
+   const start=button(mode==='budget'?'이어서 진행':'AI로 요청 분석');await start.waitFor()
+   assert.equal(await page.getByRole('button',{name:/AI 없이/}).count(),0,'AI reads the request unless it cannot')
    assert.equal(calls.length,0)
    if(mode==='budget'){
-    await page.getByText('지금은 기기에서만 만들 수 있어요.',{exact:true}).waitFor()
-    assert.ok(await button('AI로 요청 분석').isDisabled())
-    await button('AI 없이 진행').click()
+    await page.getByText('지금은 AI를 쓸 수 없어요.',{exact:true}).waitFor()
+    await start.click();await page.getByText(/기본 방식으로 정리했어요/).waitFor()
    }else await button('AI로 요청 분석').and(page.locator(':enabled')).evaluate(b=>{b.click();b.click()})
   }
   await page.getByLabel('앱 목적').fill('좌석 빠르게 확인')

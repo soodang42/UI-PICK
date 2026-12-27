@@ -7,7 +7,7 @@ async function start(width,height,idea){
  p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message))
  await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(idea);await p.getByRole('button',{name:'시안 만들기',exact:true}).click()
  await p.locator('.cg-scene').nth(2).waitFor()
- const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[r,...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!e.closest('.pt-chips,.pt-shot,.pt-smear')).map(e=>e.className+':'+e.textContent))
+ const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[...(r.dataset.form?[]:[r]),...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!e.closest('.pt-chips,.pt-shot,.pt-smear')).map(e=>e.className+':'+e.textContent))
  assert.deepEqual(wide,[],idea)
  const live=p.locator('.cg-try')
  const open=async view=>{const back=p.getByRole('button',{name:'전체 시안'});if(await back.isVisible())await back.click()
@@ -16,7 +16,7 @@ async function start(width,height,idea){
  return {p,live,open,end:async()=>{assert.deepEqual(errors,[]);await p.close();console.log('PASS',width,idea)}}
 }
 async function salon(){
- const {p,live,open,end}=await start(1440,1000,'미용실 예약')
+ const {p,live,open,end}=await start(1440,1000,'간편 미용실 예약')
  await open('dates')
  await live.locator('.pt-week button').nth(3).click();const picked=await live.locator('.pt-week button').nth(3).getAttribute('aria-label');assert.equal(await live.locator('.pt-week button').nth(3).getAttribute('aria-pressed'),'true')
  await live.locator('.co-cta').click();assert.equal(await live.locator('.pt-month [aria-pressed=true]').getAttribute('aria-label'),picked,'the next page keeps the day')
@@ -34,12 +34,16 @@ async function salon(){
  await end()
 }
 async function shop(){
- const {live,open,end}=await start(1440,1000,'화장품 쇼핑몰')
+ const {live,open,end}=await start(1440,1000,'화장품 쇼핑몰 앱')
  await open('hero')
  assert.match(await live.locator('.pt-cart').innerText(),/24,000원/)
  await live.locator('.pt-dots button').nth(1).click();assert.match(await live.locator('.pt-cart').innerText(),/16,000원/,'the cart follows the item above')
  await live.getByRole('button',{name:'하나 더'}).click();assert.match(await live.locator('.pt-cart').innerText(),/32,000원/)
  await live.locator('.pt-go').click();assert.equal(await live.locator('.pt-go em').innerText(),'2')
+ await end()
+}
+async function shelf(){
+ const {live,open,end}=await start(1440,1000,'화장품 쇼핑몰')
  await open('grid')
  await live.locator('.pt-chips button').nth(1).click();assert.equal(await live.locator('.pt-shot').count(),2)
  await live.locator('.pt-chips button').first().click();await live.locator('.pt-hunt button').click();await live.locator('.pt-shelves').waitFor({state:'detached'})
@@ -56,12 +60,14 @@ async function money(){
 }
 // The fourth card leads to the calendar and the corner link to the bookings.
 async function links(){
+ const other=await start(390,844,'간편 미용실 예약')
+ await other.open('times');await other.live.locator('.pt-other').click();await other.live.locator('.pt-month,.pt-slots,[data-view=slots]').first().waitFor()
+ await other.end()
  const {live,open,end}=await start(390,844,'병원 예약')
- await open('times');await live.locator('.pt-other').click();await live.locator('.pt-month,.pt-slots,[data-view=slots]').first().waitFor()
  await open('list');await live.locator('.pt-wide button').nth(1).click();assert.equal(await live.locator('.pt-choice [aria-pressed=true] b').innerText(),'피부과 진료')
  await open('dates');await live.locator('.pt-fast').click();assert.match(await live.locator('.pt-fast').innerText(),/피부과 진료/)
  await live.locator('.co-mine').click();await live.locator('[data-view=mine]').waitFor()
  await end()
 }
 async function other(idea){const {end}=await start(1440,1000,idea);await end()}
-try{await Promise.all([salon(),shop(),money()]);for(const l of [['병원 예약','숙소 예약','영화 예매','립스틱 쇼핑몰'],['풋살장 예약','캠핑장 예약','기차표 예매','강아지 유치원 예약']])await Promise.all(l.map(other));await links()}finally{await b.close()}
+try{await Promise.all([salon(),shop(),shelf(),money()]);for(const l of [['병원 예약','숙소 예약','영화 예매','립스틱 쇼핑몰'],['풋살장 예약','캠핑장 예약','기차표 예매','강아지 유치원 예약']])await Promise.all(l.map(other));await links()}finally{await b.close()}

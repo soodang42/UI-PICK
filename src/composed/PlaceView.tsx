@@ -7,13 +7,13 @@ import {addEntry} from './entries'
 // Where someone is going, in their own words; kept across the pages.
 const words=new Map<string,string>(),listeners=new Set<()=>void>()
 const listen=(f:()=>void)=>{listeners.add(f);return ()=>{listeners.delete(f)}}
-function useWord(session:string,what:string,start:string):[string,(s:string)=>void]{
+export function useWord(session:string,what:string,start:string):[string,(s:string)=>void]{
  const key=session+'/'+what
  return [useSyncExternalStore(listen,()=>words.get(key)??start,()=>start),s=>{words.set(key,s);listeners.forEach(f=>f())}]
 }
 // Somewhere to eat always has a picture; it is recognised by its rating.
 const inside=['placeNoodle','placeSnack','placeKorean']
-const placesOf=(items:string[],made:Parameters<typeof rowsOf>[1])=>rowsOf(items,made).map((r,i)=>hasShot(r)||!r.parts.some(p=>/^\d\.\d점$/.test(p))?r:{...r,photo:inside[i%3]})
+export const placesOf=(items:string[],made:Parameters<typeof rowsOf>[1])=>rowsOf(items,made).map((r,i)=>hasShot(r)||!r.parts.some(p=>/^\d\.\d점$/.test(p))?r:{...r,photo:inside[i%3]})
 const near=/^(\d+(?:\.\d+)?)\s*(m|km)$/,soonest=/(\d+)분\s*(?:뒤|후)/
 const farOf=(r:Row)=>r.parts.find(p=>near.test(p))||'',walk=(r:Row)=>{const m=near.exec(farOf(r));return m?Math.max(1,Math.round(+m[1]*(m[2]==='km'?1000:1)/70)):0}
 const others=(r:Row,...not:string[])=>r.parts.filter(p=>!not.includes(p)).join(' · ')

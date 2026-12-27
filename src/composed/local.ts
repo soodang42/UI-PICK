@@ -25,7 +25,7 @@ import {readRows,detailRows,type Rows} from './records'
 import {prioritize,tool,collections,headline} from './priority'
 import {neutral,neutralPlaces,sampleFor} from './samples'
 import {goodsFor,sells,shopHome,usedGoods} from './goods'
-import {renewPages,blendHome,fullSize} from './blend'
+import {renewPages,blendHome,openHome,fullSize} from './blend'
 import {serviceFor} from './services'
 import type {Block,Design,Kind,Page,Variant,Look,Dock} from './schema'
 
@@ -633,15 +633,17 @@ export const moody=/다크|어두|검은|검정|블랙|밤|야간|네온|따뜻|
 const colored=(s:string)=>s.search(colorWord)>=0||readLook(s).colors.length>0
 const together:Partial<Record<Kind,string[]>>={people:['다은|2시간 40분|공부 중','우진|2시간 5분|공부 중','나|1시간 32분','지윤|1시간 5분|쉬는 중','하린|48분|공부 중'],
  stats:['오늘|1시간 32분','이번 주|7시간 22분','연속|5일'],chart:['월|40분','화|80분','수|65분','목|95분','금|70분','토|92분']}
+// A tool named outright leads the home itself.
+const named:Partial<Record<Kind,RegExp>>={checklist:/체크\s*리스트/,photo:/사진/,calendar:/달력|일정/,map:/지도/,search:/검색/}
 function arrange(view:Variant,slot:number,intent:Intent):Variant{
  const {topic,name,kinds,rank}=intent
  if(slot>2)return view
  const painted=intent.painted??(intent.appearance.search(colorWord)>=0||tinted.test(intent.appearance))
  // Studying together is timed like studying alone, next to the others' time.
  const room=intent.focus&&intent.shared&&!intent.video&&kinds.includes('people')&&!/화상(?!\s*(?:없|빼|말고|제외|안))/.test(intent.text),plain=content(intent),block=room?(k:Kind)=>k in together?{...plain(k),guests:undefined,items:together[k]!}:plain(k):plain
- const blended=blendHome(view,slot,{text:intent.text,said:topic.said,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,hue:painted&&colored(intent.appearance)&&!moody.test(intent.appearance)?view.accent:undefined,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(room||intent.focus&&!intent.shared&&!intent.video?{mode:room?'group' as const:'focus' as const,noun:topic.subject==='집중'?'집중':'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block,step:(page,kind)=>nextStep(page,intent,kind)})
+ const ask={text:intent.text,said:topic.said,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,hue:painted&&colored(intent.appearance)&&!moody.test(intent.appearance)?view.accent:undefined,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(room||intent.focus&&!intent.shared&&!intent.video?{mode:room?'group' as const:'focus' as const,noun:topic.subject==='집중'?'집중':'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block,step:(page:Page,kind:Kind)=>nextStep(page,intent,kind)},blended=blendHome(view,slot,ask)
  if(blended)return blended
- if(!topic.shop||slot>2||!collections.includes(kinds[0]))return renewPages(view)
+ if(!topic.shop||slot>2||!collections.includes(kinds[0]))return !topic.shop&&!topic.rows?.states.length&&!named[rank.main[0]]?.test(intent.text)&&openHome(view,slot,{...ask,asked:rank.asked})||renewPages(view)
  return renewPages(shopHome(view,slot,{name,text:intent.text,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)}))
 }
 export function deviceIntent(input:string){

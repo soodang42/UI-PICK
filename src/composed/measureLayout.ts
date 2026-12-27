@@ -1,3 +1,4 @@
+import {drawnAs,shapeOf} from './homeForms'
 import {crowding} from './homeContrast'
 import model from './heights.json'
 import compactLimits from './limits.json'
@@ -23,13 +24,15 @@ function hasImage(b:Block,brief:string){
 const detailLine:Partial<Record<Kind,[lead:number,support:number]>>={list:[15,18],search:[22,20],cards:[15,38],vote:[15,18],checklist:[18,18]}
 // Measured in the gallery phone.
 function partHeight({part,items}:Block){
+ const form=drawnAs(part)
+ if(form)return shapeOf(form).height
  const rows=items.length
  if(part!.big){const n=part!.fields?1:part!.tight?Math.min(2,rows):rows,h=({total:200,chart:216,week:204,ring:262,big:214,streak:210,notes:276,today:130+51*rows,dday:262,friends:120,rooms:30+62*rows,latest:216,posts:234,gallery:300,hot:290,topics:78,threads:28+70*rows,gather:226,meets:28+70*rows,mapview:part!.tight?128:188,places:28+66*n,spot:264,where:part!.tight?120:200,ways:28+64*n,cars:32+72*n,soon:240,arrivals:28+64*n,...(part!.tight?{}:{playing:236}),feature:292,shelf:284,titles:28+66*n,people:190,flip:300,resume:200,clock:316,next:200,agenda:104+53*rows,pack:218+46*rows,...(part!.tight?{strip:102}:{}),...(part!.tight?{trio:50,todo:28+51*n,ledger:28+47*n,bars:30+44*n,days:28+47*n,timeline:28+54*n,goals:28+56*n,clock:92}:{})} as Record<string,number>)[part!.view];if(h)return h}
  if(part!.big&&part!.view==='dates')return 290
  if(part!.big&&part!.view==='ticket')return 268
  if(part!.big&&part!.view==='choices')return part!.tight?52:38+104*Math.ceil(rows/2)
  if(part!.big){const h=({hero:part!.tight?300:336,swatch:336,cart:52,grid:38+176*Math.ceil(rows/2),market:38+186*Math.ceil(rows/2)} as Record<string,number>)[part!.view];if(h)return h}
- return {hero:267,market:38+186*Math.ceil(rows/2),grid:42+115*Math.ceil(rows/2),swatch:273,choices:part!.tight?134:34+95*Math.ceil(rows/2),ticket:210,list:28+47*rows,cart:97,ledger:28+47*rows,bars:30+44*rows,days:28+47*rows,
+ return {browse:330,hero:267,market:38+186*Math.ceil(rows/2),grid:42+115*Math.ceil(rows/2),swatch:273,choices:part!.tight?134:34+95*Math.ceil(rows/2),ticket:210,list:28+47*rows,cart:97,ledger:28+47*rows,bars:30+44*rows,days:28+47*rows,
   dates:174,strip:part!.tight?90:136,times:76,slots:300,month:480,review:360,mine:330,detail:400,goods:40+104*rows,wish:180+104*rows,bag:120+74*rows,placed:300,write:380,all:90+58*rows,planner:420,people:150,rooms:30+62*rows,latest:206,shares:part!.tight?230:360,faces:140,voices:part!.tight?250:380,orbit:370,friends:part!.tight?30+58*rows:116,posts:338,gallery:306,hot:34+66*rows,topics:part!.tight?34+52*Math.ceil(rows/2):82,threads:30+92*rows,gather:192,meets:30+62*rows,meetup:330,joined:200,talk:430,comments:430,post:330,mapview:part!.tight?212:276,places:30+62*rows,spot:330,saved:200,spotinfo:420,where:200,ways:30+62*rows,guide:430,cars:34+68*rows,called:420,trips:200,soon:206,arrivals:30+62*rows,stops:330,playing:part!.tight?72:212,feature:276,shelf:part!.tight?190:380,titles:30+62*rows,kept:200,player:430,reader:480,recipe:560,send:330,sendcheck:330,sent:250,goals:30+66*rows,resume:176,lessons:510,flip:290,clock:part!.tight?96:300,total:180,ring:226,big:216,streak:204,trio:76,today:112+47*rows,pack:158+40*rows,next:186,agenda:102+58*rows,timeline:28+54*rows,dday:248,todo:28+50*rows,notes:206,chart:234,week:212,find:part!.tight?44:87}[part!.view]
 }
 export function estimateBlock(b:Block,ctx:Context,first=false,width=306):number{

@@ -18,7 +18,7 @@ export function Cover({title}:{title:string}){
   {m===4&&<>{[62,44,27].map((r,i)=><circle key={r} cx="80" cy="80" r={r} fill="none" stroke={i%2?lit:mid} strokeWidth="9"/>)}<circle cx="80" cy="80" r="11" fill={lit}/></>}</svg>
 }
 const dishes:[RegExp,string][]=[[/찌개|국$|탕$|전골/,'foodStew'],[/김밥/,'foodGimbap'],[/떡볶이/,'foodTteok'],[/국수|면$|파스타/,'foodNoodle'],[/샐러드/,'foodSalad'],[/피자/,'foodPizza'],[/버거/,'foodBurger'],[/볶음밥|덮밥|비빔밥|밥$/,'foodRice'],[/케이크/,'breadCake'],[/쿠키/,'breadCookie'],[/빵/,'breadLoaf']]
-const Art=({row}:{row:Row})=>{const key=dishes.find(([c])=>c.test(row.name))?.[1];return <span className="pt-showart">{key?<img src={goodsPhotos[key]} alt="" draggable={false}/>:<Cover title={row.name}/>}</span>}
+export const ShowArt=({row}:{row:Row})=>{const key=dishes.find(([c])=>c.test(row.name))?.[1];return <span className="pt-showart">{key?<img src={goodsPhotos[key]} alt="" draggable={false}/>:<Cover title={row.name}/>}</span>}
 const lineOf=(r:Row)=>r.parts.join(' · ')
 const modeOf=(p:Props)=>p.part.fields?.[0]||'보기'
 const verb:Record<string,string>={'듣기':'듣기','보기':'보기','읽기':'읽기','만화':'읽기','요리':'만들기'}
@@ -34,15 +34,15 @@ const useTopic=(rows:Row[],session:string,topics:string[]=[])=>{const [at]=useSh
 export function Feature(props:Props){
  const {label,items,made,session,open,part}=props,rows=rowsOf(items,made),[k,go]=useState(0),row=rows[k%Math.max(1,rows.length)],mode=modeOf(props)
  if(!row)return null
- return <div className="pt-feature" data-big={part.big||undefined}><Art row={row}/><span className="pt-pill" data-edit-label="label">{label}</span><div><b className="pt-name" role="status">{row.name}</b><small>{lineOf(row)}</small><footer><button type="button" className="pt-small" data-main onClick={()=>{setShared(session,'row',row.key);open?.()}}>{mode==='요리'?<CookingPot aria-hidden size={16}/>:/읽기|만화/.test(mode)?<BookOpen aria-hidden size={16}/>:<Play aria-hidden size={14} fill="currentColor"/>}{verb[mode]}</button><Keep row={row} session={session} wide/>{rows.length>1&&<button type="button" className="pt-small" aria-label={'다음 추천 보기'} onClick={()=>go((k+1)%rows.length)}><ChevronRight aria-hidden size={17}/></button>}</footer></div></div>
+ return <div className="pt-feature" data-big={part.big||undefined}><ShowArt row={row}/><span className="pt-pill" data-edit-label="label">{label}</span><div><b className="pt-name" role="status">{row.name}</b><small>{lineOf(row)}</small><footer><button type="button" className="pt-small" data-main onClick={()=>{setShared(session,'row',row.key);open?.()}}>{mode==='요리'?<CookingPot aria-hidden size={16}/>:/읽기|만화/.test(mode)?<BookOpen aria-hidden size={16}/>:<Play aria-hidden size={14} fill="currentColor"/>}{verb[mode]}</button><Keep row={row} session={session} wide/>{rows.length>1&&<button type="button" className="pt-small" aria-label={'다음 추천 보기'} onClick={()=>go((k+1)%rows.length)}><ChevronRight aria-hidden size={17}/></button>}</footer></div></div>
 }
 export function Shelf({label,items,made,session,open,part}:Props){
  const rows=rowsOf(items,made)
- return <div data-big={part.big||undefined}><Title>{label}</Title><div className="pt-shelf">{rows.map((r,i)=><button type="button" key={r.key} data-wide={i===0&&rows.length%2===1||undefined} onClick={()=>{setShared(session,'row',r.key);open?.()}}><Art row={r}/><b>{r.name}</b><small>{r.parts.slice(0,2).join(' · ')}</small></button>)}</div></div>
+ return <div data-big={part.big||undefined}><Title>{label}</Title><div className="pt-shelf">{rows.map((r,i)=><button type="button" key={r.key} data-wide={i===0&&rows.length%2===1||undefined} onClick={()=>{setShared(session,'row',r.key);open?.()}}><ShowArt row={r}/><b>{r.name}</b><small>{r.parts.slice(0,2).join(' · ')}</small></button>)}</div></div>
 }
 const Line=({row,session,open}:{row:Row;session:string;open?:()=>void})=>{
  const [read]=useShared(session,'pos'+row.key)
- return <div className="pt-room"><span className="pt-mini"><Art row={row}/></span><button type="button" onClick={()=>{setShared(session,'row',row.key);open?.()}}><b>{row.name}</b><small>{lineOf(row)}</small>{read>0&&<i className="pt-readbar" role="img" aria-label={read+'% 봤어요'}><i style={{width:read+'%'}}/></i>}</button><Keep row={row} session={session}/></div>
+ return <div className="pt-room"><span className="pt-mini"><ShowArt row={row}/></span><button type="button" onClick={()=>{setShared(session,'row',row.key);open?.()}}><b>{row.name}</b><small>{lineOf(row)}</small>{read>0&&<i className="pt-readbar" role="img" aria-label={read+'% 봤어요'}><i style={{width:read+'%'}}/></i>}</button><Keep row={row} session={session}/></div>
 }
 export function Titles({label,items,made,session,open,topics,part}:Props){
  const all=useTopic(rowsOf(items,made),session,topics),now=usePicked(all,session),next=!!part.fields&&all.length>1,rows=next?[all[(all.indexOf(now)+1)%all.length]]:all
@@ -57,7 +57,7 @@ export function Kept({label,items,made,session,open,part}:Props){
 // ---- Playing: goes on while other pages are open. There is no real sound.
 const lengthOf=(r?:Row)=>{for(const p of r?.parts||[]){const c=/^(\d+):(\d\d)$/.exec(p);if(c)return +c[1]*60+ +c[2];const m=/^(?:(\d+)시간)?\s*(?:(\d+)분)?$/.exec(p);if(p&&m&&(m[1]||m[2]))return (+(m[1]||0)*60+ +(m[2]||0))*60}return 225}
 const clock=(s:number)=>{const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(Math.floor(s%60)).padStart(2,'0')}
-function usePlayer(rows:Row[],session:string){
+export function usePlayer(rows:Row[],session:string){
  const row=usePicked(rows,session),len=lengthOf(row),[since,run]=useShared(session,'playSince'),[held,hold]=useShared(session,'playHeld'),[of,own]=useShared(session,'playOf',-1),[,tick]=useState(0),same=of===(row?.key??0)
  const on=same&&since>0,pos=same?Math.min(len,held+(since?(Date.now()-since)/1000:0)):0
  useEffect(()=>{if(!on)return;const id=setInterval(()=>tick(n=>n+1),500);return ()=>clearInterval(id)},[on])
@@ -69,21 +69,21 @@ function usePlayer(rows:Row[],session:string){
   seek:(s:number)=>{if(!row)return;own(row.key);hold(s);run(on?Date.now():0);mark(s)},
   step:(by:number)=>{const i=rows.indexOf(row!),next=rows[(i+by+rows.length)%rows.length];if(next){setShared(session,'row',next.key);if(on)start(next.key)}}}
 }
-const Bar=({p}:{p:ReturnType<typeof usePlayer>})=><div className="pt-seek"><input type="range" aria-label="재생 위치" min={0} max={p.len} value={Math.floor(p.pos)} style={{'--at':p.pos/p.len*100+'%'} as CSSProperties} onChange={e=>p.seek(+e.target.value)}/><span><small>{clock(p.pos)}</small><small>{clock(p.len)}</small></span></div>
-const PlayKey=({p,size=22}:{p:ReturnType<typeof usePlayer>;size?:number})=><button type="button" className="pt-play" aria-label={p.on?'멈추기':'재생하기'} aria-pressed={p.on} onClick={p.toggle}>{p.on?<Pause aria-hidden size={size} fill="currentColor"/>:<Play aria-hidden size={size} fill="currentColor"/>}</button>
-const listFor=(p:Props)=>rowsOf(p.rows?.length?p.rows:p.items,p.made)
+export const Seek=({p}:{p:ReturnType<typeof usePlayer>})=><div className="pt-seek"><input type="range" aria-label="재생 위치" min={0} max={p.len} value={Math.floor(p.pos)} style={{'--at':p.pos/p.len*100+'%'} as CSSProperties} onChange={e=>p.seek(+e.target.value)}/><span><small>{clock(p.pos)}</small><small>{clock(p.len)}</small></span></div>
+export const PlayKey=({p,size=22}:{p:ReturnType<typeof usePlayer>;size?:number})=><button type="button" className="pt-play" aria-label={p.on?'멈추기':'재생하기'} aria-pressed={p.on} onClick={p.toggle}>{p.on?<Pause aria-hidden size={size} fill="currentColor"/>:<Play aria-hidden size={size} fill="currentColor"/>}</button>
+export const listFor=(p:Props)=>rowsOf(p.rows?.length?p.rows:p.items,p.made)
 export function Playing(props:Props){
  const {label,session,part,open}=props,p=usePlayer(listFor(props),session)
  if(!p.row)return null
- if(part.tight)return <div className="pt-nowbar"><button type="button" aria-label={p.row.name+' 크게 보기'} onClick={open}><span className="pt-mini"><Art row={p.row}/></span><span><small data-edit-label="label">{label}</small><b>{p.row.name}</b></span></button><PlayKey p={p} size={18}/><i aria-hidden style={{width:p.pos/p.len*100+'%'}}/></div>
- return <div className="pt-now" data-big={part.big||undefined} style={{'--at':p.pos/p.len*100+'%'} as CSSProperties}>{!part.big&&<Title small>{label}</Title>}<div><Art row={p.row}/><span>{part.big&&<small className="pt-over" data-edit-label="label">{label}</small>}<b className="pt-name">{p.row.name}</b><small>{p.row.parts.slice(0,2).join(' · ')}</small><span className="pt-keys"><button type="button" aria-label="이전" onClick={()=>p.step(-1)}><SkipBack aria-hidden size={20} fill="currentColor"/></button><PlayKey p={p} size={19}/><button type="button" aria-label="다음" onClick={()=>p.step(1)}><SkipForward aria-hidden size={20} fill="currentColor"/></button></span></span></div>{!part.big&&<Bar p={p}/>}</div>
+ if(part.tight)return <div className="pt-nowbar"><button type="button" aria-label={p.row.name+' 크게 보기'} onClick={open}><span className="pt-mini"><ShowArt row={p.row}/></span><span><small data-edit-label="label">{label}</small><b>{p.row.name}</b></span></button><PlayKey p={p} size={18}/><i aria-hidden style={{width:p.pos/p.len*100+'%'}}/></div>
+ return <div className="pt-now" data-big={part.big||undefined} style={{'--at':p.pos/p.len*100+'%'} as CSSProperties}>{!part.big&&<Title small>{label}</Title>}<div><ShowArt row={p.row}/><span>{part.big&&<small className="pt-over" data-edit-label="label">{label}</small>}<b className="pt-name">{p.row.name}</b><small>{p.row.parts.slice(0,2).join(' · ')}</small><span className="pt-keys"><button type="button" aria-label="이전" onClick={()=>p.step(-1)}><SkipBack aria-hidden size={20} fill="currentColor"/></button><PlayKey p={p} size={19}/><button type="button" aria-label="다음" onClick={()=>p.step(1)}><SkipForward aria-hidden size={20} fill="currentColor"/></button></span></span></div>{!part.big&&<Seek p={p}/>}</div>
 }
 const plots:[RegExp,string][]=[[/마지막 정류장/,'막차가 끊긴 밤, 종점에 남은 네 사람이 서로의 이야기를 듣기 시작해요.'],[/바다가 기억하는/,'열 해 만에 돌아온 바닷가 마을에서 잊고 있던 여름을 다시 만나요.'],[/달빛 아래/,'달이 뜨면 문이 열리는 작은 마을, 그곳에서 만난 두 친구의 모험이에요.']]
 export function Player(props:Props){
  const {session}=props,rows=listFor(props),p=usePlayer(rows,session),video=modeOf(props)==='보기'
  if(!p.row)return <Title>{props.label}</Title>
- if(video)return <div className="pt-video"><div className="pt-showscreen"><Art row={p.row}/><PlayKey p={p} size={24}/></div><Bar p={p}/><strong className="pt-title">{p.row.name}</strong><small>{lineOf(p.row)}</small><p>{plots.find(([c])=>c.test(p.row!.name))?.[1]||`${p.row.parts[0]||'이야기'}를 좋아한다면 편하게 볼 수 있는 작품이에요.`}</p><div className="pt-two"><Keep row={p.row} session={session} wide/><button type="button" className="pt-small" onClick={()=>p.step(1)}>다음 작품<ChevronRight aria-hidden size={15}/></button></div></div>
- return <div className="pt-bigplay"><Art row={p.row}/><div className="pt-head"><strong className="pt-title">{p.row.name}</strong><Keep row={p.row} session={session}/></div><small>{p.row.parts.slice(0,2).join(' · ')}</small><Bar p={p}/><div className="pt-keys"><button type="button" aria-label="이전" onClick={()=>p.step(-1)}><SkipBack aria-hidden size={26} fill="currentColor"/></button><PlayKey p={p} size={26}/><button type="button" aria-label="다음" onClick={()=>p.step(1)}><SkipForward aria-hidden size={26} fill="currentColor"/></button></div></div>
+ if(video)return <div className="pt-video"><div className="pt-showscreen"><ShowArt row={p.row}/><PlayKey p={p} size={24}/></div><Seek p={p}/><strong className="pt-title">{p.row.name}</strong><small>{lineOf(p.row)}</small><p>{plots.find(([c])=>c.test(p.row!.name))?.[1]||`${p.row.parts[0]||'이야기'}를 좋아한다면 편하게 볼 수 있는 작품이에요.`}</p><div className="pt-two"><Keep row={p.row} session={session} wide/><button type="button" className="pt-small" onClick={()=>p.step(1)}>다음 작품<ChevronRight aria-hidden size={15}/></button></div></div>
+ return <div className="pt-bigplay"><ShowArt row={p.row}/><div className="pt-head"><strong className="pt-title">{p.row.name}</strong><Keep row={p.row} session={session}/></div><small>{p.row.parts.slice(0,2).join(' · ')}</small><Seek p={p}/><div className="pt-keys"><button type="button" aria-label="이전" onClick={()=>p.step(-1)}><SkipBack aria-hidden size={26} fill="currentColor"/></button><PlayKey p={p} size={26}/><button type="button" aria-label="다음" onClick={()=>p.step(1)}><SkipForward aria-hidden size={26} fill="currentColor"/></button></div></div>
 }
 
 // ---- Reading
@@ -101,7 +101,7 @@ export function Reader(props:Props){
  if(!row)return <Title>{props.label}</Title>
  const i=rows.indexOf(row),lines=(comic?scenes:texts).find(([c])=>c.test(row.name))?.[1]||(comic?['이야기가 시작돼요.','무슨 일이 일어난 걸까?','다음 이야기에서 이어져요.']:[`‘${row.name}’ 이야기를 전해 드려요.`,'이곳에 본문이 들어가요. 글자 크기를 바꾸며 편하게 읽어 보세요.','끝까지 읽으면 아래 버튼으로 표시해 두세요.'])
  return <div className="pt-reader"><small>{lineOf(row)}</small><strong className="pt-title">{row.name}</strong><div className="pt-foot"><Keep row={row} session={session} wide/>{!comic&&<span className="pt-step"><button type="button" aria-label="글자 작게" disabled={size<=14} onClick={()=>grow(size-2)}><Minus size={16}/></button><b>글자 크기</b><button type="button" aria-label="글자 크게" disabled={size>=22} onClick={()=>grow(size+2)}><Plus size={16}/></button></span>}</div>
-  {comic?<div className="pt-comic">{lines.map((l,k)=><figure key={k}><Cover title={row.name+['','밤','골목'][k%3]}/><figcaption>{l}</figcaption></figure>)}</div>:<div className="pt-text" style={{fontSize:size}}><Art row={row}/>{lines.map((l,k)=><p key={k}>{l}</p>)}</div>}
+  {comic?<div className="pt-comic">{lines.map((l,k)=><figure key={k}><Cover title={row.name+['','밤','골목'][k%3]}/><figcaption>{l}</figcaption></figure>)}</div>:<div className="pt-text" style={{fontSize:size}}><ShowArt row={row}/>{lines.map((l,k)=><p key={k}>{l}</p>)}</div>}
   <button type="button" className="pt-go" data-on={at>=100||undefined} aria-pressed={at>=100} onClick={()=>setShared(session,'pos'+row.key,at>=100?10:100)}><Check aria-hidden size={18}/>{at>=100?'다 읽었어요':'다 읽음으로 표시'}</button>
   {rows.length>1&&<div className="pt-turn"><button type="button" className="pt-more" disabled={!i} onClick={()=>setShared(session,'row',rows[i-1].key)}><ChevronLeft aria-hidden size={15}/>이전</button><button type="button" className="pt-more" disabled={i===rows.length-1} onClick={()=>setShared(session,'row',rows[i+1].key)}>다음<ChevronRight aria-hidden size={15}/></button></div>}</div>
 }
@@ -118,7 +118,7 @@ export function RecipeView({label,items,made,session}:Props){
  useEffect(()=>check([]),[key])
  if(!row)return <Title>{label}</Title>
  const {needs,steps}=recipes.find(([c])=>c.test(row.name))?.[1]||plainRecipe,now=Math.round(step/100*steps.length),done=now>=steps.length
- return <div className="pt-reader pt-recipe"><Art row={row}/><div className="pt-head"><strong className="pt-title">{row.name}</strong><Keep row={row} session={session}/></div><small>{lineOf(row)}</small>
+ return <div className="pt-reader pt-recipe"><ShowArt row={row}/><div className="pt-head"><strong className="pt-title">{row.name}</strong><Keep row={row} session={session}/></div><small>{lineOf(row)}</small>
   <div className="pt-head pt-gap"><strong className="pt-sub">재료</strong><span className="pt-step"><button type="button" aria-label="인원 줄이기" disabled={people<2} onClick={()=>serve(people-1)}><Minus size={16}/></button><b aria-live="polite">{people}명</b><button type="button" aria-label="인원 늘리기" disabled={people>9} onClick={()=>serve(people+1)}><Plus size={16}/></button></span></div>
   <div className="pt-needs">{needs.map(([n,a,u])=><button type="button" key={n} aria-pressed={ready.includes(n)} onClick={()=>check(ready.includes(n)?ready.filter(x=>x!==n):[...ready,n])}><i aria-hidden>{ready.includes(n)&&<Check size={13}/>}</i><b>{n}</b><span>{(Math.round(a*people/2*100)/100).toLocaleString('ko-KR')}{u}</span></button>)}</div>
   <Title small side={done?'완성':`${now} / ${steps.length}`}>만드는 순서</Title><ol className="pt-guide">{steps.map((s,i)=><li key={i} aria-current={i===now?'step':undefined} data-done={i<now||undefined}><i aria-hidden>{i<now?<Check size={14}/>:i+1}</i><b>{s}</b></li>)}</ol>

@@ -31,6 +31,7 @@ const list:Entry[]=[
 // Living things and machines that are looked after; a clinic, a shop or a
 // walk with others is something else.
 const cared:Entry[]=[
+ [/녹음|음성\s*(?:메모|기록)|보이스\s*메모/,'녹음',[31,29],'diary',['팀 회의','마케팅 강의 2주차','기타 연습'],[['길이',['32분','48분','12분']],['종류',['회의','강의','연습']]],['녹음한 시간','분',[12,30,0,48,20,32]],['이번 주|142분','연속|3일','전체|24개']],
  [/(?:반려|강아지|고양이|애견|펫).{0,10}산책/,'산책',[23],'pet',['공원 한 바퀴','동네 골목 산책','강변 산책로'],[['걸은 시간',['35분','20분','50분']],['거리',['1.8km','0.9km','2.6km']]],['산책 시간','분',[30,45,20,50,35,35]],['이번 주|215분','연속|6일','목표|240분']],
  [/반려|강아지|고양이|애견|펫/,'돌봄',[25,23],'pet',['아침 사료 주기','저녁 산책','귀 청소'],[['시각',['오전 8:00','저녁 7:00','오후 3:20']],['기록',['120g','35분','깨끗해요']]],['산책 시간','분',[30,45,20,50,35,35]],['오늘 산책|2번','사료|240g','몸무게|5.2kg']],
  [/차계부|(?:자동차|차량|내\s*차|바이크).{0,10}(?:정비|관리|기록|점검)|정비\s*(?:기록|일지)|주유\s*(?:기록|일지)/,'차량',[14],'car',['엔진 오일 교체','타이어 공기압 점검','셀프 주유'],[['비용',['68,000원','5,000원','50,000원']],['달린 거리',['32,400km','32,150km','31,900km']]],['이번 주 달린 거리','km',[24,18,32,20,41,36]],['이번 주|171km','이번 달 비용|123,000원','목표|200km']],
@@ -66,7 +67,7 @@ export function logFor(text:string,asked?:Rows):Log|undefined{
  if(asked?.people)return
  const seen=bare(text).length<=9&&!/예측|기록|일지|투자\s*일기|알림|모집/.test(text)&&looks.find(([cue])=>cue.test(text))
  if(seen){const [,noun,rows,scene,types,examples,details,graph,summary]=seen;return build(noun,types,scene,examples,details,graph,summary,rows)}
- const pet=text.length<24&&!uncared.test(text)&&/기록|일지|일기|관리|체크|챙|돌봄|건강|산책|차계부|메모|노트/.test(text)&&!asked?.columns?.length&&cared.find(([cue])=>cue.test(text))
+ const pet=text.length<24&&!uncared.test(text)&&/기록|일지|일기|관리|체크|챙|돌봄|건강|산책|차계부|메모|노트|녹음/.test(text)&&!asked?.columns?.length&&cared.find(([cue])=>cue.test(text))
  if(pet){const [,noun,types,scene,examples,details,graph,summary]=pet;return build(noun,types,scene,examples,details,graph,summary)}
  if(other.test(text)||!own.test(text)&&text.length>12)return
  const found=list.find(([cue])=>cue.test(text))

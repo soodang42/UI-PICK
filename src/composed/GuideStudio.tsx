@@ -106,14 +106,15 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
    return data.guide
   }finally{clearTimeout(timeout)}
  }
- async function interpret(useAI:boolean){
+ // AI reads every request. The rules on the device only stand in for it.
+ async function interpret(){
   if(pending.current)return
   check(false);analyzed(false);report('')
   const onDevice=()=>{
    const base=devicePlan(text.trim()||p.idea)
    update(base);offer(deviceOptions(text.trim()||p.idea,base));go('audience')
   }
-  if(!useAI)return onDevice()
+  if(!canPay){report('지금은 AI를 쓸 수 없어 기본 방식으로 정리했어요. 입력한 글은 전송하지 않았어요.');return onDevice()}
   const c=pending.current=new AbortController()
   wait(refine?'AI가 요청을 읽고 질문을 준비하고 있어요.':'AI가 목적과 필요한 기능을 정리하고 있어요.')
   try{
@@ -156,7 +157,7 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
  }
  if(result&&plan)return <Choices p={p} {...result} close={close} editPlan={()=>{show(undefined);check(false)}}
   apply={next=>apply({...next,plan:{...next.plan,purpose:plan.purpose,roles:[plan.audience],cautions:plan.unsupported}})}/>
- const price=status&&canPay?status.model+' · 1회 최대 '+won(status.guide_max_krw):status===undefined?'AI 연결 확인 중…':'지금은 기기에서만 만들 수 있어요.'
+ const price=status&&canPay?status.model+' · 1회 최대 '+won(status.guide_max_krw):status===undefined?'AI 연결 확인 중…':'지금은 AI를 쓸 수 없어요.'
  const sending=hasServer&&!!text.trim()&&<div className="gs-notice">{canPay&&<label className="gs-check"><input type="checkbox" disabled={!!busy} checked={review} onChange={e=>check(e.target.checked)}/>AI 검수와 추천 1회 추가</label>}
      {price}
      {review&&<div>입력한 요청, 위 기획과 예시, 3개 시안의 제목·첫 화면 문구와 목록·기능 목록을 외부 AI에 전송해요. 수정은 시안당 한 번만 진행해요.
@@ -169,9 +170,8 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
     <textarea rows={4} disabled={!!busy} value={text} onChange={e=>write(e.target.value)} placeholder="스터디 카페 빈자리와 좌석 목록을 보여 줘. 타이머는 빼 줘."/>
    </label>
    {!!p.attachments?.length&&<small>첨부 파일은 자동 전송하지 않아요. 분석할 내용만 위에 붙여 넣어 주세요.</small>}
-   <div className="gs-notice"><b>{price}</b><br/>{refine?'AI에게 질문 받기를 누르면 AI가 이 앱에 맞는 질문과 답 후보를 만들어요. ':'AI 분석을 누르면 '}위 문장만 서버를 거쳐 외부 AI에 전송해요. 개인정보와 비밀 키는 빼 주세요.</div>
-   <footer><button className="btn" disabled={!!busy} onClick={()=>interpret(false)}>{refine?'AI 없이 질문 보기':'AI 없이 진행'}</button>
-    <button className="btn primary" disabled={!!busy||!canPay||!text.trim()} onClick={()=>interpret(true)}><Sparkles size={16}/>{refine?'AI에게 질문 받기':'AI로 요청 분석'}</button></footer>
+   <div className="gs-notice"><b>{price}</b><br/>{status!==undefined&&!canPay?'기본 방식으로 이어서 만들 수 있어요. 입력한 글은 전송하지 않아요.':(refine?'AI에게 질문 받기를 누르면 AI가 이 앱에 맞는 질문과 답 후보를 만들어요. ':'AI 분석을 누르면 ')+'위 문장만 서버를 거쳐 외부 AI에 전송해요. 개인정보와 비밀 키는 빼 주세요.'}</div>
+   <footer><span/><button className="btn primary" disabled={!!busy||status===undefined||!text.trim()} onClick={interpret}>{status===undefined||canPay?<><Sparkles size={16}/>{refine?'AI에게 질문 받기':'AI로 요청 분석'}</>:<>이어서 진행<ArrowRight size={15}/></>}</button></footer>
    {canPay&&!refine&&<button className="gs-link" disabled={!!busy} onClick={full}>기획부터 화면 제작까지 AI에 맡기기 ↗</button>}</>:
    !manual&&options?<Refine plan={plan} options={options} step={step} go={go} update={update} make={make} manual={()=>edit(true)} busy={!!busy}>{sending}</Refine>:
    <><div className="gs-head"><b>{ai?'AI가 이렇게 이해했어요':'이렇게 이해했어요'}</b>

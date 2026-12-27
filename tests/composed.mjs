@@ -116,7 +116,7 @@ try{
 
  await failure.getByText(/카메라가 빠졌어요/).waitFor({timeout:5000})
  assert.equal(await failure.locator('.cg-grid').count(),0)
- await failure.getByRole('button',{name:'기기에서만 조합'}).click()
+ await failure.getByRole('button',{name:'기본 방식으로 만들기'}).click()
  await failure.locator('.co-gallery').waitFor({timeout:5000})
  assert.match(await failure.locator('.co-gallery').innerText(),/기기에서 추천/)
  console.log('offline and no silent fallback ok')

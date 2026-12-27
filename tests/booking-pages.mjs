@@ -7,7 +7,7 @@ async function start(width,height,idea){
  p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message))
  await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(idea);await p.getByRole('button',{name:'시안 만들기',exact:true}).click()
  await p.locator('.cg-scene').nth(2).waitFor()
- const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[r,...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!e.closest('.pt-chips,.pt-shot,.pt-smear')).map(e=>e.className+':'+e.textContent))
+ const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[...(r.dataset.form?[]:[r]),...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!e.closest('.pt-chips,.pt-shot,.pt-smear')).map(e=>e.className+':'+e.textContent))
  assert.deepEqual(wide,[],idea)
  const live=p.locator('.cg-try')
  const open=async view=>{const back=p.getByRole('button',{name:'전체 시안'});if(await back.isVisible())await back.click()
@@ -17,7 +17,7 @@ async function start(width,height,idea){
 }
 const next=async l=>l.locator('.co-cta').first().click()
 async function salon(){
- const {p,live,open,end}=await start(1440,1000,'미용실 예약')
+ const {p,live,open,end}=await start(1440,1000,'간편 미용실 예약')
  const i=await open('times')
  await live.locator('.pt-choice button').nth(1).click();await live.locator('.pt-times button').nth(2).click()
  await next(live)
@@ -47,7 +47,7 @@ async function salon(){
  await end()
 }
 async function month(){
- const {live,open,end}=await start(390,844,'미용실 예약')
+ const {live,open,end}=await start(390,844,'간편 미용실 예약')
  await open('dates');await next(live)
  await live.getByRole('button',{name:'다음 달'}).click();const d=live.locator('.pt-month [role=group] button:not(:disabled)').nth(2),name=await d.getAttribute('aria-label')
  await d.click();await next(live);assert.ok((await live.locator('.pt-check').innerText()).includes(name))

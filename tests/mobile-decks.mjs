@@ -12,7 +12,7 @@ const plan=[]
 // few block orders to offer. The form of the leading part then tells homes apart.
 const shape=v=>{
  const blocks=v.pages[0].blocks,lead=blocks.find(b=>!['button','text'].includes(b.kind))
- return blocks.map(b=>b===lead?b.kind+':'+(b.look||''):b.kind).join(',')
+ return blocks.map(b=>b===lead?b.kind+':'+(b.part?.form||b.look||''):b.kind).join(',')
 }
 for(const test of tests){
  const t=test.prompt

@@ -1,4 +1,5 @@
 import homes from './blend-homes.json'
+import {formNames,shapeOf,type HomeForm} from './homeForms'
 import {pictured,shadeOf,wareOf} from './artCues'
 import {fromHsl,inColor,toHsl} from './colors'
 import {groceries,measure} from './goods'
@@ -15,39 +16,54 @@ import type {Block,Dock,Kind,Page,Variant} from './schema'
 // Builds a home from two homes the team liked: one lends the main area, the
 // other the area below it. No pair is written down; app type, the features a
 // request needs and what its content can fill decide which two meet.
-export const partViews={hero:'크게 하나',grid:'사진 두 줄',market:'바로 담는 두 줄',swatch:'색 견본',choices:'고르는 칸',ticket:'예약 티켓',list:'가로 목록',cart:'담은 상품',detail:'상품 상세',goods:'사진과 가격 목록',wish:'찜한 상품',bag:'장바구니',placed:'주문 완료',write:'항목별로 적기',all:'날짜별로 모두',planner:'달력과 그날 일정',rooms:'대화방 목록',latest:'새 메시지와 답장',friends:'친구들',shares:'사람별 막대',faces:'동물 얼굴 친구 줄',voices:'순위 칸',orbit:'별 고리 타이머',posts:'게시물 하나씩',gallery:'사진 모아보기',hot:'인기 글 순위',topics:'주제 고르기',threads:'게시판 글',gather:'모임 하나 크게',meets:'모임 목록',meetup:'모임 자세히',joined:'참여한 모임',talk:'대화방',comments:'글과 댓글',post:'올리기',mapview:'지도',places:'장소 목록',spot:'장소 하나 크게',saved:'저장한 곳',spotinfo:'장소 자세히',where:'출발과 도착',ways:'가는 방법',guide:'길 안내',cars:'택시 고르기',called:'택시 오는 중',trips:'이용 내역',soon:'다음 차 크게',arrivals:'도착 정보',stops:'노선과 정류장',playing:'지금 듣는 것',feature:'추천 하나 크게',shelf:'표지로 보기',titles:'작품 목록',kept:'저장한 작품',player:'재생 화면',reader:'읽는 화면',recipe:'재료와 순서',people:'보낼 사람 고르기',send:'사람과 금액',sendcheck:'보내기 확인',sent:'보내기 완료',goals:'목표까지 막대',resume:'이어서 듣기',lessons:'강의 듣기',flip:'뒤집는 단어 카드',clock:'집중 타이머',ledger:'내역',bars:'금액 막대',days:'날짜별 목록',notes:'엽서',today:'오늘 할 일과 응원',todo:'할 일 칸',pack:'그림과 챙길 것',next:'다음 일정',agenda:'요일과 일정',timeline:'시간 순서',dday:'남은 날',
+export const partViews={browse:'홈 모양으로 보기',hero:'크게 하나',grid:'사진 두 줄',market:'바로 담는 두 줄',swatch:'색 견본',choices:'고르는 칸',ticket:'예약 티켓',list:'가로 목록',cart:'담은 상품',detail:'상품 상세',goods:'사진과 가격 목록',wish:'찜한 상품',bag:'장바구니',placed:'주문 완료',write:'항목별로 적기',all:'날짜별로 모두',planner:'달력과 그날 일정',rooms:'대화방 목록',latest:'새 메시지와 답장',friends:'친구들',shares:'사람별 막대',faces:'동물 얼굴 친구 줄',voices:'순위 칸',orbit:'별 고리 타이머',posts:'게시물 하나씩',gallery:'사진 모아보기',hot:'인기 글 순위',topics:'주제 고르기',threads:'게시판 글',gather:'모임 하나 크게',meets:'모임 목록',meetup:'모임 자세히',joined:'참여한 모임',talk:'대화방',comments:'글과 댓글',post:'올리기',mapview:'지도',places:'장소 목록',spot:'장소 하나 크게',saved:'저장한 곳',spotinfo:'장소 자세히',where:'출발과 도착',ways:'가는 방법',guide:'길 안내',cars:'택시 고르기',called:'택시 오는 중',trips:'이용 내역',soon:'다음 차 크게',arrivals:'도착 정보',stops:'노선과 정류장',playing:'지금 듣는 것',feature:'추천 하나 크게',shelf:'표지로 보기',titles:'작품 목록',kept:'저장한 작품',player:'재생 화면',reader:'읽는 화면',recipe:'재료와 순서',people:'보낼 사람 고르기',send:'사람과 금액',sendcheck:'보내기 확인',sent:'보내기 완료',goals:'목표까지 막대',resume:'이어서 듣기',lessons:'강의 듣기',flip:'뒤집는 단어 카드',clock:'집중 타이머',ledger:'내역',bars:'금액 막대',days:'날짜별 목록',notes:'엽서',today:'오늘 할 일과 응원',todo:'할 일 칸',pack:'그림과 챙길 것',next:'다음 일정',agenda:'요일과 일정',timeline:'시간 순서',dday:'남은 날',
  dates:'날짜와 그림',strip:'날짜 띠',times:'시간 고르기',slots:'한 주 날짜와 시간',month:'월간 달력과 시간',review:'예약 확인',mine:'내 예약',total:'큰 합계',ring:'동그란 진행률',big:'큰 숫자와 그림',streak:'이어 온 날',trio:'숫자 나란히',chart:'꺾은선',week:'요일 막대',find:'검색칸'} as const
 export type PartView=keyof typeof partViews
 export const scenes=['salon','clinic','table','stay','court','stage','craft','desk','tennis','futsal','indoor','fitness','sleep','weight','heart','water','pill','meal','run','calm','gym','streak','book','diary','baby','suitcase','boxes','basket','broom','clock','gift','cafe','gallery','yoga','spa','pet','studio','wash','camp','train','plane','badminton','weather','car','plant','coins'] as const
 export const bookingCalendarViews:readonly PartView[]=['dates','strip','slots','month']
-export type Part={view:PartView;tones?:string[];past?:boolean;tight?:boolean;calendar?:'week'|'month';
+export type Part={view:PartView;
+ // Drawn in the shape of another liked home.
+ form?:HomeForm;tones?:string[];past?:boolean;tight?:boolean;calendar?:'week'|'month';
  // Drawn at the size of the home it came from.
  big?:boolean;
  // On a page of its own: roomy when little else stands there.
  page?:'roomy'|'full';scene?:typeof scenes[number];
  // What each detail of a row is called, for the form that asks for them.
  fields?:string[]}
-const rowViews:PartView[]=['hero','grid','market','swatch','choices','ticket','list','cart','ledger','bars','days','notes','next','agenda','timeline','dday','detail','goods','wish','bag','placed','all','goals','resume','lessons','flip','rooms','latest','posts','gallery','hot','threads','gather','meets','meetup','joined','places','spot','saved','spotinfo','ways','guide','cars','called','trips','soon','arrivals','stops','feature','shelf','titles','kept','player','reader','recipe']
+const rowViews:PartView[]=['browse','hero','grid','market','swatch','choices','ticket','list','cart','ledger','bars','days','notes','next','agenda','timeline','dday','detail','goods','wish','bag','placed','all','goals','resume','lessons','flip','rooms','latest','posts','gallery','hot','threads','gather','meets','meetup','joined','places','spot','saved','spotinfo','ways','guide','cars','called','trips','soon','arrivals','stops','feature','shelf','titles','kept','player','reader','recipe']
 // Views that can show the content of one kind of block.
 export function viewsFor(kind:Kind):PartView[]{
  return kind==='list'||kind==='cards'?rowViews:kind==='calendar'?['dates','strip','times','slots','month','review','mine','planner']:kind==='field'?['write','people','send','sendcheck','sent','post','where']:kind==='people'?['friends','shares','faces','voices']:kind==='chat'?['talk','comments']:kind==='choice'?['topics']:kind==='timer'?['clock','orbit']:kind==='chart'?['chart','week']:kind==='stats'?['total','ring','big','streak','trio']:kind==='checklist'?['today','todo','pack']:kind==='search'?['find','where']:kind==='map'?['mapview']:kind==='audio'?['playing','player']:[]
 }
 export function validPart(p:any,kind:Kind):p is Part{
- return !!p&&viewsFor(kind).includes(p.view)&&(p.calendar===undefined||bookingCalendarViews.includes(p.view)&&(p.calendar==='week'||p.calendar==='month'))&&(p.past===undefined||typeof p.past==='boolean')&&(p.tight===undefined||typeof p.tight==='boolean')&&(p.big===undefined||typeof p.big==='boolean')&&(p.page===undefined||p.page==='roomy'||p.page==='full')&&(p.scene===undefined||scenes.includes(p.scene))&&(p.fields===undefined||Array.isArray(p.fields)&&p.fields.length<=6&&p.fields.every((f:unknown)=>typeof f==='string'&&f.length>0&&f.length<=20))&&
+ return !!p&&viewsFor(kind).includes(p.view)&&(p.form===undefined?p.view!=='browse':formNames.includes(p.form))&&(p.calendar===undefined||bookingCalendarViews.includes(p.view)&&(p.calendar==='week'||p.calendar==='month'))&&(p.past===undefined||typeof p.past==='boolean')&&(p.tight===undefined||typeof p.tight==='boolean')&&(p.big===undefined||typeof p.big==='boolean')&&(p.page===undefined||p.page==='roomy'||p.page==='full')&&(p.scene===undefined||scenes.includes(p.scene))&&(p.fields===undefined||Array.isArray(p.fields)&&p.fields.length<=6&&p.fields.every((f:unknown)=>typeof f==='string'&&f.length>0&&f.length<=20))&&
   (p.tones===undefined||Array.isArray(p.tones)&&p.tones.length>0&&p.tones.length<=6&&p.tones.every((c:unknown)=>typeof c==='string'&&/^#[a-f\d]{6}$/i.test(c)))
 }
 
 type Home=typeof homes[number]
-const lends:Record<string,{main?:PartView|PartView[];side?:PartView[];dock?:Dock}>={
+const lends:Record<string,{main?:PartView|PartView[];side?:PartView[];dock?:Dock;form?:HomeForm}>={
  'sj-bouquet-01':{main:['hero','places','shelf'],dock:'classic'},'sj-shelf-02':{main:['grid','posts','spot'],dock:'island'},'sj-dye-01':{main:'swatch',dock:'underline'},
  'sj-court-01':{main:'dates',dock:'focus'},'sj-app-02':{main:['strip','rooms','where','titles'],dock:'focus'},'sj-stage-02':{main:'ticket',dock:'segment'},
  'sj-split-02':{main:['total','hot'],side:['shares'],dock:'segment'},'sj-circle-01':{side:['faces']},'sj-choir-02':{side:['voices']},'sj-clay-02':{main:'chart',dock:'classic'},'sj-perks-02':{main:['week','agenda'],dock:'stack'},
  'sj-car-03':{main:['choices','people','topics'],side:['choices','topics'],dock:'focus'},'sj-shelf-01':{side:['list','posts']},'sj-basket-02':{main:'market',dock:'classic',side:['cart','find','where']},
  'sj-court-03':{side:['list','rooms','threads','meets','places','ways','cars','arrivals','titles']},'sj-cinema-01':{main:'feature',side:['times'],dock:'classic'},'sj-split-01':{side:['ledger']},'sj-car-01':{main:['mapview'],side:['bars','goals'],dock:'focus'},'sj-crew-01':{main:['next','friends'],side:['days','timeline'],dock:'underline'},
  'sj-post-02':{main:['ring','dday','latest','playing','orbit'],dock:'underline'},'sj-rally-02':{main:['big','clock','gallery','meets','ways','cars','arrivals'],dock:'focus'},'sj-volunteer-03':{main:['streak','resume','gather','soon'],dock:'stack'},'sj-post-03':{main:['notes','threads'],dock:'segment'},
- 'sj-ward-01':{main:'today',dock:'island'},'sj-ward-02':{side:['todo']},'sj-walk-01':{side:['trio','clock','friends','mapview','playing']},'sj-cardcase-01':{main:['pack','flip'],dock:'classic'},'sj-orbit-03':{side:['days']}}
+ 'sj-ward-01':{main:'today',dock:'island'},'sj-ward-02':{side:['todo']},'sj-walk-01':{side:['trio','clock','friends','mapview','playing']},'sj-cardcase-01':{main:['pack','flip'],dock:'classic'},'sj-orbit-03':{side:['days']},
+ // These lend every part that can take their shape (homeForms.ts).
+ 'sj-app-01':{form:'film',dock:'focus'},'sj-stage-03':{form:'floor',dock:'split'},'sj-walk-02':{form:'trail',dock:'focus'},'sj-clay-01':{form:'page',dock:'classic'},
+ 'sj-audio-01':{form:'recorder',dock:'segment'},'sj-audio-02':{form:'pins',dock:'orbit'},'sj-audio-03':{form:'record',dock:'segment'},'sj-book-01':{form:'covers',dock:'underline'},
+ 'sj-garden-02':{form:'bento',dock:'segment'},'sj-garden-03':{form:'zones',dock:'ribbon'},'sj-route-01':{form:'way',dock:'orbit'},'sj-orbit-01':{form:'planet',dock:'classic'},
+ 'sj-orbit-02':{form:'stars',dock:'island'},'sj-tide-01':{form:'snap',dock:'classic'},'sj-tide-02':{form:'snap',dock:'underline'},'sj-tide-03':{form:'snap',dock:'focus'},
+ 'sj-night-01':{form:'scenery',dock:'classic'},'sj-closet-03':{form:'outfit',dock:'stack'},'sj-vinyl-01':{form:'turntable',dock:'segment'},'sj-vinyl-02':{form:'sleeves',dock:'ribbon'},
+ 'sj-vinyl-03':{form:'wave',dock:'classic'},'sj-choir-01':{form:'score',dock:'underline'},'sj-ferry-01':{form:'docks',dock:'orbit'},'sj-garage-01':{form:'prices',dock:'segment'},
+ 'sj-kiosk-01':{form:'banner',dock:'split'},'sj-kiosk-02':{form:'menu',dock:'ribbon'},'sj-laundry-01':{form:'bubble',dock:'island'},'sj-laundry-02':{form:'tally',dock:'segment'},
+ 'sj-locker-01':{form:'arrived',dock:'stack'},'sj-locker-02':{form:'lockers',dock:'classic'},'sj-lost-01':{form:'seek',dock:'classic'},'sj-lost-03':{form:'board',dock:'stack'},
+ 'sj-paddle-01':{form:'course',dock:'island'},'sj-perks-01':{form:'dish',dock:'stack'},'sj-perks-03':{form:'voucher',dock:'stack'},'sj-podcast-01':{form:'onair',dock:'stack'},
+ 'sj-pour-01':{form:'brew',dock:'underline'},'sj-pour-03':{form:'index',dock:'stack'},'sj-scanner-02':{form:'folder',dock:'ribbon'},'sj-shelter-03':{form:'pass',dock:'focus'},
+ 'sj-sortit-02':{form:'tints',dock:'stack'},'sj-stitch-01':{form:'arch',dock:'ribbon'},'sj-studio-01':{form:'tabs',dock:'stack'},'sj-studio-02':{form:'night',dock:'classic'},
+ 'sj-studio-03':{form:'lesson',dock:'classic'},'sj-volunteer-01':{form:'cause',dock:'stack'}}
 // A part is offered only when the request needs the job it does.
-const job:Record<PartView,string>={hero:'가',grid:'가',market:'러',swatch:'가',dates:'라',strip:'라',times:'라',slots:'',month:'',review:'',mine:'',detail:'',goods:'',wish:'',bag:'',placed:'',write:'',all:'',planner:'',rooms:'나',latest:'나',friends:'나',shares:'하',faces:'하',voices:'하',orbit:'타',posts:'나',gallery:'나',hot:'나',topics:'나',threads:'나',gather:'나',meets:'나',playing:'나',feature:'나',shelf:'나',titles:'나',kept:'',player:'',reader:'',recipe:'',mapview:'나',places:'나',spot:'나',saved:'',spotinfo:'',where:'나',ways:'나',guide:'',cars:'나',called:'',trips:'',soon:'나',arrivals:'나',stops:'',meetup:'',joined:'',talk:'',comments:'',post:'',people:'자',send:'',sendcheck:'',sent:'',goals:'나',resume:'나',lessons:'',flip:'나',clock:'타',ticket:'사',total:'아',chart:'아',bars:'아',week:'아',days:'퍼허',ledger:'허',cart:'러',choices:'머',list:'나거',find:'다',ring:'아',big:'아',streak:'아',trio:'아',today:'차',todo:'차',pack:'차',next:'퍼',agenda:'퍼',timeline:'퍼',dday:'퍼',notes:'허자'}
+const job:Record<PartView,string>={browse:'',hero:'가',grid:'가',market:'러',swatch:'가',dates:'라',strip:'라',times:'라',slots:'',month:'',review:'',mine:'',detail:'',goods:'',wish:'',bag:'',placed:'',write:'',all:'',planner:'',rooms:'나',latest:'나',friends:'나',shares:'하',faces:'하',voices:'하',orbit:'타',posts:'나',gallery:'나',hot:'나',topics:'나',threads:'나',gather:'나',meets:'나',playing:'나',feature:'나',shelf:'나',titles:'나',kept:'',player:'',reader:'',recipe:'',mapview:'나',places:'나',spot:'나',saved:'',spotinfo:'',where:'나',ways:'나',guide:'',cars:'나',called:'',trips:'',soon:'나',arrivals:'나',stops:'',meetup:'',joined:'',talk:'',comments:'',post:'',people:'자',send:'',sendcheck:'',sent:'',goals:'나',resume:'나',lessons:'',flip:'나',clock:'타',ticket:'사',total:'아',chart:'아',bars:'아',week:'아',days:'퍼허',ledger:'허',cart:'러',choices:'머',list:'나거',find:'다',ring:'아',big:'아',streak:'아',trio:'아',today:'차',todo:'차',pack:'차',next:'퍼',agenda:'퍼',timeline:'퍼',dday:'퍼',notes:'허자'}
 const types:[number,RegExp][]=[
  [4,/최저가|가격\s*비교/],[3,/중고|직거래|경매|나눔|사고\s*팔/],[2,/옷|패션|신발|가방|화장품|립스틱|틴트|스킨\s*케어|메이크업|뷰티|액세서리/],[8,/미용실|헤어|네일|이발|바버|피부\s*관리|마사지|왁싱|속눈썹/],
  [7,/병원|의원|진료|치과|검진|약국/],[6,/(?:식당|맛집|레스토랑|음식점|카페).{0,12}(?:예약|웨이팅|줄)|줄서기/],[5,/배달|픽업|음식\s*주문|카페\s*주문|커피\s*주문/],[9,/숙소|펜션|호텔|민박|여행|캠핑장|한옥/],
@@ -65,7 +81,7 @@ export type Ask={text:string;
  hue?:string;log?:{topics?:string[];lines?:string[];friends?:string[];mode?:Mode;noun:string;look?:string;types:number[];scene:Part['scene']};plan?:{noun:string;types:number[];scene:Part['scene'];pack?:string};
  // What a longer request spelled out; a home should open on that.
  asked?:Kind[];columns?:{name:string;badge?:boolean}[];block:(kind:Kind)=>Block;step:(page:Page,kind:Kind)=>string}
-type Slot={home:Home;view:PartView;kind:Kind}
+type Slot={home:Home;view:PartView;kind:Kind;form?:HomeForm}
 const app=(h:Home)=>h.screen.split('-')[1]
 const rowsOf=(b:Block)=>b.items.map(s=>s.split('|'))
 // "7시간 20분" and "1,250ml" as one number each, with what they count.
@@ -83,6 +99,31 @@ export function goalOf(items:string[]){
 export const runOf=(items:string[])=>Number(/\|(\d+)일/.exec(items.find(s=>s.startsWith('연속|'))||'')?.[1]||0)
 const single=/^(?:hero|grid|market|swatch)$/
 
+// Which liked home a part takes its shape from changes with the request, so the
+// same three do not come back every time. A few belong to one kind of app and
+// come first there.
+const special=/^(?:trail|recorder|zones|stars|lockers|bubble|folder|floor)$/
+const telling=(ask:Ask)=>[ask.said||ask.text,ask.subject,ask.noun].join(' ')
+const seedOf=(s:string)=>[...s.trim()].reduce((n,c)=>(n*33+c.charCodeAt(0))%100003,11)
+function allowed(form:HomeForm,view:PartView,ask:Ask){
+ const mode=ask.log?.mode,has=(k:Kind)=>ask.kinds.includes(k),only=shapeOf(form).only
+ if(!shapeOf(form).of.includes(view)||only&&!only.test(telling(ask)))return false
+ // Nothing is offered that the request did not ask for.
+ if(form==='seek')return has('search')
+ if(form==='arrived'&&view==='browse')return /택배|배송|배달|수령/.test(telling(ask))
+ if(form==='board'||form==='recorder')return has('field')||view==='threads'
+ if(view==='mapview')return (mode==='route'||mode==='ride')===(form==='way')
+ return true
+}
+const formHomes=(view:PartView,ask:Ask)=>homes.filter(h=>{const f=lends[h.screen]?.form;return !!f&&allowed(f,view,ask)})
+const far=(a:string,b:string)=>{const [h,s]=toHsl(a),[k,t]=toHsl(b),d=Math.abs(h-k)%360;return s<.12||t<.12?Math.abs(toHsl(a)[2]-toHsl(b)[2])>.2:Math.min(d,360-d)>24}
+const fitting=(h:Home,ask:Ask)=>{const f=lends[h.screen]?.form;return !f?0:special.test(f)?2:shapeOf(f).best?.test(telling(ask))?1:0}
+// The next home in turn whose shape, colours and light the others do not have.
+function inTurn(list:Home[],used:Home[],turn:number,not:string|undefined,ask:Ask){
+ const n=list.length,best=list.filter(h=>fitting(h,ask)===1),told=best.length>0&&!best.some(h=>/^(?:scenery|turntable|prices)$/.test(lends[h.screen].form!)),of=(h:Home)=>told&&!lends[h.screen].form?1:fitting(h,ask),round=list.map((_,k)=>list[(turn+k)%n]).sort((a,b)=>of(b)-of(a)).filter(h=>app(h)!==not&&!used.some(u=>app(u)===app(h)||!!lends[h.screen].form&&lends[u.screen]?.form===lends[h.screen].form))
+ const light=round.filter(h=>!dark(h)||!used.some(dark))
+ return light.find(h=>used.every(u=>far(u.theme.accent,h.theme.accent)))||light[0]
+}
 // What fits an app about money or learning, and what it should open on.
 const suited:Record<Mode,Partial<Record<PartView,number>>>={
  bank:{total:5,people:4,week:2,chart:1,ledger:0,days:0,trio:0},save:{ring:5,total:3,chart:2,goals:0,trio:0},
@@ -136,13 +177,13 @@ export function pairs(ask:Ask){
  const has=(h:Home,f:string)=>h.feats.includes(f)
  const slots=(area:'main'|'side'):Slot[]=>homes.flatMap(home=>{
   const lent=lends[home.screen];if(!lent)return []
-  const mains=lent.main?[lent.main].flat():[]
-  return (area==='main'?mains:lent.side||[]).flatMap(view=>{const kind=fits(view)?kindOf(view,area==='side'):undefined;return kind?[{home,view,kind}]:[]})
+  const form=lent.form&&special.test(lent.form)?lent.form:undefined,mains=form?shapeOf(form).of.filter(v=>v!=='browse'&&allowed(form,v,ask)):lent.main?[lent.main].flat():[]
+  return (area==='main'?mains:lent.side||[]).flatMap(view=>{const kind=fits(view)?kindOf(view,area==='side'):undefined;return kind?[{home,view,kind,...(form&&area==='main'?{form}:{})}]:[]})
  })
  // The same rows are never shown twice: a second row part must do another job.
  const numbers=/^(?:ring|big|streak|trio)$/,tasks=/^(?:today|todo|pack)$/
  const together=(m:PartView,s:PartView)=>m!==s&&!(numbers.test(m)&&numbers.test(s))&&!(m==='total'&&s==='trio')&&!(tasks.test(m)&&tasks.test(s))&&(!rowViews.includes(m)||!rowViews.includes(s)||single.test(m)&&s==='cart'||m==='ticket'&&(s==='list'||s==='choices')||(m==='next'||m==='dday')&&s==='days'||m==='resume'&&s==='goals')&&
-  !(single.test(m)&&s==='find'&&(!ask.shop||m==='market'))&&!(m==='strip'&&s==='times')
+  !(single.test(m)&&s==='find'&&(!ask.shop||m==='market'))&&!(m==='strip'&&s==='times'&&!!rows)
  const leads=slots('main'),sides=slots('side')
  // What the numbers are good for: a long run of days, a goal within reach.
  const suits=(v:PartView)=>mode?suited[mode][v]||0:ask.plan?v==='pack'||v==='dday'?3:v==='dates'?-1:v==='strip'||v==='next'&&!timed?0:2:!ask.log?0:v==='streak'?runOf(sums)>=5?3:0:v==='notes'?3:v==='ring'||v==='today'?2:v==='week'?-1:1
@@ -153,16 +194,19 @@ export function pairs(ask:Ask){
   // Rows the person asked for first have to be on the home.
   (!rowKinds.includes(ask.kinds[0])||rowViews.includes(main.view)||rowViews.includes(side.view))).map(side=>{
    const met=[...feats].filter(f=>has(main.home,f)||has(side.home,f)).length,fresh=[...feats].some(f=>has(side.home,f)&&!has(main.home,f))
-   return {main,side,score:(mode==='group'?beside[main.view+'+'+side.view]||0:0)+near(main.home)+near(side.home)+met*2+(fresh?1:-1)+(ask.kinds.indexOf(main.kind)===0?1.5:0)-(main.view==='ticket'?3:0)+(full?led[main.view+'+'+side.view]||0:0)+suits(main.view)+(isSocial(mode)||isPlace(mode)||isShow(mode)?side.view==='find'?-2:side.view==='topics'||side.view==='friends'?0:2:0)+((ask.log||ask.plan)&&(ask.asked?.includes(main.kind)||main.view==='agenda'&&ask.asked?.includes('calendar'))?4:0)}
+   return {main,side,score:(main.form?9:0)+(mode==='group'?beside[main.view+'+'+side.view]||0:0)+near(main.home)+near(side.home)+met*2+(fresh?1:-1)+(ask.kinds.indexOf(main.kind)===0?1.5:0)-(main.view==='ticket'?3:0)+(full?led[main.view+'+'+side.view]||0:0)+suits(main.view)+(isSocial(mode)||isPlace(mode)||isShow(mode)?side.view==='find'?-2:side.view==='topics'||side.view==='friends'?0:2:0)+((ask.log||ask.plan)&&(ask.asked?.includes(main.kind)||main.view==='agenda'&&ask.asked?.includes('calendar'))?4:0)}
   })).sort((a,b)=>b.score-a.score)
  const out:typeof all=[]
  while(out.length<3){
   const graph=(v:PartView)=>v==='chart'||v==='week'
   const free=all.filter(p=>!out.some(o=>o.main.view===p.main.view||app(o.main.home)===app(p.main.home))),varied=ask.log&&!ask.asked?.includes('chart')?free.filter(p=>!graph(p.main.view)||!out.some(o=>graph(o.main.view))):free
   const left=varied.length?varied:free
-  const next=(!full||wholeLog(ask)||wholePlan(ask)||wholeClub(ask)||wholeRoam(ask))&&left.find(p=>!out.some(o=>o.side.view===p.side.view))||left[0]
+  const next=(!full||wholeLog(ask)||wholePlan(ask)||wholeClub(ask)||wholeRoam(ask))&&left.find(p=>!out.some(o=>o.side.view===p.side.view))||left[0]||(wholeHome(ask)&&!rows?all.find(p=>!out.some(o=>o.main.home===p.main.home)):undefined)
   if(!next)break
-  out.push(next)
+  if(next.main.form||mode==='group'){out.push(next);continue}
+  const list=[next.main.home,...formHomes(next.main.view,ask)],fit=list.filter((h,i)=>!i||near(h)>0||fitting(h,ask)>0),used=out.map(o=>o.main.home)
+  const home=inTurn(fit.length>3?fit:list,used,seedOf(telling(ask))+out.length*3,app(next.side.home),ask)||next.main.home,form=lends[home.screen].form
+  out.push({...next,main:{...next.main,home,...(form?{form}:{})}})
  }
  // Booking comes before looking at a booking.
  return out.sort((a,b)=>Number(a.main.view==='ticket')-Number(b.main.view==='ticket'))
@@ -348,10 +392,31 @@ export function renewPages(v:Variant):Variant{
  }
  return {...v,pages:v.pages.map((p,i)=>{const page={...p,blocks:p.blocks.map(b=>fresh(b,p,!i))};return i||page.blocks.filter(b=>!['button','text'].includes(b.kind)).every(b=>b.part?.view==='all')?paged(page):page})}
 }
+// Apps that look through one set of rows and are neither a shop, a diary nor a
+// booking open on a liked home as well. Every tool the draft had stays.
+const openers=/^(?:list|cards|search|field|photo|calendar|map|choice|checklist|audio)$/
+export function openHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
+ // Both row tools asked for: the home takes the one the other pages lack.
+ const rowKinds=(['cards','list'] as Kind[]).filter(k=>ask.kinds.includes(k)),kind=rowKinds.find(k=>!view.pages.slice(1).some(p=>p.blocks.some(b=>b.kind===k)))||rowKinds[0],block=kind&&ask.block(kind)
+ if(!kind||!block||block.items.length<2||!ask.log&&!openers.test(ask.kinds[0])||ask.kinds.some(k=>['seats','camera','vote','chat','timer','counter'].includes(k))||/손님|고객|회원|명단|직원|학생|환자|관리자/.test(ask.said||ask.text))return
+ const all=formHomes('browse',ask),first=all.filter(h=>fitting(h,ask)>0),told=all.filter(h=>!first.includes(h)&&shapeOf(lends[h.screen].form!).only),others=all.filter(h=>!first.includes(h)&&!told.includes(h)),seed=seedOf(telling(ask)),used:Home[]=[]
+ while(used.length<=slot){const next=inTurn(first,used,seed,undefined,ask)||used.length<2&&inTurn(told,used,seed,undefined,ask)||inTurn(others,used,seed+used.length*5,undefined,ask);if(!next)return;used.push(next)}
+ const home=used[slot],form=lends[home.screen].form!,theme=home.theme,shown=ask.hue?inColor(theme,ask.hue,slot===1):theme,own=!!ask.hue||!ask.painted,noun=ask.noun||ask.subject
+ const {look:_,month:__,...rows}=block,fresh=renewPages(view),[was,...pages]=fresh.pages.map(p=>({...p,blocks:[...p.blocks]}))
+ const main:Block={...rows,span:'full',part:{view:'browse',form,big:true}},rowsAt=()=>pages.find(p=>p.blocks.some(b=>b.kind==='list'||b.kind==='cards'))
+ const names=new Set(['홈 화면',was.name,...pages.map(p=>p.name)]),add=(name:string,b:Block)=>{name=name.slice(0,24);while(names.has(name))name+=' 보기';names.add(name);if(pages.length<4)pages.push(paged({name,blocks:[b]}));else pages[pages.length-1].blocks.push(b)}
+ if(!rowsAt())add('모아보기',{...rows,span:'full',part:{view:'all',tight:true}})
+ for(const b of was.blocks)if(!['text','button','list','cards'].includes(b.kind)&&!pages.some(p=>p.blocks.some(x=>x.kind===b.kind)))add(({search:'찾기',field:'기록',calendar:'일정',photo:'사진',map:'지도',choice:'고르기',checklist:'할 일',stats:'통계',chart:'그래프',people:'함께',progress:'진행',audio:'듣기'} as Partial<Record<Kind,string>>)[b.kind]||b.label,b)
+ const search=ask.kinds.includes('search')&&form!=='seek'?ask.block('search'):undefined,lead=(p:Page)=>p.blocks.find(b=>!['text','button'].includes(b.kind))?.kind,target=ask.kinds.filter(k=>!['list','cards','search'].includes(k)&&(!ask.asked||ask.asked.includes(k))).map(k=>pages.find(p=>lead(p)===k)).find(Boolean)||rowsAt()!
+ const [title,reason]=shapeOf(form).about!
+ return {...fresh,title,reason:reason+' '+(form==='seek'?'찾은 것을 바로 열어 봐요.':search?'아래에서 이름으로도 찾아요.':'아래 버튼으로 다음 일을 이어 가요.'),
+  pages:[{...was,blocks:[{kind:'text',label:ask.name,span:'full',items:[]},main,...(search?[{kind:'search' as const,label:noun+' 검색',items:block.items,span:'full' as const,part:{view:'find' as const,tight:true}}]:[]),{kind:'button',label:ask.step(target,lead(target)||kind),items:[target.name],span:'full',look:'plain'}]},...pages],suggestedDock:lends[home.screen].dock,
+  ...(own?{bg:shown.bg,ink:shown.ink,accent:shown.accent,round:parseInt(theme.radius,10),font:'sans' as const,tones:{surface:shown.surface,muted:shown.muted,line:shown.line,onAccent:shown['on-accent']}}:{})}
+}
 export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
  const chosen=pairs(ask),pair=chosen[slot],view0=view
  if(!pair)return
- const {main,side}=pair,theme=(main.view==='grid'&&chosen.slice(0,slot).some(p=>p.main.view==='market')?blue:(ask.log||ask.plan)&&dark(main.home)&&!dark(side.home)&&chosen.slice(0,slot).some(p=>dark(p.main.home))?side.home:main.home).theme,visit=wholeHome(ask),club=wholeClub(ask)||wholeRoam(ask),diary=wholeLog(ask)||wholePlan(ask)||club,full=visit||diary||wholeShop(ask),shown=full&&ask.hue?inColor(theme,ask.hue,slot===1):theme,own=full&&!!ask.hue||!ask.painted,noun=ask.shop&&!ask.noun&&/^(?:온라인\s*)?(?:쇼핑몰?|구매|거래)(?:\s*앱)?$/.test(ask.subject)?'상품':ask.shop&&!ask.noun&&/^(?:장\s*보기|마트)(?:\s*앱)?$/.test(ask.subject)?'식료품':ask.noun||ask.subject,ware=ask.shop&&wareOf(noun,ask.said||ask.text),spent=/가계부|지출|용돈|생활비/.test(ask.text)
+ const {main,side}=pair,theme=(main.view==='grid'&&!main.form&&chosen.slice(0,slot).some(p=>p.main.view==='market')?blue:(ask.log||ask.plan)&&dark(main.home)&&!dark(side.home)&&chosen.slice(0,slot).some(p=>dark(p.main.home))?side.home:main.home).theme,visit=wholeHome(ask),club=wholeClub(ask)||wholeRoam(ask),diary=wholeLog(ask)||wholePlan(ask)||club,full=visit||diary||wholeShop(ask),shown=full&&ask.hue?inColor(theme,ask.hue,slot===1):theme,own=full&&!!ask.hue||!ask.painted,noun=ask.shop&&!ask.noun&&/^(?:온라인\s*)?(?:쇼핑몰?|구매|거래)(?:\s*앱)?$/.test(ask.subject)?'상품':ask.shop&&!ask.noun&&/^(?:장\s*보기|마트)(?:\s*앱)?$/.test(ask.subject)?'식료품':ask.noun||ask.subject,ware=ask.shop&&wareOf(noun,ask.said||ask.text),spent=/가계부|지출|용돈|생활비/.test(ask.text)
  const plan=ask.plan,past=!plan&&(spent||!ask.kinds.includes('calendar')),booking=/예약|예매/.test(ask.text),log=ask.log
  const stay=booking&&/^(?:stay|camp)$/.test(sceneFor(ask.text+' '+ask.subject)!)
  const span=log&&ask.kinds.includes('stats')?ask.block('stats').items[0].split('|')[0]:''
@@ -366,17 +431,17 @@ export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
  else if(mode==='group')Object.assign(label,{total:'내가 공부한 시간',orbit:'집중 타이머',streak:'꾸준히 공부하고 있어요',today:'오늘도 하나씩 해요',week:'이번 주 공부 시간',shares:'오늘의 공부 순위',voices:'오늘의 공부 순위',faces:'지금 함께 공부 중'})
  else if(log?.mode)Object.assign(label,{people:'누구에게 보낼까요?',total:log.mode==='bank'?'쓸 수 있는 돈':'지금까지 모은 돈',flip:'오늘 외울 단어',resume:'이어서 듣기',goals:log.mode==='save'?'적금마다 얼마나 모았나요?':'듣고 있는 강의',clock:'집중 타이머',today:'오늘도 하나씩 해요',todo:noun==='집중'?'오늘 할 일':'오늘 할 공부',
   ledger:log.mode==='bank'?'최근 거래':'최근에 넣은 단어',days:'최근 거래',ring:({save:'목표까지 모은 돈',words:'오늘 외운 단어',course:'이번 주 강의'} as Record<string,string>)[log.mode]||label.ring})
- const make=({kind,view}:Slot):Block=>{
+ const make=({kind,view,form}:Slot):Block=>{
   const {look:_,month:__,...block}=ask.block(kind)
   const tones=view==='swatch'?block.items.map(s=>shadeOf(s.split('|')[0])!):view==='ticket'&&full&&ask.hue?warmer(shown.accent):ask.painted?view==='total'&&mode==='group'?[view0.accent,lighter(view0.accent)]:undefined:view==='total'?['#4C4DCA','#8A5FEA']:view==='ticket'?['#FF7D45','#FFB45F']:undefined
   if(view==='people')block.items=receivers(ask)
   if(social)block.items=socialItems(ask,kind,block.items)
   if(place)block.items=placeItems(ask,kind,block.items)
   if(show)block.items=showItems(ask,kind,block.items)
-  return {...block,span:'full',label:label[view]||block.label,part:{view,...(diary?{big:true,...(view!==main.view&&!club?{...(/^(?:strip|people)$/.test(main.view)?{}:{tight:true}),...(main.view==='ring'&&/^(?:days|goals|ledger)$/.test(view)||main.view==='clock'&&view==='todo'||mode==='group'&&/^(?:today|week|streak)$/.test(main.view)||main.view==='notes'&&view==='todo'||ask.plan&&/^(?:dday|today|agenda|pack)$/.test(main.view)?{fields:['하나']}:{})}:mode==='group'&&view==='today'?{tight:true,fields:['하나']}:{})}:{}),...(visit&&/^(?:dates|choices|ticket|strip|list)$/.test(view)?{big:true,scene:sceneFor(ask.text+' '+ask.subject)}:full&&!visit&&(single.test(view)||view==='cart')?{big:true,...(ware?{fields:[ware]}:{}),...(view==='cart'?main.view==='market'?{}:{tight:true}:(side.view==='find')!==(view==='grid')?{tight:true}:{})}:{}),...(wholeRoam(ask)&&view!==main.view&&main.view!=='topics'&&/^(?:titles|places|ways|cars|arrivals|where)$/.test(view)?{tight:true,...(main.view==='playing'?{fields:['하나']}:{})}:{}),...(view==='clock'&&main.view!=='clock'||view==='topics'&&main.view!=='topics'?{tight:true}:{}),...(view==='friends'&&log?.mode==='feed'?{past:true}:{}),...(view==='mapview'||view==='where'?{fields:[ground[log!.mode!]]}:{}),...(show&&view==='feature'?{fields:[useOf(ask)]}:{}),...(view==='playing'&&main.view!=='playing'?{tight:true}:{}),...(view==='mapview'&&main.view!=='mapview'?{tight:true}:{}),...(tones?{tones}:{}),...(view==='days'&&past?{past}:{}),...(view==='choices'&&main.view!=='choices'||view==='find'&&(ask.shop?.meals||club||full&&main.view==='dates'||/^(?:hero|grid|swatch)$/.test(main.view))?{tight:true}:{}),...(view==='dates'||view==='times'&&stay?{scene:sceneFor(ask.text+' '+ask.subject)}:(log||plan)&&(diary&&!club||/^(?:big|notes|today|pack|next)$/.test(view))?{scene:(log||plan)!.scene}:{}),...(plan&&(view==='dates'||view==='strip')?{tight:true,...(view==='dates'?{scene:plan.scene}:{})}:{})}}
+  return {...block,span:'full',label:form&&shapeOf(form).label||label[view]||block.label,part:{view,...(form?{form}:{}),...(form==='trail'&&/반려|강아지|애견|댕댕|펫/.test(telling(ask))?{fields:['강아지']}:{}),...(diary?{big:true,...(view!==main.view&&!club?{...(/^(?:strip|people)$/.test(main.view)?{}:{tight:true}),...(main.form&&!(main.form==='onair'&&view==='goals')||main.view==='ring'&&/^(?:days|goals|ledger)$/.test(view)||main.view==='clock'&&view==='todo'||mode==='group'&&/^(?:today|week|streak)$/.test(main.view)||main.view==='notes'&&view==='todo'||ask.plan&&/^(?:dday|today|agenda|pack)$/.test(main.view)?{fields:['하나']}:{})}:mode==='group'&&view==='today'?{tight:true,fields:['하나']}:{})}:{}),...(visit&&/^(?:dates|choices|ticket|strip|list)$/.test(view)?{big:true,scene:sceneFor(ask.text+' '+ask.subject)}:full&&!visit&&(single.test(view)||view==='cart')?{big:true,...(ware?{fields:[ware]}:{}),...(view==='cart'?main.view==='market'?{}:{tight:true}:(side.view==='find')!==(view==='grid')?{tight:true}:{})}:{}),...(wholeRoam(ask)&&view!==main.view&&main.view!=='topics'&&/^(?:titles|places|ways|cars|arrivals|where)$/.test(view)?{tight:true,...(main.view==='playing'?{fields:['하나']}:{})}:{}),...(view==='clock'&&main.view!=='clock'||view==='topics'&&main.view!=='topics'?{tight:true}:{}),...(view==='friends'&&log?.mode==='feed'?{past:true}:{}),...(view==='mapview'||view==='where'?{fields:[ground[log!.mode!]]}:{}),...(show&&view==='feature'?{fields:[useOf(ask)]}:{}),...(view==='playing'&&main.view!=='playing'?{tight:true}:{}),...(view==='mapview'&&main.view!=='mapview'?{tight:true}:{}),...(tones?{tones}:{}),...(view==='days'&&past?{past}:{}),...(view==='choices'&&main.view!=='choices'||view==='find'&&(ask.shop?.meals||club||full&&main.view==='dates'||/^(?:hero|grid|swatch)$/.test(main.view))?{tight:true}:{}),...(view==='dates'||view==='times'&&stay?{scene:sceneFor(ask.text+' '+ask.subject)}:(log||plan)&&(diary&&!club||/^(?:big|notes|today|pack|next)$/.test(view))?{scene:(log||plan)!.scene}:{}),...(plan&&(view==='dates'||view==='strip')?{tight:true,...(view==='dates'?{scene:plan.scene}:{})}:{})}}
  }
  // The large picture fills the home, unless rows were asked for first.
- const alone=!!ask.plan&&diary&&main.view==='pack'&&!/^(?:list|cards)$/.test(ask.kinds[0])
+ const alone=main.form==='seek'&&side.view==='find'||!!main.form&&side.view!=='cart'&&(/^(?:scenery|turntable|score|record|way|recorder)$/.test(main.form)||main.form==='film'&&/^(?:mapview|places)$/.test(side.view))||!!ask.plan&&diary&&main.view==='pack'&&!/^(?:list|cards)$/.test(ask.kinds[0])
  const blocks:Block[]=[{kind:'text',label:ask.name,span:'full',items:[]},make(main),...(alone?[]:[make(side)])]
  const names:Partial<Record<Kind,string>>={search:'검색',chat:'채팅',map:'지도',calendar:booking?'예약':'일정',photo:'사진 기록',field:plan?'추가하기':'기록하기',stats:'통계',chart:'그래프',checklist:'할 일',choice:ask.shop?.meals?'수령':'조건',progress:'진행 상황',
   list:ask.shop?.meals?'주문함':ask.shop?ask.shop.used?'찜':'장바구니':spent?'내역':noun+' 목록',cards:'둘러보기'}
@@ -417,15 +482,15 @@ export function blendHome(view:Variant,slot:number,ask:Ask):Variant|undefined{
  // A long list may run on below the fold; the button may not.
  const early=!diary&&(main.view==='ticket'||main.view==='chart'&&side.view==='choices'||main.view==='today'||main.view!=='strip'&&['list','ledger','bars','days','todo','timeline','goals','rooms','posts','threads','meets','topics','places','ways','cars','arrivals','mapview','titles'].includes(side.view)||main.view==='pack'||main.view==='agenda')
  // On the shelf every picture leads on, so the search goes on top instead.
- const shelf=!!sale&&full&&main.view==='grid'&&side.view==='find'
+ const shelf=!!sale&&full&&main.view==='grid'&&side.view==='find'&&!alone
  if(shelf)blocks.splice(1,2,blocks[2],blocks[1])
  if(target&&!shelf&&side.view!=='cart'&&main.view!=='clock'&&main.view!=='orbit'&&side.view!=='clock')blocks.splice(early?2:blocks.length,0,{kind:'button',span:'full',look:press,items:[target.name],label:show?noun+' 모두 보기':place?({spots:'가까운 곳 모두 보기',route:'길찾기 시작하기',ride:'택시 부르기',bus:'도착 정보 모두 보기'} as Record<string,string>)[mode!]:social?({talk:'새 대화 시작하기',feed:'게시물 올리기',board:'글쓰기',meet:'모임 만들기'} as Record<string,string>)[mode!]:money.length?target.name:mode==='course'?'이어서 듣기':mode==='words'?target.name==='외우기'?'단어 외우기':'단어 추가하기':onClock(mode)?target.blocks.some(b=>b.kind==='timer')?'집중 시작하기':target.blocks.some(b=>b.kind==='checklist')?noun==='집중'?'오늘 할 일 보기':'오늘 할 공부 보기':'이번 주 그래프 보기':sale?(ask.shop!.meals?'메뉴':'상품')+' 자세히 보기':next==='calendar'&&booking?(full&&/예매/.test(ask.text)?'예매하기':'예약하기'):next==='list'&&ask.shop&&!ask.shop.meals?(ask.shop.used?'찜한 상품 보기':'장바구니 보기'):ask.step(target,next!)})
  const tabIcons:Record<string,string>={}
  if(flow.length)tabIcons['예약']='calendar'
  for(const p of pages){const icon=({'찜':'heart','장바구니':'bag','내 예약':'bookmark',...(log?.mode?{'보내기':'send','저금하기':'plus','외우기':'book','듣기':'book','내역':'list','추가':'plus','채팅':'chat','둘러보기':'search','찾기':'search','모든 글':'list','친구':'user','올리기':'plus','만들기':'plus','글쓰기':'edit','내 모임':'bookmark','지도':'map','저장':'bookmark','길찾기':'compass','부르기':'send','도착':'timer','재생':'play','보관함':'bookmark'}:{})} as Record<string,string>)[p.name];if(icon)tabIcons[p.name]=icon}
- const [title,reason]=about[main.view]!
+ const [title,reason]=main.form&&shapeOf(main.form).about||about[main.view]!
  const dock=lends[main.home.screen].dock
- return {...view,title,reason:reason+' '+(shelf?'위에서 이름으로도 찾아요.':main.view==='market'?'아래에서 합계를 보고 주문해요.':stay&&side.view==='times'?'이어서 며칠 묵을지 골라요.':alone?'챙긴 것은 바로 표시해요.':then[side.view]),pages:[{name:'홈 화면',blocks},...pages.map(paged)],...(dock?{suggestedDock:dock}:{}),
+ return {...view,title,reason:reason+' '+(shelf?'위에서 이름으로도 찾아요.':main.view==='market'?'아래에서 합계를 보고 주문해요.':stay&&side.view==='times'?'이어서 며칠 묵을지 골라요.':alone?main.form==='seek'?'찾은 것을 바로 열어 봐요.':main.form?'아래 버튼으로 모두 볼 수 있어요.':'챙긴 것은 바로 표시해요.':then[side.view]),pages:[{name:'홈 화면',blocks},...pages.map(paged)],...(dock?{suggestedDock:dock}:{}),
   ...(own?{bg:shown.bg,ink:shown.ink,accent:shown.accent,round:parseInt(theme.radius,10),font:'sans' as const,tones:{surface:shown.surface,muted:shown.muted,line:shown.line,onAccent:shown['on-accent']}}:{}),
   ...(Object.keys(tabIcons).length?{tabIcons}:{tabIcons:undefined})}
 }
