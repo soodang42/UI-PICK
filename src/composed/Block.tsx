@@ -187,7 +187,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
    const treatment=look?buttonLooks[look]:!move?'fill':peers?.some(b=>b?.kind==='layout')?'link':peers?.some(b=>b?.kind==='hero')?'arrow':layout==='rail'?'split':layout==='bar'?'pill':'outline'
    const here=(view:string)=>!!peers?.some(b=>b?.part?.view===view),to=(view:string)=>!!p.screens.find(s=>s.id===el.target)?.elements.some(e=>generated(e)?.part?.view===view)
    return <button type="button" data-edit-label="label" className="co-cta" style={{background:style.bg,color:style.color||(style.bg?contrast(style.bg):undefined),borderColor:style.bg,borderRadius:style.radius}} aria-label={done?undefined:label} aria-pressed={move?undefined:done} data-form={treatment} disabled={live&&(!bagged&&here('bag')&&to('placed')||!payable&&(here('send')&&to('sendcheck')||here('sendcheck')&&to('sent')))||undefined} onClick={()=>{
-    if(live&&move){
+    if(live&&move&&!el.navigationOnly){
      if(here('review'))confirmBooking(session)
      if(here('sendcheck')&&to('sent')&&sending)confirmMoney(session,sending.items,!!sending.part?.past)
      if(here('detail')&&to('bag'))fillBag(session)

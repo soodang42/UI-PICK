@@ -200,7 +200,7 @@ export default function Inspector({p,workspace,applyStyle,replayMotion,previewIn
    <select className="ins-wide" aria-label="클릭 동작" value={el.action} onChange={e=>{
     const action=e.target.value as Action
     const target=action==='navigate'?destinations.find(({sc})=>sc.id!==screen.id)?.sc.id:undefined
-    change({...el,action,target},'클릭 동작 변경')
+    change({...el,action,target,navigationOnly:undefined},'클릭 동작 변경')
    }}>
     {(Object.keys(actions) as Action[]).filter(a=>canAct(screen.roles[0],a)&&(a!=='demo'||it||el.type.startsWith('app-'))).map(a=><option key={a} value={a}>{actions[a]}</option>)}
    </select>
