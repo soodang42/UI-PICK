@@ -8,7 +8,7 @@ const path=new URL('../dist/index.html',import.meta.url)
 const html=(await readFile(path,'utf8')).replace("connect-src 'none'","connect-src 'self'")
 const prompt='대학생이 쓰는 스터디 카페 빈자리와 좌석 목록을 보여줘. 공부 타이머는 필요 없어. 깔끔한 파란색으로 만들어줘.'
 const plan={purpose:'빈자리 확인',subject:'좌석',style:'파란색',audience:'대학생',required:['seats','list'],excluded:['timer'],examples:['창가','일반','집중'],details:[{name:'이용 요금',values:['1,500원','1,200원','2,000원'],badge:false}],unsupported:[]}
-const review={best:2,notes:Array.from({length:9},(_,i)=>({slot:i+1,reason:'빈자리 수를 보고 좌석을 선택해요.',promote:'keep'}))}
+const review={best:2,notes:Array.from({length:3},(_,i)=>({slot:i+1,reason:'빈자리 수를 보고 좌석을 선택해요.',promote:'keep'}))}
 const browser=await chromium.launch({executablePath:process.env.UIPICK_CHROMIUM,channel:'chrome',headless:true})
 async function verifyProject(page,mobile){
  const current=()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0]
@@ -18,12 +18,12 @@ async function verifyProject(page,mobile){
  const original=await page.evaluate(current)
  if(mobile)assert.equal(original.device,'Android')
  assert.equal(original.plan.purpose,'좌석 빠르게 확인')
- assert.equal(original.composed.index,9)
- assert.equal(original.composed.design.variants.length,10)
+ assert.equal(original.composed.index,3)
+ assert.equal(original.composed.design.variants.length,4)
  const cards=original.composed.design.variants
- assert.equal(cards[9].accent,cards[6].accent)
- assert.equal(cards[9].suggestedDock,cards[4].suggestedDock)
- assert.deepEqual(cards[9].pages,cards[1].pages)
+ assert.equal(cards[3].accent,cards[2].accent)
+ assert.equal(cards[3].suggestedDock,cards[1].suggestedDock)
+ assert.deepEqual(cards[3].pages,cards[0].pages)
  const edited='오늘의 좌석 안내'
  const btn=name=>page.getByRole('button',{name,exact:true}).first()
  await label.click()
@@ -43,8 +43,8 @@ async function verifyProject(page,mobile){
  assert.equal(await label.textContent(),edited)
  const reopened=await page.evaluate(current)
  assert.equal(reopened.id,original.id)
- assert.equal(reopened.composed.index,9)
- assert.deepEqual(reopened.composed.design.variants.slice(0,9),cards.slice(0,9))
+ assert.equal(reopened.composed.index,3)
+ assert.deepEqual(reopened.composed.design.variants.slice(0,3),cards.slice(0,3))
  if(mobile)return
  await btn('내보내기').click()
  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('.deliver-save button').click()])
@@ -83,7 +83,7 @@ async function verifyProject(page,mobile){
  await label.waitFor()
  const restored=await page.evaluate(current)
  assert.notEqual(restored.id,original.id)
- assert.equal(restored.composed.index,9)
+ assert.equal(restored.composed.index,3)
  assert.equal(restored.plan.purpose,original.plan.purpose)
  assert.equal(await label.textContent(),edited)
  assert.deepEqual(restored.composed.design,reopened.composed.design)
@@ -92,7 +92,7 @@ async function verifyProject(page,mobile){
  await label.waitFor()
  const shared=await page.evaluate(current)
  assert.notEqual(shared.id,restored.id)
- assert.equal(shared.composed.index,9)
+ assert.equal(shared.composed.index,3)
  assert.equal(shared.composed.prompt,undefined)
  assert.equal(await label.textContent(),edited)
 }
@@ -164,14 +164,14 @@ async function run(mode, bridge=''){
   await page.getByLabel('거리 예시 1').fill('250m')
   if(mode==='invalid-interpret')await page.getByText('이렇게 이해했어요',{exact:true}).waitFor()
   if(mode==='ok'||offline)await capture('plan')
-  await button('9개 시안 만들기').click()
+  await button('3개 시안 만들기').click()
   const cards=page.locator('.cg-option')
-  await cards.nth(8).waitFor()
-  assert.equal(await cards.count(),9)
-  assert.equal(await cards.locator('.seat-count').count(),9)
+  await cards.nth(2).waitFor()
+  assert.equal(await cards.count(),3)
+  assert.equal(await cards.locator('.seat-count').count(),3)
   assert.equal(calls.length,expected)
   if(calls.length===2){
-   assert.equal(calls[1].cards.length,9)
+   assert.equal(calls[1].cards.length,3)
    assert.ok(calls[1].cards.every(c=>c.home[0]==='seats'&&c.tools.includes('search')&&!c.tools.includes('timer')))
    assert.equal(calls[1].plan.purpose,'좌석 빠르게 확인')
    assert.deepEqual(calls[1].plan.details.map(d=>d.name),['이용 요금','거리'])
@@ -186,8 +186,8 @@ async function run(mode, bridge=''){
   await live.getByText(/2번 선택됨/).waitFor()
   await button('전체 시안').click()
   await button('시안 조합하기').click()
-  await page.locator('.gs-mix input').fill('2번 배치, 5번 하단 메뉴, 7번 색상')
-  assert.deepEqual(await page.locator('.gs-mix select').evaluateAll(nodes=>nodes.map(n=>n.value)),['1','4','6'])
+  await page.locator('.gs-mix input').fill('1번 배치, 2번 하단 메뉴, 3번 색상')
+  assert.deepEqual(await page.locator('.gs-mix select').evaluateAll(nodes=>nodes.map(n=>n.value)),['0','1','2'])
   if(mode==='ok'||offline)await capture('mix')
   await button('이 조합으로 시작').click()
   await page.locator('.editor .seat-count').first().waitFor({state:'attached'})

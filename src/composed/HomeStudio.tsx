@@ -30,7 +30,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
  const [homes,setHomes]=useState<Variant[]>([])
  const [choice,select]=useState<Choice>()
  const [gallery,open]=useState(false)
- const [amount,amountTo]=useState(3)
+ const amount=3
  const [loading,describe]=useState('')
  const [issue,report]=useState('')
  const [elapsed,tick]=useState(0)
@@ -67,7 +67,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
   describe('')
  }
  function leave(){stop();close()}
- function returnToPlan(){amountTo(3);open(false);report('')}
+ function returnToPlan(){open(false);report('')}
  async function run(chosen?:Choice){
   if(controller.current)return
   const ctl=controller.current=new AbortController()
@@ -110,7 +110,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
      return
     }
     const slot=list.length+omitted.current.size
-    if(!state&&(slot>=amount||(slot>=3&&list.length>0))){
+    if(!state&&slot>=amount){
      if(list.length)open(true)
      else report('완성된 시안이 없어요. 추가 요청은 멈췄어요.')
      return
@@ -120,7 +120,7 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
     const batch=narrow?1:width
     const direction=state?state.direction:slot%3
     const titles=routes.slice(offset,offset+batch)
-    describe(recoveryLabel(attempt)+(state?titles.join(' · ')+' 만드는 중':anchor+' 시안 '+(slot+1)+' / '+Math.max(3,Math.min(amount,slot+1))+' 디자인 중'))
+    describe(recoveryLabel(attempt)+(state?titles.join(' · ')+' 만드는 중':anchor+' 시안 '+(slot+1)+' / '+amount+' 디자인 중'))
     const skip=attempt?.avoid?[attempt.avoid]:[]
     const timer=setTimeout(()=>ctl.abort(),198000)
     let data,ok=false
@@ -180,13 +180,13 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
   const sourceIndex=originalSlot(i,omitted.current)
   const pages=completed.current.get(sourceIndex)??new Map([[at,home.pages[0]]])
   const start={home,sourceIndex,direction:sourceIndex%3,web,pages}
-  select(start);amountTo(3)
+  select(start)
   void run(start)
  }
  if(gallery&&homes.length&&!working)return <Choices omitted={omitted.current} art={works} note={artNote||undefined} p={project} draft={draft(homes)} homePick={pick} apply={apply}
   homeSession={{append:v=>setHomes(previous=>[...previous,v]),paused:pausedExtra.current,
    remember:n=>{pausedExtra.current=n},balance:n=>{money.current=n}}}
-  close={returnToPlan} initialExtra={Math.max(0,amount-Math.max(3,homes.length+omitted.current.size))} revise={returnToPlan}/>
+  close={returnToPlan} revise={returnToPlan}/>
  const done=choice?choice.pages.size:homes.length
  return <Dialog title={working?(choice?'선택한 디자인으로 만들고 있어요':anchor+'부터 디자인하고 있어요'):choice?'남은 화면 만들기':'이 화면들로 만들까요?'} width={610} close={working?stop:leave}>
   <section className="co-compose home-studio">
@@ -211,19 +211,16 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
     </li>)}</ol>
     {!choice&&!homes.length&&<>
      <details><summary>디자인 방향 미리 보기</summary>{(plan.studies?.slice(0,amount)??plan.directions).map(d=><p key={d}>{d}</p>)}</details>
-     <div className="co-amount"><strong>{anchor} 시안 수</strong>
-      <div role="group" aria-label="받아볼 시안 수">{[3,6,9].map(n=><button type="button" key={n} aria-pressed={n===amount} onClick={()=>amountTo(n)}>{n}개</button>)}</div>
-     </div>
      {canPaint&&!requested.current&&<label className="co-detail project-commission">
       <input type="checkbox" checked={illustrate} onChange={e=>setIllustrate(e.target.checked)}/>
       <span><b>이 앱만의 원화 만들기</b><small>AI가 정한 장면 설명 9개를 OpenAI에 보내 그림 한 세트를 만들어요. 유료 이미지 요청은 한 번만 해요.</small></span>
      </label>}
      {anchor==='홈'&&status.vision&&plan.sketches?.some(s=>s.beat&&(s.asset||illustrate))&&<small>OpenAI가 시안마다 내장 그림이나 새로 만든 원화 한 장을 작게 받아 화면을 설계해요. 개인 사진은 보내지 않아요.</small>}
      {requested.current&&!works&&<small>{artNote||'원화 요청은 반복하지 않아요. 설계 AI가 직접 그림을 그려요.'}</small>}
-     <small>{amount>3?'먼저 3개를 보여주고 나머지는 차례대로 추가해요. ':''}{singlePass?'한 번씩만 요청해요. 문제가 생기면 완성된 시안을 먼저 확인할 수 있어요.':'응답이 끊기거나 구성이 겹치면 해당 부분만 최대 두 번 다시 요청해요.'}</small>
+     <small>{singlePass?'한 번씩만 요청해요. 문제가 생기면 완성된 시안을 먼저 확인할 수 있어요.':'응답이 끊기거나 구성이 겹치면 해당 부분만 최대 두 번 다시 요청해요.'}</small>
     </>}
     {issue&&<p role="alert">{issue}</p>}
-    {homes.length>0&&<button className="btn" onClick={()=>{amountTo(3);open(true)}}>{choice?'다른 홈 선택':'완성된 '+anchor+' '+homes.length+'개 보기'}</button>}
+    {homes.length>0&&<button className="btn" onClick={()=>open(true)}>{choice?'다른 홈 선택':'완성된 '+anchor+' '+homes.length+'개 보기'}</button>}
     <footer><button className="btn" onClick={revise}>요청 다시 쓰기</button>
      <button className="btn primary" disabled={!choice&&!done&&omitted.current.size>=amount} onClick={()=>void run(choice)}>{done?'이어서 제작':anchor+' 시안 만들기'}<ArrowRight size={16}/></button></footer>
    </div>}

@@ -29,7 +29,7 @@ export function Explore({homeSession,omitted,onSkip,art,initialExtra=0,draft,pro
  const plan=draft.outline
  const variants=draft.design.variants
  const [status,connect]=useState<Status>()
- const [count,setCount]=useState(String(initialExtra||3))
+ const [count,setCount]=useState(String(initialExtra||Math.max(1,3-variants.length)))
  // Returning to a paused gallery restores the outstanding quantity, never
  // the permission to send it. Only a fresh initial batch can start itself.
  const paused=homeSession?.paused??0
@@ -63,7 +63,7 @@ export function Explore({homeSession,omitted,onSkip,art,initialExtra=0,draft,pro
  const pending=job?job.until-variants.length:Number(count)
  const batch=homeOnly?1:job?.batch||3
  const calls=(pending-1)*Math.ceil(total/batch)+Math.ceil((total-(job?.partial?.pages.length||0))/batch)
- const valid=Number.isSafeInteger(pending)&&pending>0
+ const room=3-variants.length,valid=Number.isSafeInteger(pending)&&pending>0&&pending<=room
  const possible=valid&&status.available&&status.remaining_krw>=calls*status.detail_max_krw
  async function request(){
   if(!possible||ctrl.current||!plan||!status||stopSignal?.aborted)return
@@ -160,19 +160,19 @@ export function Explore({homeSession,omitted,onSkip,art,initialExtra=0,draft,pro
   {!expanded?<div className="co-add-row">
    {jump!=null&&<button className="btn" onClick={e=>e.currentTarget.closest('.cg')?.querySelectorAll('article.cg-option')[jump]?.scrollIntoView({block:'start'})}>
     <ArrowDown size={15}/>새 시안 보기</button>}
-   <button className="btn co-add" onClick={()=>expand(true)}><Layers size={16}/>{homeOnly?'홈 시안 더 만들기':'다른 시안 더 만들기'}</button>
+   <button className="btn co-add" onClick={()=>expand(true)}><Layers size={16}/>{homeOnly?'빠진 홈 시안 채우기':'빠진 시안 채우기'}</button>
   </div>:<section className="co-more">
    {busy?<><span role="status"><LoaderCircle size={16}/>{info}</span><button className="btn" onClick={stop}>멈추기</button></>:
     <>
-     <div><b>{job?'남은 시안 '+pending+'개':'몇 개 더 볼까요?'}</b>
+     <div><b>{job?'남은 시안 '+pending+'개':'빠진 시안을 몇 개 채울까요?'}</b>
       <p>기존 요청과 화면 기획, 앞선 시안의 구성 요약을 AI에 보내요. {homeOnly?'홈 화면만 추가로 만들어요.':'시안마다 따로 설계해요.'}</p></div>
      {!job&&<div className="co-number">
       <button aria-label="시안 수 줄이기" disabled={pending<=1} onClick={()=>setCount(String(Math.max(1,pending-1)))}><Minus size={14}/></button>
-      <input type="number" aria-label="추가 시안 수" min="1" step="1" value={count} onChange={e=>setCount(e.target.value)}/>
-      <button aria-label="시안 수 늘리기" onClick={()=>setCount(String(pending+1))}><Plus size={14}/></button></div>}
+      <input type="number" aria-label="추가 시안 수" min="1" max={room} step="1" value={count} onChange={e=>setCount(e.target.value)}/>
+      <button aria-label="시안 수 늘리기" disabled={pending>=room} onClick={()=>setCount(String(pending+1))}><Plus size={14}/></button></div>}
      <div className="co-add-row"><button className="btn" onClick={()=>{expand(false);stage(undefined);report('');homeSession?.remember(0)}}>닫기</button>
       <button className="btn primary" disabled={!possible} onClick={request}>{job?'이어서 제작':'추가 제작'}</button></div>
-     {(issue||!possible)&&<p role="alert">{issue||(!valid?'1 이상의 정수를 입력해 주세요.':'지금은 이만큼 만들 수 없어요. 개수를 줄이거나 잠시 후 다시 시도해 주세요.')}</p>}
+     {(issue||!possible)&&<p role="alert">{issue||(!valid?'시안은 모두 3개까지예요. '+room+' 이하로 입력해 주세요.':'지금은 이만큼 만들 수 없어요. 개수를 줄이거나 잠시 후 다시 시도해 주세요.')}</p>}
     </>}
   </section>}
  </div>

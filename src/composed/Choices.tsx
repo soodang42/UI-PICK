@@ -1,5 +1,4 @@
 import {mixDesign,parseMix,type Mix,type Guidance} from './guide'
-import {localComposition} from './local'
 import {createContext,useContext,useMemo,useRef,useState,type CSSProperties} from 'react'
 import {createPortal} from 'react-dom'
 import {ArrowLeft,ArrowRight,Check,Monitor,Smartphone,Play,PenLine} from 'lucide-react'
@@ -89,14 +88,8 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
      <button className="btn" onClick={()=>mix(true)}>시안 조합하기</button>}
     {homePick?<span className="cg-tip" style={{display:'block',margin:0}}>홈 화면을 먼저 눌러 보세요. 화면 이동은 제작 후에 가능해요.</span>:
      design.variants.length>1&&<button className="btn" onClick={()=>compare(true)}>{design.variants.length}안 동시에 실행·비교·재추천</button>}
-    {origin==='local'&&!web&&!variant&&!homePick&&!partial&&!!p.idea&&design.variants.length<9&&
-      design.variants.every(v=>v.proportions)&&<button className="btn" onClick={()=>{
-       const count=design.variants.length
-       const variants=localComposition(draft.prompt||p.idea,'app',count<=3?6:9).variants
-       add(prev=>[...prev,...variants.slice(count,count+3)])
-      }}>시안 3개 더 보기</button>}
     {partial?<button className="btn" onClick={close}><ArrowLeft size={15}/>제작 화면으로 돌아가기</button>:
-     <Explore art={art} omitted={omitted} onSkip={()=>refresh(n=>n+1)} initialExtra={initialExtra} draft={draft} project={p} homeSession={homeSession} append={homeSession?.append??(v=>add(previous=>[...previous,v]))} hide={!!variant}
+     design.variants.length<3&&<Explore art={art} omitted={omitted} onSkip={()=>refresh(n=>n+1)} initialExtra={initialExtra} draft={draft} project={p} homeSession={homeSession} append={homeSession?.append??(v=>add(previous=>[...previous,v]))} hide={!!variant}
       homeOnly={!!homePick} stopSignal={homePick?homeRequests.signal:undefined}/>}
    </div>
    {appeal.controls}
@@ -149,7 +142,7 @@ function Mixer({p,draft,apply,close}:{p:Project;draft:Composition;apply:Props['a
  return createPortal(<Dialog title="시안 조합하기" width={620} close={close}>
   <div className="gs gs-mix">
    <label>조합할 부분을 적거나 직접 골라 주세요
-    <input value={text} placeholder="2번 배치, 5번 하단 메뉴, 7번 색상" onChange={e=>{
+    <input value={text} placeholder="1번 배치, 2번 하단 메뉴, 3번 색상" onChange={e=>{
      const value=e.target.value
      write(value)
      const parsed=parseMix(value,index)

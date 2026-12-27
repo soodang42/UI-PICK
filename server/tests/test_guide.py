@@ -16,8 +16,8 @@ PLAN = dict(purpose="잔여석 확인", subject="좌석", audience="대학생", 
             required=["seats", "list"], excluded=["timer"], examples=["창가", "일반", "집중"],
             details=[dict(name="요금", values=["1,500원", "1,200원", "2,000원"], badge=False)], unsupported=[])
 CARDS = [dict(slot=n, lead="좌석 배치도", home=["seats"], tools=["seats", "list"],
-              labels=["빈자리 현황"], rows=["창가 · 1,500원"]) for n in range(1, 10)]
-REVIEW = dict(best=2, notes=[dict(slot=n, reason="좌석을 바로 확인해요.", promote="keep") for n in range(1, 10)])
+              labels=["빈자리 현황"], rows=["창가 · 1,500원"]) for n in range(1, 4)]
+REVIEW = dict(best=2, notes=[dict(slot=n, reason="좌석을 바로 확인해요.", promote="keep") for n in range(1, 4)])
 BODY = dict(project_id="test-study", surface="app", text="스터디 카페 빈자리를 보여 줘", consent=True, phase="interpret")
 SECOND = dict(BODY, phase="review", plan=PLAN, cards=CARDS)
 

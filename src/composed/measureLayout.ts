@@ -24,7 +24,7 @@ const detailLine:Partial<Record<Kind,[lead:number,support:number]>>={list:[15,18
 // Measured in the gallery phone.
 function partHeight({part,items}:Block){
  const rows=items.length
- if(part!.big){const n=part!.fields?1:part!.tight?Math.min(2,rows):rows,h=({total:200,chart:216,week:204,ring:262,big:214,streak:210,notes:276,today:130+51*rows,dday:262,friends:120,rooms:30+62*rows,latest:216,posts:234,gallery:300,hot:290,topics:78,threads:28+70*rows,gather:226,meets:28+70*rows,people:190,flip:300,resume:200,clock:316,next:200,agenda:104+53*rows,pack:218+46*rows,...(part!.tight?{strip:102}:{}),...(part!.tight?{trio:50,todo:28+51*n,ledger:28+47*n,bars:30+44*n,days:28+47*n,timeline:28+54*n,goals:28+56*n,clock:92}:{})} as Record<string,number>)[part!.view];if(h)return h}
+ if(part!.big){const n=part!.fields?1:part!.tight?Math.min(2,rows):rows,h=({total:200,chart:216,week:204,ring:262,big:214,streak:210,notes:276,today:130+51*rows,dday:262,friends:120,rooms:30+62*rows,latest:216,posts:234,gallery:300,hot:290,topics:78,threads:28+70*rows,gather:226,meets:28+70*rows,mapview:part!.tight?128:188,places:28+66*n,spot:264,where:part!.tight?120:200,ways:28+64*n,cars:32+72*n,soon:240,arrivals:28+64*n,...(part!.tight?{}:{playing:236}),feature:292,shelf:284,titles:28+66*n,people:190,flip:300,resume:200,clock:316,next:200,agenda:104+53*rows,pack:218+46*rows,...(part!.tight?{strip:102}:{}),...(part!.tight?{trio:50,todo:28+51*n,ledger:28+47*n,bars:30+44*n,days:28+47*n,timeline:28+54*n,goals:28+56*n,clock:92}:{})} as Record<string,number>)[part!.view];if(h)return h}
  if(part!.big&&part!.view==='dates')return 290
  if(part!.big&&part!.view==='ticket')return 268
  if(part!.big&&part!.view==='choices')return part!.tight?52:38+104*Math.ceil(rows/2)

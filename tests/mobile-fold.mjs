@@ -19,7 +19,7 @@ const sha=createHash('sha256').update(readFileSync(bundle)).digest('hex')
 const briefs=sample?checks.map(({id,brief})=>({key:id,prompt:brief})):
  [{key:'pottery',prompt:pottery},...JSON.parse(read('experiments/ui-d/screens/manifest.json')).apps]
 assert.equal(briefs.length,sample?15:64)
-const expected=briefs.length*9
+const expected=briefs.length*3
 // Keep actual viewport, zoom and device border. Materialise off-screen cards.
 const mat='.cg-grid .cg-option{content-visibility:visible!important;}'
 const b=await chromium.launch({channel:'chrome'})
@@ -34,7 +34,6 @@ async function bench(){
  page.setDefaultTimeout(12000)
  await page.goto(bundle.href)
  const input=page.getByLabel('서비스 아이디어',{exact:true})
- const more=page.getByRole('button',{name:'시안 3개 더 보기',exact:true})
  const grid=page.locator('.cg-grid')
  for(;;){
   const item=briefs.shift()
@@ -43,12 +42,11 @@ async function bench(){
   try{
    await input.fill(prompt)
    await page.getByText('시안 만들기',{exact:true}).evaluate(el=>el.click())
-   for(const i of [3,6])await more.evaluate(el=>el.click())
-   await grid.locator('.ph-frame').nth(8).waitFor({state:'attached'})
+   await grid.locator('.ph-frame').nth(2).waitFor({state:'attached'})
    const applied=await page.addStyleTag({content:mat})
    await page.waitForFunction(()=>{
     const cards=Array.from(document.querySelectorAll('.cg-grid .cg-phone'))
-    return cards.length===9 && cards.every(el=>{
+    return cards.length===3 && cards.every(el=>{
      const w=el.parentElement.clientWidth
      return w>0&&Math.abs(el.getBoundingClientRect().width-Math.min(w,318))<1
     })

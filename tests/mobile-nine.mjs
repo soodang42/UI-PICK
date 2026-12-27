@@ -94,12 +94,11 @@ async function run(mobile){
     await page.getByLabel('서비스 아이디어',{exact:true}).fill(prompt)
     await button('시안 만들기').click()
     let previous=[]
-    for(const count of [3,6,9]){
-      if(count>3)await more.click()
+    for(const count of [3]){
       await cards.nth(count-1).locator('.ph-frame').waitFor()
       await page.evaluate(()=>document.fonts.ready)
       assert.equal(await cards.count(),count)
-      assert.equal(await more.count(),count===9?0:1)
+      assert.equal(await more.count(),0)
       const current=await cards.evaluateAll(signatures)
       assert.deepEqual(current.slice(0,previous.length),previous,name+' earlier choices changed at '+count)
       assert.ok(current.every(v=>v.title&&v.blocks.length&&v.nav&&v.dock))
@@ -116,23 +115,23 @@ async function run(mobile){
       dockStyles:distinct(v=>v.dock),buttonForms:distinct(v=>v.form),
       arrangements:distinct(v=>[v.blocks.join('/'),v.nav,v.dock,v.form].join(':'))}
     assert.ok(diversity.blockOrders>=3&&diversity.navFamilies>=2&&diversity.dockStyles>=3)
-    assert.ok(diversity.arrangements>=6,name+' insufficiently varied block and menu combinations')
+    assert.ok(diversity.arrangements>=3,name+' insufficiently varied block and menu combinations')
     if(!mobile)await contactSheet(page,previous)
-    const ninth=cards.nth(8)
-    await ninth.evaluate(card=>card.scrollIntoView({block:'center',behavior:'instant'}))
-    await button('이걸로 시작',ninth).waitFor()
-    await button('이걸로 시작',ninth).click()
+    const last=cards.nth(2)
+    await last.evaluate(card=>card.scrollIntoView({block:'center',behavior:'instant'}))
+    await button('이걸로 시작',last).waitFor()
+    await button('이걸로 시작',last).click()
     await home.waitFor()
     const before=await page.evaluate(project)
     assert.equal(before.idea,prompt)
     assert.equal(before.composed.origin,'local')
-    assert.equal(before.composed.index,8)
-    assert.equal(before.composed.design.variants.length,9)
+    assert.equal(before.composed.index,2)
+    assert.equal(before.composed.design.variants.length,3)
     assert.deepEqual(before.composed.design.variants.map(v=>v.title),previous.map(c=>c.title))
-    assert.deepEqual(before.screens.find(s=>s.id==='home').elements.map(e=>e.block.kind),previous[8].blocks)
-    assert.equal(await home.getAttribute('data-composed'),previous[8].nav)
-    assert.equal(await home.locator('.uip-dock').getAttribute('data-dock'),previous[8].dock)
-    assert.equal((await title.textContent()).trim(),previous[8].heading)
+    assert.deepEqual(before.screens.find(s=>s.id==='home').elements.map(e=>e.block.kind),previous[2].blocks)
+    assert.equal(await home.getAttribute('data-composed'),previous[2].nav)
+    assert.equal(await home.locator('.uip-dock').getAttribute('data-dock'),previous[2].dock)
+    assert.equal((await title.textContent()).trim(),previous[2].heading)
     // Text is edited from the inspector once the block is selected.
     await titleBlock.click()
     // Properties live in the right panel; on a phone, behind the bottom bar's layer tab.
@@ -145,10 +144,10 @@ async function run(mobile){
     assert.equal((await title.textContent()).trim(),edited)
     const after=await page.evaluate(project)
     assert.equal(after.id,before.id)
-    assert.equal(after.composed.index,8)
-    assert.deepEqual(after.composed.design.variants.slice(0,8),before.composed.design.variants.slice(0,8))
-    assert.equal(after.composed.design.variants.length,9)
-    assert.equal(after.composed.design.variants[8].title,previous[8].title)
+    assert.equal(after.composed.index,2)
+    assert.deepEqual(after.composed.design.variants.slice(0,2),before.composed.design.variants.slice(0,2))
+    assert.equal(after.composed.design.variants.length,3)
+    assert.equal(after.composed.design.variants[2].title,previous[2].title)
     await writeFile(new URL(name+'-reopened.png',dir),await page.screenshot({animations:'disabled'}))
     // Reopen the deck: the style tab on desktop, the app-screens board on a phone.
     if(mobile){
@@ -158,15 +157,15 @@ async function run(mobile){
       await button('앱 스타일').click()
       await button('다른 시안 보기').click()
     }
-    await ninth.waitFor()
-    assert.equal(await cards.count(),9)
+    await last.waitFor()
+    assert.equal(await cards.count(),3)
     assert.equal(await cards.locator('button').filter({hasText:'현재 디자인'}).count(),1)
-    assert.equal(await ninth.getAttribute('data-current'),'true')
+    assert.equal(await last.getAttribute('data-current'),'true')
     assert.equal(await more.count(),0)
     const reopened=await cards.evaluateAll(signatures)
-    assert.deepEqual(reopened.slice(0,8),previous.slice(0,8))
-    assert.deepEqual(reopened[8],{...previous[8],heading:edited})
-    console.log(name,viewport.width,'3 → 6 → 9, chose #9, edited and reopened',diversity)
+    assert.deepEqual(reopened.slice(0,2),previous.slice(0,2))
+    assert.deepEqual(reopened[2],{...previous[2],heading:edited})
+    console.log(name,viewport.width,'3 homes, chose #3, edited and reopened',diversity)
     return previous
   }finally{await page.close()}
 }
@@ -176,5 +175,5 @@ try{
   const mobile=await run(true)
   assert.deepEqual(mobile,wide,'Mobile and wide generated different sets')
   assert.deepEqual(problems,[])
-  console.log('PASS: nine local alternatives persisted in both viewports, no external requests')
+  console.log('PASS: three local alternatives persisted in both viewports, no external requests')
 }finally{await browser.close()}

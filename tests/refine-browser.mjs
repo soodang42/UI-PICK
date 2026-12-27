@@ -10,7 +10,7 @@ const prompt='스터디 카페 빈자리와 요금을 보고 싶어.'
 const detail=(name,values)=>({name,values,badge:false})
 const plan={purpose:'스터디 카페의 빈자리와 요금 확인',subject:'좌석',style:'',audience:'일반 사용자',required:['seats','list'],excluded:[],examples:['1인석','창가석','단체석'],details:[detail('이용 요금',['1,500원','1,800원','6,000원'])],unsupported:[]}
 const guide={plan,options:{audiences:['시험 준비생','카공족 직장인'],features:[{tool:'seats',label:'지금 빈자리 확인하기'},{tool:'list',label:'요금표 모아 보기'},{tool:'map',label:'가까운 지점 찾기'}],details:[detail('콘센트',['있음','없음','있음'])]}}
-const review={best:1,notes:Array.from({length:9},(_,i)=>({slot:i+1,reason:'빈자리를 먼저 확인해요.',promote:'keep'}))}
+const review={best:1,notes:Array.from({length:3},(_,i)=>({slot:i+1,reason:'빈자리를 먼저 확인해요.',promote:'keep'}))}
 const browser=await chromium.launch({executablePath:process.env.UIPICK_CHROMIUM,channel:'chrome'})
 async function run(mode){
  const offline=mode.startsWith('offline'),ai=mode==='ai',mobile=mode!=='offline'
@@ -62,18 +62,18 @@ async function run(mode){
   await button('사용자 고치기').click();await button('누구나').click();await button('확인').click();await page.getByRole('heading',{name:'이렇게 만들게요'}).waitFor();await shot('6')
   if(ai)await page.getByLabel('AI 검수와 추천 1회 추가').check()
   await button('시안 만들기').last().click()
-  const cards=page.locator('.cg-option');await cards.nth(8).waitFor()
-  assert.equal(await cards.locator('.seat-count').count(),9)
+  const cards=page.locator('.cg-option');await cards.nth(2).waitFor()
+  assert.equal(await cards.locator('.seat-count').count(),3)
   await page.screenshot({path:fileURLToPath(new URL('../dist/refine-'+mode+'-7.png',import.meta.url))})
   await button('기획 수정').click()
   await page.getByRole('heading',{name:'이렇게 만들게요'}).waitFor()
   assert.match(await button('색과 느낌 고치기').innerText(),/따뜻한 색, 차가운 색, 귀여운 느낌/)
   await button('예시 문구까지 직접 고치기').click();await button('질문으로 돌아가기').click()
-  await button('시안 만들기').last().click();await cards.nth(8).waitFor()
+  await button('시안 만들기').last().click();await cards.nth(2).waitFor()
   await button('이걸로 시작').first().click()
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('uipick.v1.projects')||'[]').length===1)
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('uipick.v1.projects'))[0])
-  assert.deepEqual(saved.composed.design.variants.slice(0,4).map(v=>v.accent),['#b1452c','#285fca','#a0560f','#0f7285'])
+  assert.deepEqual(saved.composed.design.variants.slice(0,3).map(v=>v.accent),['#b1452c','#285fca','#a0560f'])
   assert.deepEqual(calls.map(c=>c.phase),offline?[]:ai?['refine','review']:['refine'])
   if(ai)assert.deepEqual(calls[1].plan.details.map(d=>d.name),['이용 요금'])
   assert.deepEqual(errors,[]);console.log(mode,'ok')

@@ -44,10 +44,9 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
  const started=useRef(false)
  const [working,busy]=useState(false)
  const [job,stage]=useState<Work>()
- const [amount,amountTo]=useState(3)
  const [progress,describe]=useState('')
  const checkpoint=job&&progressFor(job)
- const rounds=job&&checkpoint?checkpoint.rounds+(amount-3)*Math.ceil(job.plan.screens.length/3):1
+ const rounds=job&&checkpoint?checkpoint.rounds:1
  const [deep,setDeep]=useState(true)
  const detailed=deep&&status?.detail_max_krw!=null
  const ceiling=detailed?status!.detail_max_krw!:status?.compose_max_krw??0
@@ -133,7 +132,6 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
     }
     if(staged&&!plan){
      if(!data.design.screens?.length){report(serverMessage('schema'));return}
-     amountTo(3)
      const independent=!!(status.explore&&status.independent&&remaining>=3*ceiling*Math.ceil(data.design.screens.length/3))
      stage({plan:data.design,offset:0,batch:3,cost,independent});return
     }
@@ -173,8 +171,8 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
  }
  const textForLocal=brief===originalText(p)?p.idea:excerpt||p.idea
  if(job&&status?.homeFirst)return <HomeStudio project={p} plan={job.plan} brief={excerpt} close={leave}
-  revise={()=>{stage(undefined);report('');amountTo(3)}} apply={apply} status={status} message={serverMessage}/>
- if(result)return <Choices p={p} draft={result.draft} initialExtra={amount-3} note={result.note} close={leave} revise={()=>{report('');show(undefined)}} apply={apply}/>
+  revise={()=>{stage(undefined);report('')}} apply={apply} status={status} message={serverMessage}/>
+ if(result)return <Choices p={p} draft={result.draft} note={result.note} close={leave} revise={()=>{report('');show(undefined)}} apply={apply}/>
  // Keep the checkpoint, including any unfinished pages, separate from the gallery.
  const finished=job?.independent&&job.design&&issue&&!working?{
   design:{...job.design,variants:job.design.variants.filter(v=>v.pages.length===job.plan.screens.length)},
@@ -193,22 +191,18 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
      <strong>{job.plan.name} · 필요한 화면 {job.plan.screens.length}개</strong>
      <ol>{job.plan.screens.map((x,i)=><li key={x.name}><b>{i<job.offset?'✓ ':''}{x.name}</b><small>{x.goal}</small></li>)}</ol>
      <details><summary>세 가지 디자인 방향</summary>{job.plan.directions.map(d=><p key={d}>{d}</p>)}</details>
-     {status?.explore&&<div className="co-amount">
-      <strong>받아볼 시안</strong>
-      <div role="group" aria-label="받아볼 시안 수">{[3,6,9].map(n=><button type="button" key={n} aria-pressed={n===amount} onClick={()=>amountTo(n)}>{n}개</button>)}</div>
-     </div>}
      {status?.independent&&<label className="co-detail co-independent">
       <input type="checkbox" aria-label="세 시안을 각각 설계" checked={!!job.independent} disabled={!!checkpoint?.done}
        onChange={e=>{stage({...job,independent:e.target.checked});report('')}}/>
       <span><b>세 시안을 각각 설계</b><small>시안마다 따로 요청해요. 제작 요청이 세 배로 늘어요.</small></span>
      </label>}
      {job.independent&&checkpoint?.done?<small>총 {checkpoint.max}개 중 {checkpoint.done}개 완성 · {checkpoint.direction+1}번째 시안부터 이어서 만들어요.</small>:
-      <small>{amount>3?'먼저 3개를 보여주고 나머지 '+(amount-3)+'개를 하나씩 이어서 만들어요.':'먼저 3개를 만들어요. 완성된 시안을 보고 더 요청할 수 있어요.'}</small>}
+      <small>시안 3개를 만들어요.</small>}
      {status?.adaptive&&<small>응답이 끊기거나 구성이 겹치면 해당 부분만 최대 두 번 다시 요청해요.</small>}
      {issue&&<p role="alert">{issue}</p>}
      {!canPay&&issue!==serverMessage('budget')&&<p role="alert">{serverMessage('budget')}</p>}
      {completed&&<button className="btn" onClick={()=>viewFinished(true)}>완성된 {completed.design.variants.length}개 먼저 보기</button>}
-     <footer><button className="btn" onClick={()=>{stage(undefined);report('');amountTo(3)}}>요청 다시 쓰기</button>
+     <footer><button className="btn" onClick={()=>{stage(undefined);report('')}}>요청 다시 쓰기</button>
       <button className="btn primary" disabled={!canPay} onClick={create}>{checkpoint?.done?'이어서 제작':'전체 화면 만들기'}<ArrowRight size={16}/></button></footer>
     </div>:<>
     <textarea aria-label="AI에 보낼 요청" value={brief} onChange={e=>edit(e.target.value)} placeholder="공개해도 되는 내용만 입력해 주세요."/>

@@ -16,9 +16,8 @@ export function readBrief(input:string):Reading{
 }
 
 export type Coverage={ok:boolean;unrecognized:boolean;missing:Kind[];leaked:Kind[]}
-// Check every home the device would offer, up to the full deck of nine, since
-// the person can expand the comparison to all of them.
-export function localCoverage(input:string,design:Design=localComposition(input,'app',9)):Coverage{
+// Check every home the device would offer.
+export function localCoverage(input:string,design:Design=localComposition(input,'app',3)):Coverage{
  const {requested,excluded}=readBrief(input)
  const missing=new Set<Kind>(),leaked=new Set<Kind>()
  for(const v of design.variants){

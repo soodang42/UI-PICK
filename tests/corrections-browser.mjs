@@ -27,9 +27,9 @@ try{
    const required=await pills('required'), excluded=await pills('excluded')
    assert.ok(required.includes(keep)&&!excluded.includes(keep),JSON.stringify({text,required,excluded}))
    if(drop)assert.ok(excluded.includes(drop)&&!required.includes(drop),JSON.stringify({text,required,excluded}))
-   await button('9개 시안 만들기').click()
-   await page.locator('.cg-option').nth(8).waitFor()
-   if(i===0)assert.equal(await page.locator('.cg-option .seat-count').count(),9)
+   await button('3개 시안 만들기').click()
+   await page.locator('.cg-option').nth(2).waitFor()
+   if(i===0)assert.equal(await page.locator('.cg-option .seat-count').count(),3)
    assert.deepEqual(errors,[])
    console.log('PASS',text,required,excluded)
   }finally{await page.close()}

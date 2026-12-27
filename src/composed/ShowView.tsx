@@ -32,21 +32,21 @@ const useTopic=(rows:Row[],session:string,topics:string[]=[])=>{const [at]=useSh
 
 // ---- Ways to look through the works
 export function Feature(props:Props){
- const {label,items,made,session,open}=props,rows=rowsOf(items,made),[k,go]=useState(0),row=rows[k%Math.max(1,rows.length)],mode=modeOf(props)
+ const {label,items,made,session,open,part}=props,rows=rowsOf(items,made),[k,go]=useState(0),row=rows[k%Math.max(1,rows.length)],mode=modeOf(props)
  if(!row)return null
- return <div className="pt-feature"><Art row={row}/><span className="pt-pill" data-edit-label="label">{label}</span><div><b className="pt-name" role="status">{row.name}</b><small>{lineOf(row)}</small><footer><button type="button" className="pt-small" data-main onClick={()=>{setShared(session,'row',row.key);open?.()}}>{mode==='요리'?<CookingPot aria-hidden size={16}/>:/읽기|만화/.test(mode)?<BookOpen aria-hidden size={16}/>:<Play aria-hidden size={14} fill="currentColor"/>}{verb[mode]}</button><Keep row={row} session={session} wide/>{rows.length>1&&<button type="button" className="pt-small" aria-label={'다음 추천 보기'} onClick={()=>go((k+1)%rows.length)}><ChevronRight aria-hidden size={17}/></button>}</footer></div></div>
+ return <div className="pt-feature" data-big={part.big||undefined}><Art row={row}/><span className="pt-pill" data-edit-label="label">{label}</span><div><b className="pt-name" role="status">{row.name}</b><small>{lineOf(row)}</small><footer><button type="button" className="pt-small" data-main onClick={()=>{setShared(session,'row',row.key);open?.()}}>{mode==='요리'?<CookingPot aria-hidden size={16}/>:/읽기|만화/.test(mode)?<BookOpen aria-hidden size={16}/>:<Play aria-hidden size={14} fill="currentColor"/>}{verb[mode]}</button><Keep row={row} session={session} wide/>{rows.length>1&&<button type="button" className="pt-small" aria-label={'다음 추천 보기'} onClick={()=>go((k+1)%rows.length)}><ChevronRight aria-hidden size={17}/></button>}</footer></div></div>
 }
-export function Shelf({label,items,made,session,open}:Props){
+export function Shelf({label,items,made,session,open,part}:Props){
  const rows=rowsOf(items,made)
- return <div><Title>{label}</Title><div className="pt-shelf">{rows.map((r,i)=><button type="button" key={r.key} data-wide={i===0&&rows.length%2===1||undefined} onClick={()=>{setShared(session,'row',r.key);open?.()}}><Art row={r}/><b>{r.name}</b><small>{r.parts.slice(0,2).join(' · ')}</small></button>)}</div></div>
+ return <div data-big={part.big||undefined}><Title>{label}</Title><div className="pt-shelf">{rows.map((r,i)=><button type="button" key={r.key} data-wide={i===0&&rows.length%2===1||undefined} onClick={()=>{setShared(session,'row',r.key);open?.()}}><Art row={r}/><b>{r.name}</b><small>{r.parts.slice(0,2).join(' · ')}</small></button>)}</div></div>
 }
 const Line=({row,session,open}:{row:Row;session:string;open?:()=>void})=>{
  const [read]=useShared(session,'pos'+row.key)
  return <div className="pt-room"><span className="pt-mini"><Art row={row}/></span><button type="button" onClick={()=>{setShared(session,'row',row.key);open?.()}}><b>{row.name}</b><small>{lineOf(row)}</small>{read>0&&<i className="pt-readbar" role="img" aria-label={read+'% 봤어요'}><i style={{width:read+'%'}}/></i>}</button><Keep row={row} session={session}/></div>
 }
-export function Titles({label,items,made,session,open,topics}:Props){
- const rows=useTopic(rowsOf(items,made),session,topics)
- return <div><Title small side={rows.length+'개'}>{label}</Title><div className="pt-list">{rows.map(r=><Line key={r.key} row={r} session={session} open={open}/>)}{!rows.length&&<p className="pt-hint">여기에는 아직 없어요.</p>}</div></div>
+export function Titles({label,items,made,session,open,topics,part}:Props){
+ const all=useTopic(rowsOf(items,made),session,topics),now=usePicked(all,session),next=!!part.fields&&all.length>1,rows=next?[all[(all.indexOf(now)+1)%all.length]]:all
+ return <div data-big={part.big||undefined}><Title small side={next?undefined:rows.length+'개'}>{label}</Title><div className="pt-list">{rows.slice(0,part.big?part.tight?2:3:99).map(r=><Line key={r.key} row={r} session={session} open={open}/>)}{!rows.length&&<p className="pt-hint">여기에는 아직 없어요.</p>}</div></div>
 }
 const Held=({row,session,open}:{row:Row;session:string;open?:()=>void})=>{const [on]=useShared(session,'keep'+row.key);return on?<Line row={row} session={session} open={open}/>:null}
 export function Kept({label,items,made,session,open}:Props){
@@ -75,7 +75,7 @@ export function Playing(props:Props){
  const {label,session,part,open}=props,p=usePlayer(listFor(props),session)
  if(!p.row)return null
  if(part.tight)return <div className="pt-nowbar"><button type="button" aria-label={p.row.name+' 크게 보기'} onClick={open}><span className="pt-mini"><Art row={p.row}/></span><span><small data-edit-label="label">{label}</small><b>{p.row.name}</b></span></button><PlayKey p={p} size={18}/><i aria-hidden style={{width:p.pos/p.len*100+'%'}}/></div>
- return <div className="pt-now"><Title small>{label}</Title><div><Art row={p.row}/><span><b className="pt-name">{p.row.name}</b><small>{p.row.parts.slice(0,2).join(' · ')}</small><span className="pt-keys"><button type="button" aria-label="이전" onClick={()=>p.step(-1)}><SkipBack aria-hidden size={20} fill="currentColor"/></button><PlayKey p={p} size={19}/><button type="button" aria-label="다음" onClick={()=>p.step(1)}><SkipForward aria-hidden size={20} fill="currentColor"/></button></span></span></div><Bar p={p}/></div>
+ return <div className="pt-now" data-big={part.big||undefined} style={{'--at':p.pos/p.len*100+'%'} as CSSProperties}>{!part.big&&<Title small>{label}</Title>}<div><Art row={p.row}/><span>{part.big&&<small className="pt-over" data-edit-label="label">{label}</small>}<b className="pt-name">{p.row.name}</b><small>{p.row.parts.slice(0,2).join(' · ')}</small><span className="pt-keys"><button type="button" aria-label="이전" onClick={()=>p.step(-1)}><SkipBack aria-hidden size={20} fill="currentColor"/></button><PlayKey p={p} size={19}/><button type="button" aria-label="다음" onClick={()=>p.step(1)}><SkipForward aria-hidden size={20} fill="currentColor"/></button></span></span></div>{!part.big&&<Bar p={p}/>}</div>
 }
 const plots:[RegExp,string][]=[[/마지막 정류장/,'막차가 끊긴 밤, 종점에 남은 네 사람이 서로의 이야기를 듣기 시작해요.'],[/바다가 기억하는/,'열 해 만에 돌아온 바닷가 마을에서 잊고 있던 여름을 다시 만나요.'],[/달빛 아래/,'달이 뜨면 문이 열리는 작은 마을, 그곳에서 만난 두 친구의 모험이에요.']]
 export function Player(props:Props){

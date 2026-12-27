@@ -64,15 +64,15 @@ export function forSharing(p:Project, keepTyped:boolean, included:ReadonlySet<nu
       if (part) copies.add(part)
     }
   }
-  // The web editor also copies individual requirements into a multiline section.
-  for(const feature of p.plan.features) {
-    if (hidden.some(body=>body.includes(feature))) copies.add(feature)
-  }
   // A generated short topic like "좌석" can be part of many user-edited labels.
   // Only treat it as a source name if the user actually supplied it as one.
   const nameFromSource=hidden.some(body=>body.includes(p.name)&&
     (!p.composed||p.name.length>=4||body.trim()===p.name||briefName(body)===p.name))
   if (nameFromSource) copies.add(p.name)
+  // The web editor also copies individual requirements into a multiline section.
+  for(const feature of p.plan.features) {
+    if ((feature!==p.name||nameFromSource||!p.composed) && hidden.some(body=>body.includes(feature))) copies.add(feature)
+  }
   const tokens=[...copies].filter(Boolean).sort((a,b)=>b.length-a.length)
   function clean(value:string):string {
     if (!value) return value
