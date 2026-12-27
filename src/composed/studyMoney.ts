@@ -6,7 +6,7 @@ import {placeFor,type PlaceMode} from './places'
 import {showFor,type ShowMode} from './shows'
 // Banks, savings, words to learn and online lessons: each one is about
 // doing something next, not about writing a diary entry.
-export type Mode='bank'|'save'|'words'|'course'|'focus'|SocialMode|PlaceMode|ShowMode
+export type Mode='bank'|'save'|'words'|'course'|'focus'|'group'|SocialMode|PlaceMode|ShowMode
 type Three=[string,string,string]
 const days='월화수목금토'
 const make=(mode:Mode,noun:string,types:number[],scene:Log['scene'],kinds:Kind[],examples:Three,columns:[string,Three][],label:string,values:string[],summary:string[]):Log=>({mode,noun,types,scene,kinds,examples:[...examples],

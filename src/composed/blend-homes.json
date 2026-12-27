@@ -704,5 +704,54 @@
    "gap": "19px",
    "duration": "180ms"
   }
+ },
+ {
+  "screen": "sj-circle-01",
+  "name": "친구와 나누는 대화 A",
+  "types": [
+   32,
+   3
+  ],
+  "feats": [
+   "하"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "16px",
+   "duration": "200ms",
+   "bg": "#fcfbf7",
+   "surface": "#ffffff",
+   "ink": "#232226",
+   "muted": "#726f6e",
+   "accent": "#bc3f20",
+   "on-accent": "#ffffff",
+   "line": "#eae6de",
+   "radius": "20px"
+  }
+ },
+ {
+  "screen": "sj-choir-02",
+  "name": "합창단 파트 연습 B",
+  "types": [
+   27,
+   29
+  ],
+  "feats": [
+   "어",
+   "머"
+  ],
+  "theme": {
+   "font": "Pretendard, sans-serif",
+   "gap": "14px",
+   "duration": "200ms",
+   "bg": "#131827",
+   "surface": "#21293E",
+   "ink": "#FFFFFF",
+   "muted": "#ADBBD1",
+   "accent": "#BCB6FF",
+   "on-accent": "#181629",
+   "line": "#34415D",
+   "radius": "14px"
+  }
  }
 ]

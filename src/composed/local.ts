@@ -7,6 +7,7 @@ import {arrangeAction,supportingBlock,leadWithContent,fold} from './measureLayou
 import {topicCopy} from './topicCopy'
 import {anyLog,logFor,type Log} from './logs'
 import {lifeFor,ownLife} from './studyMoney'
+import {fromHsl,luminance,toHsl} from './colors'
 import {addedTo,askedOf,ideaOf} from './brief'
 import {isSocial} from './social'
 import {isShow} from './shows'
@@ -92,7 +93,7 @@ const cues:Partial<Record<Kind,RegExp>>={
  checklist:/할\s*일|체크(?:리스트)?|점검|과목|숙제|준비물|완료|미션|퀘스트|목표|투두|checklist|to-?do|tasks?/i,
  field:/기록|일지|남기|글쓰기|일기|메모|노트(?!북)|등록|입력|작성|적어|저널|등록|체험기|관찰일지|적고|적는|남겨|journal|write|notes?|log\b/i,
  chart:/추이|그래프|차트|분석|변화|추세|추적|히스토리|statistics|trends?|chart/i,
- stats:/출석률|참석률|통계|순위|랭킹|리더보드|요약|누적|합계|현황|정산|총액|순공|ranking|leaderboard/i,
+ stats:/출석률|참석률|통계|순위|랭킹|리더보드|요약|누적|합계|현황|정산|총액|순공|누가\s*(?:제일|가장|더|얼마나)[^.!?\n]{0,16}(?:열심히|많이|오래|잘|꾸준히)|ranking|leaderboard/i,
  counter:/수량|세기(?!로|와|를|가|에|의|별)|(?:수|개수|횟수|잔|번)(?:를|을)?\s*(?:세[고며는어]|셀)|개수|몇\s*개|카운터|재고|횟수|카운트(?!다운)|counter/i,
  calendar:/캘린더|달력|플래너|일정(?!한|하(?:게|다|며|면|지)|해(?:요|서))|예약|날짜|시간표|스케줄|\b(?:calendar|dates?|schedule|booking)\b/i,
  map:/지도(?!록)|근처|주변|위치|핀\s*찍|위도|경도|경로|길찾기|동선|좌표|\b(?:map|nearby|gps|route)\b/i,
@@ -201,7 +202,10 @@ function style(appearance:string,topic:Topic,slot:number,ref:Direction):Pick<Var
   [/초록|녹색|연두|그린|green/i,'#217e45','#77e3a9'],[/노랑|노란|옐로|yellow/i,'#986400','#fada70']
  ]
  const chosen=family||text.match(/#[a-f0-9]{6}(?![a-f0-9])/i)?.[0]||choices.find(([re])=>re.test(text))?.[dark?2:1]
- const accent=chosen||(warm?['#a6542c','#84513a','#a73d2e'][i]:soft?['#7553ac','#b44a71','#345ab4'][i]:
+ // A quiet colour is softened, and each draft leans a little to one side.
+ const quiet=!!chosen&&!night&&/파스텔|쨍하지|얌전|차분|은은|연한\s|pastel/i.test(text),[h,s,l]=chosen?toHsl(chosen):[0,0,0],lean=h+[0,-14,-7][i]
+ const calm=()=>{let to=Math.min(l,.46),c=fromHsl(lean,Math.min(s,.5),to);while(luminance(chosen!)<.183&&luminance(c)>.18&&to>.2)c=fromHsl(lean,Math.min(s,.5),to-=.01);return c}
+ const accent=quiet?calm():chosen||(warm?['#a6542c','#84513a','#a73d2e'][i]:soft?['#7553ac','#b44a71','#345ab4'][i]:
   tech?'#148674':plain?(dark?'#acd3ed':'#26415a'):night&&ref.style!=='d'?'#bfd3ff':ref.accent)
  const font:Variant['font']=/고딕|sans/i.test(text)?'sans':tech?'mono':rich||/명조|세리프|serif/i.test(text)?'serif':'sans'
  const mood:Style=soft?'s':warm?'e':plain?'c':tech?'b':ref.style as Style
@@ -209,7 +213,7 @@ function style(appearance:string,topic:Topic,slot:number,ref:Direction):Pick<Var
  const guided=!chosen&&!night&&!warm&&!soft&&!plain&&!tech&&!light
  // Leave the art director's original paper and ink together. Harmonize new
  // combinations only. Respect explicit dark-mode and custom type settings.
- const bg=guided?ref.bg:companion.bg
+ const bg=quiet?fromHsl(lean,.62,[.962,.95,.982][i]):guided?ref.bg:companion.bg
  const ink=guided?ref.ink:night?'#f8f9fe':companion.ink
  const tones=guided?undefined:pickTones(companion)
  return {accent,bg,ink,tones,round:sharp?2:rich?Math.min(6,ref.round):soft?Math.max(18,ref.round):plain?Math.min(10,ref.round):Math.min(30,ref.round),font}
@@ -627,11 +631,15 @@ const tinted=/다크|어두|검은|블랙|따뜻|차가운|감성|빈티지|귀�
 // Words that set the light of the whole screen, not only a mood.
 export const moody=/다크|어두|검은|검정|블랙|밤|야간|네온|따뜻|차가운|감성|빈티지|파스텔|밝|라이트|화이트|하얀|흰|무채|모노톤|dark|black|light|white|warm/i
 const colored=(s:string)=>s.search(colorWord)>=0||readLook(s).colors.length>0
+const together:Partial<Record<Kind,string[]>>={people:['다은|2시간 40분|공부 중','우진|2시간 5분|공부 중','나|1시간 32분','지윤|1시간 5분|쉬는 중','하린|48분|공부 중'],
+ stats:['오늘|1시간 32분','이번 주|7시간 22분','연속|5일'],chart:['월|40분','화|80분','수|65분','목|95분','금|70분','토|92분']}
 function arrange(view:Variant,slot:number,intent:Intent):Variant{
  const {topic,name,kinds,rank}=intent
  if(slot>2)return view
  const painted=intent.painted??(intent.appearance.search(colorWord)>=0||tinted.test(intent.appearance))
- const blended=blendHome(view,slot,{text:intent.text,said:topic.said,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,hue:painted&&colored(intent.appearance)&&!moody.test(intent.appearance)?view.accent:undefined,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(intent.focus&&!intent.shared&&!intent.video?{mode:'focus' as const,noun:topic.subject==='집중'?'집중':'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block:content(intent),step:(page,kind)=>nextStep(page,intent,kind)})
+ // Studying together is timed like studying alone, next to the others' time.
+ const room=intent.focus&&intent.shared&&!intent.video&&kinds.includes('people')&&!/화상(?!\s*(?:없|빼|말고|제외|안))/.test(intent.text),plain=content(intent),block=room?(k:Kind)=>k in together?{...plain(k),guests:undefined,items:together[k]!}:plain(k):plain
+ const blended=blendHome(view,slot,{text:intent.text,said:topic.said,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,hue:painted&&colored(intent.appearance)&&!moody.test(intent.appearance)?view.accent:undefined,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(room||intent.focus&&!intent.shared&&!intent.video?{mode:room?'group' as const:'focus' as const,noun:topic.subject==='집중'?'집중':'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block,step:(page,kind)=>nextStep(page,intent,kind)})
  if(blended)return blended
  if(!topic.shop||slot>2||!collections.includes(kinds[0]))return renewPages(view)
  return renewPages(shopHome(view,slot,{name,text:intent.text,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)}))
