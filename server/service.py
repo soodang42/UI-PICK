@@ -8,7 +8,7 @@ import httpx
 from .budget import Budget, BudgetExceeded, TERRA, UNIT, _price
 from .contracts import CATALOG, NOTES, Invalid, schema, validate_answer
 from .keys import GEMINI, OPENAI, PRIVATE, VARIABLE, read_key
-from . import composition, direct, plates, planning, folio, guide
+from . import composition, plates, planning, folio, guide
 
 MAX_OUT = 1400
 INTAKE_MAX_OUT = 3000
@@ -43,8 +43,6 @@ def _catalog_prompt(req):
 
 
 def _output_limit(req):
-    if isinstance(req, direct.Direct):
-        return direct.MAX_OUT
     if isinstance(req, composition.Compose):
         return DETAIL_MAX_OUT if req.detailed else COMPOSE_MAX_OUT
     return INTAKE_MAX_OUT if isinstance(req, (planning.Analysis, guide.Guide)) else MAX_OUT
@@ -73,8 +71,6 @@ def guide_max_krw(model):
 
 
 def payload(req, model):
-    if isinstance(req, direct.Direct):
-        return req.payload()
     if isinstance(req, composition.Compose):
         from . import atelier_release
         from .design_learning import CURRENT
@@ -167,10 +163,7 @@ class Service:
 
     def _result(self, req, model, answer=None, error=None, **stats):
         source = "rules" if error else "ai"
-        if isinstance(req, direct.Direct):
-            if error:
-                source, answer = None, {"html": None}
-        elif isinstance(req, plates.Plates):
+        if isinstance(req, plates.Plates):
             answer = {"image": None} if error else answer
             model = plates.PLATE_MODEL
         elif isinstance(req, composition.Compose):
@@ -199,11 +192,8 @@ class Service:
 
     def run(self, req, model, retry=False):
         sheet = isinstance(req, plates.Plates)
-        standalone = isinstance(req, direct.Direct)
         provider = _provider(model)
         if sheet and (provider != OPENAI or retry):
-            return self._result(req, model, error="unavailable")
-        if standalone and (retry or model != req.model or model not in direct.DIRECT_MODELS):
             return self._result(req, model, error="unavailable")
         if provider not in VARIABLE or not (key := self.key_reader(provider)):
             return self._result(req, model, error="missing_key")
@@ -259,9 +249,7 @@ class Service:
         inputs = outputs = answer = error = None
         try:
             read_timeout = 32 if isinstance(req, (planning.Analysis, guide.Guide)) else 24
-            if standalone:
-                read_timeout = 245
-            elif sheet:
+            if sheet:
                 read_timeout = 180
             elif isinstance(req, composition.Compose):
                 read_timeout = 180 if req.detailed else 42
@@ -283,12 +271,10 @@ class Service:
                     returned = body.get("model", model)
                     if not isinstance(returned, str) or not (returned == model or returned.startswith(model + "-")):
                         raise Invalid("provider")
-                raw = _content(body, provider, distinguish_limit=standalone or isinstance(req, composition.Compose))
+                raw = _content(body, provider, distinguish_limit=isinstance(req, composition.Compose))
                 if not raw:
                     raise Invalid("empty")
-                if standalone:
-                    answer = direct.parse(raw)
-                elif isinstance(req, composition.Compose):
+                if isinstance(req, composition.Compose):
                     answer = composition.parse(req, raw)
                 elif isinstance(req, guide.Guide):
                     answer = guide.parse(req, raw)

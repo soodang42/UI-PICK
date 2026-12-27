@@ -43,7 +43,6 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
  // Keep completed work in the planning session, not in the transient gallery.
  // A slot refers to the original brief, including any gaps in the gallery.
  const completed=useRef(new Map<number,Map<number,Page>>())
- const pausedExtra=useRef(0)
  const [artNote,note]=useState('')
  const routes=plan.screens.map(s=>s.name),total=routes.length
  const at=Math.max(0,routes.indexOf('홈'))
@@ -184,8 +183,6 @@ export function HomeStudio({project,brief,plan,apply,close,revise,status,message
   void run(start)
  }
  if(gallery&&homes.length&&!working)return <Choices omitted={omitted.current} art={works} note={artNote||undefined} p={project} draft={draft(homes)} homePick={pick} apply={apply}
-  homeSession={{append:v=>setHomes(previous=>[...previous,v]),paused:pausedExtra.current,
-   remember:n=>{pausedExtra.current=n},balance:n=>{money.current=n}}}
   close={returnToPlan} revise={returnToPlan}/>
  const done=choice?choice.pages.size:homes.length
  return <Dialog title={working?(choice?'선택한 디자인으로 만들고 있어요':anchor+'부터 디자인하고 있어요'):choice?'남은 화면 만들기':'이 화면들로 만들까요?'} width={610} close={working?stop:leave}>

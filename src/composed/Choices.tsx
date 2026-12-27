@@ -11,7 +11,6 @@ import {useAppeal} from './Appeal'
 import {MobileReview} from '../preference/mobileReviewPanel'
 import {hasServer,localLink,teamServer} from '../ai/connection'
 import {originalSlot,skippedNote} from './VisualRequest'
-import {Explore,type HomeSession} from './Explore'
 import './composer.css'
 import {CompareStudio} from '../recommendation/CompareStudio'
 
@@ -23,10 +22,9 @@ export function NewDraft({close}:{close:()=>void}){
 }
 
 import type {Painting} from './Commission'
-type Props={guidance?:Guidance;editPlan?:()=>void;omitted?:Set<number>;art?:Painting[];p:Project;initialExtra?:number;draft:Composition;apply:(next:Project)=>void;close:()=>void;revise?:()=>void;note?:string;partial?:boolean;
- homeSession?:HomeSession;homePick?:(v:Variant,index:number,web:boolean)=>void}
-export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,revise,note,initialExtra,partial,homePick,homeSession}:Props){
- const [,refresh]=useState(0)
+type Props={guidance?:Guidance;editPlan?:()=>void;omitted?:Set<number>;art?:Painting[];p:Project;draft:Composition;apply:(next:Project)=>void;close:()=>void;revise?:()=>void;note?:string;partial?:boolean;
+ homePick?:(v:Variant,index:number,web:boolean)=>void}
+export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,revise,note,partial,homePick}:Props){
  const [added,add]=useState<Variant[]>([])
  const draft=useMemo(()=>!added.length?base:{...base,design:{...base.design,variants:[...base.design.variants,...added]}},[base,added])
  const [active,choose]=useState<number>()
@@ -88,9 +86,7 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
      <button className="btn" onClick={()=>mix(true)}>시안 조합하기</button>}
     {homePick?<span className="cg-tip" style={{display:'block',margin:0}}>홈 화면을 먼저 눌러 보세요. 화면 이동은 제작 후에 가능해요.</span>:
      design.variants.length>1&&<button className="btn" onClick={()=>compare(true)}>{design.variants.length}안 동시에 실행·비교·재추천</button>}
-    {partial?<button className="btn" onClick={close}><ArrowLeft size={15}/>제작 화면으로 돌아가기</button>:
-     design.variants.length<3&&<Explore art={art} omitted={omitted} onSkip={()=>refresh(n=>n+1)} initialExtra={initialExtra} draft={draft} project={p} homeSession={homeSession} append={homeSession?.append??(v=>add(previous=>[...previous,v]))} hide={!!variant}
-      homeOnly={!!homePick} stopSignal={homePick?homeRequests.signal:undefined}/>}
+    {partial?<button className="btn" onClick={close}><ArrowLeft size={15}/>제작 화면으로 돌아가기</button>:null}
    </div>
    {appeal.controls}
    {active!=null&&variant?<div className="cg-try" style={theme(active)}>

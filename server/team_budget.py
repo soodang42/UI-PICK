@@ -143,7 +143,7 @@ class TeamBudget:
                 free=False, media="text", retry=False):
         # All attempts, including retries, have to reserve independently. Never
         # persist the task, client, prompt, project, or other request attributes.
-        text = media == "text" and model == TERRA and not (task == "direct" and retry)
+        text = media == "text" and model == TERRA
         image = model == PLATE_MODEL and media == "image" and task == "plates" and not retry
         if self._limit and free is False and (text or image):
             try:

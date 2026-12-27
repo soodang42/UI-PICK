@@ -1,5 +1,4 @@
 import {appOnlyMessage,requestsWebsite} from './intake/mobile'
-import {useDirect} from './direct/Direct'
 import {useAttachments} from './intake/Attachments'
 import {hasServer,localLink} from './ai/connection'
 import {ProjectTargets} from './intake/Targets'
@@ -34,7 +33,6 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
  const total=files.reduce((n,f)=>n+f.text.length,idea.length)
  const input=useRef<HTMLTextAreaElement>(null)
  const offline=!hasServer
- const direct=useDirect(idea,files.length>0)
  const update=(value:string)=>{setIdea(value);setError(false)}
  const webRequest=requestsWebsite(idea)||files.some(file=>requestsWebsite(file.text))
  const hint='예) 책을 읽고 기억에 남는 문장을 모으는 따뜻한 느낌의 독서 앱을 만들고 싶어요.'
@@ -48,8 +46,6 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
  const submit=()=>{
   if(intake.busy||webRequest)return
   if(!idea.trim()&&!files.length){setError(true);input.current?.focus();return}
-  if(direct.pending||direct.blocked)return
-  if(direct.free)return direct.launch()
   const missing=!offline&&!files.length&&quickQuestions(idea)
   if(missing)ask(missing)
   else start()
@@ -61,7 +57,6 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
   setIdea(pending.current)
  }
  return <main className="home">
-  {direct.dialog}
   {questions&&<Dialog title="디자인 방향을 정해 볼까요?" width={540} close={()=>ask(undefined)}>
    <QuickBrief idea={idea} ask={questions} finish={confirmBrief}/>
   </Dialog>}
@@ -70,11 +65,9 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
    <div className="home-inner">
     <img className="home-cursor" alt="" src={art('other')}/>
     <h1>어떤 <span>화면</span>을 만들까요?</h1>
-    <p>{direct.free?'앱 화면 한 장을 만들어요. 여러 화면을 연결하려면 화면 설계를 선택하세요.':offline?<>시안 3개를 비교하고 대화로 다듬어 보세요. {localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'AI는 HTTPS 팀 주소에서 사용할 수 있어요.'}</>:'AI와 기획을 정리한 뒤 기기에서 만든 시안 9개를 비교해 보세요. AI 없이도 시작할 수 있어요.'}</p>
-    <div {...(direct.free?{onDrop:(e:React.DragEvent)=>{e.preventDefault();setError(true)},onDragOver:(e:React.DragEvent)=>e.preventDefault()}:intake.drop)} className={'home-compose'+(error?' invalid':'')}>
-     {direct.mode}
-     {direct.error}
-     {!direct.free&&<ProjectTargets targets={targets} setTargets={setTargets}/>}
+    <p>{offline?<>시안 3개를 비교하고 대화로 다듬어 보세요. {localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'AI는 HTTPS 팀 주소에서 사용할 수 있어요.'}</>:'AI와 기획을 정리한 뒤 기기에서 만든 시안 3개를 비교해 보세요. AI 없이도 시작할 수 있어요.'}</p>
+    <div {...intake.drop} className={'home-compose'+(error?' invalid':'')}>
+     <ProjectTargets targets={targets} setTargets={setTargets}/>
      <div className="ip-write"><textarea ref={input} value={idea} onChange={e=>update(e.target.value)} aria-label="서비스 아이디어" placeholder={files.length?'첨부한 기획서만으로도 시작할 수 있어요. 추가 요청이 있다면 적어 주세요.':hint} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229&&!e.repeat){e.preventDefault();submit()}}}/>
       <button type="button" className="ip-enlarge" aria-label="아이디어 크게 입력" title="넓은 창에서 작성" onClick={()=>expand(true)}><Maximize2 size={16}/></button>
      </div>
@@ -83,17 +76,17 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
        <div><span>{idea.length.toLocaleString('ko-KR')}자{files.length?' · 첨부 '+files.length+'개':''}</span><button type="button" className="btn primary" onClick={()=>expand(false)}>작성 완료</button></div>
       </div></Dialog>}
      {intake.list}
-      {webRequest?<div role="alert" className="ip-issue">{appOnlyMessage}</div>:error&&<div role="alert" className="ip-issue">{direct.free?'아이디어를 입력해 주세요. 파일을 첨부하려면 화면 설계를 선택하세요.':'아이디어를 입력하거나 기획서를 첨부해 주세요.'}</div>}
-     <div className={'home-tools'+(direct.free?' fd-tools':'')}>
-      {direct.free?<span className="fd-help">단일 화면 · 문구와 색을 간단히 수정해요</span>:intake.button}
+      {webRequest?<div role="alert" className="ip-issue">{appOnlyMessage}</div>:error&&<div role="alert" className="ip-issue">아이디어를 입력하거나 기획서를 첨부해 주세요.</div>}
+     <div className="home-tools">
+      {intake.button}
       <span className="u-spacer"/>{!!total&&<span className="home-count">{total.toLocaleString('ko-KR')}자</span>}
-      {!direct.free&&<button className="btn pl-home" disabled={webRequest||intake.busy} title="질문 몇 개로 앱을 더 구체적으로 정해요" onClick={()=>{if(idea.trim()||files.length)refine();else submit()}}>
+      <button className="btn pl-home" disabled={webRequest||intake.busy} title="질문 몇 개로 앱을 더 구체적으로 정해요" onClick={()=>{if(idea.trim()||files.length)refine();else submit()}}>
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="currentColor">
           <path d="M10 1.5c5 0 9 3.45 9 7.9s-4 7.9-9 7.9c-1.22 0-2.39-.2-3.46-.59l-3.6 1.73a.65.65 0 0 1-.91-.78l.96-3.32A7.25 7.25 0 0 1 1 9.4c0-4.45 4-7.9 9-7.9Z"/>
           {[6,10,14].map(cx=><circle key={cx} cx={cx} cy="9.5" r="1.15" fill="var(--panel)"/>)}
         </svg>
-        기획 다듬기</button>}
-      <button className="btn primary large" disabled={webRequest||intake.busy||direct.pending||direct.blocked} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={submit}>{offline?'시안 만들기':'디자인 시작'}<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
+        기획 다듬기</button>
+      <button className="btn primary large" disabled={webRequest||intake.busy} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={submit}>{offline?'시안 만들기':'디자인 시작'}<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
      </div>
     </div>
     {canSuggest&&!files.length&&<div className="home-chips" role="group" aria-label="체험용 아이디어">
@@ -104,7 +97,6 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
    </div>
   </section>
   <div className="home-content">
-   {direct.shelf}
    <section className="home-examples">
     <header><h2>예제로 시작하기</h2><button onClick={blank}><Plus size={17}/>빈 화면에서 시작<ChevronRight size={16}/></button></header>
     <div className="home-cards">{samples.map((k,i)=>

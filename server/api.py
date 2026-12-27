@@ -16,7 +16,6 @@ from .service import compose_max_krw, guide_max_krw
 from .planning import Analysis
 from .guide import Guide, Window
 from .composition import Compose
-from .direct import DIRECT_MODELS, Direct
 
 
 def build_api(service, *, team_host=None, nonce=None):
@@ -70,7 +69,6 @@ def build_api(service, *, team_host=None, nonce=None):
         model = service.model()
         ledger = service.budget.status()
         return {"available": bool(model) and ledger["remaining_krw"] > 0,
-                "direct": model in DIRECT_MODELS, "direct_models": list(DIRECT_MODELS) if model in DIRECT_MODELS else [],
                 "printArt": True, "vision": model == TERRA,
                 "plates": image_requests_enabled() and model == TERRA and ledger["remaining_krw"] >= MAX_KRW,
                 "plates_max_krw": MAX_KRW,
@@ -82,12 +80,12 @@ def build_api(service, *, team_host=None, nonce=None):
     def recommend(req: Request):
         return service.run(req, service.model())
 
-    def create(req: Analysis | Compose | Direct):
+    def create(req: Analysis | Compose):
         # Keep legacy surfaces available to saved work and offline renderers.
         # Reject new web requests before looking up a provider or reserving funds.
-        if (not isinstance(req, Direct) and req.surface != "app") or requests_web(req.text):
+        if req.surface != "app" or requests_web(req.text):
             return JSONResponse({"error": "app_only", "fallback_reason": "app_only"}, 422)
-        return service.run(req, req.model if isinstance(req, Direct) else service.model())
+        return service.run(req, service.model())
 
     guide_window = Window()
 
@@ -105,10 +103,6 @@ def build_api(service, *, team_host=None, nonce=None):
 
     @app.post("/api/compose")
     def compose(req: Compose):
-        return create(req)
-
-    @app.post("/api/direct")
-    def direct(req: Direct):
         return create(req)
 
     @app.post("/api/plates")

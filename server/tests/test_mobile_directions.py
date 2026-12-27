@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 
-from server.mobile_directions import trained, recommend, rank, advise, direct_hint
+from server.mobile_directions import trained, recommend, rank, advise, hint
 
 
 class MobileDirectionsTest(unittest.TestCase):
@@ -26,10 +26,9 @@ class MobileDirectionsTest(unittest.TestCase):
             self.assertEqual(nine[:3], recommend(text, 3))
             self.assertEqual(len({ref["id"] for ref in nine}), 9)
             self.assertGreater(len({ref["family"] for ref in nine[:3]}), 1)
-            self.assertIn("390px", direct_hint(nine[0]["id"]))
 
     def test_explicit_style_and_no_guide(self):
-        prompt = direct_hint(17, "청록색 #0f766e, 18px 제목. 각진 모서리로 해줘")
+        prompt = hint(trained()["groups"][5]["refs"][2], text="청록색 #0f766e, 18px 제목. 각진 모서리로 해줘")
         for part in ("#", "px/", "곡률", "버튼 높이"):
             self.assertNotIn(part, prompt)
 

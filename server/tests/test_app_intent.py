@@ -6,7 +6,6 @@ from fastapi.testclient import TestClient
 
 from server.api import build_api
 from server.app_intent import requests_web
-from server.budget import TERRA
 
 
 class AppCreationTests(unittest.TestCase):
@@ -46,14 +45,13 @@ class AppCreationTests(unittest.TestCase):
         base = {"consent": True, "project_id": "test", "text": "운동 일지"}
         with TestClient(build_api(service, nonce="offline"), base_url="http://localhost") as client:
             client.headers["X-UI-Pick"] = "offline"
-            for route in ("analyze", "compose", "direct"):
+            for route in ("analyze", "compose"):
                 url = "/api/" + route
-                target = {"model": TERRA} if route == "direct" else {"surface": "app"}
+                target = {"surface": "app"}
                 blocked = [target | {"text": text} for text in (
                     "운동 일지 웹사이트를 만들어 줘", "웹으로 쇼핑몰 만들어줘", "PC용 채팅 앱", "웹앱으로 예약 화면",
                 )]
-                if route != "direct":
-                    blocked.extend([{"surface": "web"}, {"surface": "both"}])
+                blocked.extend([{"surface": "web"}, {"surface": "both"}])
                 for changes in blocked:
                     response = client.post(url, json=base | changes)
                     self.assertEqual(response.status_code, 422)

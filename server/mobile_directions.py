@@ -117,15 +117,6 @@ def hint(ref, palette=True, text=""):
     return " / ".join(notes)
 
 
-def direct_hint(idx, text=""):
-    return ("스마트폰에서 매일 쓰는 앱의 실제 사용 화면으로 구성한다. 사용자가 지정한 기능·스타일을 최우선으로 한다. "
-            "기기에서 추천한 시각 방향을 주제에 어울릴 때만 참고한다. "
-            + hint(trained()["groups"][idx//3]["refs"][idx%3], text=text)
-            + ". 첫 화면에 실제 내용과 바로 쓸 핵심 동작을 보여 준다. 기능 소개 문단과 반복 카드를 피한다. "
-            "주제에 맞는 탐색과 조작 피드백을 제공하고 아이콘은 일관된 선과 면으로 그린다. "
-            "390px 안에서 한국어 줄바꿈과 하단 안전 영역을 확인하고 외부 리소스를 요청하지 않는다.")
-
-
 def advise(req, output):
     if (req.surface != "app" or getattr(req, 'continuity', '') or (req.phase == "render" and not req.showcase)):
         return output

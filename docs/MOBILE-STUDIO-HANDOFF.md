@@ -20,7 +20,7 @@
 | --- | --- |
 | 화면 설계 · 기기 비교 | 63개 앱에서 얻은 189개 홈의 특성과 요청을 비교하고 UI 요소를 조합한다. 요청에 따라 화면 수와 기능이 달라진다. 지원하지 않는 기능을 새로 프로그래밍하지는 못한다. |
 | 화면 설계 · 서버 | 새 설계 요청은 GPT-6.1 Terra로 통일했다. 자체 모델의 추천 정보와 사용자가 지정한 조건을 참고한다. 실제 서버 설정과 모의 응답 경로를 검사했다. 이번 버전에서 유료 품질 검증은 하지 않았다. |
-| 자유 디자인 | 한 장의 독립 HTML을 만들고 간단한 수정과 저장을 한다. 디자인 가이드를 끌 수 있다. 레이어 편집과 앱 프로젝트 내보내기는 위의 화면 설계 경로에서 사용한다. |
+
 
 [![캠 스터디 앱에서 서로 다른 시작 동작 세 가지](mobile/compare.png)](mobile/compare.png)
 
@@ -98,8 +98,6 @@ node tests/mobile-fold.mjs 1240
 node tests/mobile-fold.mjs 390
 node tests/studio-edit-transfer.mjs
 node tests/studio-insert.mjs
-node tests/direct-flow.mjs
-node tests/direct-frame.mjs
 node tests/composed.mjs
 ```
 

@@ -36,8 +36,6 @@ class TeamTests(unittest.TestCase):
             self.assertEqual(json.loads(r.content)["model"], TERRA)
             self.assertNotIn(b"__Host-uipick", r.content)
             self.calls += 1
-            if json.loads(r.content).get("text", {}).get("format", {}).get("name") == "standalone_html_file":
-                return success(OPENAI, json.dumps({"html": "<html><body>홈</body></html>"}))
             return success(OPENAI, answer(request()))
 
         def client(ledger):
@@ -78,18 +76,6 @@ class TeamTests(unittest.TestCase):
                 self.assertNotIn(hidden, response.text)
         self.assertEqual(self.calls, 0)
 
-    def test_direct_only_through_team_gate(self):
-        body = dict(project_id="team", consent=True, text="우리 앱의 홈", model="gpt-6.1-terra")
-        path = "/api/direct"
-        self.assertEqual(self.site.post(path, json=body).status_code, 401)
-        self.login(self.codes[0])
-        headers = {"X-UI-Pick": self.site.get("/api/status").json()["token"]}
-        self.assertEqual(self.site.post(path, json=body).status_code, 403)
-        res = self.site.post(path, headers=headers, json=body)
-        self.assertEqual(res.json()["html"], "<html><body>홈</body></html>")
-        self.assertNotIn("sk-fixture", res.text)
-        self.assertEqual(self.calls, 1)
-
     def test_login_consent_provider_logout_and_revocation(self):
         site = self.site
         body = request().model_dump(mode="json")
@@ -98,7 +84,7 @@ class TeamTests(unittest.TestCase):
             status = site.get("/api/status").json()
             self.assertTrue(status["available"])
             self.assertEqual(status["model"], TERRA)
-            self.assertEqual(status["direct_models"], [TERRA])
+            self.assertNotIn("direct", status)
             headers = {"X-UI-Pick": status["token"]}
             path = "/api/recommend"
             self.assertEqual(site.post(path, json=body).status_code, 403)

@@ -83,19 +83,18 @@ class TeamBudgetTests(TestCase):
                 self.reserve(team)
         self.assertEqual(self.driver.connections, 0)
 
-    def test_terra_only_for_editor_and_single_direct_call(self):
+    def test_terra_only_for_editor(self):
         self.assertTrue(initialize(URL))
         ledger = TeamBudget(URL, 60)
-        for task, options in [("direct", {"retry": True}), ("direct", {"media": "image"})]:
-            with self.assertRaises(BudgetExceeded):
-                ledger.reserve("p", TERRA, task, 1000, 7600, **options)
-        for task in ("compose", "direct", "intake", "recommend"):
+        with self.assertRaises(BudgetExceeded):
+            ledger.reserve("p", TERRA, "compose", 1000, 7600, media="image")
+        for task in ("compose", "intake", "recommend"):
             with self.assertRaises(BudgetExceeded):
                 ledger.reserve("p", OPENAI, task, 1000, 7600)
-        ticket = ledger.reserve("p", TERRA, "direct", 1000, 7600)
+        ticket = ledger.reserve("p", TERRA, "compose", 1000, 7600)
         self.assertEqual(ledger.status()["remaining_krw"], 1.5)
         with self.assertRaises(BudgetExceeded):
-            ledger.reserve("p", OPENAI, "direct", 1000, 7600)
+            ledger.reserve("p", OPENAI, "compose", 1000, 7600)
         self.assertEqual(ledger.settle(ticket, 500, 100, 45, "ok")["cost_krw"], 1.5)
         self.assertEqual(ledger.status()["remaining_krw"], 58.5)
 

@@ -1,3 +1,0 @@
-.direct-frame{position:relative;overflow:hidden;flex:none;background:white;color-scheme:light}
-.direct-frame>iframe{display:block;position:absolute;top:0;left:0;border:0;max-width:none;transform-origin:top left;background:white}
-.direct-frame[inert],.direct-frame[inert]>iframe{pointer-events:none}
