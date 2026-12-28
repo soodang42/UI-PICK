@@ -70,7 +70,31 @@ const jobs=[
   await page.getByRole('button',{name:'AI로 요청 분석',exact:true}).and(page.locator(':enabled')).click()
   await page.getByText('AI가 이렇게 이해했어요').waitFor();await page.getByRole('button',{name:'3개 시안 만들기',exact:true}).click()
   const p=await saved();assert.deepEqual(calls.map(c=>[c.phase,c.text]),[['interpret','파란색 운동 기록 앱']])
-  for(const v of p.composed.design.variants.slice(0,3)){assert.ok(hue(v.accent)>325&&hue(v.accent)<350,v.accent);assert.ok(parseInt(v.bg.slice(1,3),16)<60,v.bg)}}]
+  for(const v of p.composed.design.variants.slice(0,3)){assert.ok(hue(v.accent)>325&&hue(v.accent)<350,v.accent);assert.ok(parseInt(v.bg.slice(1,3),16)<60,v.bg)}}],
+ ['a typed note and a file are reviewed together',{idea:'파란색으로 만들어 줘.',online:true,file:'운동장 앱 기획서\n서비스 목적: 운동을 기록한다.\n주요 기능\n운동 목록과 채팅을 제공한다.\n제외 범위\n채팅'},async({page,button,calls})=>{
+  await button('선택 반영하기').click()
+  const input=page.getByLabel('어떤 앱을 만들까요?')
+  const original=await input.inputValue()
+  assert.ok(original.startsWith('파란색으로 만들어 줘.'))
+  assert.ok(original.includes('운동장 앱 기획서'))
+  assert.deepEqual(calls,[])
+  const analyze=page.getByRole('button',{name:'AI로 요청 분석',exact:true})
+  const next=page.getByRole('button',{name:'3개 시안 만들기',exact:true})
+  await analyze.click()
+  const conflict=page.getByLabel('채팅 적용 여부')
+  await conflict.waitFor()
+  assert.ok(await next.isDisabled())
+  await conflict.selectOption('include')
+  assert.ok(await next.isEnabled())
+  await page.getByRole('button',{name:'요청 수정',exact:true}).click()
+  const revised=original.split('\n제외 범위')[0]
+  await input.fill(revised)
+  await analyze.click()
+  await next.waitFor()
+  assert.ok(await next.isEnabled())
+  assert.equal(await conflict.count(),0)
+  assert.deepEqual(calls.map(call=>call.text),[original,revised])
+ }]
 ]
 try{
  const fail=[];await Promise.all([0,1,2,3].map(async()=>{while(jobs.length)await run(...jobs.shift()).catch(e=>fail.push(e))}))

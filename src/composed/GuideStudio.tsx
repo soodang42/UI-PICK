@@ -2,11 +2,11 @@ import {Fragment,useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowRight,Sparkles,X} from 'lucide-react'
 import {apiFetch,hasServer} from '../ai/connection'
 import {Dialog} from '../Home'
-import {designRequest,importedBrief,originalText} from '../intake/model'
+import {originalText} from '../intake/model'
 import type {Project} from '../types'
 import {Choices} from './Choices'
 import {localComposition} from './local'
-import {briefReview} from './briefReview'
+import {briefReview,reviewBrief} from './briefReview'
 import {carriers,carry,complete,devicePlan,finish,isPlan,isReview,snapshot,tools,toolKeys,type StudioPlan,type Tool,type Guidance} from './guide'
 import type {Composition} from './schema'
 import {presets,type Detail} from './records'
@@ -52,7 +52,7 @@ function Samples({plan,update,disabled}:Part){
   {details.length<3&&<button className="gs-link" disabled={disabled} onClick={()=>update(carry({...plan,details:[...details,{name:'',values:['','',''],badge:false}]}))}>＋ 정보 직접 입력</button>}</>
 }
 type Status={available:boolean;token:string;remaining_krw:number;guide_max_krw:number}
-type Props={p:Project;close:()=>void;full:()=>void;apply:(next:Project)=>void}
+type Props={p:Project;close:()=>void;full:(text:string)=>void;apply:(next:Project)=>void}
 function Features({plan,update,disabled}:{plan:StudioPlan;update:(p:StudioPlan)=>void;disabled:boolean}){
  function move(k:Tool,to:'required'|'excluded'|'none'){
   const next={...plan,required:plan.required.filter(x=>x!==k),excluded:plan.excluded.filter(x=>x!==k)}
@@ -72,17 +72,15 @@ function Features({plan,update,disabled}:{plan:StudioPlan;update:(p:StudioPlan)=
  </section>)}</>
 }
 export function GuideStudio({p,close,apply,full}:Props){
- const typed=originalText(p)
  // The colours were picked before this screen, whoever writes the plan.
  function dressed(plan:StudioPlan):StudioPlan{return {...plan,style:applyLook(plan.style,p.look)}}
- const fileOnly=!typed.trim()&&!!p.attachments?.length
- const imported=p.attachments?.some(importedBrief)
- const sources=useMemo(()=>briefReview(hasServer?designRequest(p):originalText(p),hasServer?[]:p.attachments||[]),[p])
+ const attached=!!p.attachments?.length
+ const sources=useMemo(()=>briefReview(originalText(p),p.attachments||[]),[p])
  const [selected,select]=useState(sources.length===1?0:-1)
  const source=sources[selected]
  const [resolved,resolve]=useState<Partial<Record<Tool,'include'|'exclude'>>>({})
  const [text,write]=useState(source?.input||'')
- const uncertain=source?.conflicts.some(tool=>!resolved[tool])??false
+ const assessment=useMemo(()=>text===source?.input?source:reviewBrief(text,attached),[text,source,attached])
  const [status,connect]=useState<Status|null|undefined>(hasServer?undefined:null)
  const [plan,update]=useState<StudioPlan|undefined>(()=>hasServer||!source?undefined:dressed(devicePlan(source.missingPurpose?'':source.input)))
  const [ai,analyzed]=useState(false),[review,check]=useState(false)
@@ -90,6 +88,11 @@ export function GuideStudio({p,close,apply,full}:Props){
  const [result,show]=useState<{draft:Composition;guidance:Guidance}>()
  const [more,expand]=useState(false)
  const pending=useRef<AbortController|undefined>(undefined)
+ const decision=(tool:Tool)=>{
+  const value=resolved[tool]
+  return plan&&value&&plan[value==='include'?'required':'excluded'].includes(tool)?value:''
+ }
+ const uncertain=assessment.conflicts.some(tool=>!decision(tool))
  useEffect(()=>{
   if(!hasServer)return
   const c=new AbortController()
@@ -126,8 +129,8 @@ export function GuideStudio({p,close,apply,full}:Props){
  // AI reads every request. The rules on the device only stand in for it.
  async function interpret(){
   if(pending.current)return
-  check(false);analyzed(false);report('')
-  const onDevice=()=>update(dressed(devicePlan(text.trim()||p.idea)))
+  check(false);analyzed(false);resolve({});report('')
+  const onDevice=()=>update(dressed(devicePlan(assessment.missingPurpose?'':text.trim())))
   if(!canPay){report('지금은 AI를 쓸 수 없어 기본 방식으로 정리했어요. 입력한 글은 전송하지 않았어요.');return onDevice()}
   const c=pending.current=new AbortController()
   wait('AI가 목적과 필요한 기능을 정리하고 있어요.')
@@ -181,18 +184,18 @@ export function GuideStudio({p,close,apply,full}:Props){
    {selected<0?null:!plan?<><label>어떤 앱을 만들까요?
     <textarea rows={4} disabled={!!busy} value={text} onChange={e=>write(e.target.value)} placeholder="스터디 카페 빈자리와 좌석 목록을 보여 줘. 타이머는 빼 줘."/>
    </label>
-   {!!p.attachments?.length&&<small>{imported?'읽어 온 기획 자료가 포함되어 있어요. 분석할 부분만 남길 수 있어요.':fileOnly?'첨부한 기획서에서 읽은 본문이에요. 분석할 부분만 남길 수 있어요.':'첨부 파일 본문을 분석에 포함하려면 필요한 부분을 위에 붙여 넣어 주세요.'}</small>}
+   {attached&&<small>첨부한 기획 자료의 본문이 위에 포함되어 있어요. 분석할 부분만 남길 수 있어요.</small>}
    <div className="gs-notice">{status===undefined?'AI 연결 확인 중…':canPay?'버튼을 누르면 위에 표시한 글만 서버를 거쳐 외부 AI에 전송해요. 개인정보와 비밀 키는 빼 주세요.':<><b>지금은 AI를 쓸 수 없어요.</b><br/>위 글은 전송하지 않고 기본 방식으로 이어서 만들어요.</>}</div>
    <footer><span/><button className="btn primary" disabled={!!busy||status===undefined||!text.trim()} onClick={interpret}>{status===undefined||canPay?<><Sparkles size={16}/>AI로 요청 분석</>:<>이어서 진행<ArrowRight size={15}/></>}</button></footer>
-   {canPay&&sources.length===1&&!source?.conflicts.length&&!source?.missingPurpose&&<button className="gs-link" disabled={!!busy} onClick={full}>기획부터 화면 제작까지 AI에 맡기기 ↗</button>}</>:
+   {!!canPay&&!!text.trim()&&sources.length===1&&!assessment.conflicts.length&&!assessment.missingPurpose&&<button className="gs-link" disabled={!!busy} onClick={()=>full(text.trim())}>기획부터 화면 제작까지 AI에 맡기기 ↗</button>}</>:
    <><div className="gs-head"><b>{ai?'AI가 이렇게 이해했어요':'이렇게 이해했어요'}</b>
     {hasServer&&<button disabled={!!busy} onClick={()=>{update(undefined);report('')}}>요청 수정</button>}</div>
     <label>앱 목적<input disabled={!!busy} maxLength={100} value={plan.purpose} onChange={e=>update({...plan,purpose:e.target.value})}/></label>
-    {source?.missingPurpose&&<small>서비스 목적을 읽기 어려웠어요. 앱 목적과 홈의 핵심 기능을 직접 입력해 주세요.</small>}
-    {!!source?.conflicts.length&&<div className="gs-notice">
+    {assessment.missingPurpose&&<small>서비스 목적을 읽기 어려웠어요. 앱 목적과 홈의 핵심 기능을 직접 입력해 주세요.</small>}
+    {!!assessment.conflicts.length&&<div className="gs-notice">
      <b>포함과 제외가 함께 적힌 기능이 있어요.</b>
-     {source.conflicts.map(tool=><label key={tool}>{tools[tool]} 적용 여부
-      <select disabled={!!busy} value={resolved[tool]||''} onChange={e=>resolveTool(tool,e.target.value as 'include'|'exclude',plan)}>
+     {assessment.conflicts.map(tool=><label key={tool}>{tools[tool]} 적용 여부
+      <select disabled={!!busy} value={decision(tool)} onChange={e=>resolveTool(tool,e.target.value as 'include'|'exclude',plan)}>
        <option value="" disabled>선택해 주세요</option><option value="include">포함</option><option value="exclude">제외</option>
       </select></label>)}
     </div>}

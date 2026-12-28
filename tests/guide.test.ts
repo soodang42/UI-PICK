@@ -242,3 +242,16 @@ test('long mixed-format plans keep competitor references and repeated page heade
  assert.ok(!plan.required.includes('chat'))
  assert.ok(!plan.required.includes('audio'))
 })
+
+test('review distinguishes an excluded app feature from an exception in one workflow',()=>{
+ const text=`교환장 앱 기획서
+서비스 목적: 행사에서 굿즈를 교환한다.
+주요 기능
+굿즈를 등록하고, 지도에서 만날 곳을 확인하고, 채팅한다.
+현장 등록 전에 위치를 인증하고, 온라인 등록에서는 위치 인증과 지도 표시를 생략한다.
+교환 완료 상태와 관심 행사 현황을 보여 준다.
+이번 시안에는 결제·정산을 넣지 않는다. QR 인증은 교환 완료의 필수 단계에서 제외한다.`
+ const read=(input:string)=>briefReview('',[{name:'교환장.txt',text:input}])[0].conflicts
+ assert.deepEqual(read(text),[])
+ assert.deepEqual(read(text+'\n제외 범위\n지도와 채팅'),['map','chat'])
+})

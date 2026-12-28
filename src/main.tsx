@@ -421,7 +421,7 @@ function App(){
   </div>
   {toast&&<div role="status" className="u-toast">{toast.endsWith('잠금 해제 완료')?<Unlock size={18}/>:toast.startsWith('잠긴 요소')||toast.endsWith('잠금 완료')?<Lock size={18}/>:<CheckCircle2 size={18}/>}{toast}</div>}
   {modal==='guide'&&draft&&<GuideStudio p={draft} close={()=>{setModal('');setDraft(undefined)}}
-    full={()=>{setPlanBrief('');setModal('compose')}} apply={next=>{setDraft(undefined);open(next);resetBrief()}}/>}
+    full={text=>{setPlanBrief(text);setModal('compose')}} apply={next=>{setDraft(undefined);open(next);resetBrief()}}/>}
   {modal==='compose'&&draft&&<Composer p={draft} planBrief={planBrief} initial={shared?.project===draft?shared.composition:undefined} close={()=>{setModal('');setDraft(undefined)}} apply={next=>{
     setDraft(undefined);open(next);resetBrief()
   }}/>}
