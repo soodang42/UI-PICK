@@ -38,7 +38,7 @@ export function normalizeRequest(input:string){
 }
 
 export type Reading={requested:Kind[];excluded:Kind[]}
-export function readClauses(input:string,cues:Partial<Record<Kind,RegExp>>):Reading{
+export function readClauses(input:string,cues:Partial<Record<Kind,RegExp>>):Reading&{conflicts:Kind[]}{
  const text=normalizeRequest(input)
  const requested=new Set<Kind>(),excluded=new Set<Kind>()
  const clauses=text.split(boundary)
@@ -63,7 +63,7 @@ export function readClauses(input:string,cues:Partial<Record<Kind,RegExp>>):Read
   }
  }
  // An explicit exclusion wins over a passing mention of the same feature.
- return {requested:[...requested].filter(k=>!excluded.has(k)),excluded:[...excluded]}
+ return {requested:[...requested].filter(k=>!excluded.has(k)),excluded:[...excluded],conflicts:[...requested].filter(k=>excluded.has(k))}
 }
 
 // The brief without the parts it rules out, for reading its subject and

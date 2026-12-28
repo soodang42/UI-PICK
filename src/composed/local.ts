@@ -1,3 +1,6 @@
+import {exchangeDesign} from './exchange'
+import {productBrief,readProductBrief} from './productBrief'
+import {matches} from './guide'
 import {colorWord,lookFor,readLook} from './looks'
 import type {StudioPlan,Tool} from './guide'
 import {readings} from './reading'
@@ -219,19 +222,20 @@ function style(appearance:string,topic:Topic,slot:number,ref:Direction):Pick<Var
  return {accent,bg,ink,tones,round:sharp?2:rich?Math.min(6,ref.round):soft?Math.max(18,ref.round):plain?Math.min(10,ref.round):Math.min(30,ref.round),font}
 }
 
-function parse(input:string){
+function parse(input:string,purpose=''){
  const full=normalize(input),text=normalize(askedOf(input))
  const video=cameraRequested(text)
  // Places left in a class or a trip are a number on its row, not a seat map.
  const seating=!/주차|주유소|수업|강습|강좌|레슨|클래스|강의(?!실)|특강|캠프|캠핑|투어|체험|워크숍|정원|모집/.test(text)&&mention(text,cues.seats!).yes&&!readClauses(text,featureCues).excluded.includes('seats')
- const life=seating||video?undefined:lifeFor(wanted(ideaOf(text)))
+ const purposeService=purpose&&!seating&&!video?serviceFor(wanted(purpose)):undefined
+ const life=seating||video||purposeService?undefined:lifeFor(wanted(ideaOf(text)))
  const focus=!seating&&!life&&!recruitment.test(wanted(text))&&(study.test(text)||timed.test(text)&&!/기록|통계/.test(text))&&!/(?:공부|스터디|학습)(?:는|가|를)?\s*(?:말고|제외|빼|아닌)/.test(text)
  const solo=alone.test(text)
  const shared=!solo&&!life&&(/(?:부원|회원|직원)\s*명단/.test(text)||mention(text.replace(/(?:을|를|도)\s*(?:같이|함께)(?=\s*(?:보|볼|확인|적|표시|기록|관리))/g,' '),peer).yes||conference.test(text)||/캠\s*스터디|온라인\s*독서실/.test(text))
  const known=lookupCatalog(text)
  // Study cafes sell time. Its price sits beside the seat map.
  const tickets=seating&&/스터디\s*카페|독서실|(?:피시|PC)\s*방/i.test(text)&&/요금|가격|이용료|얼마(?!나)|이용권/.test(text)
- const goods=seating||focus||video||life?undefined:goodsFor(wanted(text),readRows(wanted(text),'상품'))
+ const goods=seating||focus||video||life||purposeService?undefined:goodsFor(wanted(text),readRows(wanted(text),'상품'))
  let topic:Topic=goods?{name:goods.name,subject:goods.subject,examples:goods.examples,support:[],accent:'#4262ae',rows:goods.rows,shop:{used:goods.used}}:
   tickets?{name:'자리봄',subject:'좌석',examples:['1시간권','3시간권','종일권'],support:[],accent:'#28746a',
    rows:{subject:'이용권 요금',details:['2,000원','5,000원','12,000원'],states:[],columns:[{name:'가격',values:['2,000원','5,000원','12,000원'],badge:false}]}}:
@@ -241,8 +245,8 @@ function parse(input:string){
  // A list of people holds names, not notes.
  const folk=!goods&&!seating&&!focus&&!video&&!life&&!topic.rows&&/(환자|손님|고객|회원|직원|학생|부원)\s*(?:명단|명부|목록|관리)/.exec(wanted(text))?.[1]
  if(folk)topic={...topic,name:folk+' 명단',subject:folk,examples:['김하늘','이준서','박서연'],plain:false,rows:{subject:folk,details:['오늘','3일 전','지난주'],states:[],columns:[{name:'최근 방문',values:['오늘','3일 전','지난주'],badge:false}]}}
- const service=goods||seating||focus||video||life?undefined:serviceFor(wanted(text),topic.rows)
- if(service)topic={...topic,name:/^(?:오늘의 조각|음료|경기|모인)$/.test(topic.name)?/사진관|풋살장|축구장|농구장|배드민턴/.exec(text)?.[0]||(service.noun==='촬영'?'사진관':service.noun):topic.name,examples:service.examples,rows:service.rows,noun:service.noun,open:topic.open,plain:false,tasks:undefined}
+ const service=purposeService||(goods||seating||focus||video||life?undefined:serviceFor(wanted(text),topic.rows))
+ if(service)topic={...topic,...(purposeService?{subject:service.noun,support:[],open:false}:{}),name:/^(?:오늘의 조각|음료|경기|모인)$/.test(topic.name)?/사진관|풋살장|축구장|농구장|배드민턴/.exec(text)?.[0]||(service.noun==='촬영'?'사진관':service.noun):topic.name,examples:service.examples,rows:service.rows,noun:service.noun,open:topic.open,plain:false,tasks:undefined}
  let log=life||(folk||goods||seating||focus||video||shared||service?undefined:logFor(wanted(text),topic.rows))
  if(!log&&!folk&&!goods&&!seating&&!focus&&!video&&!shared&&!service&&topic.open&&topic.plain&&!planFor(wanted(text),topic.rows,topic.subject)&&!(Object.keys(cues) as Kind[]).some(k=>!/^(?:field|list|cards|search|stats|chart)$/.test(k)&&mention(text,cues[k]!).yes))log=anyLog(wanted(text),topic.subject)
  if(log)topic={...topic,name:topic.name==='오늘의 조각'||(log.mode==='spots'||isShow(log.mode))&&topic.name===topic.subject?log.noun:topic.name,subject:log.noun,examples:log.examples,rows:log.rows,noun:log.noun,plain:false,tasks:undefined,support:[],log}
@@ -663,8 +667,8 @@ function laidOut(view:Variant,slot:number,intent:Intent):Variant{
  // Every draft opens on a liked home, whatever the app is about.
  return !topic.shop&&!topic.rows?.states.length&&!named[rank.main[0]]?.test(intent.text)&&openHome(view,slot,{...ask,asked:rank.asked})||openHome(topic.shop&&collections.includes(kinds[0])?shopHome(view,slot,{name,text:intent.text,subject:topic.subject,used:topic.shop.used,columns:topic.rows?.columns||[],kinds,block:content(intent)}):view,slot,{...ask,asked:rank.asked},true)||renewPages(view)
 }
-export function deviceIntent(input:string){
- const {topic,relevant,blocked}=parse(input)
+export function deviceIntent(input:string,purpose?:string){
+ const {topic,relevant,blocked}=parse(input,purpose)
  return {topic,relevant,blocked}
 }
 // Places, works and posts are one set of rows; cards of the same rows would
@@ -673,7 +677,7 @@ export const twinOf=(life:Log,text:string):Kind|undefined=>!(isSocial(life.mode)
 // What the request is about, also when an AI wrote the plan.
 export const lifeOf=(input:string,purpose:string)=>{const idea=ideaOf(input);return lifeFor(wanted(idea))||ownLife(idea)||lifeFor(wanted(purpose))}
 function approved(plan:StudioPlan,brief:string):Intent{
- const input=askedOf(brief)
+ const input=askedOf(productBrief(brief))
  const text=[plan.style,plan.purpose,plan.audience].join(' ')
  const kinds=plan.required.filter(k=>!plan.excluded.includes(k))
  const subject=plan.subject.trim()
@@ -728,7 +732,14 @@ export function repairDirection(input:string,plan:StudioPlan,draft:Design,slot:n
  return next
 }
 export function localComposition(input:string,surface:Surface='app',count:3|6|9=3,plan?:StudioPlan):Design{
- const intent=plan?approved(plan,input):parse(input)
+ const brief=readProductBrief(input)
+ if(surface==="app"){
+  input=brief.text
+  const exchange=exchangeDesign(input,count)
+  if(exchange&&(!plan||exchange.variants.every(v=>matches(v,plan))))return exchange
+ }
+ const intent=plan?approved(plan,input):parse(input,brief.purpose)
+ if(brief.structured&&brief.name)intent.name=brief.name.slice(0,24)
  const refs=directions(intent.text),previous:Kind[]=[],usedButtons:Look[]=[],usedDocks:Dock[]=[]
  const variants:Variant[]=[]
  for(const [i,ref] of refs.slice(0,count).entries()){
@@ -779,5 +790,5 @@ export function localComposition(input:string,surface:Surface='app',count:3|6|9=
   }
   seen.add(v.title)
  }
- return {name:intent.name,variants}
+ return {name:(brief.name||intent.name).slice(0,24),variants}
 }

@@ -1,3 +1,4 @@
+import {photos as cardPhotos} from '../screens/photos'
 import {columnsFor} from './collectionFit'
 import {Goal,Trend} from './Measures'
 import {useState,useEffect,type CSSProperties,type ReactNode} from 'react'
@@ -126,6 +127,7 @@ export function BuiltBlock({drafts,p,el,live,mark,move,navigate,accent=p.design.
      return tab&&variant?.tabIcons&&Object.hasOwn(variant.tabIcons,tab.target)?variant.tabIcons[tab.target]:semanticIcon(tab?.icon||'',title)
    }):[]
  const pictures=roleMarks.map((mark,i)=>{
+  if(kind==="cards"&&/포토카드/.test(label))return {src:cardPhotos[i%cardPhotos.length]}
   if(mark&&kind!=='cards')return
   const title=items[i].split('|')[0]
   return photoExample(title,label,(p.composed?.index??0)+i)

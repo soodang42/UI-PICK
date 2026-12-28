@@ -1,4 +1,4 @@
-import {Fragment,useEffect,useRef,useState} from 'react'
+import {Fragment,useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowRight,Sparkles,X} from 'lucide-react'
 import {apiFetch,hasServer} from '../ai/connection'
 import {Dialog} from '../Home'
@@ -6,6 +6,7 @@ import {designRequest,importedBrief,originalText} from '../intake/model'
 import type {Project} from '../types'
 import {Choices} from './Choices'
 import {localComposition} from './local'
+import {briefReview} from './briefReview'
 import {carriers,carry,complete,devicePlan,finish,isPlan,isReview,snapshot,tools,toolKeys,type StudioPlan,type Tool,type Guidance} from './guide'
 import type {Composition} from './schema'
 import {presets,type Detail} from './records'
@@ -75,11 +76,16 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
  const typed=originalText(p)
  const fileOnly=!typed.trim()&&!!p.attachments?.length
  const imported=p.attachments?.some(importedBrief)
- const [text,write]=useState(hasServer?designRequest(p):p.idea)
+ const sources=useMemo(()=>briefReview(hasServer?designRequest(p):originalText(p),hasServer?[]:p.attachments||[]),[p])
+ const [selected,select]=useState(sources.length===1?0:-1)
+ const source=sources[selected]
+ const [resolved,resolve]=useState<Partial<Record<Tool,'include'|'exclude'>>>({})
+ const [text,write]=useState(source?.input||'')
+ const uncertain=source?.conflicts.some(tool=>!resolved[tool])??false
  const [status,connect]=useState<Status|null|undefined>(hasServer?undefined:null)
- const [plan,update]=useState<StudioPlan|undefined>(()=>hasServer?undefined:devicePlan(p.idea))
+ const [plan,update]=useState<StudioPlan|undefined>(()=>hasServer||!source?undefined:devicePlan(source.missingPurpose?'':source.input))
  const [options,offer]=useState<Options|undefined>(()=>plan&&refine?deviceOptions(p.idea,plan):undefined)
- const [step,go]=useState<Step>('audience'),[manual,edit]=useState(!refine)
+ const [step,go]=useState<Step>('audience'),[manual,edit]=useState(!refine||!!source?.conflicts.length||!!source?.missingPurpose)
  const [ai,analyzed]=useState(false),[review,check]=useState(false)
  const [message,report]=useState(''),[busy,wait]=useState('')
  const [result,show]=useState<{draft:Composition;guidance:Guidance}>()
@@ -93,7 +99,18 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
    .catch(()=>connect(null)).finally(()=>clearTimeout(t))
   return ()=>{clearTimeout(t);c.abort();pending.current?.abort()}
  },[])
- const ready:boolean=!!plan&&isPlan(plan)
+ const ready:boolean=!!plan&&isPlan(plan)&&!uncertain
+ function useSource(index:number){
+  const next=sources[index]
+  select(index);write(next.input);resolve({});show(undefined);report('');analyzed(false);check(false)
+  update(hasServer?undefined:devicePlan(next.missingPurpose?'':next.input))
+  offer(undefined);edit(true)
+ }
+ function resolveTool(tool:Tool,value:'include'|'exclude',plan:StudioPlan){
+  resolve({...resolved,[tool]:value})
+  const required=plan.required.filter(k=>k!==tool),excluded=plan.excluded.filter(k=>k!==tool)
+  update(carry({...plan,required:value==='include'?[...required,tool]:required,excluded:value==='exclude'?[...excluded,tool]:excluded}))
+ }
  const canPay=status?.available&&status.remaining_krw>=status.guide_max_krw
  async function request(c:AbortController,body:object){
   if(!canPay||!status)throw Error()
@@ -136,7 +153,7 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
   }finally{wait('');pending.current=undefined}
  }
  async function make(){
-  if(!plan||!isPlan(plan)||pending.current)return
+  if(!plan||!ready||pending.current)return
   const c=pending.current=new AbortController()
   const prompt=text.trim()||p.idea
   wait('시안 3개의 필수·제외 기능을 확인하고 있어요.')
@@ -166,23 +183,38 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
   <div className="gs">
    {hasServer&&<div className="gs-track">{(refine?['요청 확인','질문에 답하기','시안 비교']:['요청 분석','기획 확인','시안 비교']).map((s,i)=><span key={s} aria-current={i===(plan?1:0)?'step':undefined}>{i+1}　{s}</span>)}</div>}
    {message&&<div className="gs-notice" role="status">{message}</div>}
-   {!plan?<><label>어떤 앱을 만들까요?
+   {sources.length>1&&<label>설계할 서비스
+    <select disabled={!!busy} value={selected} onChange={e=>useSource(Number(e.target.value))}>
+     <option value={-1} disabled>기획서에 여러 서비스가 있어요. 하나를 골라 주세요.</option>
+     {sources.map((item,i)=><option value={i} key={i}>{item.label||'서비스 '+(i+1)}</option>)}
+    </select>
+   </label>}
+   {selected<0?null:!plan?<><label>어떤 앱을 만들까요?
     <textarea rows={4} disabled={!!busy} value={text} onChange={e=>write(e.target.value)} placeholder="스터디 카페 빈자리와 좌석 목록을 보여 줘. 타이머는 빼 줘."/>
    </label>
    {!!p.attachments?.length&&<small>{imported?'읽어 온 기획 자료가 포함되어 있어요. 분석할 부분만 남길 수 있어요.':fileOnly?'첨부한 기획서에서 읽은 본문이에요. 분석할 부분만 남길 수 있어요.':'첨부 파일 본문을 분석에 포함하려면 필요한 부분을 위에 붙여 넣어 주세요.'}</small>}
    <div className="gs-notice">{status===undefined?'AI 연결 확인 중…':canPay?'버튼을 누르면 위에 표시한 글만 서버를 거쳐 외부 AI에 전송해요. 개인정보와 비밀 키는 빼 주세요.':<><b>지금은 AI를 쓸 수 없어요.</b><br/>위 글은 전송하지 않고 기본 방식으로 이어서 만들어요.</>}</div>
    <footer><span/><button className="btn primary" disabled={!!busy||status===undefined||!text.trim()} onClick={interpret}>{status===undefined||canPay?<><Sparkles size={16}/>{refine?'AI에게 질문 받기':'AI로 요청 분석'}</>:<>이어서 진행<ArrowRight size={15}/></>}</button></footer>
-   {canPay&&!refine&&<button className="gs-link" disabled={!!busy} onClick={full}>기획부터 화면 제작까지 AI에 맡기기 ↗</button>}</>:
-   !manual&&options?<Refine plan={plan} options={options} step={step} go={go} update={update} make={make} manual={()=>edit(true)} busy={!!busy}>{sending}</Refine>:
+   {canPay&&!refine&&sources.length===1&&!source?.conflicts.length&&!source?.missingPurpose&&<button className="gs-link" disabled={!!busy} onClick={full}>기획부터 화면 제작까지 AI에 맡기기 ↗</button>}</>:
+   !manual&&options&&!source?.conflicts.length&&!source?.missingPurpose?<Refine plan={plan} options={options} step={step} go={go} update={update} make={make} manual={()=>edit(true)} busy={!!busy}>{sending}</Refine>:
    <><div className="gs-head"><b>{ai?'AI가 이렇게 이해했어요':'이렇게 이해했어요'}</b>
     {refine?<button disabled={!!busy} onClick={()=>edit(false)}>질문으로 돌아가기</button>:hasServer&&<button disabled={!!busy} onClick={()=>{update(undefined);report('')}}>요청 수정</button>}</div>
     <label>앱 목적<input disabled={!!busy} maxLength={100} value={plan.purpose} onChange={e=>update({...plan,purpose:e.target.value})}/></label>
+    {source?.missingPurpose&&<small>서비스 목적을 읽기 어려웠어요. 앱 목적과 홈의 핵심 기능을 직접 입력해 주세요.</small>}
+    {!!source?.conflicts.length&&<div className="gs-notice">
+     <b>포함과 제외가 함께 적힌 기능이 있어요.</b>
+     {source.conflicts.map(tool=><label key={tool}>{tools[tool]} 적용 여부
+      <select disabled={!!busy} value={resolved[tool]||''} onChange={e=>resolveTool(tool,e.target.value as 'include'|'exclude',plan)}>
+       <option value="" disabled>선택해 주세요</option><option value="include">포함</option><option value="exclude">제외</option>
+      </select></label>)}
+    </div>}
     <Features disabled={!!busy} plan={plan} update={update}/>
+    <label>홈에서 먼저 보일 기능<select disabled={!!busy||!plan.required.length} value={plan.required[0]} onChange={e=>{const tool=e.target.value as Tool;update({...plan,required:[tool,...plan.required.filter(k=>k!==tool)]})}}>
+     {plan.required.map(tool=><option key={tool} value={tool}>{tools[tool]}</option>)}
+    </select></label>
     <Details disabled={!!busy} plan={plan} update={update}/>
     <details className="gs-more" open={more||!ready} onToggle={e=>expand(e.currentTarget.open)}><summary>자세히 고치기</summary>
      <div className="gs-fields">
-      <label>먼저 보일 기능<select disabled={!!busy||!plan.required.length} value={plan.required[0]} onChange={e=>{const k=e.target.value as Tool;update({...plan,required:[k,...plan.required.filter(x=>x!==k)]})}}>
-       {plan.required.map(k=><option key={k} value={k}>{tools[k]}</option>)}</select></label>
       {(['subject','audience','style'] as const).map((k,i)=><label key={k}>{['주제','사용자','색상과 글꼴'][i]}
        <input disabled={!!busy} maxLength={[12,32,60][i]} placeholder={k==='style'?'예: 파란색, 고딕':''} value={plan[k]} onChange={e=>update({...plan,[k]:e.target.value})}/>
       </label>)}</div>
@@ -191,7 +223,7 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
     {!!plan.unsupported.length&&<div className="gs-notice">시안에서 지원하지 않는 요청 · {plan.unsupported.join(', ')}</div>}
     {sending}
     <footer><span/><button className="btn primary" disabled={!!busy||!ready} onClick={make}>3개 시안 만들기<ArrowRight size={15}/></button></footer>
-    {!ready&&<small role="status">{!plan.required.length?'필요한 기능을 하나 이상 골라 주세요.':plan.details.length&&!plan.required.some(k=>carriers.includes(k))?'정보를 보여 주려면 목록, 카드 비교, 검색 중 하나가 필요해요.':'빈칸이나 똑같은 이름이 있는지 확인해 주세요.'}</small>}</>}
+    {!ready&&<small role="status">{uncertain?'충돌하는 기능마다 포함 또는 제외를 골라 주세요.':!plan.required.length?'필요한 기능을 하나 이상 골라 주세요.':plan.details.length&&!plan.required.some(k=>carriers.includes(k))?'정보를 보여 주려면 목록, 카드 비교, 검색 중 하나가 필요해요.':'빈칸이나 똑같은 이름이 있는지 확인해 주세요.'}</small>}</>}
    {busy&&<div className="gs-notice" role="status">{busy}</div>}
   </div>
  </Dialog>

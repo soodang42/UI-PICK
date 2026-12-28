@@ -42,7 +42,7 @@ export function serviceFor(text:string,asked?:Rows){
  if(!booking.test(text)||/반려|강아지|애견/.test(text)&&!/동물\s*병원|미용|그루밍|목욕|유치원|돌봄|호텔/.test(text))return
  const found=list.find(([cue])=>cue.test(text))
  // A list of people or an owner's ledger is not a menu to choose from.
- if(!found||asked?.people||/손님|고객|명단|매출|관리자/.test(text))return
+ if(!found||asked?.people||/명단|매출|관리자|(?:손님|고객)\s*(?:목록|관리|기록|등록)/.test(text))return
  const [,noun,examples,own]=found
  const columns:Detail[]=(asked?.columns||[]).slice(0,3)
  for(const [name,values] of own)if(columns.length<2&&!columns.some(d=>d.name===name||/가격|요금|금액/.test(d.name)&&/가격|요금/.test(name)))columns.push({name,values,badge:false})

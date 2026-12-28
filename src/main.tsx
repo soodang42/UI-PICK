@@ -9,6 +9,7 @@ import {Composer} from './composed/Composer'
 import {Choices,Regenerate} from './composed/Choices'
 import {localComposition} from './composed/local'
 import {GuideStudio} from './composed/GuideStudio'
+import {briefReview} from './composed/briefReview'
 import {validComposition} from './composed/schema'
 import {useAttachments} from './intake/Attachments'
 import {normalizeProject,readBackup,storedProject,startDesign,linkWarnings} from './project/model'
@@ -210,7 +211,9 @@ function App(){
  // Show the consent screen before sending a brief. Offline starts instantly.
  const design=(refine=false,text=idea,briefs=files)=>{
   setDraft(newDesign(withTargets({...makeProject(combine(text,briefs)),...sourceFields(text,briefs)},targets)))
-  setModal(refine?'refine':hasServer?'guide':'local')
+  const sources=briefReview(text,briefs)
+  const review=sources.length>1||sources.some(source=>source.conflicts.length||source.missingPurpose)
+  setModal(refine?'refine':hasServer||review?'guide':'local')
  }
  const commit=(edited:Project,reason:string,ranked=false)=>{
   edited=shareRows(p,edited)

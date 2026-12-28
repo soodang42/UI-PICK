@@ -1,3 +1,5 @@
+import {exchangeDesign} from './exchange'
+import {productBrief,readProductBrief} from './productBrief'
 import {deviceIntent,featureCues,lifeOf,moody,repairDirection,twinOf} from './local'
 import {fullSize} from './blend'
 import {groceries,sellsAnything} from './goods'
@@ -58,6 +60,7 @@ function asSaid(p:StudioPlan,text:string):StudioPlan{
  return isPlan(next)?next:p
 }
 export function complete(p:StudioPlan,text:string):StudioPlan{
+ text=productBrief(text)
  if(fullSize(ideaOf(text)))return asSaid(p,text)
  if(p.required.some(k=>k==='seats'||k==='camera'))return p
  // Where nothing in particular is sold, goods without a picture give way to
@@ -89,8 +92,15 @@ export function complete(p:StudioPlan,text:string):StudioPlan{
  return isPlan(next)?next:p
 }
 export function devicePlan(brief:string):StudioPlan{
- const text=askedOf(brief)
- const {topic,relevant,blocked}=deviceIntent(text)
+ const product=readProductBrief(brief)
+ const text=askedOf(product.text)
+ const exchange=exchangeDesign(text,1)
+ if(exchange){
+  const variant=exchange.variants[0]
+  const examples=variant.pages[0].blocks.find(b=>b.kind==='cards')!.items.slice(0,3).map(row=>row.split('|')[0])
+  return {purpose:exchange.name+'에서 보유·희망 굿즈를 등록하고 교환 상대를 찾기',subject:exchange.name.slice(0,12),audience:'굿즈 교환 사용자',style:'',required:snapshot(variant,0).tools,excluded:[],examples,details:[],unsupported:['실제 자동 매칭과 채팅 연동']}
+ }
+ const {topic,relevant,blocked}=deviceIntent(text,product.purpose)
  const excluded=[...new Set([...readClauses(text,featureCues).excluded,...[...blocked].filter(k=>featureCues[k]?.test(text))])].filter(isTool)
  const required=relevant.filter(isTool).filter(k=>!excluded.includes(k)).slice(0,12)
  const subject=topic.subject.slice(0,12).replaceAll('|','')||'오늘'
@@ -101,7 +111,7 @@ export function devicePlan(brief:string):StudioPlan{
  const priced=amounts.every(Boolean)&&new Set(amounts.map(m=>m![1])).size===3
  const found=(topic.rows?.columns||[]).filter(d=>!priced||!d.values.every(v=>/원$/.test(v)))
  const details=[...(priced?[{name:'금액',values:amounts.map(m=>m![2]),badge:false}]:[]),...found].filter(isDetail).slice(0,3)
- return carry({purpose:text.slice(0,100).replaceAll('|',' ').trim(),subject,audience:text.match(/대학생|직장인|어린이|청소년|초등학생|시니어/)?.[0]||'일반 사용자',
+ return carry({purpose:(product.purpose||text).slice(0,100).replaceAll('|',' ').trim(),subject,audience:text.match(/대학생|직장인|어린이|청소년|초등학생|시니어/)?.[0]||'일반 사용자',
   required,excluded,examples:priced?amounts.map(m=>m![1]):examples,details,style:[style,...looksOf(brief)].filter(Boolean).join(' ').slice(0,60),unsupported:[]})
 }
 export function snapshot(v:Variant,i:number){
@@ -129,6 +139,11 @@ export function finish(text:string,p:StudioPlan,draft:Design,review?:Review){
   if(!matches(v,p))fixes[i]=p.required[0]
   else if(move&&move!=='keep'&&p.required.includes(move)&&cards[i].home[0]!==move&&p.required[0]!=='seats')fixes[i]=move
  })
+ // Keep an approved domain-specific flow intact during an optional review.
+ const exchange=exchangeDesign(productBrief(text),draft.variants.length)
+ if(exchange&&draft.variants.every((v,i)=>v.title===exchange.variants[i].title&&matches(v,p))&&validDesign(draft,undefined,draft.variants.length)){
+  return {design:draft,best:review?review.best-1:0,count:0}
+ }
  const count=Object.keys(fixes).length
  const variants=draft.variants.map((v,i)=>{
   if(fixes[i])return repairDirection(text,p,draft,i,fixes[i])

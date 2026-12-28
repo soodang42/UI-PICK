@@ -1,3 +1,4 @@
+import {briefReview} from '../src/composed/briefReview'
 import {toHsl} from '../src/composed/colors'
 import {strict as assert} from 'node:assert'
 import {test} from 'node:test'
@@ -125,4 +126,119 @@ test('2+5+7 keeps base actions and original drafts',()=>{
  assert.equal(v.pages,d.variants[1].pages)
  assert.equal(v.accent,d.variants[6].accent)
  assert.equal(v.suggestedDock,d.variants[4].suggestedDock)
+})
+
+test('a document heading and internal reservation check do not define the app',()=>{
+ const brief='HS 프로젝트학기제 / 앱 기획서\n포링 PORING\n포토카드와 굿즈를 교환하는 앱. 행사 현장 및 온라인 등록, 1:1과 3인 순환 교환, 채팅.\n구현 계획\n서버는 중복 예약을 검사한다. 배송 조회는 후속 개발 범위다.'
+ const approved=devicePlan(brief)
+ assert.ok(isPlan(approved))
+ assert.ok(!approved.required.includes('calendar'))
+ for(const plan of [undefined,approved]){
+  const draft=localComposition(brief,'app',3,plan)
+  assert.equal(draft.name,'포링')
+  assert.equal(new Set(draft.variants.map(v=>v.title)).size,3)
+  for(const variant of draft.variants){
+   assert.ok(!snapshot(variant,0).tools.includes('calendar'))
+   assert.ok(variant.pages.some(page=>page.blocks.some(block=>block.label==='3인 순환 교환')))
+   assert.ok(variant.pages.some(page=>page.name==='등록'))
+  }
+  if(plan)assert.deepEqual(finish(brief,plan,draft).design,draft)
+ }
+ const booking=localComposition('미용실 앱 기획서\n주요 기능\n날짜와 시간을 골라 미용실을 예약해요.\n구현 계획\n서버에서 예약 중복과 결제를 검사한다.')
+ assert.ok(booking.variants.every(v=>snapshot(v,0).tools.includes('calendar')))
+})
+
+test('structural document analysis works across domains and keeps scope exclusions',()=>{
+ const cases=[
+  {
+   text:`책갈피 앱 기획서
+1. 기획 배경
+경쟁 서비스는 좌석 예약과 실시간 채팅으로 수익을 낸다.
+2. 서비스 목적
+읽은 책을 기록하고 다시 찾아보는 개인 독서 기록 앱.
+3. 주요 기능
+책 목록과 제목 검색, 독서 메모 입력.
+4. 향후 계획
+미용실 예약
+5. 기술 스택
+DB에 약속과 배송 상태를 저장한다.
+6. 디자인 방향
+차분한 보라색`, name:'책갈피', expected:['search','field'], absent:['calendar','chat'],
+  },
+  {
+   text:`동네마당 서비스 기획서
+서비스 목적: 이웃이 동네 소식과 게시글을 찾아보고 의견을 나누는 앱.
+사용자 흐름: 게시글 목록을 검색하고 메시지로 대화한다.
+경쟁사 분석
+공연 티켓을 날짜별로 예약하는 서비스.
+구현 범위
+게시글 목록과 검색, 채팅.
+제외 범위
+좌석 배치도`, name:'동네마당', expected:['search','chat'], absent:['calendar','seats'],
+  },
+  {
+   text:`손길 앱 기획서
+서비스 목적: 손님이 미용실 예약을 잡는다.
+홈 화면: 날짜와 시간을 골라 예약하기.
+MVP
+미용실 예약과 내 예약 목록.
+후속 개발
+게임 점수 통계와 음악 재생.`, name:'손길', expected:['calendar'], absent:['audio','stats'],
+  },
+ ]
+ for(const {text,name,expected,absent} of cases){
+  const plan=devicePlan(text)
+  assert.ok(isPlan(plan),name)
+  for(const kind of expected)assert.ok(plan.required.includes(kind as Tool),name+' '+kind)
+  for(const kind of absent)assert.ok(!plan.required.includes(kind as Tool),name+' '+kind)
+  const draft=localComposition(text)
+  assert.equal(draft.name,name)
+  assert.equal(new Set(draft.variants.map(v=>v.title)).size,3,name)
+  for(const variant of draft.variants){
+   const {tools}=snapshot(variant,0)
+   if(name==='손길'){
+    assert.ok(tools.includes('calendar'))
+    assert.ok(variant.pages.flatMap(page=>page.blocks).some(block=>block.items.some(item=>item.includes('커트'))))
+   }
+   for(const kind of absent)assert.ok(!tools.includes(kind as Tool),name+' rendered '+kind)
+  }
+ }
+})
+
+test('document review identifies independent services, concrete conflicts and missing purpose',()=>{
+ const mixed=`# 책장 앱 기획서
+Ⅰ. 서비스 목적
+읽은 책을 기록한다.
+② 주요 기능
+책 제목 검색과 채팅을 제공한다.
+## 제외 범위
+채팅.
+## 후속 개발
+결제를 개발한다.
+# 동네길 앱 기획서
+서비스 목적: 지도에서 가까운 산책로를 찾는다.
+MVP: 산책로 지도와 검색.`
+ const sources=briefReview('',[{name:'통합안.txt',text:mixed}])
+ assert.deepEqual(sources.map(item=>item.label),['책장','동네길'])
+ assert.deepEqual(sources[0].conflicts,['chat'])
+ assert.deepEqual(sources[1].conflicts,[])
+ assert.ok(!sources[0].input.includes('동네길'))
+ assert.ok(briefReview('',[{name:'기술.txt',text:'상자 앱 기획서\n기술 스택\nReact\n구현 계획\n서버에서 결제 데이터를 저장한다.'}])[0].missingPurpose)
+ const future=briefReview('',[{name:'범위.txt',text:'책장 앱 기획서\n목적: 책 목록을 보고 채팅한다.\n후속 개발\n채팅 알림을 추가한다.'}])
+ assert.deepEqual(future[0].conflicts,[])
+})
+
+test('long mixed-format plans keep competitor references and repeated page headers out of the MVP',()=>{
+ const header='산책길 서비스 기획서'
+ const notes=Array.from({length:180},(_,i)=>'경쟁사 사례 '+i+' — 판매, 예약, 채팅 및 음악 재생.').join('\n')
+ const text=header+'\nⅠ. 시장 조사\n'+notes+'\n'+header+'\n② 서비스 목적: 지도에서 산책로를 찾습니다.\n3) MVP\n지도와 장소 검색.\n향후 계획\n채팅과 결제를 추가합니다.'
+ const sources=briefReview('',[{name:'장문.md',text}])
+ assert.equal(sources.length,1)
+ assert.deepEqual(sources[0].conflicts,[])
+ const plan=devicePlan(text)
+ assert.ok(plan.required.includes('map'))
+ assert.ok(plan.required.includes('search'))
+ assert.ok(!plan.required.includes('calendar'))
+ assert.ok(!plan.required.includes('chat'))
+ assert.ok(!plan.required.includes('audio'))
 })
