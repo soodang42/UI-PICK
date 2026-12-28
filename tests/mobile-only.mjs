@@ -30,7 +30,7 @@ try{
     await input.fill(text)
     assert.match(await page.getByRole('alert').innerText(),/모바일 앱/)
     assert.ok(await start.isDisabled())
-    assert.ok(await button('기획 다듬기').isDisabled())
+    assert.equal(await button('기획 다듬기').count(),0)
     assert.equal(await button('빠른 초안으로 시작').count(),0)
     await input.press('Enter')
     assert.equal(await input.inputValue(),text)
@@ -54,6 +54,7 @@ try{
    if(mobile){
     await input.fill(allowed[target==='iOS'?0:1])
     await button('시안 만들기').click()
+    await button('없어요, AI에 맡길게요').click()
     await button('이걸로 시작').first().waitFor()
     assert.equal(await webControls.count(),0)
     await button('이걸로 시작').first().click()
@@ -61,6 +62,7 @@ try{
     await input.fill('')
     await button('운동 기록').click()
     await input.press('Enter')
+    await button('없어요, AI에 맡길게요').click()
     await button('이걸로 시작').first().click()
    }
    await page.locator('.editor').waitFor()

@@ -20,7 +20,7 @@ try{
    await page.goto(new URL('../dist/index.html',import.meta.url).href)
    await page.getByLabel('사용할 휴대폰').selectOption(device)
    await page.getByLabel('서비스 아이디어').fill(prompt)
-   await btn('시안 만들기').click()
+   await btn('시안 만들기').click();await btn('없어요, AI에 맡길게요').click()
    const cards=page.locator('.cg-option')
    await cards.nth(2).waitFor()
    assert.equal(await cards.count(),3)

@@ -6,6 +6,7 @@ import {designRequest,importedBrief,originalText,requestSizeMessage} from '../in
 import {projectClosed,recommendationRequested} from '../ai/session'
 import {apiFetch,hasServer,localLink,teamConnectionError,teamNotice,teamServer} from '../ai/connection'
 import type {Project} from '../types'
+import {lookText} from './looks'
 import {validComposition,validDesign,type Composition,type Design,type Plan} from './schema'
 import {localComposition} from './local'
 import {Choices} from './Choices'
@@ -39,7 +40,8 @@ const messages:Record<string,string>={
 function serverMessage(code:string){return messages[code]||'완성된 시안을 받지 못했어요. 다시 시도해 주세요.'}
 type Props={auto?:boolean;p:Project;close:()=>void;apply:(next:Project)=>void;initial?:Composition;planBrief?:string}
 export function Composer({auto,p,close,apply,initial,planBrief}:Props){
- const [brief,edit]=useState(planBrief||(p.attachments?.some(importedBrief)?designRequest(p):originalText(p)))
+ const [asked]=useState(()=>[planBrief||(p.attachments?.some(importedBrief)?designRequest(p):originalText(p)),lookText(p.look)].filter(Boolean).join('\n\n'))
+ const [brief,edit]=useState(asked)
  const [status,connect]=useState<Status|null>()
  const started=useRef(false)
  const [working,busy]=useState(false)
@@ -169,7 +171,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
   }catch{report(serverMessage(ctl.signal.aborted?'timeout':'network'))}
   finally{clearTimeout(timeout);controller.current=undefined;busy(false)}
  }
- const textForLocal=brief===originalText(p)?p.idea:excerpt||p.idea
+ const textForLocal=brief===asked&&!planBrief?p.idea:excerpt||p.idea
  if(job&&status?.homeFirst)return <HomeStudio project={p} plan={job.plan} brief={excerpt} close={leave}
   revise={()=>{stage(undefined);report('')}} apply={apply} status={status} message={serverMessage}/>
  if(result)return <Choices p={p} draft={result.draft} note={result.note} close={leave} revise={()=>{report('');show(undefined)}} apply={apply}/>
@@ -215,7 +217,7 @@ export function Composer({auto,p,close,apply,initial,planBrief}:Props){
     {status===null&&localLink&&<a href={localLink} target="_blank" rel="noreferrer">이 PC의 AI 서버에서 열기 ↗</a>}
     {issue&&<p role="alert">{issue}</p>}
     <footer>
-     {status!==undefined&&(!canPay||!!issue)?<button className="btn" onClick={()=>{projectClosed(p.id);show({draft:{design:localComposition(textForLocal,surface),origin:'local',prompt:textForLocal,index:0}})}}>기본 방식으로 만들기</button>:<span/>}
+     {status!==undefined&&(!canPay||!!issue)?<button className="btn" onClick={()=>{projectClosed(p.id);show({draft:{design:localComposition(textForLocal,surface,3,undefined,p.look),origin:'local',prompt:textForLocal,index:0}})}}>기본 방식으로 만들기</button>:<span/>}
      <button className="btn primary" disabled={!canPay||!excerpt} onClick={create}>AI로 시안 만들기<ArrowRight size={17}/></button>
     </footer>
    </>}

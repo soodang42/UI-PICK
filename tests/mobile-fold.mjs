@@ -41,7 +41,7 @@ async function bench(){
   const {key,prompt}=item
   try{
    await input.fill(prompt)
-   await page.getByText('시안 만들기',{exact:true}).evaluate(el=>el.click())
+   await page.getByText('시안 만들기',{exact:true}).evaluate(el=>el.click());await page.getByText('없어요, AI에 맡길게요').evaluate(el=>el.click())
    await grid.locator('.ph-frame').nth(2).waitFor({state:'attached'})
    const applied=await page.addStyleTag({content:mat})
    await page.waitForFunction(()=>{

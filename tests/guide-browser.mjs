@@ -148,11 +148,11 @@ async function run(mode, bridge=''){
   if(offline)await page.getByLabel('사용할 휴대폰').selectOption('Android')
   await page.getByLabel('서비스 아이디어',{exact:true}).fill(prompt)
   await button(offline?'시안 만들기':'디자인 시작').click()
+  await button('없어요, AI에 맡길게요').click()
   if(offline){
    await page.locator('.cg-option').nth(2).waitFor()
    await button('기획 수정').click()
   }else{
-   if(await button('없어요, AI에 맡길게요').isVisible())await button('없어요, AI에 맡길게요').click()
    const start=button(mode==='budget'?'이어서 진행':'AI로 요청 분석');await start.waitFor()
    assert.equal(await page.getByRole('button',{name:/AI 없이/}).count(),0,'AI reads the request unless it cannot')
    assert.equal(calls.length,0)

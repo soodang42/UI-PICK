@@ -16,7 +16,7 @@ assert.deepEqual([...left],[])
 const list=[...jobs],found=[]
 async function look(ask,drafts,width,height){
  const p=await b.newPage({viewport:{width,height}}),errors=[];p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message))
- await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(ask);await p.getByRole('button',{name:'시안 만들기',exact:true}).click();await p.locator('.cg-scene').nth(2).waitFor()
+ await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(ask);await p.getByRole('button',{name:'시안 만들기',exact:true}).click();await p.getByRole('button',{name:'없어요, AI에 맡길게요'}).click();await p.locator('.cg-scene').nth(2).waitFor()
  for(const [i,form] of drafts){
   const back=p.getByRole('button',{name:'전체 시안'});if(await back.isVisible())await back.click()
   await p.locator('.cg-option').nth(i).locator('.cg-buttons button').first().click()

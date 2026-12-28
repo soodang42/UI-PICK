@@ -19,7 +19,7 @@ try{
   try{
    await page.goto(app)
    await page.getByLabel('서비스 아이디어',{exact:true}).fill(text)
-   await button('시안 만들기').click()
+   await button('시안 만들기').click();await button('없어요, AI에 맡길게요').click()
    await page.locator('.cg-option').nth(2).waitFor()
    await button('기획 수정').click()
    await page.getByLabel('앱 목적').waitFor()

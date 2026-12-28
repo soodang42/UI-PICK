@@ -23,7 +23,7 @@ if not options.server_only:
         ['node', '--import', 'tsx', 'tests/guide-corrections.mjs'],
         [sys.executable, '-m', 'unittest', 'server.tests.test_menu_study', 'server.tests.test_visual_brief'],
         ['node', 'build.mjs'],
-        ['node', 'tests/refine-browser.mjs'],
+        ['node', 'tests/look-browser.mjs'],
         ['node', 'tests/guide-browser.mjs'],
         ['node', 'tests/studio-edit-transfer.mjs'],
         ['node', 'tests/studio-export.mjs'],

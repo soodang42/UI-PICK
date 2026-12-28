@@ -7,7 +7,7 @@ const url=new URL('../dist/index.html',import.meta.url).href,b=await chromium.la
 async function run(width,height,idea,first,second){
  const p=await b.newPage({viewport:{width,height}}),errors=[]
  p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message))
- await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(idea);await p.getByRole('button',{name:'시안 만들기',exact:true}).click()
+ await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(idea);await p.getByRole('button',{name:'시안 만들기',exact:true}).click();await p.getByRole('button',{name:'없어요, AI에 맡길게요'}).click()
  await p.locator('.cg-scene').nth(2).waitFor()
  assert.deepEqual(await p.locator('.cg-scene').evaluateAll(l=>l.slice(0,3).map(s=>s.querySelector('.gd')?.dataset.form||s.querySelector('.pt:not([data-view=find])')?.dataset.view)),['grid','hero','browse'],idea)
  assert.ok(await p.locator('.cg-scene').evaluateAll(l=>l.slice(0,3).every(s=>s.querySelector('.pt-shot>svg,.pt-big>svg,.gd-art>svg,.pt-shot>img,.pt-big>img,.gd-art>img,.pf-pic svg,.pf-pic img'))),'every home shows its goods')
@@ -41,7 +41,7 @@ async function run(width,height,idea,first,second){
 // Three goods of one kind are drawn apart and nothing is left blank.
 async function goods(idea){
  const p=await b.newPage({viewport:{width:1440,height:1000}});p.setDefaultTimeout(9000)
- await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(idea);await p.getByRole('button',{name:'시안 만들기',exact:true}).click();await p.locator('.cg-scene').nth(2).waitFor()
+ await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(idea);await p.getByRole('button',{name:'시안 만들기',exact:true}).click();await p.getByRole('button',{name:'없어요, AI에 맡길게요'}).click();await p.locator('.cg-scene').nth(2).waitFor()
  const seen=await p.locator('.cg-scene').evaluateAll(async l=>{const all=l.slice(0,3).flatMap(s=>[...s.querySelectorAll('img')]);await Promise.all(all.map(e=>e.decode().catch(()=>{})));return {broken:all.filter(e=>!e.naturalWidth).length,shots:l.slice(0,3).map(s=>[...s.querySelectorAll('.pt-pairs .pt-shot,:is([data-view=grid],[data-view=market])[data-form] .pf-pic')].map(e=>e.innerHTML.replace(/id="[^"]*"|url\([^)]*\)/g,'')))}})
  assert.equal(seen.broken,0,idea);const shelves=seen.shots.filter(s=>s.length);assert.equal(shelves.length,2,idea)
  for(const s of shelves)assert.equal(new Set(s).size,3,idea+' is drawn in three ways')

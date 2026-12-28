@@ -33,6 +33,14 @@ export function readable(color:string,on:string,least=4.5){
  for(let k=l;ratio(out,on)<least&&k>0&&k<1;k+=step)out=fromHsl(h,s,k)
  return out
 }
+// Dark enough for white words. A colour that only gets darker also gets louder,
+// coral turning to red, so it gives up some strength on the way.
+export function grounded(color:string,least=4.6){
+ const [h,s,l]=toHsl(color)
+ let out=color
+ for(let k=l;ratio(out,'#ffffff')<least&&k>0;k-=.01)out=fromHsl(h,s*(1-Math.min(.35,(l-k)*2.6)),k)
+ return out
+}
 export type HomeTheme={bg:string;surface:string;ink:string;muted:string;accent:string;line:string;'on-accent':string}
 // A liked home in a colour somebody asked for. Its paper stays when it is a
 // neutral of its own; tinted paper turns with the accent. Light homes carry
@@ -40,7 +48,7 @@ export type HomeTheme={bg:string;surface:string;ink:string;muted:string;accent:s
 export function inColor<T extends HomeTheme>(t:T,color:string,deep:boolean):T{
  const [hue,sat]=toHsl(color),dark=luminance(t.bg)<.18,[paper,tint]=toHsl(t.bg),gap=Math.abs(paper-toHsl(t.accent)[0]),near=tint>.04&&Math.min(gap,360-gap)<75
  const turn=(c:string)=>{const [,s,l]=toHsl(c);return fromHsl(hue,Math.min(s,sat),l)}
- const bg=near?turn(t.bg):t.bg,surface=near?turn(t.surface):t.surface,accent=dark?readable(color,bg):readable(color,'#ffffff',deep?6.6:4.6),low=luminance(surface)<luminance(bg)===dark?bg:surface
+ const bg=near?turn(t.bg):t.bg,surface=near?turn(t.surface):t.surface,accent=dark?readable(color,bg):grounded(color,deep?6.6:4.6),low=luminance(surface)<luminance(bg)===dark?bg:surface
  return {...t,bg,surface,accent,ink:readable(dark?t.ink:turn(t.ink),low),muted:readable(dark&&!near?t.muted:turn(t.muted),low),line:near||!dark?turn(t.line):t.line,'on-accent':dark?contrast(accent,fromHsl(hue,.5,.09)):'#ffffff'}
 }
 export function compositionCard(bg:string,surface?:string) {

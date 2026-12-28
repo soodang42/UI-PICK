@@ -51,23 +51,6 @@ class Plan(Strict):
         return self
 
 
-class Feature(Strict):
-    tool: Tool
-    label: Annotated[str, Field(min_length=1, max_length=24)]
-
-
-class Options(Strict):
-    """Answers offered to the user, limited to what a draft can show."""
-    audiences: list[Label] = Field(min_length=2, max_length=4)
-    features: list[Feature] = Field(min_length=2, max_length=8)
-    details: list[Detail] = Field(max_length=6)
-
-
-class Refinement(Strict):
-    plan: Plan
-    options: Options
-
-
 class Card(Strict):
     slot: Slot
     lead: Label
@@ -79,7 +62,7 @@ class Card(Strict):
 
 class Guide(ConsentedBrief):
     task: Literal["guide"] = "guide"
-    phase: Literal["interpret", "refine", "review"]
+    phase: Literal["interpret", "review"]
     plan: Plan | None = None
     cards: list[Card] = Field(default_factory=list, max_length=9)
 
@@ -121,9 +104,6 @@ def _clean(value):
 def _tidy(raw):
     """Settle slips that have one obvious answer, so a paid reply is not wasted."""
     data = json.loads(raw)
-    if isinstance(data, dict) and isinstance(data.get("plan"), dict):
-        plan = json.loads(_tidy(json.dumps(data["plan"], ensure_ascii=False)))
-        return json.dumps({**data, "plan": plan, "options": _offer(data.get("options"), plan)}, ensure_ascii=False)
     details = data.get("details") if isinstance(data, dict) else None
     required, excluded = (data.get(k) if isinstance(data, dict) else None for k in ("required", "excluded"))
     if not all(isinstance(x, list) for x in (details, required, excluded)) or not all(isinstance(d, dict) for d in details):
@@ -142,24 +122,6 @@ def _tidy(raw):
         else:
             required = [*required, "list"]
     return json.dumps({**data, "required": required, "details": kept[:3]}, ensure_ascii=False)
-
-
-def _offer(options, plan):
-    """Drop repeated answers and features the request ruled out."""
-    if not isinstance(options, dict):
-        return options
-    excluded = plan.get("excluded") if isinstance(plan.get("excluded"), list) else []
-    result = dict(options)
-    for key, field, skip in (("features", "tool", excluded), ("details", "name", [])):
-        items = options.get(key)
-        if not isinstance(items, list) or not all(isinstance(x, dict) for x in items):
-            continue
-        kept = {}
-        for item in items:
-            if item.get(field) not in skip:
-                kept.setdefault(str(item.get(field)), item)
-        result[key] = list(kept.values())
-    return result
 
 
 def prompt(req):
@@ -200,19 +162,6 @@ def prompt(req):
                 "단위를 붙여 값만 봐도 뜻이 통하게 쓴다. 납부·미납처럼 상태를 나타내는 정보 하나만 badge를 true로 한다. "
                 "details가 있으면 required에 list, cards, search 중 하나를 넣는다. unsupported에는 지원할 수 없는 동작(결제나 실시간 연동 등)을 "
                 "6개 이내로 적는다. 항목마다 32자 이내다. 실제 예약·외부 데이터 없이 미리보기만 지원한다.")
-        if req.phase == "refine":
-            detail = _object(name=string, values=labels, badge={"type": "boolean"})
-            shape = _object(plan=shape, options=_object(
-                audiences=labels,
-                features={"type": "array", "items": _object(tool={"type": "string", "enum": tools}, label=string)},
-                details={"type": "array", "items": detail}))
-            task = ("짧은 요청을 구체화하려고 사용자에게 보여 줄 답 후보를 만든다. plan에는 요청에서 확실히 읽은 내용만 쓴다. " + task +
-                    " options.audiences에는 이 앱을 쓸 만한 사용자 4개를 4자 안팎의 짧은 말로 쓴다. "
-                    "젊은 층에 몰리지 않게 앱에 맞는 연령대를 고루 넣는다(예: 청소년, 직장인, 중장년, 어르신). "
-                    "options.features에는 이 앱에 어울리는 기능 5~6개를 쓴다. plan.required를 모두 포함하고 excluded는 넣지 않는다. "
-                    "label은 앱을 처음 만드는 사람도 바로 이해할 16자 이내의 쉬운 말이다(예: 지금 빈자리 확인하기). tool은 중복하지 않는다. "
-                    "options.details에는 목록에서 함께 보면 유용한 정보 4~5개를 쓰고 values는 plan.examples 순서에 맞춘다. "
-                    "요청에 없던 후보는 plan이 아니라 options에만 쓴다.")
     else:
         shape = _object(best=slot, notes={"type": "array", "items": _object(
             slot=slot, reason=string, promote={"type": "string", "enum": ["keep", *tools]})})
@@ -226,7 +175,7 @@ def prompt(req):
 
 def parse(req, raw):
     try:
-        cls = {"interpret": Plan, "refine": Refinement, "review": Review}[req.phase]
+        cls = {"interpret": Plan, "review": Review}[req.phase]
         result = cls.model_validate_json(raw if cls is Review else _tidy(raw))
         if isinstance(result, Review):
             if result.best > len(req.cards) or [x.slot for x in result.notes] != [c.slot for c in req.cards]:

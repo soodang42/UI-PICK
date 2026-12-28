@@ -4,7 +4,7 @@ import {readLinks,splitLinks} from './intake/links'
 import {ImageBrief} from './intake/ImageBrief'
 import {editorPreview,hasServer,localLink} from './ai/connection'
 import {ProjectTargets} from './intake/Targets'
-import {QuickBrief,quickQuestions} from './intake/QuickBrief'
+import {QuickBrief} from './intake/QuickBrief'
 import {platforms,type OS,type BriefFile} from './intake/model'
 import {useRef,useState,useEffect} from 'react'
 import {Music2, CalendarCheck, Coffee, ArrowRight, Maximize2, ArrowUpRight, Upload, Pencil, Copy, RotateCcw, Trash2, Plus, Check, Clock3, ChevronRight, X} from 'lucide-react'
@@ -30,8 +30,8 @@ const diaryIdea='운동 기록 앱을 만들고 싶어. 운동한 날을 달력�
 const cafeIdea='주변 카페를 지도에서 찾고 마음에 드는 곳을 저장하는 앱을 만들고 싶어.'
 const photoIdea='좋아하는 아티스트의 포토카드를 찾아보고 내 카드와 교환을 제안하고 채팅하는 앱을 만들고 싶어.'
 const recentFirst=(projects:Project[])=>[...projects].sort((a,b)=>b.updated-a.updated)
-type BeginDesign=(text?:string,files?:BriefFile[])=>void
-export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,blank:()=>void,start:BeginDesign,refine:BeginDesign,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
+type BeginDesign=(text?:string,files?:BriefFile[],look?:string)=>void
+export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,blank:()=>void,start:BeginDesign,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
  const [error,setError]=useState(false),[expanded,expand]=useState(false)
  const [image,setImage]=useState<File>()
  const [linkBusy,setLinkBusy]=useState(false),[linkError,setLinkError]=useState('')
@@ -47,12 +47,13 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
  const hint=hasServer?'만들고 싶은 앱을 설명하거나 공개 기획 링크를 붙여 넣으세요.':'예) 책을 읽고 기억에 남는 문장을 모으는 따뜻한 느낌의 독서 앱을 만들고 싶어요.'
  const canSuggest=!idea.trim()||[musicIdea,photoIdea,diaryIdea,cafeIdea].includes(idea)
  const pickIdea=(text:string)=>{update(text);input.current?.focus()}
- const [questions,ask]=useState<ReturnType<typeof quickQuestions>>()
+ // The request waits here while its colours are chosen.
+ const [asking,ask]=useState<{text:string,files:BriefFile[]}>()
  const pending=useRef<string|undefined>(undefined)
  useEffect(()=>{
   if(pending.current===idea){pending.current=undefined;start()}
  },[idea,start])
- const submit=async(fine=false)=>{
+ const submit=async()=>{
   if(intake.busy||activeLink.current||webRequest)return
   if(!idea.trim()&&!files.length){setError(true);input.current?.focus();return}
   const {text,urls}=splitLinks(idea)
@@ -65,8 +66,7 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
     if(controller.signal.aborted)return
     const next=[...files,...imported.filter(f=>!files.some(old=>old.name===f.name&&old.text===f.text))]
     setFiles(next);setIdea(text)
-    const begin=fine?refine:start
-    begin(text,next)
+    ask({text,files:next})
    }catch(e){
     if(!controller.signal.aborted)setLinkError(e instanceof Error&&e.name!=='TypeError'?e.message:'링크를 읽지 못했어요. 서버 연결을 확인해 주세요.')
    }finally{
@@ -74,23 +74,14 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
    }
    return
   }
-  if(fine)return refine()
-  const missing=!offline&&!files.length&&quickQuestions(idea)
-  if(missing)ask(missing)
-  else start()
- }
- const confirmBrief=(details:string)=>{
-  ask(undefined)
-  if(!details)return start()
-  pending.current=idea.trimEnd()+'\n\n'+details
-  setIdea(pending.current)
+  ask({text:idea,files})
  }
  return <main className="home">
   {image&&<ImageBrief file={image} close={()=>setImage(undefined)} attach={brief=>{
    setFiles([...files,brief]);setError(false);setImage(undefined)
   }}/>}
-  {questions&&<Dialog title="디자인 방향을 정해 볼까요?" width={540} close={()=>ask(undefined)}>
-   <QuickBrief idea={idea} ask={questions} finish={confirmBrief}/>
+  {asking&&<Dialog title="디자인 방향을 정해 볼까요?" width={540} close={()=>ask(undefined)}>
+   <QuickBrief idea={asking.text.trim()||asking.files.map(f=>f.text).join('\n')} finish={look=>{ask(undefined);start(asking.text,asking.files,look)}}/>
   </Dialog>}
   <section className="home-hero">
    <div className="home-sky"/><div className="home-dots"/>
@@ -112,12 +103,6 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
      <div className="home-tools">
       {intake.button}
       <span className="u-spacer"/>{!!total&&<span className="home-count">{total.toLocaleString('ko-KR')}자</span>}
-      <button className="btn pl-home" disabled={webRequest||intake.busy||linkBusy} title="질문 몇 개로 앱을 더 구체적으로 정해요" onClick={()=>void submit(true)}>
-        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="currentColor">
-          <path d="M10 1.5c5 0 9 3.45 9 7.9s-4 7.9-9 7.9c-1.22 0-2.39-.2-3.46-.59l-3.6 1.73a.65.65 0 0 1-.91-.78l.96-3.32A7.25 7.25 0 0 1 1 9.4c0-4.45 4-7.9 9-7.9Z"/>
-          {[6,10,14].map(cx=><circle key={cx} cx={cx} cy="9.5" r="1.15" fill="var(--panel)"/>)}
-        </svg>
-        기획 다듬기</button>
       <button className="btn primary large" disabled={webRequest||intake.busy||linkBusy} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={()=>void submit()}>{linkBusy?'링크 읽는 중':offline?'시안 만들기':'디자인 시작'}<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
      </div>
     </div>
