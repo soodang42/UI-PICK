@@ -37,8 +37,7 @@ try{
    }
    assert.ok(action(before)?.target)
    await page.getByLabel('디자인 변경 대화').first().fill('현재 화면의 버튼 색상을 '+color+'로 바꿔 줘')
-   await btn('변경 제안 보기').click()
-   await btn('1개 적용',page.locator('.dr-resolution')).click()
+   await btn('변경 요청 보내기').click()
    await page.waitForFunction(c=>localStorage['uipick.v1.projects'].includes(c),color)
    assert.equal(action(await page.evaluate(state)).style.bg,color)
    const lib=page.locator('.ed-left')

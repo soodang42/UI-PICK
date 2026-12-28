@@ -72,8 +72,9 @@ try{
  const input=label=>page.getByLabel(label,{exact:true}).first()
  const chat=async request=>{
   await input('디자인 변경 대화').fill(request)
-  await button(page,'변경 제안 보기').click()
-  await page.locator('.dr-resolution').getByRole('button',{name:'1개 적용',exact:true}).click()
+  await button(page,'변경 요청 보내기').click()
+  // A clear request is applied at once, and the box empties when it is done.
+  await page.waitForFunction(()=>!document.querySelector('textarea[aria-label="디자인 변경 대화"]').value)
  }
  await chat('선택한 글자를 조금 크게 해줘')
  const size=Math.round(before.size)+2
