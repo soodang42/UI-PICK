@@ -148,19 +148,15 @@ async function run(mode, bridge=''){
   if(offline)await page.getByLabel('사용할 휴대폰').selectOption('Android')
   await page.getByLabel('서비스 아이디어',{exact:true}).fill(prompt)
   await button(offline?'시안 만들기':'디자인 시작').click()
-  await button('없어요, AI에 맡길게요').click()
-  if(offline){
-   await page.locator('.cg-option').nth(2).waitFor()
-   await button('기획 수정').click()
-  }else{
-   const start=button(mode==='budget'?'이어서 진행':'AI로 요청 분석');await start.waitFor()
-   assert.equal(await page.getByRole('button',{name:/AI 없이/}).count(),0,'AI reads the request unless it cannot')
-   assert.equal(calls.length,0)
-   if(mode==='budget'){
-    await page.getByText('지금은 AI를 쓸 수 없어요.',{exact:true}).waitFor()
-    await start.click();await page.getByText(/기본 방식으로 정리했어요/).waitFor()
-   }else await button('AI로 요청 분석').and(page.locator(':enabled')).evaluate(b=>{b.click();b.click()})
+  // The request names a colour, so nothing is asked in between.
+  // The drafts come first; the plan behind them opens on request.
+  await page.locator('.cg-option').nth(2).waitFor()
+  assert.equal(await page.getByLabel('앱 목적').count(),0)
+  if(!offline){
+   assert.deepEqual(calls.map(c=>c.phase),mode==='budget'?[]:['interpret'])
+   assert.equal(await page.getByText(/기본 방식으로 만들었어요/).count(),['budget','interpret','invalid-interpret'].includes(mode)?1:0)
   }
+  await button('기획 수정').click()
   await page.getByLabel('앱 목적').fill('좌석 빠르게 확인')
   await page.getByLabel('필수 기능 추가').selectOption('search')
   if(withReview)await page.getByLabel('AI 검수와 추천 1회 추가').check()

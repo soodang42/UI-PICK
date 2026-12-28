@@ -187,7 +187,7 @@ try{
       await page.clock.setFixedTime(new Date('2026-06-17T09:41:00+09:00'))
       await page.goto(bundle.href)
       await page.getByLabel('서비스 아이디어',{exact:true}).fill(brief.brief)
-      await page.getByText('시안 만들기',{exact:true}).click();await page.getByText('없어요, AI에 맡길게요').click()
+      await page.getByText('시안 만들기',{exact:true}).click();await page.locator('.qb,.cg-option').first().waitFor({state:'attached'});if(await page.locator('.qb').count())await page.getByText('없어요, AI에 맡길게요').click()
       const grid=page.locator('.cg-grid')
       await grid.locator('.ph-frame').nth(2).waitFor()
       await page.addStyleTag({content:mat})

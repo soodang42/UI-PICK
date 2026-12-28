@@ -1,24 +1,21 @@
 import {useState} from 'react'
 import {ArrowRight,Check,PencilLine,Plus,X} from 'lucide-react'
-import {colorsIn,readColor,swatches} from '../composed/colorWords'
+import {readColor,swatches} from '../composed/colorWords'
 import {palettes,writeLook} from '../composed/looks'
 import './quick-brief.css'
 
 const most=3
-// Two choices of colour before the drafts are made, both optional. Whatever the
-// request already says about colour is ticked and can be changed or taken out.
-export function QuickBrief({idea,finish}:{idea:string,finish:(look?:string)=>void}){
- const [written]=useState(()=>colorsIn(idea))
- const [point,pick]=useState(written.point||''),[typed,type]=useState('')
- const [colors,choose]=useState(written.colors)
+// Two choices of colour before the drafts are made, both optional. Asked only
+// when the request says nothing about colour.
+export function QuickBrief({finish}:{finish:(look?:string)=>void}){
+ const [point,pick]=useState(''),[typed,type]=useState('')
+ const [colors,choose]=useState<string[]>([])
  const own=!!point&&!swatches.some(([,hex])=>hex===point)
  const unknown=!!typed.trim()&&!point
  const write=(text:string)=>{type(text);pick(readColor(text)||'')}
  const select=(hex:string)=>{type('');pick(point===hex?'':hex)}
  const toggle=(name:string)=>choose(list=>list.includes(name)?list.filter(x=>x!==name):list.length<most?[...list,name]:list)
  const chosen=!!point||!!colors.length
- // Taking out the colours of the request is an answer too.
- const cleared=!chosen&&(!!written.point||!!written.colors.length)
  return <form className="qb" onSubmit={e=>{e.preventDefault();if(chosen&&!unknown)finish(writeLook({point:point||undefined,colors,moods:[],rest:''}))}}>
   <p>고르거나 직접 적어 주세요. 나머지는 AI가 정해요.</p>
   <fieldset aria-labelledby="qb-color-title">
@@ -52,7 +49,7 @@ export function QuickBrief({idea,finish}:{idea:string,finish:(look?:string)=>voi
    {colors.length>1&&<small role="status">고른 색감을 시안마다 나눠서 보여 드려요.</small>}
   </fieldset>
   <div className="qb-actions">
-   <button type="button" className={chosen?'btn':'btn primary'} onClick={()=>finish(cleared?'':undefined)}>없어요, AI에 맡길게요</button>
+   <button type="button" className={chosen?'btn':'btn primary'} onClick={()=>finish()}>없어요, AI에 맡길게요</button>
    <button type="submit" className={chosen?'btn primary':'btn'} disabled={!chosen||unknown}>선택 반영하기 <ArrowRight size={16}/></button>
   </div>
  </form>

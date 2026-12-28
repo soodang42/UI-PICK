@@ -5,6 +5,8 @@ import {ImageBrief} from './intake/ImageBrief'
 import {editorPreview,hasServer,localLink} from './ai/connection'
 import {ProjectTargets} from './intake/Targets'
 import {QuickBrief} from './intake/QuickBrief'
+import {colorsIn} from './composed/colorWords'
+import {writeLook} from './composed/looks'
 import {platforms,type OS,type BriefFile} from './intake/model'
 import {useRef,useState,useEffect} from 'react'
 import {Music2, CalendarCheck, Coffee, ArrowRight, Maximize2, ArrowUpRight, Upload, Pencil, Copy, RotateCcw, Trash2, Plus, Check, Clock3, ChevronRight, X} from 'lucide-react'
@@ -53,6 +55,12 @@ export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,se
  useEffect(()=>{
   if(pending.current===idea){pending.current=undefined;start()}
  },[idea,start])
+ // Colours named in the request or its files are used as they are.
+ const begin=(text:string,briefs:BriefFile[])=>{
+  const look=[text,briefs.map(f=>f.text).join('\n')].map(colorsIn).find(c=>c.point||c.colors.length)
+  if(look)start(text,briefs,writeLook({...look,moods:[],rest:''}))
+  else ask({text,files:briefs})
+ }
  const submit=async()=>{
   if(intake.busy||activeLink.current||webRequest)return
   if(!idea.trim()&&!files.length){setError(true);input.current?.focus();return}
@@ -66,7 +74,7 @@ export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,se
     if(controller.signal.aborted)return
     const next=[...files,...imported.filter(f=>!files.some(old=>old.name===f.name&&old.text===f.text))]
     setFiles(next);setIdea(text)
-    ask({text,files:next})
+    begin(text,next)
    }catch(e){
     if(!controller.signal.aborted)setLinkError(e instanceof Error&&e.name!=='TypeError'?e.message:'링크를 읽지 못했어요. 서버 연결을 확인해 주세요.')
    }finally{
@@ -74,21 +82,21 @@ export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,se
    }
    return
   }
-  ask({text:idea,files})
+  begin(idea,files)
  }
  return <main className="home">
   {image&&<ImageBrief file={image} close={()=>setImage(undefined)} attach={brief=>{
    setFiles([...files,brief]);setError(false);setImage(undefined)
   }}/>}
   {asking&&<Dialog title="디자인 방향을 정해 볼까요?" width={540} close={()=>ask(undefined)}>
-   <QuickBrief idea={asking.text.trim()||asking.files.map(f=>f.text).join('\n')} finish={look=>{ask(undefined);start(asking.text,asking.files,look)}}/>
+   <QuickBrief finish={look=>{ask(undefined);start(asking.text,asking.files,look)}}/>
   </Dialog>}
   <section className="home-hero">
    <div className="home-sky"/><div className="home-dots"/>
    <div className="home-inner">
     <img className="home-cursor" alt="" src={art('other')}/>
     <h1>어떤 <span>화면</span>을 만들까요?</h1>
-    <p>{offline?<>시안 3개 중 하나를 골라 대화로 다듬어 보세요. {editorPreview?'편집기에서 AI 대화를 켜면 요청한 부분을 바로 수정할 수 있어요.':localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'수정 전후를 비교하고 만든 앱을 직접 실행할 수 있어요.'}</>:'AI와 기획을 정리한 뒤 기기에서 만든 시안 3개를 비교해 보세요.'}</p>
+    <p>{offline?<>시안 3개 중 하나를 골라 대화로 다듬어 보세요. {editorPreview?'편집기에서 AI 대화를 켜면 요청한 부분을 바로 수정할 수 있어요.':localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'수정 전후를 비교하고 만든 앱을 직접 실행할 수 있어요.'}</>:'AI가 요청을 읽고 만든 시안 3개를 바로 비교해 보세요.'}</p>
     <div {...intake.drop} className={'home-compose'+(error?' invalid':'')}>
      <ProjectTargets targets={targets} setTargets={setTargets}/>
      <div className="ip-write"><textarea ref={input} value={idea} onChange={e=>update(e.target.value)} aria-label="서비스 아이디어" placeholder={files.length?'첨부한 기획서만으로도 시작할 수 있어요. 추가 요청이 있다면 적어 주세요.':hint} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229&&!e.repeat){e.preventDefault();submit()}}}/>
@@ -105,6 +113,7 @@ export function Home({blank,start,sample,projects,open,all,idea,setIdea,files,se
       <span className="u-spacer"/>{!!total&&<span className="home-count">{total.toLocaleString('ko-KR')}자</span>}
       <button className="btn primary large" disabled={webRequest||intake.busy||linkBusy} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={()=>void submit()}>{linkBusy?'링크 읽는 중':offline?'시안 만들기':'디자인 시작'}<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
      </div>
+     {hasServer&&<p className="home-sends">디자인을 시작하면 적은 글과 첨부한 자료의 글을 서버를 거쳐 외부 AI에 전송해요. 개인정보와 비밀 키는 빼 주세요.</p>}
     </div>
     {canSuggest&&!files.length&&<div className="home-chips" role="group" aria-label="체험용 아이디어">
      <button className={idea===musicIdea?'active':''} disabled={intake.busy} onClick={()=>{if(idea===musicIdea)start();else{pending.current=musicIdea;pickIdea(musicIdea)}}}><Music2 size={16}/>음악 앱 바로 체험</button>
