@@ -1,7 +1,7 @@
 .co-compare-tools:not([hidden]){display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .co-compare-tools{justify-content:space-between}
 .co-compare-tools .btn{min-height:38px;font-size:13px}
-.co-gallery .cg-options{max-height:32vh;overflow:auto}
+.co-gallery .cg-options:has(>button:nth-child(4)){max-height:32vh;overflow:auto}
 .co-gallery .cg-option{scroll-margin-top:12px;content-visibility:auto;contain-intrinsic-block-size:auto 740px}
 .co-gallery[data-web=true] .cg-option{contain-intrinsic-block-size:auto 480px}
 .co-gallery strong[data-order]::before{content:attr(data-order);font-size:12px;color:var(--blue);margin-right:7px;font-variant-numeric:tabular-nums}

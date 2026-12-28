@@ -76,6 +76,27 @@ const jobs=[
   assert.equal(calls.length,1);for(const v of (await saved()).composed.design.variants.slice(0,3))assert.ok(Math.abs(hue(v.accent)-144)<14,v.accent)}],
  ['no AI, still straight to the drafts',{idea:'초록색 운동 기록 앱',online:true,named:true,down:true},async({page,saved,calls})=>{
   await page.getByText(/AI 없이 기본 방식으로 만들었어요/).waitFor();assert.equal(calls.length,0);await saved()}],
+ ...[[1360,768],[390,844],[360,640]].map(([width,height])=>['three drafts fit at '+width+'×'+height,{idea:'파란색으로 꾸민 포토카드 교환 앱. 행사 탐색과 굿즈 등록, 매칭과 채팅을 연결해 줘.',online:true,named:true,down:true,width,height},async({page})=>{
+  const gallery=page.getByRole('dialog',{name:'시안 비교',exact:true})
+  await gallery.locator('.cg-option').last().waitFor()
+  assert.equal(await gallery.getByRole('button',{name:/동시에 실행·비교·재추천/}).count(),0)
+  await gallery.locator('.cg-window').last().waitFor()
+  await page.evaluate(()=>document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))))
+  const layout=await gallery.evaluate(d=>({
+   height:d.clientHeight,content:d.scrollHeight,width:d.clientWidth,contentWidth:d.scrollWidth,
+   taste:d.querySelector('.ap-control summary').getBoundingClientRect().bottom,
+   cards:[...d.querySelectorAll('.cg-option')].map(c=>({top:c.getBoundingClientRect().top,bottom:c.getBoundingClientRect().bottom})),
+   bottom:d.getBoundingClientRect().bottom,
+  }))
+  assert.equal(layout.cards.length,3)
+  assert.ok(layout.content<=layout.height+1&&layout.contentWidth<=layout.width+1,JSON.stringify(layout))
+  assert.ok(layout.cards.every(card=>card.top>=layout.taste&&card.bottom<=layout.bottom),JSON.stringify(layout))
+  const taste=gallery.getByText('내 디자인 취향',{exact:true})
+  await taste.click();await gallery.getByText(/시안 중 가장 마음에 드는 하나/).waitFor();await taste.click()
+  await gallery.locator('.cg-option').nth(1).getByRole('button',{name:'직접 체험',exact:true}).click()
+  await page.getByRole('dialog',{name:'직접 체험',exact:true}).getByRole('button',{name:'전체 시안',exact:true}).click()
+  await gallery.locator('.cg-option').last().waitFor()
+ }]),
  ['a contradiction in a brief is asked about',{idea:'파란색으로 만들어 줘.',online:true,asks:true,file:'운동장 앱 기획서\n서비스 목적: 운동을 기록한다.\n주요 기능\n운동 목록과 채팅을 제공한다.\n제외 범위\n채팅'},async({page,saved,calls})=>{
   const conflict=page.getByLabel('채팅 적용 여부'),input=page.getByLabel('어떤 앱을 만들까요?')
   const analyze=page.getByRole('button',{name:'AI로 요청 분석',exact:true}),next=page.getByRole('button',{name:'3개 시안 만들기',exact:true})

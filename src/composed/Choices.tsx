@@ -12,7 +12,6 @@ import {MobileReview} from '../preference/mobileReviewPanel'
 import {hasServer,localLink,teamServer} from '../ai/connection'
 import {originalSlot,skippedNote} from './VisualRequest'
 import './composer.css'
-import {CompareStudio} from '../recommendation/CompareStudio'
 
 export const Regenerate=createContext<(()=>void)|undefined>(undefined)
 export function NewDraft({close}:{close:()=>void}){
@@ -28,7 +27,6 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
  const [added,add]=useState<Variant[]>([])
  const draft=useMemo(()=>!added.length?base:{...base,design:{...base.design,variants:[...base.design.variants,...added]}},[base,added])
  const [active,choose]=useState<number>()
- const [comparing,compare]=useState(false)
  const [mixing,mix]=useState(false)
  const [web,setWeb]=useState(p.activeSurface==='web'||p.surface==='web')
  const sample=useRef('preview-'+p.id+'-'+Date.now())
@@ -63,10 +61,10 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
  const preview=(i:number,live=false)=><Preview key={i+'-'+web+'-'+live} project={{...candidates[i],id:sample.current+'-'+i+'-'+live}} web={web} live={live}/>
  const variant=active!=null?design.variants[active]:null
  const theme=(i:number)=>({'--mat':'color-mix(in srgb, '+design.variants[i].accent+' 14%, #edf0f6)'} as CSSProperties)
- const comparative=useMemo(()=>candidates.map((project,i)=>({id:'composition-'+i,name:design.variants[i].title,reason:design.variants[i].reason,project})),[candidates,design])
+ const canMix=origin==='local'&&!web&&!homePick&&current==null&&design.variants.length>=3
  const width=variant||design.variants.length>=3?1200:design.variants.length===1?580:960
  return createPortal(<Dialog title={variant?'직접 체험':homePick?'홈 디자인 선택':origin==='ai'?'AI가 설계한 시안':'시안 비교'} width={width} close={variant?()=>choose(undefined):()=>exitGallery(close)}>
-  <div className="cg co-gallery" data-web={web} data-large={!!variant}>
+  <div className="cg co-gallery" data-web={web} data-large={!!variant} data-compact={!variant&&design.variants.length===3}>
    <div className="cg-intro">
     {variant?<button className="cg-back" onClick={()=>choose(undefined)}><ArrowLeft size={16}/>전체 시안</button>:
      <div className="cg-summary"><b>{candidates[0].name}</b><span>{planned?'홈을 고르면 이 디자인으로 전체 '+planned.length+'개 화면을 만들어요.':guidance?guidance.summary:origin==='ai'?'AI 생성 · '+model:''}{note?' · '+note:''}</span></div>}
@@ -76,19 +74,19 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
      <button aria-pressed={web} onClick={()=>setWeb(true)}><Monitor size={15}/>웹</button>
     </div>}
    </div>
+   {!variant&&<div className="co-gallery-toolbar">
+    {appeal.controls}
+    {(editPlan||canMix||homePick||partial)&&<div className="co-compare-tools">
+     {editPlan&&<button className="btn" onClick={editPlan}>기획 수정</button>}
+     {canMix&&<button className="btn" onClick={()=>mix(true)}>시안 조합하기</button>}
+     {homePick&&<span className="cg-tip" style={{display:'block',margin:0}}>홈 화면을 먼저 눌러 보세요. 화면 이동은 제작 후에 가능해요.</span>}
+     {partial&&<button className="btn" onClick={close}><ArrowLeft size={15}/>제작 화면으로 돌아가기</button>}
+    </div>}
+   </div>}
    {!variant&&guidance&&<div className="gs-recommend">
     <b>{guidance.ai?'AI 추천':'추천'} · {guidance.best+1}번</b><span>{design.variants[guidance.best].reason}</span>
     <button className="btn" onClick={()=>choose(guidance.best)}>추천안 체험</button>
    </div>}
-   <div className="co-compare-tools" hidden={!!variant}>
-    {!variant&&editPlan&&<button className="btn" onClick={editPlan}>기획 수정</button>}
-    {!variant&&origin==='local'&&!web&&!homePick&&current==null&&design.variants.length>=3&&
-     <button className="btn" onClick={()=>mix(true)}>시안 조합하기</button>}
-    {homePick?<span className="cg-tip" style={{display:'block',margin:0}}>홈 화면을 먼저 눌러 보세요. 화면 이동은 제작 후에 가능해요.</span>:
-     design.variants.length>1&&<button className="btn" onClick={()=>compare(true)}>{design.variants.length}안 동시에 실행·비교·재추천</button>}
-    {partial?<button className="btn" onClick={close}><ArrowLeft size={15}/>제작 화면으로 돌아가기</button>:null}
-   </div>
-   {appeal.controls}
    {active!=null&&variant?<div className="cg-try" style={theme(active)}>
     {preview(active,true)}
     <div className="cg-aside">
@@ -113,16 +111,10 @@ export function Choices({guidance,editPlan,omitted,art,p,draft:base,apply,close,
     </div>
    </article>)}</div>}
    <div className="cg-notes">{planned?<div className="co-steps" aria-label="제작할 화면 순서"><b>전체 {planned.length}개 화면</b>{planned.map((s,i)=><span key={s.name}>{i>0&&<i>›</i>}{s.name}</span>)}</div>:
-    <span>{partial?'지금 시작하면 완성된 시안만 저장돼요. 나머지도 만들려면 제작 화면으로 돌아가세요.':locked?'잠근 요소를 풀면 전체 시안을 교체할 수 있어요.':current!=null?'저장된 시안이에요. 변경하면 전체 화면 구성이 교체돼요.':'각 시안을 눌러 기능과 화면 이동을 확인하세요.'}</span>}
+    (partial||locked||current!=null)&&<span>{partial?'지금 시작하면 완성된 시안만 저장돼요. 나머지도 만들려면 제작 화면으로 돌아가세요.':locked?'잠근 요소를 풀면 전체 시안을 교체할 수 있어요.':'저장된 시안이에요. 변경하면 전체 화면 구성이 교체돼요.'}</span>}
     {current!=null&&!variant&&<NewDraft close={close}/>}
     {revise&&!variant&&(note==='저장된 결과'?(hasServer||localLink)&&<a href={localLink||'/'} target="_blank" rel="noreferrer">{teamServer?'새 AI 디자인 시작 ↗':'내 PC에서 새 AI 디자인 시작 ↗'}</a>:<button onClick={()=>exitGallery(revise)}><PenLine size={15}/>{homePick?'기획으로 돌아가기':'요청 수정'}</button>)}</div>
    {mixing&&<Mixer p={p} draft={draft} apply={apply} close={()=>mix(false)}/>}
-   {!homePick&&comparing&&<CompareStudio p={p} screen={candidates[0].screens[0]} drafts={comparative} web={web} source={origin} scope="project" close={()=>compare(false)} apply={next=>{
-    if(locked){compare(false);return}
-    if(current!=null&&p.history.length&&!confirm('현재 편집한 화면을 이 시안으로 교체할까요? 실행 취소로 돌아올 수 있어요.'))return
-    const name=current!=null?p.name:next.name
-    apply({...next,name,plan:{...next.plan,name},activeSurface:web?'web':'app'})
-   }}/>}
   </div>
  </Dialog>,document.body)
 }
