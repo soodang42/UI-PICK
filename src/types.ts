@@ -48,7 +48,7 @@ export type Project = {
  design:{shape:string;palette:string;accent:string;canvas?:string;dark:boolean;font?:string;radius?:number}
  ux:'modal'|'sheet'|'toast'|'page'; history:string[]; updated:number
  report?:{summary:string;lines:string[]}; selectedScreen?:string; stage?:string
- device?:string; targets?:('iOS'|'Android')[]; attachments?:{name:string;text:string}[]
+ device?:string; targets?:('iOS'|'Android')[]; attachments?:{name:string;text:string;source?:'link'}[]
  typedIdea?:string; notes?:string; launch?:Record<string,string>; booking?:{date:string;time:string}
  mode?:string; journey?:string[]; journeyName?:string
 }

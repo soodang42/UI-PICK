@@ -208,8 +208,8 @@ function App(){
   notify('프로젝트 이름을 변경했어요')
  }
  // Show the consent screen before sending a brief. Offline starts instantly.
- const design=(refine=false)=>{
-  setDraft(newDesign(withTargets({...makeProject(combine(idea,files)),...sourceFields(idea,files)},targets)))
+ const design=(refine=false,text=idea,briefs=files)=>{
+  setDraft(newDesign(withTargets({...makeProject(combine(text,briefs)),...sourceFields(text,briefs)},targets)))
   setModal(refine?'refine':hasServer?'guide':'local')
  }
  const commit=(edited:Project,reason:string,ranked=false)=>{
@@ -398,7 +398,7 @@ function App(){
     <button className="icon-btn" aria-label="추천 안내 닫기" onClick={()=>dismiss(p.id)}><X size={16}/></button>
   </div>}
   <div key={contentView+(contentView!=='projects'&&list.length?p.id:'')} className="u-screen" onClickCapture={e=>{if(toast&&!(e.target instanceof HTMLInputElement))setToast('')}}>
-   {view==='home'&&<Home files={files} setFiles={setFiles} targets={targets} setTargets={setTargets} blank={blank} start={()=>design()} refine={()=>design(true)} sample={sample} projects={list.filter(x=>x.history.length||!x.sample)} open={x=>open(x)} all={()=>go('projects')} idea={idea} setIdea={setIdea}/>}
+   {view==='home'&&<Home files={files} setFiles={setFiles} targets={targets} setTargets={setTargets} blank={blank} start={(text,files)=>design(false,text,files)} refine={(text,files)=>design(true,text,files)} sample={sample} projects={list.filter(x=>x.history.length||!x.sample)} open={x=>open(x)} all={()=>go('projects')} idea={idea} setIdea={setIdea}/>}
    {view==='projects'&&<Projects projects={list} rename={rename} open={x=>open(x)} copy={x=>open(summarize({...x,id:uid(),revision:1,name:x.name+' 사본',updated:Date.now()}))} remove={removeProject} restore={restoreProject} reset={resetProject} onImport={onImport} onNew={()=>go('home')}/>}
    {view==='loading'&&<div className="u-load" role="status"><img src={art('other')} alt=""/><h2>앱 화면을 만들고 있어요</h2><i className="u-load-line"/></div>}
    {view==='plan'&&<Plan project={p} commit={commit} onNext={()=>go('styles')} onBack={()=>{setIdea(originalText(p));setFiles(p.attachments||[]);setTargets(platforms(p));go('home')}}/>}

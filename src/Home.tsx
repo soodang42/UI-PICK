@@ -1,5 +1,6 @@
 import {appOnlyMessage,requestsWebsite} from './intake/mobile'
 import {useAttachments} from './intake/Attachments'
+import {readLinks,splitLinks} from './intake/links'
 import {editorPreview,hasServer,localLink} from './ai/connection'
 import {ProjectTargets} from './intake/Targets'
 import {QuickBrief,quickQuestions} from './intake/QuickBrief'
@@ -28,25 +29,50 @@ const diaryIdea='운동 기록 앱을 만들고 싶어. 운동한 날을 달력�
 const cafeIdea='주변 카페를 지도에서 찾고 마음에 드는 곳을 저장하는 앱을 만들고 싶어.'
 const photoIdea='좋아하는 아티스트의 포토카드를 찾아보고 내 카드와 교환을 제안하고 채팅하는 앱을 만들고 싶어.'
 const recentFirst=(projects:Project[])=>[...projects].sort((a,b)=>b.updated-a.updated)
-export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,blank:()=>void,start:()=>void,refine:()=>void,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
+type BeginDesign=(text?:string,files?:BriefFile[])=>void
+export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,blank:()=>void,start:BeginDesign,refine:BeginDesign,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
  const [error,setError]=useState(false),[expanded,expand]=useState(false)
- const intake=useAttachments(files,f=>{setFiles(f);setError(false)})
+ const [linkBusy,setLinkBusy]=useState(false),[linkError,setLinkError]=useState('')
+ const activeLink=useRef<AbortController|null>(null)
+ const cancelLink=()=>{activeLink.current?.abort();activeLink.current=null;setLinkBusy(false);setLinkError('')}
+ useEffect(()=>()=>activeLink.current?.abort(),[])
+ const intake=useAttachments(files,f=>{cancelLink();setFiles(f);setError(false)})
  const total=files.reduce((n,f)=>n+f.text.length,idea.length)
  const input=useRef<HTMLTextAreaElement>(null)
  const offline=!hasServer
- const update=(value:string)=>{setIdea(value);setError(false)}
- const webRequest=requestsWebsite(idea)||files.some(file=>requestsWebsite(file.text))
- const hint='예) 책을 읽고 기억에 남는 문장을 모으는 따뜻한 느낌의 독서 앱을 만들고 싶어요.'
+ const update=(value:string)=>{cancelLink();setIdea(value);setError(false)}
+ const webRequest=requestsWebsite(splitLinks(idea).text)||files.some(file=>requestsWebsite(file.text))
+ const hint=hasServer?'만들고 싶은 앱을 설명하거나 공개 기획 링크를 붙여 넣으세요.':'예) 책을 읽고 기억에 남는 문장을 모으는 따뜻한 느낌의 독서 앱을 만들고 싶어요.'
  const canSuggest=!idea.trim()||[musicIdea,photoIdea,diaryIdea,cafeIdea].includes(idea)
- const pickIdea=(text:string)=>{setError(false);setIdea(text);input.current?.focus()}
+ const pickIdea=(text:string)=>{update(text);input.current?.focus()}
  const [questions,ask]=useState<ReturnType<typeof quickQuestions>>()
  const pending=useRef<string|undefined>(undefined)
  useEffect(()=>{
   if(pending.current===idea){pending.current=undefined;start()}
  },[idea,start])
- const submit=()=>{
-  if(intake.busy||webRequest)return
+ const submit=async(fine=false)=>{
+  if(intake.busy||activeLink.current||webRequest)return
   if(!idea.trim()&&!files.length){setError(true);input.current?.focus();return}
+  const {text,urls}=splitLinks(idea)
+  if(urls.length){
+   if(!hasServer){setLinkError('링크 본문은 팀 서버에서 읽을 수 있어요. 여기서는 본문을 복사하거나 파일을 첨부해 주세요.');return}
+   const controller=new AbortController()
+   activeLink.current=controller;setLinkBusy(true);setLinkError('')
+   try{
+    const imported=await readLinks(urls,controller.signal)
+    if(controller.signal.aborted)return
+    const next=[...files,...imported.filter(f=>!files.some(old=>old.name===f.name&&old.text===f.text))]
+    setFiles(next);setIdea(text)
+    const begin=fine?refine:start
+    begin(text,next)
+   }catch(e){
+    if(!controller.signal.aborted)setLinkError(e instanceof Error&&e.name!=='TypeError'?e.message:'링크를 읽지 못했어요. 서버 연결을 확인해 주세요.')
+   }finally{
+    if(activeLink.current===controller){activeLink.current=null;setLinkBusy(false)}
+   }
+   return
+  }
+  if(fine)return refine()
   const missing=!offline&&!files.length&&quickQuestions(idea)
   if(missing)ask(missing)
   else start()
@@ -77,17 +103,17 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
        <div><span>{idea.length.toLocaleString('ko-KR')}자{files.length?' · 첨부 '+files.length+'개':''}</span><button type="button" className="btn primary" onClick={()=>expand(false)}>작성 완료</button></div>
       </div></Dialog>}
      {intake.list}
-      {webRequest?<div role="alert" className="ip-issue">{appOnlyMessage}</div>:error&&<div role="alert" className="ip-issue">아이디어를 입력하거나 기획서를 첨부해 주세요.</div>}
+      {linkError?<div role="alert" className="ip-issue">{linkError}</div>:webRequest?<div role="alert" className="ip-issue">{appOnlyMessage}</div>:error&&<div role="alert" className="ip-issue">아이디어를 입력하거나 기획서를 첨부해 주세요.</div>}
      <div className="home-tools">
       {intake.button}
       <span className="u-spacer"/>{!!total&&<span className="home-count">{total.toLocaleString('ko-KR')}자</span>}
-      <button className="btn pl-home" disabled={webRequest||intake.busy} title="질문 몇 개로 앱을 더 구체적으로 정해요" onClick={()=>{if(idea.trim()||files.length)refine();else submit()}}>
+      <button className="btn pl-home" disabled={webRequest||intake.busy||linkBusy} title="질문 몇 개로 앱을 더 구체적으로 정해요" onClick={()=>void submit(true)}>
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="currentColor">
           <path d="M10 1.5c5 0 9 3.45 9 7.9s-4 7.9-9 7.9c-1.22 0-2.39-.2-3.46-.59l-3.6 1.73a.65.65 0 0 1-.91-.78l.96-3.32A7.25 7.25 0 0 1 1 9.4c0-4.45 4-7.9 9-7.9Z"/>
           {[6,10,14].map(cx=><circle key={cx} cx={cx} cy="9.5" r="1.15" fill="var(--panel)"/>)}
         </svg>
         기획 다듬기</button>
-      <button className="btn primary large" disabled={webRequest||intake.busy} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={submit}>{offline?'시안 만들기':'디자인 시작'}<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
+      <button className="btn primary large" disabled={webRequest||intake.busy||linkBusy} title="디자인 시작 (Enter) · 줄바꿈 (Shift + Enter)" onClick={()=>void submit()}>{linkBusy?'링크 읽는 중':offline?'시안 만들기':'디자인 시작'}<ArrowRight aria-hidden="true" size={18} strokeWidth={2.3}/></button>
      </div>
     </div>
     {canSuggest&&!files.length&&<div className="home-chips" role="group" aria-label="체험용 아이디어">

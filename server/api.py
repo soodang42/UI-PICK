@@ -1,10 +1,12 @@
 """Shared routes. Team requests must also pass the outer authentication gate."""
 import os
 import secrets
+from threading import BoundedSemaphore
 
 from fastapi import FastAPI, Request as HttpRequest
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
+from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .contracts import Finish, Request
@@ -16,7 +18,12 @@ from .plates import MAX_KRW, Plates
 from .service import compose_max_krw, guide_max_krw
 from .planning import Analysis
 from .guide import Guide, Window
+from .link_brief import LinkError, read_link
 from .composition import Compose
+
+
+class BriefLink(BaseModel):
+    url: str = Field(min_length=8, max_length=2048)
 
 
 def build_api(service, *, team_host=None, nonce=None):
@@ -89,6 +96,19 @@ def build_api(service, *, team_host=None, nonce=None):
         return service.run(req, service.model())
 
     guide_window = Window()
+    link_window = Window()
+    link_slots = BoundedSemaphore(2)
+
+    @app.post("/api/brief/link")
+    def brief_link(req: BriefLink):
+        if not link_window.allow() or not link_slots.acquire(blocking=False):
+            return JSONResponse({"error": "rate_limit"}, 429)
+        try:
+            return read_link(req.url)
+        except LinkError as error:
+            return JSONResponse({"error": error.code}, 422)
+        finally:
+            link_slots.release()
 
     @app.post("/api/guide")
     def guide(req: Guide):

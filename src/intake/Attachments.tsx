@@ -59,7 +59,7 @@ export function useAttachments(files:BriefFile[],change:(next:BriefFile[])=>void
     <button type="button" disabled={busy} aria-label={f.name+' 첨부 취소'} onClick={()=>{report([]);change(files.filter((_,j)=>i!==j))}}><X size={14}/></button></div>)}</div>}
   {!!errors.length&&<div role="alert" className="ip-issue"><span>{errors.join('\n')}</span><button type="button" aria-label="알림 닫기" onClick={()=>report([])}><X size={16}/></button></div>}
   {view&&<Dialog title="첨부 내용 확인" width={650} close={()=>preview(undefined)}>
-   <div className="ip-source"><h3>{view.name}</h3><p>{view.text.length.toLocaleString('ko-KR')}자 · 이 브라우저에서 읽은 본문이에요.</p>
+   <div className="ip-source"><h3>{view.name}</h3><p>{view.text.length.toLocaleString('ko-KR')}자 · {view.source==='link'?'링크에서 읽은 본문이에요.':'이 브라우저에서 읽은 본문이에요.'}</p>
     <pre tabIndex={0}>{view.text}</pre>
     <div><button type="button" className="btn primary" onClick={()=>preview(undefined)}>확인</button></div>
    </div></Dialog>}

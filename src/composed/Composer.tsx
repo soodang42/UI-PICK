@@ -2,7 +2,7 @@ import {generationHints} from './taste'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowRight,LoaderCircle,Monitor,MonitorSmartphone,ShieldCheck,Smartphone} from 'lucide-react'
 import {Dialog} from '../Home'
-import {originalText,requestSizeMessage} from '../intake/model'
+import {designRequest,originalText,requestSizeMessage} from '../intake/model'
 import {projectClosed,recommendationRequested} from '../ai/session'
 import {apiFetch,hasServer,localLink,teamConnectionError,teamNotice,teamServer} from '../ai/connection'
 import type {Project} from '../types'
@@ -39,7 +39,7 @@ const messages:Record<string,string>={
 function serverMessage(code:string){return messages[code]||'완성된 시안을 받지 못했어요. 다시 시도해 주세요.'}
 type Props={auto?:boolean;p:Project;close:()=>void;apply:(next:Project)=>void;initial?:Composition;planBrief?:string}
 export function Composer({auto,p,close,apply,initial,planBrief}:Props){
- const [brief,edit]=useState(planBrief||originalText(p))
+ const [brief,edit]=useState(planBrief||(p.attachments?.some(file=>file.source==='link')?designRequest(p):originalText(p)))
  const [status,connect]=useState<Status|null>()
  const started=useRef(false)
  const [working,busy]=useState(false)
