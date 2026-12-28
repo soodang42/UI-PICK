@@ -7,6 +7,7 @@ import httpx
 
 from .budget import Budget, BudgetExceeded, TERRA, UNIT, _price
 from .contracts import CATALOG, NOTES, Invalid, schema, validate_answer
+from . import feedback
 from .keys import GEMINI, OPENAI, PRIVATE, VARIABLE, read_key
 from . import composition, plates, planning, folio, guide
 
@@ -79,6 +80,8 @@ def payload(req, model):
             prompt, text, shape = composition.prompt(req, compact=model == GEMINI)
         finally:
             CURRENT.reset(token)
+    elif isinstance(req, feedback.Feedback):
+        prompt, text, shape = feedback.prompt(req)
     elif isinstance(req, guide.Guide):
         prompt, text, shape = guide.prompt(req)
     elif isinstance(req, planning.Analysis):
@@ -172,6 +175,8 @@ class Service:
             answer = {"guide": None}
         elif error and isinstance(req, planning.Analysis):
             answer = {"summary": "", "findings": [], "questions": []}
+        elif isinstance(req, feedback.Feedback) and error:
+            answer = {"changes": [], "question": ""}
         elif error:
             answer = {"ranking": [{"id": k, "reason": CATALOG[k]["description"]}
                                   for k in req.candidate_ids[:3]], "questions": [], "edits": [], "notes": []}
@@ -276,6 +281,8 @@ class Service:
                     raise Invalid("empty")
                 if isinstance(req, composition.Compose):
                     answer = composition.parse(req, raw)
+                elif isinstance(req, feedback.Feedback):
+                    answer = feedback.parse(req, raw)
                 elif isinstance(req, guide.Guide):
                     answer = guide.parse(req, raw)
                 elif isinstance(req, planning.Analysis):

@@ -1,11 +1,11 @@
 import {appOnlyMessage,requestsWebsite} from './intake/mobile'
 import {useAttachments} from './intake/Attachments'
-import {hasServer,localLink} from './ai/connection'
+import {editorPreview,hasServer,localLink} from './ai/connection'
 import {ProjectTargets} from './intake/Targets'
 import {QuickBrief,quickQuestions} from './intake/QuickBrief'
 import {platforms,type OS,type BriefFile} from './intake/model'
 import {useRef,useState,useEffect} from 'react'
-import {CalendarCheck, Coffee, ArrowRight, Maximize2, ArrowUpRight, Upload, Pencil, Copy, RotateCcw, Trash2, Plus, Check, Clock3, ChevronRight, X} from 'lucide-react'
+import {Music2, CalendarCheck, Coffee, ArrowRight, Maximize2, ArrowUpRight, Upload, Pencil, Copy, RotateCcw, Trash2, Plus, Check, Clock3, ChevronRight, X} from 'lucide-react'
 import type {Kind, Project} from './types'
 import {content,samples} from './data'
 import {art} from './visual'
@@ -23,6 +23,7 @@ export function Dialog({title,children,close,width}:{title:string,children:React
 export function Switch({checked,onChange,label}:{checked:boolean,onChange:()=>void,label:string}){
  return <button role="switch" className="u-toggle" aria-checked={checked} onClick={onChange} aria-label={label}><i/></button>
 }
+const musicIdea='음악을 들을 수 있는 앱을 만들고 싶어'
 const diaryIdea='운동 기록 앱을 만들고 싶어. 운동한 날을 달력에 표시하고 달성률을 보고 싶어.'
 const cafeIdea='주변 카페를 지도에서 찾고 마음에 드는 곳을 저장하는 앱을 만들고 싶어.'
 const photoIdea='좋아하는 아티스트의 포토카드를 찾아보고 내 카드와 교환을 제안하고 채팅하는 앱을 만들고 싶어.'
@@ -36,7 +37,7 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
  const update=(value:string)=>{setIdea(value);setError(false)}
  const webRequest=requestsWebsite(idea)||files.some(file=>requestsWebsite(file.text))
  const hint='예) 책을 읽고 기억에 남는 문장을 모으는 따뜻한 느낌의 독서 앱을 만들고 싶어요.'
- const canSuggest=!idea.trim()||[photoIdea,diaryIdea,cafeIdea].includes(idea)
+ const canSuggest=!idea.trim()||[musicIdea,photoIdea,diaryIdea,cafeIdea].includes(idea)
  const pickIdea=(text:string)=>{setError(false);setIdea(text);input.current?.focus()}
  const [questions,ask]=useState<ReturnType<typeof quickQuestions>>()
  const pending=useRef<string|undefined>(undefined)
@@ -65,7 +66,7 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
    <div className="home-inner">
     <img className="home-cursor" alt="" src={art('other')}/>
     <h1>어떤 <span>화면</span>을 만들까요?</h1>
-    <p>{offline?<>시안 3개를 비교하고 대화로 다듬어 보세요. {localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'AI는 HTTPS 팀 주소에서 사용할 수 있어요.'}</>:'AI와 기획을 정리한 뒤 기기에서 만든 시안 3개를 비교해 보세요.'}</p>
+    <p>{offline?<>시안 3개 중 하나를 골라 대화로 다듬어 보세요. {editorPreview?'편집기에서 AI 대화를 켜면 요청한 부분을 바로 수정할 수 있어요.':localLink?<a href={localLink} target="_blank" rel="noreferrer">AI 서버 열기 ↗</a>:'수정 전후를 비교하고 만든 앱을 직접 실행할 수 있어요.'}</>:'AI와 기획을 정리한 뒤 기기에서 만든 시안 3개를 비교해 보세요.'}</p>
     <div {...intake.drop} className={'home-compose'+(error?' invalid':'')}>
      <ProjectTargets targets={targets} setTargets={setTargets}/>
      <div className="ip-write"><textarea ref={input} value={idea} onChange={e=>update(e.target.value)} aria-label="서비스 아이디어" placeholder={files.length?'첨부한 기획서만으로도 시작할 수 있어요. 추가 요청이 있다면 적어 주세요.':hint} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229&&!e.repeat){e.preventDefault();submit()}}}/>
@@ -90,6 +91,7 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
      </div>
     </div>
     {canSuggest&&!files.length&&<div className="home-chips" role="group" aria-label="체험용 아이디어">
+     <button className={idea===musicIdea?'active':''} disabled={intake.busy} onClick={()=>{if(idea===musicIdea)start();else{pending.current=musicIdea;pickIdea(musicIdea)}}}><Music2 size={16}/>음악 앱 바로 체험</button>
      <button className={idea===diaryIdea?'active':''} onClick={()=>pickIdea(diaryIdea)}><CalendarCheck size={16}/>운동 기록</button>
      <button className={idea===cafeIdea?'active':''} onClick={()=>pickIdea(cafeIdea)}><Coffee size={16}/>카페 찾기</button>
      <button className={'pk-photo-idea'+(idea===photoIdea?' active':'')} onClick={()=>pickIdea(photoIdea)}><img src={photos[0]} alt=""/>포토카드 교환</button>

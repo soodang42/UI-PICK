@@ -985,3 +985,10 @@
 .co-block .pt .pt-orbit .pt-pick button{border-radius:27px;min-height:36px}.pt-orbit-go{margin-top:8px;text-align:center}.co-block .pt .pt-orbit-go .pt-go{width:100%;min-height:46px;margin:0;display:flex;align-items:center;justify-content:center;gap:8px}
 .co-block .pt .pt-voices[data-tight] i{width:32px;height:32px;font-size:15px}.ph-scroll:has(.pt-shares[data-tight]) .co-block .pt .pt-total[data-big]{padding-block:15px 13px;min-height:156px}.ph-scroll:has(.pt-shares[data-tight]) .co-block .pt .pt-total[data-big]>small{margin-top:9px}.ph-scroll:has(.pt-voices[data-tight]) .co-block .pt .pt-day button{min-height:72px}.ph-scroll:has(.pt-voices[data-tight]) .co-block .pt .pt-day{padding-block:9px 8px}
 .co-block .pt .pt-bar>span{white-space:nowrap}.co-block .pt .pt-bar>strong{min-width:0;font-size:13.5px}
+.co-block .pt[data-view=titles] [data-count]{--song-height:56px}
+.co-block .pt[data-view=titles] [data-count="4"]{--song-height:68px}
+.co-block .pt[data-view=titles] [data-count="6"]{--song-height:46px}
+.co-block .pt[data-view=titles] [data-count] .pt-list{max-height:calc(var(--visible-rows) * var(--song-height));overflow-y:auto;scrollbar-width:thin}
+.co-block .pt[data-view=titles] [data-count] .pt-room{height:var(--song-height);min-height:0;gap:10px;padding:3px 0}
+.co-block .pt[data-view=titles] [data-count] .pt-room .pt-mini{width:min(46px,calc(var(--song-height) - 10px));height:min(46px,calc(var(--song-height) - 10px))}
+.co-block .pt[data-view=titles] [data-count] .pt-room>button :is(b,small){display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}

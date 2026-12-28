@@ -8,6 +8,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .contracts import Finish, Request
+from .feedback import Feedback
 from .app_intent import requests_web
 from .budget import TERRA
 from .keys import ROOT
@@ -77,7 +78,7 @@ def build_api(service, *, team_host=None, nonce=None):
                 "compose_max_krw": compose_max_krw(model), "detail_max_krw": compose_max_krw(model, True), **ledger}
 
     @app.post("/api/recommend")
-    def recommend(req: Request):
+    def recommend(req: Request | Feedback):
         return service.run(req, service.model())
 
     def create(req: Analysis | Compose):

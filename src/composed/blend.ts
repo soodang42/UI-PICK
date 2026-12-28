@@ -21,7 +21,7 @@ export const partViews={browse:'홈 모양으로 보기',tool:'기능을 크게 
 export type PartView=keyof typeof partViews
 export const scenes=['salon','clinic','table','stay','court','stage','craft','desk','tennis','futsal','indoor','fitness','sleep','weight','heart','water','pill','meal','run','calm','gym','streak','book','diary','baby','suitcase','boxes','basket','broom','clock','gift','cafe','gallery','yoga','spa','pet','studio','wash','camp','train','plane','badminton','weather','car','plant','coins'] as const
 export const bookingCalendarViews:readonly PartView[]=['dates','strip','slots','month']
-export type Part={view:PartView;
+export type Part={view:PartView;visibleRows?:number;
  // Drawn in the shape of another liked home.
  form?:HomeForm;tones?:string[];past?:boolean;tight?:boolean;calendar?:'week'|'month';
  // Drawn at the size of the home it came from.
@@ -36,7 +36,7 @@ export function viewsFor(kind:Kind):PartView[]{
  return kind==='list'||kind==='cards'?rowViews:kind==='calendar'?['dates','strip','times','slots','month','review','mine','planner']:kind==='field'?['write','people','send','sendcheck','sent','post','where']:kind==='people'?['friends','shares','faces','voices']:kind==='chat'?['talk','comments']:kind==='choice'?['topics']:kind==='timer'?['clock','orbit','tool']:kind==='seats'||kind==='vote'||kind==='camera'||kind==='photo'?['tool']:kind==='chart'?['chart','week']:kind==='stats'?['total','ring','big','streak','trio']:kind==='checklist'?['today','todo','pack']:kind==='search'?['find','where']:kind==='map'?['mapview']:kind==='audio'?['playing','player']:[]
 }
 export function validPart(p:any,kind:Kind):p is Part{
- return !!p&&(viewsFor(kind).includes(p.view)||p.view==='browse'&&!/^(?:text|button|hero|scene|layout|illustration)$/.test(kind))&&(p.form===undefined?p.view!=='browse'&&p.view!=='tool':formNames.includes(p.form)&&(p.view!=='tool'||!!shapeOf(p.form).tool?.includes(kind)))&&(p.calendar===undefined||bookingCalendarViews.includes(p.view)&&(p.calendar==='week'||p.calendar==='month'))&&(p.past===undefined||typeof p.past==='boolean')&&(p.tight===undefined||typeof p.tight==='boolean')&&(p.big===undefined||typeof p.big==='boolean')&&(p.page===undefined||p.page==='roomy'||p.page==='full')&&(p.scene===undefined||scenes.includes(p.scene))&&(p.fields===undefined||Array.isArray(p.fields)&&p.fields.length<=6&&p.fields.every((f:unknown)=>typeof f==='string'&&f.length>0&&f.length<=20))&&
+ return !!p&&(p.visibleRows===undefined||p.view==='titles'&&[2,3,4,5,6].includes(p.visibleRows))&&(viewsFor(kind).includes(p.view)||p.view==='browse'&&!/^(?:text|button|hero|scene|layout|illustration)$/.test(kind))&&(p.form===undefined?p.view!=='browse'&&p.view!=='tool':formNames.includes(p.form)&&(p.view!=='tool'||!!shapeOf(p.form).tool?.includes(kind)))&&(p.calendar===undefined||bookingCalendarViews.includes(p.view)&&(p.calendar==='week'||p.calendar==='month'))&&(p.past===undefined||typeof p.past==='boolean')&&(p.tight===undefined||typeof p.tight==='boolean')&&(p.big===undefined||typeof p.big==='boolean')&&(p.page===undefined||p.page==='roomy'||p.page==='full')&&(p.scene===undefined||scenes.includes(p.scene))&&(p.fields===undefined||Array.isArray(p.fields)&&p.fields.length<=6&&p.fields.every((f:unknown)=>typeof f==='string'&&f.length>0&&f.length<=20))&&
   (p.tones===undefined||Array.isArray(p.tones)&&p.tones.length>0&&p.tones.length<=6&&p.tones.every((c:unknown)=>typeof c==='string'&&/^#[a-f\d]{6}$/i.test(c)))
 }
 

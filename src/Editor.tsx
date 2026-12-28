@@ -24,7 +24,7 @@ import {partNames,cardLayers,designKey,readPart} from './screens/cards/partNames
 import type {PartEditor} from './screens/cards/partNames'
 import {partBounds} from './screens/cards/useCardParts'
 import {PartPanel} from './screens/cards/PartPanel'
-import {useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {useMemo,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {LayoutGrid,MousePointer2,ZoomIn,Minus,Plus,Undo2,Redo2,Sparkles,ChevronDown,Play,MonitorSmartphone,Square,Layers,Box,Shuffle,GripVertical,ChevronRight,Lock,Unlock,ArrowUp,ArrowDown,X,ClipboardList,PanelRight,Smartphone,Bookmark,ArrowLeft,Scan,AlignCenter,AlignVerticalSpaceAround,History,Copy,Group,ArrowLeftRight,WandSparkles,AlertTriangle} from 'lucide-react'
 import type {El,Project,Screen,Commit,Actor} from './types'
 import {canVisit,isSignIn,previewPages} from './planning/access'
@@ -86,6 +86,7 @@ export default function Editor({planning,request,handled,p,commit,copyProject,sc
  const [folded,setFolded]=useState<string[]>([])
  const [batch,setBatch]=useState<string[]>([]),[warning,warn]=useState('')
  const [askSwap,setAsk]=useState<El>(),[pageName,setPageName]=useState('')
+ const drafts=useMemo<import('./composed/Block').RunDrafts>(()=>new Map(),[run,actor,p.id,p.device])
  const canvas=useCanvasScreens(everyScreen,screen.id,run,id=>screenChange(id))
  const {stage:workspace,many,zoom,scale,factor}=canvas
  const activePhone=()=>workspace.current?.querySelector<HTMLElement>('[data-edit-current=true]')??null
@@ -490,7 +491,7 @@ export default function Editor({planning,request,handled,p,commit,copyProject,sc
    {left==='saved'&&<div className="ed-layers"><header>내 조합</header>{combos.length?combos.map((a,i)=><div className="ed-layer" key={i}><button onClick={()=>clone(a)}>{a.label} · {typeName(a)}</button><button title="보관함에서 지우기" onClick={()=>save(combos.filter((_,j)=>j!==i))}><X size={16}/></button></div>):<p className="u-sub">요소를 선택하고 ‘내 조합 저장’을 누르면 다른 프로젝트에서도 꺼내 쓸 수 있어요.</p>}
     <header>즐겨찾기</header>{!favorites.length&&<p className="u-sub">UI 요소의 북마크를 눌러 저장하세요.</p>}{favorites.map(pattern).map(it=>it&&<div className="ed-layer" key={it.id}><button onClick={()=>preview(it)}>{it.name}</button><button onClick={()=>add(makeEl(p,it))}><Plus size={16}/></button></div>)}</div>}
    <div className="thread-pane" data-compact={compactThread}>
-    <DesignThread compact={compactThread} openChat={openChat} key={p.id} add={add} p={p} screen={screen} el={el} remove={item=>askRemove([item],item.label||typeName(item))} planning={planning} commit={commit}
+    <DesignThread canUndo={canUndo} canRedo={canRedo} revert={revert} compact={compactThread} openChat={openChat} key={p.id} add={add} p={p} screen={screen} el={el} remove={item=>askRemove([item],item.label||typeName(item))} planning={planning} commit={commit}
      after={()=>hover(undefined)} tools={(id,q)=>{setInstruction(q);setModal(id)}}/>
    </div>
   </aside>
@@ -519,7 +520,7 @@ export default function Editor({planning,request,handled,p,commit,copyProject,sc
       toggle={()=>{setFree(!free);notify(free?'순서 변경 모드 · 요소 사이로 끌어 놓으세요':'자유 배치 모드 · 원하는 위치로 끌어 놓으세요')}}/>}
      <div className="ed-stage" data-free={free} ref={workspace}>
       {canvas.render((owner,active)=>
-       <Phone parts={active?parts:undefined} p={p} screen={active?{...screen,elements:shown}:owner} free={free}
+       <Phone drafts={drafts} parts={active?parts:undefined} p={p} screen={active?{...screen,elements:shown}:owner} free={free}
         onEditText={(tab,text)=>{if(active&&el&&!el.locked)update(renameText(el,tab,text),tab===undefined?'문구 수정':(tab+1)+'번 탭 이름 수정')}}
         onLayoutPreview={draft=>{if(actions.current.id===owner.id)layoutPreview.current?.(draft)}}
         onPosition={e=>{

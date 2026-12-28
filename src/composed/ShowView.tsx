@@ -46,7 +46,7 @@ const Line=({row,session,open}:{row:Row;session:string;open?:()=>void})=>{
 }
 export function Titles({label,items,made,session,open,topics,part}:Props){
  const all=useTopic(rowsOf(items,made),session,topics),now=usePicked(all,session),next=!!part.fields&&all.length>1,rows=next?[all[(all.indexOf(now)+1)%all.length]]:all
- return <div data-big={part.big||undefined}><Title small side={next?undefined:rows.length+'개'}>{label}</Title><div className="pt-list">{rows.slice(0,part.big?part.tight?2:3:99).map(r=><Line key={r.key} row={r} session={session} open={open}/>)}{!rows.length&&<p className="pt-hint">여기에는 아직 없어요.</p>}</div></div>
+ return <div data-count={part.visibleRows} style={part.visibleRows?{'--visible-rows':part.visibleRows} as React.CSSProperties:undefined} data-big={part.big||undefined}><Title small side={next?undefined:rows.length+'개'}>{label}</Title><div className="pt-list">{rows.slice(0,part.big?part.tight?2:3:99).map(r=><Line key={r.key} row={r} session={session} open={open}/>)}{!rows.length&&<p className="pt-hint">여기에는 아직 없어요.</p>}</div></div>
 }
 const Held=({row,session,open}:{row:Row;session:string;open?:()=>void})=>{const [on]=useShared(session,'keep'+row.key);return on?<Line row={row} session={session} open={open}/>:null}
 const Unheld=({row,session,open}:{row:Row;session:string;open?:()=>void})=>{const [on]=useShared(session,'keep'+row.key);return on?null:<Line row={row} session={session} open={open}/>}

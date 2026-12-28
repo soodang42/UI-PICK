@@ -80,8 +80,10 @@ function columns(items:string[],trend=false){
 }
 // States that need no attention stay neutral; the others take the accent.
 const quietState=/^(?:사용 중|납부|출석|영업 종료|복용함|반납 완료|충분|보통|낮음|대기|.*완료)$/
-type Props={p:Project;el:El;live:boolean;mark?:ReactNode;move?:()=>void;navigate?:(name:string)=>void;accent?:string}
-export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}:Props){
+type Draft={picked:number[];value:string;entries:string[];count:number}
+export type RunDrafts=Map<string,Draft>
+type Props={drafts?:RunDrafts;p:Project;el:El;live:boolean;mark?:ReactNode;move?:()=>void;navigate?:(name:string)=>void;accent?:string}
+export function BuiltBlock({drafts,p,el,live,mark,move,navigate,accent=p.design.accent}:Props){
  const {kind,items,look,frame,panel,span,plane,month,shop,part}=generated(el)!
  const {label,style={}}=el
  const variant=selectedVariant(p)
@@ -97,10 +99,14 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
  const opens=(view:string)=>{const name=screenOf(view);return name&&navigate?()=>navigate(name):undefined}
  // Another page that shows one of these, not the one it is pressed on.
  const away=(views:string[])=>{const s=p.screens.find(s=>s.id!=='home'&&s.elements.some(e=>views.includes(generated(e)?.part?.view||'')));return s&&navigate?()=>navigate(s.name):undefined}
- const [picked,pick]=useState<number[]>([])
- const [value,change]=useState('')
- const [entries,save]=useState<string[]>([])
- const [count,setCount]=useState(()=>parseInt(items[0],10)||0)
+ const memory=live&&['field','counter','checklist','vote','choice','search','chat'].includes(kind)?drafts:undefined
+ const [draft,update]=useState<Draft>(()=>memory?.get(el.id)??{picked:[],value:'',entries:[],count:parseInt(items[0],10)||0})
+ const {picked,value,entries,count}=draft
+ useEffect(()=>{memory?.set(el.id,draft)},[memory,el.id,draft])
+ const pick=(picked:number[])=>update(d=>({...d,picked}))
+ const change=(value:string)=>update(d=>({...d,value}))
+ const save=(entries:string[])=>update(d=>({...d,entries}))
+ const setCount=(count:number)=>update(d=>({...d,count}))
  useEffect(()=>{if(!live)setCount(parseInt(items[0],10)||0)},[live,items[0]])
  const [done,finish]=useState(false)
  const minutes=useSelectedMinutes(p.id)
@@ -147,7 +153,7 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
  // gradients and art direction until the user edits that property.
  const overrides=(['size','weight','tracking','color','bg','align','radius','shadow','font'] as const)
   .filter(k=>style[k]!=null).join(' ')
- const css={'--co-accent':color,'--co-on':contrast(color),'--co-ink':style.color,
+ const css={'--control-height':style.boxH?style.boxH+'px':undefined,'--co-accent':color,'--co-on':contrast(color),'--co-ink':style.color,
   '--row-weight':style.weight,'--row-align':style.align,'--row-ink':style.color,
   '--row-scheme':p.design.dark?'dark':'light',
   '--row-font':style.font,'--row-tracking':style.tracking!=null?style.tracking+'px':undefined,
@@ -170,8 +176,10 @@ export function BuiltBlock({p,el,live,mark,move,navigate,accent=p.design.accent}
   }
   if(part){
    const social=/^(?:rooms|latest|friends|posts|gallery|hot|topics|threads|gather|meets|meetup|joined|talk|comments|post|find|mapview|places|spot|saved|spotinfo|where|ways|guide|cars|called|trips|soon|arrivals|stops|playing|feature|shelf|titles|kept|player|reader|recipe)$/.test(part.view),all=part.view==='write'||kind==='field'||social?everything():[],first=p.screens.find(s=>s.id==='home')||p.screens[0]
-   return <PartBlock label={label} items={part.view==='sendcheck'||part.view==='sent'?all.find(b=>b?.part?.view==='send')?.items||[]:items} part={part} session={session} live={live} {...(part.big&&!social?{every:opens('all')}:{})} sums={sums} lesson={opens('lessons')} {...(social?{open:part.view==='find'&&opens('detail')||opens('meetup')||opens('comments')||opens('talk')||opens('player')||opens('reader')||opens('recipe')||opens('spotinfo')||opens('stops')||(part.view==='mapview'||part.view==='where'?away(['cars','ways']):opens('guide')||(part.view==='cars'?opens('called'):part.view==='find'?opens('detail'):undefined)),talk:opens('talk'),write:opens('post'),browse:away(['threads','meets','places','trips','titles']),people:(all.find(b=>b?.part?.view==='friends')||all.find(b=>b?.part?.view==='where')||all.find(b=>b?.part?.view==='mapview'))?.items,topics:all.find(b=>b?.part?.view==='topics')?.items}:{})} find={((s?:string)=>s&&navigate?()=>navigate(s):undefined)(p.screens.find(s=>s.id!=='home'&&s.elements.some(e=>generated(e)?.kind==='search'))?.name)} book={opens('month')||opens('slots')} detail={opens('detail')} bag={opens('bag')} home={navigate&&first?()=>navigate(first.name):undefined}
-    rows={(all.find(b=>(b?.kind==='list'||b?.kind==='cards')&&b.items.length)||all.find(b=>b?.kind==='checklist'))?.items} tasks={all.find(b=>b?.kind==='checklist')?.items}/>
+   const songs=all.find(b=>b?.part?.view==='titles'&&b.part.visibleRows)?.items
+   const shared=songs&&['find','kept','player','playing'].includes(part.view)?songs:undefined
+   return <PartBlock label={label} items={part.view==='sendcheck'||part.view==='sent'?all.find(b=>b?.part?.view==='send')?.items||[]:shared??items} part={part.view==='titles'&&(style.scale??100)<100?{...part,page:undefined,big:false}:part} session={session} live={live} {...(part.big&&!social?{every:opens('all')}:{})} sums={sums} lesson={opens('lessons')} {...(social?{open:part.view==='find'&&opens('detail')||opens('meetup')||opens('comments')||opens('talk')||opens('player')||opens('reader')||opens('recipe')||opens('spotinfo')||opens('stops')||(part.view==='mapview'||part.view==='where'?away(['cars','ways']):opens('guide')||(part.view==='cars'?opens('called'):part.view==='find'?opens('detail'):undefined)),talk:opens('talk'),write:opens('post'),browse:away(['threads','meets','places','trips','titles']),people:(all.find(b=>b?.part?.view==='friends')||all.find(b=>b?.part?.view==='where')||all.find(b=>b?.part?.view==='mapview'))?.items,topics:all.find(b=>b?.part?.view==='topics')?.items}:{})} find={((s?:string)=>s&&navigate?()=>navigate(s):undefined)(p.screens.find(s=>s.id!=='home'&&s.elements.some(e=>generated(e)?.kind==='search'))?.name)} book={opens('month')||opens('slots')} detail={opens('detail')} bag={opens('bag')} home={navigate&&first?()=>navigate(first.name):undefined}
+    rows={shared??(all.find(b=>(b?.kind==='list'||b?.kind==='cards')&&b.items.length)||all.find(b=>b?.kind==='checklist'))?.items} tasks={all.find(b=>b?.kind==='checklist')?.items}/>
   }
   if(shop)return <Goods label={label} items={items} shop={shop} session={session} detail={opens('detail')}/>
   if(kind==='seats')return <Seats label={label} look={look} mode={items[0]}/>

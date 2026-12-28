@@ -836,3 +836,4 @@
  .ins-element{--pad:12px}
  .ip-head .ins-tabs button{font-size:12px}
 }
+.dr-feedback{font-size:13px;display:grid;gap:4px;margin-bottom:10px}.dr-feedback small{color:var(--muted);line-height:1.45}

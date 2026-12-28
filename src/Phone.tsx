@@ -68,8 +68,8 @@ function renderLayers(elements:El[],p:Project,live:boolean,info:(text:string)=>v
  return rows
 }
 const phoneIcons={pet:PawPrint,study:GraduationCap,book:BookOpen,cafe:Coffee,other:Compass}
-type Props={onEditText?:(tab:number|undefined,text:string)=>void;runAs?:Actor;parts?:PartEditor;free?:boolean;onLayoutPreview?:(draft?:El)=>void;onPosition?:(el:El)=>void;onBook?:(b:{date:string;time:string})=>void;ghost?:string;p:Project,screen:Screen,mode?:'edit'|'run'|'sample',selected?:string,selection?:string[],onSelect?:(id:string)=>void,onMove?:(id:string,pos:number,target?:string)=>void,onPage?:(id:string)=>void,session?:State,setSession?:(s:State)=>void}
-export function Phone({onEditText,runAs,parts,p,free,onLayoutPreview,onPosition,onBook,ghost,screen,mode='sample',selected,selection,onSelect,onMove,onPage,session,setSession}:Props){
+type Props={drafts?:import('./composed/Block').RunDrafts;onEditText?:(tab:number|undefined,text:string)=>void;runAs?:Actor;parts?:PartEditor;free?:boolean;onLayoutPreview?:(draft?:El)=>void;onPosition?:(el:El)=>void;onBook?:(b:{date:string;time:string})=>void;ghost?:string;p:Project,screen:Screen,mode?:'edit'|'run'|'sample',selected?:string,selection?:string[],onSelect?:(id:string)=>void,onMove?:(id:string,pos:number,target?:string)=>void,onPage?:(id:string)=>void,session?:State,setSession?:(s:State)=>void}
+export function Phone({drafts,onEditText,runAs,parts,p,free,onLayoutPreview,onPosition,onBook,ghost,screen,mode='sample',selected,selection,onSelect,onMove,onPage,session,setSession}:Props){
  screen={...screen,elements:screen.elements.map(e=>deviceElement(e,p.device))}
  const look=palette(p), baseData=content[p.kind], synced=liveSelection(),d={...baseData,...synced},Logo=phoneIcons[p.kind]
  function liveSelection(){return mode==='run'?businessSelection(p):undefined}
@@ -181,7 +181,7 @@ export function Phone({onEditText,runAs,parts,p,free,onLayoutPreview,onPosition,
  const conceptHome=!!p.concept&&screen.id===plannedHome
  const homeLayout=open&&plannedHome===screen.id?openLayout(open):undefined
  function renderTemplate(el:El,view:Project){
-  if(generated(el))return <BuiltBlock p={view} el={el} live={live} navigate={name=>{
+  if(generated(el))return <BuiltBlock key={JSON.stringify([p.id,actor,live,el.id])} drafts={drafts} p={view} el={el} live={live} navigate={name=>{
    const dest=p.screens.find(s=>s.name===name)
    if(dest)openPage(dest.id)
    else setInfo(previewHome&&p.composed?.outline?.screens.some(s=>s.name===name)?name+' 화면은 이 홈을 선택하면 함께 만들어요.':'이동할 화면의 이름이 바뀌었거나 삭제됐어요.')

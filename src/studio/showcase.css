@@ -1,0 +1,45 @@
+.pick-show{border:0;border-radius:22px;padding:0;margin:auto;background:var(--panel,#fff);color:inherit;width:min(1060px,96vw);max-width:96vw;max-height:95dvh;box-shadow:0 24px 96px #080e3440}
+.pick-show::backdrop{background:#10182fb0;backdrop-filter:blur(6px)}
+.pick-show header,.pick-show button,.pick-switch,.pick-stage,.pick-wait div,.pick-replay{display:flex;align-items:center;gap:8px}
+.pick-show header{padding:13px 20px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.pick-show header strong{font-size:14px}.pick-show header strong span{opacity:.4;margin:0 6px}
+.pick-show button,.pick-replay button,.pick-wait button{font-size:13px;font-weight:650;padding:9px 12px;border-radius:10px}
+.pick-switch{background:var(--soft,#eef3ff);border-radius:13px;padding:4px;gap:0}
+.pick-switch button[aria-pressed=true]{color:var(--blue);background:var(--panel,#fff);box-shadow:0 1px 5px #16265318}
+.pick-layout{display:grid;grid-template-columns:minmax(0,1fr) 30%}
+.pick-stage{justify-content:center;background:radial-gradient(#95a8d43b 1px,transparent 1px) 0 0/16px 16px,var(--soft,#f4f6fc);padding:24px 0;gap:12px}
+.pick-device>b{display:block;text-align:center;color:var(--muted);font-size:13px;margin-bottom:12px}
+.pick-device:last-child>b,.pick-show li svg,.pick-show small{color:var(--blue)}
+.pick-device .ph-frame{zoom:.91}
+.pick-layout aside{padding:28px 23px;overflow-wrap:anywhere;max-height:650px;overflow:auto}
+.pick-layout h2{font-size:19px;letter-spacing:-.04em;line-height:1.55;margin:12px 0 18px;white-space:pre-wrap}
+.pick-layout ul{margin:0 0 24px;padding:15px 0;border-block:1px solid var(--line)}
+.pick-layout li{display:flex;gap:7px;font-size:14px;line-height:1.6;padding:6px 0}
+.pick-layout li svg{flex:none;margin-top:3px}
+.pick-layout p{font-size:13px;color:var(--muted);line-height:1.6}
+.pick-show .pick-primary{background:var(--blue,#2454ff);color:white;justify-content:center;width:100%;padding:13px}
+.pick-replay{margin:6px 0 12px 34px;flex-wrap:wrap}
+.pick-replay button,.pick-wait button{background:var(--soft,#edf2ff);color:var(--blue);display:flex;align-items:center;gap:5px}
+.pick-wait div{justify-content:space-between;margin-top:6px}
+.pick-show button:hover,.pick-replay button:hover{filter:brightness(.94)}
+@media(max-width:990px),(max-height:760px){.pick-device .ph-frame{zoom:.75}.pick-layout aside{max-height:540px}}
+@media(max-width:820px){.pick-layout{display:block}.pick-layout aside{max-height:none;padding:18px}.pick-stage{gap:5px}.pick-arrow{display:none}.pick-device:not(:only-child) .ph-frame{zoom:.7}.pick-show header{padding:9px}.pick-show header strong{display:none}.pick-layout h2{font-size:16px}.pick-layout ul{margin-bottom:12px}}
+@media(max-width:550px){.pick-device:not(:only-child) .ph-frame{zoom:.49}}
+@media(max-width:370px){.pick-device:not(:only-child) .ph-frame{zoom:.42}}
+
+.pick-device .co-counter button svg,.pick-device .co-input button:not(:disabled) svg{color:var(--co-on)}
+.pick-device .co-counter button,.pick-device .co-input button{min-width:36px;min-height:36px}
+@media(max-width:760px){.pick-device:only-child .ph-frame{zoom:.92}}
+.pick-stage{position:relative}
+.pick-stage:not([data-focus=run]){padding-top:62px}
+.pick-focus{display:flex;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--panel,#fff);padding:3px;border-radius:12px;box-shadow:0 2px 9px #22355912;white-space:nowrap}
+.pick-focus button{font-size:12px;padding:6px 13px}
+.pick-focus button[aria-pressed=true]{background:var(--blue,#2454ff);color:white}
+.pick-stage[data-focus=before] :is(.pick-after,.pick-arrow),.pick-stage[data-focus=after] :is(.pick-before,.pick-arrow){display:none}
+.pick-stage[data-focus=before] .pick-device,.pick-stage[data-focus=after] .pick-device{max-width:100%}
+@media(max-width:820px){.pick-stage:is([data-focus=before],[data-focus=after]) .pick-device .ph-frame{zoom:.88}}
+@media(max-width:340px){.pick-stage[data-focus=pair] .pick-device .ph-frame{zoom:.4}.pick-stage[data-focus=run] .pick-device .ph-frame{zoom:.82}}
+.pick-clarify{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--soft,#edf2ff);padding:7px 10px;border-radius:10px;margin-bottom:9px;font-size:12px}
+.pick-clarify button{color:var(--blue);font-weight:700;padding:6px;flex:none}
+.pick-history{display:flex;align-items:center;gap:8px;flex:1 0 100%;font-size:12px;color:var(--muted);min-width:0}
+.pick-history select{min-width:0;flex:1;padding:7px;border-radius:8px;color:inherit;background:var(--panel,#fff);border:1px solid var(--line);text-overflow:ellipsis}

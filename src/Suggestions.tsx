@@ -7,6 +7,7 @@ import type {Project, Screen, El} from './types'
 import {propertyLocked} from './edits/locks'
 
 export type Suggestion={
+  reason?:string
   title:string
   before:string
   after:string

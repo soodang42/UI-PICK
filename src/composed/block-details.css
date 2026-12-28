@@ -172,3 +172,21 @@
 .ph-frame .co-block strong>.co-user-icon {margin-inline-end:.4em;vertical-align:-.1em}
 .ph-frame .co-block strong:has(>.co-user-icon)::before {display:none}
 .ph-frame .co-block .co-cta>.co-user-icon {flex:none}
+
+/* Composed views have their own painted surfaces and form controls. */
+.ph-frame .co-block[data-part][data-custom] {
+  &[data-custom~="bg"] :is(.pt-find,.pt-title,.pt-list,.pt-rows,.pt-trio) {
+    background:var(--row-bg);
+    color:var(--row-on-bg);
+    border-radius:var(--co-r);
+  }
+  &[data-custom~="bg"] .pt-find input {color:var(--row-on-bg)}
+  &[data-custom~="bg"] .pt-find input::placeholder {color:currentColor;opacity:.8}
+  &[data-custom~="radius"] :is(.pt-find,.pt-list,.pt-rows,.pt-trio) {border-radius:var(--row-radius)}
+  &[data-custom~="shadow"] :is(.pt-find,.pt-list,.pt-rows,.pt-trio) {box-shadow:var(--row-elevation)}
+  &[data-custom~="size"] :is(.pt-find input,.pt-title,.pt-room b) {font-size:var(--row-size)}
+  &[data-custom~="weight"] :is(.pt-find input,.pt-title,.pt-room b) {font-weight:var(--row-weight)}
+  &[data-custom~="color"] :is(.pt-find input,.pt-title,.pt-room b) {color:var(--row-ink)}
+}
+.ph-frame .co-block[data-part][data-custom~="color"] .pt-find input::placeholder{color:var(--row-ink);opacity:1}
+.ph-frame .pn-content[data-forced=true] .co-block :is(.pt-find,.co-cta){height:var(--control-height);min-height:var(--control-height)}

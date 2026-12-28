@@ -10,6 +10,7 @@ export function serverKind(page?:Pick<Location,'protocol'|'hostname'>){
 
 const page=typeof location==='undefined'?undefined:location
 export const localPreview=!!globalThis.document?.querySelector('meta[name="uipick-local-preview"]')
+export const editorPreview=localPreview&&!!globalThis.document?.querySelector('meta[name="uipick-editor-server"]')
 const kind=localPreview?'offline':serverKind(page)
 export const hasServer=kind!=='offline'
 export const teamServer=kind==='team'
@@ -21,6 +22,6 @@ export const teamConnectionError='팀 서버에 연결하지 못했어요. 팀 �
 
 type Endpoint='/api/guide'|'/api/plates'|'/api/status'|'/api/compose'|'/api/recommend'|'/api/analyze'|'/api/session/finish'|'/api/versions'
 export async function apiFetch(endpoint:Endpoint,init:RequestInit={}){
- if(!hasServer)throw new Error('AI is unavailable in offline mode')
+ if(!hasServer&&!(editorPreview&&(endpoint==='/api/status'||endpoint==='/api/recommend')))throw new Error('AI is unavailable in offline mode')
  return fetch(endpoint,{...init,mode:'same-origin',credentials:'same-origin',redirect:'error',cache:'no-store'})
 }
