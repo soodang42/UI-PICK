@@ -128,7 +128,7 @@ export function validProject(data:any):data is Project{
  (data.styleExceptions===undefined||record(data.styleExceptions)&&Object.entries(data.styleExceptions).every(([k,v])=>k.length<400&&text(v)&&v.length<=160))&&
  (data.layoutScope===undefined||['common','device'].includes(data.layoutScope))&&
  (data.targets===undefined||list(data.targets)&&data.targets.length>0&&data.targets.every((v:string)=>v==='iOS'||v==='Android')&&new Set(data.targets).size===data.targets.length)&&
- (data.attachments===undefined||Array.isArray(data.attachments)&&data.attachments.every((f:any)=>strings(f,['name','text'])))&&optional(data,['typedIdea'])&&
+ (data.attachments===undefined||Array.isArray(data.attachments)&&data.attachments.every((f:any)=>strings(f,['name','text'])))&&optional(data,['typedIdea','look'])&&
  (!data.journey||list(data.journey))&&optional(data,['journeyName','device','mode','notes','stage','selectedScreen'])&&(!data.launch||record(data.launch)&&Object.values(data.launch).every(text))&&
  (!data.booking||strings(data.booking,['date','time']))&&(!data.report||strings(data.report,['summary'])&&list(data.report.lines))&&
  look(data.design)&&(data.composed===undefined||validComposition(data.composed))&&(data.concept===undefined||['folio','grid','pulse','story'].includes(data.concept))&&

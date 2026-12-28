@@ -36,7 +36,7 @@ try{
  }
  await inspect('start')
  await page.getByLabel('서비스 아이디어',{exact:true}).fill('스터디 카페에서 공부 타이머가 아니라 빈자리를 확인하고 싶어.')
- await button('시안 만들기').click()
+ await button('시안 만들기').click();await button('없어요, AI에 맡길게요').click()
  await page.locator('.cg-option').nth(2).waitFor()
  await inspect('gallery')
  await button('기획 수정').click()

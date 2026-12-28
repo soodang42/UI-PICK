@@ -9,8 +9,7 @@ import {localComposition} from './local'
 import {carriers,carry,complete,devicePlan,finish,isPlan,isReview,snapshot,tools,toolKeys,type StudioPlan,type Tool,type Guidance} from './guide'
 import type {Composition} from './schema'
 import {presets,type Detail} from './records'
-import {Refine,type Step} from './Refine'
-import {completeOptions,deviceOptions,isRefinement,type Options} from './questions'
+import {applyLook} from './looks'
 import './guide.css'
 
 const changed=(plan:StudioPlan,i:number,d:Partial<Detail>)=>
@@ -52,7 +51,7 @@ function Samples({plan,update,disabled}:Part){
   {details.length<3&&<button className="gs-link" disabled={disabled} onClick={()=>update(carry({...plan,details:[...details,{name:'',values:['','',''],badge:false}]}))}>＋ 정보 직접 입력</button>}</>
 }
 type Status={available:boolean;token:string;remaining_krw:number;guide_max_krw:number}
-type Props={refine?:boolean;p:Project;close:()=>void;full:()=>void;apply:(next:Project)=>void}
+type Props={p:Project;close:()=>void;full:()=>void;apply:(next:Project)=>void}
 function Features({plan,update,disabled}:{plan:StudioPlan;update:(p:StudioPlan)=>void;disabled:boolean}){
  function move(k:Tool,to:'required'|'excluded'|'none'){
   const next={...plan,required:plan.required.filter(x=>x!==k),excluded:plan.excluded.filter(x=>x!==k)}
@@ -71,15 +70,15 @@ function Features({plan,update,disabled}:{plan:StudioPlan;update:(p:StudioPlan)=
    <button disabled={disabled} aria-label={tools[k]+' 빼기'} onClick={()=>move(k,'none')}><X size={13}/></button></span>)}</div>}
  </section>)}</>
 }
-export function GuideStudio({refine,p,close,apply,full}:Props){
+export function GuideStudio({p,close,apply,full}:Props){
  const typed=originalText(p)
+ // The colours were picked before this screen, whoever writes the plan.
+ function dressed(plan:StudioPlan):StudioPlan{return {...plan,style:applyLook(plan.style,p.look)}}
  const fileOnly=!typed.trim()&&!!p.attachments?.length
  const imported=p.attachments?.some(importedBrief)
  const [text,write]=useState(hasServer?designRequest(p):p.idea)
  const [status,connect]=useState<Status|null|undefined>(hasServer?undefined:null)
- const [plan,update]=useState<StudioPlan|undefined>(()=>hasServer?undefined:devicePlan(p.idea))
- const [options,offer]=useState<Options|undefined>(()=>plan&&refine?deviceOptions(p.idea,plan):undefined)
- const [step,go]=useState<Step>('audience'),[manual,edit]=useState(!refine)
+ const [plan,update]=useState<StudioPlan|undefined>(()=>hasServer?undefined:dressed(devicePlan(p.idea)))
  const [ai,analyzed]=useState(false),[review,check]=useState(false)
  const [message,report]=useState(''),[busy,wait]=useState('')
  const [result,show]=useState<{draft:Composition;guidance:Guidance}>()
@@ -112,26 +111,17 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
  async function interpret(){
   if(pending.current)return
   check(false);analyzed(false);report('')
-  const onDevice=()=>{
-   const base=devicePlan(text.trim()||p.idea)
-   update(base);offer(deviceOptions(text.trim()||p.idea,base));go('audience')
-  }
+  const onDevice=()=>update(dressed(devicePlan(text.trim()||p.idea)))
   if(!canPay){report('지금은 AI를 쓸 수 없어 기본 방식으로 정리했어요. 입력한 글은 전송하지 않았어요.');return onDevice()}
   const c=pending.current=new AbortController()
-  wait(refine?'AI가 요청을 읽고 질문을 준비하고 있어요.':'AI가 목적과 필요한 기능을 정리하고 있어요.')
+  wait('AI가 목적과 필요한 기능을 정리하고 있어요.')
   try{
-   const value=await request(c,{phase:refine?'refine':'interpret'})
-   if(refine){
-    if(!isRefinement(value))throw Error()
-    const whole=complete(value.plan,text.trim())
-    offer(completeOptions(value.options,whole));go('audience');update(whole)
-   }else{
-    if(!isPlan(value))throw Error()
-    update(complete(value,text.trim()))
-   }
+   const value=await request(c,{phase:'interpret'})
+   if(!isPlan(value))throw Error()
+   update(dressed(complete(value,text.trim())))
    analyzed(true)
   }catch{
-   report((refine?'AI 질문을 받지 못해 기본 질문으로 이어가요.':'AI 분석을 완료하지 못해 기본 방식으로 정리했어요.')+' 전송한 요청에는 비용이 발생할 수 있어요.')
+   report('AI 분석을 완료하지 못해 기본 방식으로 정리했어요. 전송한 요청에는 비용이 발생할 수 있어요.')
    onDevice()
   }finally{wait('');pending.current=undefined}
  }
@@ -162,20 +152,19 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
  const sending=!!canPay&&!!text.trim()&&<div className="gs-notice"><label className="gs-check"><input type="checkbox" disabled={!!busy} checked={review} onChange={e=>check(e.target.checked)}/>AI 검수와 추천 1회 추가</label>
      {review&&<div>입력한 요청, 위 기획과 예시, 3개 시안의 제목·첫 화면 문구와 목록·기능 목록을 외부 AI에 전송해요. 수정은 시안당 한 번만 진행해요.
       <details><summary>전송할 요청 확인</summary>{text}</details></div>}</div>
- return <Dialog title={refine?'기획 다듬기':plan?'기획 확인':'요청 분석'} close={close} width={640}>
+ return <Dialog title={plan?'기획 확인':'요청 분석'} close={close} width={640}>
   <div className="gs">
-   {hasServer&&<div className="gs-track">{(refine?['요청 확인','질문에 답하기','시안 비교']:['요청 분석','기획 확인','시안 비교']).map((s,i)=><span key={s} aria-current={i===(plan?1:0)?'step':undefined}>{i+1}　{s}</span>)}</div>}
+   {hasServer&&<div className="gs-track">{['요청 분석','기획 확인','시안 비교'].map((s,i)=><span key={s} aria-current={i===(plan?1:0)?'step':undefined}>{i+1}　{s}</span>)}</div>}
    {message&&<div className="gs-notice" role="status">{message}</div>}
    {!plan?<><label>어떤 앱을 만들까요?
     <textarea rows={4} disabled={!!busy} value={text} onChange={e=>write(e.target.value)} placeholder="스터디 카페 빈자리와 좌석 목록을 보여 줘. 타이머는 빼 줘."/>
    </label>
    {!!p.attachments?.length&&<small>{imported?'읽어 온 기획 자료가 포함되어 있어요. 분석할 부분만 남길 수 있어요.':fileOnly?'첨부한 기획서에서 읽은 본문이에요. 분석할 부분만 남길 수 있어요.':'첨부 파일 본문을 분석에 포함하려면 필요한 부분을 위에 붙여 넣어 주세요.'}</small>}
    <div className="gs-notice">{status===undefined?'AI 연결 확인 중…':canPay?'버튼을 누르면 위에 표시한 글만 서버를 거쳐 외부 AI에 전송해요. 개인정보와 비밀 키는 빼 주세요.':<><b>지금은 AI를 쓸 수 없어요.</b><br/>위 글은 전송하지 않고 기본 방식으로 이어서 만들어요.</>}</div>
-   <footer><span/><button className="btn primary" disabled={!!busy||status===undefined||!text.trim()} onClick={interpret}>{status===undefined||canPay?<><Sparkles size={16}/>{refine?'AI에게 질문 받기':'AI로 요청 분석'}</>:<>이어서 진행<ArrowRight size={15}/></>}</button></footer>
-   {canPay&&!refine&&<button className="gs-link" disabled={!!busy} onClick={full}>기획부터 화면 제작까지 AI에 맡기기 ↗</button>}</>:
-   !manual&&options?<Refine plan={plan} options={options} step={step} go={go} update={update} make={make} manual={()=>edit(true)} busy={!!busy}>{sending}</Refine>:
+   <footer><span/><button className="btn primary" disabled={!!busy||status===undefined||!text.trim()} onClick={interpret}>{status===undefined||canPay?<><Sparkles size={16}/>AI로 요청 분석</>:<>이어서 진행<ArrowRight size={15}/></>}</button></footer>
+   {canPay&&<button className="gs-link" disabled={!!busy} onClick={full}>기획부터 화면 제작까지 AI에 맡기기 ↗</button>}</>:
    <><div className="gs-head"><b>{ai?'AI가 이렇게 이해했어요':'이렇게 이해했어요'}</b>
-    {refine?<button disabled={!!busy} onClick={()=>edit(false)}>질문으로 돌아가기</button>:hasServer&&<button disabled={!!busy} onClick={()=>{update(undefined);report('')}}>요청 수정</button>}</div>
+    {hasServer&&<button disabled={!!busy} onClick={()=>{update(undefined);report('')}}>요청 수정</button>}</div>
     <label>앱 목적<input disabled={!!busy} maxLength={100} value={plan.purpose} onChange={e=>update({...plan,purpose:e.target.value})}/></label>
     <Features disabled={!!busy} plan={plan} update={update}/>
     <Details disabled={!!busy} plan={plan} update={update}/>

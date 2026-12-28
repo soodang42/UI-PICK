@@ -5,7 +5,7 @@ const url=new URL('../dist/index.html',import.meta.url).href,b=await chromium.la
 async function start(width,height,idea){
  const p=await b.newPage({viewport:{width,height}}),errors=[]
  p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message))
- await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(idea);await p.getByRole('button',{name:'시안 만들기',exact:true}).click()
+ await p.goto(url);await p.getByLabel('서비스 아이디어',{exact:true}).fill(idea);await p.getByRole('button',{name:'시안 만들기',exact:true}).click();await p.getByRole('button',{name:'없어요, AI에 맡길게요'}).click()
  await p.locator('.cg-scene').nth(2).waitFor()
  const wide=await p.locator('.cg-scene .pt').evaluateAll(l=>l.flatMap(r=>[...(r.dataset.form?[]:[r]),...r.querySelectorAll('b,small,button,strong,span,p')]).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').map(e=>e.textContent.slice(0,30)))
  assert.deepEqual(wide,[],idea)

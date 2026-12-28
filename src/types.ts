@@ -49,7 +49,7 @@ export type Project = {
  ux:'modal'|'sheet'|'toast'|'page'; history:string[]; updated:number
  report?:{summary:string;lines:string[]}; selectedScreen?:string; stage?:string
  device?:string; targets?:('iOS'|'Android')[]; attachments?:{name:string;text:string;source?:'link'|'image'}[]
- typedIdea?:string; notes?:string; launch?:Record<string,string>; booking?:{date:string;time:string}
+ typedIdea?:string; look?:string; notes?:string; launch?:Record<string,string>; booking?:{date:string;time:string}
  mode?:string; journey?:string[]; journeyName?:string
 }
 export type Commit = (next:Project,reason:string)=>void

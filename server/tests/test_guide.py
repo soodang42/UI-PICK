@@ -92,20 +92,9 @@ class GuideTests(unittest.TestCase):
         self.assertEqual(self.send(dict(SECOND, plan=dict(PLAN, required=["seats"]))).status_code, 422)
         self.assertEqual(self.sent, [])
 
-    def test_refine_offers_answers(self):
-        paid = dict(name="거리", values=["350m", "800m", "1.2km"], badge=False)
-        feature = dict(tool="seats", label="지금 빈자리 확인하기")
-        options = dict(audiences=["대학생", "취업 준비생"], features=[feature, dict(tool="map", label="가까운 곳 찾기")], details=[paid])
-        self.result = dict(plan=PLAN, options=options)
-        req = dict(BODY, phase="refine")
-        self.assertEqual(self.send(req).json()["guide"], self.result)
-        self.assertEqual(len(self.sent), 1)
-        messy = dict(options, details=[paid, paid], features=[*options["features"], feature, dict(tool="timer", label="시간 재기")])
-        self.assertEqual(parse(Guide(**req), json.dumps(dict(plan=PLAN, options=messy)))["guide"]["options"], options)
-        for bad in [dict(options, audiences=["대학생"]), dict(options, features=[dict(feature, tool="pay")] * 2), dict(options, audiences=["a|b", "c"]), None]:
-            with self.assertRaises(Invalid):
-                parse(Guide(**req), json.dumps(dict(plan=PLAN, options=bad)))
-        self.assertEqual(self.send(dict(req, plan=PLAN)).status_code, 422)
+    def test_only_known_phases(self):
+        self.assertEqual(self.send(dict(BODY, phase="refine")).status_code, 422)
+        self.assertEqual(self.sent, [])
 
     def test_unavailable_and_limit(self):
         self.service.key_reader = lambda _: None

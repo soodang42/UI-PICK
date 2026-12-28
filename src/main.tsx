@@ -208,9 +208,9 @@ function App(){
   notify('프로젝트 이름을 변경했어요')
  }
  // Show the consent screen before sending a brief. Offline starts instantly.
- const design=(refine=false,text=idea,briefs=files)=>{
-  setDraft(newDesign(withTargets({...makeProject(combine(text,briefs)),...sourceFields(text,briefs)},targets)))
-  setModal(refine?'refine':hasServer?'guide':'local')
+ const design=(text=idea,briefs=files,look?:string)=>{
+  setDraft(newDesign(withTargets({...makeProject(combine(text,briefs)),...sourceFields(text,briefs),look},targets)))
+  setModal(hasServer?'guide':'local')
  }
  const commit=(edited:Project,reason:string,ranked=false)=>{
   edited=shareRows(p,edited)
@@ -398,7 +398,7 @@ function App(){
     <button className="icon-btn" aria-label="추천 안내 닫기" onClick={()=>dismiss(p.id)}><X size={16}/></button>
   </div>}
   <div key={contentView+(contentView!=='projects'&&list.length?p.id:'')} className="u-screen" onClickCapture={e=>{if(toast&&!(e.target instanceof HTMLInputElement))setToast('')}}>
-   {view==='home'&&<Home files={files} setFiles={setFiles} targets={targets} setTargets={setTargets} blank={blank} start={(text,files)=>design(false,text,files)} refine={(text,files)=>design(true,text,files)} sample={sample} projects={list.filter(x=>x.history.length||!x.sample)} open={x=>open(x)} all={()=>go('projects')} idea={idea} setIdea={setIdea}/>}
+   {view==='home'&&<Home files={files} setFiles={setFiles} targets={targets} setTargets={setTargets} blank={blank} start={design} sample={sample} projects={list.filter(x=>x.history.length||!x.sample)} open={x=>open(x)} all={()=>go('projects')} idea={idea} setIdea={setIdea}/>}
    {view==='projects'&&<Projects projects={list} rename={rename} open={x=>open(x)} copy={x=>open(summarize({...x,id:uid(),revision:1,name:x.name+' 사본',updated:Date.now()}))} remove={removeProject} restore={restoreProject} reset={resetProject} onImport={onImport} onNew={()=>go('home')}/>}
    {view==='loading'&&<div className="u-load" role="status"><img src={art('other')} alt=""/><h2>앱 화면을 만들고 있어요</h2><i className="u-load-line"/></div>}
    {view==='plan'&&<Plan project={p} commit={commit} onNext={()=>go('styles')} onBack={()=>{setIdea(originalText(p));setFiles(p.attachments||[]);setTargets(platforms(p));go('home')}}/>}
@@ -417,7 +417,7 @@ function App(){
    {modal==='versions'&&<Versions current={isHome?undefined:p} close={()=>setModal('')} open={x=>{setModal('');open({...x,id:uid(),updated:Date.now()})}} apply={x=>{commit(x,'버전 부분 복원');setModal('');go('editor')}}/>}
   </div>
   {toast&&<div role="status" className="u-toast">{toast.endsWith('잠금 해제 완료')?<Unlock size={18}/>:toast.startsWith('잠긴 요소')||toast.endsWith('잠금 완료')?<Lock size={18}/>:<CheckCircle2 size={18}/>}{toast}</div>}
-  {(modal==='guide'||modal==='refine')&&draft&&<GuideStudio refine={modal==='refine'} p={draft} close={()=>{setModal('');setDraft(undefined)}}
+  {modal==='guide'&&draft&&<GuideStudio p={draft} close={()=>{setModal('');setDraft(undefined)}}
     full={()=>{setPlanBrief('');setModal('compose')}} apply={next=>{setDraft(undefined);open(next);resetBrief()}}/>}
   {modal==='compose'&&draft&&<Composer p={draft} planBrief={planBrief} initial={shared?.project===draft?shared.composition:undefined} close={()=>{setModal('');setDraft(undefined)}} apply={next=>{
     setDraft(undefined);open(next);resetBrief()
@@ -425,7 +425,7 @@ function App(){
   {modal==='alternatives'&&p.composed&&<Choices p={p} draft={p.composed} close={()=>setModal('')} apply={next=>{
     commit(next,'다른 디자인 시안 적용');setScreen(next.selectedScreen||next.screens[0].id);setSel('');setModal('')
   }}/>}
-  {modal==='local'&&draft&&<Choices editPlan={()=>setModal('guide')} p={draft} draft={{design:localComposition(draft.idea,draft.surface),index:0,origin:'local'}} close={()=>{setModal('');setDraft(undefined)}} apply={next=>{
+  {modal==='local'&&draft&&<Choices editPlan={()=>setModal('guide')} p={draft} draft={{design:localComposition(draft.idea,draft.surface,3,undefined,draft.look),index:0,origin:'local'}} close={()=>{setModal('');setDraft(undefined)}} apply={next=>{
     setDraft(undefined);open(next);resetBrief()
   }}/>}
   {modal==='planning'&&<Planner p={p} existing close={()=>setModal('')} save={(plan,taste,measured)=>{

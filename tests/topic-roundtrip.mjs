@@ -13,6 +13,7 @@ try{
    const idea=page.getByLabel('서비스 아이디어',{exact:true})
    await idea.fill(topic)
    await idea.press('Enter')
+   await page.getByRole('button',{name:'없어요, AI에 맡길게요'}).click()
    await page.getByText('이걸로 시작',{exact:true}).first().click()
    const input=page.getByLabel('디자인 변경 대화')
    await input.fill('일일 점검 화면을 만들어줘. 메모 입력칸과 완료 횟수 카운터, 확인과 제출 체크리스트를 넣어줘')

@@ -1,4 +1,4 @@
-import {colorWord,lookFor,readLook} from './looks'
+import {applyLook,colorWord,lookFor,readLook} from './looks'
 import type {StudioPlan,Tool} from './guide'
 import {readings} from './reading'
 import {harmonize,type Palette,type Style} from '../../training/mobile_palette'
@@ -7,7 +7,7 @@ import {arrangeAction,supportingBlock,leadWithContent,fold} from './measureLayou
 import {topicCopy} from './topicCopy'
 import {anyLog,logFor,type Log} from './logs'
 import {lifeFor,ownLife} from './studyMoney'
-import {fromHsl,luminance,toHsl} from './colors'
+import {blend,contrast,fromHsl,grounded,luminance,readable,toHsl} from './colors'
 import {addedTo,askedOf,ideaOf} from './brief'
 import {isSocial} from './social'
 import {isShow} from './shows'
@@ -185,7 +185,7 @@ function pickTones({surface,muted,line,onAccent}:Palette){
  return {surface,muted,line,onAccent}
 }
 function style(appearance:string,topic:Topic,slot:number,ref:Direction):Pick<Variant,'accent'|'bg'|'ink'|'font'|'round'|'tones'>{
- const i=slot%3,{text,accent:family,paper}=lookFor(appearance,slot)
+ const i=slot%3,{text,accent:family,paper,point}=lookFor(appearance,slot)
  const night=/(다크|어두|검은|검정|블랙|밤|야간|네온|dark|black|night)/i.test(text)
  const warm=/따뜻|감성|종이|아날로그|포근|크림|빈티지|책방|vintage|cozy|warm/i.test(text)
  const soft=/아기자기|귀여|파스텔|말랑|둥[글근]|아늑|부드러|cute|pastel|soft/i.test(text)
@@ -216,7 +216,16 @@ function style(appearance:string,topic:Topic,slot:number,ref:Direction):Pick<Var
  const bg=quiet?fromHsl(lean,.62,[.962,.95,.982][i]):guided?ref.bg:companion.bg
  const ink=guided?ref.ink:night?'#f8f9fe':companion.ink
  const tones=guided?undefined:pickTones(companion)
- return {accent,bg,ink,tones,round:sharp?2:rich?Math.min(6,ref.round):soft?Math.max(18,ref.round):plain?Math.min(10,ref.round):Math.min(30,ref.round),font}
+ const rounded=sharp?2:rich?Math.min(6,ref.round):soft?Math.max(18,ref.round):plain?Math.min(10,ref.round):Math.min(30,ref.round)
+ // A family dresses the whole screen, its paper a shade deeper than usual so
+ // the choice shows. The point colour goes only on what stands out.
+ if(family&&family!==point){
+  const paperTone=night?bg:blend(bg,family,.07),bright=luminance(point||accent)>.4
+  const strong=point?night||bright?readable(point,paperTone,3.2):readable(grounded(point),paperTone,3.2):readable(accent,paperTone,4.5)
+  return {accent:strong,bg:paperTone,ink:readable(ink,paperTone,7),font,round:rounded,
+   tones:{...pickTones(companion),muted:readable(companion.muted,paperTone),line:night?companion.line:blend(companion.line,family,.07),onAccent:contrast(strong,'#ffffff')}}
+ }
+ return {accent,bg,ink,tones,round:rounded,font}
 }
 
 function parse(input:string){
@@ -651,12 +660,12 @@ function arrange(view:Variant,slot:number,intent:Intent):Variant{
 function laidOut(view:Variant,slot:number,intent:Intent):Variant{
  const {topic,name,kinds,rank}=intent
  if(slot>2)return view
- const painted=intent.painted??(intent.appearance.search(colorWord)>=0||tinted.test(intent.appearance))
+ const painted=intent.painted??(colored(intent.appearance)||tinted.test(intent.appearance))
  // Studying together is timed like studying alone, next to the others' time.
  // On camera, the list holds the people in the room and nobody else.
  const inRoom=intent.guests.flatMap(g=>{const known=together.people!.find(s=>s.startsWith(g+'|'));return [known||g+'|56분|공부 중']}).concat('나|1시간 32분')
  const room=intent.focus&&intent.shared&&(!intent.video||kinds.includes('timer'))&&kinds.includes('people'),plain=content(intent),block=room?(k:Kind)=>k in together?{...plain(k),guests:undefined,items:k==='people'&&intent.video?inRoom:together[k]!}:plain(k):plain
- const ask={text:intent.text,said:topic.said,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,hue:painted&&colored(intent.appearance)&&!moody.test(intent.appearance)?view.accent:undefined,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(room||intent.focus&&!intent.shared&&!intent.video?{mode:room?'group' as const:'focus' as const,noun:topic.subject==='집중'?'집중':'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block,step:(page:Page,kind:Kind)=>nextStep(page,intent,kind)},blended=toolHome(view,slot,ask)||blendHome(view,slot,ask)
+ const ask={text:intent.text,said:topic.said,name,subject:topic.subject,noun:topic.noun||(topic.subject==='배달'?'메뉴':undefined),kinds,hue:painted&&colored(intent.appearance)&&!moody.test(intent.appearance)&&!readLook(intent.appearance).colors.length?view.accent:undefined,shop:topic.shop||(topic.subject==='배달'&&kinds.includes('cards')&&!topic.rows?.states.length?{used:false,meals:true}:undefined),log:topic.log||(room||intent.focus&&!intent.shared&&!intent.video?{mode:room?'group' as const:'focus' as const,noun:topic.subject==='집중'?'집중':'공부',types:[27,22,24],scene:'book' as const}:undefined),plan:topic.plan,columns:(topic.rows||topic.log?.rows||topic.plan?.rows)?.columns,asked:intent.text.length<16?undefined:intent.direct,painted,block,step:(page:Page,kind:Kind)=>nextStep(page,intent,kind)},blended=toolHome(view,slot,ask)||blendHome(view,slot,ask)
  // Studying on camera opens on the camera once, and on the time spent twice.
  if(blended&&room&&intent.video&&slot===0&&kinds.includes('camera'))blended.pages[0].blocks.splice(1,0,content(intent)('camera'))
  if(blended)return blended
@@ -727,8 +736,9 @@ export function repairDirection(input:string,plan:StudioPlan,draft:Design,slot:n
  if(draft.variants.some((v,i)=>i!==slot&&v.title===next.title))next.title=next.title.slice(0,21)+' · '+(slot+1)
  return next
 }
-export function localComposition(input:string,surface:Surface='app',count:3|6|9=3,plan?:StudioPlan):Design{
- const intent=plan?approved(plan,input):parse(input)
+export function localComposition(input:string,surface:Surface='app',count:3|6|9=3,plan?:StudioPlan,picked?:string):Design{
+ // Colours picked before the drafts take the place of those in the request.
+ const read=plan?approved(plan,input):parse(input),intent=plan||picked===undefined?read:{...read,appearance:applyLook(read.appearance,picked,Infinity)}
  const refs=directions(intent.text),previous:Kind[]=[],usedButtons:Look[]=[],usedDocks:Dock[]=[]
  const variants:Variant[]=[]
  for(const [i,ref] of refs.slice(0,count).entries()){

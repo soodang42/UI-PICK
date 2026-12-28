@@ -94,7 +94,7 @@ async function run(mobile){
   try{
     await page.goto(url.href)
     await page.getByLabel('서비스 아이디어',{exact:true}).fill(prompt)
-    await button('시안 만들기').click()
+    await button('시안 만들기').click();await button('없어요, AI에 맡길게요').click()
     let previous=[]
     for(const count of [3]){
       await cards.nth(count-1).locator('.ph-frame').waitFor()
