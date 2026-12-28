@@ -33,7 +33,7 @@ SESSION_SECONDS = 7 * 86400
 PROTECTED = {("GET", "/"), ("GET", "/api/status"), ("POST", "/api/compose"),
              ("POST", "/api/analyze"), ("POST", "/api/recommend"), ("POST", "/api/guide"),
              ("POST", "/api/session/finish"), ("POST", "/api/plates"),
-             ("POST", "/api/versions"), ("POST", "/api/brief/link")}
+             ("POST", "/api/versions"), ("POST", "/api/brief/link"), ("POST", "/api/brief/image")}
 
 
 def _unlock(code, envelopes):

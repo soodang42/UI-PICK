@@ -2,7 +2,7 @@ import {Fragment,useEffect,useRef,useState} from 'react'
 import {ArrowRight,Sparkles,X} from 'lucide-react'
 import {apiFetch,hasServer} from '../ai/connection'
 import {Dialog} from '../Home'
-import {designRequest,originalText} from '../intake/model'
+import {designRequest,importedBrief,originalText} from '../intake/model'
 import type {Project} from '../types'
 import {Choices} from './Choices'
 import {localComposition} from './local'
@@ -74,7 +74,7 @@ function Features({plan,update,disabled}:{plan:StudioPlan;update:(p:StudioPlan)=
 export function GuideStudio({refine,p,close,apply,full}:Props){
  const typed=originalText(p)
  const fileOnly=!typed.trim()&&!!p.attachments?.length
- const linked=p.attachments?.some(file=>file.source==='link')
+ const imported=p.attachments?.some(importedBrief)
  const [text,write]=useState(hasServer?designRequest(p):p.idea)
  const [status,connect]=useState<Status|null|undefined>(hasServer?undefined:null)
  const [plan,update]=useState<StudioPlan|undefined>(()=>hasServer?undefined:devicePlan(p.idea))
@@ -169,7 +169,7 @@ export function GuideStudio({refine,p,close,apply,full}:Props){
    {!plan?<><label>어떤 앱을 만들까요?
     <textarea rows={4} disabled={!!busy} value={text} onChange={e=>write(e.target.value)} placeholder="스터디 카페 빈자리와 좌석 목록을 보여 줘. 타이머는 빼 줘."/>
    </label>
-   {!!p.attachments?.length&&<small>{linked?'링크에서 읽은 본문이 포함되어 있어요. 분석할 부분만 남길 수 있어요.':fileOnly?'첨부한 기획서에서 읽은 본문이에요. 분석할 부분만 남길 수 있어요.':'첨부 파일 본문을 분석에 포함하려면 필요한 부분을 위에 붙여 넣어 주세요.'}</small>}
+   {!!p.attachments?.length&&<small>{imported?'읽어 온 기획 자료가 포함되어 있어요. 분석할 부분만 남길 수 있어요.':fileOnly?'첨부한 기획서에서 읽은 본문이에요. 분석할 부분만 남길 수 있어요.':'첨부 파일 본문을 분석에 포함하려면 필요한 부분을 위에 붙여 넣어 주세요.'}</small>}
    <div className="gs-notice">{status===undefined?'AI 연결 확인 중…':canPay?'버튼을 누르면 위에 표시한 글만 서버를 거쳐 외부 AI에 전송해요. 개인정보와 비밀 키는 빼 주세요.':<><b>지금은 AI를 쓸 수 없어요.</b><br/>위 글은 전송하지 않고 기본 방식으로 이어서 만들어요.</>}</div>
    <footer><span/><button className="btn primary" disabled={!!busy||status===undefined||!text.trim()} onClick={interpret}>{status===undefined||canPay?<><Sparkles size={16}/>{refine?'AI에게 질문 받기':'AI로 요청 분석'}</>:<>이어서 진행<ArrowRight size={15}/></>}</button></footer>
    {canPay&&!refine&&<button className="gs-link" disabled={!!busy} onClick={full}>기획부터 화면 제작까지 AI에 맡기기 ↗</button>}</>:

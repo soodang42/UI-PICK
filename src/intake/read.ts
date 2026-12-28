@@ -1,7 +1,7 @@
 // Local text import only. No URLs, embedded media or scripts are resolved.
 const plain=['md','markdown','mdown','mkd','txt','text','json','jsonl','csv','tsv','yaml','yml','log','rst']
-export const fileTypes=[...plain,'docx','hwpx'].map(ext=>'.'+ext).join(',')
-export const readableTypes='MD·Markdown·TXT·JSON·CSV·TSV·YAML·DOCX·HWPX 등'
+export const fileTypes=[...plain,'pdf','docx','hwp','hwpx'].map(ext=>'.'+ext).join(',')
+export const readableTypes='PDF·DOCX·HWP·HWPX·TXT·Markdown 등'
 
 class BriefError extends Error {}
 function fail(message:string):never{throw new BriefError(message)}
@@ -214,13 +214,35 @@ async function documentText(file:File,word:boolean){
     return damaged()
   }
 }
+async function hwpText(data:ArrayBuffer){
+ const {documentWorker}=await import('./document-worker')
+ const worker=documentWorker('hwp')
+ let timer:number|undefined
+ try{
+  return await new Promise<string>((resolve,reject)=>{
+   timer=window.setTimeout(()=>reject(Error('HWP를 읽는 데 시간이 너무 오래 걸려요.')),12_000)
+   worker.onmessage=({data})=>data.error?reject(Error(data.error)):resolve(data.text)
+   worker.onerror=()=>reject(Error('HWP 본문을 읽지 못했어요. 한글에서 HWPX로 다시 저장해 주세요.'))
+   worker.postMessage(data,[data])
+  })
+ }finally{clearTimeout(timer);worker.terminate()}
+}
+
 export async function readBrief(file:File):Promise<string>{
   try{
     if(!file||!file.size)fail('빈 파일이에요. 내용이 있는 문서를 선택해 주세요.')
     const ext=/\.([^.]+)$/.exec(file.name)?.[1].toLowerCase()||''
-    if(ext==='hwp')fail('HWP 파일은 한글에서 HWPX 또는 TXT로 다시 저장하거나 본문을 복사해 붙여 넣어 주세요.')
-    if(['gif','png','jpg','jpeg','webp','svg','bmp','heic'].includes(ext))fail('이미지는 기획 문서로 읽지 않아요. 이미지 분석은 아직 지원하지 않으며 파일은 전송되지 않았어요.')
-    if(ext==='pdf')fail('PDF는 직접 읽을 수 없어요. 본문을 복사해 붙여 넣거나 TXT 또는 DOCX로 저장해 주세요.')
+    if(ext==='doc')fail('Word DOC는 Word에서 DOCX로 다시 저장해 주세요.')
+    if(['gif','png','jpg','jpeg','webp','svg','bmp','heic'].includes(ext))fail('이미지는 홈의 이미지 첨부에서 선택해 주세요.')
+    if(ext==='pdf'||ext==='hwp'){
+      if(file.size>12*MiB)fail(ext.toUpperCase()+'는 12MB까지 읽을 수 있어요. 필요한 부분만 넣어 주세요.')
+      const signature=String.fromCharCode(...await bytes(file,0,Math.min(file.size,8)))
+      if(ext==='pdf'?!signature.startsWith('%PDF-'):!signature.startsWith('\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1'))
+        fail(ext.toUpperCase()+' 파일 형식을 확인해 주세요.')
+      const data=await file.arrayBuffer()
+      try{return ext==='pdf'?await (await import('./pdf')).pdfText(data):await hwpText(data)}
+      catch(error){return fail(error instanceof Error?error.message:'문서 본문을 읽지 못했어요.')}
+    }
     const doc=ext==='docx'||ext==='hwpx'
     if(!doc&&!plain.includes(ext))fail('지원하지 않는 파일 형식이에요. '+readableTypes+' 형식을 선택해 주세요.')
     const prefix=await bytes(file,0,Math.min(file.size,8))

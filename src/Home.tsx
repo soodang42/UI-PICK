@@ -1,6 +1,7 @@
 import {appOnlyMessage,requestsWebsite} from './intake/mobile'
 import {useAttachments} from './intake/Attachments'
 import {readLinks,splitLinks} from './intake/links'
+import {ImageBrief} from './intake/ImageBrief'
 import {editorPreview,hasServer,localLink} from './ai/connection'
 import {ProjectTargets} from './intake/Targets'
 import {QuickBrief,quickQuestions} from './intake/QuickBrief'
@@ -32,11 +33,12 @@ const recentFirst=(projects:Project[])=>[...projects].sort((a,b)=>b.updated-a.up
 type BeginDesign=(text?:string,files?:BriefFile[])=>void
 export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,files,setFiles,targets,setTargets}:{files:BriefFile[],setFiles:(f:BriefFile[])=>void,targets:OS[],setTargets:(v:OS[])=>void,blank:()=>void,start:BeginDesign,refine:BeginDesign,sample:(k:Kind,sim?:boolean)=>void,projects:Project[],open:(p:Project)=>void,all:()=>void,idea:string,setIdea:(s:string)=>void}){
  const [error,setError]=useState(false),[expanded,expand]=useState(false)
+ const [image,setImage]=useState<File>()
  const [linkBusy,setLinkBusy]=useState(false),[linkError,setLinkError]=useState('')
  const activeLink=useRef<AbortController|null>(null)
  const cancelLink=()=>{activeLink.current?.abort();activeLink.current=null;setLinkBusy(false);setLinkError('')}
  useEffect(()=>()=>activeLink.current?.abort(),[])
- const intake=useAttachments(files,f=>{cancelLink();setFiles(f);setError(false)})
+ const intake=useAttachments(files,f=>{cancelLink();setFiles(f);setError(false)},file=>{cancelLink();setImage(file)},true)
  const total=files.reduce((n,f)=>n+f.text.length,idea.length)
  const input=useRef<HTMLTextAreaElement>(null)
  const offline=!hasServer
@@ -84,6 +86,9 @@ export function Home({blank,start,refine,sample,projects,open,all,idea,setIdea,f
   setIdea(pending.current)
  }
  return <main className="home">
+  {image&&<ImageBrief file={image} close={()=>setImage(undefined)} attach={brief=>{
+   setFiles([...files,brief]);setError(false);setImage(undefined)
+  }}/>}
   {questions&&<Dialog title="디자인 방향을 정해 볼까요?" width={540} close={()=>ask(undefined)}>
    <QuickBrief idea={idea} ask={questions} finish={confirmBrief}/>
   </Dialog>}

@@ -18,6 +18,7 @@ from .plates import MAX_KRW, Plates
 from .service import compose_max_krw, guide_max_krw
 from .planning import Analysis
 from .guide import Guide, Window
+from .image_brief import ImageBrief, MAX_KRW as IMAGE_BRIEF_MAX_KRW
 from .link_brief import LinkError, read_link
 from .composition import Compose
 
@@ -52,7 +53,10 @@ def build_api(service, *, team_host=None, nonce=None):
             if headers.get("content-type", "").split(";")[0] != "application/json":
                 return JSONResponse({"error": "content"}, 415)
             size = headers.get("content-length", "")
-            limit = 4 * 1024**2 if team_host and request.url.path == "/api/versions" else 64 * 1024
+            limits = {"/api/brief/image": 280_000}
+            if team_host:
+                limits["/api/versions"] = 4 * 1024**2
+            limit = limits.get(request.url.path, 64 * 1024)
             if not size.isdecimal() or len(size) > 7 or int(size) > limit:
                 return JSONResponse({"error": "size"}, 413)
         response = await call_next(request)
@@ -82,6 +86,7 @@ def build_api(service, *, team_host=None, nonce=None):
                 "plates_max_krw": MAX_KRW,
                 "token": nonce, "model": model, "compose": True, "staged": True, "independent": True, "explore": True, "adaptive": True, "homeFirst": True, "freeCanvas": True, "taste": True,
                 "guide_max_krw": guide_max_krw(model),
+                "image_brief_max_krw": IMAGE_BRIEF_MAX_KRW if image_requests_enabled() and model == TERRA else None,
                 "compose_max_krw": compose_max_krw(model), "detail_max_krw": compose_max_krw(model, True), **ledger}
 
     @app.post("/api/recommend")
@@ -97,6 +102,7 @@ def build_api(service, *, team_host=None, nonce=None):
 
     guide_window = Window()
     link_window = Window()
+    image_window = Window()
     link_slots = BoundedSemaphore(2)
 
     @app.post("/api/brief/link")
@@ -109,6 +115,14 @@ def build_api(service, *, team_host=None, nonce=None):
             return JSONResponse({"error": error.code}, 422)
         finally:
             link_slots.release()
+
+    @app.post("/api/brief/image")
+    def brief_image(req: ImageBrief):
+        if not image_requests_enabled() or service.model() != TERRA:
+            return JSONResponse({"error": "unavailable"}, 403)
+        if not image_window.allow():
+            return JSONResponse({"error": "rate_limit"}, 429)
+        return service.run(req, TERRA)
 
     @app.post("/api/guide")
     def guide(req: Guide):

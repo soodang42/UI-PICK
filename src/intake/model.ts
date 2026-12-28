@@ -2,7 +2,7 @@ import type {Project} from '../types'
 import type {PlanItem} from '../planning/types'
 
 export type OS='iOS'|'Android'
-export type BriefFile={name:string;text:string;source?:'link'}
+export type BriefFile={name:string;text:string;source?:'link'|'image'}
 export const both:OS[]=['iOS','Android']
 export const platforms=(p:Project):OS[]=>p.targets?.length?p.targets:[p.device==='Android'?'Android':'iOS']
 export const withTargets=(p:Project,targets:OS[],device=p.device):Project=>{
@@ -19,10 +19,11 @@ export const sourceFields=(text:string,files:BriefFile[])=>({
  idea:combine(text,files), typedIdea:files.length?text:undefined,attachments:files.length?files:undefined
 })
 export const originalText=(p:Project)=>p.typedIdea??p.idea
+export const importedBrief=(file:BriefFile)=>file.source==='link'||file.source==='image'
 export function designRequest(p:Project){
  const typed=originalText(p)
- const links=p.attachments?.filter(file=>file.source==='link')??[]
- return !typed.trim()&&p.attachments?.length?p.idea:combine(typed,links)
+ const imported=p.attachments?.filter(importedBrief)??[]
+ return !typed.trim()&&p.attachments?.length?p.idea:combine(typed,imported)
 }
 export const requestSizeMessage='한 번에 처리할 수 있는 데이터 용량을 넘었어요. 원문은 유지돼요. 보낼 내용만 줄여 다시 시도해 주세요.'
 // File text stays local until selected in the send dialog. Avoid appending a

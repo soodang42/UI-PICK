@@ -54,7 +54,7 @@ try{
     try{window.intake=await import(url)}finally{URL.revokeObjectURL(url)}
   },code)
   const types=await page.evaluate(()=>window.intake.fileTypes)
-  for(const ext of ['.md','.markdown','.txt','.json','.csv','.tsv','.docx','.hwpx'])assert(types.split(',').includes(ext))
+  for(const ext of ['.md','.markdown','.txt','.json','.csv','.tsv','.pdf','.docx','.hwp','.hwpx'])assert(types.split(',').includes(ext))
   async function check(name,data,expected){
     const result=await page.evaluate(async({name,payload})=>{
       const bytes=Uint8Array.from(atob(payload),ch=>ch.charCodeAt(0))
@@ -97,7 +97,8 @@ try{
   await check('유효하지 않음.json','{잘못된 JSON}',/JSON/)
   await check('공백.txt',' \u200b\n\t',/본문/)
   await check('없음.md','',/빈 파일/)
-  await check('이전.hwp','fake',/HWPX/)
+  await check('이전.hwp','fake',/HWP/)
+  await check('이전.doc','fake',/DOCX/)
   await check('자료.pdf','fake',/PDF/)
   await check('문서.exe','fake',/지원하지/)
   await check('가짜.txt','%PDF-1.7',/텍스트/)

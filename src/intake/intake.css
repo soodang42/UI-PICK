@@ -36,6 +36,14 @@
 .ip-source p,.ip-settings p{color:var(--muted);font-size:13px;line-height:1.6;margin-top:5px}
 .ip-source pre{white-space:pre-wrap;max-height:50dvh;overflow:auto;overscroll-behavior:contain;font:inherit;line-height:1.7;font-size:14px;background:var(--bg);padding:16px;border-radius:12px;border:1px solid var(--line);margin:16px 0}
 .ip-source>div{display:flex;justify-content:flex-end}
+.ip-image-brief{display:grid;gap:13px;text-align:left}
+.ip-image-brief>img{display:block;max-width:100%;max-height:30dvh;object-fit:contain;margin:auto;border-radius:8px}
+.ip-image-brief fieldset{display:flex;flex-wrap:wrap;gap:8px 20px;border:0;padding:0;margin:0}
+.ip-image-brief legend{padding:0 0 7px;font-weight:650}
+.ip-image-brief fieldset label{display:flex;gap:6px;align-items:center}
+.ip-image-brief textarea{display:block;width:100%;margin-top:6px;resize:vertical;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
+.ip-image-brief p{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+.ip-image-brief footer{display:flex;justify-content:flex-end}
 [data-file-drag=true]{position:relative}
 .ip-drop{position:absolute;inset:0;padding:12px;z-index:8;color:var(--blue);border:2px dashed var(--blue);border-radius:17px;background:color-mix(in srgb,var(--soft) 96%,transparent);pointer-events:none;font-size:15px;font-weight:700}
 .ip-summary{overflow:auto;max-height:190px;overflow-wrap:anywhere;overscroll-behavior:contain}

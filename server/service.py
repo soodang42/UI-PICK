@@ -9,7 +9,7 @@ from .budget import Budget, BudgetExceeded, TERRA, UNIT, _price
 from .contracts import CATALOG, NOTES, Invalid, schema, validate_answer
 from . import feedback
 from .keys import GEMINI, OPENAI, PRIVATE, VARIABLE, read_key
-from . import composition, plates, planning, folio, guide
+from . import composition, plates, planning, folio, guide, image_brief
 
 MAX_OUT = 1400
 INTAKE_MAX_OUT = 3000
@@ -84,6 +84,8 @@ def payload(req, model):
         prompt, text, shape = feedback.prompt(req)
     elif isinstance(req, guide.Guide):
         prompt, text, shape = guide.prompt(req)
+    elif isinstance(req, image_brief.ImageBrief):
+        prompt, text, shape = image_brief.prompt(req)
     elif isinstance(req, planning.Analysis):
         prompt, text, shape = planning.prompt(req)
     else:
@@ -92,7 +94,11 @@ def payload(req, model):
     if _provider(model) == OPENAI:
         studio = (isinstance(req, composition.Compose) and req.detailed and
                   (composition.canvas.planning(req) or composition.canvas.drawing(req)))
-        return {"model": model, "input": folio.user_input(req,text), "instructions": prompt, "store": False,
+        content = folio.user_input(req, text)
+        if isinstance(req, image_brief.ImageBrief):
+            content[0]["content"][1]["detail"] = "high"
+            limit = image_brief.OUTPUT_LIMIT
+        return {"model": model, "input": content, "instructions": prompt, "store": False,
                 "reasoning": {"effort": ("low" if not req.artContact and (req.projectPalette or req.printArt) else "medium") if studio else "none"}, "max_output_tokens": limit,
                 "text": {"format": {"type": "json_schema", "name": "ui_pick", "strict": True,
                                     "schema": shape}}}
@@ -173,6 +179,8 @@ class Service:
             answer = {"mode": source, "design": None if error else answer["design"]}
         elif error and isinstance(req, guide.Guide):
             answer = {"guide": None}
+        elif error and isinstance(req, image_brief.ImageBrief):
+            answer = {"text": ""}
         elif error and isinstance(req, planning.Analysis):
             answer = {"summary": "", "findings": [], "questions": []}
         elif isinstance(req, feedback.Feedback) and error:
@@ -215,6 +223,8 @@ class Service:
             # UTF-8 bytes plus headroom for server-side wrapping and schema instructions.
             upper = folio.input_ceiling(data)
             limit = _output_limit(req)
+            if isinstance(req, image_brief.ImageBrief):
+                upper, limit = image_brief.INPUT_LIMIT, image_brief.OUTPUT_LIMIT
         if (isinstance(req, composition.Compose) and upper > COMPOSE_MAX_IN and
                 (req.freeCanvas or composition.canvas.drawing(req))):
             # Drop optional statistical suggestions before using any of the
@@ -285,6 +295,8 @@ class Service:
                     answer = feedback.parse(req, raw)
                 elif isinstance(req, guide.Guide):
                     answer = guide.parse(req, raw)
+                elif isinstance(req, image_brief.ImageBrief):
+                    answer = image_brief.parse(raw)
                 elif isinstance(req, planning.Analysis):
                     answer = planning.parse(req, raw)
                 else:

@@ -5,7 +5,7 @@ import {readBrief,readableTypes,fileTypes} from './read'
 import type {BriefFile} from './model'
 import './intake.css'
 
-export function useAttachments(files:BriefFile[],change:(next:BriefFile[])=>void,onImage?:(file:File)=>void) {
+export function useAttachments(files:BriefFile[],change:(next:BriefFile[])=>void,onImage?:(file:File)=>void,home=false) {
  const input=useRef<HTMLInputElement>(null)
  const [busy,read]=useState(false),[drag,highlight]=useState(false),[errors,report]=useState<string[]>([])
  const [view,preview]=useState<BriefFile>()
@@ -48,8 +48,8 @@ export function useAttachments(files:BriefFile[],change:(next:BriefFile[])=>void
   onDragLeave:(e:DragEvent)=>{if(stop(e)&&--depth.current<=0){depth.current=0;highlight(false)}},
   onDrop:(e:DragEvent)=>{if(stop(e)){depth.current=0;highlight(false);load(e.dataTransfer.files)}}
  }
- const button=<><input hidden type="file" multiple accept={onImage?fileTypes+',image/png,image/jpeg,image/webp':fileTypes} aria-label={onImage?'이미지 또는 문서 선택':'기획 파일 선택'} ref={input} disabled={busy} onChange={e=>{load(e.currentTarget.files);e.currentTarget.value=''}}/>
-  <button type="button" className="ip-attach" aria-label={onImage?'이미지 또는 문서 첨부':undefined} title={onImage?'이미지를 잘라 비슷한 요소를 찾거나 문서를 첨부해요.':readableTypes+' 파일을 여러 개 선택하거나 끌어 놓으세요.'} onClick={()=>input.current?.click()} disabled={busy}>
+ const button=<><input hidden type="file" multiple accept={onImage?fileTypes+',image/png,image/jpeg,image/webp':fileTypes} aria-label={onImage&&!home?'이미지 또는 문서 선택':'기획 파일 선택'} ref={input} disabled={busy} onChange={e=>{load(e.currentTarget.files);e.currentTarget.value=''}}/>
+  <button type="button" className="ip-attach" aria-label={onImage&&!home?'이미지 또는 문서 첨부':undefined} title={home?readableTypes+' 파일 또는 이미지 첨부':onImage?'이미지를 잘라 비슷한 요소를 찾거나 문서를 첨부해요.':readableTypes+' 파일을 여러 개 선택하거나 끌어 놓으세요.'} onClick={()=>input.current?.click()} disabled={busy}>
    {busy?<LoaderCircle size={16}/>:<Paperclip size={16}/>}{busy?'읽는 중':'파일 첨부'}
   </button></>
  const list=<>
@@ -59,7 +59,7 @@ export function useAttachments(files:BriefFile[],change:(next:BriefFile[])=>void
     <button type="button" disabled={busy} aria-label={f.name+' 첨부 취소'} onClick={()=>{report([]);change(files.filter((_,j)=>i!==j))}}><X size={14}/></button></div>)}</div>}
   {!!errors.length&&<div role="alert" className="ip-issue"><span>{errors.join('\n')}</span><button type="button" aria-label="알림 닫기" onClick={()=>report([])}><X size={16}/></button></div>}
   {view&&<Dialog title="첨부 내용 확인" width={650} close={()=>preview(undefined)}>
-   <div className="ip-source"><h3>{view.name}</h3><p>{view.text.length.toLocaleString('ko-KR')}자 · {view.source==='link'?'링크에서 읽은 본문이에요.':'이 브라우저에서 읽은 본문이에요.'}</p>
+   <div className="ip-source"><h3>{view.name}</h3><p>{view.text.length.toLocaleString('ko-KR')}자 · {view.source==='link'?'링크에서 읽은 본문이에요.':view.source==='image'?'이미지에서 읽어 온 내용이에요.':'이 브라우저에서 읽은 본문이에요.'}</p>
     <pre tabIndex={0}>{view.text}</pre>
     <div><button type="button" className="btn primary" onClick={()=>preview(undefined)}>확인</button></div>
    </div></Dialog>}
