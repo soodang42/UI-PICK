@@ -69,6 +69,48 @@ async def _code(request):
         return b""
 
 
+# The public demo uses the same standalone bundle as the downloadable editor.
+# Keep its original connect-src 'none' and opt into the local preview UI.
+_DEMO_HEAD = """<meta name="uipick-local-preview" content="1">
+<script>
+(() => {
+  // Only this document sees the demo namespace. Never clear the origin's storage.
+  for (const name of ['localStorage','sessionStorage']) {
+    const prefix = 'ui-pick-demo/';
+    const storage = window[name];
+    const keys = () => Object.keys(storage).filter(k => k.startsWith(prefix));
+    Object.defineProperty(window, name, {value: {
+      getItem: k => storage.getItem(prefix + k),
+      setItem: (k,v) => storage.setItem(prefix + k,v),
+      removeItem: k => storage.removeItem(prefix + k),
+      clear: () => keys().forEach(k => storage.removeItem(k)),
+      key: i => keys()[i]?.slice(prefix.length) ?? null,
+      get length() { return keys().length; }
+    }});
+  }
+  // The standalone bundle normally resumes the last project. Navigate once,
+  // after React mounts, without deleting saved work or blocking later edits.
+  const observer = new MutationObserver(() => {
+    const home = document.querySelector('button[aria-label="UI PICK 홈"]');
+    if (!home) return;
+    observer.disconnect();
+    home.click();
+  });
+  observer.observe(document.documentElement, {childList:true, subtree:true});
+})();
+</script>"""
+
+
+def public_demo():
+    source = Path(__file__).resolve().parents[1] / "demo" / "UI-PICK.html"
+    html = source.read_text("utf-8")
+    if "connect-src 'none'" not in html or "</head>" not in html:
+        return Response(status_code=503)
+    return HTMLResponse(html.replace("</head>", _DEMO_HEAD + "</head>", 1),
+                        headers={"Content-Security-Policy": "connect-src 'none'; frame-ancestors 'none'; "
+                                 "base-uri 'none'; form-action 'none'; object-src 'none'"})
+
+
 def team_app(host, envelopes, session_secret, ledger, *, transport=None, bindings=None, learning=None):
     if (not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", host)
             or len(session_secret) < 32 or not isinstance(envelopes, list)
@@ -112,6 +154,8 @@ def team_app(host, envelopes, session_secret, ledger, *, transport=None, binding
     async def dispatch(request, call_next):
         headers, path = request.headers, request.url.path
         method = request.method
+        if method in ("GET", "HEAD") and path in ("/demo", "/demo/"):
+            return await run_in_threadpool(public_demo)
         if method == "GET" and path == "/healthz":
             return Response("ok", media_type="text/plain")
         if learning and method == "POST" and path in (STATE, PUBLISH):
