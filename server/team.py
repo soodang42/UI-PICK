@@ -255,7 +255,10 @@ def team_app(host, envelopes, session_secret, ledger, *, transport=None, binding
             data = json.loads(b"".join([chunk async for chunk in result.body_iterator]))
             if status:
                 data.update(token=demo_nonce, plates=False, vision=False, image_brief_max_krw=None)
-            data.pop("remaining_krw", None)
+            # The editor checks available funds before sending even one prompt.
+            # Expose only a bounded demo allowance, never the full team ledger.
+            if "remaining_krw" in data:
+                data["remaining_krw"] = min(1000, int(data["remaining_krw"]))
             return JSONResponse(data)
         finally:
             current.reset(token)
