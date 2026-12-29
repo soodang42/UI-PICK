@@ -81,7 +81,14 @@ _DEMO_HEAD = """
     const url = new URL(resource instanceof Request ? resource.url : resource, location.href);
     if (url.origin !== location.origin || !url.pathname.startsWith('/api/'))
       return Promise.reject(new TypeError('Demo endpoint unavailable'));
-    return send('/demo' + url.pathname, {...options, credentials:'omit'});
+    return send('/demo' + url.pathname, {...options, credentials:'omit'}).then(async response => {
+      if (!response.ok || url.pathname !== '/api/status') return response;
+      const state = await response.json();
+      // Boolean compatibility adapter for the standalone editor's numeric checks.
+      const flag = allowed => allowed ? 0 : 1;
+      return Response.json({...state, remaining_krw:0, guide_max_krw:flag(state.guideReady),
+        compose_max_krw:flag(state.composeReady), detail_max_krw:flag(state.detailReady)});
+    });
   };
   // Only this document sees the demo namespace. Never clear the origin's storage.
   for (const name of ['localStorage','sessionStorage']) {
@@ -115,6 +122,9 @@ def public_demo():
     html = source.read_text("utf-8")
     if "connect-src 'none'" not in html or "</head>" not in html:
         return Response(status_code=503)
+    for phrase in (" 전송한 요청에는 비용이 발생할 수 있어요.", " 전송한 요청에 비용이 발생할 수 있어요."):
+        escaped = json.dumps(phrase, ensure_ascii=True)[1:-1]
+        html = html.replace(phrase, "").replace(escaped, "").replace(escaped.upper().replace("\\U", "\\u"), "")
     return HTMLResponse(html.replace("connect-src 'none'", "connect-src 'self'", 1).replace("</head>", _DEMO_HEAD + "</head>", 1),
                         headers={"Content-Security-Policy": "connect-src 'self'; frame-ancestors 'none'; "
                                  "base-uri 'none'; form-action 'none'; object-src 'none'"})
@@ -238,7 +248,7 @@ def team_app(host, envelopes, session_secret, ledger, *, transport=None, binding
         key = await run_in_threadpool(demo_key, not status)
         if not key:
             if status:
-                return JSONResponse({"available": False, "offline": True, "remaining_krw": 0})
+                return JSONResponse({"available": False, "offline": True})
             return JSONResponse({"error": "rate_limit"}, 429)
         # Forward only the allowlisted routes through existing schema, input
         # size and atomic budget checks. Never pass a team cookie or project ID to storage.
@@ -255,10 +265,16 @@ def team_app(host, envelopes, session_secret, ledger, *, transport=None, binding
             data = json.loads(b"".join([chunk async for chunk in result.body_iterator]))
             if status:
                 data.update(token=demo_nonce, plates=False, vision=False, image_brief_max_krw=None)
-            # The editor checks available funds before sending even one prompt.
-            # Expose only a bounded demo allowance, never the full team ledger.
-            if "remaining_krw" in data:
-                data["remaining_krw"] = min(1000, int(data["remaining_krw"]))
+                for task in ("guide", "compose", "detail"):
+                    maximum = data.get(task + "_max_krw")
+                    data[task + "Ready"] = bool(data["available"] and maximum is not None
+                                                and data["remaining_krw"] >= maximum)
+            for field in list(data):
+                if field.endswith("_krw") or field in ("warning", "input_tokens", "output_tokens"):
+                    del data[field]
+            for field in ("error", "fallback_reason"):
+                if data.get(field) in ("budget", "quota", "insufficient_quota"):
+                    data[field] = "unavailable"
             return JSONResponse(data)
         finally:
             current.reset(token)
