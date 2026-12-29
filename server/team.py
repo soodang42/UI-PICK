@@ -122,7 +122,8 @@ def public_demo():
     html = source.read_text("utf-8")
     if "connect-src 'none'" not in html or "</head>" not in html:
         return Response(status_code=503)
-    for phrase in (" 전송한 요청에는 비용이 발생할 수 있어요.", " 전송한 요청에 비용이 발생할 수 있어요."):
+    for phrase in (" 전송한 요청에는 비용이 발생할 수 있어요.", " 전송한 요청에 비용이 발생할 수 있어요.",
+                   "비용이 발생할 수 있어요.", "비용이 발생할 수 있습니다."):
         escaped = json.dumps(phrase, ensure_ascii=True)[1:-1]
         html = html.replace(phrase, "").replace(escaped, "").replace(escaped.upper().replace("\\U", "\\u"), "")
     return HTMLResponse(html.replace("connect-src 'none'", "connect-src 'self'", 1).replace("</head>", _DEMO_HEAD + "</head>", 1),
