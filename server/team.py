@@ -1,5 +1,8 @@
-"""Render-only entry point. All provider calls stay behind the team login."""
+"""Render-only entry point. Team workspace and limited public contest demo."""
 import base64
+import hashlib
+import time
+from .team_budget import _transaction
 import hmac
 from .versions import attach_versions, check_version_store
 import json
@@ -69,11 +72,17 @@ async def _code(request):
         return b""
 
 
-# The public demo uses the same standalone bundle as the downloadable editor.
-# Keep its original connect-src 'none' and opt into the local preview UI.
-_DEMO_HEAD = """<meta name="uipick-local-preview" content="1">
+# Separate demo traffic even in a browser signed in to the team workspace.
+_DEMO_HEAD = """
 <script>
 (() => {
+  const send = window.fetch.bind(window);
+  window.fetch = (resource, options) => {
+    const url = new URL(resource instanceof Request ? resource.url : resource, location.href);
+    if (url.origin !== location.origin || !url.pathname.startsWith('/api/'))
+      return Promise.reject(new TypeError('Demo endpoint unavailable'));
+    return send('/demo' + url.pathname, {...options, credentials:'omit'});
+  };
   // Only this document sees the demo namespace. Never clear the origin's storage.
   for (const name of ['localStorage','sessionStorage']) {
     const prefix = 'ui-pick-demo/';
@@ -106,8 +115,8 @@ def public_demo():
     html = source.read_text("utf-8")
     if "connect-src 'none'" not in html or "</head>" not in html:
         return Response(status_code=503)
-    return HTMLResponse(html.replace("</head>", _DEMO_HEAD + "</head>", 1),
-                        headers={"Content-Security-Policy": "connect-src 'none'; frame-ancestors 'none'; "
+    return HTMLResponse(html.replace("connect-src 'none'", "connect-src 'self'", 1).replace("</head>", _DEMO_HEAD + "</head>", 1),
+                        headers={"Content-Security-Policy": "connect-src 'self'; frame-ancestors 'none'; "
                                  "base-uri 'none'; form-action 'none'; object-src 'none'"})
 
 
@@ -151,11 +160,120 @@ def team_app(host, envelopes, session_secret, ledger, *, transport=None, binding
                                      f"script-src 'nonce-{nonce}'; connect-src 'self'; "
                                      "img-src data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"})
 
+    # A team member can delegate text generation for the contest without
+    # exporting their login code. Rotate envelopes to invalidate the grant.
+    demo_box = Fernet(derive(b"ui-pick/demo/" + hashlib.sha256(json.dumps(envelopes).encode()).digest()))
+    demo_nonce = derive(b"ui-pick/demo-token/").decode()
+    demo_until = 1800025200  # 2027-01-16 00:00 Asia/Seoul
+    demo_actions = {"/api/compose", "/api/analyze", "/api/guide", "/api/recommend"}
+
+    def set_demo(key):
+        with _transaction(ledger._dsn) as db:
+            db.execute("""CREATE TABLE IF NOT EXISTS public.uipick_demo_grant (
+                id integer PRIMARY KEY CHECK (id=1), sealed bytea NOT NULL,
+                since timestamptz NOT NULL DEFAULT now(), calls integer NOT NULL DEFAULT 0)""")
+            db.execute("REVOKE ALL ON public.uipick_demo_grant FROM PUBLIC")
+            db.execute("ALTER TABLE public.uipick_demo_grant ENABLE ROW LEVEL SECURITY")
+            db.execute("DELETE FROM public.uipick_demo_grant")
+            if key:
+                db.execute("INSERT INTO public.uipick_demo_grant(id,sealed) VALUES(1,%s)",
+                           (demo_box.encrypt(key.encode()),))
+
+    def demo_key(charge):
+        if time.time() >= demo_until:
+            return None
+        try:
+            with _transaction(ledger._dsn) as db:
+                if charge:
+                    row = db.execute("""UPDATE public.uipick_demo_grant SET
+                        calls=CASE WHEN since < now()-interval '1 minute' THEN 1 ELSE calls+1 END,
+                        since=CASE WHEN since < now()-interval '1 minute' THEN now() ELSE since END
+                        WHERE id=1 AND (calls<12 OR since < now()-interval '1 minute')
+                        RETURNING sealed""").fetchone()
+                else:
+                    row = db.execute("SELECT sealed FROM public.uipick_demo_grant WHERE id=1").fetchone()
+            return demo_box.decrypt(bytes(row[0])).decode() if row else None
+        except Exception:
+            return None
+
+    async def manage_demo(request, provider):
+        if not provider:
+            return HTMLResponse('먼저 <a href="/">팀 작업실</a>에 로그인해 주세요.', 403)
+        if request.method == "POST":
+            if (request.headers.getlist("origin") != [origin] or
+                    request.headers.get("sec-fetch-site") != "same-origin" or
+                    request.headers.get("content-type") != "application/x-www-form-urlencoded"):
+                return Response(status_code=403)
+            action = await request.body()
+            if action not in (b"demo=enable", b"demo=disable"):
+                return Response(status_code=400)
+            try:
+                await run_in_threadpool(set_demo, provider if action == b"demo=enable" else None)
+            except Exception:
+                return HTMLResponse("예산 서버에 연결하지 못했어요.", 503)
+            return RedirectResponse("/team/demo", status_code=303)
+        budget = await run_in_threadpool(ledger.status)
+        state = "사용 중" if await run_in_threadpool(demo_key, False) else "꺼짐"
+        return HTMLResponse(f"""<!doctype html><html lang="ko"><meta charset="utf-8">
+        <title>UI PICK · 공개 체험 관리</title>
+        <main style="font:17px/1.7 system-ui;margin:12vh auto;max-width:600px">
+        <h1>공개 체험 AI · {state}</h1><p>팀 예산 잔여액 {budget['remaining_krw']:,.2f}원</p>
+        <p>2027년 1월 15일까지 누구나 팀 잔여 예산 안에서 텍스트 AI를 사용할 수 있어요.
+        전체 분당 12회까지 허용하며 서버에 암호화된 API 키를 보관해요.
+        끄면 체험용 키 사본을 삭제해요.</p>
+        <form method="post"><button name="demo" value="enable">공개 체험 AI 켜기</button>
+        <button name="demo" value="disable">공개 체험 AI 끄기</button></form>
+        <p><a href="/demo">체험판 열기</a></p></main></html>""")
+
+    async def demo_api(request, call_next):
+        endpoint = request.url.path[len("/demo"):]
+        status = request.method == "GET" and endpoint == "/api/status"
+        if not status:
+            if request.method != "POST" or endpoint not in demo_actions:
+                return Response(status_code=404)
+            if (request.headers.getlist("origin") != [origin] or
+                    request.headers.get("sec-fetch-site") != "same-origin" or
+                    request.headers.getlist("x-ui-pick") != [demo_nonce]):
+                return Response(status_code=403)
+        key = await run_in_threadpool(demo_key, not status)
+        if not key:
+            if status:
+                return JSONResponse({"available": False, "offline": True, "remaining_krw": 0})
+            return JSONResponse({"error": "rate_limit"}, 429)
+        # Forward only the allowlisted routes through existing schema, input
+        # size and atomic budget checks. Never pass a team cookie or project ID to storage.
+        request.scope["path"] = endpoint
+        request.scope["raw_path"] = endpoint.encode()
+        request.scope["headers"] = [(k,v) for k,v in request.scope["headers"]
+                                    if k.lower() not in (b"cookie", b"x-ui-pick")] + [
+                                        (b"x-ui-pick", derive(b"ui-pick/nonce/"))]
+        token = current.set(key)
+        try:
+            result = await call_next(request)
+            if result.status_code != 200:
+                return JSONResponse({"error":"unavailable"}, result.status_code)
+            data = json.loads(b"".join([chunk async for chunk in result.body_iterator]))
+            if status:
+                data.update(token=demo_nonce, plates=False, vision=False, image_brief_max_krw=None)
+            data.pop("remaining_krw", None)
+            return JSONResponse(data)
+        finally:
+            current.reset(token)
+
     async def dispatch(request, call_next):
         headers, path = request.headers, request.url.path
         method = request.method
         if method in ("GET", "HEAD") and path in ("/demo", "/demo/"):
             return await run_in_threadpool(public_demo)
+        if path.startswith("/demo/api/"):
+            return await demo_api(request, call_next)
+        if path == "/team/demo" and method in ("GET", "POST"):
+            try:
+                member = sessions.decrypt(request.cookies.get(COOKIE, "").encode(), ttl=SESSION_SECONDS)
+                authorized = _unlock(member, envelopes)
+            except (InvalidToken, ValueError):
+                authorized = None
+            return await manage_demo(request, authorized)
         if method == "GET" and path == "/healthz":
             return Response("ok", media_type="text/plain")
         if learning and method == "POST" and path in (STATE, PUBLISH):
